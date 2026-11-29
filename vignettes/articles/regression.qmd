@@ -19,6 +19,7 @@ library(parameters)
 library(performance)
 library(apa7)
 library(psych)
+library(survival)
 apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
 ```
 
@@ -283,6 +284,94 @@ pscl::hurdle(
 
 For nested counts, or counts with many zeros, negative binomial and zero-inflated mixed models fit with glmmTMB are described in the [multilevel article](multilevel.html#count-outcomes-with-glmmtmb).
 
+# Beta Regression
+
+Proportions and rates, such as the proportion of items answered correctly, are bounded by 0 and 1, and their variability usually depends on their mean (scores near a bound vary less). Beta regression (`betareg::betareg`) models such outcomes with two parts: a mean model, with a logit link by default, and a precision model (*&phi;*), where higher precision means less variability around the mean [@smithsonBetterLemonSqueezer2006; @cribari-netoBetaRegression2010]. The precision can be constant or have predictors of its own, written after a `|` in the formula. The `ReadingSkills` data set in the betareg package, analyzed by @smithsonBetterLemonSqueezer2006, has the reading accuracy of 44 children, 19 of them with dyslexia, and their nonverbal IQ (standardized, so 0 is the sample mean). Here, the mean accuracy depends on dyslexia, IQ, and their interaction, and the precision depends on dyslexia and IQ:
+
+```{r}
+#| label: tbl-beta
+#| tbl-cap: "Beta Regression of Reading Accuracy on Dyslexia and IQ"
+data("ReadingSkills", package = "betareg")
+d_reading <- ReadingSkills |>
+  transmute(
+    Accuracy = accuracy,
+    Dyslexia = factor(dyslexia, levels = c("no", "yes"), labels = c("No", "Yes")),
+    IQ = iq
+  )
+
+fit_beta <- betareg::betareg(
+  Accuracy ~ Dyslexia * IQ | Dyslexia + IQ,
+  data = d_reading
+)
+
+apa_parameters(fit_beta) |>
+  apa_flextable(note = TRUE)
+```
+
+The mean model's coefficients are log odds of the mean proportion, and the exponentiated coefficients are odds ratios (*OR*). Children with dyslexia read less accurately, and IQ was related to accuracy only among children without dyslexia: the odds ratio of IQ for children with dyslexia, the product of the odds ratios of IQ and of the interaction, is about 0.91, so IQ made almost no difference for them. The precision model's coefficients are on the log scale. Accuracy varied less among children with dyslexia and among children with higher IQs. A model without a precision part (`Accuracy ~ Dyslexia * IQ`) has a constant precision, shown as a single *&phi;* row without a test. Beta regressions fit with glmmTMB (`family = glmmTMB::beta_family()`), including mixed models, work as well; there, the precision model is called the dispersion model.
+
+`apa_performance` gives the pseudo-*R*^2^ of @ferrariBetaRegressionModelling2004 and *AIC*, and nested models are compared with likelihood ratio tests. Here, the precision model improves on a constant precision:
+
+```{r}
+#| label: tbl-beta-comparison
+#| tbl-cap: "Comparison of Beta Regressions of Reading Accuracy With Constant and Modeled Precision"
+fit_beta0 <- betareg::betareg(Accuracy ~ Dyslexia * IQ, data = d_reading)
+apa_performance_comparison(list(
+  `Constant precision` = fit_beta0,
+  `Modeled precision` = fit_beta
+))
+```
+
+The pseudo-*R*^2^ describes only the mean model, so it can go down, as it does here, when the precision model improves the fit.
+
+The outcome must be strictly between 0 and 1. In `ReadingSkills`, perfect scores were recorded as .99. A common alternative for outcomes with exact 0s or 1s is the transformation of @smithsonBetterLemonSqueezer2006, (*y*(*n* &minus; 1) + .5) / *n*, where *n* is the sample size.
+
+# Survival Analysis
+
+Survival analysis models how long it takes for an event to happen. Cox proportional hazards models (`survival::coxph`) relate predictors to the hazard of the event: the rate at which it happens among the cases that have not had it yet. Cases that never have the event during the study are *censored*: their times count only up to the end of follow-up. The `Rossi` data set in the carData package [@rossiMoneyWorkCrime1980] follows 432 men for a year after their release from Maryland state prisons and records the week of their first arrest, if any. Half of the men received financial aid after their release. Here, the time to arrest depends on financial aid, age at release, and the number of prior convictions:
+
+```{r}
+#| label: tbl-cox
+#| tbl-cap: "Cox Regression of Time to Rearrest"
+
+
+d_rearrest <- carData::Rossi |>
+  transmute(
+    Week = week,
+    Arrested = arrest,
+    `Financial Aid` = factor(fin, levels = c("no", "yes"), labels = c("No", "Yes")),
+    Age = age,
+    `Prior Convictions` = prio
+  )
+
+fit_cox <- coxph(
+  Surv(Week, Arrested) ~ `Financial Aid` + Age + `Prior Convictions`,
+  data = d_rearrest
+)
+
+apa_parameters(fit_cox) |>
+  apa_flextable(note = TRUE)
+```
+
+The coefficients are log hazard ratios, and the exponentiated coefficients are hazard ratios (*HR*). A hazard ratio below 1 means that the event happens more slowly: each year of age multiplied the hazard of arrest by about 0.94 (6% lower), and each prior conviction multiplied it by about 1.10 (10% higher). Men who received financial aid had a 29% lower hazard of arrest, a difference that is not quite significant. The note gives the number of cases and of events (arrests), which matters more than the number of cases for the precision of the estimates. Cox models have no constant.
+
+`apa_performance` gives Nagelkerke's pseudo-*R*^2^, the concordance index (*C*, the proportion of pairs of men in which the one with the higher predicted hazard was arrested sooner), and *AIC*:
+
+```{r}
+#| label: tbl-cox-performance
+#| tbl-cap: "Fit of the Cox Regression of Time to Rearrest"
+apa_performance(fit_cox)
+```
+
+Nested Cox models are compared with likelihood ratio tests:
+
+```{r}
+#| label: tbl-cox-comparison
+#| tbl-cap: "Comparison of Cox Regressions of Time to Rearrest"
+fit_cox0 <- coxph(Surv(Week, Arrested) ~ `Financial Aid`, data = d_rearrest)
+apa_performance_comparison(list(fit_cox0, fit_cox))
+```
+
 # Generalized Additive Models
 
 Generalized additive models (GAMs), fit with `mgcv::gam`, let a predictor's effect be a smooth curve instead of a straight line. The `Wong` data set in the carData package [@wongMathematicalModelsCognitive2001] has the performance IQ of 200 patients tested after they woke from a coma caused by a traumatic brain injury, with the number of days in the coma and the number of days between waking and testing. Some patients were tested more than once, so only each patient's first test is kept. Here, performance IQ depends on smooth functions of the length of the coma and the time since waking:
@@ -320,6 +409,48 @@ apa_performance(fit_gam)
 ```
 
 The smooth terms are shrunk toward simpler shapes, so nested GAMs cannot be compared with the usual *F* or likelihood ratio tests. Lists of GAMs are compared by *R*^2^ and *AIC* instead.
+
+# Quantile Regression
+
+Ordinary regression models the mean of the outcome. Quantile regression (`quantreg::rq`) models a quantile instead, such as the median, which is less affected by outliers, or the lower and upper quartiles, which show whether predictors matter more for low or high scorers. Here, self-reported ACT scores in the `sat.act` data set [@revellePsychProceduresPsychological2026] depend on education (from 0, less than 12 years, to 5, a graduate degree) and gender, at the 25th, 50th, and 75th percentiles (`tau = c(.25, .5, .75)`):
+
+```{r}
+#| label: tbl-quantile
+#| apa7-width: landscape
+#| tbl-cap: "Quantile Regressions of ACT Scores on Education and Gender"
+d_act <- sat.act |>
+  transmute(
+    ACT,
+    Education = education,
+    Gender = factor(gender, levels = 1:2, labels = c("Male", "Female"))
+  )
+
+fit_quantiles <- quantreg::rq(
+  ACT ~ Education + Gender,
+  tau = c(.25, .5, .75),
+  data = d_act
+) |>
+  # ACT scores are whole numbers, so quantreg warns that the solution "may
+  # be nonunique": other coefficients can fit equally well
+  suppressWarnings()
+
+apa_parameters(fit_quantiles) |>
+  apa_flextable(note = TRUE)
+```
+
+Each quantile's estimates are under their own column spanner. A coefficient is the change in that quantile of ACT per unit of the predictor: education was related to the lower quartile and the median of ACT, but not to the upper quartile, and women's scores were lower than men's at the median and the upper quartile (and, not significantly, at the lower quartile). With `quantiles = "rows"`, the quantiles are stacked under heading rows instead. A model with a single quantile (e.g., `tau = .5`) has a single set of columns.
+
+Standard errors are Hendricks–Koenker sandwich estimates (`se = "nid"`), which allow the variability of the errors to differ across cases. Use `se = "iid"` for estimates that assume the same variability for every case, `se = "ker"` for Powell kernel estimates, or `se = "boot"` for bootstrap estimates. The note names the kind of standard errors.
+
+`apa_performance` gives the Koenker–Machado *R*^1^ of each quantile, the quantile regression counterpart of *R*^2^ (usually smaller), and *AIC*:
+
+```{r}
+#| label: tbl-quantile-performance
+#| tbl-cap: "Fit of the Quantile Regressions of ACT Scores"
+apa_performance(fit_quantiles)
+```
+
+Lists of quantile regression models are compared by *R*^1^ and *AIC*, without tests.
 
 # Collinearity
 

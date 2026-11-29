@@ -7,17 +7,20 @@ knitr:
   opts_chunk: 
     fig-cap-location: top
     dev: "ragg_png"
-    fig-width: 7
-    fig-height: 7
+    fig-width: 7.5
+    fig-height: 7.5
     out-width: 100%
 ---
 
 ```{r}
 #| label: web-font
 #| include: false
+
+my_font <- "Open Sans"
+
 # Open Sans, from Google Fonts, so that tables look the same in every browser
-gdtools::register_gfont("Open Sans", subset = c("latin", "latin-ext", "greek"))
-knitr::knit_meta_add(list(gdtools::gfontHtmlDependency("Open Sans", subset = c("latin", "latin-ext", "greek"))))
+gdtools::register_gfont(my_font, subset = c("latin", "latin-ext", "greek"))
+knitr::knit_meta_add(list(gdtools::gfontHtmlDependency(my_font, subset = c("latin", "latin-ext", "greek"))))
 ```
 
 ```{r}
@@ -29,8 +32,18 @@ library(apa7)
 library(afex)
 library(car)
 library(ggplot2)
-my_font <- "Roboto Condensed"
-apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
+library(forcats)
+
+apa7_defaults(font_family = my_font, line_spacing = 1.5)
+
+# Mean and 95% confidence interval, as ggplot2::mean_cl_normal() computes
+# them, but without needing the Hmisc package
+mean_ci <- function(x) {
+  x <- x[!is.na(x)]
+  m <- mean(x)
+  half <- qt(.975, length(x) - 1) * sd(x) / sqrt(length(x))
+  data.frame(y = m, ymin = m - half, ymax = m + half)
+}
 ```
 
 ```{r}
@@ -84,15 +97,6 @@ fit_recall <- aov(`Words Recalled` ~ `Presentation Format`, data = d_recall)
 #| label: fig-friendly
 #| fig-cap: Mean Number of Words Recalled by Presentation Format
 #| code-fold: true
-# Mean and 95% confidence interval, as ggplot2::mean_cl_normal() computes
-# them, but without needing the Hmisc package
-mean_ci <- function(x) {
-  x <- x[!is.na(x)]
-  m <- mean(x)
-  half <- qt(.975, length(x) - 1) * sd(x) / sqrt(length(x))
-  data.frame(y = m, ymin = m - half, ymax = m + half)
-}
-
 d_recall |> 
   ggplot(aes(`Presentation Format`, `Words Recalled`, color = `Presentation Format`)) + 
   stat_summary(geom = "pointrange", fun.data = mean_ci, position = position_nudge(.1)) +
@@ -381,10 +385,29 @@ In the `obk.long` data set from the afex package [@obrienMANOVAMethodAnalyzing19
 ```{r}
 #| label: obk-data
 d_obk <- obk.long |>
-  mutate(phase = factor(phase, levels = c("pre", "post", "fup"))) |>
+  mutate(phase = factor(phase, levels = c("pre", "post", "fup"), labels = c("Pre", "Post", "Follow-Up")),
+         treatment = fct_relabel(treatment, stringr::str_to_title)) |>
   summarise(value = mean(value), .by = c(id, treatment, phase)) |>
   rename(Treatment = treatment, Phase = phase)
 ```
+
+
+```{r}
+#| label: fig-obk
+#| fig-cap: caption
+d_obk |> 
+ ggplot(aes(Phase, value, color = Treatment )) + 
+  # geom_violin() +
+  stat_summary(fun.data = mean_ci, position = position_nudge(.15)) +
+  stat_summary(fun = mean, geom = "text", aes(label = after_stat(y) |> signs::signs(accuracy = .1)), position = position_nudge(.25), hjust = 0, family = my_font, size = .8 * 14 / ggplot2::.pt) +
+  ggbeeswarm::geom_beeswarm(alpha = .5, pch = 16) + 
+  theme_light(base_family = my_font, base_size = 14) +
+  theme(legend.position = "none") + 
+  scale_color_viridis_d(begin = .2, end = .7) + 
+  facet_grid(cols = vars(Treatment), labeller = "label_both") + 
+  scale_y_continuous("Conformity", labels = signs::signs) 
+```
+
 
 In base R, a mixed design with a between-subjects factor (treatment) and a within-subjects factor (phase) is fit with `aov` and an `Error` term. Each error stratum has its own error term. `apa_anova` introduces each stratum with a heading row and indents its effects.
 
@@ -525,8 +548,9 @@ Further formatting is available with `apa_flextable`.
 ```{r}
 #| label: tbl-flextable
 #| tbl-cap: "Analysis of Variance of Success Ratings Formatted With `apa_flextable`"
+#| apa7-width: landscape
 apa_anova(fit_adler) |>
-  apa_flextable(table_width = .8)
+  apa_flextable()
 ```
 
 ## Model comparisons

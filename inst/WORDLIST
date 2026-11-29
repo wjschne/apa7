@@ -12,12 +12,16 @@ apaquarto's
 ascorbic
 asis
 autofit
+Bassett
 BCG
 Bdi
 Begg
 Belenky
+Belsen
 Benjamini
 Bentler
+betareg
+betareg's
 bfi
 Biometrics
 Biometrika
@@ -36,6 +40,7 @@ Borenstein
 Braun
 bsicons
 bslib
+Califf
 carData
 Caron
 CBT
@@ -57,6 +62,7 @@ Cov
 Cramer's
 Cramér's
 Cran
+Cribari
 Cronbach's
 cyl
 Cyl
@@ -73,6 +79,7 @@ dplyr
 Duval
 duvalTrimFillSimple
 easystats
+Econometrica
 edf
 effectsize
 Egger
@@ -113,11 +120,13 @@ Huynh
 intraclass
 IQs
 IRR
+JAMA
 Jusko
 kableExtra
 Kenward
 Kluwer
 knitr
+Koenker
 Kuder
 Labour
 Lakens
@@ -130,6 +139,7 @@ lmer
 lmerTest
 lmerTest's
 Lupas
+Machado
 marginaleffects
 Mazumdar
 Mazumdar's
@@ -140,10 +150,13 @@ midcorrelation
 MLM
 MLR
 modelbased
+modelling
 Monette
 Nagelkerke
 Nagelkerke's
 Nakagawa
+Neto
+Neto's
 Neyman
 nFactors
 nlme
@@ -167,6 +180,8 @@ pscl
 Psychometrika
 psychTools
 purrr
+quantile's
+quantreg's
 ragg
 rb
 rclipboard
@@ -179,6 +194,7 @@ reoffended
 reoffending
 Revelle
 RMSEA
+Rosati
 Rothstein
 Salih
 Satorra
@@ -220,6 +236,7 @@ Unrotated
 varimax
 Velicer
 Velicer's
+Verkuilen
 versicolor
 VIF
 VIFs

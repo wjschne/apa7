@@ -1,25 +1,51 @@
 ---
 title: "Hypothesis Tests"
 format: html
+execute:
+  cache: true
 knitr:
   opts_chunk:
     fig-cap-location: top
+    fig-width: 7.5
+    fig-height: 7.5
+    out-width: 100%
+    dev: "ragg_png"
 ---
 
 ```{r}
 #| label: web-font
 #| include: false
+#| cache: false
 # Open Sans, from Google Fonts, so that tables look the same in every browser
-gdtools::register_gfont("Open Sans", subset = c("latin", "latin-ext", "greek"))
-knitr::knit_meta_add(list(gdtools::gfontHtmlDependency("Open Sans", subset = c("latin", "latin-ext", "greek"))))
+my_font <- "Open Sans"
+gdtools::register_gfont(my_font, 
+                        subset = c("latin", "latin-ext", "greek"))
+knitr::knit_meta_add(list(gdtools::gfontHtmlDependency(
+  my_font, 
+  subset = c("latin", "latin-ext", "greek"))))
 ```
 
 ```{r}
 #| label: setup
 #| include: false
+#| cache: false
 library(dplyr)
 library(apa7)
-apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
+library(tidyr)
+library(ggplot2)
+library(ggbeeswarm)
+library(forcats)
+
+apa7_defaults(font_family = my_font, line_spacing = 1.5)
+
+# Mean and 95% confidence interval, as ggplot2::mean_cl_normal() computes
+# them, but without needing the Hmisc package
+mean_ci <- function(x) {
+  x <- x[!is.na(x)]
+  m <- mean(x)
+  half <- qt(.975, length(x) - 1) * sd(x) / sqrt(length(x))
+  data.frame(y = m, ymin = m - half, ymax = m + half)
+}
 ```
 
 ```{r}
@@ -46,36 +72,85 @@ Several outcomes on the left side of the formula, joined with `+`, give one row 
 
 ## Welch's *t* test
 
-The `sat.act` data in the psych package [@revellePsychProceduresPsychological2026] has self-reported ACT and SAT scores from 700 people. Do men and women differ in their scores? The grouping variable must have exactly two values. Make it a factor with readable labels, and give the test scores names that read well in a table.
+In the studies in the `affect` data set in the psychTools package [@rafaeliPrematureConsensusAre2006], participants were randomly assigned to watch one of four 9-minute film clips, and their mood was measured afterward. Did people who watched a sad film (a documentary about the liberation of the Bergen-Belsen concentration camp) feel different from people who watched a comedy (*Parenthood*)? The grouping variable must have exactly two values, so keep these two films, make the film a factor with readable labels, and give the mood scales names that read well in a table. Also, to make the arbitrary scales of the variables comparable to each other, each was standardized.
 
 ```{r}
-#| label: data-sat
-d_sat <- psych::sat.act |>
-  as_tibble() |>
-  mutate(
-    Gender = factor(gender, levels = 1:2, labels = c("Men", "Women")),
-    ACT,
-    `SAT-V` = SATV,
-    `SAT-Q` = SATQ
-  )
+#| label: data-film
+d_film <- psychTools::affect |>
+  filter(Film %in% c(1, 4)) |>
+  transmute(
+    Film = factor(Film, levels = c(1, 4), labels = c("Sad", "Comedy")),
+    `Positive Affect` = PA2,
+    `Negative Affect` = NA2,
+    `Energetic Arousal` = EA2,
+    `Tense Arousal` = TA2,
+    `State Anxiety` = state2
+  ) |> 
+  mutate(across(-Film, \(x) scale(x) |> as.numeric()))
 ```
+
+
+```{r}
+#| label: fig-welch
+#| fig-cap: Comparing Mean Mood After a Sad Film and a Comedy
+#| warning: false
+#| code-fold: true
+d_film |>
+  pivot_longer(-Film, names_to = "Mood", values_to = "Mood Intensity") |>
+  filter_out(is.na(`Mood Intensity`)) |>
+  mutate(m = mean(`Mood Intensity`, na.rm = TRUE),
+         .by = c(Mood, Film)) |>
+  arrange(Film, -m) |>
+  mutate(Mood = fct_inorder(Mood)) |>
+  ggplot(aes(Film, `Mood Intensity`)) +
+  ggbeeswarm::geom_quasirandom(aes(color = Film),pch = 16, size = .5) +
+  stat_summary(aes(color = Film), fun.data = mean_ci) +
+  stat_summary(
+    fun.data = mean_ci,
+    geom = "label",
+    aes(
+      # color = Film,
+      hjust = ((Film == "Sad") - .5)  * 1.7 + .5,
+      label = after_stat(signs::signs(
+        y, accuracy = .01, trim_leading_zeros = TRUE
+      ))
+    ),
+    size = 14 * .8 / ggplot2::.pt,
+    border.color = NA,
+    label.padding = margin()
+  ) +
+  geom_violin(aes(fill = Film),
+              scale = "width",
+              colour = NA,
+              alpha = .4) +
+  facet_grid(cols = vars(Mood),
+             labeller = ggplot2::label_wrap_gen(12)) +
+  theme_light(14, my_font) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(hjust = c(.7, .3))) +
+  scale_fill_viridis_d(begin = .3, end = .7) +
+  scale_color_viridis_d(begin = .3, end = .7) + 
+  scale_x_discrete(expand = expansion(add = 1.3))
+```
+
 
 ```{r}
 #| label: tbl-welch
 #| apa7-width: landscape
-#| tbl-cap: "Welch's *t* Tests Comparing Test Scores of Men and Women"
+#| tbl-cap: "Welch's *t* Tests Comparing Mood After a Sad Film and a Comedy"
 #| column: page-right
 apa_htest(
-  d_sat,
-  ACT + `SAT-V` + `SAT-Q` ~ Gender
+  d_film,
+  `Positive Affect` + `Negative Affect` + `Energetic Arousal` +
+    `Tense Arousal` + `State Anxiety` ~ Film
 ) |> 
-  mutate(`*df*` = as.integer(`*df*`)) |> 
+  mutate(`*df*` = as.integer(as.numeric(gsub("[^0-9.]", "", `*df*`)))) |> 
   apa_flextable()
 ```
 
-By default, the table shows each group's mean (*M*) and standard deviation (*SD*) under a spanner with the group's name. Then come Welch's *t* test, its *p*-value, and Cohen's *d* with its 95% confidence interval. Welch's test does not assume equal variances, so its degrees of freedom are not whole numbers and differ from row to row. They get their own column (*df*). When all rows have the same degrees of freedom, as in Student's *t* test below, they appear in the column header instead (e.g., *t*(698)).
+By default, the table shows each group's mean (*M*) and standard deviation (*SD*) under a spanner with the group's name. Then come Welch's *t* test, its *p*-value, and Cohen's *d* with its 95% confidence interval. Welch's test does not assume equal variances, so its degrees of freedom are not whole numbers and differ from row to row. They get their own column (*df*). When all rows have the same degrees of freedom, as in Student's *t* test below, they appear in the column header instead (e.g., *t*(165)).
 
-Differences are the first group (in factor level order) minus the second, so a positive *d* means that men have the larger mean. To flip the direction, reorder the factor levels (e.g., with `forcats::fct_rev`).
+Differences are the first group (in factor level order) minus the second, so a positive *d* means that people who watched the sad film had the larger mean. After the sad film, people felt much more negative affect and tension, and after the comedy, much more positive affect and energy. To flip the direction, reorder the factor levels (e.g., with `forcats::fct_rev`).
 
 ## Student's *t* test and Hedges' *g*
 
@@ -83,10 +158,10 @@ With `var_equal = TRUE`, the table shows Student's *t* test, which assumes equal
 
 ```{r}
 #| label: tbl-student
-#| tbl-cap: "Student's *t* Tests Comparing ACT and SAT Verbal Scores of Men and Women With Hedges' *g*"
+#| tbl-cap: "Student's *t* Tests Comparing Positive Affect and Energetic Arousal After a Sad Film and a Comedy With Hedges' *g*"
 apa_htest(
-  d_sat,
-  ACT + `SAT-V` ~ Gender,
+  d_film,
+  `Positive Affect` + `Energetic Arousal` ~ Film,
   var_equal = TRUE,
   effect_size = "hedges_g"
 )
@@ -94,32 +169,38 @@ apa_htest(
 
 ## One-sided tests and other test options
 
-Other arguments are passed to the test function. For example, `alternative = "greater"` makes a one-sided test, here of whether men have higher SAT Quantitative scores than women. Effect size intervals stay two-sided, and the table note says that the *p*-values are one-sided.
+Other arguments are passed to the test function. For example, `alternative = "greater"` makes a one-sided test, here of whether people felt more negative affect after the sad film than after the comedy. Effect size intervals stay two-sided, and the table note says that the *p*-values are one-sided.
+
+```{r}
+#| label: one-sided
+tbl_greater <- apa_htest(
+  d_film,
+  `Negative Affect` ~ Film,
+  alternative = "greater"
+)
+```
+
 
 ```{r}
 #| label: tbl-one-sided
 #| apa7-width: landscape
-#| tbl-cap: "One-Sided Welch's *t* Test of SAT Quantitative Scores"
-tbl_greater <- apa_htest(
-  d_sat,
-  `SAT-Q` ~ Gender,
-  alternative = "greater"
-)
-tbl_greater
-```
+#| tbl-cap: "One-Sided Welch's *t* Test of Negative Affect"
+#| apa-note: !expr 'apa_note(tbl_greater)'
+#| echo: fenced
 
-```{r}
-#| label: one-sided-note
-apa_note(tbl_greater)
+tbl_greater
 ```
 
 # One-Sample Tests
 
-To compare a mean with a fixed value, put `1` on the right side of the formula and give the value as `mu`. SAT section scores were scaled to have a mean of 500. Is the mean SAT Verbal score in `sat.act` different from 500?
+To compare a mean with a fixed value, put `1` on the right side of the formula and give the value as `mu`. The `sat.act` data set in the psych package [@revellePsychProceduresPsychological2026] has the self-reported SAT scores of 700 people. SAT section scores were scaled to have a mean of 500. Is the mean SAT Verbal score in `sat.act` different from 500?
 
 ```{r}
 #| label: tbl-one-sample
 #| tbl-cap: "One-Sample *t* Test of SAT Verbal Scores Against 500"
+d_sat <- psych::sat.act |>
+  transmute(`SAT-V` = SATV)
+
 apa_htest(d_sat, `SAT-V` ~ 1, mu = 500)
 ```
 
@@ -127,13 +208,52 @@ apa_htest(d_sat, `SAT-V` ~ 1, mu = 500)
 
 ## One pair
 
-In the `sleep` data, 10 patients each took two sleep drugs. Paired data must be in wide format, with one column per measurement. Put the two variables of each pair in `Pair()`, with `1` on the right side of the formula, as in `t.test`:
+In the `sleep` data set, 10 patients each took two sleep drugs. The outcome variable represents the number of hours of extra sleep compared to a control condition (not shown here). Paired data must be in wide format, with one column per measurement. 
 
 ```{r}
 #| label: data-sleep
 d_sleep <- sleep |>
   tidyr::pivot_wider(names_from = group, values_from = extra, names_prefix = "Drug ")
 d_sleep
+```
+
+```{r}
+#| label: fig-sleep
+#| fig-cap: Mean Additional Hours of Sleep by Drug Condition
+#| code-fold: true
+sleep |> 
+  rename(Drug = group,
+         Hours = extra) |> 
+  ggplot(aes(Drug, Hours)) + 
+  geom_line(aes(group = ID), color = "gray") + 
+  geom_violin(aes(fill = Drug), color = NA, scale = "area", width = .9, alpha = .2) +
+  geom_point(aes(color = Drug), pch = 16) + 
+  stat_summary(fun.data = mean_ci, position = position_nudge(c(-.05, .05)), aes(color = Drug)) + 
+  stat_summary(
+    fun.data = mean_ci,
+    geom = "text",
+    aes(
+      color = Drug,
+      hjust = ((Drug == 1) - .5)  * 2.7 + .5,
+      label = after_stat(signs::signs(
+        y, accuracy = .01
+      ))
+    ),
+    size = 14 * .8 / ggplot2::.pt
+  )+ 
+  theme_minimal(16, my_font) + 
+  theme(legend.position = "none") + 
+  scale_color_viridis_d(begin = .3, end = .7) + 
+  scale_fill_viridis_d(begin = .3, end = .7)
+
+```
+
+
+
+To test whether the means of the paired variables are significantly different, put the two variables of each pair in `Pair()`, with `1` on the right side of the formula, just as would be done in the `t.test` function:
+
+```{r}
+#| label: pairedt
 tbl_sleep <- apa_htest(d_sleep, Pair(`Drug 1`, `Drug 2`) ~ 1)
 ```
 
@@ -174,19 +294,69 @@ apa_htest(d_sleep, Pair(`Drug 1`, `Drug 2`) ~ 1, effect_size = "d_z")
 
 ## Several pairs
 
-Join several pairs with `+` to get one row per pair. Their descriptive statistics are headed "First" and "Second" unless you set `pair_labels`. In this made-up study, anxiety and depression were measured before and after an intervention:
+In this made-up study, anxiety and depression were measured before and after an intervention designed specifically to reduce anxiety:
+
+
+```{r}
+#| label: data-several-pairs
+set.seed(1)
+d_prepost <- tibble(
+  `Anxiety Pre` = rnorm(40, 50, 10),
+  `Anxiety Post` = `Anxiety Pre` - rnorm(40, 6, 6),
+  `Depression Pre` = rnorm(40, 50, 10),
+  `Depression Post` = `Depression Pre` - rnorm(40, 1, 3)
+)
+```
+
+
+```{r}
+#| label: fig-several-pairs
+#| fig-cap: Mean Anxiety and Depression Before and After Intervention
+#| code-fold: true
+d_prepost |>
+  mutate(ID = row_number()) |>
+  pivot_longer(-ID, values_to = "Intensity") |>
+  separate(name, c("Mood", "Time")) |>
+  mutate(Time = factor(Time, levels = c("Pre", "Post"))) |>
+  ggplot(aes(Time, Intensity)) +
+  geom_line(aes(group = ID), color = "gray") +
+  geom_violin(
+    aes(fill = Time),
+    color = NA,
+    scale = "area",
+    width = .9,
+    alpha = .2
+  ) +
+  geom_point(aes(color = Time), pch = 16) +
+  stat_summary(fun.data = mean_ci,
+               position = position_nudge(c(-.1, .1)),
+               aes(color = Time)) +
+  stat_summary(
+    fun.data = mean_ci,
+    geom = "text",
+    aes(
+      color = Time,
+      hjust = ((Time == "Pre") - .5)  * 2.5 + .5,
+      label = after_stat(signs::signs(y, accuracy = .1))
+    ),
+    size = 0.8 * 16 / ggplot2::.pt
+  ) +
+  facet_grid(cols = vars(Mood)) +
+  theme_light(16, my_font) +
+  theme(legend.position = "none") +
+  scale_color_viridis_d(begin = .3, end = .7) +
+  scale_fill_viridis_d(begin = .3, end = .7)
+```
+
+
+
+To test several pairs of variables, join paired variables with `+` to get one row per pair. Their descriptive statistics are headed "First" and "Second" unless you set `pair_labels`.
 
 ```{r}
 #| label: tbl-several-pairs
 #| apa7-width: landscape
 #| tbl-cap: "Paired-Samples *t* Tests of Anxiety and Depression Before and After Treatment"
-set.seed(1)
-d_prepost <- tibble(
-  `Anxiety Pre` = rnorm(40, 50, 10),
-  `Anxiety Post` = `Anxiety Pre` - rnorm(40, 4, 6),
-  `Depression Pre` = rnorm(40, 50, 10),
-  `Depression Post` = `Depression Pre` - rnorm(40, 1, 6)
-)
+
 
 apa_htest(
   d_prepost,
@@ -206,15 +376,15 @@ With `test = "wilcoxon"`, the table shows each group's median (*Mdn*), the Wilco
 
 ```{r}
 #| label: tbl-wilcoxon
-#| tbl-cap: "Wilcoxon Rank-Sum Tests Comparing SAT Scores of Men and Women"
+#| tbl-cap: "Wilcoxon Rank-Sum Tests Comparing Negative Affect and Tense Arousal After a Sad Film and a Comedy"
 apa_htest(
-  d_sat,
-  `SAT-V` + `SAT-Q` ~ Gender,
+  d_film,
+  `Negative Affect` + `Tense Arousal` ~ Film,
   test = "wilcoxon",
   exact = FALSE
-) |> 
-  rename(`*Mdn*_Men` = `Men_*Mdn*`,
-         `*Mdn*_Women` = `Women_*Mdn*`)
+) |>
+  rename(`*Mdn*_Sad` = `Sad_*Mdn*`,
+         `*Mdn*_Comedy` = `Comedy_*Mdn*`)
 ```
 
 With ties in the data, `wilcox.test` cannot compute exact *p*-values and warns about it. `exact = FALSE` asks for the normal approximation without the warning.
@@ -279,32 +449,54 @@ To display all the correlations among a set of variables, use `apa_cor` (see the
 
 With `test = "chisq"`, each variable on the left is cross-tabulated with the variable on the right and tested for independence. The default effect size is Cramér's *V*. For 2 × 2 tables, `effect_size = "phi"` gives *φ*.
 
-The `survey` data in the MASS package [@ripleyModernApplied2002] has the answers of 237 statistics students to questions about themselves. Do women and men differ in how often they exercise or in which hand they write with?
+The `survey` data in the MASS package [@ripleyModernApplied2002] has the answers of 237 statistics students to questions about themselves, including which hand they write with, which hand is on top when they clap, and which arm is on top when they fold their arms. Do left-handed and right-handed writers differ in how they clap, how they fold their arms, or whether they smoke?
 
 ```{r}
 #| label: chisq
+#| warning: false
 d_survey <- MASS::survey |>
   as_tibble() |>
   transmute(
-    Sex,
-    Exercise = factor(Exer, levels = c("None", "Some", "Freq"),
-                      labels = c("None", "Some", "Frequent")),
-    `Writing Hand` = W.Hnd
+    `Writing Hand` = W.Hnd,
+    Clapping = factor(Clap,
+                      levels = c("Left", "Right", "Neither"),
+                      labels = c("Left hand on top", "Right hand on top", "Neither")),
+    `Arm Folding` = factor(Fold,
+                           levels = c("L on R", "R on L", "Neither"),
+                           labels = c("Left arm on top", "Right arm on top", "Neither")),
+    Smoker = factor(Smoke != "Never", labels = c("No", "Yes"))
   )
 
-tbl_chisq <- apa_htest(d_survey, Exercise + `Writing Hand` ~ Sex, test = "chisq")
+
 ```
+
+Descriptive statistics can be seen in @tbl-descriptives.
+
+```{r}
+#| label: tbl-descriptives
+#| tbl-cap: Variable Frequencies and Percentages by Writing Hand
+d_survey |> 
+  apa_descriptives(by = `Writing Hand`, missing = "row")
+```
+
+The formal significance tests are seen in @tbl-chisq.
 
 ```{r}
 #| label: tbl-chisq
-#| tbl-cap: Chi-Square Tests of Exercise and Writing Hand by Sex
-#| apa-note: !expr 'apa7::apa_note(tbl_chisq)'
-#| echo: fenced
-tbl_chisq
+#| tbl-cap: Chi-Square Tests of Clapping, Arm Folding, and Smoking by Writing Hand
+#| warning: false
+apa_htest(
+  d_survey,
+  Clapping + `Arm Folding` + Smoker ~ `Writing Hand`,
+  test = "chisq"
+) |> 
+  apa_flextable(note = TRUE)
 ```
 
 
-As in `chisq.test`, 2 × 2 tables (here, Writing Hand × Sex) use Yates's continuity correction, and the note says so. Use `correct = FALSE` to turn it off. If some expected counts are small, `chisq.test` warns that the chi-square approximation may be incorrect. To display the cell counts of one contingency table, use `apa_chisq` (see the [contingency tables article](chisquare.html)).
+
+
+Left-handed writers were much more likely than right-handed writers to clap with the left hand on top, but the two groups did not differ in how they folded their arms or in how many smoked. As in `chisq.test`, 2 × 2 tables (here, Smoker × Writing Hand) use Yates's continuity correction, and the note says so. Use `correct = FALSE` to turn it off. If some expected counts are small, `chisq.test` warns that the chi-square approximation may be incorrect. Here, only 18 students wrote with their left hand, so it warns for every table (the warnings are hidden with the `warning: false` chunk option). With so few cases in a group, Fisher's exact test, which `apa_chisq` offers, is safer. To display the cell counts of one contingency table, use `apa_chisq` (see the [contingency tables article](chisquare.html)).
 
 # Customizing Hypothesis Test Tables
 
@@ -314,24 +506,24 @@ As in `chisq.test`, 2 × 2 tables (here, Writing Hand × Sex) use Yates's contin
 
 ```{r}
 #| label: note-welch
-tbl_sat <- apa_htest(
-  d_sat,
-  `SAT-V` + `SAT-Q` ~ Gender,
+tbl_film <- apa_htest(
+  d_film,
+  `Positive Affect` + `Negative Affect` ~ Film,
   starred = "t"
 )
-apa_note(tbl_sat)
+apa_note(tbl_film)
 ```
 
-With [apaquarto](https://wjschne.github.io/apaquarto/), use `apa_note` in the `apa-note` chunk option with `!expr`. Chunk options are evaluated before the chunk runs, so make the table in an earlier chunk (as `tbl_sat` was made above) and display it in the chunk with the note:
+With [apaquarto](https://wjschne.github.io/apaquarto/), use `apa_note` in the `apa-note` chunk option with `!expr`. Chunk options are evaluated before the chunk runs, so make the table in an earlier chunk (as `tbl_film` was made above) and display it in the chunk with the note:
 
 ```{r}
-#| label: tbl-sat-note
+#| label: tbl-film-note
 #| apa7-width: landscape
 #| column: page-right
-#| tbl-cap: Welch's *t* Tests Comparing SAT Scores of Men and Women
-#| apa-note: !expr apa7::apa_note(tbl_sat)
+#| tbl-cap: Welch's *t* Tests Comparing Affect After a Sad Film and a Comedy
+#| apa-note: !expr apa7::apa_note(tbl_film)
 #| echo: fenced
-tbl_sat
+tbl_film
 ```
 
 Without apaquarto, `apa_flextable(tbl, note = TRUE)` puts the same note below the table. Do not combine it with the `apa-note` chunk option, or the note will appear twice.
@@ -339,9 +531,9 @@ Without apaquarto, `apa_flextable(tbl, note = TRUE)` puts the same note below th
 ```{r}
 #| label: tbl-note-flextable
 #| apa7-width: landscape
-#| tbl-cap: "Welch's *t* Tests Comparing SAT Scores of Men and Women With a Generated Note"
+#| tbl-cap: "Welch's *t* Tests Comparing Affect After a Sad Film and a Comedy With a Generated Note"
 #| column: page-right
-apa_flextable(tbl_sat, note = TRUE)
+apa_flextable(tbl_film, note = TRUE)
 ```
 
 The generated note is a starting point. With `collapse = NULL`, `apa_note` returns one sentence per element, so you can drop, reword, or add sentences.
@@ -356,8 +548,8 @@ The generated note is a starting point. With `collapse = NULL`, `apa_note` retur
 #| tbl-cap: "Welch's *t* Tests With Significant *p*-Values in Bold"
 #| column: page-right
 apa_htest(
-  d_sat,
-  `SAT-V` + `SAT-Q` ~ Gender,
+  d_film,
+  `Energetic Arousal` + `Tense Arousal` ~ Film,
   bolded = "p"
 )
 ```
@@ -370,8 +562,8 @@ apa_htest(
 #| label: tbl-fewer
 #| tbl-cap: "Welch's *t* Tests Without Descriptive Statistics or Effect Sizes"
 apa_htest(
-  d_sat,
-  `SAT-V` + `SAT-Q` ~ Gender,
+  d_film,
+  `Energetic Arousal` + `Tense Arousal` ~ Film,
   descriptives = FALSE,
   effect_size = "none"
 )
@@ -383,7 +575,7 @@ Variable names are converted to title case (e.g., `bdi` becomes Bdi). For better
 
 ## Missing data
 
-Each test uses the rows in which the outcome and the grouping (or predictor) variable are observed, so rows can have different sample sizes. In `sat.act`, for example, 13 people did not report an SAT Quantitative score, so the SAT Quantitative tests above use fewer people than the ACT and SAT Verbal tests. Paired tests use the rows in which both variables of the pair are observed.
+Each test uses the rows in which the outcome and the grouping (or predictor) variable are observed, so rows can have different sample sizes. In `affect`, for example, state anxiety after the film was measured in only one of the two studies, so the test of State Anxiety in the first table uses fewer people than the tests of the other mood scales. Paired tests use the rows in which both variables of the pair are observed.
 
 # Test Results Already Computed
 
@@ -412,12 +604,12 @@ Effect sizes, however, are computed from what the objects keep, and that is not 
 | Chi-square test of independence | Cramér's *V* (or *&phi;*, or Cohen's *w*), exactly, from the observed table |
 | Wilcoxon tests | None, because the group sizes are not kept |
 
-For two groups, the approximation can be noticeably off when the groups differ in size or variance, as men (247) and women (453) do in `sat.act`. The note says that it is an approximation:
+For two groups, the approximation can be noticeably off when the groups differ in size or variance. Negative affect varied much more after the sad film (*SD* = 5.35) than after the comedy (*SD* = 2.88), so the approximate *d* here is 1.84, rather than the 1.60 computed from the data in the first table. The note says that it is an approximation:
 
 ```{r}
 #| label: tbl-htest-object-welch
-#| tbl-cap: "Welch's *t* Test of SAT-Q Scores by Gender"
-t.test(`SAT-Q` ~ Gender, data = d_sat) |>
+#| tbl-cap: "Welch's *t* Test of Negative Affect by Film"
+t.test(`Negative Affect` ~ Film, data = d_film) |>
   apa_htest() |>
   apa_flextable(note = TRUE)
 ```

@@ -1969,6 +1969,11 @@ apa_parameters.glmmTMB <- function(
 
   d_r <- NULL
   random_abbreviations <- NULL
+  # Models without random effects (e.g., a beta regression with a dispersion
+  # formula) have no random-effect rows
+  if (random && length(insight::find_random(fit, flatten = TRUE)) == 0) {
+    random <- FALSE
+  }
   if (random) {
     d_r <- parameters::model_parameters(fit, effects = "random", ci = NULL) |>
       tibble::as_tibble()
@@ -2781,6 +2786,15 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
+  # Quantile regression models: compared by R1 and AIC, without tests
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, "rq")))) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- c("R1", "AIC")
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
 
   # List names label the models ("Model 1", ... if unnamed)
   names(fit) <- model_names(fit)
@@ -2998,6 +3012,16 @@ apa_performance.lm <- function(
     d <- dplyr::rename(d, R2_McFadden = "R2")
   }
 
+  format_performance(d, metrics, column_formats)
+}
+
+#' Format a one-row tibble of model performance metrics
+#' @param d tibble of metrics (e.g., from [performance::model_performance()])
+#' @param metrics names of the metrics to show, in order
+#' @keywords internal
+#' @noRd
+format_performance <- function(d, metrics, column_formats) {
+  header <- name <- NULL
   # GLMs report a pseudo-R2 under its own name
   pr2 <- use_pseudo_r2(d, column_formats)
   d <- pr2$data
@@ -3136,6 +3160,8 @@ use_pseudo_r2 <- function(data, column_formats) {
     R2_Nagelkerke = "Nagelkerke",
     R2_McFadden = "McFadden",
     R2_CoxSnell = "Cox\u2013Snell",
+    # Beta regression: Ferrari and Cribari-Neto's pseudo-R2
+    R2_pseudo = "pseudo",
     # Mixed models: variance explained by the fixed effects
     R2_marginal = "marginal"
   )
@@ -3168,7 +3194,11 @@ use_pseudo_r2 <- function(data, column_formats) {
   definitions <- c(
     R2_Tjur = paste0("Tjur's coefficient of discrimination ", cite("tjurCoefficientsDeterminationLogistic2009")),
     R2_Nagelkerke = paste0("Nagelkerke's pseudo-*R*^2^ ", cite("nagelkerkeNoteGeneralDefinition1991")),
-    R2_McFadden = paste0("McFadden's pseudo-*R*^2^ ", cite("mcfaddenConditionalLogitAnalysis1974"))
+    R2_McFadden = paste0("McFadden's pseudo-*R*^2^ ", cite("mcfaddenConditionalLogitAnalysis1974")),
+    R2_pseudo = paste0(
+      "pseudo-*R*^2^, the squared correlation of the linear predictor and the link-transformed outcome ",
+      cite("ferrariBetaRegressionModelling2004")
+    )
   )
   if (
     found %in% names(definitions) &&
@@ -3196,7 +3226,7 @@ use_pseudo_r2 <- function(data, column_formats) {
 #' @noRd
 has_fixed_dispersion <- function(fit) {
   # Nested mixed models are also compared with likelihood ratio tests
-  if (inherits(fit, c("polr", "clm", "multinom", "zeroinfl", "hurdle", "merMod", "glmmTMB", "lme"))) {
+  if (inherits(fit, c("polr", "clm", "multinom", "zeroinfl", "hurdle", "merMod", "glmmTMB", "lme", "coxph", "betareg"))) {
     return(TRUE)
   }
   if (!inherits(fit, "glm")) {
@@ -3214,6 +3244,8 @@ has_fixed_dispersion <- function(fit) {
 #' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
 #' @details
 #' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
+#'
+#' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^ and *AIC*, without tests.
 #'
 #' Mixed models (`lme4::lmer` and `lme4::glmer`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -3284,12 +3316,21 @@ apa_performance_comparison <- function(
   use_lrt <- all(purrr::map_lgl(models, has_fixed_dispersion))
   # Nested tests are not well defined for GAMs with penalized smooths
   is_gam <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gam")))
+  # Quantile regression models are compared by R1 and AIC, without tests
+  is_rq <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rq")))
   # Mixed models have marginal and conditional R2
   is_mixed <- all(purrr::map_lgl(models, \(m) inherits(m, c("merMod", "glmmTMB", "lme"))))
   conditional_r2 <- if (is_mixed) c("R2_conditional", "deltaR2_conditional")
 
   if (is.null(metrics) && is_gam) {
     metrics <- c("R2", "deltaR2", "AIC")
+  }
+  if (is_rq) {
+    if (is.null(metrics)) {
+      metrics <- c("R1", "AIC")
+    } else if (any(metrics == "all")) {
+      metrics <- c("R1", "AIC", "BIC")
+    }
   }
   if (is.null(metrics)) {
     metrics <- if (use_lrt) {
@@ -3317,13 +3358,20 @@ apa_performance_comparison <- function(
     )
   }
 
-  if (length(.dots[[1]]) > 1) {
+  if (is_rq) {
+    cp <- dplyr::bind_rows(purrr::map(models, rq_performance))
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "rq", .before = 1)
+  } else if (length(.dots[[1]]) > 1) {
 
     cp <- muffle_backtick_warning(performance::compare_performance(..., metrics = "all")) |>
       tibble::as_tibble()
-    # Multinomial models report McFadden's R2 as R2
+    # Multinomial models report McFadden's R2 as R2, and beta regression
+    # models report Ferrari and Cribari-Neto's pseudo-R2 as R2
     if (all(purrr::map_lgl(models, \(m) inherits(m, "multinom"))) && "R2" %in% colnames(cp)) {
       cp <- dplyr::rename(cp, R2_McFadden = "R2")
+    }
+    if (all(purrr::map_lgl(models, \(m) inherits(m, "betareg"))) && "R2" %in% colnames(cp)) {
+      cp <- dplyr::rename(cp, R2_pseudo = "R2")
     }
 
     pr2 <- use_pseudo_r2(cp, column_formats)

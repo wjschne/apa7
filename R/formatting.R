@@ -1603,6 +1603,25 @@ the$columns <- list(
     latex = "$R^2$",
     formatter = the$trim_leading_zero
   ),
+  R1 = column_format(
+    name = "R1",
+    header = "*R*^1^",
+    latex = "$R^1$",
+    formatter = the$trim_leading_zero,
+    abbreviation = paste0(
+      "Koenker",
+      intToUtf8(8211),
+      "Machado goodness of fit ",
+      cite("koenkerGoodnessFitRelated1999")
+    )
+  ),
+  Concordance = column_format(
+    name = "Concordance",
+    header = "*C*",
+    latex = "$C$",
+    formatter = the$trim_leading_zero,
+    abbreviation = paste0("concordance index ", cite("harrellEvaluatingYieldMedical1982"))
+  ),
   R2_adjusted = column_format(
     name = "R2_adjusted",
     header = "adj*R*^2^",

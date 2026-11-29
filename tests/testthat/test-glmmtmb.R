@@ -118,3 +118,18 @@ test_that("apa_flextable keeps mixed-model labels and part headings as made", {
   labels_list <- apa_flextable(apa_parameters(list(fit_lmer0, fit_lmer)))$body$dataset[[2]]
   expect_true("\u2003Subject" %in% labels_list)
 })
+
+test_that("glmmTMB models without random effects have no random-effect rows", {
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("betareg")
+  data("ReadingSkills", package = "betareg")
+  fit <- glmmTMB::glmmTMB(
+    accuracy ~ iq,
+    dispformula = ~ iq,
+    family = glmmTMB::beta_family(),
+    data = ReadingSkills
+  )
+  tbl <- apa_parameters(fit)
+  expect_equal(tbl$Variable[c(1, 4)], c("Conditional model", "Dispersion model"))
+  expect_false(any(grepl("Random effects", tbl$Variable, fixed = TRUE)))
+})

@@ -634,6 +634,8 @@ parameters_note_record <- function(
     count_zero = note$count_zero,
     meta = note$meta,
     gam = note$gam,
+    # Sentences written by the method for its kind of model
+    model_sentences = note$model_sentences,
     starred = isTRUE(starred),
     bolded = isTRUE(bolded),
     performance = NULL,
@@ -702,6 +704,7 @@ merge_parameters_note_records <- function(
     count_zero = merge_count_zero_records(purrr::compact(purrr::map(records, "count_zero"))),
     meta = purrr::compact(purrr::map(records, "meta"))[1][[1]],
     gam = purrr::compact(purrr::map(records, "gam"))[1][[1]],
+    model_sentences = pick("model_sentences"),
     starred = any(purrr::map_lgl(records, "starred")),
     bolded = any(purrr::map_lgl(records, "bolded")),
     performance = performance_headers,
@@ -777,6 +780,9 @@ parameters_note_sentences <- function(record) {
 
   # Smoothing parameters and smooth-term tests of GAMs (mgcv)
   sentences <- c(sentences, gam_note_sentences(record$gam))
+
+  # Sentences written by the method (e.g., Cox and quantile regression)
+  sentences <- c(sentences, record$model_sentences)
 
   # Measure and model of meta-regressions (metafor)
   sentences <- c(sentences, meta_note_sentences(record$meta))

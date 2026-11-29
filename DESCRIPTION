@@ -45,6 +45,7 @@ Imports:
     tidyselect (>= 1.2.0)
 Suggests: 
     afex,
+    betareg,
     bsicons,
     bslib,
     car,
@@ -71,6 +72,7 @@ Suggests:
     ordinal,
     pbkrtest,
     pscl,
+    quantreg,
     quarto,
     ragg,
     rclipboard,
@@ -79,6 +81,7 @@ Suggests:
     sandwich,
     shinyWidgets,
     spelling,
+    survival,
     svglite,
     testthat (>= 3.0.0),
     tippy,
