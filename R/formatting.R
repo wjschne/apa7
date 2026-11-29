@@ -1741,6 +1741,13 @@ the$columns <- list(
     formatter = the$number_formatter,
     abbreviation = "residual standard deviation"
   ),
+  Sigma_robust = column_format(
+    name = "Sigma_robust",
+    header = "*s*~robust~",
+    latex = "$s_{\\text{robust}}$",
+    formatter = the$number_formatter,
+    abbreviation = "robust residual scale"
+  ),
   Std_Coefficient = column_format(
     name = "Std_Coefficient",
     header = "&beta;",

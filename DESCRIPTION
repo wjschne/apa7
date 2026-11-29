@@ -75,6 +75,7 @@ Suggests:
     quantreg,
     quarto,
     ragg,
+    robustbase,
     rclipboard,
     readr,
     rmarkdown,

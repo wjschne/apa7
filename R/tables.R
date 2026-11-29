@@ -1014,6 +1014,11 @@ apa_flextable <- function(
 ) {
   # Correlation tables from apa_cor() are laid out by cor_layout()
   cor_layout_record <- attr(data, "apa7_cor_layout", exact = TRUE)
+  # Read before the data are changed: dplyr::mutate() drops the attributes
+  # of data frames that are not tibbles (e.g., lists of models from
+  # apa_parameters(), of class grouped_data)
+  note_source <- data
+  rule_above <- attr(data, "rule_above", exact = TRUE)
   table_width <- resolve_table_width(table_width)
   if (is.null(line_spacing)) {
     line_spacing <- the$line_spacing
@@ -1293,7 +1298,7 @@ apa_flextable <- function(
   # Tables such as apa_loadings() name rows that need a rule above them
   ft <- add_rule_above(
     ft,
-    attr(data, "rule_above", exact = TRUE),
+    rule_above,
     border_color = border_color,
     border_width = border_width
   )
@@ -1309,7 +1314,7 @@ apa_flextable <- function(
   }
 
   # Added last so that the note does not affect column widths
-  text <- note_text(data, note)
+  text <- note_text(note_source, note)
   ft <- add_note_footer(
     ft,
     text,
@@ -2786,6 +2791,16 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
+  # Robust regressions fit with rlm: compared by the robust scale, without
+  # tests
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, "rlm")))) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- "Sigma_robust"
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
   # Quantile regression models: compared by R1 and AIC, without tests
   if (all(purrr::map_lgl(fit, \(m) inherits(m, "rq")))) {
     if (missing(performance_parameters)) {
@@ -3162,6 +3177,8 @@ use_pseudo_r2 <- function(data, column_formats) {
     R2_CoxSnell = "Cox\u2013Snell",
     # Beta regression: Ferrari and Cribari-Neto's pseudo-R2
     R2_pseudo = "pseudo",
+    # Robust regression (lmrob): Renaud and Victoria-Feser's robust R2
+    R2_robust = "robust",
     # Mixed models: variance explained by the fixed effects
     R2_marginal = "marginal"
   )
@@ -3198,7 +3215,8 @@ use_pseudo_r2 <- function(data, column_formats) {
     R2_pseudo = paste0(
       "pseudo-*R*^2^, the squared correlation of the linear predictor and the link-transformed outcome ",
       cite("ferrariBetaRegressionModelling2004")
-    )
+    ),
+    R2_robust = paste0("robust *R*^2^ ", cite("renaudRobustCoefficientDetermination2010"))
   )
   if (
     found %in% names(definitions) &&
@@ -3244,6 +3262,8 @@ has_fixed_dispersion <- function(fit) {
 #' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
 #' @details
 #' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
+#'
+#' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
 #'
 #' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^ and *AIC*, without tests.
 #'
@@ -3332,6 +3352,20 @@ apa_performance_comparison <- function(
       metrics <- c("R1", "AIC", "BIC")
     }
   }
+  # Robust regressions: lmrob models with robust Wald tests, and rlm models
+  # (whose F tests are not robust) without tests
+  is_lmrob <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lmrob")))
+  is_rlm <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rlm")))
+  if (is_lmrob) {
+    if (is.null(metrics)) {
+      metrics <- c("R2", "deltaR2", "Chi2", "df", "p")
+    } else if (any(metrics == "all")) {
+      metrics <- c("R2", "deltaR2", "R2_adjusted", "Sigma_robust", "Chi2", "df", "p")
+    }
+  }
+  if (is_rlm && (is.null(metrics) || any(metrics == "all"))) {
+    metrics <- "Sigma_robust"
+  }
   if (is.null(metrics)) {
     metrics <- if (use_lrt) {
       c("R2", "deltaR2", conditional_r2, "Chi2", "df", "p")
@@ -3361,6 +3395,16 @@ apa_performance_comparison <- function(
   if (is_rq) {
     cp <- dplyr::bind_rows(purrr::map(models, rq_performance))
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "rq", .before = 1)
+  } else if (is_rlm || is_lmrob) {
+    cp <- dplyr::bind_rows(purrr::map(models, robust_performance))
+    if (is_lmrob) {
+      cp <- dplyr::bind_cols(cp, lmrob_wald_tests(models))
+      cp$deltaR2 <- c(cp$R2_robust[1], diff(cp$R2_robust))
+      pr2 <- use_pseudo_r2(cp, column_formats)
+      cp <- pr2$data
+      column_formats <- pr2$column_formats
+    }
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
   } else if (length(.dots[[1]]) > 1) {
 
     cp <- muffle_backtick_warning(performance::compare_performance(..., metrics = "all")) |>

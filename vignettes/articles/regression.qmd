@@ -410,6 +410,33 @@ apa_performance(fit_gam)
 
 The smooth terms are shrunk toward simpler shapes, so nested GAMs cannot be compared with the usual *F* or likelihood ratio tests. Lists of GAMs are compared by *R*^2^ and *AIC* instead.
 
+# Robust Regression
+
+A few unusual cases can pull an ordinary regression line toward them. Robust regression gives each case a weight from 0 to 1 that shrinks as its residual grows, so that cases far from the rest have little influence. The `Davis` data set in the carData package, from a study of body image [@davisBodyImageWeight1990], has the measured and self-reported weights (in kilograms) of 183 men and women who exercise regularly. One woman's measured weight is a data entry error: her weight and height were swapped, so her measured weight is 166 kg, though she reported 56 kg. Here, reported weight depends on measured weight and sex, fit by ordinary least squares (OLS) and by MM-estimation with `robustbase::lmrob`:
+
+```{r}
+#| label: tbl-robust
+#| tbl-cap: "Ordinary and Robust Regressions of Reported Weight on Measured Weight and Sex"
+d_weight <- carData::Davis |>
+  transmute(
+    `Reported Weight` = repwt,
+    `Measured Weight` = weight,
+    Sex = factor(sex, levels = c("F", "M"), labels = c("Female", "Male"))
+  ) |>
+  tidyr::drop_na()
+
+fit_ols <- lm(`Reported Weight` ~ `Measured Weight` * Sex, data = d_weight)
+fit_robust <- robustbase::lmrob(`Reported Weight` ~ `Measured Weight` * Sex, data = d_weight)
+
+# The R2 of OLS and robust fits are different statistics, so they are left out
+apa_parameters(list(OLS = fit_ols, Robust = fit_robust), performance_parameters = NA) |>
+  apa_flextable(row_title_column = Model, note = TRUE)
+```
+
+The one error ruins the OLS fit: women's reported weights seem to rise by only 0.26 kg per kilogram of measured weight, and men's seem to rise much faster, a large and significant interaction. The robust fit gives the case almost no weight and shows what the rest of the data say: reported weight rose by about 0.95 kg per kilogram for both sexes, with no interaction. The note names the estimator and says how many cases had almost no influence. Standardized coefficients are not shown for robust fits, because standardizing with the ordinary standard deviations does not match them.
+
+`MASS::rlm` fits robust regressions as well, by M-estimation with Huber weights by default (or `method = "MM"`). `apa_performance` gives the robust *R*^2^ and residual scale of `lmrob` models (and the robust scale of `rlm` models), and nested `lmrob` models are compared with robust Wald tests. Robust regression does not fix the data: here, the better course is to correct the error, which gives nearly the same estimates as the robust fit. Robust regression protects against errors and unusual cases that cannot be found or fixed.
+
 # Quantile Regression
 
 Ordinary regression models the mean of the outcome. Quantile regression (`quantreg::rq`) models a quantile instead, such as the median, which is less affected by outliers, or the lower and upper quartiles, which show whether predictors matter more for low or high scorers. Here, self-reported ACT scores in the `sat.act` data set [@revellePsychProceduresPsychological2026] depend on education (from 0, less than 12 years, to 5, a graduate degree) and gender, at the 25th, 50th, and 75th percentiles (`tau = c(.25, .5, .75)`):

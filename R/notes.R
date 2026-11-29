@@ -636,6 +636,7 @@ parameters_note_record <- function(
     gam = note$gam,
     # Sentences written by the method for its kind of model
     model_sentences = note$model_sentences,
+    robust_low = note$robust_low,
     starred = isTRUE(starred),
     bolded = isTRUE(bolded),
     performance = NULL,
@@ -705,6 +706,7 @@ merge_parameters_note_records <- function(
     meta = purrr::compact(purrr::map(records, "meta"))[1][[1]],
     gam = purrr::compact(purrr::map(records, "gam"))[1][[1]],
     model_sentences = pick("model_sentences"),
+    robust_low = unlist(purrr::map(records, "robust_low")),
     starred = any(purrr::map_lgl(records, "starred")),
     bolded = any(purrr::map_lgl(records, "bolded")),
     performance = performance_headers,
@@ -783,6 +785,7 @@ parameters_note_sentences <- function(record) {
 
   # Sentences written by the method (e.g., Cox and quantile regression)
   sentences <- c(sentences, record$model_sentences)
+  sentences <- c(sentences, robust_low_sentence(record$robust_low))
 
   # Measure and model of meta-regressions (metafor)
   sentences <- c(sentences, meta_note_sentences(record$meta))

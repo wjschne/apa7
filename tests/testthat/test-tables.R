@@ -1187,3 +1187,13 @@ test_that("header_align_vertical aligns the header of every table", {
     expect_true(all(ft$header$styles$cells$vertical.align$data == va), label = va)
   }
 })
+
+test_that("apa_flextable adds the note of a list of models", {
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- lm(mpg ~ wt + hp, data = mtcars)
+  tbl <- apa_parameters(list(m1, m2))
+  ft <- apa_flextable(tbl, note = TRUE)
+  footer <- flextable::information_data_chunk(ft)
+  footer <- paste(footer$txt[footer$.part == "footer"], collapse = "")
+  expect_match(footer, "change in", fixed = TRUE)
+})

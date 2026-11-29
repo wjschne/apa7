@@ -29,6 +29,8 @@ format model comparison metrics in APA style
 \details{
 Nested models are compared with \emph{F} tests (\code{\link[performance:test_wald]{performance::test_wald()}}) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests (\code{\link[performance:test_likelihoodratio]{performance::test_likelihoodratio()}}) are used. For GLMs, \code{R2} is the pseudo-\emph{R}^2^ that \code{\link[performance:r2]{performance::r2()}} selects for the model family, and the header names it (e.g., \emph{R}^2^~Tjur~).
 
+Robust regression models fit with \code{robustbase::lmrob} are compared with robust Wald tests (\code{\link[robustbase:anova.lmrob]{robustbase::anova.lmrob()}}), and \code{R2} is the robust \emph{R}^2^; models fit with \code{MASS::rlm} are compared by the robust residual scale, without tests.
+
 Cox proportional hazards models (\code{survival::coxph}) are compared with likelihood ratio tests, and \code{R2} is Nagelkerke's pseudo-\emph{R}^2^. So are beta regression models (\code{betareg::betareg}), with Ferrari and Cribari-Neto's pseudo-\emph{R}^2^. Quantile regression models (\code{quantreg::rq}) are compared by the Koenker-Machado \emph{R}^1^ and \emph{AIC}, without tests.
 
 Mixed models (\code{lme4::lmer} and \code{lme4::glmer}) are compared with likelihood ratio tests. \code{R2} is the marginal \emph{R}^2^ (variance explained by the fixed effects), and by default the conditional \emph{R}^2^ (fixed and random effects) and its change (\code{R2_conditional}, \code{deltaR2_conditional}) are shown too, because adding random effects changes the conditional but not the marginal \emph{R}^2^.
