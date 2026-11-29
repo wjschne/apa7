@@ -253,6 +253,24 @@ apa_parameters(glmer_va)
 
 Each point of trait anger multiplies the odds of endorsing an item by about 1.06. Scolding and shouting are endorsed less often than cursing, reactions are endorsed less often when the respondent is to blame than when someone else is, and people are less likely to say they would *do* something than that they would *want* to. The random-effect *SD*s are on the log-odds scale and show that people differ much more than items do, after the item characteristics are taken into account.
 
+# Ordinal Mixed Models
+
+The logistic model above counted "perhaps" as "no", but people answered each `VerbAgg` item with one of three ordered responses: no, perhaps, or yes. Ordinal mixed models (cumulative link mixed models fit with `ordinal::clmm`) keep all three:
+
+```{r}
+#| label: tbl-verbagg-ordinal
+#| tbl-cap: "Ordinal Mixed Model of Responses to Verbally Aggressive Reactions"
+clmm_va <- ordinal::clmm(
+  resp ~ Anger + Gender + Behavior + Mode + Situation +
+    (1 | Person) + (1 | Item),
+  data = d_va
+)
+apa_parameters(clmm_va) |>
+  apa_flextable(note = TRUE)
+```
+
+The predictors and thresholds are displayed as for ordinal models without random effects (`ordinal::clm`), and the random effects as for `lme4` models. The exponentiated coefficients are cumulative odds ratios (*OR*): the multiplicative change in the odds of a higher response (perhaps or yes rather than no, and yes rather than no or perhaps). Each point of trait anger multiplies these odds by about 1.08, and the other effects point the same way as in the logistic model. The thresholds (cutpoints) are the boundaries between the response categories on the logit scale, and they are not tested. `apa_performance` gives the marginal and conditional *R*^2^, and nested models are compared with likelihood ratio tests.
+
 # Count Outcomes with glmmTMB
 
 Counts often vary more than a Poisson model allows (overdispersion) or have more zeros than it predicts. The [glmmTMB](https://glmmtmb.github.io/glmmTMB/) package fits mixed models for such data, including negative binomial models and models with a separate zero-inflation part. `apa_parameters` displays them like `glmer` models.

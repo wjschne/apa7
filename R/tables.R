@@ -2771,7 +2771,7 @@ apa_parameters.list <- function(
   # Mixed models also show the conditional R2 and its change by default
   if (
     missing(performance_parameters) &&
-      all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme"))))
+      all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
   ) {
     performance_parameters <- c(
       "R2",
@@ -3244,7 +3244,7 @@ use_pseudo_r2 <- function(data, column_formats) {
 #' @noRd
 has_fixed_dispersion <- function(fit) {
   # Nested mixed models are also compared with likelihood ratio tests
-  if (inherits(fit, c("polr", "clm", "multinom", "zeroinfl", "hurdle", "merMod", "glmmTMB", "lme", "coxph", "survreg", "betareg"))) {
+  if (inherits(fit, c("polr", "clm", "multinom", "zeroinfl", "hurdle", "merMod", "glmmTMB", "lme", "clmm", "coxph", "survreg", "betareg"))) {
     return(TRUE)
   }
   if (!inherits(fit, "glm")) {
@@ -3344,7 +3344,7 @@ apa_performance_comparison <- function(
   # Quantile regression models are compared by R1 and AIC, without tests
   is_rq <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rq")))
   # Mixed models have marginal and conditional R2
-  is_mixed <- all(purrr::map_lgl(models, \(m) inherits(m, c("merMod", "glmmTMB", "lme"))))
+  is_mixed <- all(purrr::map_lgl(models, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
   conditional_r2 <- if (is_mixed) c("R2_conditional", "deltaR2_conditional")
 
   if (is.null(metrics) && is_gam) {

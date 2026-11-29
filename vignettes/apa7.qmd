@@ -17,6 +17,7 @@ vignette: >
 #| label: setup
 #| include: false
 library(apa7)
+apa7_defaults(line_spacing = 1.5)
 ```
 
 The apa7 package makes tables in the style of the *Publication Manual of the American Psychological Association* (7th edition). Most of its functions take a fitted model or a data frame and return a finished table: regression coefficients, ANOVA source tables, descriptive statistics, correlations, reliability, factor loadings, marginal means, meta-analyses, and more. It also has functions for formatting numbers and statistics in APA style, in tables and in text.
@@ -125,7 +126,7 @@ A list of nested models gives one table, with the change in *R*^2^:
 apa_parameters(list(
   lm(ACT ~ Verbal, data = d_sat),
   lm(ACT ~ Verbal + Quantitative, data = d_sat)
-))
+), performance_layout = "rows")
 ```
 
 # APA Style Outside of Tables

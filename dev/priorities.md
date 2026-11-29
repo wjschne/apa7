@@ -190,7 +190,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `cglm`
 - [x] `clm`: `apa_parameters()`, `apa_performance()`
 - [ ] `clm2`
-- [ ] `clmm`
+- [x] `clmm`: `apa_parameters()`, `apa_performance()` (2026-11-29)
 - [ ] `clmm2`
 - [ ] `clogit`: gives an error (it would otherwise inherit the Cox table, with hazard-ratio labels for what are odds ratios)
 - [ ] `coeftest`
