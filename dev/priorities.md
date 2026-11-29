@@ -101,7 +101,7 @@ Roughly in order of how often they appear in APA-style papers. `apa_parameters()
   - [x] Multinomial logistic regression (`nnet::multinom`): one block of coefficients per outcome category, with McFadden's *R*^2^ and likelihood ratio tests for comparisons
   - [x] Zero-inflated and hurdle count models outside mixed models (`pscl::zeroinfl`, `pscl::hurdle`): count and zero models under headings, only the count model exponentiated, LR tests for comparisons
   - [x] Cox proportional hazards models (`survival::coxph`): hazard ratios, *N* and events in the note, Nagelkerke's *R*^2^ and concordance, likelihood ratio comparisons (2026-11-28)
-  - [ ] Parametric survival models (`survival::survreg`)
+  - [x] Parametric survival models (`survival::survreg`): time ratios, Log(scale) row (tested for Weibull models), distribution, *N*, and events in the note, Nagelkerke's *R*^2^ and concordance, likelihood ratio comparisons (2026-11-29)
   - [x] Quantile regression (`quantreg::rq`): single and several quantiles (spanners or rows), `se` argument, Koenker–Machado *R*^1^, lists compared by *R*^1^ and *AIC* (2026-11-28)
   - [x] Robust regression (`MASS::rlm`, `robustbase::lmrob`) (done 2026-11-29; the plan is kept for reference). Differences from the plan: the robust scale is a new `Sigma_robust` column (*s*~robust~), because performance's `Sigma` for `rlm` is the ordinary residual *SD*; the example regresses reported weight on measured weight (the swapped case is then a high-leverage point); and lists of models give the number of down-weighted cases in one sentence. Plan (2026-11-29):
     - Why now: `rlm` objects inherit from `lm`, so `apa_parameters(rlm_fit)` already gives an ordinary-looking table (with an OLS-style *&beta;*) and nothing in the note says that the fit is robust. `lmrob` objects do not inherit from `lm`, so `apa_parameters()` gives an error.
@@ -145,6 +145,263 @@ Roughly in order of how often they appear in APA-style papers. `apa_parameters()
   - [x] Subgroup analyses with `apa_subgroups()`: estimate per subgroup and the test of subgroup differences (separate or common *&tau;*^2^)
   - [x] Publication bias with `apa_publication_bias()`: Egger's test (with limit estimate), rank correlation test, trim and fill, and fail-safe *N* (`rma` models only)
 - [ ] Bayesian models (`brms`, `rstanarm`) via `bayestestR` (on hold until the other major easystats analyses are supported)
+
+## Models supported by parameters
+
+The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 31 that apa7 supports checked. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
+
+- [ ] `aareg`
+- [x] `afex_aov`: `apa_anova()`, `apa_parameters()`
+- [ ] `AKP`
+- [ ] `Anova.mlm`
+- [ ] `anova.rms`
+- [x] `aov`: `apa_anova()`, `apa_parameters()`
+- [x] `aovlist`: `apa_anova()`, `apa_parameters()`
+- [ ] `Arima`
+- [ ] `asym`
+- [ ] `averaging`
+- [ ] `bamlss`
+- [ ] `bamlss.frame`
+- [ ] `bayesQR`
+- [ ] `bayesx`
+- [ ] `BBmm`
+- [ ] `BBreg`
+- [ ] `bcplm`
+- [ ] `betamfx`
+- [ ] `betaor`
+- [x] `betareg`: `apa_parameters()`, `apa_performance()`
+- [ ] `BFBayesFactor`
+- [ ] `bfsl`
+- [ ] `BGGM`
+- [ ] `bife`
+- [ ] `bifeAPEs`
+- [ ] `bigglm`
+- [ ] `biglm`
+- [ ] `blavaan`: Bayesian lavaan; on hold with the other Bayesian models
+- [ ] `blrm`
+- [ ] `bracl`
+- [ ] `brglm`
+- [ ] `brmsfit`: Bayesian; on hold
+- [ ] `brmultinom`
+- [ ] `btergm`
+- [ ] `censReg`
+- [ ] `cgam`
+- [ ] `cgamm`
+- [ ] `cglm`
+- [x] `clm`: `apa_parameters()`, `apa_performance()`
+- [ ] `clm2`
+- [ ] `clmm`
+- [ ] `clmm2`
+- [ ] `clogit`: gives an error (it would otherwise inherit the Cox table, with hazard-ratio labels for what are odds ratios)
+- [ ] `coeftest`
+- [ ] `complmrob`
+- [ ] `confusionMatrix`
+- [ ] `coxme`
+- [x] `coxph`: `apa_parameters()`, `apa_performance()`
+- [ ] `coxph.penal`: inherits from `coxph`; untested
+- [ ] `coxph_weightit`
+- [ ] `coxr`
+- [ ] `cpglm`
+- [ ] `cpglmm`
+- [ ] `crch`
+- [ ] `crq`
+- [ ] `crqs`
+- [ ] `crr`
+- [ ] `dep.effect`
+- [ ] `DirichletRegModel`
+- [ ] `draws`
+- [ ] `drc`
+- [ ] `eglm`
+- [ ] `elm`
+- [ ] `emmGrid`
+- [ ] `epi.2by2`
+- [ ] `ergm`
+- [x] `estimate_contrasts`: `apa_contrasts()`
+- [x] `estimate_means`: `apa_means()`
+- [x] `estimate_slopes`: `apa_slopes()`
+- [ ] `externVar`
+- [ ] `externX`
+- [ ] `fdm`
+- [ ] `feglm`
+- [ ] `feis`
+- [ ] `felm`
+- [ ] `fitdistr`
+- [ ] `fixest`: planned with GEE and panel models
+- [ ] `flac`
+- [ ] `flexsurvreg`
+- [ ] `flic`
+- [x] `gam`: `apa_parameters()`, `apa_performance()` (mgcv; also `bam`)
+- [ ] `Gam`
+- [ ] `gamlss`
+- [ ] `gamm`
+- [ ] `gamm4`
+- [ ] `garch`
+- [ ] `gbm`
+- [ ] `gee`: planned with GEE and panel models
+- [ ] `geeglm`: planned with GEE and panel models
+- [ ] `ggcomparisons`
+- [ ] `glht`
+- [ ] `glimML`
+- [x] `glm`: `apa_parameters()`, `apa_performance()` (also `MASS::glm.nb`)
+- [ ] `Glm`
+- [ ] `glm_weightit`
+- [x] `glmerMod`: through the `merMod` methods
+- [ ] `glmgee`
+- [ ] `glmm`
+- [ ] `glmmadmb`
+- [ ] `glmmPQL`: `apa_parameters()` gives an error that suggests `lme4::glmer()` or glmmTMB
+- [x] `glmmTMB`: `apa_parameters()`, `apa_performance()`
+- [ ] `glmrob`
+- [ ] `glmRob`
+- [ ] `glmx`
+- [ ] `gls`
+- [ ] `gmnl`
+- [ ] `hglm`
+- [ ] `HLfit`
+- [x] `htest`: `apa_htest()`
+- [x] `hurdle`: `apa_parameters()`, `apa_performance()`
+- [ ] `iv_robust`
+- [ ] `ivFixed`
+- [ ] `ivprobit`
+- [ ] `ivreg`: planned with GEE and panel models
+- [ ] `joint`
+- [x] `lavaan`: `apa_parameters()`, `apa_performance()`, `apa_loadings()`, `apa_factor_cor()`
+- [ ] `lcmm`
+- [x] `lm`: `apa_parameters()`, `apa_performance()`, `apa_anova()`
+- [ ] `lm_robust`
+- [x] `lme`: `apa_parameters()`, `apa_performance()`
+- [x] `lmerMod`: through the `merMod` methods
+- [x] `lmerModLmerTest`: through the `merMod` methods; `apa_anova()`
+- [ ] `lmodel2`
+- [x] `lmrob`: `apa_parameters()`, `apa_performance()`
+- [ ] `lmRob`
+- [ ] `logistf`
+- [ ] `logitmfx`
+- [ ] `logitor`
+- [ ] `logitr`
+- [ ] `LORgee`
+- [ ] `lqm`
+- [ ] `lqmm`
+- [ ] `lrm`
+- [ ] `manova`
+- [ ] `MANOVA`
+- [ ] `marginaleffects`
+- [ ] `marginaleffects.summary`
+- [ ] `margins`
+- [ ] `maxLik`
+- [ ] `mblogit`
+- [ ] `mclogit`
+- [ ] `mcmc`
+- [ ] `mcmc.list`
+- [ ] `MCMCglmm`
+- [ ] `mcp1`
+- [ ] `mcp12`
+- [ ] `mcp2`
+- [ ] `med1way`
+- [ ] `mediate`: on hold (2026-11-23)
+- [x] `merMod`: `apa_parameters()`, `apa_performance()`, `apa_anova()`
+- [ ] `merModList`
+- [ ] `meta_bma`
+- [ ] `meta_fixed`
+- [ ] `meta_random`
+- [ ] `metaplus`
+- [ ] `mhurdle`
+- [ ] `mipo`
+- [ ] `mira`
+- [ ] `mixed`: afex; `apa_anova()` handles the `afex_aov` objects of `afex::aov_car()`, not `afex::mixed()`
+- [ ] `MixMod`
+- [ ] `mixor`
+- [ ] `mjoint`
+- [ ] `mle`
+- [ ] `mle2`
+- [ ] `mlm`: inherits from `lm`; `apa_anova()` gives an error for multivariate models
+- [ ] `mlogit`
+- [ ] `mmclogit`
+- [ ] `mmlogit`
+- [ ] `mmrm`
+- [ ] `mmrm_fit`
+- [ ] `mmrm_tmb`
+- [ ] `model_fit`
+- [x] `multinom`: `apa_parameters()`, `apa_performance()`
+- [ ] `multinom_weightit`
+- [ ] `mvord`
+- [ ] `negbinirr`
+- [ ] `negbinmfx`
+- [ ] `nestedLogit`
+- [ ] `nlme`
+- [ ] `ols`
+- [ ] `onesampb`
+- [ ] `oohbchoice`
+- [ ] `ordinal_weightit`
+- [ ] `orm`
+- [ ] `pgmm`
+- [ ] `phyloglm`
+- [ ] `phylolm`
+- [ ] `plm`: planned with GEE and panel models
+- [ ] `PMCMR`
+- [ ] `poissonirr`
+- [ ] `poissonmfx`
+- [x] `polr`: `apa_parameters()`, `apa_performance()`
+- [ ] `probitmfx`
+- [ ] `psm`: rms; inherits from `survreg`; untested
+- [ ] `Rchoice`
+- [ ] `ridgelm`
+- [ ] `riskRegression`
+- [ ] `rjags`
+- [x] `rlm`: `apa_parameters()`, `apa_performance()`
+- [ ] `rlmerMod`
+- [ ] `RM`
+- [x] `rma`: `apa_parameters()`, `apa_performance()`, `apa_subgroups()`, `apa_publication_bias()`
+- [x] `rma.uni`: through the `rma` methods
+- [ ] `rms`
+- [ ] `robmixglm`
+- [ ] `robtab`
+- [x] `rq`: `apa_parameters()`, `apa_performance()`
+- [x] `rqs`: `apa_parameters()`, `apa_performance()`
+- [ ] `rqss`
+- [ ] `rvar`
+- [ ] `Sarlm`
+- [ ] `scam`
+- [ ] `sdmTMB`
+- [ ] `selection`
+- [ ] `sem`
+- [ ] `SemiParBIV`
+- [ ] `semLm`
+- [ ] `semLme`
+- [ ] `seqanova.svyglm`
+- [ ] `serp`
+- [ ] `slm`
+- [ ] `speedglm`
+- [ ] `speedlm`
+- [ ] `stanfit`
+- [ ] `stanmvreg`
+- [ ] `stanreg`: Bayesian; on hold
+- [ ] `summary.lm`
+- [ ] `survfit`
+- [x] `survreg`: `apa_parameters()`, `apa_performance()`
+- [ ] `svy2lme`
+- [ ] `svy_vglm`
+- [ ] `svychisq`
+- [ ] `svycoxph`
+- [ ] `svyglm`: gives an error (it would otherwise inherit the `glm` table, whose note does not describe the survey design); worth supporting
+- [ ] `svyolr`
+- [ ] `svysurvreg`
+- [ ] `systemfit`
+- [ ] `t1way`
+- [ ] `tobit`: AER; gives an error (it would otherwise inherit the `survreg` table, with time-ratio labels)
+- [ ] `trimcibt`
+- [ ] `truncreg`
+- [ ] `vgam`
+- [ ] `vglm`
+- [ ] `wbgee`
+- [ ] `wblm`
+- [ ] `wbm`
+- [ ] `wmcpAKP`
+- [ ] `yuen`
+- [ ] `yuend`
+- [ ] `zcpglm`
+- [x] `zeroinfl`: `apa_parameters()`, `apa_performance()`
+- [ ] `zerotrunc`
 
 ## Table notes
 

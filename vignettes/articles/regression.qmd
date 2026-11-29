@@ -372,6 +372,24 @@ fit_cox0 <- coxph(Surv(Week, Arrested) ~ `Financial Aid`, data = d_rearrest)
 apa_performance_comparison(list(fit_cox0, fit_cox))
 ```
 
+## Parametric survival models
+
+Cox models leave the shape of the hazard over time unspecified. Parametric survival models (`survival::survreg`) assume a distribution of survival times instead, such as the Weibull distribution (the default), the exponential, the log-normal, or the log-logistic, and model log survival time directly. They are accelerated failure time models: a predictor stretches or shrinks the time until the event. Here is the same model of rearrest with a Weibull distribution:
+
+```{r}
+#| label: tbl-survreg
+#| tbl-cap: "Weibull Accelerated Failure Time Model of Time to Rearrest"
+fit_weibull <- survreg(
+  Surv(Week, Arrested) ~ `Financial Aid` + Age + `Prior Convictions`,
+  data = d_rearrest
+)
+
+apa_parameters(fit_weibull) |>
+  apa_flextable(note = TRUE)
+```
+
+The coefficients are changes in log survival time, and the exponentiated coefficients are time ratios (*TR*). A time ratio above 1 means a longer time to the event, so the signs are the reverse of those of the Cox model: each year of age stretched the time to arrest by about 5%, and each prior conviction shrank it by about 7%. Log(scale) is the log of the Weibull scale parameter. Its test is a test of the exponential model, which has a scale of 1 (a constant hazard). `apa_performance` and `apa_performance_comparison` work as for Cox models.
+
 # Generalized Additive Models
 
 Generalized additive models (GAMs), fit with `mgcv::gam`, let a predictor's effect be a smooth curve instead of a straight line. The `Wong` data set in the carData package [@wongMathematicalModelsCognitive2001] has the performance IQ of 200 patients tested after they woke from a coma caused by a traumatic brain injury, with the number of days in the coma and the number of days between waking and testing. Some patients were tested more than once, so only each patient's first test is kept. Here, performance IQ depends on smooth functions of the length of the coma and the time since waking:

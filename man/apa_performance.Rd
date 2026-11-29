@@ -16,6 +16,7 @@
 \alias{apa_performance.lmrob}
 \alias{apa_performance.rlm}
 \alias{apa_performance.coxph}
+\alias{apa_performance.survreg}
 \alias{apa_performance.lm}
 \alias{apa_performance.glm}
 \alias{apa_performance.polr}
@@ -65,6 +66,12 @@ apa_performance(fit, metrics = c("R2", "Sigma"), column_formats = NULL)
 \method{apa_performance}{rlm}(fit, metrics = "Sigma_robust", column_formats = NULL)
 
 \method{apa_performance}{coxph}(
+  fit,
+  metrics = c("R2", "Concordance", "AIC"),
+  column_formats = NULL
+)
+
+\method{apa_performance}{survreg}(
   fit,
   metrics = c("R2", "Concordance", "AIC"),
   column_formats = NULL
@@ -199,6 +206,12 @@ Nagelkerke's pseudo-\emph{R}^2^ and \code{Concordance} is the concordance index
 (Harrell's \emph{C}): the proportion of pairs of cases in which the case with
 the higher predicted risk had the event sooner. The default metrics are
 \code{R2}, \code{Concordance}, and \code{AIC}. Nested models are compared with likelihood
+ratio tests in \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
+
+For parametric survival models (\code{survival::survreg}), \code{R2} is
+Nagelkerke's pseudo-\emph{R}^2^ and \code{Concordance} is the concordance index
+(Harrell's \emph{C}), as for Cox models. The default metrics are \code{R2},
+\code{Concordance}, and \code{AIC}, and nested models are compared with likelihood
 ratio tests in \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
 
 For \code{glm} objects, \code{R2} is the pseudo-\emph{R}^2^ that \code{\link[performance:r2]{performance::r2()}} selects for the model family (e.g., Tjur's \emph{R}^2^ for logistic regression and Nagelkerke's \emph{R}^2^ for count models). The header names the pseudo-\emph{R}^2^ that was used. Because the residual standard deviation is not meaningful for most GLMs, the default metrics are \code{R2} and \code{AIC}.

@@ -3244,7 +3244,7 @@ use_pseudo_r2 <- function(data, column_formats) {
 #' @noRd
 has_fixed_dispersion <- function(fit) {
   # Nested mixed models are also compared with likelihood ratio tests
-  if (inherits(fit, c("polr", "clm", "multinom", "zeroinfl", "hurdle", "merMod", "glmmTMB", "lme", "coxph", "betareg"))) {
+  if (inherits(fit, c("polr", "clm", "multinom", "zeroinfl", "hurdle", "merMod", "glmmTMB", "lme", "coxph", "survreg", "betareg"))) {
     return(TRUE)
   }
   if (!inherits(fit, "glm")) {
@@ -3329,6 +3329,11 @@ apa_performance_comparison <- function(
   models <- .dots
   if (length(.dots) == 1 && is.list(.dots[[1]]) && !is.object(.dots[[1]])) {
     models <- .dots[[1]]
+  }
+  # Classes that would inherit methods that do not fit them
+  unsupported <- purrr::keep(models, is_unsupported_model)
+  if (length(unsupported) > 0) {
+    stop_unsupported(unsupported[[1]])
   }
   if (length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lavaan")))) {
     return(lavaan_performance_comparison(models, metrics, column_formats))

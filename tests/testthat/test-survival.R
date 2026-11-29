@@ -49,3 +49,44 @@ test_that("variable names with spaces keep their names", {
   fit <- survival::coxph(survival::Surv(week, arrest) ~ `Financial Aid` + `Prior Convictions`, data = d)
   expect_equal(apa_parameters(fit)$Variable, c("Financial Aid\u2013Yes", "Prior Convictions"))
 })
+
+# Parametric survival models ----
+
+weibull <- survival::survreg(survival::Surv(week, arrest) ~ fin + age + prio, data = rossi)
+strip <- function(x) trimws(x, whitespace = "[\\h\\v]")
+
+test_that("apa_parameters() shows time ratios for parametric survival models", {
+  tbl <- apa_parameters(weibull)
+  expect_equal(colnames(tbl), c("Variable", "*B*", "*SE*", "*TR*", "*z*", "*p*"))
+  expect_equal(strip(tbl$Variable[5]), "Log(scale)")
+  expect_equal(strip(tbl$`*TR*`[3]), sprintf("%.2f", exp(stats::coef(weibull)[["age"]])))
+  # Neither the constant nor the scale is a time ratio
+  expect_equal(strip(tbl$`*TR*`[c(1, 5)]), c("", ""))
+  # The scale is tested only for Weibull models
+  expect_false(strip(tbl$`*z*`[5]) == "")
+  lognormal <- survival::survreg(survival::Surv(week, arrest) ~ fin + age, data = rossi, dist = "lognormal")
+  expect_equal(strip(apa_parameters(lognormal)$`*z*`[4]), "")
+  # The exponential distribution has no scale parameter
+  exponential <- survival::survreg(survival::Surv(week, arrest) ~ fin + age, data = rossi, dist = "exponential")
+  expect_false("Log(scale)" %in% strip(apa_parameters(exponential)$Variable))
+})
+
+test_that("the note names the distribution, the cases, and the events", {
+  note <- apa_note(apa_parameters(weibull))
+  expect_match(note, "accelerated failure time model (Wei, 1992) with a Weibull distribution.", fixed = TRUE)
+  expect_match(note, "*N* = 432, with 114 events.", fixed = TRUE)
+  expect_match(note, "*TR* = time ratio", fixed = TRUE)
+  expect_match(note, "test of the exponential model", fixed = TRUE)
+  exponential <- survival::survreg(survival::Surv(week, arrest) ~ fin, data = rossi, dist = "exponential")
+  expect_match(apa_note(apa_parameters(exponential)), "with an exponential distribution.", fixed = TRUE)
+})
+
+test_that("parametric survival models get fit statistics and likelihood ratio tests", {
+  perf <- apa_performance(weibull)
+  expect_equal(colnames(perf), c("*R*^2^~Nagelkerke~", "*C*", "*AIC*"))
+  expect_equal(perf$`*C*`, sub("^0", "", sprintf("%.2f", survival::concordance(weibull)$concordance)))
+  smaller <- survival::survreg(survival::Surv(week, arrest) ~ fin, data = rossi)
+  comparison <- apa_performance_comparison(smaller, weibull)
+  lrt <- stats::anova(smaller, weibull)
+  expect_equal(strip(comparison$`*&chi;*^2^`[2]), sprintf("%.2f", lrt$Deviance[2]))
+})

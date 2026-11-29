@@ -21,6 +21,7 @@
 \alias{apa_parameters.rlm}
 \alias{apa_parameters.lmrob}
 \alias{apa_parameters.coxph}
+\alias{apa_parameters.survreg}
 \alias{apa_parameters.lm}
 \alias{apa_parameters.polr}
 \alias{apa_parameters.clm}
@@ -237,6 +238,17 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
+  ...
+)
+
+\method{apa_parameters}{survreg}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
   ...
 )
 
@@ -533,6 +545,18 @@ above 1 means that the event happens sooner (at a higher rate) as the
 predictor increases. The model has no intercept. \code{\link[=apa_note]{apa_note()}} names the
 model and gives the number of cases and of events.
 
+For parametric survival models (\code{survival::survreg}), which are
+accelerated failure time models for distributions of log time (e.g., the
+default Weibull, exponential, log-normal, and log-logistic), coefficients
+are changes in log survival time, tested with Wald \emph{z} tests, and their
+exponentiated values (shown by default) are time ratios, labeled \emph{TR}. A
+time ratio above 1 means that the event happens later as the predictor
+increases, the opposite of a hazard ratio above 1. The constant and the
+log of the scale parameter, \code{Log(scale)}, are not exponentiated. The scale
+is tested only for Weibull models, where a scale of 1 is the exponential
+model. \code{\link[=apa_note]{apa_note()}} names the distribution and gives the number of cases
+and of events.
+
 For ordinal regression models (\code{MASS::polr} and \code{ordinal::clm}), coefficients are tested with Wald \emph{z} tests. (\code{parameters} reports \emph{t} for \code{polr}, but the test is asymptotically normal, and \code{clm} reports \emph{z} for the same model.) With a logit link, exponentiated coefficients are cumulative odds ratios, labeled \emph{OR}. Threshold rows show only the estimate, its standard error, and its confidence interval, because their exponentiated values are not odds ratios, and testing whether a threshold equals 0 is not meaningful. Confidence intervals (\code{"CI"}, \code{"Exp_CI"}) are Wald \emph{z} intervals, consistent with the \emph{z} tests.
 
 For mixed models fit with \code{lme4} (\code{lmer} and \code{glmer}), fixed effects are displayed as for \code{lm} and \code{glm} models. For linear mixed models, \emph{t} tests and confidence intervals use Kenward-Roger degrees of freedom by default (\code{ci_method = "kenward"}, which requires the pbkrtest package); pass another \code{ci_method} (e.g., \code{"satterthwaite"}, which requires lmerTest, or \code{"wald"}) to change this. When the degrees of freedom differ across fixed effects, they are shown in a \emph{df} column rather than in the \emph{t} column header. Random-effect rows show only the estimated standard deviation (\emph{SD}) or correlation (\emph{r}), or with \code{random_scale = "variance"}, the variance (\emph{Var}) or covariance (\emph{Cov}), grouped by cluster (grouping factor) under a subheading for each cluster, with nested clusters named, e.g., "Classroom in School". The fixed and random effects are introduced by heading rows (\code{effect_headings = TRUE}). The random-effects heading names the statistic of the \emph{SD} or variance rows (e.g., "Random effects (\emph{SD})"), and correlation or covariance rows name their own (e.g., "\emph{r} (Constant, Days)"). \code{\link[=apa_note]{apa_note()}} defines the symbols.
@@ -761,4 +785,8 @@ Statistical Society: Series B (Methodological), 34}(2), 187--202.
 Harrell, F. E., Califf, R. M., Pryor, D. B., Lee, K. L., & Rosati, R. A.
 (1982). Evaluating the yield of medical tests. \emph{JAMA, 247}(18),
 2543--2546. \doi{10.1001/jama.1982.03320430047030}
+
+Wei, L. J. (1992). The accelerated failure time model: A useful
+alternative to the Cox regression model in survival analysis. \emph{Statistics
+in Medicine, 11}(14--15), 1871--1879. \doi{10.1002/sim.4780111409}
 }
