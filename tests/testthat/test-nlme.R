@@ -88,7 +88,7 @@ test_that("apa_performance and comparisons accept lme models", {
   )
   cmp <- apa_performance_comparison(m0, m1)
   expect_true(all(c("*&chi;*^2^", "*R*^2^~conditional~") %in% colnames(cmp)))
-  expect_true("*R*^2^~conditional~" %in% colnames(apa_parameters(list(m0, m1))))
+  expect_true("*R*^2^~conditional~" %in% colnames(apa_parameters(list(m0, m1), performance_layout = "columns")))
 })
 
 test_that("glmmPQL models get a clear error", {

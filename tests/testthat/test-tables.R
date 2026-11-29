@@ -172,11 +172,10 @@ test_that("apa_parameters.list handles lists of glm models", {
   expect_true(all(c("*OR*", "*z*") %in% colnames(result)))
   expect_equal(nrow(result), 5L)
 
-  # Default performance parameters use the pseudo-R2
+  # Default performance parameters use the pseudo-R2, in rows by default
   result <- apa_parameters(fits)
-  expect_true(
-    all(c("*R*^2^~Tjur~", "&Delta;*R*^2^~Tjur~") %in% colnames(result))
-  )
+  labels <- trimws(result$Variable, whitespace = "[\\h\\v]")
+  expect_true(all(c("*R*^2^~Tjur~", "&Delta;*R*^2^~Tjur~") %in% labels))
   expect_no_error(apa_flextable(result))
 })
 
@@ -485,7 +484,7 @@ test_that("mixed-model fit and comparisons", {
     comp[["&Delta;*R*^2^~conditional~"]][2],
     apa7:::align_chr(diff(r2c), trim_leading_zeros = TRUE)
   )
-  result <- suppressMessages(apa_parameters(list(m0, m1)))
+  result <- suppressMessages(apa_parameters(list(m0, m1), performance_layout = "columns"))
   expect_true(all(
     c(
       "*R*^2^~marginal~",
@@ -502,7 +501,7 @@ test_that("mixed-model fit and comparisons", {
   expect_no_error(apa_flextable(result))
   # An explicit choice is respected
   result <- suppressMessages(
-    apa_parameters(list(m0, m1), performance_parameters = c("R2", "deltaR2"))
+    apa_parameters(list(m0, m1), performance_parameters = c("R2", "deltaR2"), performance_layout = "columns")
   )
   expect_false("*R*^2^~conditional~" %in% colnames(result))
 })
@@ -514,8 +513,9 @@ test_that("performance_layout = 'rows' puts R2 and its change below each model",
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + hp, data = mtcars)
   m3 <- lm(mpg ~ wt + hp + qsec, data = mtcars)
-  columns <- apa_parameters(list(m1, m2, m3))
-  rows <- apa_parameters(list(m1, m2, m3), performance_layout = "rows")
+  columns <- apa_parameters(list(m1, m2, m3), performance_layout = "columns")
+  # Rows are the default
+  rows <- apa_parameters(list(m1, m2, m3))
   # No metric columns
   expect_false(any(c("*R*^2^", "&Delta;*R*^2^") %in% colnames(rows)))
   expect_identical(colnames(rows), setdiff(colnames(columns), c("*R*^2^", "&Delta;*R*^2^")))

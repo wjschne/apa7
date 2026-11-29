@@ -65,7 +65,7 @@ test_that("lists of quantile regressions are compared by R1 and AIC", {
   small <- rq_fit(ACT ~ education, tau = .5)
   comparison <- apa_performance_comparison(small, median_fit)
   expect_equal(colnames(comparison), c("Model", "*R*^1^", "*AIC*"))
-  both <- apa_parameters(list(small, median_fit))
+  both <- apa_parameters(list(small, median_fit), performance_layout = "columns")
   expect_true(all(c("*R*^1^", "*AIC*") %in% colnames(both)))
   expect_match(apa_note(both), "*R*^1^ = Koenker–Machado goodness of fit", fixed = TRUE)
   expect_no_match(apa_note(both), "\\*p\\*")

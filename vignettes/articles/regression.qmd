@@ -92,21 +92,21 @@ apa_parameters(lm1) |>
   filter(Variable != "Constant") 
 ```
 
-To compare nested models, pass a list. Model fit statistics (*R*^2^, change in *R*^2^, and the *F* test of the change) are added automatically.
+To compare nested models, pass a list. As in many hierarchical regression tables, *R*^2^ and its change go in rows below each model's coefficients, and the change is starred by its *F* test:
 
 ```{r}
 #| label: tbl-lm-list
-#| apa7-width: landscape
 #| tbl-cap: "Hierarchical Regression of ACT Scores"
 apa_parameters(list(lm1, lm2, lm3))
 ```
 
-Many hierarchical regression tables instead put *R*^2^ and its change in rows below each model's coefficients. Use `performance_layout = "rows"`:
+With `performance_layout = "columns"`, the model fit statistics go in columns instead, with their values on each model's heading row:
 
 ```{r}
-#| label: tbl-lm-list-rows
-#| tbl-cap: "Hierarchical Regression of ACT Scores With Model Fit in Rows"
-apa_parameters(list(lm1, lm2, lm3), performance_layout = "rows")
+#| label: tbl-lm-list-columns
+#| apa7-width: landscape
+#| tbl-cap: "Hierarchical Regression of ACT Scores With Model Fit in Columns"
+apa_parameters(list(lm1, lm2, lm3), performance_layout = "columns")
 ```
 
 # Binary Logistic Regression

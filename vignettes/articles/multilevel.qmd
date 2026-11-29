@@ -138,14 +138,25 @@ apa_performance(sleep2)
 
 ## Comparing models
 
-A list of mixed models is compared with likelihood ratio tests, and the change in marginal *R*^2^ is shown for each model. When the models differ in their fixed effects, the likelihood ratio test is based on maximum likelihood rather than restricted maximum likelihood (REML) estimates, as it should be.
+A list of mixed models is compared with likelihood ratio tests, and the marginal and conditional *R*^2^ and their changes go in rows below each model's random effects. When the models differ in their fixed effects, the likelihood ratio test is based on maximum likelihood rather than restricted maximum likelihood (REML) estimates, as it should be.
 
 ```{r}
 #| label: tbl-sleep-list
-#| apa7-width: landscape
 #| tbl-cap: "Three Multilevel Models of Reaction Time"
 #| message: false
-apa_parameters(list(sleep0, sleep1, sleep2)) |> 
+apa_parameters(list(sleep0, sleep1, sleep2))
+```
+
+The random slope does not change the marginal *R*^2^, because the fixed effects are the same in both models, but the likelihood ratio test shows that the slopes vary across participants.
+
+With `performance_layout = "columns"`, the model fit statistics go in columns instead. Here, the columns are renamed so that "Marginal" and "Conditional" become column spanners, and the table needs a landscape page:
+
+```{r}
+#| label: tbl-sleep-list-columns
+#| apa7-width: landscape
+#| tbl-cap: "Three Multilevel Models of Reaction Time With Model Fit in Columns"
+#| message: false
+apa_parameters(list(sleep0, sleep1, sleep2), performance_layout = "columns") |> 
   # as_tibble() |> 
   rename(`Marginal_*R*^2^` = `*R*^2^~marginal~`,
          `Marginal_&Delta;*R*^2^`=`&Delta;*R*^2^~marginal~`,
@@ -153,18 +164,6 @@ apa_parameters(list(sleep0, sleep1, sleep2)) |>
          `Conditional_&Delta;*R*^2^`=`&Delta;*R*^2^~conditional~`) |> 
   apa_flextable() |> 
   flextable::merge_h_range(i = ~ Model != "", j1 = 1, j2 = 2)
-  
-```
-
-The random slope does not change the marginal *R*^2^, because the fixed effects are the same in both models, but the likelihood ratio test shows that the slopes vary across participants.
-
-With `performance_layout = "rows"`, the *R*^2^ values and their changes go in rows below each model's random effects instead, and the table fits in portrait:
-
-```{r}
-#| label: tbl-sleep-list-rows
-#| tbl-cap: "Three Multilevel Models of Reaction Time With Model Fit in Rows"
-#| message: false
-apa_parameters(list(sleep0, sleep1, sleep2), performance_layout = "rows")
 ```
 
 The comparison can also be displayed on its own with `apa_performance_comparison`, here including the model with no predictors:

@@ -354,7 +354,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
-  performance_layout = c("columns", "rows"),
+  performance_layout = c("rows", "columns"),
   ...
 )
 }
@@ -452,7 +452,7 @@ each quantile's estimates side by side under a column spanner (e.g.,
 
 \item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, \code{R2} and \code{deltaR2}; for lists of mixed models (\code{lme4}), the default also includes the conditional \emph{R}^2^ and its change (\code{R2_conditional}, \code{deltaR2_conditional}), and \code{R2} is the marginal \emph{R}^2^.}
 
-\item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"columns"} (default) adds a column for each metric, with its value on the model's heading row; \code{"rows"} adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and Δ\emph{R}^2^) with its value in the first value column, as in many hierarchical regression tables. Metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out.}
+\item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"rows"} (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and Δ\emph{R}^2^) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out; \code{"columns"} (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.}
 }
 \value{
 \code{apa7_tbl} (tibble)
@@ -607,11 +607,14 @@ if (requireNamespace("sandwich", quietly = TRUE)) {
 
 # Hierarchical regression: a list of models, with R-squared and its
 # change in rows below each model's parameters
-list(
+models <- list(
   `Model 1` = lm(mpg ~ cyl, data = mtcars),
   `Model 2` = lm(mpg ~ cyl + wt, data = mtcars)
-) |>
-  apa_parameters(performance_layout = "rows")
+)
+apa_parameters(models)
+
+# The same statistics in columns
+apa_parameters(models, performance_layout = "columns")
 # Logistic regression, with odds ratios
 glm(am ~ wt + hp, data = mtcars, family = binomial) |>
    apa_parameters() |>

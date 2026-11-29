@@ -1424,7 +1424,7 @@ align_padded_columns <- function(
 #' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
 #' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, and `clm` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. `ci = .90` sets the confidence level.
 #' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, `R2` and `deltaR2`; for lists of mixed models (`lme4`), the default also includes the conditional *R*^2^ and its change (`R2_conditional`, `deltaR2_conditional`), and `R2` is the marginal *R*^2^.
-#' @param performance_layout for lists of models, where the model comparison metrics go: `"columns"` (default) adds a column for each metric, with its value on the model's heading row; `"rows"` adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., *R*^2^ and &Delta;*R*^2^) with its value in the first value column, as in many hierarchical regression tables. Metrics without a value (e.g., the change in *R*^2^ of the first model) are left out.
+#' @param performance_layout for lists of models, where the model comparison metrics go: `"rows"` (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., *R*^2^ and &Delta;*R*^2^) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in *R*^2^ of the first model) are left out; `"columns"` (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.
 #'
 #' @return `apa7_tbl` (tibble)
 #' @export
@@ -1446,11 +1446,14 @@ align_padded_columns <- function(
 #'
 #' # Hierarchical regression: a list of models, with R-squared and its
 #' # change in rows below each model's parameters
-#' list(
+#' models <- list(
 #'   `Model 1` = lm(mpg ~ cyl, data = mtcars),
 #'   `Model 2` = lm(mpg ~ cyl + wt, data = mtcars)
-#' ) |>
-#'   apa_parameters(performance_layout = "rows")
+#' )
+#' apa_parameters(models)
+#'
+#' # The same statistics in columns
+#' apa_parameters(models, performance_layout = "columns")
 #' @order 1
 apa_parameters <- function(
   fit,
@@ -2761,7 +2764,7 @@ apa_parameters.list <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
-  performance_layout = c("columns", "rows"),
+  performance_layout = c("rows", "columns"),
   ...
 ) {
   # Prevent warnings
@@ -2858,6 +2861,12 @@ apa_parameters.list <- function(
       starred = starred
     )
     note_formats <- attr(comparison, "column_formats", exact = TRUE) %||% column_formats
+    # The first model has no change to report (apa_performance_comparison()
+    # gives its R2 as its change, which is blank here only when starred)
+    change_columns <- grep("^&Delta;", colnames(comparison), value = TRUE)
+    if (length(change_columns) > 0 && nrow(comparison) > 0) {
+      comparison[1, change_columns] <- NA
+    }
     if (performance_layout == "rows") {
       # The labels of the parameters are formatted here, so that the labels
       # of the statistics (e.g., "*R*^2^") are not formatted as variable names

@@ -26,6 +26,7 @@ These change the output of code that worked with apa7 0.2.0.
   * The probability note is now part of the note's paragraph, ending with a period, rather than a paragraph of its own.
   * The arguments that styled the flextable (`note`, `font_family`, `font_size`, `text_color`, `border_color`, `border_width`, `line_spacing`, and `table_width`) and `output` are deprecated. If any is given, a flextable is returned as before (or the table, for `output = "tibble"`), with a warning. Pass the table to `apa_flextable()`, which takes the same arguments, instead.
   * `column_formats` now formats the summary columns. Before, it was ignored.
+* Tables of lists of models from `apa_parameters()` put the model comparison statistics (e.g., *R*^2^ and &Delta;*R*^2^) in rows below each model's parameters (and random effects), as in many hierarchical regression tables, rather than in columns. This makes room for more statistics without widening the table. Use `performance_layout = "columns"` for the earlier layout. In both layouts, the first model has no change statistics (before, lists of GAMs showed its *R*^2^ as its change).
 * Three arguments were renamed so that the same idea has the same name everywhere. The old names still work, with a warning:
   * `apa_cor(p_value = )` is now `alpha`, as in `p2stars()` and `add_star_column()`.
   * `apa_p_star_note(x = )` is now `alpha`.

@@ -80,8 +80,14 @@ test_that("lists of GAMs are compared by R2 and AIC, without tests or stars", {
   g2 <- mgcv::gam(y ~ s(x0) + s(x1), data = d, method = "ML")
   comparison <- apa_performance_comparison(list(g1, g2))
   expect_equal(colnames(comparison), c("Model", "*R*^2^", "&Delta;*R*^2^", "*AIC*"))
-  both <- apa_parameters(list(g1, g2))
+  both <- apa_parameters(list(g1, g2), performance_layout = "columns")
   expect_true("*AIC*" %in% colnames(both))
   expect_false(any(grepl("*", both$`&Delta;*R*^2^`, fixed = TRUE)))
+  # The first model has no change in R2, in either layout
+  first_change <- both$`&Delta;*R*^2^`[1]
+  expect_true(is.na(first_change) || trimws(first_change) == "")
+  rows <- apa_parameters(list(g1, g2))
+  first_model <- rows$Variable[seq_len(which(rows$Model != "")[2] - 1)]
+  expect_false(any(grepl("&Delta;", first_model, fixed = TRUE)))
   expect_no_match(apa_note(both), "*p* ≤ .05", fixed = TRUE)
 })

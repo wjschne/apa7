@@ -92,7 +92,7 @@ test_that("apa_performance and model comparisons accept glmmTMB models", {
   )
   cmp <- apa_performance_comparison(fit1, fit2)
   expect_true(all(c("*&chi;*^2^", "*R*^2^~conditional~") %in% colnames(cmp)))
-  tbl <- apa_parameters(list(fit1, fit2))
+  tbl <- apa_parameters(list(fit1, fit2), performance_layout = "columns")
   expect_true("*R*^2^~conditional~" %in% colnames(tbl))
 })
 
