@@ -197,6 +197,13 @@ kind of table has a `*_note_sentences()` function in `R/notes.R`.
 `inst/apa7.bib`. Citations become Pandoc citations or text depending on the
 document (see `apa7_bib()`).
 
+**NOTE-2a: `inst/apa7.bib` is exported from the apa7 Zotero collection, and
+`vignettes/articles/apa_more.bib` is an exact copy of it** for renders in
+which `../../inst/apa7.bib` cannot be found. After each export, copy it over
+`apa_more.bib`. References cited only in the articles go in
+`vignettes/articles/refs.bib`. *Checked* (the copy matches; every key cited
+in the code is in `apa7.bib`).
+
 **NOTE-3: Abbreviations are defined from the column formats** (TAB-5), not
 written into each note.
 

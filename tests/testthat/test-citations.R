@@ -256,3 +256,15 @@ test_that("note citations are added to nocite when the table is printed", {
   out2 <- paste(knitr::knit_print(ft2), collapse = "")
   expect_match(out2, "  @holmSimpleSequentiallyRejective1979, @a\n---", fixed = TRUE)
 })
+
+test_that("the articles' copy of apa7.bib matches inst/apa7.bib", {
+  # vignettes/articles/apa_more.bib is a copy for renders in which
+  # ../../inst/apa7.bib cannot be found. Both files exist only in the source
+  # package (not when R CMD check runs the tests on the installed package).
+  root <- normalizePath(file.path(testthat::test_path(), "..", ".."), mustWork = FALSE)
+  original <- file.path(root, "inst", "apa7.bib")
+  copy <- file.path(root, "vignettes", "articles", "apa_more.bib")
+  skip_if_not(file.exists(original) && file.exists(copy), "source package files not available")
+  read <- function(f) gsub("\r", "", readLines(f, encoding = "UTF-8", warn = FALSE), fixed = TRUE)
+  expect_identical(read(copy), read(original))
+})
