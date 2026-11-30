@@ -127,6 +127,22 @@ These change the output of code that worked with apa7 0.2.0.
     which takes the same arguments, instead.
   - `column_formats` now formats the summary columns. Before, it was
     ignored.
+- Tables of lists of models from
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  put the model comparison statistics (e.g., *R*² and Δ*R*²) in rows
+  below each model’s parameters (and random effects), as in many
+  hierarchical regression tables, rather than in columns. This makes
+  room for more statistics without widening the table. Use
+  `performance_layout = "columns"` for the earlier layout. In both
+  layouts, the first model has no change statistics (before, lists of
+  GAMs showed its *R*² as its change). In rows, each kind of model has
+  its own default statistics: its fit (e.g., *R*² and Δ*R*² for linear
+  models, a pseudo-*R*² for GLMs, and the marginal and conditional *R*²
+  for mixed models), the test of the change with its degrees of freedom
+  in the label (e.g., *F*(1, 29) or *χ*²(2)), and *AIC* where it helps.
+  The stars are on the test, which tests the first model against a model
+  with only a constant (and the random effects of mixed models), as in
+  hierarchical regression tables. The columns layout keeps its defaults.
 - Three arguments were renamed so that the same idea has the same name
   everywhere. The old names still work, with a warning:
   - `apa_cor(p_value = )` is now `alpha`, as in
@@ -135,6 +151,21 @@ These change the output of code that worked with apa7 0.2.0.
     [`add_star_column()`](https://wjschne.github.io/apa7/reference/add_star_column.md).
   - `apa_p_star_note(x = )` is now `alpha`.
   - `add_break_columns(d = )` is now `data`, as in the other functions.
+- Some models that inherit from a supported class get their own tables
+  instead of the parent’s, which did not fit them:
+  [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) models got an
+  `lm` table (with an ordinary-least-squares *β* and nothing saying the
+  fit was robust),
+  [`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)
+  models got a GLM table (without a test statistic, and with likelihood
+  ratio tests and *AIC* in lists), and
+  [`manova()`](https://rdrr.io/r/stats/manova.html) models got an `aov`
+  table. Conditional logistic
+  ([`survival::clogit`](https://rdrr.io/pkg/survival/man/clogit.html)),
+  tobit ([`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html)), and
+  survey-weighted (`survey::svyglm`) models, which would get Cox,
+  parametric survival, or GLM tables with the wrong labels and notes,
+  now give an error. See “New models” below.
 - Notes say *p* ≤ .05 (and ≤ .01 and ≤ .001) where they explain stars or
   bold, matching the values that are marked: a *p*-value equal to a
   threshold has always been starred or bolded, but star notes (from
@@ -143,6 +174,14 @@ These change the output of code that worked with apa7 0.2.0.
   [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)),
   [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)’s
   bold note, and Johnson–Neyman sentences said *p* \< .05.
+- [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  gives the sample size of every model table (e.g., “*N* = 32.”),
+  including `lm`, `glm`, ordinal, and multinomial models, so notes that
+  were empty now have a sentence, and `apa_flextable(note = TRUE)`
+  always adds a note to these tables. Mixed models give the number of
+  clusters of each grouping factor (e.g., “*N* = 180 observations
+  (Subject: 18 clusters).”). Lists of models give *N* once when the
+  models share it.
 - Table notes are now single-spaced, even when the table is
   double-spaced. This applies to `apa_flextable(note = TRUE)`,
   [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
@@ -354,6 +393,174 @@ These change the output of code that worked with apa7 0.2.0.
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
   gives the type of tests, the degrees-of-freedom method, and how the
   effect size was computed.
+- [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  makes tables of multivariate analyses of variance from
+  [`manova()`](https://rdrr.io/r/stats/manova.html), from
+  [`lm()`](https://rdrr.io/r/stats/lm.html) with several outcomes
+  (`lm(cbind(y1, y2) ~ x)`), and from
+  [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) tables of
+  such models. Each effect has its multivariate statistic (Pillai’s
+  trace by default; `test = "Wilks"`, `"Hotelling-Lawley"`, or `"Roy"`),
+  its approximate *F* test with *df*₁ and *df*₂, and partial *η*²
+  computed from the approximate *F*. Sums of squares are sequential by
+  default, and `type = 2` or `3` gives
+  [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) tests.
+  `univariate = TRUE` shows the ANOVA of each outcome under its own
+  heading instead.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the statistic, the outcomes, *N* (when the model, rather than a
+  [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) table, is
+  given), and the type of sums of squares. Before,
+  [`manova()`](https://rdrr.io/r/stats/manova.html) models were treated
+  as `aov` models, and multivariate
+  [`lm()`](https://rdrr.io/r/stats/lm.html) models gave an error.
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support multinomial logistic regression models fit with
+  [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html). Each
+  outcome category gets a heading row naming its comparison with the
+  reference category (e.g., “Part time vs. Not working”), with its
+  coefficients indented below it (or `category_headings = FALSE` for
+  labels such as “Part time: Constant”). Exponentiated coefficients are
+  odds ratios relative to the reference category, labeled *OR*, and
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the reference category.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  reports McFadden’s pseudo-*R*², and lists of multinomial models are
+  compared with likelihood ratio tests.
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support zero-inflated and hurdle count models fit with
+  [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) and
+  [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html). The
+  count model and the zero model appear under their own headings (“Count
+  model”, and “Zero-inflation model” or “Zero hurdle model”; or labels
+  such as “Zero-inflation: Ment” with `component_headings = FALSE`), and
+  only the count model’s coefficients are exponentiated (*IRR*).
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the count distribution, gives the negative binomial dispersion
+  parameter, and says what the zero model’s coefficients mean. Lists of
+  these models are compared with likelihood ratio tests.
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support beta regression models fit with
+  [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html),
+  for outcomes between 0 and 1 such as proportions. The mean model and
+  the precision model (*φ*) are under their own headings (or labeled
+  with `component_headings = FALSE`), and with a logit link, the mean
+  model’s exponentiated coefficients are odds ratios (*OR*). A constant
+  precision is shown as one *φ* row without a test.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the links and gives *N*.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  shows betareg’s pseudo-*R*² and *AIC*, and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  compares nested models with likelihood ratio tests.
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support quantile regression models fit with
+  [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html).
+  Coefficients are tested with *t* tests, with standard errors chosen
+  with the new `se` argument (Hendricks–Koenker sandwich estimates by
+  default), and
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the quantile and the standard errors. Models with several
+  quantiles (e.g., `tau = c(.25, .5, .75)`) show each quantile’s
+  estimates side by side under column spanners, or stacked under heading
+  rows with `quantiles = "rows"`.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  shows the Koenker–Machado *R*¹ and *AIC* of each quantile, and lists
+  of models are compared by *R*¹ and *AIC*, without tests.
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support robust regression models fit with
+  [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) and
+  [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html).
+  The table has the layout of a linear regression without standardized
+  coefficients, and
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the estimator and its weights (e.g., MM-estimation with bisquare
+  weights), says how the standard errors were computed, and gives *N*
+  and the number of cases with weights below .10.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  shows the robust *R*² and residual scale of `lmrob` models and the
+  robust scale of `rlm` models.
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  compares nested `lmrob` models with robust Wald tests and `rlm` models
+  without tests. Before, `rlm` models got an ordinary linear regression
+  table, and `lmrob` models gave an error.
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support Cox proportional hazards models fit with
+  [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html).
+  Coefficients are tested with *z* tests, and their exponentiated values
+  are hazard ratios (*HR*).
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the model and gives the number of cases and of events.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  shows Nagelkerke’s pseudo-*R*², the concordance index (*C*), and
+  *AIC*, and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  compares nested models with likelihood ratio tests.
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support parametric survival models fit with
+  [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html)
+  (accelerated failure time models). Coefficients are changes in log
+  survival time, tested with *z* tests, and their exponentiated values
+  are time ratios (*TR*). The log of the scale parameter has its own
+  row, tested only for Weibull models (where it tests the exponential
+  model).
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the distribution and gives the number of cases and of events.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  shows Nagelkerke’s pseudo-*R*², the concordance index (*C*), and
+  *AIC*, and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  compares nested models with likelihood ratio tests.
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support generalized additive models fit with
+  [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) and
+  [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html). The table has
+  the parametric terms (coefficients, standard errors, and *t* or *z*
+  tests) and the smooth terms (effective degrees of freedom and
+  approximate *F* or *χ*² tests) under their own headings
+  (`terms = "parametric"` or `"smooth"` shows one kind). Smooth terms
+  are labeled by type and variables (e.g., “s(Age)”, “te(Longitude,
+  Latitude)”), with a row for each level of a factor-`by` variable, and
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the method that estimated the smoothing parameters.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  gives the adjusted *R*² and the deviance explained. Lists of GAMs are
+  compared by *R*² and *AIC*, without nested tests, which are not well
+  defined for penalized smooths.
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support generalized estimating equations fit with
+  [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html).
+  Coefficients have geepack’s robust (sandwich) standard errors,
+  exponentiated coefficients by link (e.g., *OR*), and Wald *z* tests,
+  and the estimated working correlation (*α*) is shown below them
+  (`correlation_rows`).
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the link, the working correlation, the kind of standard errors,
+  and the numbers of observations and clusters.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  gives QIC and QIC_(u) rather than *AIC* or *R*², and lists of models
+  are compared by QIC with Wald tests of the added terms. Before,
+  `geeglm` models were treated as GLMs: the table had no test statistic,
+  and lists got likelihood ratio tests and *AIC*, which GEE models do
+  not have.
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
@@ -380,6 +587,19 @@ These change the output of code that worked with apa7 0.2.0.
   names the structures and says how the degrees of freedom were
   computed. `lme` models also work in lists of models and in
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support ordinal mixed models (cumulative link mixed models fit with
+  [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html)). The
+  predictors and thresholds are displayed as for
+  [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) models
+  (Wald *z* tests, cumulative odds ratios for logit links, and untested
+  thresholds), and the random effects as for `lme4` models.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  shows the marginal and conditional *R*² and *AIC*, and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  compares nested models with likelihood ratio tests.
 - [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
   makes fit-index tables for `lavaan` models (e.g., from
   [`lavaan::cfa()`](https://rdrr.io/pkg/lavaan/man/cfa.html) and
@@ -452,34 +672,6 @@ These change the output of code that worked with apa7 0.2.0.
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
-  support multinomial logistic regression models fit with
-  [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html). Each
-  outcome category gets a heading row naming its comparison with the
-  reference category (e.g., “Part time vs. Not working”), with its
-  coefficients indented below it (or `category_headings = FALSE` for
-  labels such as “Part time: Constant”). Exponentiated coefficients are
-  odds ratios relative to the reference category, labeled *OR*, and
-  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
-  names the reference category.
-  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
-  reports McFadden’s pseudo-*R*², and lists of multinomial models are
-  compared with likelihood ratio tests.
-- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-  and
-  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
-  support zero-inflated and hurdle count models fit with
-  [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) and
-  [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html). The
-  count model and the zero model appear under their own headings (“Count
-  model”, and “Zero-inflation model” or “Zero hurdle model”), and only
-  the count model’s coefficients are exponentiated (*IRR*).
-  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
-  names the count distribution, gives the negative binomial dispersion
-  parameter, and says what the zero model’s coefficients mean. Lists of
-  these models are compared with likelihood ratio tests.
-- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-  and
-  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
   support meta-analyses fit with
   [`metafor::rma()`](https://wviechtb.github.io/metafor/reference/rma.uni.html).
   For models without moderators,
@@ -504,24 +696,6 @@ These change the output of code that worked with apa7 0.2.0.
   studies) get the same tables, with each level’s variance component
   (*σ*²) and the multilevel *I*² (Cheung, 2014). A new article describes
   the tables.
-- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-  and
-  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
-  support generalized additive models fit with
-  [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) and
-  [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html). The table has
-  the parametric terms (coefficients, standard errors, and *t* or *z*
-  tests) and the smooth terms (effective degrees of freedom and
-  approximate *F* or *χ*² tests) under their own headings
-  (`terms = "parametric"` or `"smooth"` shows one kind). Smooth terms
-  are labeled by type and variables (e.g., “s(Age)”, “te(Longitude,
-  Latitude)”), with a row for each level of a factor-`by` variable, and
-  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
-  names the method that estimated the smoothing parameters.
-  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
-  gives the adjusted *R*² and the deviance explained. Lists of GAMs are
-  compared by *R*² and *AIC*, without nested tests, which are not well
-  defined for penalized smooths.
 
 ### Table notes and citations
 
@@ -650,6 +824,20 @@ These change the output of code that worked with apa7 0.2.0.
 
 ### Other improvements and bug fixes
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  of multivariate linear models (`lm(cbind(y1, y2) ~ x)`) gave an
+  internal error and a single residual *SD* for all outcomes. Now
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  shows each outcome’s coefficients (*B*, *SE*, β, *t*, *p*) under a
+  heading for each outcome, or side by side with `outcomes = "columns"`,
+  and the note says that they come from separate regressions.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  gives a row for each outcome with its *R*², adjusted *R*², and
+  residual *SD* (and its overall *F* test with `metrics = "all"`). Lists
+  of multivariate models give an error saying that they are not
+  supported yet.
 - New `performance_layout` argument for lists of models in
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md):
   `"rows"` puts the model comparison metrics (e.g., *R*² and Δ*R*²) in
@@ -722,6 +910,26 @@ These change the output of code that worked with apa7 0.2.0.
   puts the degrees of freedom in the *t* header (e.g., *t*(28)) when it
   drops the `df_error` column. Before, the header was *t*, and the
   degrees of freedom were lost.
+- `apa_flextable(note = TRUE)` adds the note of tables of several models
+  from
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md).
+  Before, it gave an error, because the note’s information was lost
+  along the way.
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
+  and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  give an error for conditional logistic regression models
+  ([`survival::clogit()`](https://rdrr.io/pkg/survival/man/clogit.html)),
+  tobit models
+  ([`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html)), and
+  survey-weighted GLMs (`survey::svyglm()`), which are not supported
+  yet. Before, they got the table of the class they inherit from (Cox
+  models, parametric survival models, and GLMs), with labels or notes
+  that do not fit them (e.g., hazard ratios for what are odds ratios).
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  works for glmmTMB models without random effects (e.g., a beta
+  regression with a dispersion formula). Before, it gave an error.
 - [`pivot_wider_name_first()`](https://wjschne.github.io/apa7/reference/pivot_wider_name_first.md)
   uses its `names_prefix`, `names_sep`, and `names_vary` arguments,
   which it accepted but ignored. For example, `names_prefix = "Model "`

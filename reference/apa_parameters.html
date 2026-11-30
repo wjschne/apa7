@@ -46,7 +46,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model parameters in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/gam.R" class="external-link"><code>R/gam.R</code></a>, and 4 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 11 more</small>
       <div class="d-none name"><code>apa_parameters.Rd</code></div>
     </div>
 
@@ -112,6 +112,35 @@
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'betareg'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"Exp_Coefficient"</span>, <span class="st">"z"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  component_headings <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'clmm'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"Exp_Coefficient"</span>, <span class="st">"z"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  thresholds <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  random <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  effect_headings <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  random_scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sd"</span>, <span class="st">"variance"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'gam'</span></span>
 <span><span class="fu">apa_parameters</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -137,6 +166,20 @@
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  terms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"parametric"</span>, <span class="st">"smooth"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'geeglm'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"Exp_Coefficient"</span>, <span class="st">"z"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  correlation_rows <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -172,6 +215,19 @@
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'mlm'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"Std_Coefficient"</span>, <span class="st">"t"</span>,</span>
+<span>    <span class="st">"df_error"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rows"</span>, <span class="st">"columns"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'multinom'</span></span>
 <span><span class="fu">apa_parameters</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -194,6 +250,7 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  component_headings <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -206,6 +263,80 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  component_headings <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'rq'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"t"</span>, <span class="st">"df_error"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nid"</span>, <span class="st">"iid"</span>, <span class="st">"ker"</span>, <span class="st">"boot"</span><span class="op">)</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'rqs'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"t"</span>, <span class="st">"df_error"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nid"</span>, <span class="st">"iid"</span>, <span class="st">"ker"</span>, <span class="st">"boot"</span><span class="op">)</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  quantiles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"columns"</span>, <span class="st">"rows"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'rlm'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"t"</span>, <span class="st">"df_error"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'lmrob'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"t"</span>, <span class="st">"df_error"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'coxph'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"Exp_Coefficient"</span>, <span class="st">"z"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'survreg'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"Exp_Coefficient"</span>, <span class="st">"z"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -302,7 +433,7 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  performance_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"deltaR2"</span><span class="op">)</span>,</span>
-<span>  performance_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"columns"</span>, <span class="st">"rows"</span><span class="op">)</span>,</span>
+<span>  performance_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rows"</span>, <span class="st">"columns"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -316,15 +447,20 @@
 <code>aovlist</code>, <code>afex_aov</code>, ordinal (<code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr</a></code>, <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm</a></code>), mixed
 (<code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer</a></code>, <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB</a></code>, <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code>), generalized
 additive (<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code>, <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam</a></code>), structural equation (<code>lavaan</code>),
-meta-analysis (<code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma</a></code>), multinomial (<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code>), or
-zero-inflated and hurdle (<code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl</a></code>, <code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle</a></code>) models, or a
-named list of models of the same kind (see <code>performance_parameters</code>)</p></dd>
+meta-analysis (<code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma</a></code>), multinomial (<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code>),
+zero-inflated and hurdle (<code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl</a></code>, <code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle</a></code>), beta
+(<code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg</a></code>), quantile (<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq</a></code>), robust (<code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code>,
+<code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>), survival (<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code>, <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg</a></code>),
+ordinal mixed (<code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm</a></code>), generalized estimating equations
+(<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code>), or multivariate linear (<code>lm(cbind(y1, y2) ~ x)</code>)
+models, or a named list of models of the same kind (see
+<code>performance_parameters</code>)</p></dd>
 
 
 <dt id="arg-predictor-parameters">predictor_parameters<a class="anchor" aria-label="anchor" href="#arg-predictor-parameters"></a></dt>
 <dd><p>columns to display, in order, named as in
 <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code>: <code>"Parameter"</code>, <code>"Coefficient"</code>, <code>"SE"</code>,
-<code>"Std_Coefficient"</code> (standardized coefficient, <em>β</em>), <code>"CI"</code>, <code>"t"</code>,
+<code>"Std_Coefficient"</code> (standardized coefficient, \(\beta\)), <code>"CI"</code>, <code>"t"</code>,
 <code>"z"</code>, <code>"df_error"</code>, <code>"p"</code>, and, for models with a log or logit link,
 <code>"Exp_Coefficient"</code> and <code>"Exp_CI"</code>. If named vector, column names will be vector names. Columns not present in the model output (e.g., <code>t</code> for a model tested with <em>z</em>) are silently dropped. For lists of models, <code>NULL</code> (default) uses the default for each model's class. Add <code>"CI"</code> to show confidence intervals as [<em>LL</em>, <em>UL</em>] (headed, e.g., "95% CI"), and, for <code>glm</code>, <code>polr</code>, and <code>clm</code> models, <code>"Exp_CI"</code> to show confidence intervals of exponentiated coefficients (headed, e.g., "95% CI for <em>OR</em>"). Confidence intervals are not shown by default.</p></dd>
 
@@ -351,7 +487,33 @@ named list of models of the same kind (see <code>performance_parameters</code>)<
 
 
 <dt id="arg-exponentiate">exponentiate<a class="anchor" aria-label="anchor" href="#arg-exponentiate"></a></dt>
-<dd><p>if <code>NULL</code> (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios). If <code>TRUE</code>, exponentiated coefficients are always added. If <code>FALSE</code>, they are never added.</p></dd>
+<dd><p>if <code>NULL</code> (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (<code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg</a></code>), when the distribution models log time (time ratios). Cox models (<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code>) default to <code>TRUE</code> (hazard ratios). If <code>TRUE</code>, exponentiated coefficients are always added. If <code>FALSE</code>, they are never added.</p></dd>
+
+
+<dt id="arg-component-headings">component_headings<a class="anchor" aria-label="anchor" href="#arg-component-headings"></a></dt>
+<dd><p>for models with two components, if <code>TRUE</code>
+(default), each component is introduced by a heading row, with its
+coefficients indented below it. If <code>FALSE</code>, there are no heading rows, and
+the second component's coefficients are labeled instead: "Precision: " for
+the precision model of beta regression models (<code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg</a></code>), and
+"Zero-inflation: " or "Zero hurdle: " for the zero model of zero-inflated
+and hurdle models (<code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl</a></code>, <code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle</a></code>).</p></dd>
+
+
+<dt id="arg-thresholds">thresholds<a class="anchor" aria-label="anchor" href="#arg-thresholds"></a></dt>
+<dd><p>for ordinal models, if <code>TRUE</code> (default), threshold (cutpoint) rows are displayed below the predictors. For <code>lavaan</code> models, if <code>TRUE</code>, a section for the thresholds of ordinal indicators is added (<code>FALSE</code> by default).</p></dd>
+
+
+<dt id="arg-random">random<a class="anchor" aria-label="anchor" href="#arg-random"></a></dt>
+<dd><p>for mixed models, if <code>TRUE</code> (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.</p></dd>
+
+
+<dt id="arg-effect-headings">effect_headings<a class="anchor" aria-label="anchor" href="#arg-effect-headings"></a></dt>
+<dd><p>for mixed models, if <code>TRUE</code> (default), the fixed and random effects are introduced by heading rows ("Fixed effects" and "Random effects"), with the effects indented below them. Headings are added only when random effects are displayed. The random-effects heading names the statistic of the <em>SD</em> (or variance) rows (e.g., "Random effects (<em>SD</em>)"), and each cluster (grouping factor) gets a subheading with its terms indented below it; correlation (or covariance) rows name their own statistic (e.g., "<em>r</em> (Constant, Days)"). Without headings, each random-effect label names its cluster and statistic (e.g., "Subject: <em>SD</em> (Days)").</p></dd>
+
+
+<dt id="arg-random-scale">random_scale<a class="anchor" aria-label="anchor" href="#arg-random-scale"></a></dt>
+<dd><p>for mixed models, <code>"sd"</code> (default) displays random effects as standard deviations (<em>SD</em>) and correlations (<em>r</em>), and <code>"variance"</code> displays them as variances (<em>Var</em>) and covariances (<em>Cov</em>).</p></dd>
 
 
 <dt id="arg-terms">terms<a class="anchor" aria-label="anchor" href="#arg-terms"></a></dt>
@@ -360,20 +522,29 @@ show: <code>"all"</code> (default) for the parametric terms and the smooth terms
 under their own headings, <code>"parametric"</code>, or <code>"smooth"</code></p></dd>
 
 
+<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
+<dd><p>for quantile regression (<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq</a></code>), <code>lavaan</code>, and
+generalized estimating equation (<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code>) models,
+the confidence level of the intervals shown when <code>predictor_parameters</code>
+includes <code>"CI"</code> (default .95). For other models, pass <code>ci</code> in <code>...</code> to
+<code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code>.</p></dd>
+
+
+<dt id="arg-correlation-rows">correlation_rows<a class="anchor" aria-label="anchor" href="#arg-correlation-rows"></a></dt>
+<dd><p>for generalized estimating equations
+(<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code>), whether the estimated parameters of the working
+correlation are shown below the coefficients. If <code>NULL</code> (default), they
+are shown when there is a single parameter (\(\alpha\) of exchangeable and
+AR(1) structures), and not for unstructured correlations, which have one
+for each pair of occasions.</p></dd>
+
+
 <dt id="arg-standardize">standardize<a class="anchor" aria-label="anchor" href="#arg-standardize"></a></dt>
 <dd><p>for <code>lavaan</code> models, if <code>TRUE</code> (default), fully standardized estimates (\(\beta\)) are displayed with their standard errors and <em>p</em>-values. If <code>FALSE</code>, unstandardized estimates (<em>B</em>) are displayed.</p></dd>
 
 
 <dt id="arg-variances-intercepts">variances, intercepts<a class="anchor" aria-label="anchor" href="#arg-variances-intercepts"></a></dt>
 <dd><p>for <code>lavaan</code> models, if <code>TRUE</code>, sections for (residual) variances or intercepts are added. Both are <code>FALSE</code> by default. (The <code>variance</code> argument of <code><a href="apa_loadings.html">apa_loadings()</a></code> is different: it adds rows for the variance explained by each factor.)</p></dd>
-
-
-<dt id="arg-thresholds">thresholds<a class="anchor" aria-label="anchor" href="#arg-thresholds"></a></dt>
-<dd><p>for ordinal models, if <code>TRUE</code> (default), threshold (cutpoint) rows are displayed below the predictors. For <code>lavaan</code> models, if <code>TRUE</code>, a section for the thresholds of ordinal indicators is added (<code>FALSE</code> by default).</p></dd>
-
-
-<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>for <code>lavaan</code> models, confidence level of intervals shown when <code>predictor_parameters</code> includes <code>"CI"</code></p></dd>
 
 
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
@@ -404,6 +575,13 @@ added in a separate column. If <code>FALSE</code>, estimates stay on the scale o
 which they were analyzed.</p></dd>
 
 
+<dt id="arg-outcomes">outcomes<a class="anchor" aria-label="anchor" href="#arg-outcomes"></a></dt>
+<dd><p>for multivariate linear models (<code>lm(cbind(y1, y2) ~ x)</code>),
+where each outcome's coefficients go: <code>"rows"</code> (default), under a heading
+row for each outcome, or <code>"columns"</code>, side by side under a column spanner
+for each outcome.</p></dd>
+
+
 <dt id="arg-category-headings">category_headings<a class="anchor" aria-label="anchor" href="#arg-category-headings"></a></dt>
 <dd><p>for multinomial models, if <code>TRUE</code> (default), the
 coefficients of each outcome category are introduced by a heading row
@@ -412,24 +590,30 @@ predictors indented below it. If <code>FALSE</code>, each row is labeled with it
 category and predictor (e.g., "Part time: Children").</p></dd>
 
 
-<dt id="arg-random">random<a class="anchor" aria-label="anchor" href="#arg-random"></a></dt>
-<dd><p>for mixed models, if <code>TRUE</code> (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.</p></dd>
+<dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
+<dd><p>for quantile regression models, the method of computing standard
+errors, passed to <code><a href="https://rdrr.io/pkg/quantreg/man/summary.rq.html" class="external-link">quantreg::summary.rq()</a></code>: <code>"nid"</code> (default) for
+Hendricks-Koenker sandwich estimates, which allow the errors to differ
+across cases, <code>"iid"</code> for estimates that assume independent and
+identically distributed errors, <code>"ker"</code> for Powell kernel estimates, or
+<code>"boot"</code> for bootstrap estimates. (quantreg's own default for fewer than
+1,000 cases, <code>"rank"</code>, gives confidence intervals without standard
+errors.)</p></dd>
 
 
-<dt id="arg-effect-headings">effect_headings<a class="anchor" aria-label="anchor" href="#arg-effect-headings"></a></dt>
-<dd><p>for mixed models, if <code>TRUE</code> (default), the fixed and random effects are introduced by heading rows ("Fixed effects" and "Random effects"), with the effects indented below them. Headings are added only when random effects are displayed. The random-effects heading names the statistic of the <em>SD</em> (or variance) rows (e.g., "Random effects (<em>SD</em>)"), and each cluster (grouping factor) gets a subheading with its terms indented below it; correlation (or covariance) rows name their own statistic (e.g., "<em>r</em> (Constant, Days)"). Without headings, each random-effect label names its cluster and statistic (e.g., "Subject: <em>SD</em> (Days)").</p></dd>
-
-
-<dt id="arg-random-scale">random_scale<a class="anchor" aria-label="anchor" href="#arg-random-scale"></a></dt>
-<dd><p>for mixed models, <code>"sd"</code> (default) displays random effects as standard deviations (<em>SD</em>) and correlations (<em>r</em>), and <code>"variance"</code> displays them as variances (<em>Var</em>) and covariances (<em>Cov</em>).</p></dd>
+<dt id="arg-quantiles">quantiles<a class="anchor" aria-label="anchor" href="#arg-quantiles"></a></dt>
+<dd><p>for quantile regression models with several quantiles
+(<code>quantreg::rq(tau = c(.25, .5, .75))</code>), <code>"columns"</code> (default) to show
+each quantile's estimates side by side under a column spanner (e.g.,
+"\(\tau\) = .25"), or <code>"rows"</code> to stack them under heading rows</p></dd>
 
 
 <dt id="arg-performance-parameters">performance_parameters<a class="anchor" aria-label="anchor" href="#arg-performance-parameters"></a></dt>
-<dd><p>for lists of models, model comparison metrics passed to <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>. If <code>NULL</code>, no metrics are added. By default, <code>R2</code> and <code>deltaR2</code>; for lists of mixed models (<code>lme4</code>), the default also includes the conditional <em>R</em>^2^ and its change (<code>R2_conditional</code>, <code>deltaR2_conditional</code>), and <code>R2</code> is the marginal <em>R</em>^2^.</p></dd>
+<dd><p>for lists of models, model comparison metrics passed to <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>. If <code>NULL</code>, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (<code>performance_layout = "rows"</code>), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, <code>R2</code> and <code>deltaR2</code> (and, for mixed models, <code>R2_conditional</code> and <code>deltaR2_conditional</code>, with <code>R2</code> the marginal <em>R</em>^2^), except for models without a valid <em>R</em>^2^ or nested tests: <code>R2</code>, <code>deltaR2</code>, and <code>AIC</code> for GAMs, <code>R1</code> and <code>AIC</code> for quantile regressions, <code>Sigma_robust</code> for <code>rlm</code>, and <code>QIC</code> for generalized estimating equations.</p></dd>
 
 
 <dt id="arg-performance-layout">performance_layout<a class="anchor" aria-label="anchor" href="#arg-performance-layout"></a></dt>
-<dd><p>for lists of models, where the model comparison metrics go: <code>"columns"</code> (default) adds a column for each metric, with its value on the model's heading row; <code>"rows"</code> adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., <em>R</em>^2^ and Δ<em>R</em>^2^) with its value in the first value column, as in many hierarchical regression tables. Metrics without a value (e.g., the change in <em>R</em>^2^ of the first model) are left out.</p></dd>
+<dd><p>for lists of models, where the model comparison metrics go: <code>"rows"</code> (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., <em>R</em>^2^ and \(\Delta R^2\)) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in <em>R</em>^2^ of the first model) are left out; <code>"columns"</code> (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -438,8 +622,32 @@ category and predictor (e.g., "Part time: Children").</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For <code>glm</code> objects (including <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>), the test statistic is <em>z</em> for families with a fixed dispersion parameter (binomial, Poisson, negative binomial) and <em>t</em> for families with an estimated dispersion parameter (Gaussian, Gamma, inverse Gaussian, quasi families). Whichever statistic applies is displayed. The exponentiated coefficient column (<code>Exp_Coefficient</code>) is labeled <em>OR</em> for logit links, <em>IRR</em> for log links in count models (Poisson, quasi-Poisson, negative binomial), <em>RR</em> for log links in binomial models, and Exp(<em>B</em>) otherwise.</p>
+    <p>For lists of models in rows (the default layout), each model's statistics
+follow its parameters, and the first model is tested against a model with
+only a constant (and the random effects of mixed models). The test row is
+starred, and the note defines it. The defaults by kind of model are:</p><table class="table table"><tr><td>Models</td><td>Fit</td><td>Test of the change</td><td>Also</td></tr><tr><td><code>lm</code>; <code>glm</code> with an estimated dispersion</td><td><em>R</em>^2^ and \(\Delta R^2\)</td><td><em>F</em></td><td></td></tr><tr><td><code>glm</code> with a fixed dispersion (e.g., binomial, Poisson)</td><td>pseudo-<em>R</em>^2^</td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>polr</code>, <code>clm</code>, <code>multinom</code>, <code>betareg</code></td><td>pseudo-<em>R</em>^2^</td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>zeroinfl</code>, <code>hurdle</code></td><td></td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td>Mixed models (<code>lme4</code>, <code>glmmTMB</code>, <code>nlme</code>, <code>clmm</code>)</td><td>marginal and conditional <em>R</em>^2^</td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>coxph</code>, <code>survreg</code></td><td>Nagelkerke's <em>R</em>^2^ and <em>C</em></td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>lmrob</code></td><td>robust <em>R</em>^2^ and its change</td><td>robust Wald \(\chi^2\)</td><td></td></tr><tr><td><code>rlm</code></td><td>robust residual scale</td><td>none</td><td></td></tr><tr><td><code>rq</code></td><td><em>R</em>^1^</td><td>none</td><td><em>AIC</em></td></tr><tr><td>GEE (<code>geeglm</code>)</td><td>QIC</td><td>Wald \(\chi^2\) of the added terms</td><td></td></tr><tr><td>GAMs (<code>mgcv</code>)</td><td><em>R</em>^2^ and \(\Delta R^2\)</td><td>none</td><td><em>AIC</em></td></tr></table><p>Lists of different kinds of models get <em>R</em>^2^ and \(\Delta R^2\). Give
+<code>performance_parameters</code> to choose the statistics yourself.</p>
+<p>For <code>glm</code> objects (including <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>), the test statistic is <em>z</em> for families with a fixed dispersion parameter (binomial, Poisson, negative binomial) and <em>t</em> for families with an estimated dispersion parameter (Gaussian, Gamma, inverse Gaussian, quasi families). Whichever statistic applies is displayed. The exponentiated coefficient column (<code>Exp_Coefficient</code>) is labeled <em>OR</em> for logit links, <em>IRR</em> for log links in count models (Poisson, quasi-Poisson, negative binomial), <em>RR</em> for log links in binomial models, and Exp(<em>B</em>) otherwise.</p>
 <p>For <code>aov</code> models (including repeated-measures models with an <code>Error()</code> term) and <code>afex</code> models, <code>apa_parameters()</code> returns the ANOVA table from <code><a href="apa_anova.html">apa_anova()</a></code>. <code>predictor_parameters</code> and <code>t_with_df</code> are ignored, and other arguments in <code>...</code> (e.g., <code>effect_size</code>, <code>type</code>) are passed to <code><a href="apa_anova.html">apa_anova()</a></code>. To display regression coefficients instead, refit the model with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>.</p>
+<p>For beta regression models (<code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg</a></code>), which model outcomes
+between 0 and 1 (e.g., proportions), the mean model and the precision
+model (\(\phi\)) are each introduced by a heading row ("Mean model"
+and "Precision model"). Coefficients are tested with Wald <em>z</em> tests. With
+a logit link for the mean (the default), mean coefficients are log odds of
+the mean proportion, and their exponentiated values (shown by default) are
+odds ratios, labeled <em>OR</em>. Precision coefficients are not exponentiated.
+Higher precision means less variability around the mean. A constant
+precision (a model without a <code>|</code> part, as in <code>y ~ x</code>) is shown as one
+\(\phi\) row with its estimate and standard error, without a test.
+<code><a href="apa_note.html">apa_note()</a></code> names the links and gives the number of cases.</p>
+<p>For ordinal mixed models (cumulative link mixed models fit with
+<code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm()</a></code>), the predictors and thresholds are displayed as for
+<code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code> models: Wald <em>z</em> tests, cumulative odds ratios (<em>OR</em>) for
+logit links, and thresholds (cutpoints) below the predictors, without
+tests. The random effects are displayed as for <code>lme4</code> models, under a
+"Random effects" heading (see <code>random</code>, <code>effect_headings</code>, and
+<code>random_scale</code>). Models fit with the older <code><a href="https://rdrr.io/pkg/ordinal/man/clmmOld.html" class="external-link">ordinal::clmm2()</a></code> are not
+supported.</p>
 <p>For generalized additive models fit with <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> or <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam()</a></code>,
 the table has the parametric terms (coefficients, standard errors, and
 their <em>t</em> or <em>z</em> tests) and the smooth terms (effective degrees of freedom
@@ -450,6 +658,19 @@ Smooth terms are labeled by their type and variables (e.g., "s(Age)" or
 by level (e.g., "s(Age): Group = Treatment"). Coefficients of log and logit
 links are exponentiated by default, as for <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> models.
 <code><a href="apa_note.html">apa_note()</a></code> names the method used to estimate the smoothing parameters.</p>
+<p>For generalized estimating equations fit with <code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm()</a></code>,
+coefficients are shown as for <code>glm</code> models, with exponentiated
+coefficients for logit and log links, and tested with Wald <em>z</em> tests
+(<em>z</em>^2^ is geepack's Wald statistic). Standard errors are geepack's
+robust (sandwich) estimates, or its jackknife estimates if the model was
+fit with them (<code>std.err</code>). The estimated parameters of the working
+correlation are shown below the coefficients, with their standard errors
+but no tests (<code>correlation_rows</code>; when they are not shown, a single
+\(\alpha\) is given in the note). <code><a href="apa_note.html">apa_note()</a></code> names the link, the
+working correlation, the kind of standard errors, and the numbers of
+observations and clusters. Lists of models are compared with Wald tests
+of the terms added to the previous model (from geepack's <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>) and
+by QIC, because GEE models have no likelihood.</p>
 <p>For structural equation models and confirmatory factor analyses fit with <code>lavaan</code>, estimates come from <code><a href="https://rdrr.io/pkg/lavaan/man/standardizedSolution.html" class="external-link">lavaan::standardizedSolution()</a></code> (<code>standardize = TRUE</code>, default) or <code><a href="https://rdrr.io/pkg/lavaan/man/parameterEstimates.html" class="external-link">lavaan::parameterEstimates()</a></code> (<code>standardize = FALSE</code>). Each kind of parameter is introduced by a heading row: "Factor loadings" (e.g., Visual \(\rightarrow\) x1), "Regressions" (e.g., Speed \(\leftarrow\) Visual), "Correlations" (or "Covariances", if unstandardized; e.g., Visual \(\leftrightarrow\) Textual), and "Defined parameters" (e.g., indirect effects defined with <code>:=</code>), followed, if requested, by variances, intercepts, and thresholds. The default columns are the estimate, its standard error, and its <em>p</em>-value; <code>"z"</code>, <code>"CI"</code>, and (with <code>standardize = TRUE</code>) <code>"Coefficient"</code> for unstandardized estimates can be added to <code>predictor_parameters</code>. Unstandardized parameters fixed to set the scale of a factor (e.g., marker loadings fixed at 1) are not tested. Variable names are shown as written in the model, with the first letter capitalized and underscores replaced by spaces.</p>
 <p>For multiple-group models (e.g., <code>group = "school"</code>), the groups are shown side by side by default, with one row for each parameter and a column spanner for each group, so that the groups can be compared row by row. With <code>groups = "rows"</code>, each group has a heading row, with the kinds of parameters indented below it. A defined parameter that uses the labels of one group is shown with that group. One that combines groups (e.g., the difference between two groups' paths) is shown in the first group's columns, or under an "Across groups" heading. <code><a href="apa_note.html">apa_note()</a></code> gives the size of each group and names the parameters constrained to be equal across groups (<code>group.equal</code>), and any exceptions (<code>group.partial</code>). Standardized estimates of equal parameters can still differ across groups, because standardization uses each group's variances.</p>
 <p>For meta-analyses fit with <code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma()</a></code> (random-effects or
@@ -471,6 +692,14 @@ levels and their numbers of units, and gives each level's variance
 component (\(\sigma^2\)) and the multilevel \(I^2\)
 (Cheung, 2014). Random effects with an <code>~ inner | outer</code> structure (e.g.,
 correlated outcomes within studies) are not yet supported.</p>
+<p>For multivariate linear models, fit with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code> and several outcomes
+(<code>lm(cbind(y1, y2) ~ x)</code>, class <code>mlm</code>), each outcome's coefficients are
+shown as for an <code>lm</code> model, under a heading row for each outcome (or side
+by side, with <code>outcomes = "columns"</code>). The coefficients and their tests
+are those of a separate regression of each outcome on the same
+predictors, so they do not take the correlations among the outcomes into
+account. For multivariate tests of each predictor, use <code><a href="apa_anova.html">apa_anova()</a></code>.
+Lists of multivariate models are not supported yet.</p>
 <p>For multinomial logistic regression models (<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code>), each outcome
 category except the reference category (the first level of the response)
 has its own block of coefficients, introduced by a heading row such as
@@ -484,7 +713,8 @@ the reference category.</p>
 <p>For zero-inflated and hurdle count models fit with <code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl()</a></code> and
 <code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code>, the count model and the zero model are each introduced by
 a heading row ("Count model" and "Zero-inflation model" or "Zero hurdle
-model"). Coefficients are tested with Wald <em>z</em> tests. Only the count model's
+model"); with <code>component_headings = FALSE</code>, the zero model's coefficients
+are labeled "Zero-inflation: " or "Zero hurdle: " instead. Coefficients are tested with Wald <em>z</em> tests. Only the count model's
 coefficients are exponentiated (by default), giving incidence rate ratios
 (<em>IRR</em>), because the zero model has a different link and meaning. In a
 zero-inflated model, the zero model predicts excess zeros (zeros not
@@ -492,6 +722,39 @@ produced by the count model); in a hurdle model, it predicts whether the
 count is greater than zero. <code><a href="apa_note.html">apa_note()</a></code> says which, names the count
 distribution, and gives the negative binomial dispersion parameter
 (\(\theta\)).</p>
+<p>For quantile regression models (<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq</a></code>), coefficients are the
+change in a quantile of the outcome (e.g., the median, with <code>tau = .5</code>)
+per unit of the predictor, tested with <em>t</em> tests of the coefficient
+divided by its standard error (see <code>se</code>). <code><a href="apa_note.html">apa_note()</a></code> names the quantile
+and the kind of standard errors. Models with several quantiles show the
+estimates of each quantile side by side (see <code>quantiles</code>).</p>
+<p>For robust regression models (<code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code> and <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>),
+coefficients are tested with <em>t</em> tests, as in linear regression, but
+cases with large residuals get less weight. Standardized coefficients are
+not shown by default, because standardizing with the ordinary standard
+deviations does not match a robust fit. <code><a href="apa_note.html">apa_note()</a></code> names the estimator
+and its weight function (e.g., MM-estimation with bisquare weights), says
+how the standard errors were computed, and gives <em>N</em> and the number of
+cases whose weights are below .10, which have almost no influence on the
+estimates. For <code>rlm</code>, the <em>p</em>-values are computed by the parameters
+package, because MASS gives none.</p>
+<p>For Cox proportional hazards models (<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code>), coefficients are
+log hazard ratios, tested with Wald <em>z</em> tests, and their exponentiated
+values (shown by default) are hazard ratios, labeled <em>HR</em>. A hazard ratio
+above 1 means that the event happens sooner (at a higher rate) as the
+predictor increases. The model has no intercept. <code><a href="apa_note.html">apa_note()</a></code> names the
+model and gives the number of cases and of events.</p>
+<p>For parametric survival models (<code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg</a></code>), which are
+accelerated failure time models for distributions of log time (e.g., the
+default Weibull, exponential, log-normal, and log-logistic), coefficients
+are changes in log survival time, tested with Wald <em>z</em> tests, and their
+exponentiated values (shown by default) are time ratios, labeled <em>TR</em>. A
+time ratio above 1 means that the event happens later as the predictor
+increases, the opposite of a hazard ratio above 1. The constant and the
+log of the scale parameter, <code>Log(scale)</code>, are not exponentiated. The scale
+is tested only for Weibull models, where a scale of 1 is the exponential
+model. <code><a href="apa_note.html">apa_note()</a></code> names the distribution and gives the number of cases
+and of events.</p>
 <p>For ordinal regression models (<code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr</a></code> and <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm</a></code>), coefficients are tested with Wald <em>z</em> tests. (<code>parameters</code> reports <em>t</em> for <code>polr</code>, but the test is asymptotically normal, and <code>clm</code> reports <em>z</em> for the same model.) With a logit link, exponentiated coefficients are cumulative odds ratios, labeled <em>OR</em>. Threshold rows show only the estimate, its standard error, and its confidence interval, because their exponentiated values are not odds ratios, and testing whether a threshold equals 0 is not meaningful. Confidence intervals (<code>"CI"</code>, <code>"Exp_CI"</code>) are Wald <em>z</em> intervals, consistent with the <em>z</em> tests.</p>
 <p>For mixed models fit with <code>lme4</code> (<code>lmer</code> and <code>glmer</code>), fixed effects are displayed as for <code>lm</code> and <code>glm</code> models. For linear mixed models, <em>t</em> tests and confidence intervals use Kenward-Roger degrees of freedom by default (<code>ci_method = "kenward"</code>, which requires the pbkrtest package); pass another <code>ci_method</code> (e.g., <code>"satterthwaite"</code>, which requires lmerTest, or <code>"wald"</code>) to change this. When the degrees of freedom differ across fixed effects, they are shown in a <em>df</em> column rather than in the <em>t</em> column header. Random-effect rows show only the estimated standard deviation (<em>SD</em>) or correlation (<em>r</em>), or with <code>random_scale = "variance"</code>, the variance (<em>Var</em>) or covariance (<em>Cov</em>), grouped by cluster (grouping factor) under a subheading for each cluster, with nested clusters named, e.g., "Classroom in School". The fixed and random effects are introduced by heading rows (<code>effect_headings = TRUE</code>). The random-effects heading names the statistic of the <em>SD</em> or variance rows (e.g., "Random effects (<em>SD</em>)"), and correlation or covariance rows name their own (e.g., "<em>r</em> (Constant, Days)"). <code><a href="apa_note.html">apa_note()</a></code> defines the symbols.</p>
 <p>For mixed models fit with <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code>, fixed effects are tested with <em>z</em> tests, and random effects are displayed as for <code>lme4</code> models. Coefficients of log and logit links are exponentiated by default (e.g., <em>IRR</em> for Poisson and negative binomial models). When the model has a zero-inflation part (<code>ziformula</code>) or a dispersion part (<code>dispformula</code>), each part is introduced by a heading row ("Conditional model", "Zero-inflation model", or "Dispersion model"), and only the conditional model's coefficients are exponentiated. A dispersion parameter that is not modeled (i.e., without a <code>dispformula</code>) is not displayed.</p>
@@ -499,7 +762,22 @@ distribution, and gives the negative binomial dispersion parameter
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Cheung, M. W.-L. (2014). Modeling dependent effect sizes with
+    <p>Ferrari, S. L. P., &amp; Cribari-Neto, F. (2004). Beta regression for
+modelling rates and proportions. <em>Journal of Applied Statistics, 31</em>(7),
+799–815. <a href="https://doi.org/10.1080/0266476042000214501" class="external-link">doi:10.1080/0266476042000214501</a></p>
+<p>Smithson, M., &amp; Verkuilen, J. (2006). A better lemon squeezer?
+Maximum-likelihood regression with beta-distributed dependent variables.
+<em>Psychological Methods, 11</em>(1), 54–71. <a href="https://doi.org/10.1037/1082-989X.11.1.54" class="external-link">doi:10.1037/1082-989X.11.1.54</a></p>
+<p>Halekoh, U., Højsgaard, S., &amp; Yan, J. (2006). The R package geepack for
+generalized estimating equations. <em>Journal of Statistical Software,
+15</em>(2). <a href="https://doi.org/10.18637/jss.v015.i02" class="external-link">doi:10.18637/jss.v015.i02</a></p>
+<p>Liang, K.-Y., &amp; Zeger, S. L. (1986). Longitudinal data analysis using
+generalized linear models. <em>Biometrika, 73</em>(1), 13–22.
+<a href="https://doi.org/10.1093/biomet/73.1.13" class="external-link">doi:10.1093/biomet/73.1.13</a></p>
+<p>Pan, W. (2001). Akaike's information criterion in generalized estimating
+equations. <em>Biometrics, 57</em>(1), 120–125.
+<a href="https://doi.org/10.1111/j.0006-341X.2001.00120.x" class="external-link">doi:10.1111/j.0006-341X.2001.00120.x</a></p>
+<p>Cheung, M. W.-L. (2014). Modeling dependent effect sizes with
 three-level meta-analyses: A structural equation modeling approach.
 <em>Psychological Methods, 19</em>(2), 211–229. <a href="https://doi.org/10.1037/a0032968" class="external-link">doi:10.1037/a0032968</a></p>
 <p>DerSimonian, R., &amp; Laird, N. (1986). Meta-analysis in clinical trials.
@@ -508,6 +786,34 @@ three-level meta-analyses: A structural equation modeling approach.
 <p>Knapp, G., &amp; Hartung, J. (2003). Improved tests for a random effects
 meta-regression with a single covariate. <em>Statistics in Medicine,
 22</em>(17), 2693–2710. <a href="https://doi.org/10.1002/sim.1482" class="external-link">doi:10.1002/sim.1482</a></p>
+<p>Hendricks, W., &amp; Koenker, R. (1992). Hierarchical spline models for
+conditional quantiles and the demand for electricity. <em>Journal of the
+American Statistical Association, 87</em>(417), 58–68.
+<a href="https://doi.org/10.1080/01621459.1992.10475175" class="external-link">doi:10.1080/01621459.1992.10475175</a></p>
+<p>Koenker, R., &amp; Bassett, G. (1978). Regression quantiles. <em>Econometrica,
+46</em>(1), 33–50. <a href="https://doi.org/10.2307/1913643" class="external-link">doi:10.2307/1913643</a></p>
+<p>Koenker, R., &amp; Machado, J. A. F. (1999). Goodness of fit and related
+inference processes for quantile regression. <em>Journal of the American
+Statistical Association, 94</em>(448), 1296–1310.
+<a href="https://doi.org/10.1080/01621459.1999.10473882" class="external-link">doi:10.1080/01621459.1999.10473882</a></p>
+<p>Huber, P. J. (1964). Robust estimation of a location parameter. <em>The
+Annals of Mathematical Statistics, 35</em>(1), 73–101.
+<a href="https://doi.org/10.1214/aoms/1177703732" class="external-link">doi:10.1214/aoms/1177703732</a></p>
+<p>Renaud, O., &amp; Victoria-Feser, M.-P. (2010). A robust coefficient of
+determination for regression. <em>Journal of Statistical Planning and
+Inference, 140</em>(7), 1852–1862. <a href="https://doi.org/10.1016/j.jspi.2010.01.008" class="external-link">doi:10.1016/j.jspi.2010.01.008</a></p>
+<p>Yohai, V. J. (1987). High breakdown-point and high efficiency robust
+estimates for regression. <em>The Annals of Statistics, 15</em>(2), 642–656.
+<a href="https://doi.org/10.1214/aos/1176350366" class="external-link">doi:10.1214/aos/1176350366</a></p>
+<p>Cox, D. R. (1972). Regression models and life-tables. <em>Journal of the Royal
+Statistical Society: Series B (Methodological), 34</em>(2), 187–202.
+<a href="https://doi.org/10.1111/j.2517-6161.1972.tb00899.x" class="external-link">doi:10.1111/j.2517-6161.1972.tb00899.x</a></p>
+<p>Harrell, F. E., Califf, R. M., Pryor, D. B., Lee, K. L., &amp; Rosati, R. A.
+(1982). Evaluating the yield of medical tests. <em>JAMA, 247</em>(18),
+2543–2546. <a href="https://doi.org/10.1001/jama.1982.03320430047030" class="external-link">doi:10.1001/jama.1982.03320430047030</a></p>
+<p>Wei, L. J. (1992). The accelerated failure time model: A useful
+alternative to the Cox regression model in survival analysis. <em>Statistics
+in Medicine, 11</em>(14–15), 1871–1879. <a href="https://doi.org/10.1002/sim.4780111409" class="external-link">doi:10.1002/sim.4780111409</a></p>
     </div>
 
     <div class="section level2">
@@ -517,6 +823,7 @@ meta-regression with a single covariate. <em>Statistics in Medicine,
 <span class="r-in"><span>   <span class="fu"><a href="apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <style></style><div class="tabwid"><style>.cl-d8bad469{}.cl-fd7caf76{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-f148d26d{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7a9068f9{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-8dbfbcff{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-e57ace8c{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:21.3pt;padding-right:18.3pt;line-height: 1.15;background-color:transparent;}.cl-d6fae38b{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:24.7pt;padding-right:21.7pt;line-height: 1.15;background-color:transparent;}.cl-f64cd92c{width:1.52in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5142cfdb{width:1.073in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-454a5cee{width:0.87in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-01fd1ccc{width:0.893in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d48697c5{width:1.52in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-30c3c808{width:1.073in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-800109ce{width:0.87in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c2dd6283{width:0.893in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c82b0ca6{width:1.073in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f4203d0c{width:1.52in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4aad9382{width:1.073in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7cd5ba8d{width:0.87in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-80d04b5b{width:0.893in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5e9d89c6{width:1.073in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style><table data-quarto-disable-processing="true" class="table cl-d8bad469"><thead><tr style="overflow-wrap:break-word;"><th class="cl-f64cd92c"><p class="cl-7a9068f9"><span class="cl-fd7caf76">Variable</span></p></th><th class="cl-5142cfdb"><p class="cl-7a9068f9"><span class="cl-f148d26d">B</span></p></th><th class="cl-454a5cee"><p class="cl-7a9068f9"><span class="cl-f148d26d">SE</span></p></th><th class="cl-01fd1ccc"><p class="cl-7a9068f9"><span class="cl-fd7caf76">β</span></p></th><th class="cl-5142cfdb"><p class="cl-7a9068f9"><span class="cl-f148d26d">t</span><span class="cl-fd7caf76">(29)</span></p></th><th class="cl-5142cfdb"><p class="cl-7a9068f9"><span class="cl-f148d26d">p</span></p></th></tr></thead><tbody><tr style="overflow-wrap:break-word;"><td class="cl-d48697c5"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Constant</span></p></td><td class="cl-30c3c808"><p class="cl-7a9068f9"><span class="cl-fd7caf76">39.69</span></p></td><td class="cl-800109ce"><p class="cl-7a9068f9"><span class="cl-fd7caf76">1.71</span></p></td><td class="cl-c2dd6283"><p class="cl-e57ace8c"><span class="cl-fd7caf76"> .00</span></p></td><td class="cl-30c3c808"><p class="cl-7a9068f9"><span class="cl-fd7caf76">23.14</span></p></td><td class="cl-c82b0ca6"><p class="cl-d6fae38b"><span class="cl-fd7caf76">&lt;.001</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-d48697c5"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Cyl</span></p></td><td class="cl-30c3c808"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−1.51</span></p></td><td class="cl-800109ce"><p class="cl-7a9068f9"><span class="cl-fd7caf76">0.41</span></p></td><td class="cl-c2dd6283"><p class="cl-e57ace8c"><span class="cl-fd7caf76">−.45</span></p></td><td class="cl-30c3c808"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−3.64</span></p></td><td class="cl-c82b0ca6"><p class="cl-d6fae38b"><span class="cl-fd7caf76"> .001</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-f4203d0c"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Wt</span></p></td><td class="cl-4aad9382"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−3.19</span></p></td><td class="cl-7cd5ba8d"><p class="cl-7a9068f9"><span class="cl-fd7caf76">0.76</span></p></td><td class="cl-80d04b5b"><p class="cl-e57ace8c"><span class="cl-fd7caf76">−.52</span></p></td><td class="cl-4aad9382"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−4.22</span></p></td><td class="cl-5e9d89c6"><p class="cl-d6fae38b"><span class="cl-fd7caf76">&lt;.001</span></p></td></tr></tbody></table></div><span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Confidence intervals with robust (HC3) standard errors</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"sandwich"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">cyl</span> <span class="op">+</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span></span></span>
@@ -525,30 +832,94 @@ meta-regression with a single covariate. <em>Statistics in Medicine,
 <span class="r-in"><span>    <span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<style></style><div class="tabwid"><style>.cl-d8bad469{}.cl-fd7caf76{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-f148d26d{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7a9068f9{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-8dbfbcff{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-64a8df86{width:1.245in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-31bfd6f5{width:0.879in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-655c8c36{width:0.713in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-adacec5f{width:1.905in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5e963800{width:1.245in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6ca801b5{width:0.879in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-935977b6{width:0.713in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-95adb009{width:1.905in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3c4de083{width:1.245in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-454e10c7{width:0.879in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f0af60db{width:0.713in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-36aeb2ce{width:1.905in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style><table data-quarto-disable-processing="true" class="table cl-d8bad469"><thead><tr style="overflow-wrap:break-word;"><th class="cl-64a8df86"><p class="cl-7a9068f9"><span class="cl-fd7caf76">Variable</span></p></th><th class="cl-31bfd6f5"><p class="cl-7a9068f9"><span class="cl-f148d26d">B</span></p></th><th class="cl-655c8c36"><p class="cl-7a9068f9"><span class="cl-f148d26d">SE</span></p></th><th class="cl-adacec5f"><p class="cl-7a9068f9"><span class="cl-fd7caf76">95%</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">CI</span></p></th><th class="cl-31bfd6f5"><p class="cl-7a9068f9"><span class="cl-f148d26d">t</span><span class="cl-fd7caf76">(29)</span></p></th><th class="cl-31bfd6f5"><p class="cl-7a9068f9"><span class="cl-f148d26d">p</span></p></th></tr></thead><tbody><tr style="overflow-wrap:break-word;"><td class="cl-5e963800"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Constant</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">39.69</span></p></td><td class="cl-935977b6"><p class="cl-7a9068f9"><span class="cl-fd7caf76">2.30</span></p></td><td class="cl-95adb009"><p class="cl-7a9068f9"><span class="cl-fd7caf76">[34.97,</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">44.40]</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">17.22</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">&lt;.001</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-5e963800"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Cyl</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−1.51</span></p></td><td class="cl-935977b6"><p class="cl-7a9068f9"><span class="cl-fd7caf76">0.39</span></p></td><td class="cl-95adb009"><p class="cl-7a9068f9"><span class="cl-fd7caf76">[−2.30,</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">−0.72]</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−3.90</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">&lt;.001</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-3c4de083"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Wt</span></p></td><td class="cl-454e10c7"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−3.19</span></p></td><td class="cl-f0af60db"><p class="cl-7a9068f9"><span class="cl-fd7caf76">0.78</span></p></td><td class="cl-36aeb2ce"><p class="cl-7a9068f9"><span class="cl-fd7caf76">[−4.78,</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">−1.60]</span></p></td><td class="cl-454e10c7"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−4.10</span></p></td><td class="cl-454e10c7"><p class="cl-7a9068f9"><span class="cl-fd7caf76">&lt;.001</span></p></td></tr></tbody></table></div><span class="r-in"><span></span></span>
+<style></style><div class="tabwid"><style>.cl-d8bad469{}.cl-fd7caf76{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-f148d26d{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7a9068f9{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-8dbfbcff{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-64a8df86{width:1.245in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-31bfd6f5{width:0.879in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-655c8c36{width:0.713in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-adacec5f{width:1.905in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5e963800{width:1.245in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6ca801b5{width:0.879in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-935977b6{width:0.713in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-95adb009{width:1.905in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3c4de083{width:1.245in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-454e10c7{width:0.879in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f0af60db{width:0.713in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-36aeb2ce{width:1.905in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style><table data-quarto-disable-processing="true" class="table cl-d8bad469"><thead><tr style="overflow-wrap:break-word;"><th class="cl-64a8df86"><p class="cl-7a9068f9"><span class="cl-fd7caf76">Variable</span></p></th><th class="cl-31bfd6f5"><p class="cl-7a9068f9"><span class="cl-f148d26d">B</span></p></th><th class="cl-655c8c36"><p class="cl-7a9068f9"><span class="cl-f148d26d">SE</span></p></th><th class="cl-adacec5f"><p class="cl-7a9068f9"><span class="cl-fd7caf76">95%</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">CI</span></p></th><th class="cl-31bfd6f5"><p class="cl-7a9068f9"><span class="cl-f148d26d">t</span><span class="cl-fd7caf76">(29)</span></p></th><th class="cl-31bfd6f5"><p class="cl-7a9068f9"><span class="cl-f148d26d">p</span></p></th></tr></thead><tbody><tr style="overflow-wrap:break-word;"><td class="cl-5e963800"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Constant</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">39.69</span></p></td><td class="cl-935977b6"><p class="cl-7a9068f9"><span class="cl-fd7caf76">2.30</span></p></td><td class="cl-95adb009"><p class="cl-7a9068f9"><span class="cl-fd7caf76">[34.97,</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">44.40]</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">17.22</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">&lt;.001</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-5e963800"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Cyl</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−1.51</span></p></td><td class="cl-935977b6"><p class="cl-7a9068f9"><span class="cl-fd7caf76">0.39</span></p></td><td class="cl-95adb009"><p class="cl-7a9068f9"><span class="cl-fd7caf76">[−2.30,</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">−0.72]</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−3.90</span></p></td><td class="cl-6ca801b5"><p class="cl-7a9068f9"><span class="cl-fd7caf76">&lt;.001</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-3c4de083"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Wt</span></p></td><td class="cl-454e10c7"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−3.19</span></p></td><td class="cl-f0af60db"><p class="cl-7a9068f9"><span class="cl-fd7caf76">0.78</span></p></td><td class="cl-36aeb2ce"><p class="cl-7a9068f9"><span class="cl-fd7caf76">[−4.78,</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">−1.60]</span></p></td><td class="cl-454e10c7"><p class="cl-7a9068f9"><span class="cl-fd7caf76">−4.10</span></p></td><td class="cl-454e10c7"><p class="cl-7a9068f9"><span class="cl-fd7caf76">&lt;.001</span></p></td></tr></tbody></table></div><span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Hierarchical regression: a list of models, with R-squared and its</span></span></span>
 <span class="r-in"><span><span class="co"># change in rows below each model's parameters</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  `Model 1` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">cyl</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  `Model 2` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">cyl</span> <span class="op">+</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">apa_parameters</span><span class="op">(</span>performance_layout <span class="op">=</span> <span class="st">"rows"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">apa_parameters</span><span class="op">(</span><span class="va">models</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      Model      Variable              *B* *SE* &amp;beta;   *t* *df*   *p*</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  Model 1                                                            </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2               Constant         37.88    2.07    .00 18.27   30 &lt;.001</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3                    Cyl         −2.88    0.32   −.85 −8.92   30 &lt;.001</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                 *R*^2^           .73                                </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  Model 2                                                            </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6               Constant         39.69    1.71    .00 23.14   29 &lt;.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                    Cyl         −1.51    0.41   −.45 −3.64   29  .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                     Wt         −3.19    0.76   −.52 −4.22   29 &lt;.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                 *R*^2^           .83                                </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10         &amp;Delta;*R*^2^   .10^\\*\\*\\*^                             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5             *F*(1, 30) 79.56^\\*\\*\\*^                             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  Model 2                                                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7               Constant         39.69    1.71    .00 23.14   29 &lt;.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                    Cyl         −1.51    0.41   −.45 −3.64   29  .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                     Wt         −3.19    0.76   −.52 −4.22   29 &lt;.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                *R*^2^           .83                                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11         &amp;Delta;*R*^2^           .10                                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12            *F*(1, 29) 17.77^\\*\\*\\*^                             </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The same statistics in columns</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="fu">apa_parameters</span><span class="op">(</span><span class="va">models</span>, performance_layout <span class="op">=</span> <span class="st">"columns"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Model Variable   *B* *SE* &amp;beta;   *t* *df*   *p* *R*^2^  &amp;Delta;*R*^2^</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Model 1                                                .73               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         Constant 37.88 2.07    .00 18.27   30 &lt;.001                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3              Cyl −2.88 0.32   −.85 −8.92   30 &lt;.001                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Model 2                                                .83 .10^\\*\\*\\*^</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         Constant 39.69 1.71    .00 23.14   29 &lt;.001                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6              Cyl −1.51 0.41   −.45 −3.64   29  .001                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7               Wt −3.19 0.76   −.52 −4.22   29 &lt;.001                      </span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span><span class="co"># Logistic regression, with odds ratios</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">am</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">hp</span>, data <span class="op">=</span> <span class="va">mtcars</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>   <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>   <span class="fu"><a href="apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<style></style><div class="tabwid"><style>.cl-d8bad469{}.cl-fd7caf76{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-f148d26d{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-733a321e{font-family:'Times New Roman';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-7a9068f9{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-8dbfbcff{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-81fdde16{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:21.1pt;padding-right:18.1pt;line-height: 1.15;background-color:transparent;}.cl-5e219494{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:32.2pt;padding-right:29.2pt;line-height: 1.15;background-color:transparent;}.cl-25c5861f{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:8pt;padding-top:8pt;padding-left:17.9pt;padding-right:14.9pt;line-height: 1.15;background-color:transparent;}.cl-c665a177{width:1.377in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b27e7520{width:0.972in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9b673c27{width:0.788in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c0933180{width:1.603in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-deceeceb{width:1.377in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dc45ae77{width:0.972in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dabbe8b1{width:0.788in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0361193b{width:1.603in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b0b7977f{width:0.788in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f6e6fd9d{width:1.377in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d65264b0{width:0.972in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7654e682{width:0.788in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b5e100a4{width:1.603in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-18e27eb5{width:0.788in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style><table data-quarto-disable-processing="true" class="table cl-d8bad469"><thead><tr style="overflow-wrap:break-word;"><th class="cl-c665a177"><p class="cl-7a9068f9"><span class="cl-fd7caf76">Variable</span></p></th><th class="cl-b27e7520"><p class="cl-7a9068f9"><span class="cl-f148d26d">B</span></p></th><th class="cl-9b673c27"><p class="cl-7a9068f9"><span class="cl-f148d26d">SE</span></p></th><th class="cl-c0933180"><p class="cl-7a9068f9"><span class="cl-f148d26d">OR</span></p></th><th class="cl-b27e7520"><p class="cl-7a9068f9"><span class="cl-f148d26d">z</span></p></th><th class="cl-9b673c27"><p class="cl-7a9068f9"><span class="cl-f148d26d">p</span></p></th></tr></thead><tbody><tr style="overflow-wrap:break-word;"><td class="cl-deceeceb"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Constant</span></p></td><td class="cl-dc45ae77"><p class="cl-81fdde16"><span class="cl-fd7caf76">18.87</span></p></td><td class="cl-dabbe8b1"><p class="cl-7a9068f9"><span class="cl-fd7caf76">7.44</span></p></td><td class="cl-0361193b"><p class="cl-5e219494"><span class="cl-fd7caf76">1.56×10</span><span class="cl-733a321e">8</span><span class="cl-fd7caf76"> </span></p></td><td class="cl-dc45ae77"><p class="cl-81fdde16"><span class="cl-fd7caf76"> 2.53</span></p></td><td class="cl-b0b7977f"><p class="cl-25c5861f"><span class="cl-fd7caf76">.01 </span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-deceeceb"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Wt</span></p></td><td class="cl-dc45ae77"><p class="cl-81fdde16"><span class="cl-fd7caf76">−8.08</span></p></td><td class="cl-dabbe8b1"><p class="cl-7a9068f9"><span class="cl-fd7caf76">3.07</span></p></td><td class="cl-0361193b"><p class="cl-5e219494"><span class="cl-fd7caf76">3.09×10</span><span class="cl-733a321e">−4</span></p></td><td class="cl-dc45ae77"><p class="cl-81fdde16"><span class="cl-fd7caf76">−2.63</span></p></td><td class="cl-b0b7977f"><p class="cl-25c5861f"><span class="cl-fd7caf76">.008</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-f6e6fd9d"><p class="cl-8dbfbcff"><span class="cl-fd7caf76">Hp</span></p></td><td class="cl-d65264b0"><p class="cl-81fdde16"><span class="cl-fd7caf76"> 0.04</span></p></td><td class="cl-7654e682"><p class="cl-7a9068f9"><span class="cl-fd7caf76">0.02</span></p></td><td class="cl-b5e100a4"><p class="cl-5e219494"><span class="cl-fd7caf76">1.04     </span></p></td><td class="cl-d65264b0"><p class="cl-81fdde16"><span class="cl-fd7caf76"> 2.04</span></p></td><td class="cl-18e27eb5"><p class="cl-25c5861f"><span class="cl-fd7caf76">.04 </span></p></td></tr></tbody></table></div><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span>   <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `*B*` `*SE*` `*OR*`      `*z*` `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant 18.87 7.44   1.56×10^8^   2.53 .01  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Wt       −8.08 3.07   3.09×10^−4^ −2.63 .008 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Hp        0.04 0.02   1.04         2.04 .04  </span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"betareg"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"ReadingSkills"</span>, package <span class="op">=</span> <span class="st">"betareg"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">ReadingSkills</span></span></span>
+<span class="r-in"><span>  <span class="va">d</span><span class="op">$</span><span class="va">dyslexia</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">dyslexia</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="co"># Reading accuracy, with the precision depending on dyslexia and IQ</span></span></span>
+<span class="r-in"><span>  <span class="fu">betareg</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg</a></span><span class="op">(</span><span class="va">accuracy</span> <span class="op">~</span> <span class="va">dyslexia</span> <span class="op">*</span> <span class="va">iq</span> <span class="op">|</span> <span class="va">dyslexia</span> <span class="op">+</span> <span class="va">iq</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 9 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable           `*B*`   `*SE*` `*OR*` `*z*`   `*p*`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Mean model         <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>  Constant          <span style="color: #949494;">"</span> 1.86<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.28<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>6.46<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> 6.61<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>  Dyslexia–Yes      <span style="color: #949494;">"</span>−1.48<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.29<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.23<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>−5.20<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>  Iq                <span style="color: #949494;">"</span> 1.07<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.26<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>2.91<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> 4.09<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span>  Dyslexia–Yes × Iq <span style="color: #949494;">"</span>−1.16<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.27<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.31<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>−4.38<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> Precision model    <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span>  Constant          <span style="color: #949494;">"</span> 1.56<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.32<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>     <span style="color: #949494;">"</span> 4.88<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span>  Dyslexia–Yes      <span style="color: #949494;">"</span> 3.49<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.52<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>     <span style="color: #949494;">"</span> 6.66<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">9</span>  Iq                <span style="color: #949494;">"</span> 1.23<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.27<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>     <span style="color: #949494;">"</span> 4.60<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ordinal"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="co"># Bitterness ratings of wine, with judges as a random factor</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"wine"</span>, package <span class="op">=</span> <span class="st">"ordinal"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">ordinal</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">clmm</a></span><span class="op">(</span><span class="va">rating</span> <span class="op">~</span> <span class="va">temp</span> <span class="op">+</span> <span class="va">contact</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">judge</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">wine</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 10 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Variable              `*B*`   `*SE*` `*OR*`  `*z*`  `*p*`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Fixed effects         <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>  Temp–Warm            <span style="color: #949494;">"</span> 3.06<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.60<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>21.39<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>5.14<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>  Contact–Yes          <span style="color: #949494;">"</span> 1.83<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.51<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> 6.26<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>3.58<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span>  1|2                  <span style="color: #949494;">"</span>−1.62<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.68<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span>  2|3                  <span style="color: #949494;">"</span> 1.51<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.60<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>  3|4                  <span style="color: #949494;">"</span> 4.23<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.81<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>  4|5                  <span style="color: #949494;">"</span> 6.09<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.97<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Random effects (*SD*) <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>  Judge                <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>   Constant            <span style="color: #949494;">"</span> 1.13<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     </span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"mgcv"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu">mgcv</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">gam</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span> <span class="op">+</span> <span class="fu">s</span><span class="op">(</span><span class="va">hp</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span> <span class="fu">s</span><span class="op">(</span><span class="va">wt</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">mtcars</span>,</span></span>
 <span class="r-in"><span>            method <span class="op">=</span> <span class="st">"REML"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
@@ -563,6 +934,27 @@ meta-regression with a single covariate. <em>Statistics in Medicine,
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Smooth terms     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>           <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span>  s(Hp)           <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>           <span style="color: #949494;">"</span>2.36<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span>5.46<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> .006<span style="color: #949494;">"</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span>  s(Wt)           <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>           <span style="color: #949494;">"</span>2.21<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span>5.83<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> .005<span style="color: #949494;">"</span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># Generalized estimating equations</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"geepack"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">ohio</span>, package <span class="op">=</span> <span class="st">"geepack"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">fit_gee</span> <span class="op">&lt;-</span> <span class="fu">geepack</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geeglm</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">resp</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">smoke</span>,</span></span>
+<span class="r-in"><span>    id <span class="op">=</span> <span class="va">id</span>,</span></span>
+<span class="r-in"><span>    data <span class="op">=</span> <span class="va">ohio</span>,</span></span>
+<span class="r-in"><span>    family <span class="op">=</span> <span class="va">binomial</span>,</span></span>
+<span class="r-in"><span>    corstr <span class="op">=</span> <span class="st">"exchangeable"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_parameters</span><span class="op">(</span><span class="va">fit_gee</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable                        `*B*` `*SE*` `*OR*` `*z*`    `*p*`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant                        −1.88 0.11   <span style="color: #949494;">"</span>0.15<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>−16.51<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Age                             −0.11 0.04   <span style="color: #949494;">"</span>0.89<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −2.59<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> .01 <span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Smoke                            0.27 0.18   <span style="color: #949494;">"</span>1.30<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>  1.49<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> .14 <span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Working correlation (*&amp;alpha;*)  0.35 0.06   <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>     </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"lavaan"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
@@ -614,6 +1006,29 @@ meta-regression with a single covariate. <em>Statistics in Medicine,
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant  0.25 0.25   [−0.24,  0.74] 1.29    1.01  .31 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Ablat    −0.03 0.01   [−0.04, −0.01] 0.97   −4.04 &lt;.001</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># Multivariate regression: the coefficients of each outcome</span></span></span>
+<span class="r-in"><span><span class="va">fit_mlm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="va">qsec</span><span class="op">)</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">hp</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">apa_parameters</span><span class="op">(</span><span class="va">fit_mlm</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 8 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable  `*B*`   `*SE*` `&amp;beta;` `*t*(29)` `*p*`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Mpg       <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>        <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>  Constant <span style="color: #949494;">"</span>37.23<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>1.60<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>  .00<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span>23.28<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>  Wt       <span style="color: #949494;">"</span>−3.88<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.63<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.63<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span>−6.13<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>  Hp       <span style="color: #949494;">"</span>−0.03<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.01<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.36<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span>−3.52<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span> .002<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> Qsec      <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>        <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span>  Constant <span style="color: #949494;">"</span>18.83<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.67<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>  .00<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span>28.02<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span>  Wt       <span style="color: #949494;">"</span> 0.94<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.27<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>  .52<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span> 3.54<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span> .001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span>  Hp       <span style="color: #949494;">"</span>−0.03<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.00<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>−1.05<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span>−7.20<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-in"><span><span class="fu">apa_parameters</span><span class="op">(</span><span class="va">fit_mlm</span>, outcomes <span class="op">=</span> <span class="st">"columns"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 11</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `Mpg_*B*` `Mpg_*SE*` `Mpg_&amp;beta;` `Mpg_*t*(29)` `Mpg_*p*` `Qsec_*B*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant 37.23     1.60        .00         23.28         &lt;.001     18.83     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Wt       −3.88     0.63       −.63         −6.13         &lt;.001      0.94     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Hp       −0.03     0.01       −.36         −3.52          .002     −0.03     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: `Qsec_*SE*` &lt;chr&gt;, `Qsec_&amp;beta;` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `Qsec_*t*(29)` &lt;chr&gt;, `Qsec_*p*` &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"nnet"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"carData"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
@@ -652,6 +1067,62 @@ meta-regression with a single covariate. <em>Statistics in Medicine,
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> Zero-inflation model <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span>  Constant            <span style="color: #949494;">"</span>−0.79<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.35<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>      <span style="color: #949494;">"</span>−2.27<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> .02 <span style="color: #949494;">"</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span>  Ment                <span style="color: #949494;">"</span>−0.62<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.25<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>      <span style="color: #949494;">"</span>−2.49<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> .01 <span style="color: #949494;">"</span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"quantreg"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"psych"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">psych</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psych/man/sat.act.html" class="external-link">sat.act</a></span></span></span>
+<span class="r-in"><span>  <span class="va">d</span><span class="op">$</span><span class="va">female</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">gender</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="co"># ACT scores at the 25th, 50th, and 75th percentiles</span></span></span>
+<span class="r-in"><span>  <span class="fu">quantreg</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">rq</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">education</span> <span class="op">+</span> <span class="va">female</span>, tau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.25</span>, <span class="fl">.5</span>, <span class="fl">.75</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 13</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable  `*&amp;tau;* = .25_*B*` `*&amp;tau;* = .25_*SE*` `*&amp;tau;* = .25_*t*(697)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant  23.67               0.91                 26.12                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Education  0.67               0.24                  2.83                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Female    −0.67               0.69                 −0.97                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 9 more variables: `*&amp;tau;* = .25_*p*` &lt;chr&gt;, `*&amp;tau;* = .50_*B*` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `*&amp;tau;* = .50_*SE*` &lt;chr&gt;, `*&amp;tau;* = .50_*t*(697)` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `*&amp;tau;* = .50_*p*` &lt;chr&gt;, `*&amp;tau;* = .75_*B*` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `*&amp;tau;* = .75_*SE*` &lt;chr&gt;, `*&amp;tau;* = .75_*t*(697)` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `*&amp;tau;* = .75_*p*` &lt;chr&gt;</span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"robustbase"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"carData"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="co"># Reported weight by measured weight; one measured weight is a data</span></span></span>
+<span class="r-in"><span>  <span class="co"># entry error (weight and height swapped)</span></span></span>
+<span class="r-in"><span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Davis.html" class="external-link">Davis</a></span></span></span>
+<span class="r-in"><span>  <span class="fu">robustbase</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">lmrob</a></span><span class="op">(</span><span class="va">repwt</span> <span class="op">~</span> <span class="va">weight</span> <span class="op">*</span> <span class="va">sex</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable       `*B*` `*SE*` `*t*(179)` `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant        2.39 1.50    1.59       .11 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Weight          0.95 0.03   35.66      &lt;.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Sex–M           3.03 2.13    1.43       .16 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Weight × Sex–M −0.02 0.03   −0.59       .56 </span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"survival"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"carData"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="co"># Time to rearrest after release from prison</span></span></span>
+<span class="r-in"><span>  <span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">week</span>, <span class="va">arrest</span><span class="op">)</span> <span class="op">~</span> <span class="va">fin</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">prio</span>,</span></span>
+<span class="r-in"><span>    data <span class="op">=</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Rossi.html" class="external-link">Rossi</a></span></span></span>
+<span class="r-in"><span>  <span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `*B*` `*SE*` `*HR*` `*z*` `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Fin–Yes  −0.35 0.19   0.71   −1.82  .07 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Age      −0.07 0.02   0.94   −3.22  .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Prio      0.10 0.03   1.10    3.56 &lt;.001</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"MASS"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>

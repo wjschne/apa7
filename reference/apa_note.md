@@ -240,5 +240,5 @@ apa_loadings(fit_fa, min_loading = .3, communality = TRUE) |>
 lm(mpg ~ cyl + wt, data = mtcars) |>
   apa_parameters(starred = "p") |>
   apa_note()
-#> [1] "&beta; = standardized coefficient. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+#> [1] "*N* = 32. &beta; = standardized coefficient. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 ```

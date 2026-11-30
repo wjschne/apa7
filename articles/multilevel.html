@@ -564,18 +564,11 @@
 </div>
 </section><section class="level2"><h3 id="comparing-models">Comparing models<a class="anchor" aria-label="anchor" href="#comparing-models"></a>
 </h3>
-<p>A list of mixed models is compared with likelihood ratio tests, and the change in marginal <em>R</em><sup>2</sup> is shown for each model. When the models differ in their fixed effects, the likelihood ratio test is based on maximum likelihood rather than restricted maximum likelihood (REML) estimates, as it should be.</p>
-<div class="cell FigureWithoutNote" data-apa7-width="landscape" data-custom-style="FigureWithoutNote">
+<p>A list of mixed models is compared with likelihood ratio tests. The marginal and conditional <em>R</em><sup>2</sup>, the likelihood ratio <em>χ</em><sup>2</sup> of the change (starred), and <em>AIC</em> go in rows below each model’s random effects. The first model is tested against a model with only a constant and the same random effects. When the models differ in their fixed effects, the likelihood ratio test is based on maximum likelihood rather than restricted maximum likelihood (REML) estimates, as it should be.</p>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">sleep0</span>, <span class="va">sleep1</span>, <span class="va">sleep2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
-<span>  <span class="co"># as_tibble() |&gt; </span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span>`Marginal_*R*^2^` <span class="op">=</span> <span class="va">`*R*^2^~marginal~`</span>,</span>
-<span>         `Marginal_&amp;Delta;*R*^2^`<span class="op">=</span><span class="va">`&amp;Delta;*R*^2^~marginal~`</span>,</span>
-<span>         `Conditional_*R*^2^` <span class="op">=</span> <span class="va">`*R*^2^~conditional~`</span>,</span>
-<span>         `Conditional_&amp;Delta;*R*^2^`<span class="op">=</span><span class="va">`&amp;Delta;*R*^2^~conditional~`</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
-<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
-<span>  <span class="fu">flextable</span><span class="fu">::</span><span class="fu"><a href="https://davidgohel.github.io/flextable/reference/merge_h_range.html" class="external-link">merge_h_range</a></span><span class="op">(</span>i <span class="op">=</span> <span class="op">~</span> <span class="va">Model</span> <span class="op">!=</span> <span class="st">""</span>, j1 <span class="op">=</span> <span class="fl">1</span>, j2 <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<div id="tbl-sleep-list" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">sleep0</span>, <span class="va">sleep1</span>, <span class="va">sleep2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-sleep-list" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sleep-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 7</p>
 </div>
@@ -583,6 +576,374 @@
 <p>Three Multilevel Models of Reaction Time</p>
 </div>
 </figcaption><div aria-describedby="tbl-sleep-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-c9730fb2{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:-0.84pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-c0996e74{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:12.5pt;padding-right:9.5pt;line-height: 1.442;background-color:transparent;}.cl-12cfcd45{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:8.5pt;padding-right:5.5pt;line-height: 1.442;background-color:transparent;}.cl-3f36b3d6{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:6.5pt;padding-right:3.5pt;line-height: 1.442;background-color:transparent;}.cl-6ed8a257{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:7pt;padding-right:4pt;line-height: 1.442;background-color:transparent;}.cl-7de7c3e2{width:0.834in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6ae0f723{width:2.053in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-61bbb5fb{width:1.079in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-50d7170f{width:0.606in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ffec4c5d{width:0.714in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ef5dd167{width:0.834in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-aed1c0ba{width:2.053in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-02cad053{width:1.079in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f57dc5a4{width:0.606in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-946ee03b{width:0.714in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9ba04d8d{width:0.606in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d9963d02{width:0.834in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c5e2e108{width:2.053in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c816cd9f{width:1.079in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5b908e5c{width:0.606in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d451944b{width:0.714in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-435b4627{width:0.606in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-7de7c3e2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Model</span></p></th>
+<th class="cl-6ae0f723"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-61bbb5fb"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-50d7170f"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-50d7170f"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">t</span></p></th>
+<th class="cl-ffec4c5d"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">df</span></p></th>
+<th class="cl-50d7170f"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">1</span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">Fixed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Constant</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">  307.99    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9">10.17</span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9">30.29</span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"> 17.00</span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">Random</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Participant</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">  Constant</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   40.62    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Residual</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   41.11    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">marginal</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">     .00    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">conditional</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">     .49    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">AIC</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">1,523.13    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">2</span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">Fixed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Constant</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">  267.97    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9">10.87</span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9">24.65</span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"> 22.15</span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Days</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   11.44    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"> 1.10</span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9">10.41</span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9">125.00</span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">Random</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Participant</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">  Constant</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   41.80    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Residual</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   30.22    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">marginal</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">     .21    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">conditional</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">     .73    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">χ</span><span class="cl-fe4be2bd">2</span><span class="cl-cbf2dfd9">(1)</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   78.62</span><span class="cl-fe4be2bd">***</span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">AIC</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">1,446.51    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">3</span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">Fixed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Constant</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">  267.97    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"> 8.27</span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9">32.42</span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"> 17.00</span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Days</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   11.44    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"> 1.85</span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"> 6.20</span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"> 17.00</span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">Random</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Participant</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">  Constant</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   30.96    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">  Days</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">    6.77    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9">  </span><span class="cl-a9d4540c">r</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(Constant,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Days)</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">     .18    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-cbf2dfd9"> Residual</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   25.53    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">marginal</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">     .21    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">conditional</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">     .81    </span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">χ</span><span class="cl-fe4be2bd">2</span><span class="cl-cbf2dfd9">(2)</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   25.31</span><span class="cl-fe4be2bd">***</span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9ba04d8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9963d02"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-c5e2e108"><p class="cl-c0996e74"><span class="cl-a9d4540c">AIC</span></p></td>
+<td class="cl-c816cd9f"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">1,425.20    </span></p></td>
+<td class="cl-5b908e5c"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-5b908e5c"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-d451944b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-435b4627"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>The random slope does not change the marginal <em>R</em><sup>2</sup>, because the fixed effects are the same in both models, but the likelihood ratio test shows that the slopes vary across participants.</p>
+</div>
+<p>With <code>performance_layout = "columns"</code>, the model fit statistics go in columns instead. Here, the columns are renamed so that “Marginal” and “Conditional” become column spanners, and the table needs a landscape page:</p>
+<div class="cell FigureWithoutNote" data-apa7-width="landscape" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">sleep0</span>, <span class="va">sleep1</span>, <span class="va">sleep2</span><span class="op">)</span>, performance_layout <span class="op">=</span> <span class="st">"columns"</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="co"># as_tibble() |&gt; </span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span>`Marginal_*R*^2^` <span class="op">=</span> <span class="va">`*R*^2^~marginal~`</span>,</span>
+<span>         `Marginal_&amp;Delta;*R*^2^`<span class="op">=</span><span class="va">`&amp;Delta;*R*^2^~marginal~`</span>,</span>
+<span>         `Conditional_*R*^2^` <span class="op">=</span> <span class="va">`*R*^2^~conditional~`</span>,</span>
+<span>         `Conditional_&amp;Delta;*R*^2^`<span class="op">=</span><span class="va">`&amp;Delta;*R*^2^~conditional~`</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu">flextable</span><span class="fu">::</span><span class="fu"><a href="https://davidgohel.github.io/flextable/reference/merge_h_range.html" class="external-link">merge_h_range</a></span><span class="op">(</span>i <span class="op">=</span> <span class="op">~</span> <span class="va">Model</span> <span class="op">!=</span> <span class="st">""</span>, j1 <span class="op">=</span> <span class="fl">1</span>, j2 <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-sleep-list-columns" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sleep-list-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 8</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Three Multilevel Models of Reaction Time With Model Fit in Columns</p>
+</div>
+</figcaption><div aria-describedby="tbl-sleep-list-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <div class="tabwid tabwid_left">
 <style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-5430bca3{font-family:'DejaVu Sans';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-af093c23{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.164;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-ac102e8c{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:22.7pt;padding-right:19.7pt;line-height: 1.442;background-color:transparent;}.cl-0282ff00{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:10.5pt;padding-right:7.5pt;line-height: 1.442;background-color:transparent;}.cl-2e63e1e2{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:9.6pt;padding-right:6.6pt;line-height: 1.442;background-color:transparent;}.cl-beb59a9f{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.164;background-color:transparent;}.cl-06f2c51b{width:0.95in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-79d95f95{width:2.338in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-48088a11{width:0.813in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-37632f0b{width:0.69in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e5759c83{width:0.445in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-90e95451{width:0.622in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-16fb946d{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2b8c79d8{width:0.452in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a555b0a5{width:0.95in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-cbacf649{width:2.338in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6f5d6e7a{width:0.813in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6f17c412{width:0.69in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6d4c61d4{width:0.69in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-cf85c15a{width:0.445in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6ac25882{width:0.622in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53385828{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8a6374ce{width:0.452in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e0817897{width:0.95in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-91840d71{width:2.338in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-91e76f8a{width:0.813in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-56d4c07a{width:0.69in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-56f95df6{width:0.69in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-aa3bcd2c{width:0.445in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a0aa9ea5{width:0.622in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-76ad1ad5{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-19c41797{width:0.452in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
@@ -964,358 +1325,6 @@
 </div>
 </div>
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
-<p>The random slope does not change the marginal <em>R</em><sup>2</sup>, because the fixed effects are the same in both models, but the likelihood ratio test shows that the slopes vary across participants.</p>
-</div>
-<p>With <code>performance_layout = "rows"</code>, the <em>R</em><sup>2</sup> values and their changes go in rows below each model’s random effects instead, and the table fits in portrait:</p>
-<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">sleep0</span>, <span class="va">sleep1</span>, <span class="va">sleep2</span><span class="op">)</span>, performance_layout <span class="op">=</span> <span class="st">"rows"</span><span class="op">)</span></span></code></pre></div>
-<div id="tbl-sleep-list-rows" class="cell quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sleep-list-rows-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 8</p>
-</div>
-<div class="Caption" data-custom-style="Caption">
-<p>Three Multilevel Models of Reaction Time With Model Fit in Rows</p>
-</div>
-</figcaption><div aria-describedby="tbl-sleep-list-rows-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output-display">
-<div class="tabwid tabwid_left">
-<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-c9730fb2{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:-0.84pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-56e889f7{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:14.3pt;padding-right:11.3pt;line-height: 1.442;background-color:transparent;}.cl-dc557537{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:8.7pt;padding-right:5.7pt;line-height: 1.442;background-color:transparent;}.cl-d5a86eb3{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:7.1pt;padding-right:4.1pt;line-height: 1.442;background-color:transparent;}.cl-17ea1150{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:7.6pt;padding-right:4.6pt;line-height: 1.442;background-color:transparent;}.cl-9c21ddbe{width:0.855in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-866d1051{width:2.104in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-01146d91{width:0.945in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-52361cfb{width:0.621in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d1c27638{width:0.732in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d292e8bd{width:0.855in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c7d0b7a4{width:2.104in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-75a67d42{width:0.945in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dce5e515{width:0.621in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-00ec6b8e{width:0.732in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8ef273b0{width:0.621in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-01edea3b{width:0.855in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-31a4d40f{width:2.104in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8871e966{width:0.945in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1f4c9a2b{width:0.621in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c36456b7{width:0.732in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5f1098f8{width:0.621in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
-<table data-quarto-disable-processing="true" class="table cl-d8bad469">
-<thead><tr style="overflow-wrap:break-word;">
-<th class="cl-9c21ddbe"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Model</span></p></th>
-<th class="cl-866d1051"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
-<th class="cl-01146d91"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
-<th class="cl-52361cfb"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
-<th class="cl-52361cfb"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">t</span></p></th>
-<th class="cl-d1c27638"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">df</span></p></th>
-<th class="cl-52361cfb"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
-</tr></thead>
-<tbody>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">1</span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">Fixed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Constant</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">307.99    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9">10.17</span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9">30.29</span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"> 17.00</span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">Random</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Participant</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">  Constant</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"> 40.62    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Residual</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"> 41.11    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">marginal</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .00    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">conditional</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .49    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">2</span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">Fixed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Constant</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">267.97    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9">10.87</span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9">24.65</span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"> 22.15</span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Days</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"> 11.44    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"> 1.10</span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9">10.41</span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9">125.00</span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">Random</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Participant</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">  Constant</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"> 41.80    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Residual</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"> 30.22    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">marginal</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .21    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">Δ</span><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">marginal</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .21</span><span class="cl-fe4be2bd">***</span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">conditional</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .73    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">Δ</span><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">conditional</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .23    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">3</span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">Fixed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Constant</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">267.97    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"> 8.27</span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9">32.42</span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"> 17.00</span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Days</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"> 11.44    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"> 1.85</span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"> 6.20</span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"> 17.00</span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">Random</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Participant</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">  Constant</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"> 30.96    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">  Days</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">  6.77    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">  </span><span class="cl-a9d4540c">r</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(Constant,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Days)</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .18    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9"> Residual</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9"> 25.53    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">marginal</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .21    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">Δ</span><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">marginal</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .00</span><span class="cl-fe4be2bd">***</span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-d292e8bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c7d0b7a4"><p class="cl-56e889f7"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">conditional</span></p></td>
-<td class="cl-75a67d42"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .81    </span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-dce5e515"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ec6b8e"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-8ef273b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-<tr style="overflow-wrap:break-word;">
-<td class="cl-01edea3b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-31a4d40f"><p class="cl-56e889f7"><span class="cl-cbf2dfd9">Δ</span><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">conditional</span></p></td>
-<td class="cl-8871e966"><p class="cl-dc557537"><span class="cl-cbf2dfd9">   .08    </span></p></td>
-<td class="cl-1f4c9a2b"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-1f4c9a2b"><p class="cl-d5a86eb3"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c36456b7"><p class="cl-17ea1150"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-5f1098f8"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-</figure>
-</div>
-</div>
-<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
 <p>The comparison can also be displayed on its own with <code>apa_performance_comparison</code>, here including the model with no predictors:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
@@ -1501,7 +1510,7 @@
 <div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_sleep_lme</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "Degrees of freedom are computed by nlme from the grouping levels at which each effect varies. Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. *SD* = standard deviation; *r* = correlation."</code></pre>
+<pre><code>[1] "Degrees of freedom are computed by nlme from the grouping levels at which each effect varies. Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. *N* = 144 observations (Participant: 18 clusters). *SD* = standard deviation; *r* = correlation."</code></pre>
 </div>
 </div>
 <p>Because the AR(1) structure and the random slopes both describe how a participant’s reaction times hang together over days, they compete with each other: with correlated residuals, the intercept <em>SD</em> is smaller and the correlation between intercepts and slopes is nearly 1, a sign that these data cannot fully separate the two. A likelihood ratio test compares the model with and without correlated residuals:</p>
@@ -1646,7 +1655,7 @@
 <td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.19</span></p></td>
 <td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.38</span></p></td>
 <td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9">  1.67</span></p></td>
-<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"> .10 </span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"> .09 </span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Behavior–Scold</span></p></td>
@@ -1731,12 +1740,169 @@
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
 <p>Each point of trait anger multiplies the odds of endorsing an item by about 1.06. Scolding and shouting are endorsed less often than cursing, reactions are endorsed less often when the respondent is to blame than when someone else is, and people are less likely to say they would <em>do</em> something than that they would <em>want</em> to. The random-effect <em>SD</em>s are on the log-odds scale and show that people differ much more than items do, after the item characteristics are taken into account.</p>
 </div>
+</section><section class="section level2"><h2 id="ordinal-mixed-models">Ordinal Mixed Models<a class="anchor" aria-label="anchor" href="#ordinal-mixed-models"></a>
+</h2>
+<p>The logistic model above counted “perhaps” as “no”, but people answered each <code>VerbAgg</code> item with one of three ordered responses: no, perhaps, or yes. Ordinal mixed models (cumulative link mixed models fit with <code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm</a></code>) keep all three:</p>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">clmm_va</span> <span class="op">&lt;-</span> <span class="fu">ordinal</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">clmm</a></span><span class="op">(</span></span>
+<span>  <span class="va">resp</span> <span class="op">~</span> <span class="va">Anger</span> <span class="op">+</span> <span class="va">Gender</span> <span class="op">+</span> <span class="va">Behavior</span> <span class="op">+</span> <span class="va">Mode</span> <span class="op">+</span> <span class="va">Situation</span> <span class="op">+</span></span>
+<span>    <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Person</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Item</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">d_va</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">clmm_va</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-verbagg-ordinal" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-verbagg-ordinal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 13</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Ordinal Mixed Model of Responses to Verbally Aggressive Reactions</p>
+</div>
+</figcaption><div aria-describedby="tbl-verbagg-ordinal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-47a6f10d{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:14.2pt;padding-right:11.2pt;line-height: 1.442;background-color:transparent;}.cl-92dec346{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:16pt;padding-right:13pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-ff280f0b{width:2.545in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-89ece6a5{width:0.82in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d973331b{width:0.674in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-67cda41e{width:0.966in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b333c95e{width:2.545in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7c3e637e{width:0.82in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-64120d69{width:0.674in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-08c1954b{width:0.966in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dd2e2fa5{width:2.545in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-07602b05{width:0.82in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3e260cbf{width:0.674in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f462a8cd{width:0.966in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-30c31247{width:2.545in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ee0a904d{width:0.82in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d571d4a4{width:0.674in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-de52e384{width:0.966in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-ff280f0b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-89ece6a5"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-d973331b"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-d973331b"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">OR</span></p></th>
+<th class="cl-67cda41e"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">z</span></p></th>
+<th class="cl-89ece6a5"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Fixed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Anger</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"> 0.07</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.02</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.08</span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9">  4.86</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Gender–Male</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"> 0.33</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.18</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.40</span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9">  1.90</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"> .06 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Behavior–Scold</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9">−0.93</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.17</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.40</span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9"> −5.34</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Behavior–Shout</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9">−1.94</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.18</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.14</span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9">−10.99</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Mode–Do</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9">−0.69</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.14</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.50</span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9"> −4.82</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Situation–Self</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9">−1.12</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.14</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.33</span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9"> −7.82</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> no|perhaps</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9">−0.12</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.36</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> perhaps|yes</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"> 1.72</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.36</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Random</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Person</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">  Constant</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"> 1.23</span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b333c95e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Item</span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-64120d69"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-08c1954b"><p class="cl-92dec346"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-7c3e637e"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dd2e2fa5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">  Constant</span></p></td>
+<td class="cl-07602b05"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"> 0.33</span></p></td>
+<td class="cl-3e260cbf"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-3e260cbf"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f462a8cd"><p class="cl-92dec346"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-07602b05"><p class="cl-47a6f10d"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="6" class="cl-30c31247"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Thresholds</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(cutpoints)</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">on</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">logit</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">scale</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">and</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">not</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">tested.</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">N</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">=</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">7,584</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">observations</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(Person:</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">316</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">clusters;</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Item:</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">24</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">clusters).</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">OR</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">=</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">cumulative</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">odds</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">ratio;</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">=</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">standard</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">deviation.</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>The predictors and thresholds are displayed as for ordinal models without random effects (<code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm</a></code>), and the random effects as for <code>lme4</code> models. The exponentiated coefficients are cumulative odds ratios (<em>OR</em>): the multiplicative change in the odds of a higher response (perhaps or yes rather than no, and yes rather than no or perhaps). Each point of trait anger multiplies these odds by about 1.08, and the other effects point the same way as in the logistic model. The thresholds (cutpoints) are the boundaries between the response categories on the logit scale, and they are not tested. <code>apa_performance</code> gives the marginal and conditional <em>R</em><sup>2</sup>, and nested models are compared with likelihood ratio tests.</p>
+</div>
 </section><section class="section level2"><h2 id="count-outcomes-with-glmmtmb">Count Outcomes with glmmTMB<a class="anchor" aria-label="anchor" href="#count-outcomes-with-glmmtmb"></a>
 </h2>
 <p>Counts often vary more than a Poisson model allows (overdispersion) or have more zeros than it predicts. The <a href="https://glmmtmb.github.io/glmmTMB/" class="external-link">glmmTMB</a> package fits mixed models for such data, including negative binomial models and models with a separate zero-inflation part. <code>apa_parameters</code> displays them like <code>glmer</code> models.</p>
 <p>In this made-up daily-diary study, 120 adults who drink heavily recorded the number of alcoholic drinks they had each day for 2 weeks. Half of them had been assigned to a brief intervention and half to a control condition. Do people in the intervention drink less, and do they drink more on weekends?</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span></span>
 <span><span class="va">n_people</span> <span class="op">&lt;-</span> <span class="fl">120</span></span>
 <span><span class="va">people</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -1766,7 +1932,7 @@
 </h3>
 <p>A negative binomial model adds a dispersion parameter that lets the variance grow faster than the mean. People are a random effect, because each person reported on many days.</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tmb_nb</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
 <span>  <span class="va">Drinks</span> <span class="op">~</span> <span class="va">Condition</span> <span class="op">+</span> <span class="va">Day</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Person</span><span class="op">)</span>,</span>
 <span>  family <span class="op">=</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/glmmTMB/man/nbinom2.html" class="external-link">nbinom2</a></span>,</span>
@@ -1775,7 +1941,7 @@
 <span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">tmb_nb</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-drinks-nb" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-drinks-nb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 13</p>
+<p>Table 14</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Negative Binomial Mixed Model of Daily Drinks</p>
@@ -1865,7 +2031,7 @@
 </h3>
 <p>Another account of the many zeros is that some days are abstinent days, on which a person would not drink at all, while on the other days the number of drinks varies as usual. A zero-inflated model has two parts: a conditional model of the counts, and a logistic model of whether a zero is one of these excess zeros. Here a zero-inflated Poisson model lets the probability of an excess zero differ between the conditions:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tmb_zip</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
 <span>  <span class="va">Drinks</span> <span class="op">~</span> <span class="va">Condition</span> <span class="op">+</span> <span class="va">Day</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Person</span><span class="op">)</span>,</span>
 <span>  ziformula <span class="op">=</span> <span class="op">~</span> <span class="va">Condition</span>,</span>
@@ -1876,7 +2042,7 @@
 <span><span class="va">tbl_zip</span></span></code></pre></div>
 <div id="tbl-drinks-zip" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-drinks-zip-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 14</p>
+<p>Table 15</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Zero-Inflated Poisson Mixed Model of Daily Drinks</p>
@@ -2003,22 +2169,22 @@
 <p>Each part of the model has its own heading, with its fixed and random effects under subheadings. Only the conditional model’s coefficients are exponentiated, because the zero-inflation coefficients are log odds: the probability of an excess zero is about .28 in the control condition (the inverse logit of −0.95) and .56 in the intervention (the inverse logit of −0.95 + 1.18). People in the intervention had more abstinent days and somewhat fewer drinks on the other days. The table note says what the zero-inflation coefficients are:</p>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_zip</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the conditional model). *IRR* = incidence rate ratio; *SD* = standard deviation."</code></pre>
+<pre><code>[1] "*N* = 1,680 observations (Person: 120 clusters). Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the conditional model). *IRR* = incidence rate ratio; *SD* = standard deviation."</code></pre>
 </div>
 </div>
 <p>The two models explain the zeros differently, and their <em>AIC</em>s can be compared with <code>apa_performance</code>. Here the negative binomial model fits better:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>`Negative binomial` <span class="op">=</span> <span class="va">tmb_nb</span>, `Zero-inflated Poisson` <span class="op">=</span> <span class="va">tmb_zip</span><span class="op">)</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AIC"</span>, <span class="st">"BIC"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-drinks-aic" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-drinks-aic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 15</p>
+<p>Table 16</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Information Criteria of the Negative Binomial and Zero-Inflated Poisson Models</p>
@@ -2056,7 +2222,7 @@
 </h3>
 <p>With <code>dispformula</code>, the dispersion parameter itself is modeled, and the table has a “Dispersion model” part. For negative binomial models, a larger dispersion parameter means less overdispersion, so the negative coefficient here means that the counts of people in the intervention are more overdispersed: many of their days have no drinks, but some have many. As the note says, dispersion coefficients are on the log scale.</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
 <span>  <span class="va">Drinks</span> <span class="op">~</span> <span class="va">Condition</span> <span class="op">+</span> <span class="va">Day</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Person</span><span class="op">)</span>,</span>
 <span>  dispformula <span class="op">=</span> <span class="op">~</span> <span class="va">Condition</span>,</span>
@@ -2066,7 +2232,7 @@
 <span>  <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-drinks-disp" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-drinks-disp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 16</p>
+<p>Table 17</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Negative Binomial Mixed Model With Dispersion Depending on Condition</p>
@@ -2193,7 +2359,7 @@
 </h3>
 <p><code>apa_performance</code> reports the marginal and conditional <em>R</em><sup>2</sup> and the ICC of glmmTMB models, and nested models are compared with likelihood ratio tests, as for lme4 models:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tmb_nb0</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
 <span>  <span class="va">Drinks</span> <span class="op">~</span> <span class="va">Condition</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Person</span><span class="op">)</span>,</span>
 <span>  family <span class="op">=</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/glmmTMB/man/nbinom2.html" class="external-link">nbinom2</a></span>,</span>
@@ -2204,7 +2370,7 @@
 <span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-drinks-compare" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-drinks-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 17</p>
+<p>Table 18</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Comparison of Models of Daily Drinks With and Without Day of the Week</p>
@@ -2253,11 +2419,299 @@
 </figure>
 </div>
 </div>
-</section></section><section class="section level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</section></section><section class="section level2"><h2 id="generalized-estimating-equations">Generalized Estimating Equations<a class="anchor" aria-label="anchor" href="#generalized-estimating-equations"></a>
+</h2>
+<p>Generalized estimating equations (GEE) model clustered or repeated observations without random effects <span class="citation" data-cites="liangLongitudinalDataAnalysis1986">(<a href="#ref-liangLongitudinalDataAnalysis1986" role="doc-biblioref">Liang &amp; Zeger, 1986</a>)</span>. The coefficients are population-average effects, and the standard errors are robust to misspecifying the correlation of observations within a cluster (the working correlation). In the <code>ohio</code> data set from the geepack package, 537 children were checked for wheezing at ages 7, 8, 9, and 10, and the data record whether their mothers smoked:</p>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">geepack</span><span class="op">)</span></span>
+<span><span class="va">d_ohio</span> <span class="op">&lt;-</span> <span class="fu">geepack</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/geepack/man/ohio.html" class="external-link">ohio</a></span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Age <span class="op">=</span> <span class="va">age</span> <span class="op">+</span> <span class="fl">9</span>, `Maternal Smoking` <span class="op">=</span> <span class="va">smoke</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">gee_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geeglm</a></span><span class="op">(</span></span>
+<span>  <span class="va">resp</span> <span class="op">~</span> <span class="va">Age</span>,</span>
+<span>  id <span class="op">=</span> <span class="va">id</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">d_ohio</span>,</span>
+<span>  family <span class="op">=</span> <span class="va">binomial</span>,</span>
+<span>  corstr <span class="op">=</span> <span class="st">"exchangeable"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">gee_smoking</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geeglm</a></span><span class="op">(</span></span>
+<span>  <span class="va">resp</span> <span class="op">~</span> <span class="va">Age</span> <span class="op">+</span> <span class="va">`Maternal Smoking`</span>,</span>
+<span>  id <span class="op">=</span> <span class="va">id</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">d_ohio</span>,</span>
+<span>  family <span class="op">=</span> <span class="va">binomial</span>,</span>
+<span>  corstr <span class="op">=</span> <span class="st">"exchangeable"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">gee_smoking</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-gee" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gee-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 19</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Generalized Estimating Equations Predicting Wheezing From Age and Maternal Smoking</p>
+</div>
+</figcaption><div aria-describedby="tbl-gee-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-7a42a32a{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:14.7pt;padding-right:11.7pt;line-height: 1.442;background-color:transparent;}.cl-2d6e546a{width:2.927in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-232d440a{width:0.833in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fb3ef8da{width:0.685in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fba52e3d{width:0.537in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-27b1e40e{width:2.927in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e8de612f{width:0.833in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-637ab854{width:0.685in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-997230b1{width:0.537in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-23c68938{width:2.927in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0d6e4624{width:0.833in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0b31b1b2{width:0.685in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ca7d1c01{width:0.537in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-2d6e546a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-232d440a"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-fb3ef8da"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-fb3ef8da"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">OR</span></p></th>
+<th class="cl-232d440a"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">z</span></p></th>
+<th class="cl-fba52e3d"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-27b1e40e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
+<td class="cl-e8de612f"><p class="cl-7a42a32a"><span class="cl-cbf2dfd9">−0.86</span></p></td>
+<td class="cl-637ab854"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.38</span></p></td>
+<td class="cl-637ab854"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.42</span></p></td>
+<td class="cl-e8de612f"><p class="cl-7a42a32a"><span class="cl-cbf2dfd9">−2.26</span></p></td>
+<td class="cl-997230b1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.02</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-27b1e40e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age</span></p></td>
+<td class="cl-e8de612f"><p class="cl-7a42a32a"><span class="cl-cbf2dfd9">−0.11</span></p></td>
+<td class="cl-637ab854"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.04</span></p></td>
+<td class="cl-637ab854"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.89</span></p></td>
+<td class="cl-e8de612f"><p class="cl-7a42a32a"><span class="cl-cbf2dfd9">−2.59</span></p></td>
+<td class="cl-997230b1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.01</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-27b1e40e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Maternal</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Smoking</span></p></td>
+<td class="cl-e8de612f"><p class="cl-7a42a32a"><span class="cl-cbf2dfd9"> 0.27</span></p></td>
+<td class="cl-637ab854"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.18</span></p></td>
+<td class="cl-637ab854"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.30</span></p></td>
+<td class="cl-e8de612f"><p class="cl-7a42a32a"><span class="cl-cbf2dfd9"> 1.49</span></p></td>
+<td class="cl-997230b1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.14</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-23c68938"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Working</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">correlation</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">α</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-0d6e4624"><p class="cl-7a42a32a"><span class="cl-cbf2dfd9"> 0.35</span></p></td>
+<td class="cl-0b31b1b2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.06</span></p></td>
+<td class="cl-0b31b1b2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0d6e4624"><p class="cl-7a42a32a"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-ca7d1c01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>The table shows odds ratios with robust standard errors and Wald <em>z</em> tests, and the estimated working correlation (<em>α</em>) below the coefficients. Unstructured working correlations, which have a parameter for each pair of occasions, are left out unless <code>correlation_rows = TRUE</code>. The note names the link, the working correlation, the kind of standard errors, and the numbers of observations and clusters:</p>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">gee_smoking</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Estimates are from generalized estimating equations [@liangLongitudinalDataAnalysis1986] with a logit link and an exchangeable working correlation, fit with geepack [@halekohPackageGeepackGeneralized2006]. Standard errors are robust (sandwich) estimates. *N* = 2,148 observations in 537 clusters (4 per cluster). *OR* = odds ratio."</code></pre>
+</div>
+</div>
+<p>GEE models have no likelihood, so they have no <em>AIC</em> or likelihood-based <em>R</em><sup>2</sup>. <code><a href="../reference/apa_performance.html">apa_performance()</a></code> gives QIC and QIC<sub>u</sub> instead <span class="citation" data-cites="panAkaikesInformationCriterion2001">(<a href="#ref-panAkaikesInformationCriterion2001" role="doc-biblioref">Pan, 2001</a>)</span>:</p>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="va">gee_smoking</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-gee-performance" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gee-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 20</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Fit of the Generalized Estimating Equations Model</p>
+</div>
+</figcaption><div aria-describedby="tbl-gee-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-c9730fb2{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:-0.84pt;}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-f7b3a2f5{width:3.25in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fe357118{width:3.25in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b829c805{width:3.25in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-f7b3a2f5"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">QIC</span></p></th>
+<th class="cl-f7b3a2f5"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">QIC</span><span class="cl-c9730fb2">u</span></p></th>
+</tr></thead>
+<tbody><tr style="overflow-wrap:break-word;">
+<td class="cl-fe357118"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">1,829.48</span></p></td>
+<td class="cl-b829c805"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1,825.89</span></p></td>
+</tr></tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>A list of models shows each model’s QIC and a Wald test of the terms it adds to the previous model. The first model is tested against a model with only a constant:</p>
+</div>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Age <span class="op">=</span> <span class="va">gee_age</span>, `Age and smoking` <span class="op">=</span> <span class="va">gee_smoking</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-gee-list" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gee-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 21</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Generalized Estimating Equations Predicting Wheezing, Adding Maternal Smoking</p>
+</div>
+</figcaption><div aria-describedby="tbl-gee-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-e5aa7c5e{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:6.8pt;padding-right:3.8pt;line-height: 1.442;background-color:transparent;}.cl-ad624a21{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:5.7pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-31680f42{width:1.565in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b6ba011c{width:2.047in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-88bd599b{width:0.971in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0305f356{width:0.479in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b4e007de{width:0.583in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-184149d4{width:0.375in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-04dbb98e{width:1.565in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-227328b5{width:2.047in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-24d4184a{width:0.971in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0f27ceb1{width:0.479in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8959aa8f{width:0.583in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fc8e6d28{width:0.375in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-52fdffa6{width:1.565in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8251edb1{width:2.047in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-89818aab{width:0.971in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0ed4d72c{width:0.479in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-86f96dca{width:0.583in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bca1e7bf{width:0.375in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-31680f42"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Model</span></p></th>
+<th class="cl-b6ba011c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-88bd599b"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-0305f356"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-0305f356"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">OR</span></p></th>
+<th class="cl-b4e007de"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">z</span></p></th>
+<th class="cl-184149d4"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age</span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">   −0.76  </span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.37</span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.47</span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9">−2.05</span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.04</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age</span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">   −0.11  </span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.04</span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.89</span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9">−2.58</span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.01</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Working</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">correlation</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">α</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">    0.36  </span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.06</span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-a9d4540c">QIC</span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">1,830.13  </span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-a9d4540c">χ</span><span class="cl-fe4be2bd">2</span><span class="cl-cbf2dfd9">(1)</span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">    6.68</span><span class="cl-fe4be2bd">**</span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">and</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">smoking</span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">   −0.86  </span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.38</span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.42</span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9">−2.26</span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.02</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age</span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">   −0.11  </span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.04</span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.89</span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9">−2.59</span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.01</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Maternal</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Smoking</span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">    0.27  </span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.18</span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.30</span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9"> 1.49</span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.14</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Working</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">correlation</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">α</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">    0.35  </span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.06</span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-04dbb98e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-227328b5"><p class="cl-8d7f0425"><span class="cl-a9d4540c">QIC</span></p></td>
+<td class="cl-24d4184a"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">1,829.48  </span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0f27ceb1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-8959aa8f"><p class="cl-ad624a21"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc8e6d28"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-52fdffa6"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-8251edb1"><p class="cl-8d7f0425"><span class="cl-a9d4540c">χ</span><span class="cl-fe4be2bd">2</span><span class="cl-cbf2dfd9">(1)</span></p></td>
+<td class="cl-89818aab"><p class="cl-e5aa7c5e"><span class="cl-cbf2dfd9">    2.22  </span></p></td>
+<td class="cl-0ed4d72c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0ed4d72c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-86f96dca"><p class="cl-ad624a21"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-bca1e7bf"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>For logit and log links, GEE and mixed-model coefficients answer different questions. GEE odds ratios compare the average odds of groups of children, while the odds ratios of a mixed model compare children with the same random effects, and they are usually further from 1.</p>
+</div>
+</section><section class="section level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
 <div id="ref-belenkyPatternsPerformanceDegradation2003" class="csl-entry" role="listitem">
 Belenky, G., Wesensten, N. J., Thorne, D. R., Thomas, M. L., Sing, H. C., Redmond, D. P., Russo, M. B., &amp; Balkin, T. J. (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery: <span>A</span> sleep dose-response study. <em>Journal of Sleep Research</em>, <em>12</em>(1), 1–12. <a href="https://doi.org/10.1046/j.1365-2869.2003.00337.x" class="external-link">https://doi.org/10.1046/j.1365-2869.2003.00337.x</a>
+</div>
+<div id="ref-liangLongitudinalDataAnalysis1986" class="csl-entry" role="listitem">
+Liang, K.-Y., &amp; Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. <em>Biometrika</em>, <em>73</em>(1), 13–22. <a href="https://doi.org/10.1093/biomet/73.1.13" class="external-link">https://doi.org/10.1093/biomet/73.1.13</a>
+</div>
+<div id="ref-panAkaikesInformationCriterion2001" class="csl-entry" role="listitem">
+Pan, W. (2001). Akaike’s information criterion in generalized estimating equations. <em>Biometrics</em>, <em>57</em>(1), 120–125. <a href="https://doi.org/10.1111/j.0006-341X.2001.00120.x" class="external-link">https://doi.org/10.1111/j.0006-341X.2001.00120.x</a>
 </div>
 </div>
 </section><script id="quarto-html-after-body" type="application/javascript">

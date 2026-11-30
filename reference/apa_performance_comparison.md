@@ -55,13 +55,40 @@ are used. For GLMs, `R2` is the pseudo-*R*^2^ that
 selects for the model family, and the header names it (e.g.,
 *R*^2^~Tjur~).
 
-Mixed models ([`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html) and
-[`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html)) are compared
-with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance
-explained by the fixed effects), and by default the conditional *R*^2^
-(fixed and random effects) and its change (`R2_conditional`,
-`deltaR2_conditional`) are shown too, because adding random effects
-changes the conditional but not the marginal *R*^2^.
+Robust regression models fit with
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html) are
+compared with robust Wald tests
+([`robustbase::anova.lmrob()`](https://rdrr.io/pkg/robustbase/man/anova.lmrob.html)),
+and `R2` is the robust *R*^2^; models fit with
+[`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) are compared by the
+robust residual scale, without tests.
+
+Cox proportional hazards models
+([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)) are
+compared with likelihood ratio tests, and `R2` is Nagelkerke's
+pseudo-*R*^2^. So are beta regression models
+([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
+with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression
+models ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)) are
+compared by the Koenker-Machado *R*^1^ and *AIC*, without tests.
+
+Parametric survival models
+([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html))
+are compared like Cox models. Generalized estimating equations
+([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)) have
+no likelihood, so they are compared by QIC and Wald tests of the added
+terms (from geepack's [`anova()`](https://rdrr.io/r/stats/anova.html)).
+
+Mixed models ([`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
+[`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html),
+[`glmmTMB::glmmTMB`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html),
+[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html), and
+[`ordinal::clmm`](https://rdrr.io/pkg/ordinal/man/clmm.html)) are
+compared with likelihood ratio tests. `R2` is the marginal *R*^2^
+(variance explained by the fixed effects), and by default the
+conditional *R*^2^ (fixed and random effects) and its change
+(`R2_conditional`, `deltaR2_conditional`) are shown too, because adding
+random effects changes the conditional but not the marginal *R*^2^.
 
 Nested `lavaan` models (e.g., the configural, metric, and scalar models
 of a measurement invariance analysis) are compared each with the one

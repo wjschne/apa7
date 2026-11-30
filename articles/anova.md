@@ -7,8 +7,18 @@ library(apa7)
 library(afex)
 library(car)
 library(ggplot2)
-my_font <- "Roboto Condensed"
-apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
+library(forcats)
+
+apa7_defaults(font_family = my_font, line_spacing = 1.5)
+
+# Mean and 95% confidence interval, as ggplot2::mean_cl_normal() computes
+# them, but without needing the Hmisc package
+mean_ci <- function(x) {
+  x <- x[!is.na(x)]
+  m <- mean(x)
+  half <- qt(.975, length(x) - 1) * sd(x) / sqrt(length(x))
+  data.frame(y = m, ymin = m - half, ymax = m + half)
+}
 ```
 
 The `apa_anova` function makes APA-style analysis of variance (ANOVA)
@@ -72,15 +82,6 @@ fit_recall <- aov(`Words Recalled` ~ `Presentation Format`, data = d_recall)
 Code
 
 ``` r
-
-# Mean and 95% confidence interval, as ggplot2::mean_cl_normal() computes
-# them, but without needing the Hmisc package
-mean_ci <- function(x) {
-  x <- x[!is.na(x)]
-  m <- mean(x)
-  half <- qt(.975, length(x) - 1) * sd(x) / sqrt(length(x))
-  data.frame(y = m, ymin = m - half, ymax = m + half)
-}
 
 d_recall |> 
   ggplot(aes(`Presentation Format`, `Words Recalled`, color = `Presentation Format`)) + 
@@ -577,6 +578,173 @@ Table 14
 Analysis of Covariance of Conformity by Partner Status, Controlling for
 Authoritarianism Score
 
+## Multivariate Analysis of Variance
+
+A multivariate analysis of variance (MANOVA) tests effects on several
+outcomes at once. In the `Baumann` data set from the carData package, 66
+children were randomly assigned to one of three methods of teaching
+reading comprehension, and their comprehension was measured with three
+tests after instruction ([Baumann et al.,
+1992](#ref-baumannEffectThinkAloudInstruction1992)). Fit the model with
+[`manova()`](https://rdrr.io/r/stats/manova.html), with the outcomes in
+[`cbind()`](https://rdrr.io/r/base/cbind.html):
+
+``` r
+
+d_baumann <- carData::Baumann |>
+  rename(
+    Method = group,
+    Pretest = pretest.1,
+    `Error Detection` = post.test.1,
+    `Comprehension Questions` = post.test.2,
+    `Cloze Test` = post.test.3
+  ) |>
+  mutate(Method = factor(Method, labels = c("Basal", "DRTA", "Strategy")))
+
+fit_manova <- manova(
+  cbind(`Error Detection`, `Comprehension Questions`, `Cloze Test`) ~ Method,
+  data = d_baumann
+)
+apa_anova(fit_manova)
+```
+
+| Effect | V    | F    | df1 | df2 | p      | η2p |
+|--------|------|------|-----|-----|--------|-----|
+| Method | 0.41 | 5.30 | 6   | 124 | \<.001 | .20 |
+
+Table 15
+
+Multivariate Analysis of Variance of Reading Comprehension by
+Instructional Method
+
+The table shows Pillai’s trace (*V*), the default in
+[`summary.manova()`](https://rdrr.io/r/stats/summary.manova.html) and
+[`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html), with its
+approximate *F* test and partial *η*². Use `test = "Wilks"`,
+`"Hotelling-Lawley"`, or `"Roy"` for the other statistics. The note
+names the statistic and the outcomes:
+
+``` r
+
+apa_note(apa_anova(fit_manova))
+```
+
+```
+[1] "Multivariate tests of Error Detection, Comprehension Questions, and Cloze Test, with approximate *F* tests. *N* = 66. *&eta;*^2^~p~ is computed from the approximate *F* and its degrees of freedom. Sums of squares are sequential (Type I). *V* = Pillai's trace [@pillaiNewTestCriteria1955]; *&eta;*^2^~p~ = partial eta squared."
+```
+
+### Multivariate analysis of covariance
+
+To control for a covariate, fit the model with
+[`lm()`](https://rdrr.io/r/stats/lm.html). As with univariate models,
+`type = 2` or `type = 3` gives tests from
+[`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html), and
+[`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) tables can be
+passed to
+[`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+directly:
+
+``` r
+
+fit_mancova <- lm(
+  cbind(`Error Detection`, `Comprehension Questions`, `Cloze Test`) ~ Method + Pretest,
+  data = d_baumann
+)
+apa_anova(fit_mancova, type = 2, test = "Wilks")
+```
+
+| Effect  | Λ   | F     | df1 | df2 | p      | η2p |
+|---------|-----|-------|-----|-----|--------|-----|
+| Method  | .54 |  7.14 | 6   | 120 | \<.001 | .26 |
+| Pretest | .48 | 21.48 | 3   |  60 | \<.001 | .52 |
+
+Table 16
+
+Multivariate Analysis of Covariance of Reading Comprehension by
+Instructional Method, Controlling for Pretest Scores
+
+[`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+gives the coefficients of each outcome’s regression, under a heading for
+each outcome (or side by side, with `outcomes = "columns"`). The
+coefficients and their tests are those of separate regressions, so the
+note says that they do not take the correlations among the outcomes into
+account:
+
+``` r
+
+apa_parameters(fit_mancova)
+```
+
+| Variable                | B     | SE   | β   | t(62) | p      |
+|-------------------------|-------|------|-----|-------|--------|
+| Error Detection         |       |      |     |       |        |
+|  Constant               | −0.60 | 1.18 | .00 | −0.50 |  .62   |
+|  Method–DRTA            |  3.63 | 0.74 | .51 |  4.93 | \<.001 |
+|  Method–Strategy        |  2.04 | 0.74 | .29 |  2.73 |  .008  |
+|  Pretest                |  0.69 | 0.10 | .62 |  6.83 | \<.001 |
+| Comprehension Questions |       |      |     |       |        |
+|  Constant               |  3.94 | 1.15 | .00 |  3.44 |  .001  |
+|  Method–DRTA            |  0.80 | 0.71 | .14 |  1.12 |  .27   |
+|  Method–Strategy        |  3.03 | 0.72 | .55 |  4.19 | \<.001 |
+|  Pretest                |  0.15 | 0.10 | .17 |  1.55 |  .13   |
+| Cloze Test              |       |      |     |       |        |
+|  Constant               | 40.95 | 3.11 | .00 | 13.19 | \<.001 |
+|  Method–DRTA            |  5.69 | 1.93 | .41 |  2.95 |  .004  |
+|  Method–Strategy        |  3.24 | 1.95 | .23 |  1.66 |  .10   |
+|  Pretest                |  0.01 | 0.27 | .00 |  0.03 |  .97   |
+
+Table 17
+
+Regression of Each Reading Comprehension Measure on Instructional Method
+and Pretest Scores
+
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+gives each outcome’s *R*²:
+
+``` r
+
+apa_performance(fit_mancova)
+```
+
+| Outcome                 | R2  | adjR2 | σe   |
+|-------------------------|-----|-------|------|
+| Error Detection         | .51 | .49   | 2.43 |
+| Comprehension Questions | .24 | .20   | 2.35 |
+| Cloze Test              | .12 | .08   | 6.36 |
+
+Table 18
+
+Fit of the Regression of Each Reading Comprehension Measure
+
+### Univariate follow-ups
+
+With `univariate = TRUE`, the table shows the ANOVA of each outcome
+under its own heading. These tests are not protected by the multivariate
+test, so control their error rate yourself (e.g., by testing each at .05
+/ 3).
+
+``` r
+
+apa_anova(fit_manova, univariate = TRUE)
+```
+
+| Source                  | SS       | df  | MS     | F    | p      | η2  |
+|-------------------------|----------|-----|--------|------|--------|-----|
+| Error Detection         |          |     |        |      |        |     |
+|  Method                 | 108.12   |  2  | 54.06  | 5.32 | .007   | .14 |
+|  Error                  | 640.50   | 63  | 10.17  |      |        |     |
+| Comprehension Questions |          |     |        |      |        |     |
+|  Method                 |  95.12   |  2  | 47.56  | 8.41 | \<.001 | .21 |
+|  Error                  | 356.41   | 63  |  5.66  |      |        |     |
+| Cloze Test              |          |     |        |      |        |     |
+|  Method                 |   357.30 |  2  | 178.65 | 4.48 | .01    | .12 |
+|  Error                  | 2,511.68 | 63  |  39.87 |      |        |     |
+
+Table 19
+
+Univariate Analyses of Variance of Each Reading Comprehension Measure by
+Instructional Method
+
 ## Repeated-Measures Designs
 
 ### Error strata with `aov`
@@ -589,10 +757,32 @@ follow-up. Each phase had five measurements, which we average here.
 ``` r
 
 d_obk <- obk.long |>
-  mutate(phase = factor(phase, levels = c("pre", "post", "fup"))) |>
+  mutate(phase = factor(phase, levels = c("pre", "post", "fup"), labels = c("Pre", "Post", "Follow-Up")),
+         treatment = fct_relabel(treatment, stringr::str_to_title)) |>
   summarise(value = mean(value), .by = c(id, treatment, phase)) |>
   rename(Treatment = treatment, Phase = phase)
 ```
+
+``` r
+
+d_obk |> 
+ ggplot(aes(Phase, value, color = Treatment )) + 
+  # geom_violin() +
+  stat_summary(fun.data = mean_ci, position = position_nudge(.15)) +
+  stat_summary(fun = mean, geom = "text", aes(label = after_stat(y) |> signs::signs(accuracy = .1)), position = position_nudge(.25), hjust = 0, family = my_font, size = .8 * 14 / ggplot2::.pt) +
+  ggbeeswarm::geom_beeswarm(alpha = .5, pch = 16) + 
+  theme_light(base_family = my_font, base_size = 14) +
+  theme(legend.position = "none") + 
+  scale_color_viridis_d(begin = .2, end = .7) + 
+  facet_grid(cols = vars(Treatment), labeller = "label_both") + 
+  scale_y_continuous("Conformity", labels = signs::signs) 
+```
+
+![](anova_files/figure-html/fig-obk-1.png)
+
+Figure 4
+
+caption
 
 In base R, a mixed design with a between-subjects factor (treatment) and
 a within-subjects factor (phase) is fit with `aov` and an `Error` term.
@@ -615,7 +805,7 @@ apa_anova(fit_obk_aov)
 |  Treatment × Phase | 15.40 |  4  |  3.85 |  5.43 |  .003  | .46 |
 |  Error             | 18.43 | 26  |  0.71 |       |        |     |
 
-Table 15
+Table 20
 
 Mixed Analysis of Variance of Treatment and Phase With Error Strata
 
@@ -650,7 +840,7 @@ apa_anova(fit_obk)
 | Phase             | 1.74     | 22.64   | 0.81 | 19.29 | \<.001 | .21 |
 | Treatment × Phase | 3.48     | 22.64   | 0.81 |  5.43 |  .004  | .13 |
 
-Table 16
+Table 21
 
 Mixed Analysis of Variance of Treatment and Phase Fit With afex
 
@@ -676,7 +866,7 @@ apa_anova(
 | Phase             | 1.74     | 22.64   | 19.29 | \<.001 | .60 | \[.37, .72\] |
 | Treatment × Phase | 3.48     | 22.64   |  5.43 |  .004  | .46 | \[.15, .61\] |
 
-Table 17
+Table 22
 
 Mixed Analysis of Variance of Treatment and Phase With Partial Eta
 Squared and 90% Confidence Intervals
@@ -712,7 +902,7 @@ apa_anova(fit_obk_lmer)
 | Phase             | 2        | 218.00  | 36.71 | \<.001 |
 | Treatment × Phase | 4        | 218.00  | 10.33 | \<.001 |
 
-Table 18
+Table 23
 
 *F* Tests of Treatment and Phase in a Linear Mixed Model
 
@@ -769,7 +959,7 @@ apa_anova(
 | Treatment × Phase | 4 | 218.00 | 10.33 | \<.001 | .16 | \[.07, .24\] |
 | Note. F tests of fixed effects are Type III. Denominator degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). η2p is computed from F and its degrees of freedom, which only approximates it in mixed models. η2p = partial eta squared; CI = confidence interval. |  |  |  |  |  |  |
 
-Table 19
+Table 24
 
 *F* Tests of Treatment and Phase in a Linear Mixed Model With Partial
 Eta Squared
@@ -844,7 +1034,7 @@ tbl_obk
 | Phase             | 1.74     | 22.64   | 0.81 | 19.29\*\*\*  | \<.001 | .21 |
 | Treatment × Phase | 3.48     | 22.64   | 0.81 |  5.43\*\*    |  .004  | .13 |
 
-Table 20
+Table 25
 
 Mixed ANOVA of Treatment and Phase
 
@@ -881,7 +1071,7 @@ Further formatting is available with `apa_flextable`.
 ``` r
 
 apa_anova(fit_adler) |>
-  apa_flextable(table_width = .8)
+  apa_flextable()
 ```
 
 | Source                         | SS        | df  | MS       | F     | p      | η2p |
@@ -891,7 +1081,7 @@ apa_anova(fit_adler) |>
 | Instruction × Expected Ratings |  5,329.69 |   2 | 2,664.84 | 18.25 | \<.001 | .26 |
 | Error                          | 14,890.50 | 102 |   145.99 |       |        |     |
 
-Table 21
+Table 26
 
 Analysis of Variance of Success Ratings Formatted With `apa_flextable`
 
@@ -917,6 +1107,11 @@ random effects.
 Adler, N. E. (1973). Impact of prior sets given experimenters and
 subjects on the experimenter expectancy effect. *Sociometry*, *36*(1),
 113–126. <https://doi.org/10.2307/2786286>
+
+Baumann, J. F., Seifert-Kessell, N., & Jones, L. A. (1992). Effect of
+think-aloud instruction on elementary students’ comprehension monitoring
+abilities. *Journal of Reading Behavior*, *24*(2), 143–172.
+<https://doi.org/10.1080/10862969209547770>
 
 Erickson, B. H., & Nosanchuk, T. A. (1977). *Understanding data*.
 McGraw-Hill Ryerson.

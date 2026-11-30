@@ -4,7 +4,21 @@
 
 library(dplyr)
 library(apa7)
-apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
+library(tidyr)
+library(ggplot2)
+library(ggbeeswarm)
+library(forcats)
+
+apa7_defaults(font_family = my_font, line_spacing = 1.5)
+
+# Mean and 95% confidence interval, as ggplot2::mean_cl_normal() computes
+# them, but without needing the Hmisc package
+mean_ci <- function(x) {
+  x <- x[!is.na(x)]
+  m <- mean(x)
+  half <- qt(.975, length(x) - 1) * sd(x) / sqrt(length(x))
+  data.frame(y = m, ymin = m - half, ymax = m + half)
+}
 ```
 
 The `apa_htest` function runs common hypothesis tests on the variables
@@ -37,45 +51,104 @@ tibble is displayed as an APA-style table automatically, and
 
 ### Welch’s *t* test
 
-The `sat.act` data in the psych package ([Revelle,
-2026](#ref-revellePsychProceduresPsychological2026)) has self-reported
-ACT and SAT scores from 700 people. Do men and women differ in their
-scores? The grouping variable must have exactly two values. Make it a
-factor with readable labels, and give the test scores names that read
-well in a table.
+In the studies in the `affect` data set in the psychTools package
+([Rafaeli & Revelle, 2006](#ref-rafaeliPrematureConsensusAre2006)),
+participants were randomly assigned to watch one of four 9-minute film
+clips, and their mood was measured afterward. Did people who watched a
+sad film (a documentary about the liberation of the Bergen-Belsen
+concentration camp) feel different from people who watched a comedy
+(*Parenthood*)? The grouping variable must have exactly two values, so
+keep these two films, make the film a factor with readable labels, and
+give the mood scales names that read well in a table. Also, to make the
+arbitrary scales of the variables comparable to each other, each was
+standardized.
 
 ``` r
 
-d_sat <- psych::sat.act |>
-  as_tibble() |>
-  mutate(
-    Gender = factor(gender, levels = 1:2, labels = c("Men", "Women")),
-    ACT,
-    `SAT-V` = SATV,
-    `SAT-Q` = SATQ
-  )
+d_film <- psychTools::affect |>
+  filter(Film %in% c(1, 4)) |>
+  transmute(
+    Film = factor(Film, levels = c(1, 4), labels = c("Sad", "Comedy")),
+    `Positive Affect` = PA2,
+    `Negative Affect` = NA2,
+    `Energetic Arousal` = EA2,
+    `Tense Arousal` = TA2,
+    `State Anxiety` = state2
+  ) |> 
+  mutate(across(-Film, \(x) scale(x) |> as.numeric()))
 ```
+
+Code
+
+``` r
+
+d_film |>
+  pivot_longer(-Film, names_to = "Mood", values_to = "Mood Intensity") |>
+  filter_out(is.na(`Mood Intensity`)) |>
+  mutate(m = mean(`Mood Intensity`, na.rm = TRUE),
+         .by = c(Mood, Film)) |>
+  arrange(Film, -m) |>
+  mutate(Mood = fct_inorder(Mood)) |>
+  ggplot(aes(Film, `Mood Intensity`)) +
+  ggbeeswarm::geom_quasirandom(aes(color = Film),pch = 16, size = .5) +
+  stat_summary(aes(color = Film), fun.data = mean_ci) +
+  stat_summary(
+    fun.data = mean_ci,
+    geom = "label",
+    aes(
+      # color = Film,
+      hjust = ((Film == "Sad") - .5)  * 1.7 + .5,
+      label = after_stat(signs::signs(
+        y, accuracy = .01, trim_leading_zeros = TRUE
+      ))
+    ),
+    size = 14 * .8 / ggplot2::.pt,
+    border.color = NA,
+    label.padding = margin()
+  ) +
+  geom_violin(aes(fill = Film),
+              scale = "width",
+              colour = NA,
+              alpha = .4) +
+  facet_grid(cols = vars(Mood),
+             labeller = ggplot2::label_wrap_gen(12)) +
+  theme_light(14, my_font) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(hjust = c(.7, .3))) +
+  scale_fill_viridis_d(begin = .3, end = .7) +
+  scale_color_viridis_d(begin = .3, end = .7) + 
+  scale_x_discrete(expand = expansion(add = 1.3))
+```
+
+![](htest_files/figure-html/fig-welch-1.png)
+
+Figure 1
+
+Comparing Mean Mood After a Sad Film and a Comedy
 
 ``` r
 
 apa_htest(
-  d_sat,
-  ACT + `SAT-V` + `SAT-Q` ~ Gender
+  d_film,
+  `Positive Affect` + `Negative Affect` + `Energetic Arousal` +
+    `Tense Arousal` + `State Anxiety` ~ Film
 ) |> 
-  mutate(`*df*` = as.integer(`*df*`)) |> 
+  mutate(`*df*` = as.integer(as.numeric(gsub("[^0-9.]", "", `*df*`)))) |> 
   apa_flextable()
 ```
 
-| Variable | Men    |        |     | Women  |        | t    | df  | p      | Cohen’s d | 95% CI          |
-|----------|--------|--------|-----|--------|--------|------|-----|--------|-----------|-----------------|
-|          | M      | SD     |     | M      | SD     |      |     |        |           |                 |
-| ACT      |  28.79 |   5.06 |     |  28.42 |   4.69 | 0.94 | 473 |  .35   | 0.08      | \[−0.08, 0.23\] |
-| SAT-V    | 615.11 | 114.16 |     | 610.66 | 112.31 | 0.50 | 498 |  .62   | 0.04      | \[−0.12, 0.19\] |
-| SAT-Q    | 635.87 | 116.02 |     | 596.00 | 113.07 | 4.35 | 492 | \<.001 | 0.35      | \[ 0.19, 0.51\] |
+| Variable | Sad |  |  | Comedy |  | t | df | p | Cohen’s d | 95% CI |
+|----|----|----|----|----|----|----|----|----|----|----|
+|  | M | SD |  | M | SD |  |  |  |  |  |
+| Positive Affect | −0.35 | 0.91 |  |  0.34 | 0.97 | −4.74 | 164 | \<.001 | −0.73 | \[−1.05, −0.42\] |
+| Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32 | 125 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
+| Energetic Arousal | −0.25 | 0.90 |  |  0.24 | 1.04 | −3.27 | 162 |  .001 | −0.51 | \[−0.81, −0.20\] |
+| Tense Arousal |  0.43 | 1.07 |  | −0.42 | 0.71 |  6.00 | 142 | \<.001 |  0.93 | \[ 0.61,  1.25\] |
+| State Anxiety |  0.59 | 0.96 |  | −0.53 | 0.70 |  6.12 | 72 | \<.001 |  1.33 | \[ 0.85,  1.80\] |
 
 Table 1
 
-Welch’s *t* Tests Comparing Test Scores of Men and Women
+Welch’s *t* Tests Comparing Mood After a Sad Film and a Comedy
 
 By default, the table shows each group’s mean (*M*) and standard
 deviation (*SD*) under a spanner with the group’s name. Then come
@@ -84,11 +157,13 @@ interval. Welch’s test does not assume equal variances, so its degrees
 of freedom are not whole numbers and differ from row to row. They get
 their own column (*df*). When all rows have the same degrees of freedom,
 as in Student’s *t* test below, they appear in the column header instead
-(e.g., *t*(698)).
+(e.g., *t*(165)).
 
 Differences are the first group (in factor level order) minus the
-second, so a positive *d* means that men have the larger mean. To flip
-the direction, reorder the factor levels (e.g., with
+second, so a positive *d* means that people who watched the sad film had
+the larger mean. After the sad film, people felt much more negative
+affect and tension, and after the comedy, much more positive affect and
+energy. To flip the direction, reorder the factor levels (e.g., with
 [`forcats::fct_rev`](https://forcats.tidyverse.org/reference/fct_rev.html)).
 
 ### Student’s *t* test and Hedges’ *g*
@@ -100,68 +175,79 @@ deviation. Hedges’ *g* corrects *d* for its small-sample bias.
 ``` r
 
 apa_htest(
-  d_sat,
-  ACT + `SAT-V` ~ Gender,
+  d_film,
+  `Positive Affect` + `Energetic Arousal` ~ Film,
   var_equal = TRUE,
   effect_size = "hedges_g"
 )
 ```
 
-| Variable | Men    |        |     | Women  |        | t(698) | p   | Hedges’ g | 95% CI          |
-|----------|--------|--------|-----|--------|--------|--------|-----|-----------|-----------------|
-|          | M      | SD     |     | M      | SD     |        |     |           |                 |
-| ACT      |  28.79 |   5.06 |     |  28.42 |   4.69 | 0.97   | .34 | 0.08      | \[−0.08, 0.23\] |
-| SAT-V    | 615.11 | 114.16 |     | 610.66 | 112.31 | 0.50   | .62 | 0.04      | \[−0.12, 0.19\] |
+| Variable | Sad |  |  | Comedy |  | t(165) | p | Hedges’ g | 95% CI |
+|----|----|----|----|----|----|----|----|----|----|
+|  | M | SD |  | M | SD |  |  |  |  |
+| Positive Affect | −0.35 | 0.91 |  | 0.34 | 0.97 | −4.73 | \<.001 | −0.73 | \[−1.04, −0.42\] |
+| Energetic Arousal | −0.25 | 0.90 |  | 0.24 | 1.04 | −3.27 |  .001 | −0.50 | \[−0.81, −0.20\] |
 
 Table 2
 
-Student’s *t* Tests Comparing ACT and SAT Verbal Scores of Men and Women
-With Hedges’ *g*
+Student’s *t* Tests Comparing Positive Affect and Energetic Arousal
+After a Sad Film and a Comedy With Hedges’ *g*
 
 ### One-sided tests and other test options
 
 Other arguments are passed to the test function. For example,
-`alternative = "greater"` makes a one-sided test, here of whether men
-have higher SAT Quantitative scores than women. Effect size intervals
-stay two-sided, and the table note says that the *p*-values are
-one-sided.
+`alternative = "greater"` makes a one-sided test, here of whether people
+felt more negative affect after the sad film than after the comedy.
+Effect size intervals stay two-sided, and the table note says that the
+*p*-values are one-sided.
 
 ``` r
 
 tbl_greater <- apa_htest(
-  d_sat,
-  `SAT-Q` ~ Gender,
+  d_film,
+  `Negative Affect` ~ Film,
   alternative = "greater"
 )
-tbl_greater
 ```
 
-| Variable | Men |  |  | Women |  | t(492.94) | p | Cohen’s d | 95% CI |
+```` markdown
+```{r}
+#| label: tbl-one-sided
+#| apa7-width: landscape
+#| tbl-cap: "One-Sided Welch's *t* Test of Negative Affect"
+#| apa-note: !expr 'apa_note(tbl_greater)'
+
+tbl_greater
+```
+````
+
+| Variable | Sad |  |  | Comedy |  | t(125.57) | p | Cohen’s d | 95% CI |
 |----|----|----|----|----|----|----|----|----|----|
 |  | M | SD |  | M | SD |  |  |  |  |
-| SAT-Q | 635.87 | 116.02 |  | 596.00 | 113.07 | 4.35 | \<.001 | 0.35 | \[0.19, 0.51\] |
+| Negative Affect | 0.63 | 0.97 |  | −0.62 | 0.52 | 10.32 | \<.001 | 1.60 | \[1.24, 1.96\] |
 
 Table 3
 
-One-Sided Welch’s *t* Test of SAT Quantitative Scores
+One-Sided Welch’s *t* Test of Negative Affect
 
-``` r
-
-apa_note(tbl_greater)
-```
-
-```
-[1] "Welch's *t* test compares the groups of Gender without assuming equal variances. The *p*-value is one-sided (alternative: greater). Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*."
-```
+*Note*. Welch’s *t* test compares the groups of Film without assuming
+equal variances. The *p*-value is one-sided (alternative: greater).
+Cohen’s *d* uses the average of the two groups’ variances. CI =
+confidence interval for Cohen’s *d*.
 
 ## One-Sample Tests
 
 To compare a mean with a fixed value, put `1` on the right side of the
-formula and give the value as `mu`. SAT section scores were scaled to
-have a mean of 500. Is the mean SAT Verbal score in `sat.act` different
-from 500?
+formula and give the value as `mu`. The `sat.act` data set in the psych
+package ([Revelle, 2026](#ref-revellePsychProceduresPsychological2026))
+has the self-reported SAT scores of 700 people. SAT section scores were
+scaled to have a mean of 500. Is the mean SAT Verbal score in `sat.act`
+different from 500?
 
 ``` r
+
+d_sat <- psych::sat.act |>
+  transmute(`SAT-V` = SATV)
 
 apa_htest(d_sat, `SAT-V` ~ 1, mu = 500)
 ```
@@ -178,10 +264,10 @@ One-Sample *t* Test of SAT Verbal Scores Against 500
 
 ### One pair
 
-In the `sleep` data, 10 patients each took two sleep drugs. Paired data
-must be in wide format, with one column per measurement. Put the two
-variables of each pair in [`Pair()`](https://rdrr.io/r/stats/Pair.html),
-with `1` on the right side of the formula, as in `t.test`:
+In the `sleep` data set, 10 patients each took two sleep drugs. The
+outcome variable represents the number of hours of extra sleep compared
+to a control condition (not shown here). Paired data must be in wide
+format, with one column per measurement.
 
 ``` r
 
@@ -205,6 +291,47 @@ d_sleep
  9 9          0        4.6
 10 10         2        3.4
 ```
+
+Code
+
+``` r
+
+sleep |> 
+  rename(Drug = group,
+         Hours = extra) |> 
+  ggplot(aes(Drug, Hours)) + 
+  geom_line(aes(group = ID), color = "gray") + 
+  geom_violin(aes(fill = Drug), color = NA, scale = "area", width = .9, alpha = .2) +
+  geom_point(aes(color = Drug), pch = 16) + 
+  stat_summary(fun.data = mean_ci, position = position_nudge(c(-.05, .05)), aes(color = Drug)) + 
+  stat_summary(
+    fun.data = mean_ci,
+    geom = "text",
+    aes(
+      color = Drug,
+      hjust = ((Drug == 1) - .5)  * 2.7 + .5,
+      label = after_stat(signs::signs(
+        y, accuracy = .01
+      ))
+    ),
+    size = 14 * .8 / ggplot2::.pt
+  )+ 
+  theme_minimal(16, my_font) + 
+  theme(legend.position = "none") + 
+  scale_color_viridis_d(begin = .3, end = .7) + 
+  scale_fill_viridis_d(begin = .3, end = .7)
+```
+
+![](htest_files/figure-html/fig-sleep-1.png)
+
+Figure 2
+
+Mean Additional Hours of Sleep by Drug Condition
+
+To test whether the means of the paired variables are significantly
+different, put the two variables of each pair in
+[`Pair()`](https://rdrr.io/r/stats/Pair.html), with `1` on the right
+side of the formula, just as would be done in the `t.test` function:
 
 ``` r
 
@@ -277,20 +404,70 @@ Paired-Samples *t* Test With *d*_(z)
 
 ### Several pairs
 
-Join several pairs with `+` to get one row per pair. Their descriptive
-statistics are headed “First” and “Second” unless you set `pair_labels`.
 In this made-up study, anxiety and depression were measured before and
-after an intervention:
+after an intervention designed specifically to reduce anxiety:
 
 ``` r
 
 set.seed(1)
 d_prepost <- tibble(
   `Anxiety Pre` = rnorm(40, 50, 10),
-  `Anxiety Post` = `Anxiety Pre` - rnorm(40, 4, 6),
+  `Anxiety Post` = `Anxiety Pre` - rnorm(40, 6, 6),
   `Depression Pre` = rnorm(40, 50, 10),
-  `Depression Post` = `Depression Pre` - rnorm(40, 1, 6)
+  `Depression Post` = `Depression Pre` - rnorm(40, 1, 3)
 )
+```
+
+Code
+
+``` r
+
+d_prepost |>
+  mutate(ID = row_number()) |>
+  pivot_longer(-ID, values_to = "Intensity") |>
+  separate(name, c("Mood", "Time")) |>
+  mutate(Time = factor(Time, levels = c("Pre", "Post"))) |>
+  ggplot(aes(Time, Intensity)) +
+  geom_line(aes(group = ID), color = "gray") +
+  geom_violin(
+    aes(fill = Time),
+    color = NA,
+    scale = "area",
+    width = .9,
+    alpha = .2
+  ) +
+  geom_point(aes(color = Time), pch = 16) +
+  stat_summary(fun.data = mean_ci,
+               position = position_nudge(c(-.1, .1)),
+               aes(color = Time)) +
+  stat_summary(
+    fun.data = mean_ci,
+    geom = "text",
+    aes(
+      color = Time,
+      hjust = ((Time == "Pre") - .5)  * 2.5 + .5,
+      label = after_stat(signs::signs(y, accuracy = .1))
+    ),
+    size = 0.8 * 16 / ggplot2::.pt
+  ) +
+  facet_grid(cols = vars(Mood)) +
+  theme_light(16, my_font) +
+  theme(legend.position = "none") +
+  scale_color_viridis_d(begin = .3, end = .7) +
+  scale_fill_viridis_d(begin = .3, end = .7)
+```
+
+![](htest_files/figure-html/fig-several-pairs-1.png)
+
+Figure 3
+
+Mean Anxiety and Depression Before and After Intervention
+
+To test several pairs of variables, join paired variables with `+` to
+get one row per pair. Their descriptive statistics are headed “First”
+and “Second” unless you set `pair_labels`.
+
+``` r
 
 apa_htest(
   d_prepost,
@@ -322,24 +499,25 @@ zero.
 ``` r
 
 apa_htest(
-  d_sat,
-  `SAT-V` + `SAT-Q` ~ Gender,
+  d_film,
+  `Negative Affect` + `Tense Arousal` ~ Film,
   test = "wilcoxon",
   exact = FALSE
-) |> 
-  rename(`*Mdn*_Men` = `Men_*Mdn*`,
-         `*Mdn*_Women` = `Women_*Mdn*`)
+) |>
+  rename(`*Mdn*_Sad` = `Sad_*Mdn*`,
+         `*Mdn*_Comedy` = `Comedy_*Mdn*`)
 ```
 
-| Variable | Mdn |       | W      | p      | rrb | 95% CI        |
-|----------|-----|-------|--------|--------|-----|---------------|
-|          | Men | Women |        |        |     |               |
-| SAT-V    | 630 | 620   | 57,518 |  .54   | .03 | \[−.06, .12\] |
-| SAT-Q    | 660 | 600   | 65,921 | \<.001 | .22 | \[ .13, .30\] |
+| Variable        | Mdn  |        | W        | p      | rrb | 95% CI       |
+|-----------------|------|--------|----------|--------|-----|--------------|
+|                 | Sad  | Comedy |          |        |     |              |
+| Negative Affect | 0.51 | −0.95  | 6,259.50 | \<.001 | .80 | \[.72, .85\] |
+| Tense Arousal   | 0.54 | −0.36  | 5,175.00 | \<.001 | .48 | \[.34, .61\] |
 
 Table 8
 
-Wilcoxon Rank-Sum Tests Comparing SAT Scores of Men and Women
+Wilcoxon Rank-Sum Tests Comparing Negative Affect and Tense Arousal
+After a Sad Film and a Comedy
 
 With ties in the data, `wilcox.test` cannot compute exact *p*-values and
 warns about it. `exact = FALSE` asks for the normal approximation
@@ -447,48 +625,88 @@ gives *φ*.
 
 The `survey` data in the MASS package ([Venables & Ripley,
 2002](#ref-ripleyModernApplied2002)) has the answers of 237 statistics
-students to questions about themselves. Do women and men differ in how
-often they exercise or in which hand they write with?
+students to questions about themselves, including which hand they write
+with, which hand is on top when they clap, and which arm is on top when
+they fold their arms. Do left-handed and right-handed writers differ in
+how they clap, how they fold their arms, or whether they smoke?
 
 ``` r
 
 d_survey <- MASS::survey |>
   as_tibble() |>
   transmute(
-    Sex,
-    Exercise = factor(Exer, levels = c("None", "Some", "Freq"),
-                      labels = c("None", "Some", "Frequent")),
-    `Writing Hand` = W.Hnd
+    `Writing Hand` = W.Hnd,
+    Clapping = factor(Clap,
+                      levels = c("Left", "Right", "Neither"),
+                      labels = c("Left hand on top", "Right hand on top", "Neither")),
+    `Arm Folding` = factor(Fold,
+                           levels = c("L on R", "R on L", "Neither"),
+                           labels = c("Left arm on top", "Right arm on top", "Neither")),
+    Smoker = factor(Smoke != "Never", labels = c("No", "Yes"))
   )
-
-tbl_chisq <- apa_htest(d_survey, Exercise + `Writing Hand` ~ Sex, test = "chisq")
 ```
 
-```` markdown
-```{r}
-#| label: tbl-chisq
-#| tbl-cap: Chi-Square Tests of Exercise and Writing Hand by Sex
-#| apa-note: !expr 'apa7::apa_note(tbl_chisq)'
-tbl_chisq
-```
-````
+Descriptive statistics can be seen in [Table 12](#tbl-descriptives).
 
-| Variable     | N   | χ2   | df  | p   | Cramér’s V | 95% CI       |
-|--------------|-----|------|-----|-----|------------|--------------|
-| Exercise     | 236 | 5.72 | 2   | .06 | .16        | \[.00, .27\] |
-| Writing Hand | 235 | 0.24 | 1   | .63 | .05        | \[.00, .18\] |
+``` r
+
+d_survey |> 
+  apa_descriptives(by = `Writing Hand`, missing = "row")
+```
+
+| Variable           | Left (n = 18) | Right (n = 218) | Total (N = 236) |
+|--------------------|---------------|-----------------|-----------------|
+| Clapping, n (%)    |               |                 |                 |
+|  Left hand on top  | 9 (50.0)      | 29 (13.4)       | 38 (16.2)       |
+|  Right hand on top | 4 (22.2)      | 143 (65.9)      | 147 (62.6)      |
+|  Neither           | 5 (27.8)      | 45 (20.7)       | 50 (21.3)       |
+|  Missing           | 0             | 1               | 1               |
+| Arm Folding, n (%) |               |                 |                 |
+|  Left arm on top   | 10 (55.6)     | 88 (40.4)       | 98 (41.5)       |
+|  Right arm on top  | 7 (38.9)      | 113 (51.8)      | 120 (50.8)      |
+|  Neither           | 1 (5.6)       | 17 (7.8)        | 18 (7.6)        |
+| Smoker, n (%)      |               |                 |                 |
+|  No                | 13 (72.2)     | 175 (80.6)      | 188 (80.0)      |
+|  Yes               | 5 (27.8)      | 42 (19.4)       | 47 (20.0)       |
+|  Missing           | 0             | 1               | 1               |
 
 Table 12
 
-Chi-Square Tests of Exercise and Writing Hand by Sex
+Variable Frequencies and Percentages by Writing Hand
 
-*Note*. Chi-square tests of independence with Sex. 2 × 2 tables use
-Yates’s continuity correction. CI=confidence interval for Cramér’s *V*.
+The formal significance tests are seen in [Table 13](#tbl-chisq).
 
-As in `chisq.test`, 2 × 2 tables (here, Writing Hand × Sex) use Yates’s
-continuity correction, and the note says so. Use `correct = FALSE` to
-turn it off. If some expected counts are small, `chisq.test` warns that
-the chi-square approximation may be incorrect. To display the cell
+``` r
+
+apa_htest(
+  d_survey,
+  Clapping + `Arm Folding` + Smoker ~ `Writing Hand`,
+  test = "chisq"
+) |> 
+  apa_flextable(note = TRUE)
+```
+
+| Variable | N | χ2 | df | p | Cramér’s V | 95% CI |
+|----|----|----|----|----|----|----|
+| Clapping | 235 | 19.25 | 2 | \<.001 | .29 | \[.15, .41\] |
+| Arm Folding | 236 |  1.58 | 2 |  .45  | .08 | \[.00, .19\] |
+| Smoker | 235 |  0.30 | 1 |  .58  | .06 | \[.00, .18\] |
+| Note. Chi-square tests of independence with Writing Hand. 2 × 2 tables use Yates’s continuity correction. CI = confidence interval for Cramér’s V. |  |  |  |  |  |  |
+
+Table 13
+
+Chi-Square Tests of Clapping, Arm Folding, and Smoking by Writing Hand
+
+Left-handed writers were much more likely than right-handed writers to
+clap with the left hand on top, but the two groups did not differ in how
+they folded their arms or in how many smoked. As in `chisq.test`, 2 × 2
+tables (here, Smoker × Writing Hand) use Yates’s continuity correction,
+and the note says so. Use `correct = FALSE` to turn it off. If some
+expected counts are small, `chisq.test` warns that the chi-square
+approximation may be incorrect. Here, only 18 students wrote with their
+left hand, so it warns for every table (the warnings are hidden with the
+`warning: false` chunk option). With so few cases in a group, Fisher’s
+exact test, which `apa_chisq` offers, is safer. To display the cell
 counts of one contingency table, use `apa_chisq` (see the [contingency
 tables article](https://wjschne.github.io/apa7/articles/chisquare.md)).
 
@@ -504,45 +722,45 @@ apaquarto adds that.
 
 ``` r
 
-tbl_sat <- apa_htest(
-  d_sat,
-  `SAT-V` + `SAT-Q` ~ Gender,
+tbl_film <- apa_htest(
+  d_film,
+  `Positive Affect` + `Negative Affect` ~ Film,
   starred = "t"
 )
-apa_note(tbl_sat)
+apa_note(tbl_film)
 ```
 
 ```
-[1] "Welch's *t* tests compare the groups of Gender without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+[1] "Welch's *t* tests compare the groups of Film without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 ```
 
 With [apaquarto](https://wjschne.github.io/apaquarto/), use `apa_note`
 in the `apa-note` chunk option with `!expr`. Chunk options are evaluated
 before the chunk runs, so make the table in an earlier chunk (as
-`tbl_sat` was made above) and display it in the chunk with the note:
+`tbl_film` was made above) and display it in the chunk with the note:
 
 ```` markdown
 ```{r}
-#| label: tbl-sat-note
+#| label: tbl-film-note
 #| apa7-width: landscape
 #| column: page-right
-#| tbl-cap: Welch's *t* Tests Comparing SAT Scores of Men and Women
-#| apa-note: !expr apa7::apa_note(tbl_sat)
-tbl_sat
+#| tbl-cap: Welch's *t* Tests Comparing Affect After a Sad Film and a Comedy
+#| apa-note: !expr apa7::apa_note(tbl_film)
+tbl_film
 ```
 ````
 
-| Variable | Men |  |  | Women |  | t | df | p | Cohen’s d | 95% CI |
+| Variable | Sad |  |  | Comedy |  | t | df | p | Cohen’s d | 95% CI |
 |----|----|----|----|----|----|----|----|----|----|----|
 |  | M | SD |  | M | SD |  |  |  |  |  |
-| SAT-V | 615.11 | 114.16 |  | 610.66 | 112.31 | 0.50     | 498.58 |  .62  | 0.04 | \[−0.12, 0.19\] |
-| SAT-Q | 635.87 | 116.02 |  | 596.00 | 113.07 | 4.35\*\*\* | 492.94 | \<.001 | 0.35 | \[ 0.19, 0.51\] |
+| Positive Affect | −0.35 | 0.91 |  |  0.34 | 0.97 | −4.74\*\*\* | 164.57 | \<.001 | −0.73 | \[−1.05, −0.42\] |
+| Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 
-Table 13
+Table 14
 
-Welch’s *t* Tests Comparing SAT Scores of Men and Women
+Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy
 
-*Note*. Welch’s *t* tests compare the groups of Gender without assuming
+*Note*. Welch’s *t* tests compare the groups of Film without assuming
 equal variances. Cohen’s *d* uses the average of the two groups’
 variances. CI = confidence interval for Cohen’s *d*. ^(\* )*p* ≤ .05.
 ^(\*\* )*p* ≤ .01. ^(\*\*\* )*p* ≤ .001.
@@ -553,20 +771,20 @@ the note will appear twice.
 
 ``` r
 
-apa_flextable(tbl_sat, note = TRUE)
+apa_flextable(tbl_film, note = TRUE)
 ```
 
-| Variable | Men |  |  | Women |  | t | df | p | Cohen’s d | 95% CI |
+| Variable | Sad |  |  | Comedy |  | t | df | p | Cohen’s d | 95% CI |
 |----|----|----|----|----|----|----|----|----|----|----|
 |  | M | SD |  | M | SD |  |  |  |  |  |
-| SAT-V | 615.11 | 114.16 |  | 610.66 | 112.31 | 0.50     | 498.58 |  .62  | 0.04 | \[−0.12, 0.19\] |
-| SAT-Q | 635.87 | 116.02 |  | 596.00 | 113.07 | 4.35\*\*\* | 492.94 | \<.001 | 0.35 | \[ 0.19, 0.51\] |
-| Note. Welch’s t tests compare the groups of Gender without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |
+| Positive Affect | −0.35 | 0.91 |  |  0.34 | 0.97 | −4.74\*\*\* | 164.57 | \<.001 | −0.73 | \[−1.05, −0.42\] |
+| Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
+| Note. Welch’s t tests compare the groups of Film without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |
 
-Table 14
+Table 15
 
-Welch’s *t* Tests Comparing SAT Scores of Men and Women With a Generated
-Note
+Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy With a
+Generated Note
 
 The generated note is a starting point. With `collapse = NULL`,
 `apa_note` returns one sentence per element, so you can drop, reword, or
@@ -580,19 +798,19 @@ bolds significant values:
 ``` r
 
 apa_htest(
-  d_sat,
-  `SAT-V` + `SAT-Q` ~ Gender,
+  d_film,
+  `Energetic Arousal` + `Tense Arousal` ~ Film,
   bolded = "p"
 )
 ```
 
-| Variable | Men |  |  | Women |  | t | df | p | Cohen’s d | 95% CI |
+| Variable | Sad |  |  | Comedy |  | t | df | p | Cohen’s d | 95% CI |
 |----|----|----|----|----|----|----|----|----|----|----|
 |  | M | SD |  | M | SD |  |  |  |  |  |
-| SAT-V | 615.11 | 114.16 |  | 610.66 | 112.31 | 0.50 | 498.58 |  .62  | 0.04 | \[−0.12, 0.19\] |
-| SAT-Q | 635.87 | 116.02 |  | 596.00 | 113.07 | 4.35 | 492.94 | \<.001 | 0.35 | \[ 0.19, 0.51\] |
+| Energetic Arousal | −0.25 | 0.90 |  |  0.24 | 1.04 | −3.27 | 162.32 |  .001 | −0.51 | \[−0.81, −0.20\] |
+| Tense Arousal |  0.43 | 1.07 |  | −0.42 | 0.71 |  6.00 | 142.09 | \<.001 |  0.93 | \[ 0.61,  1.25\] |
 
-Table 15
+Table 16
 
 Welch’s *t* Tests With Significant *p*-Values in Bold
 
@@ -604,19 +822,19 @@ Welch’s *t* Tests With Significant *p*-Values in Bold
 ``` r
 
 apa_htest(
-  d_sat,
-  `SAT-V` + `SAT-Q` ~ Gender,
+  d_film,
+  `Energetic Arousal` + `Tense Arousal` ~ Film,
   descriptives = FALSE,
   effect_size = "none"
 )
 ```
 
-| Variable | t    | df     | p      |
-|----------|------|--------|--------|
-| SAT-V    | 0.50 | 498.58 |  .62   |
-| SAT-Q    | 4.35 | 492.94 | \<.001 |
+| Variable          | t     | df     | p      |
+|-------------------|-------|--------|--------|
+| Energetic Arousal | −3.27 | 162.32 |  .001  |
+| Tense Arousal     |  6.00 | 142.09 | \<.001 |
 
-Table 16
+Table 17
 
 Welch’s *t* Tests Without Descriptive Statistics or Effect Sizes
 
@@ -631,10 +849,11 @@ can also change the labels afterward.
 
 Each test uses the rows in which the outcome and the grouping (or
 predictor) variable are observed, so rows can have different sample
-sizes. In `sat.act`, for example, 13 people did not report an SAT
-Quantitative score, so the SAT Quantitative tests above use fewer people
-than the ACT and SAT Verbal tests. Paired tests use the rows in which
-both variables of the pair are observed.
+sizes. In `affect`, for example, state anxiety after the film was
+measured in only one of the two studies, so the test of State Anxiety in
+the first table uses fewer people than the tests of the other mood
+scales. Paired tests use the rows in which both variables of the pair
+are observed.
 
 ## Test Results Already Computed
 
@@ -661,7 +880,7 @@ apa_htest(neuroticism_tests) |>
 | Extraversion | 231 | .04 | \[−.09, .17\] |  0.56 |  .57  |
 | Note. Results are from Pearson correlation tests. CI = confidence interval for r. |  |  |  |  |  |
 
-Table 17
+Table 18
 
 Correlations of Neuroticism With Depression, Anxiety, and Extraversion
 
@@ -678,24 +897,26 @@ is not always enough:
 | Wilcoxon tests | None, because the group sizes are not kept |
 
 For two groups, the approximation can be noticeably off when the groups
-differ in size or variance, as men (247) and women (453) do in
-`sat.act`. The note says that it is an approximation:
+differ in size or variance. Negative affect varied much more after the
+sad film (*SD* = 5.35) than after the comedy (*SD* = 2.88), so the
+approximate *d* here is 1.84, rather than the 1.60 computed from the
+data in the first table. The note says that it is an approximation:
 
 ``` r
 
-t.test(`SAT-Q` ~ Gender, data = d_sat) |>
+t.test(`Negative Affect` ~ Film, data = d_film) |>
   apa_htest() |>
   apa_flextable(note = TRUE)
 ```
 
-| Variable | t(492.94) | p | Cohen’s d | 95% CI |
+| Variable | t(125.57) | p | Cohen’s d | 95% CI |
 |----|----|----|----|----|
-| SAT-Q by Gender | 4.35 | \<.001 | 0.39 | \[0.21, 0.57\] |
+| Negative Affect by Film | 10.32 | \<.001 | 1.84 | \[1.42, 2.26\] |
 | Note. The result is from Welch’s t test. Cohen’s d is approximated from t and its degrees of freedom (2t/√df), which assumes groups of equal size. CI = confidence interval for Cohen’s d. |  |  |  |  |
 
-Table 18
+Table 19
 
-Welch’s *t* Test of SAT-Q Scores by Gender
+Welch’s *t* Test of Negative Affect by Film
 
 When the data are at hand, giving them to `apa_htest` is better: the
 effect sizes are then computed from the data rather than approximated
@@ -707,6 +928,10 @@ Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 cumulative science: A practical primer for t-tests and ANOVAs.
 *Frontiers in Psychology*, *4*, Article 863.
 <https://doi.org/10.3389/fpsyg.2013.00863>
+
+Rafaeli, E., & Revelle, W. (2006). A premature consensus: Are happiness
+and sadness truly opposite affects? *Motivation and Emotion*, *30*(1),
+1–12. <https://doi.org/10.1007/s11031-006-9004-2>
 
 Revelle, W. (2019). *psychTools: Tools to accompany the psych package
 for psychological research* (Version 2.6.4) \[Computer software\].

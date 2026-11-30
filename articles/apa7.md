@@ -89,7 +89,7 @@ tests were used, how *p*-values were adjusted, and what the stars mean.
 
 apa_parameters(fit, starred = "p") |>
   apa_note()
-#> [1] "&beta; = standardized coefficient. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+#> [1] "*N* = 687. &beta; = standardized coefficient. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 ```
 
 `apa_flextable(note = TRUE)` puts the note below the table:
@@ -105,7 +105,7 @@ apa_parameters(fit, starred = "p") |>
 | Constant | 10.57 | 0.85 | .00 | 12.37 | \<.001\*\*\* |
 | Verbal |  0.01 | 0.00 | .31 |  8.05 | \<.001\*\*\* |
 | Quantitative |  0.02 | 0.00 | .39 |  9.99 | \<.001\*\*\* |
-| Note. β = standardized coefficient. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
+| Note. N = 687. β = standardized coefficient. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
 When using [apaquarto](https://wjschne.github.io/apaquarto/), put the
 note in the `apa-note` chunk option instead, as described in the [table
@@ -165,7 +165,8 @@ apa_cor(d_sat[, c("Age", "ACT", "Verbal", "Quantitative")])
 | 3.       | Verbal       | 612.33 | 113.29 | −.04 |      | .56 | \*\*\* | —   |        |     |     |
 | 4.       | Quantitative | 610.22 | 115.64 | −.03 |      | .59 | \*\*\* | .64 | \*\*\* | —   |     |
 
-A list of nested models gives one table, with the change in *R*²:
+A list of nested models gives one table, with *R*² and its change in
+rows below each model:
 
 ``` r
 
@@ -175,15 +176,20 @@ apa_parameters(list(
 ))
 ```
 
-| Model   | Variable     | B     | SE   | β   | t     | df  | p      | R2  | ΔR2       |
-|---------|--------------|-------|------|-----|-------|-----|--------|-----|-----------|
-| Model 1 |              |       |      |     |       |     |        | .31 |           |
-|         | Constant     | 13.92 | 0.84 | .00 | 16.56 | 685 | \<.001 |     |           |
-|         | Verbal       |  0.02 | 0.00 | .56 | 17.71 | 685 | \<.001 |     |           |
-| Model 2 |              |       |      |     |       |     |        | .40 | .09\*\*\* |
-|         | Constant     | 10.57 | 0.85 | .00 | 12.37 | 684 | \<.001 |     |           |
-|         | Verbal       |  0.01 | 0.00 | .31 |  8.05 | 684 | \<.001 |     |           |
-|         | Quantitative |  0.02 | 0.00 | .39 |  9.99 | 684 | \<.001 |     |           |
+| Model   | Variable     | B            | SE   | β   | t     | df  | p      |
+|---------|--------------|--------------|------|-----|-------|-----|--------|
+| Model 1 |              |              |      |     |       |     |        |
+|         | Constant     |  13.92       | 0.84 | .00 | 16.56 | 685 | \<.001 |
+|         | Verbal       |   0.02       | 0.00 | .56 | 17.71 | 685 | \<.001 |
+|         | R2           |    .31       |      |     |       |     |        |
+|         | F(1, 685)    | 313.75\*\*\* |      |     |       |     |        |
+| Model 2 |              |              |      |     |       |     |        |
+|         | Constant     |  10.57       | 0.85 | .00 | 12.37 | 684 | \<.001 |
+|         | Verbal       |   0.01       | 0.00 | .31 |  8.05 | 684 | \<.001 |
+|         | Quantitative |   0.02       | 0.00 | .39 |  9.99 | 684 | \<.001 |
+|         | R2           |    .40       |      |     |       |     |        |
+|         | ΔR2          |    .09       |      |     |       |     |        |
+|         | F(1, 684)    |  99.79\*\*\* |      |     |       |     |        |
 
 ## APA Style Outside of Tables
 

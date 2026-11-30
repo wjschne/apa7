@@ -9,6 +9,16 @@ Fit indices of lavaan models
 ``` r
 apa_performance(fit, metrics = c("R2", "Sigma"), column_formats = NULL)
 
+# S3 method for class 'betareg'
+apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+
+# S3 method for class 'clmm'
+apa_performance(
+  fit,
+  metrics = c("R2_marginal", "R2_conditional", "AIC"),
+  column_formats = NULL
+)
+
 # S3 method for class 'gam'
 apa_performance(
   fit,
@@ -23,6 +33,9 @@ apa_performance(
   column_formats = NULL
 )
 
+# S3 method for class 'geeglm'
+apa_performance(fit, metrics = c("QIC", "QICu"), column_formats = NULL)
+
 # S3 method for class 'lavaan'
 apa_performance(
   fit,
@@ -33,6 +46,13 @@ apa_performance(
 # S3 method for class 'rma'
 apa_performance(fit, metrics = NULL, column_formats = NULL)
 
+# S3 method for class 'mlm'
+apa_performance(
+  fit,
+  metrics = c("R2", "R2_adjusted", "Sigma"),
+  column_formats = NULL
+)
+
 # S3 method for class 'multinom'
 apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
 
@@ -41,6 +61,32 @@ apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
 
 # S3 method for class 'hurdle'
 apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+
+# S3 method for class 'rq'
+apa_performance(fit, metrics = c("R1", "AIC"), column_formats = NULL)
+
+# S3 method for class 'rqs'
+apa_performance(fit, metrics = c("R1", "AIC"), column_formats = NULL)
+
+# S3 method for class 'lmrob'
+apa_performance(fit, metrics = c("R2", "Sigma_robust"), column_formats = NULL)
+
+# S3 method for class 'rlm'
+apa_performance(fit, metrics = "Sigma_robust", column_formats = NULL)
+
+# S3 method for class 'coxph'
+apa_performance(
+  fit,
+  metrics = c("R2", "Concordance", "AIC"),
+  column_formats = NULL
+)
+
+# S3 method for class 'survreg'
+apa_performance(
+  fit,
+  metrics = c("R2", "Concordance", "AIC"),
+  column_formats = NULL
+)
 
 # S3 method for class 'lm'
 apa_performance(fit, metrics = c("R2", "Sigma"), column_formats = NULL)
@@ -112,6 +158,21 @@ apa_performance(fit, metrics = NULL, column_formats = NULL)
 
 ## Details
 
+For beta regression models
+([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
+`R2` is the pseudo-*R*^2^ of Ferrari and Cribari-Neto (2004): the
+squared correlation of the linear predictor and the link-transformed
+outcome. The default metrics are `R2` and `AIC`. Nested models are
+compared with likelihood ratio tests in
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+
+For ordinal mixed models
+([`ordinal::clmm`](https://rdrr.io/pkg/ordinal/man/clmm.html)), the
+default metrics are the marginal and conditional *R*^2^ (`R2_marginal`
+and `R2_conditional`) and `AIC`. Nested models are compared with
+likelihood ratio tests in
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+
 For generalized additive models
 ([`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html) and
 [`mgcv::bam`](https://rdrr.io/pkg/mgcv/man/bam.html)), the metrics are
@@ -120,6 +181,13 @@ explained (`"Deviance_explained"`), the number of observations (`"n"`),
 `"AIC"`, and `"BIC"`, as reported by
 [`summary()`](https://rdrr.io/r/base/summary.html). The defaults are
 `"R2_adjusted"`, `"Deviance_explained"`, and `"AIC"`.
+
+For generalized estimating equations
+([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)), the
+default metrics are `QIC` and `QICu` (Pan, 2001), from
+[`geepack::QIC()`](https://rdrr.io/pkg/geepack/man/QIC.html); `"all"`
+adds `CIC`. GEE models have no likelihood, so there is no *AIC* or
+likelihood-based *R*^2^.
 
 For structural equation models and confirmatory factor analyses fit with
 `lavaan` (e.g.,
@@ -163,6 +231,13 @@ together, and `"I2_levels"` gives it for each level (Cheung, 2014). The
 defaults are `"k"`, `"QE"`, `"p_QE"`, `"sigma2"`, and `"I2"`, plus
 `"QM"` and `"p_QM"` for meta-regressions.
 
+For multivariate linear models (class `mlm`), each outcome gets a row
+(labeled in an Outcome column) with its *R*^2^, adjusted *R*^2^, and
+residual *SD* (`Sigma`), computed from
+[`stats::summary.lm()`](https://rdrr.io/r/stats/summary.lm.html) for
+each outcome. `"all"` adds the overall *F* test of each outcome's
+regression.
+
 For multinomial logistic regression models
 ([`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)), `R2`
 is McFadden's pseudo-*R*^2^, and the default metrics are `R2` and `AIC`.
@@ -173,6 +248,44 @@ For zero-inflated and hurdle models
 computed by
 [`performance::r2_zeroinflated()`](https://easystats.github.io/performance/reference/r2_zeroinflated.html),
 and the default metrics are `R2` and `AIC`.
+
+For quantile regression models
+([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)), `R1` is
+the Koenker-Machado goodness of fit, *R*^1^: the proportional reduction
+in the sum of weighted absolute residuals from the model with only an
+intercept at the same quantile. It is the quantile regression
+counterpart of *R*^2^, and it is usually smaller. The default metrics
+are `R1` and `AIC`. Models with several quantiles get a row for each
+quantile. Lists of models are compared in
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+by *R*^1^ and *AIC*, without tests.
+
+For robust regression models fit with
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
+`R2` is the robust *R*^2^ of Renaud and Victoria-Feser (2010), and
+`Sigma_robust` is the robust residual scale. For models fit with
+[`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html), which have no
+*R*^2^, the default metric is the robust residual scale. Nested `lmrob`
+models are compared with robust Wald tests in
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+and `rlm` models without tests.
+
+For Cox proportional hazards models
+([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)), `R2`
+is Nagelkerke's pseudo-*R*^2^ and `Concordance` is the concordance index
+(Harrell's *C*): the proportion of pairs of cases in which the case with
+the higher predicted risk had the event sooner. The default metrics are
+`R2`, `Concordance`, and `AIC`. Nested models are compared with
+likelihood ratio tests in
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+
+For parametric survival models
+([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
+`R2` is Nagelkerke's pseudo-*R*^2^ and `Concordance` is the concordance
+index (Harrell's *C*), as for Cox models. The default metrics are `R2`,
+`Concordance`, and `AIC`, and nested models are compared with likelihood
+ratio tests in
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
 
 For `glm` objects, `R2` is the pseudo-*R*^2^ that
 [`performance::r2()`](https://easystats.github.io/performance/reference/r2.html)

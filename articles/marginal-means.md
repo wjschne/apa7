@@ -115,7 +115,7 @@ apa_means(fit, by = c(`Partner Status`, Authoritarianism)) |>
 | Partner Status: Low |  |  |  |
 |  Low |  8.90 | 1.45 | \[ 5.97, 11.83\] |
 |  Medium |  7.25 | 2.29 | \[ 2.62, 11.88\] |
-|  High | 12.62 | 1.62 | \[ 9.35, 15.90\] |
+|  High | 12.63 | 1.62 | \[ 9.35, 15.90\] |
 | Partner Status: High |  |  |  |
 |  Low | 17.40 | 2.05 | \[13.26, 21.54\] |
 |  Medium | 14.27 | 1.38 | \[11.48, 17.07\] |
@@ -233,13 +233,13 @@ apa_parameters(fit_mod) |>
   apa_flextable(note = TRUE)
 ```
 
-| Variable                            | B     | SE   | β    | t(811) | p      |
-|-------------------------------------|-------|------|------|--------|--------|
-| Constant                            |  4.33 | 0.33 |  .00 | 13.15  | \<.001 |
-| Negative Emotions                   |  0.15 | 0.09 |  .17 |  1.73  |  .08   |
-| Age                                 | −0.03 | 0.01 | −.37 | −5.01  | \<.001 |
-| Negative Emotions × Age             |  0.01 | 0.00 |  .51 |  4.48  | \<.001 |
-| Note. β = standardized coefficient. |       |      |      |        |        |
+| Variable                                     | B     | SE   | β    | t(811) | p      |
+|----------------------------------------------|-------|------|------|--------|--------|
+| Constant                                     |  4.33 | 0.33 |  .00 | 13.15  | \<.001 |
+| Negative Emotions                            |  0.15 | 0.09 |  .17 |  1.73  |  .08   |
+| Age                                          | −0.03 | 0.01 | −.37 | −5.01  | \<.001 |
+| Negative Emotions × Age                      |  0.01 | 0.00 |  .51 |  4.48  | \<.001 |
+| Note. N = 815. β = standardized coefficient. |       |      |      |        |        |
 
 Table 6
 

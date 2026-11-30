@@ -113,6 +113,60 @@ apa_anova(
 
 # Default S3 method
 apa_anova(fit, ...)
+
+# S3 method for class 'mlm'
+apa_anova(
+  fit,
+  anova_parameters = manova_anova_parameters,
+  effect_size = c("eta", "omega", "epsilon"),
+  partial = TRUE,
+  generalized = FALSE,
+  type = NULL,
+  ci = 0.95,
+  residual_label = "Error",
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  test = c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"),
+  univariate = FALSE,
+  ...
+)
+
+# S3 method for class 'manova'
+apa_anova(
+  fit,
+  anova_parameters = manova_anova_parameters,
+  effect_size = c("eta", "omega", "epsilon"),
+  partial = TRUE,
+  generalized = FALSE,
+  type = NULL,
+  ci = 0.95,
+  residual_label = "Error",
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  test = c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"),
+  univariate = FALSE,
+  ...
+)
+
+# S3 method for class 'Anova.mlm'
+apa_anova(
+  fit,
+  anova_parameters = manova_anova_parameters,
+  effect_size = c("eta", "omega", "epsilon"),
+  partial = TRUE,
+  generalized = FALSE,
+  type = NULL,
+  ci = 0.95,
+  residual_label = "Error",
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  test = NULL,
+  univariate = FALSE,
+  ...
+)
 ```
 
 ## Arguments
@@ -123,8 +177,11 @@ apa_anova(fit, ...)
   `Error()` term (class `aovlist`), an `afex` model (class `afex_aov`),
   a linear mixed model from
   [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) or
-  [`lmerTest::lmer()`](https://rdrr.io/pkg/lmerTest/man/lmer.html), or
-  an ANOVA table from
+  [`lmerTest::lmer()`](https://rdrr.io/pkg/lmerTest/man/lmer.html), a
+  multivariate model from
+  [`stats::manova()`](https://rdrr.io/r/stats/manova.html) or from
+  [`stats::lm()`](https://rdrr.io/r/stats/lm.html) with several outcomes
+  (class `mlm`), or an ANOVA table from
   [`stats::anova()`](https://rdrr.io/r/stats/anova.html),
   [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html), or
   lmerTest's [`anova()`](https://rdrr.io/r/stats/anova.html).
@@ -202,6 +259,20 @@ apa_anova(fit, ...)
   for linear mixed models, method of approximating the denominator
   degrees of freedom: `"Kenward-Roger"` (default) or `"Satterthwaite"`
 
+- test:
+
+  for multivariate models, the multivariate test statistic: `"Pillai"`
+  (default), `"Wilks"`, `"Hotelling-Lawley"`, or `"Roy"`. For
+  [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) tables, the
+  statistic of the table by default.
+
+- univariate:
+
+  for multivariate models, if `TRUE`, the univariate ANOVA of each
+  outcome instead of the multivariate tests. The outcomes must be given
+  with [`cbind()`](https://rdrr.io/r/base/cbind.html) in the model
+  formula.
+
 ## Value
 
 `apa7_tbl` (tibble)
@@ -253,6 +324,25 @@ tests; use
 [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
 for them.
 
+For multivariate analyses of variance, from
+[`stats::manova()`](https://rdrr.io/r/stats/manova.html) or from
+[`stats::lm()`](https://rdrr.io/r/stats/lm.html) with several outcomes
+(`lm(cbind(y1, y2) ~ x)`), the table has a row for each effect with its
+multivariate test statistic (Pillai's trace by default; `test` chooses
+Wilks's lambda, the Hotelling–Lawley trace, or Roy's largest root), its
+approximate *F* test (*df*~1~, *df*~2~, *p*), and partial \\\eta^2\\,
+computed from the approximate *F* and its degrees of freedom (e.g.,
+[`effectsize::F_to_eta2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.html)).
+Sums of squares are sequential (Type I) by default, as in
+[`stats::summary.manova()`](https://rdrr.io/r/stats/summary.manova.html);
+`type = 2` or `3` gives
+[`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) tests.
+[`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) tables of such
+models (class `Anova.mlm`) are displayed the same way. The intercept is
+not shown. With `univariate = TRUE`, the table instead shows the
+univariate ANOVA of each outcome, under a heading row for each outcome,
+as a follow-up to the multivariate tests.
+
 ## References
 
 Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of
@@ -276,6 +366,14 @@ statistics: Measures of effect size for some common research designs.
 Satterthwaite, F. E. (1946). An approximate distribution of estimates of
 variance components. *Biometrics Bulletin, 2*(6), 110–114.
 [doi:10.2307/3002019](https://doi.org/10.2307/3002019)
+
+Pillai, K. C. S. (1955). Some new test criteria in multivariate
+analysis. *The Annals of Mathematical Statistics, 26*(1), 117–121.
+[doi:10.1214/aoms/1177728599](https://doi.org/10.1214/aoms/1177728599)
+
+Wilks, S. S. (1932). Certain generalizations in the analysis of
+variance. *Biometrika, 24*(3/4), 471–494.
+[doi:10.1093/biomet/24.3-4.471](https://doi.org/10.1093/biomet/24.3-4.471)
 
 ## Examples
 
@@ -353,4 +451,27 @@ if (requireNamespace("lme4", quietly = TRUE) &&
 #>   Effect `*df*~effect~` `*df*~error~` `*F*` `*p*`
 #>   <chr>  <chr>          <chr>         <chr> <chr>
 #> 1 Days   1              17.00         45.85 <.001
+# Multivariate analysis of variance
+if (requireNamespace("carData", quietly = TRUE)) {
+  fit_manova <- manova(
+    cbind(post.test.1, post.test.2, post.test.3) ~ group,
+    data = carData::Baumann
+  )
+  apa_anova(fit_manova)
+  apa_anova(fit_manova, test = "Wilks")
+  # Univariate follow-ups
+  apa_anova(fit_manova, univariate = TRUE)
+}
+#> # A tibble: 9 × 7
+#>   Source      `*SS*`     `*df*` `*MS*`   `*F*`  `*p*`   `*&eta;*^2^`
+#>   <chr>       <chr>      <chr>  <chr>    <chr>  <chr>   <chr>       
+#> 1 Post Test 1 ""         ""     ""       ""     ""      ""          
+#> 2  Group      "108.12"   " 2"   "54.06"  "5.32" ".007"  ".14"       
+#> 3  Error      "640.50"   "63"   "10.17"  ""     ""      ""          
+#> 4 Post Test 2 ""         ""     ""       ""     ""      ""          
+#> 5  Group      " 95.12"   " 2"   "47.56"  "8.41" "<.001" ".21"       
+#> 6  Error      "356.41"   "63"   " 5.66"  ""     ""      ""          
+#> 7 Post Test 3 ""         ""     ""       ""     ""      ""          
+#> 8  Group      "  357.30" " 2"   "178.65" "4.48" ".01"   ".12"       
+#> 9  Error      "2,511.68" "63"   " 39.87" ""     ""      ""          
 ```

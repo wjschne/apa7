@@ -6,7 +6,7 @@ library(dplyr)
 library(apa7)
 library(lavaan)
 library(ggdiagram)
-apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
+apa7_defaults(font_family = my_font, line_spacing = 1.5)
 ```
 
 Confirmatory factor analyses (CFA) and structural equation models (SEM)
@@ -85,7 +85,7 @@ my_cov <- redefault(
 
 
 
-ggdiagram(font_family = "Roboto Condensed", font_size = 18) +
+ggdiagram(font_family = my_font, font_size = 16) +
   {tests <- ob_ellipse(a = .5, m1 = 16) |>
       ob_array(
         k = 9,
@@ -562,14 +562,13 @@ lb <- redefault(
   nudge_y = -.1,
   fill = NA,
   color = "white",
-  size = 14,
-  lineheight = .95
+  size = 12
 )
 lat <- redefault(ob_circle, radius = 1.5, color = NA)
 
 plb <- redefault(ob_label, size = 11, position = .47)
 
-ggdiagram(font_family = "Roboto Condensed", font_size = 16) +
+ggdiagram(font_family = my_font, font_size = 16) +
   {
     ind60 <- lat(
       fill = my_fills[1],

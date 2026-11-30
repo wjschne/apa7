@@ -61,6 +61,35 @@ apa_parameters(
   ...
 )
 
+# S3 method for class 'betareg'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  component_headings = TRUE,
+  ...
+)
+
+# S3 method for class 'clmm'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  thresholds = TRUE,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
+  ...
+)
+
 # S3 method for class 'gam'
 apa_parameters(
   fit,
@@ -86,6 +115,20 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   terms = c("all", "parametric", "smooth"),
+  ...
+)
+
+# S3 method for class 'geeglm'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ci = 0.95,
+  correlation_rows = NULL,
   ...
 )
 
@@ -121,6 +164,19 @@ apa_parameters(
   ...
 )
 
+# S3 method for class 'mlm'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Std_Coefficient", "t",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  outcomes = c("rows", "columns"),
+  ...
+)
+
 # S3 method for class 'multinom'
 apa_parameters(
   fit,
@@ -143,6 +199,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
+  component_headings = TRUE,
   ...
 )
 
@@ -155,6 +212,80 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
+  component_headings = TRUE,
+  ...
+)
+
+# S3 method for class 'rq'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  se = c("nid", "iid", "ker", "boot"),
+  ci = 0.95,
+  ...
+)
+
+# S3 method for class 'rqs'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  se = c("nid", "iid", "ker", "boot"),
+  ci = 0.95,
+  quantiles = c("columns", "rows"),
+  ...
+)
+
+# S3 method for class 'rlm'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...
+)
+
+# S3 method for class 'lmrob'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...
+)
+
+# S3 method for class 'coxph'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ...
+)
+
+# S3 method for class 'survreg'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
   ...
 )
 
@@ -251,7 +382,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
-  performance_layout = c("columns", "rows"),
+  performance_layout = c("rows", "columns"),
   ...
 )
 ```
@@ -274,27 +405,39 @@ apa_parameters(
   equation (`lavaan`), meta-analysis
   ([`metafor::rma`](https://wviechtb.github.io/metafor/reference/rma.uni.html)),
   multinomial
-  ([`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)), or
+  ([`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)),
   zero-inflated and hurdle
   ([`pscl::zeroinfl`](https://rdrr.io/pkg/pscl/man/zeroinfl.html),
-  [`pscl::hurdle`](https://rdrr.io/pkg/pscl/man/hurdle.html)) models, or
-  a named list of models of the same kind (see `performance_parameters`)
+  [`pscl::hurdle`](https://rdrr.io/pkg/pscl/man/hurdle.html)), beta
+  ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
+  quantile ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
+  robust ([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html),
+  [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
+  survival
+  ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html),
+  [`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
+  ordinal mixed
+  ([`ordinal::clmm`](https://rdrr.io/pkg/ordinal/man/clmm.html)),
+  generalized estimating equations
+  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)), or
+  multivariate linear (`lm(cbind(y1, y2) ~ x)`) models, or a named list
+  of models of the same kind (see `performance_parameters`)
 
 - predictor_parameters:
 
   columns to display, in order, named as in
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html):
   `"Parameter"`, `"Coefficient"`, `"SE"`, `"Std_Coefficient"`
-  (standardized coefficient, *β*), `"CI"`, `"t"`, `"z"`, `"df_error"`,
-  `"p"`, and, for models with a log or logit link, `"Exp_Coefficient"`
-  and `"Exp_CI"`. If named vector, column names will be vector names.
-  Columns not present in the model output (e.g., `t` for a model tested
-  with *z*) are silently dropped. For lists of models, `NULL` (default)
-  uses the default for each model's class. Add `"CI"` to show confidence
-  intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`,
-  `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of
-  exponentiated coefficients (headed, e.g., "95% CI for *OR*").
-  Confidence intervals are not shown by default.
+  (standardized coefficient, \\\beta\\), `"CI"`, `"t"`, `"z"`,
+  `"df_error"`, `"p"`, and, for models with a log or logit link,
+  `"Exp_Coefficient"` and `"Exp_CI"`. If named vector, column names will
+  be vector names. Columns not present in the model output (e.g., `t`
+  for a model tested with *z*) are silently dropped. For lists of
+  models, `NULL` (default) uses the default for each model's class. Add
+  `"CI"` to show confidence intervals as \[*LL*, *UL*\] (headed, e.g.,
+  "95% CI"), and, for `glm`, `polr`, and `clm` models, `"Exp_CI"` to
+  show confidence intervals of exponentiated coefficients (headed, e.g.,
+  "95% CI for *OR*"). Confidence intervals are not shown by default.
 
 - starred:
 
@@ -333,8 +476,58 @@ apa_parameters(
 
   if `NULL` (default), exponentiated coefficients are added when the
   model's link function is logit or log (i.e., odds ratios, risk ratios,
-  or incidence rate ratios). If `TRUE`, exponentiated coefficients are
-  always added. If `FALSE`, they are never added.
+  or incidence rate ratios); for beta regression models, only for a
+  logit link of the mean; for parametric survival models
+  ([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
+  when the distribution models log time (time ratios). Cox models
+  ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html))
+  default to `TRUE` (hazard ratios). If `TRUE`, exponentiated
+  coefficients are always added. If `FALSE`, they are never added.
+
+- component_headings:
+
+  for models with two components, if `TRUE` (default), each component is
+  introduced by a heading row, with its coefficients indented below it.
+  If `FALSE`, there are no heading rows, and the second component's
+  coefficients are labeled instead: "Precision: " for the precision
+  model of beta regression models
+  ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
+  and "Zero-inflation: " or "Zero hurdle: " for the zero model of
+  zero-inflated and hurdle models
+  ([`pscl::zeroinfl`](https://rdrr.io/pkg/pscl/man/zeroinfl.html),
+  [`pscl::hurdle`](https://rdrr.io/pkg/pscl/man/hurdle.html)).
+
+- thresholds:
+
+  for ordinal models, if `TRUE` (default), threshold (cutpoint) rows are
+  displayed below the predictors. For `lavaan` models, if `TRUE`, a
+  section for the thresholds of ordinal indicators is added (`FALSE` by
+  default).
+
+- random:
+
+  for mixed models, if `TRUE` (default), random-effect standard
+  deviations and correlations (and the residual standard deviation, for
+  linear mixed models) are displayed below the fixed effects.
+
+- effect_headings:
+
+  for mixed models, if `TRUE` (default), the fixed and random effects
+  are introduced by heading rows ("Fixed effects" and "Random effects"),
+  with the effects indented below them. Headings are added only when
+  random effects are displayed. The random-effects heading names the
+  statistic of the *SD* (or variance) rows (e.g., "Random effects
+  (*SD*)"), and each cluster (grouping factor) gets a subheading with
+  its terms indented below it; correlation (or covariance) rows name
+  their own statistic (e.g., "*r* (Constant, Days)"). Without headings,
+  each random-effect label names its cluster and statistic (e.g.,
+  "Subject: *SD* (Days)").
+
+- random_scale:
+
+  for mixed models, `"sd"` (default) displays random effects as standard
+  deviations (*SD*) and correlations (*r*), and `"variance"` displays
+  them as variances (*Var*) and covariances (*Cov*).
 
 - terms:
 
@@ -342,6 +535,27 @@ apa_parameters(
   ([`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html)), which terms to
   show: `"all"` (default) for the parametric terms and the smooth terms
   under their own headings, `"parametric"`, or `"smooth"`
+
+- ci:
+
+  for quantile regression
+  ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
+  `lavaan`, and generalized estimating equation
+  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html))
+  models, the confidence level of the intervals shown when
+  `predictor_parameters` includes `"CI"` (default .95). For other
+  models, pass `ci` in `...` to
+  [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
+
+- correlation_rows:
+
+  for generalized estimating equations
+  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
+  whether the estimated parameters of the working correlation are shown
+  below the coefficients. If `NULL` (default), they are shown when there
+  is a single parameter (\\\alpha\\ of exchangeable and AR(1)
+  structures), and not for unstructured correlations, which have one for
+  each pair of occasions.
 
 - standardize:
 
@@ -356,18 +570,6 @@ apa_parameters(
   argument of
   [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md)
   is different: it adds rows for the variance explained by each factor.)
-
-- thresholds:
-
-  for ordinal models, if `TRUE` (default), threshold (cutpoint) rows are
-  displayed below the predictors. For `lavaan` models, if `TRUE`, a
-  section for the thresholds of ordinal indicators is added (`FALSE` by
-  default).
-
-- ci:
-
-  for `lavaan` models, confidence level of intervals shown when
-  `predictor_parameters` includes `"CI"`
 
 - groups:
 
@@ -401,6 +603,13 @@ apa_parameters(
   are added in a separate column. If `FALSE`, estimates stay on the
   scale on which they were analyzed.
 
+- outcomes:
+
+  for multivariate linear models (`lm(cbind(y1, y2) ~ x)`), where each
+  outcome's coefficients go: `"rows"` (default), under a heading row for
+  each outcome, or `"columns"`, side by side under a column spanner for
+  each outcome.
+
 - category_headings:
 
   for multinomial models, if `TRUE` (default), the coefficients of each
@@ -409,55 +618,80 @@ apa_parameters(
   indented below it. If `FALSE`, each row is labeled with its category
   and predictor (e.g., "Part time: Children").
 
-- random:
+- se:
 
-  for mixed models, if `TRUE` (default), random-effect standard
-  deviations and correlations (and the residual standard deviation, for
-  linear mixed models) are displayed below the fixed effects.
+  for quantile regression models, the method of computing standard
+  errors, passed to
+  [`quantreg::summary.rq()`](https://rdrr.io/pkg/quantreg/man/summary.rq.html):
+  `"nid"` (default) for Hendricks-Koenker sandwich estimates, which
+  allow the errors to differ across cases, `"iid"` for estimates that
+  assume independent and identically distributed errors, `"ker"` for
+  Powell kernel estimates, or `"boot"` for bootstrap estimates.
+  (quantreg's own default for fewer than 1,000 cases, `"rank"`, gives
+  confidence intervals without standard errors.)
 
-- effect_headings:
+- quantiles:
 
-  for mixed models, if `TRUE` (default), the fixed and random effects
-  are introduced by heading rows ("Fixed effects" and "Random effects"),
-  with the effects indented below them. Headings are added only when
-  random effects are displayed. The random-effects heading names the
-  statistic of the *SD* (or variance) rows (e.g., "Random effects
-  (*SD*)"), and each cluster (grouping factor) gets a subheading with
-  its terms indented below it; correlation (or covariance) rows name
-  their own statistic (e.g., "*r* (Constant, Days)"). Without headings,
-  each random-effect label names its cluster and statistic (e.g.,
-  "Subject: *SD* (Days)").
-
-- random_scale:
-
-  for mixed models, `"sd"` (default) displays random effects as standard
-  deviations (*SD*) and correlations (*r*), and `"variance"` displays
-  them as variances (*Var*) and covariances (*Cov*).
+  for quantile regression models with several quantiles
+  (`quantreg::rq(tau = c(.25, .5, .75))`), `"columns"` (default) to show
+  each quantile's estimates side by side under a column spanner (e.g.,
+  "\\\tau\\ = .25"), or `"rows"` to stack them under heading rows
 
 - performance_parameters:
 
   for lists of models, model comparison metrics passed to
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
-  If `NULL`, no metrics are added. By default, `R2` and `deltaR2`; for
-  lists of mixed models (`lme4`), the default also includes the
-  conditional *R*^2^ and its change (`R2_conditional`,
-  `deltaR2_conditional`), and `R2` is the marginal *R*^2^.
+  If `NULL`, no metrics are added. By default, they depend on the kind
+  of model and the layout (see Details): in rows
+  (`performance_layout = "rows"`), each model's fit, its change, the
+  test of the change (with its degrees of freedom in the label and its
+  stars), and an information criterion; in columns, `R2` and `deltaR2`
+  (and, for mixed models, `R2_conditional` and `deltaR2_conditional`,
+  with `R2` the marginal *R*^2^), except for models without a valid
+  *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and
+  `AIC` for quantile regressions, `Sigma_robust` for `rlm`, and `QIC`
+  for generalized estimating equations.
 
 - performance_layout:
 
-  for lists of models, where the model comparison metrics go:
-  `"columns"` (default) adds a column for each metric, with its value on
-  the model's heading row; `"rows"` adds a row for each metric below the
-  model's parameters (and random effects), labeled in the variable
-  column (e.g., *R*^2^ and Δ*R*^2^) with its value in the first value
-  column, as in many hierarchical regression tables. Metrics without a
-  value (e.g., the change in *R*^2^ of the first model) are left out.
+  for lists of models, where the model comparison metrics go: `"rows"`
+  (default) adds a row for each metric below the model's parameters (and
+  random effects), labeled in the variable column (e.g., *R*^2^ and
+  \\\Delta R^2\\) with its value in the first value column, as in many
+  hierarchical regression tables, and metrics without a value (e.g., the
+  change in *R*^2^ of the first model) are left out; `"columns"` (the
+  default before apa7 0.3.0) adds a column for each metric, with its
+  value on the model's heading row.
 
 ## Value
 
 `apa7_tbl` (tibble)
 
 ## Details
+
+For lists of models in rows (the default layout), each model's
+statistics follow its parameters, and the first model is tested against
+a model with only a constant (and the random effects of mixed models).
+The test row is starred, and the note defines it. The defaults by kind
+of model are:
+
+|  |  |  |  |
+|----|----|----|----|
+| Models | Fit | Test of the change | Also |
+| `lm`; `glm` with an estimated dispersion | *R*^2^ and \\\Delta R^2\\ | *F* |  |
+| `glm` with a fixed dispersion (e.g., binomial, Poisson) | pseudo-*R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
+| `polr`, `clm`, `multinom`, `betareg` | pseudo-*R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
+| `zeroinfl`, `hurdle` |  | likelihood ratio \\\chi^2\\ | *AIC* |
+| Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
+| `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \\\chi^2\\ | *AIC* |
+| `lmrob` | robust *R*^2^ and its change | robust Wald \\\chi^2\\ |  |
+| `rlm` | robust residual scale | none |  |
+| `rq` | *R*^1^ | none | *AIC* |
+| GEE (`geeglm`) | QIC | Wald \\\chi^2\\ of the added terms |  |
+| GAMs (`mgcv`) | *R*^2^ and \\\Delta R^2\\ | none | *AIC* |
+
+Lists of different kinds of models get *R*^2^ and \\\Delta R^2\\. Give
+`performance_parameters` to choose the statistics yourself.
 
 For `glm` objects (including
 [`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html)), the test
@@ -479,6 +713,33 @@ in `...` (e.g., `effect_size`, `type`) are passed to
 To display regression coefficients instead, refit the model with
 [`stats::lm()`](https://rdrr.io/r/stats/lm.html).
 
+For beta regression models
+([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
+which model outcomes between 0 and 1 (e.g., proportions), the mean model
+and the precision model (\\\phi\\) are each introduced by a heading row
+("Mean model" and "Precision model"). Coefficients are tested with Wald
+*z* tests. With a logit link for the mean (the default), mean
+coefficients are log odds of the mean proportion, and their
+exponentiated values (shown by default) are odds ratios, labeled *OR*.
+Precision coefficients are not exponentiated. Higher precision means
+less variability around the mean. A constant precision (a model without
+a `|` part, as in `y ~ x`) is shown as one \\\phi\\ row with its
+estimate and standard error, without a test.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the links and gives the number of cases.
+
+For ordinal mixed models (cumulative link mixed models fit with
+[`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html)), the
+predictors and thresholds are displayed as for
+[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) models:
+Wald *z* tests, cumulative odds ratios (*OR*) for logit links, and
+thresholds (cutpoints) below the predictors, without tests. The random
+effects are displayed as for `lme4` models, under a "Random effects"
+heading (see `random`, `effect_headings`, and `random_scale`). Models
+fit with the older
+[`ordinal::clmm2()`](https://rdrr.io/pkg/ordinal/man/clmmOld.html) are
+not supported.
+
 For generalized additive models fit with
 [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or
 [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html), the table has
@@ -494,6 +755,23 @@ exponentiated by default, as for
 [`stats::glm()`](https://rdrr.io/r/stats/glm.html) models.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 names the method used to estimate the smoothing parameters.
+
+For generalized estimating equations fit with
+[`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html),
+coefficients are shown as for `glm` models, with exponentiated
+coefficients for logit and log links, and tested with Wald *z* tests
+(*z*^2^ is geepack's Wald statistic). Standard errors are geepack's
+robust (sandwich) estimates, or its jackknife estimates if the model was
+fit with them (`std.err`). The estimated parameters of the working
+correlation are shown below the coefficients, with their standard errors
+but no tests (`correlation_rows`; when they are not shown, a single
+\\\alpha\\ is given in the note).
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the link, the working correlation, the kind of standard errors,
+and the numbers of observations and clusters. Lists of models are
+compared with Wald tests of the terms added to the previous model (from
+geepack's [`anova()`](https://rdrr.io/r/stats/anova.html)) and by QIC,
+because GEE models have no likelihood.
 
 For structural equation models and confirmatory factor analyses fit with
 `lavaan`, estimates come from
@@ -559,6 +837,17 @@ variance component (\\\sigma^2\\) and the multilevel \\I^2\\ (Cheung,
 2014). Random effects with an `~ inner | outer` structure (e.g.,
 correlated outcomes within studies) are not yet supported.
 
+For multivariate linear models, fit with
+[`stats::lm()`](https://rdrr.io/r/stats/lm.html) and several outcomes
+(`lm(cbind(y1, y2) ~ x)`, class `mlm`), each outcome's coefficients are
+shown as for an `lm` model, under a heading row for each outcome (or
+side by side, with `outcomes = "columns"`). The coefficients and their
+tests are those of a separate regression of each outcome on the same
+predictors, so they do not take the correlations among the outcomes into
+account. For multivariate tests of each predictor, use
+[`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md).
+Lists of multivariate models are not supported yet.
+
 For multinomial logistic regression models
 ([`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)), each
 outcome category except the reference category (the first level of the
@@ -578,8 +867,10 @@ For zero-inflated and hurdle count models fit with
 [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) and
 [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html), the count
 model and the zero model are each introduced by a heading row ("Count
-model" and "Zero-inflation model" or "Zero hurdle model"). Coefficients
-are tested with Wald *z* tests. Only the count model's coefficients are
+model" and "Zero-inflation model" or "Zero hurdle model"); with
+`component_headings = FALSE`, the zero model's coefficients are labeled
+"Zero-inflation: " or "Zero hurdle: " instead. Coefficients are tested
+with Wald *z* tests. Only the count model's coefficients are
 exponentiated (by default), giving incidence rate ratios (*IRR*),
 because the zero model has a different link and meaning. In a
 zero-inflated model, the zero model predicts excess zeros (zeros not
@@ -588,6 +879,53 @@ count is greater than zero.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 says which, names the count distribution, and gives the negative
 binomial dispersion parameter (\\\theta\\).
+
+For quantile regression models
+([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
+coefficients are the change in a quantile of the outcome (e.g., the
+median, with `tau = .5`) per unit of the predictor, tested with *t*
+tests of the coefficient divided by its standard error (see `se`).
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the quantile and the kind of standard errors. Models with several
+quantiles show the estimates of each quantile side by side (see
+`quantiles`).
+
+For robust regression models
+([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) and
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
+coefficients are tested with *t* tests, as in linear regression, but
+cases with large residuals get less weight. Standardized coefficients
+are not shown by default, because standardizing with the ordinary
+standard deviations does not match a robust fit.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the estimator and its weight function (e.g., MM-estimation with
+bisquare weights), says how the standard errors were computed, and gives
+*N* and the number of cases whose weights are below .10, which have
+almost no influence on the estimates. For `rlm`, the *p*-values are
+computed by the parameters package, because MASS gives none.
+
+For Cox proportional hazards models
+([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)),
+coefficients are log hazard ratios, tested with Wald *z* tests, and
+their exponentiated values (shown by default) are hazard ratios, labeled
+*HR*. A hazard ratio above 1 means that the event happens sooner (at a
+higher rate) as the predictor increases. The model has no intercept.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the model and gives the number of cases and of events.
+
+For parametric survival models
+([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
+which are accelerated failure time models for distributions of log time
+(e.g., the default Weibull, exponential, log-normal, and log-logistic),
+coefficients are changes in log survival time, tested with Wald *z*
+tests, and their exponentiated values (shown by default) are time
+ratios, labeled *TR*. A time ratio above 1 means that the event happens
+later as the predictor increases, the opposite of a hazard ratio
+above 1. The constant and the log of the scale parameter, `Log(scale)`,
+are not exponentiated. The scale is tested only for Weibull models,
+where a scale of 1 is the exponential model.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the distribution and gives the number of cases and of events.
 
 For ordinal regression models
 ([`MASS::polr`](https://rdrr.io/pkg/MASS/man/polr.html) and
@@ -648,6 +986,29 @@ names the structures.
 
 ## References
 
+Ferrari, S. L. P., & Cribari-Neto, F. (2004). Beta regression for
+modelling rates and proportions. *Journal of Applied Statistics, 31*(7),
+799–815.
+[doi:10.1080/0266476042000214501](https://doi.org/10.1080/0266476042000214501)
+
+Smithson, M., & Verkuilen, J. (2006). A better lemon squeezer?
+Maximum-likelihood regression with beta-distributed dependent variables.
+*Psychological Methods, 11*(1), 54–71.
+[doi:10.1037/1082-989X.11.1.54](https://doi.org/10.1037/1082-989X.11.1.54)
+
+Halekoh, U., Højsgaard, S., & Yan, J. (2006). The R package geepack for
+generalized estimating equations. *Journal of Statistical Software,
+15*(2).
+[doi:10.18637/jss.v015.i02](https://doi.org/10.18637/jss.v015.i02)
+
+Liang, K.-Y., & Zeger, S. L. (1986). Longitudinal data analysis using
+generalized linear models. *Biometrika, 73*(1), 13–22.
+[doi:10.1093/biomet/73.1.13](https://doi.org/10.1093/biomet/73.1.13)
+
+Pan, W. (2001). Akaike's information criterion in generalized estimating
+equations. *Biometrics, 57*(1), 120–125.
+[doi:10.1111/j.0006-341X.2001.00120.x](https://doi.org/10.1111/j.0006-341X.2001.00120.x)
+
 Cheung, M. W.-L. (2014). Modeling dependent effect sizes with
 three-level meta-analyses: A structural equation modeling approach.
 *Psychological Methods, 19*(2), 211–229.
@@ -661,6 +1022,46 @@ Knapp, G., & Hartung, J. (2003). Improved tests for a random effects
 meta-regression with a single covariate. *Statistics in Medicine,
 22*(17), 2693–2710.
 [doi:10.1002/sim.1482](https://doi.org/10.1002/sim.1482)
+
+Hendricks, W., & Koenker, R. (1992). Hierarchical spline models for
+conditional quantiles and the demand for electricity. *Journal of the
+American Statistical Association, 87*(417), 58–68.
+[doi:10.1080/01621459.1992.10475175](https://doi.org/10.1080/01621459.1992.10475175)
+
+Koenker, R., & Bassett, G. (1978). Regression quantiles. *Econometrica,
+46*(1), 33–50. [doi:10.2307/1913643](https://doi.org/10.2307/1913643)
+
+Koenker, R., & Machado, J. A. F. (1999). Goodness of fit and related
+inference processes for quantile regression. *Journal of the American
+Statistical Association, 94*(448), 1296–1310.
+[doi:10.1080/01621459.1999.10473882](https://doi.org/10.1080/01621459.1999.10473882)
+
+Huber, P. J. (1964). Robust estimation of a location parameter. *The
+Annals of Mathematical Statistics, 35*(1), 73–101.
+[doi:10.1214/aoms/1177703732](https://doi.org/10.1214/aoms/1177703732)
+
+Renaud, O., & Victoria-Feser, M.-P. (2010). A robust coefficient of
+determination for regression. *Journal of Statistical Planning and
+Inference, 140*(7), 1852–1862.
+[doi:10.1016/j.jspi.2010.01.008](https://doi.org/10.1016/j.jspi.2010.01.008)
+
+Yohai, V. J. (1987). High breakdown-point and high efficiency robust
+estimates for regression. *The Annals of Statistics, 15*(2), 642–656.
+[doi:10.1214/aos/1176350366](https://doi.org/10.1214/aos/1176350366)
+
+Cox, D. R. (1972). Regression models and life-tables. *Journal of the
+Royal Statistical Society: Series B (Methodological), 34*(2), 187–202.
+[doi:10.1111/j.2517-6161.1972.tb00899.x](https://doi.org/10.1111/j.2517-6161.1972.tb00899.x)
+
+Harrell, F. E., Califf, R. M., Pryor, D. B., Lee, K. L., & Rosati, R. A.
+(1982). Evaluating the yield of medical tests. *JAMA, 247*(18),
+2543–2546.
+[doi:10.1001/jama.1982.03320430047030](https://doi.org/10.1001/jama.1982.03320430047030)
+
+Wei, L. J. (1992). The accelerated failure time model: A useful
+alternative to the Cox regression model in survival analysis.
+*Statistics in Medicine, 11*(14–15), 1871–1879.
+[doi:10.1002/sim.4780111409](https://doi.org/10.1002/sim.4780111409)
 
 ## Examples
 

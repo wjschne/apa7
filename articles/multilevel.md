@@ -243,15 +243,74 @@ Fit of the Random-Slope Model
 
 ### Comparing models
 
-A list of mixed models is compared with likelihood ratio tests, and the
-change in marginal *R*² is shown for each model. When the models differ
-in their fixed effects, the likelihood ratio test is based on maximum
-likelihood rather than restricted maximum likelihood (REML) estimates,
-as it should be.
+A list of mixed models is compared with likelihood ratio tests. The
+marginal and conditional *R*², the likelihood ratio *χ*² of the change
+(starred), and *AIC* go in rows below each model’s random effects. The
+first model is tested against a model with only a constant and the same
+random effects. When the models differ in their fixed effects, the
+likelihood ratio test is based on maximum likelihood rather than
+restricted maximum likelihood (REML) estimates, as it should be.
 
 ``` r
 
-apa_parameters(list(sleep0, sleep1, sleep2)) |> 
+apa_parameters(list(sleep0, sleep1, sleep2))
+```
+
+| Model   | Variable             | B              | SE    | t     | df     | p      |
+|---------|----------------------|----------------|-------|-------|--------|--------|
+| Model 1 |                      |                |       |       |        |        |
+|         | Fixed effects        |                |       |       |        |        |
+|         |  Constant            |   307.99       | 10.17 | 30.29 |  17.00 | \<.001 |
+|         | Random effects (SD)  |                |       |       |        |        |
+|         |  Participant         |                |       |       |        |        |
+|         |   Constant           |    40.62       |       |       |        |        |
+|         |  Residual            |    41.11       |       |       |        |        |
+|         | R2marginal           |      .00       |       |       |        |        |
+|         | R2conditional        |      .49       |       |       |        |        |
+|         | AIC                  | 1,523.13       |       |       |        |        |
+| Model 2 |                      |                |       |       |        |        |
+|         | Fixed effects        |                |       |       |        |        |
+|         |  Constant            |   267.97       | 10.87 | 24.65 |  22.15 | \<.001 |
+|         |  Days                |    11.44       |  1.10 | 10.41 | 125.00 | \<.001 |
+|         | Random effects (SD)  |                |       |       |        |        |
+|         |  Participant         |                |       |       |        |        |
+|         |   Constant           |    41.80       |       |       |        |        |
+|         |  Residual            |    30.22       |       |       |        |        |
+|         | R2marginal           |      .21       |       |       |        |        |
+|         | R2conditional        |      .73       |       |       |        |        |
+|         | χ2(1)                |    78.62\*\*\* |       |       |        |        |
+|         | AIC                  | 1,446.51       |       |       |        |        |
+| Model 3 |                      |                |       |       |        |        |
+|         | Fixed effects        |                |       |       |        |        |
+|         |  Constant            |   267.97       |  8.27 | 32.42 |  17.00 | \<.001 |
+|         |  Days                |    11.44       |  1.85 |  6.20 |  17.00 | \<.001 |
+|         | Random effects (SD)  |                |       |       |        |        |
+|         |  Participant         |                |       |       |        |        |
+|         |   Constant           |    30.96       |       |       |        |        |
+|         |   Days               |     6.77       |       |       |        |        |
+|         |   r (Constant, Days) |      .18       |       |       |        |        |
+|         |  Residual            |    25.53       |       |       |        |        |
+|         | R2marginal           |      .21       |       |       |        |        |
+|         | R2conditional        |      .81       |       |       |        |        |
+|         | χ2(2)                |    25.31\*\*\* |       |       |        |        |
+|         | AIC                  | 1,425.20       |       |       |        |        |
+
+Table 7
+
+Three Multilevel Models of Reaction Time
+
+The random slope does not change the marginal *R*², because the fixed
+effects are the same in both models, but the likelihood ratio test shows
+that the slopes vary across participants.
+
+With `performance_layout = "columns"`, the model fit statistics go in
+columns instead. Here, the columns are renamed so that “Marginal” and
+“Conditional” become column spanners, and the table needs a landscape
+page:
+
+``` r
+
+apa_parameters(list(sleep0, sleep1, sleep2), performance_layout = "columns") |> 
   # as_tibble() |> 
   rename(`Marginal_*R*^2^` = `*R*^2^~marginal~`,
          `Marginal_&Delta;*R*^2^`=`&Delta;*R*^2^~marginal~`,
@@ -290,64 +349,9 @@ apa_parameters(list(sleep0, sleep1, sleep2)) |>
 |  |   r (Constant, Days) |    .18 |  |  |  |  |  |  |  |  |  |
 |  |  Residual |  25.53 |  |  |  |  |  |  |  |  |  |
 
-Table 7
-
-Three Multilevel Models of Reaction Time
-
-The random slope does not change the marginal *R*², because the fixed
-effects are the same in both models, but the likelihood ratio test shows
-that the slopes vary across participants.
-
-With `performance_layout = "rows"`, the *R*² values and their changes go
-in rows below each model’s random effects instead, and the table fits in
-portrait:
-
-``` r
-
-apa_parameters(list(sleep0, sleep1, sleep2), performance_layout = "rows")
-```
-
-| Model   | Variable             | B            | SE    | t     | df     | p      |
-|---------|----------------------|--------------|-------|-------|--------|--------|
-| Model 1 |                      |              |       |       |        |        |
-|         | Fixed effects        |              |       |       |        |        |
-|         |  Constant            | 307.99       | 10.17 | 30.29 |  17.00 | \<.001 |
-|         | Random effects (SD)  |              |       |       |        |        |
-|         |  Participant         |              |       |       |        |        |
-|         |   Constant           |  40.62       |       |       |        |        |
-|         |  Residual            |  41.11       |       |       |        |        |
-|         | R2marginal           |    .00       |       |       |        |        |
-|         | R2conditional        |    .49       |       |       |        |        |
-| Model 2 |                      |              |       |       |        |        |
-|         | Fixed effects        |              |       |       |        |        |
-|         |  Constant            | 267.97       | 10.87 | 24.65 |  22.15 | \<.001 |
-|         |  Days                |  11.44       |  1.10 | 10.41 | 125.00 | \<.001 |
-|         | Random effects (SD)  |              |       |       |        |        |
-|         |  Participant         |              |       |       |        |        |
-|         |   Constant           |  41.80       |       |       |        |        |
-|         |  Residual            |  30.22       |       |       |        |        |
-|         | R2marginal           |    .21       |       |       |        |        |
-|         | ΔR2marginal          |    .21\*\*\* |       |       |        |        |
-|         | R2conditional        |    .73       |       |       |        |        |
-|         | ΔR2conditional       |    .23       |       |       |        |        |
-| Model 3 |                      |              |       |       |        |        |
-|         | Fixed effects        |              |       |       |        |        |
-|         |  Constant            | 267.97       |  8.27 | 32.42 |  17.00 | \<.001 |
-|         |  Days                |  11.44       |  1.85 |  6.20 |  17.00 | \<.001 |
-|         | Random effects (SD)  |              |       |       |        |        |
-|         |  Participant         |              |       |       |        |        |
-|         |   Constant           |  30.96       |       |       |        |        |
-|         |   Days               |   6.77       |       |       |        |        |
-|         |   r (Constant, Days) |    .18       |       |       |        |        |
-|         |  Residual            |  25.53       |       |       |        |        |
-|         | R2marginal           |    .21       |       |       |        |        |
-|         | ΔR2marginal          |    .00\*\*\* |       |       |        |        |
-|         | R2conditional        |    .81       |       |       |        |        |
-|         | ΔR2conditional       |    .08       |       |       |        |        |
-
 Table 8
 
-Three Multilevel Models of Reaction Time With Model Fit in Rows
+Three Multilevel Models of Reaction Time With Model Fit in Columns
 
 The comparison can also be displayed on its own with
 `apa_performance_comparison`, here including the model with no
@@ -419,7 +423,7 @@ adjacent days correlate about .45. The table note names the structure:
 apa_note(tbl_sleep_lme)
 ```
 
-    [1] "Degrees of freedom are computed by nlme from the grouping levels at which each effect varies. Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. *SD* = standard deviation; *r* = correlation."
+    [1] "Degrees of freedom are computed by nlme from the grouping levels at which each effect varies. Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. *N* = 144 observations (Participant: 18 clusters). *SD* = standard deviation; *r* = correlation."
 
 Because the AR(1) structure and the random slopes both describe how a
 participant’s reaction times hang together over days, they compete with
@@ -500,7 +504,7 @@ apa_parameters(glmer_va)
 | Fixed effects       |       |      |      |        |        |
 |  Constant           |  0.55 | 0.39 | 1.74 |   1.43 |  .15   |
 |  Anger              |  0.06 | 0.02 | 1.06 |   3.41 | \<.001 |
-|  Gender–Male        |  0.32 | 0.19 | 1.38 |   1.67 |  .10   |
+|  Gender–Male        |  0.32 | 0.19 | 1.38 |   1.67 |  .09   |
 |  Behavior–Scold     | −1.06 | 0.18 | 0.35 |  −5.73 | \<.001 |
 |  Behavior–Shout     | −2.10 | 0.19 | 0.12 | −11.20 | \<.001 |
 |  Mode–Do            | −0.71 | 0.15 | 0.49 |  −4.67 | \<.001 |
@@ -522,6 +526,60 @@ when someone else is, and people are less likely to say they would *do*
 something than that they would *want* to. The random-effect *SD*s are on
 the log-odds scale and show that people differ much more than items do,
 after the item characteristics are taken into account.
+
+## Ordinal Mixed Models
+
+The logistic model above counted “perhaps” as “no”, but people answered
+each `VerbAgg` item with one of three ordered responses: no, perhaps, or
+yes. Ordinal mixed models (cumulative link mixed models fit with
+[`ordinal::clmm`](https://rdrr.io/pkg/ordinal/man/clmm.html)) keep all
+three:
+
+``` r
+
+clmm_va <- ordinal::clmm(
+  resp ~ Anger + Gender + Behavior + Mode + Situation +
+    (1 | Person) + (1 | Item),
+  data = d_va
+)
+apa_parameters(clmm_va) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | B | SE | OR | z | p |
+|----|----|----|----|----|----|
+| Fixed effects |  |  |  |  |  |
+|  Anger |  0.07 | 0.02 | 1.08 |   4.86 | \<.001 |
+|  Gender–Male |  0.33 | 0.18 | 1.40 |   1.90 |  .06  |
+|  Behavior–Scold | −0.93 | 0.17 | 0.40 |  −5.34 | \<.001 |
+|  Behavior–Shout | −1.94 | 0.18 | 0.14 | −10.99 | \<.001 |
+|  Mode–Do | −0.69 | 0.14 | 0.50 |  −4.82 | \<.001 |
+|  Situation–Self | −1.12 | 0.14 | 0.33 |  −7.82 | \<.001 |
+|  no\|perhaps | −0.12 | 0.36 |  |  |  |
+|  perhaps\|yes |  1.72 | 0.36 |  |  |  |
+| Random effects (SD) |  |  |  |  |  |
+|  Person |  |  |  |  |  |
+|   Constant |  1.23 |  |  |  |  |
+|  Item |  |  |  |  |  |
+|   Constant |  0.33 |  |  |  |  |
+| Note. Thresholds (cutpoints) are on the logit scale and are not tested. N = 7,584 observations (Person: 316 clusters; Item: 24 clusters). OR = cumulative odds ratio; SD = standard deviation. |  |  |  |  |  |
+
+Table 13
+
+Ordinal Mixed Model of Responses to Verbally Aggressive Reactions
+
+The predictors and thresholds are displayed as for ordinal models
+without random effects
+([`ordinal::clm`](https://rdrr.io/pkg/ordinal/man/clm.html)), and the
+random effects as for `lme4` models. The exponentiated coefficients are
+cumulative odds ratios (*OR*): the multiplicative change in the odds of
+a higher response (perhaps or yes rather than no, and yes rather than no
+or perhaps). Each point of trait anger multiplies these odds by about
+1.08, and the other effects point the same way as in the logistic model.
+The thresholds (cutpoints) are the boundaries between the response
+categories on the logit scale, and they are not tested.
+`apa_performance` gives the marginal and conditional *R*², and nested
+models are compared with likelihood ratio tests.
 
 ## Count Outcomes with glmmTMB
 
@@ -594,7 +652,7 @@ apa_parameters(tmb_nb)
 |  Person                 |       |      |      |       |        |
 |   Constant              |  0.49 |      |      |       |        |
 
-Table 13
+Table 14
 
 Negative Binomial Mixed Model of Daily Drinks
 
@@ -643,7 +701,7 @@ tbl_zip
 |   Constant               | −0.95 | 0.09 |      | −10.54 | \<.001 |
 |   Condition–Intervention |  1.18 | 0.12 |      |   9.74 | \<.001 |
 
-Table 14
+Table 15
 
 Zero-Inflated Poisson Mixed Model of Daily Drinks
 
@@ -661,7 +719,7 @@ zero-inflation coefficients are:
 apa_note(tbl_zip)
 ```
 
-    [1] "Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the conditional model). *IRR* = incidence rate ratio; *SD* = standard deviation."
+    [1] "*N* = 1,680 observations (Person: 120 clusters). Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the conditional model). *IRR* = incidence rate ratio; *SD* = standard deviation."
 
 The two models explain the zeros differently, and their *AIC*s can be
 compared with `apa_performance`. Here the negative binomial model fits
@@ -680,7 +738,7 @@ apa_performance(
 | Negative binomial     | 5,989.98 | 6,017.12 |
 | Zero-inflated Poisson | 6,300.71 | 6,333.27 |
 
-Table 15
+Table 16
 
 Information Criteria of the Negative Binomial and Zero-Inflated Poisson
 Models
@@ -720,7 +778,7 @@ glmmTMB::glmmTMB(
 |   Constant               |  0.05 | 0.09 |      |  0.55 |  .58   |
 |   Condition–Intervention | −1.16 | 0.13 |      | −9.13 | \<.001 |
 
-Table 16
+Table 17
 
 Negative Binomial Mixed Model With Dispersion Depending on Condition
 
@@ -747,9 +805,124 @@ apa_performance_comparison(
 | Condition | .09 | .09 | .24 | .24 |  |  |  |
 | Condition and day | .14 | .05 | .29 | .04 | 62.11 | 1 | \<.001 |
 
-Table 17
+Table 18
 
 Comparison of Models of Daily Drinks With and Without Day of the Week
+
+## Generalized Estimating Equations
+
+Generalized estimating equations (GEE) model clustered or repeated
+observations without random effects ([Liang & Zeger,
+1986](#ref-liangLongitudinalDataAnalysis1986)). The coefficients are
+population-average effects, and the standard errors are robust to
+misspecifying the correlation of observations within a cluster (the
+working correlation). In the `ohio` data set from the geepack package,
+537 children were checked for wheezing at ages 7, 8, 9, and 10, and the
+data record whether their mothers smoked:
+
+``` r
+
+library(geepack)
+d_ohio <- geepack::ohio |>
+  mutate(Age = age + 9, `Maternal Smoking` = smoke)
+
+gee_age <- geeglm(
+  resp ~ Age,
+  id = id,
+  data = d_ohio,
+  family = binomial,
+  corstr = "exchangeable"
+)
+gee_smoking <- geeglm(
+  resp ~ Age + `Maternal Smoking`,
+  id = id,
+  data = d_ohio,
+  family = binomial,
+  corstr = "exchangeable"
+)
+apa_parameters(gee_smoking)
+```
+
+| Variable                | B     | SE   | OR   | z     | p   |
+|-------------------------|-------|------|------|-------|-----|
+| Constant                | −0.86 | 0.38 | 0.42 | −2.26 | .02 |
+| Age                     | −0.11 | 0.04 | 0.89 | −2.59 | .01 |
+| Maternal Smoking        |  0.27 | 0.18 | 1.30 |  1.49 | .14 |
+| Working correlation (α) |  0.35 | 0.06 |      |       |     |
+
+Table 19
+
+Generalized Estimating Equations Predicting Wheezing From Age and
+Maternal Smoking
+
+The table shows odds ratios with robust standard errors and Wald *z*
+tests, and the estimated working correlation (*α*) below the
+coefficients. Unstructured working correlations, which have a parameter
+for each pair of occasions, are left out unless
+`correlation_rows = TRUE`. The note names the link, the working
+correlation, the kind of standard errors, and the numbers of
+observations and clusters:
+
+``` r
+
+apa_note(apa_parameters(gee_smoking))
+```
+
+    [1] "Estimates are from generalized estimating equations [@liangLongitudinalDataAnalysis1986] with a logit link and an exchangeable working correlation, fit with geepack [@halekohPackageGeepackGeneralized2006]. Standard errors are robust (sandwich) estimates. *N* = 2,148 observations in 537 clusters (4 per cluster). *OR* = odds ratio."
+
+GEE models have no likelihood, so they have no *AIC* or likelihood-based
+*R*².
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+gives QIC and QIC_(u) instead ([Pan,
+2001](#ref-panAkaikesInformationCriterion2001)):
+
+``` r
+
+apa_performance(gee_smoking)
+```
+
+| QIC      | QICu     |
+|----------|----------|
+| 1,829.48 | 1,825.89 |
+
+Table 20
+
+Fit of the Generalized Estimating Equations Model
+
+A list of models shows each model’s QIC and a Wald test of the terms it
+adds to the previous model. The first model is tested against a model
+with only a constant:
+
+``` r
+
+apa_parameters(list(Age = gee_age, `Age and smoking` = gee_smoking))
+```
+
+| Model           | Variable                | B            | SE   | OR   | z     | p   |
+|-----------------|-------------------------|--------------|------|------|-------|-----|
+| Age             |                         |              |      |      |       |     |
+|                 | Constant                |    −0.76     | 0.37 | 0.47 | −2.05 | .04 |
+|                 | Age                     |    −0.11     | 0.04 | 0.89 | −2.58 | .01 |
+|                 | Working correlation (α) |     0.36     | 0.06 |      |       |     |
+|                 | QIC                     | 1,830.13     |      |      |       |     |
+|                 | χ2(1)                   |     6.68\*\* |      |      |       |     |
+| Age and smoking |                         |              |      |      |       |     |
+|                 | Constant                |    −0.86     | 0.38 | 0.42 | −2.26 | .02 |
+|                 | Age                     |    −0.11     | 0.04 | 0.89 | −2.59 | .01 |
+|                 | Maternal Smoking        |     0.27     | 0.18 | 1.30 |  1.49 | .14 |
+|                 | Working correlation (α) |     0.35     | 0.06 |      |       |     |
+|                 | QIC                     | 1,829.48     |      |      |       |     |
+|                 | χ2(1)                   |     2.22     |      |      |       |     |
+
+Table 21
+
+Generalized Estimating Equations Predicting Wheezing, Adding Maternal
+Smoking
+
+For logit and log links, GEE and mixed-model coefficients answer
+different questions. GEE odds ratios compare the average odds of groups
+of children, while the odds ratios of a mixed model compare children
+with the same random effects, and they are usually further from 1.
 
 ## References
 
@@ -759,3 +932,11 @@ performance degradation and restoration during sleep restriction and
 subsequent recovery: A sleep dose-response study. *Journal of Sleep
 Research*, *12*(1), 1–12.
 <https://doi.org/10.1046/j.1365-2869.2003.00337.x>
+
+Liang, K.-Y., & Zeger, S. L. (1986). Longitudinal data analysis using
+generalized linear models. *Biometrika*, *73*(1), 13–22.
+<https://doi.org/10.1093/biomet/73.1.13>
+
+Pan, W. (2001). Akaike’s information criterion in generalized estimating
+equations. *Biometrics*, *57*(1), 120–125.
+<https://doi.org/10.1111/j.0006-341X.2001.00120.x>

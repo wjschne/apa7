@@ -698,11 +698,13 @@ column_formats()@get_tibble |>
 | CI_high | UL | UL |
 | CI_low | LL | LL |
 | CI_percent | {p}% CI | {p}\\ CI |
+| CIC | \*CIC\* | \$CIC\$ |
 | Coefficient | \*B\* | \$B\$ |
 | cohens_d | Cohen's \*d\* | Cohen's \$d\$ |
 | Cohens_d | Cohen's \*d\* | Cohen's \$d\$ |
 | Cohens_w | Cohen's \*w\* | Cohen's \$w\$ |
 | Complexity | Complexity | Complexity |
+| Concordance | \*C\* | \$C\$ |
 | Cramers_v | Cramér's \*V\* | Cramér's \$V\$ |
 | cronbach | Cronbach's &alpha; | Cronbach's \$\alpha\$ |
 | d_av | \*d\*~av~ | \$d\_{\text{av}}\$ |
@@ -731,6 +733,7 @@ column_formats()@get_tibble |>
 | g_z | \*g\*~z~ | \$g\_{\text{z}}\$ |
 | h2 | \*h\*^2^ | \$h^2\$ |
 | Hedges_g | Hedges' \*g\* | Hedges' \$g\$ |
+| Hotelling_Lawley | \*T\* | \$T\$ |
 | ICC | ICC | ICC |
 | m | \*m\* | \$m\$ |
 | M | \*M\* | \$M\$ |
@@ -748,8 +751,12 @@ column_formats()@get_tibble |>
 | Parameter | Variable | Variable |
 | phi | &phi; | \$\phi\$ |
 | Phi | &Phi; | \$\Phi\$ |
+| Pillai | \*V\* | \$V\$ |
+| QIC | \*QIC\* | \$QIC\$ |
+| QICu | \*QIC\*~u~ | \$QIC_u\$ |
 | r | \*r\* | \$r\$ |
 | r_rank_biserial | \*r\*~rb~ | \$r\_{\text{rb}}\$ |
+| R1 | \*R\*^1^ | \$R^1\$ |
 | R2 | \*R\*^2^ | \$R^2\$ |
 | R2_adjusted | adj\*R\*^2^ | \$\text{adj}R^2\$ |
 | R2_conditional | \*R\*^2^~conditional~ | \$R^2\_{\text{conditional}}\$ |
@@ -757,11 +764,13 @@ column_formats()@get_tibble |>
 | rho | &rho; | \$\rho\$ |
 | RMSE | \*RMSE\* | \$RMSE\$ |
 | RMSEA | RMSEA | RMSEA |
+| Roy | \*&Theta;\* | \$\Theta\$ |
 | s | \*s\* | \$s\$ |
 | SD | \*SD\* | \$SD\$ |
 | SE | \*SE\* | \$SE\$ |
 | SE_B | \*SE_B\* | \$SE~B\$ |
 | Sigma | &sigma;~\*e\*~ | \$\sigma\_{e}\$ |
+| Sigma_robust | \*s\*~robust~ | \$s\_{\text{robust}}\$ |
 | SRMR | SRMR | SRMR |
 | Std_Coefficient | &beta; | \$\beta\$ |
 | Sum_Squares | \*SS\* | \$SS\$ |
@@ -773,6 +782,7 @@ column_formats()@get_tibble |>
 | V | \*V\* | \$V\$ |
 | Variable | Variable | Variable |
 | W | \*W\* | \$W\$ |
+| Wilks | \*&Lambda;\* | \$\Lambda\$ |
 | z | \*z\* | \$z\$ |
 
 Table 18

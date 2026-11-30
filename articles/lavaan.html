@@ -90,7 +90,7 @@
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/apa7" class="external-link">apa7</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://lavaan.ugent.be" class="external-link">lavaan</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/apa7_defaults.html">apa7_defaults</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="st">"Open Sans"</span>, line_spacing <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/apa7_defaults.html">apa7_defaults</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, line_spacing <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>Confirmatory factor analyses (CFA) and structural equation models (SEM) fit with the <a href="https://lavaan.ugent.be/" class="external-link">lavaan</a> package are usually reported with at least two tables: one with the fit of the model to the data, and one with the estimated parameters (factor loadings, regression paths, and correlations). A CFA can also be reported as a matrix of loadings, like an exploratory factor analysis, and a sequence of nested models (e.g., tests of measurement invariance) as a table comparing their fit. The apa7 package makes all four types of tables:</p>
 <table class="table caption-top">
@@ -177,7 +177,7 @@
 <span></span>
 <span></span>
 <span></span>
-<span><span class="fu"><a href="https://wjschne.github.io/ggdiagram/reference/ggdiagram.html" class="external-link">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="st">"Roboto Condensed"</span>, font_size <span class="op">=</span> <span class="fl">18</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="https://wjschne.github.io/ggdiagram/reference/ggdiagram.html" class="external-link">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="op">{</span><span class="va">tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://wjschne.github.io/ggdiagram/reference/ob_ellipse.html" class="external-link">ob_ellipse</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">.5</span>, m1 <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu"><a href="https://wjschne.github.io/ggdiagram/reference/ob_array.html" class="external-link">ob_array</a></span><span class="op">(</span></span>
 <span>        k <span class="op">=</span> <span class="fl">9</span>,</span>
@@ -863,7 +863,7 @@ Caused by warning:
 <span>  Scalar <span class="op">=</span> <span class="va">fit_scalar</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div id="tbl-hs-invariance" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
+<div id="tbl-hs-invariance" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hs-invariance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 7</p>
 </div>
@@ -1188,14 +1188,13 @@ Caused by warning:
 <span>  nudge_y <span class="op">=</span> <span class="op">-</span><span class="fl">.1</span>,</span>
 <span>  fill <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  color <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>  size <span class="op">=</span> <span class="fl">14</span>,</span>
-<span>  lineheight <span class="op">=</span> <span class="fl">.95</span></span>
+<span>  size <span class="op">=</span> <span class="fl">12</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">lat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://wjschne.github.io/ggdiagram/reference/redefault.html" class="external-link">redefault</a></span><span class="op">(</span><span class="va">ob_circle</span>, radius <span class="op">=</span> <span class="fl">1.5</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">plb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://wjschne.github.io/ggdiagram/reference/redefault.html" class="external-link">redefault</a></span><span class="op">(</span><span class="va">ob_label</span>, size <span class="op">=</span> <span class="fl">11</span>, position <span class="op">=</span> <span class="fl">.47</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://wjschne.github.io/ggdiagram/reference/ggdiagram.html" class="external-link">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="st">"Roboto Condensed"</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="https://wjschne.github.io/ggdiagram/reference/ggdiagram.html" class="external-link">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="op">{</span></span>
 <span>    <span class="va">ind60</span> <span class="op">&lt;-</span> <span class="fu">lat</span><span class="op">(</span></span>
 <span>      fill <span class="op">=</span> <span class="va">my_fills</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
@@ -1774,7 +1773,7 @@ Caused by warning:
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_pd)</span></span>
 <span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>tbl_pd</span>
 <span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-pd" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa-note="*N* = 75. Estimation used maximum likelihood (ML). Estimates are fully standardized, and their standard errors and *p*-values are for the standardized estimates. β = standardized coefficient. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="0b1974d6">
+<div id="tbl-pd" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="*N* = 75. Estimation used maximum likelihood (ML). Estimates are fully standardized, and their standard errors and *p*-values are for the standardized estimates. β = standardized coefficient. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-tbl-cap-location="top" data-apa-note-written="0b1974d6">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 12</p>
 </div>

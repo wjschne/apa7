@@ -48,7 +48,7 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model performance metrics in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/gam.R" class="external-link"><code>R/gam.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/lavaan.R" class="external-link"><code>R/lavaan.R</code></a>, and 3 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/clmm.R" class="external-link"><code>R/clmm.R</code></a>, and 10 more</small>
       <div class="d-none name"><code>apa_performance.Rd</code></div>
     </div>
 
@@ -60,6 +60,16 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Sigma"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'betareg'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'clmm'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2_marginal"</span>, <span class="st">"R2_conditional"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'gam'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
@@ -75,6 +85,9 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'geeglm'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"QIC"</span>, <span class="st">"QICu"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'lavaan'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -85,6 +98,13 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span><span class="co"># S3 method for class 'rma'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="cn">NULL</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'mlm'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"R2_adjusted"</span>, <span class="st">"Sigma"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'multinom'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
@@ -93,6 +113,32 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span></span>
 <span><span class="co"># S3 method for class 'hurdle'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'rq'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R1"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'rqs'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R1"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'lmrob'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Sigma_robust"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'rlm'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="st">"Sigma_robust"</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'coxph'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Concordance"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'survreg'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Concordance"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'lm'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Sigma"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
@@ -163,11 +209,24 @@ them.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For generalized additive models (<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code> and <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam</a></code>), the
+    <p>For beta regression models (<code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg</a></code>), <code>R2</code> is the pseudo-<em>R</em>^2^
+of Ferrari and Cribari-Neto (2004): the squared correlation of the linear
+predictor and the link-transformed outcome. The default metrics are <code>R2</code>
+and <code>AIC</code>. Nested models are compared with likelihood ratio tests in
+<code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>.</p>
+<p>For ordinal mixed models (<code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm</a></code>), the default metrics are the
+marginal and conditional <em>R</em>^2^ (<code>R2_marginal</code> and <code>R2_conditional</code>) and
+<code>AIC</code>. Nested models are compared with likelihood ratio tests in
+<code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>.</p>
+<p>For generalized additive models (<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code> and <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam</a></code>), the
 metrics are the adjusted <em>R</em>^2^ (<code>"R2_adjusted"</code>), the percentage of the
 deviance explained (<code>"Deviance_explained"</code>), the number of observations
 (<code>"n"</code>), <code>"AIC"</code>, and <code>"BIC"</code>, as reported by <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>. The defaults are
 <code>"R2_adjusted"</code>, <code>"Deviance_explained"</code>, and <code>"AIC"</code>.</p>
+<p>For generalized estimating equations (<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code>), the default
+metrics are <code>QIC</code> and <code>QICu</code> (Pan, 2001), from <code><a href="https://rdrr.io/pkg/geepack/man/QIC.html" class="external-link">geepack::QIC()</a></code>; <code>"all"</code>
+adds <code>CIC</code>. GEE models have no likelihood, so there is no <em>AIC</em> or
+likelihood-based <em>R</em>^2^.</p>
 <p>For structural equation models and confirmatory factor analyses fit with
 <code>lavaan</code> (e.g., <code><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">lavaan::cfa()</a></code> or <code><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">lavaan::sem()</a></code>), the default metrics
 are the model \(\chi^2\) test (<code>"Chi2"</code>, <code>"Chi2_df"</code>, <code>"p_Chi2"</code>), the
@@ -200,11 +259,40 @@ their confidence intervals (<code>"sigma2_CI"</code>), with the level as a subsc
 <code>"I2_levels"</code> gives it for each level (Cheung, 2014). The defaults are
 <code>"k"</code>, <code>"QE"</code>, <code>"p_QE"</code>, <code>"sigma2"</code>, and <code>"I2"</code>, plus <code>"QM"</code> and <code>"p_QM"</code>
 for meta-regressions.</p>
+<p>For multivariate linear models (class <code>mlm</code>), each outcome gets a row
+(labeled in an Outcome column) with its <em>R</em>^2^, adjusted <em>R</em>^2^, and
+residual <em>SD</em> (<code>Sigma</code>), computed from <code><a href="https://rdrr.io/r/stats/summary.lm.html" class="external-link">stats::summary.lm()</a></code> for each
+outcome. <code>"all"</code> adds the overall <em>F</em> test of each outcome's regression.</p>
 <p>For multinomial logistic regression models (<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code>), <code>R2</code> is
 McFadden's pseudo-<em>R</em>^2^, and the default metrics are <code>R2</code> and <code>AIC</code>.</p>
 <p>For zero-inflated and hurdle models (<code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl</a></code> and <code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle</a></code>),
 <code>R2</code> is computed by <code><a href="https://easystats.github.io/performance/reference/r2_zeroinflated.html" class="external-link">performance::r2_zeroinflated()</a></code>, and the default
 metrics are <code>R2</code> and <code>AIC</code>.</p>
+<p>For quantile regression models (<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq</a></code>), <code>R1</code> is the
+Koenker-Machado goodness of fit, <em>R</em>^1^: the proportional reduction in the
+sum of weighted absolute residuals from the model with only an intercept
+at the same quantile. It is the quantile regression counterpart of
+<em>R</em>^2^, and it is usually smaller. The default metrics are <code>R1</code> and <code>AIC</code>.
+Models with several quantiles get a row for each quantile. Lists of models
+are compared in <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> by <em>R</em>^1^ and <em>AIC</em>,
+without tests.</p>
+<p>For robust regression models fit with <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>, <code>R2</code> is the
+robust <em>R</em>^2^ of Renaud and Victoria-Feser (2010), and <code>Sigma_robust</code> is
+the robust residual scale. For models fit with <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code>, which have no
+<em>R</em>^2^, the default metric is the robust residual scale. Nested <code>lmrob</code>
+models are compared with robust Wald tests in
+<code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>, and <code>rlm</code> models without tests.</p>
+<p>For Cox proportional hazards models (<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code>), <code>R2</code> is
+Nagelkerke's pseudo-<em>R</em>^2^ and <code>Concordance</code> is the concordance index
+(Harrell's <em>C</em>): the proportion of pairs of cases in which the case with
+the higher predicted risk had the event sooner. The default metrics are
+<code>R2</code>, <code>Concordance</code>, and <code>AIC</code>. Nested models are compared with likelihood
+ratio tests in <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>.</p>
+<p>For parametric survival models (<code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg</a></code>), <code>R2</code> is
+Nagelkerke's pseudo-<em>R</em>^2^ and <code>Concordance</code> is the concordance index
+(Harrell's <em>C</em>), as for Cox models. The default metrics are <code>R2</code>,
+<code>Concordance</code>, and <code>AIC</code>, and nested models are compared with likelihood
+ratio tests in <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>.</p>
 <p>For <code>glm</code> objects, <code>R2</code> is the pseudo-<em>R</em>^2^ that <code><a href="https://easystats.github.io/performance/reference/r2.html" class="external-link">performance::r2()</a></code> selects for the model family (e.g., Tjur's <em>R</em>^2^ for logistic regression and Nagelkerke's <em>R</em>^2^ for count models). The header names the pseudo-<em>R</em>^2^ that was used. Because the residual standard deviation is not meaningful for most GLMs, the default metrics are <code>R2</code> and <code>AIC</code>.</p>
 <p>For mixed models (<code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer</a></code>, <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB</a></code>, and <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code>), the default metrics are the marginal <em>R</em>^2^ (variance explained by the fixed effects), the conditional <em>R</em>^2^ (fixed and random effects), and the intraclass correlation (ICC), as computed by <code><a href="https://easystats.github.io/performance/reference/model_performance.html" class="external-link">performance::model_performance()</a></code>.</p>
 <p>For a list of models, each model's metrics are displayed in a row, labeled in a <code>Model</code> column by the list's names (or "Model 1", "Model 2", ... for unnamed elements). If <code>metrics</code> is <code>NULL</code> (default), each model's default metrics are used.</p>

@@ -39,8 +39,8 @@ apa_n_factors(
 
   if `TRUE` (default), method names are spelled out (e.g., "Velicer's
   MAP" becomes "Velicer's minimum average partial (MAP)" and "beta"
-  becomes "Multiple regression (*β*)"). Set to `FALSE` to keep the names
-  exactly as
+  becomes "Multiple regression (\\\beta\\)"). Set to `FALSE` to keep the
+  names exactly as
   [`parameters::n_factors()`](https://easystats.github.io/parameters/reference/n_factors.html)
   gives them.
 
