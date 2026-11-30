@@ -118,6 +118,7 @@ apa_parameters.zeroinfl <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
+      n = model_n_sentence(fit),
       vcov = describe_vcov(list(...)$vcov),
       count_zero = count_zero_record(fit)
     )

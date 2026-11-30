@@ -115,6 +115,7 @@ apa_parameters.multinom <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
+      n = model_n_sentence(fit),
       vcov = describe_vcov(list(...)$vcov),
       multinomial = list(
         response = variable_name_formatter(response),

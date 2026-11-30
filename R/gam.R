@@ -123,6 +123,7 @@ apa_parameters.gam <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
+      n = model_n_sentence(fit),
       gam = list(
         method = fit$method,
         smooth = !is.null(d_s) && terms != "parametric",

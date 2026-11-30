@@ -7,22 +7,21 @@ star_note <- paste0(apa_p_star_note(), ".")
 test_that("apa_note describes lm tables", {
   expect_equal(
     apa_note(apa_parameters(fit_lm)),
-    "&beta; = standardized coefficient."
+    "*N* = 32. &beta; = standardized coefficient."
   )
 
   starred <- apa_note(apa_parameters(fit_lm, starred = "p"), collapse = NULL)
-  expect_equal(starred, c("&beta; = standardized coefficient.", star_note))
+  expect_equal(starred, c("*N* = 32.", "&beta; = standardized coefficient.", star_note))
 
   bolded <- apa_note(apa_parameters(fit_lm, bolded = "Parameter"), collapse = NULL)
-  expect_match(bolded[2], "^Bold values are statistically significant")
+  expect_match(bolded[3], "^Bold values are statistically significant")
 
-  # Without the standardized coefficient, nothing needs defining
+  # Without the standardized coefficient, only N is given
   no_std <- apa_parameters(
     fit_lm,
     predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p")
   )
-  expect_equal(apa_note(no_std), "")
-  expect_length(apa_note(no_std, collapse = NULL), 0)
+  expect_equal(apa_note(no_std), "*N* = 32.")
 })
 
 test_that("apa_note describes robust standard errors and intervals", {
@@ -36,6 +35,7 @@ test_that("apa_note describes robust standard errors and intervals", {
     apa_note(x, collapse = NULL),
     c(
       "Standard errors are heteroskedasticity-consistent (HC3).",
+      "*N* = 32.",
       "CI = confidence interval."
     )
   )
@@ -59,13 +59,13 @@ test_that("apa_note defines exponentiated coefficients", {
     fit_logit,
     predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "Exp_CI", "z", "p")
   )
-  expect_equal(apa_note(x), "*OR* = odds ratio; CI = confidence interval.")
+  expect_equal(apa_note(x), "*N* = 32. *OR* = odds ratio; CI = confidence interval.")
 
   fit_pois <- glm(carb ~ wt, data = mtcars, family = poisson)
-  expect_equal(apa_note(apa_parameters(fit_pois)), "*IRR* = incidence rate ratio.")
+  expect_equal(apa_note(apa_parameters(fit_pois)), "*N* = 32. *IRR* = incidence rate ratio.")
 
   fit_probit <- glm(am ~ wt, data = mtcars, family = binomial(link = "probit"))
-  expect_equal(apa_note(apa_parameters(fit_probit, exponentiate = TRUE)), "Exp(*B*) = exponentiated coefficient.")
+  expect_equal(apa_note(apa_parameters(fit_probit, exponentiate = TRUE)), "*N* = 32. Exp(*B*) = exponentiated coefficient.")
 
   fit_rr <- structure(list(family = binomial(link = "log")), class = c("glm", "lm"))
   expect_equal(exp_coefficient_label(fit_rr)[["abbreviation"]], "risk ratio")
@@ -80,12 +80,13 @@ test_that("apa_note describes ordinal models", {
     apa_note(apa_parameters(fit), collapse = NULL),
     c(
       "Thresholds (cutpoints) are on the logit scale and are not tested.",
+      "*N* = 5,381.",
       "*OR* = cumulative odds ratio."
     )
   )
   expect_equal(
     apa_note(apa_parameters(fit, thresholds = FALSE)),
-    "*OR* = cumulative odds ratio."
+    "*N* = 5,381. *OR* = cumulative odds ratio."
   )
 
   fit_probit <- MASS::polr(poverty ~ gender + age, data = carData::WVS, Hess = TRUE, method = "probit")
@@ -101,6 +102,7 @@ test_that("apa_note describes mixed models", {
     apa_note(apa_parameters(m1)),
     paste0(
       "Degrees of freedom are Kenward", intToUtf8(8211), "Roger approximations (Kenward & Roger, 1997). ",
+      "*N* = 180 observations (Subject: 18 clusters). ",
       "*SD* = standard deviation; *r* = correlation."
     )
   )
@@ -108,6 +110,9 @@ test_that("apa_note describes mixed models", {
   m0 <- lme4::lmer(Reaction ~ 1 + (1 | Subject), data = lme4::sleepstudy)
   notes <- apa_note(apa_parameters(list(m0, m1)), collapse = NULL)
   expect_match(notes[1], "Kenward", fixed = TRUE)
+  # The models share N, so it is given once
+  expect_equal(notes[2], "*N* = 180 observations (Subject: 18 clusters).")
+  notes <- notes[-2]
   expect_match(notes[2], "^[*]SD[*] = standard deviation; [*]r[*] = correlation; [*]R[*]\\^2\\^~marginal~ = variance explained by fixed effects [(]Nakagawa & Schielzeth, 2013[)];")
   expect_match(notes[2], "variance explained by fixed and random effects", fixed = TRUE)
   expect_equal(notes[3], star_note)
@@ -119,7 +124,7 @@ test_that("apa_note describes satterthwaite df", {
   m1 <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
   expect_equal(
     apa_note(apa_parameters(m1, ci_method = "satterthwaite")),
-    "Degrees of freedom are Satterthwaite approximations (Satterthwaite, 1946). *SD* = standard deviation; *r* = correlation."
+    "Degrees of freedom are Satterthwaite approximations (Satterthwaite, 1946). *N* = 180 observations (Subject: 18 clusters). *SD* = standard deviation; *r* = correlation."
   )
 })
 
@@ -129,6 +134,7 @@ test_that("apa_note describes lists of models", {
   expect_equal(
     apa_note(apa_parameters(list(f1, f2)), collapse = NULL),
     c(
+      "*N* = 32.",
       "&beta; = standardized coefficient; &Delta;*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant).",
       star_note
     )
@@ -136,7 +142,7 @@ test_that("apa_note describes lists of models", {
   # No model comparison columns, no stars
   expect_equal(
     apa_note(apa_parameters(list(f1, f2), performance_parameters = NULL, starred = NA)),
-    "&beta; = standardized coefficient."
+    "*N* = 32. &beta; = standardized coefficient."
   )
 })
 
@@ -189,12 +195,8 @@ test_that("apa_flextable adds no note by default or when there is nothing to say
   expect_equal(flextable::nrow_part(apa_flextable(tbl, note = FALSE), "footer"), 0)
   expect_equal(flextable::nrow_part(apa_flextable(tbl, note = ""), "footer"), 0)
 
-  # The generated note is empty when no column needs a definition
-  no_std <- apa_parameters(
-    fit_lm,
-    predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p")
-  )
-  expect_equal(flextable::nrow_part(apa_flextable(no_std, note = TRUE), "footer"), 0)
+  # A data frame without a note record has no generated note
+  expect_equal(flextable::nrow_part(apa_flextable(mtcars[1:3, 1:3]), "footer"), 0)
 })
 
 test_that("apa_flextable note errors are informative", {
@@ -248,7 +250,7 @@ test_that("custom abbreviations appear in notes for any table type", {
   x <- apa_parameters(fit_lm, column_formats = cf)
   expect_equal(
     apa_note(x),
-    "*SE* = standard error; &beta; = standardized regression coefficient."
+    "*N* = 32. *SE* = standard error; &beta; = standardized regression coefficient."
   )
 
   # A named abbreviation defines a term other than the header
@@ -297,4 +299,21 @@ test_that("table notes are single-spaced in all table functions", {
 
 test_that("link_name() writes out R's link names", {
   expect_equal(link_name(c("cloglog", "sqrt", "logit", "made_up")), c("complementary log-log", "square root", "logit", "made_up"))
+})
+
+test_that("model notes give N, with clusters for mixed models", {
+  skip_if_not_installed("lme4")
+  expect_equal(model_n_sentence(fit_lm), "*N* = 32.")
+  m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  expect_equal(model_n_sentence(m), "*N* = 180 observations (Subject: 18 clusters).")
+  # Nested clusters are spelled out
+  d <- data.frame(
+    y = rnorm(40),
+    school = rep(c("a", "b"), each = 20),
+    class = rep(1:4, each = 10)
+  )
+  expect_equal(
+    model_cluster_sizes(suppressMessages(lme4::lmer(y ~ 1 + (1 | school / class), data = d))),
+    c(`class:school` = 4L, school = 2L)
+  )
 })

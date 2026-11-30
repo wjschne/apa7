@@ -280,10 +280,11 @@ and marginal-means notes each had their own list, or none.
 `n_sentence()`**, after the sentences that name the method: "*N* = 66.",
 "*N* = 432, with 114 events.", "*N* = 2,148 observations in 537 clusters
 (4 per cluster).", or "*N* = 301 (Pasteur: *n* = 156; Grant-White: *n* =
-145)." A sentence of its own is shared by lists of models with the same
+145)." Mixed models give their clusters: "*N* = 180 observations
+(Subject: 18 clusters)." Methods without model sentences get it from
+`model_n_sentence()`. A sentence of its own is shared by lists of models with the same
 *N*, rather than repeating the method sentence. *Why:* notes gave *N* in
-parentheses, joined to other sentences, or not at all. Models whose notes
-have no model sentences (row 18) do not give *N* yet.
+parentheses, joined to other sentences, or not at all.
 
 ## Documentation
 
@@ -371,12 +372,12 @@ found in the release review of 2026-11-29, after the clear departures
 Resolved since, on 2026-11-30: 12 (where several fits go, recorded under
 ARG-2), 14 (`NULL` for model-dependent switches, recorded under ARG-4),
 17 (`ci` made a formal argument of the `geeglm` method, recorded under
-ARG-2), 16 (one helper for link names, recorded as NOTE-5), and 13
+ARG-2), 16 (one helper for link names, recorded as NOTE-5), 13
 (`component_headings` added to `pscl` models; the `<thing>_headings`
-pattern recorded under ARG-2), and 15 (*N* in a sentence of its own,
-recorded as NOTE-6; added to `rq`).
+pattern recorded under ARG-2), 15 (*N* in a sentence of its own,
+recorded as NOTE-6; added to `rq`), and 18 (*N* added to the notes of
+`lm`, `glm`, ordinal, `multinom`, mixed, `gam`, and `pscl` models).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 18 | NOTE-6 | Notes of `lm`, `glm`, ordinal (`polr`, `clm`, `clmm`), `multinom`, mixed (`lme4`, `glmmTMB`, `nlme`), `gam`, and `pscl` models do not give *N*. The release review listed only `clmm`, which shares its note with the other mixed models. | Add `n_sentence()` to these notes after 0.3.0 (it changes 0.2.0 tables), with observations and clusters for mixed models. |
 | 19 | CODE-4 | Headings were added to every file on 2026-11-30 without moving code, so some sections are split (e.g., p-values and stars in `R/formatting.R`), and many files put internal functions before later exported ones (e.g., `R/anova.R`, `R/lavaan.R`, `R/notes.R`, `R/tables.R`). | After 0.3.0, reorder each file in its own commit that changes nothing else: exported functions first, sections merged. |

@@ -1563,7 +1563,10 @@ apa_parameters.lm <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(vcov = describe_vcov(list(...)$vcov))
+    note = list(
+      n = model_n_sentence(fit),
+      vcov = describe_vcov(list(...)$vcov)
+    )
   )
 }
 
@@ -1646,7 +1649,10 @@ apa_parameters.glm <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(vcov = describe_vcov(list(...)$vcov))
+    note = list(
+      n = model_n_sentence(fit),
+      vcov = describe_vcov(list(...)$vcov)
+    )
   )
 }
 
@@ -1811,6 +1817,7 @@ apa_parameters_ordinal <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
+      n = model_n_sentence(fit),
       vcov = describe_vcov(list(...)$vcov),
       thresholds = if (thresholds && any(is_threshold)) link
     )
@@ -1929,6 +1936,7 @@ apa_parameters.merMod <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
+      n = model_n_sentence(fit),
       df_method = if (!is_glmm) dots$ci_method,
       random_abbreviations = random_abbreviations
     )
@@ -2109,6 +2117,7 @@ apa_parameters.glmmTMB <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
+      n = model_n_sentence(fit),
       components = setdiff(components, "conditional"),
       random_abbreviations = random_abbreviations
     )
@@ -2231,6 +2240,7 @@ apa_parameters.lme <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
+      n = model_n_sentence(fit),
       df_method = "nlme",
       residual = residual$note,
       random_abbreviations = random_abbreviations

@@ -649,6 +649,7 @@ parameters_note_record <- function(
     count_zero = note$count_zero,
     meta = note$meta,
     gam = note$gam,
+    n = note$n,
     # Sentences written by the method for its kind of model
     model_sentences = note$model_sentences,
     robust_low = note$robust_low,
@@ -720,6 +721,8 @@ merge_parameters_note_records <- function(
     count_zero = merge_count_zero_records(purrr::compact(purrr::map(records, "count_zero"))),
     meta = purrr::compact(purrr::map(records, "meta"))[1][[1]],
     gam = purrr::compact(purrr::map(records, "gam"))[1][[1]],
+    # N only when the models share it
+    n = if (length(pick("n")) == 1) pick("n"),
     model_sentences = pick("model_sentences"),
     robust_low = unlist(purrr::map(records, "robust_low")),
     starred = any(purrr::map_lgl(records, "starred")),
@@ -788,6 +791,9 @@ parameters_note_sentences <- function(record) {
 
   # Smoothing parameters and smooth-term tests of GAMs (mgcv)
   sentences <- c(sentences, gam_note_sentences(record$gam))
+
+  # Sample size (NOTE-6), after the sentences that describe the model
+  sentences <- c(sentences, record$n)
 
   # Sentences written by the method (e.g., Cox and quantile regression)
   sentences <- c(sentences, record$model_sentences)
@@ -934,4 +940,49 @@ link_name <- function(link) {
 #' @noRd
 n_sentence <- function(n, details = "") {
   paste0("*N* = ", format(n, big.mark = ","), details, ".")
+}
+
+#' The sample-size sentence of a model whose method writes no model
+#' sentences: "*N* = 32." or, for mixed models, "*N* = 180 observations
+#' (Subject: 18 clusters)."
+#' @keywords internal
+#' @noRd
+model_n_sentence <- function(fit) {
+  n <- tryCatch(stats::nobs(fit), error = function(e) insight::n_obs(fit))
+  if (length(n) != 1 || is.na(n)) {
+    return(NULL)
+  }
+  clusters <- model_cluster_sizes(fit)
+  if (length(clusters) == 0) {
+    return(n_sentence(n))
+  }
+  labels <- purrr::map_chr(names(clusters), \(g) cluster_label(g, the$variable_name_formatter))
+  n_sentence(
+    n,
+    paste0(
+      " observations (",
+      paste0(labels, ": ", format(clusters, big.mark = ",", trim = TRUE), " clusters", collapse = "; "),
+      ")"
+    )
+  )
+}
+
+#' Number of clusters of each grouping factor of a mixed model, named by
+#' the grouping factor (outermost first for nlme), or NULL
+#' @keywords internal
+#' @noRd
+model_cluster_sizes <- function(fit) {
+  sizes <- if (inherits(fit, "merMod")) {
+    lme4::ngrps(fit)
+  } else if (inherits(fit, "glmmTMB")) {
+    vapply(fit$modelInfo$reTrms$cond$flist, nlevels, integer(1))
+  } else if (inherits(fit, "lme")) {
+    rev(fit$dims$ngrps[seq_len(fit$dims$Q)])
+  } else if (inherits(fit, "clmm")) {
+    fit$dims$nlev.gf
+  }
+  if (length(sizes) == 0) {
+    return(NULL)
+  }
+  stats::setNames(as.integer(sizes), names(sizes))
 }
