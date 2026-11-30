@@ -6,12 +6,14 @@
 #'   `"boot"` for bootstrap estimates. (quantreg's own default for fewer than
 #'   1,000 cases, `"rank"`, gives confidence intervals without standard
 #'   errors.)
-#' @param ci confidence level of the confidence intervals (`"CI"` in
-#'   `predictor_parameters`)
+#' @param ci for quantile regression (`quantreg::rq`) and `lavaan` models,
+#'   the confidence level of the intervals shown when `predictor_parameters`
+#'   includes `"CI"` (default .95). For other models, pass `ci` in `...` to
+#'   [parameters::model_parameters()].
 #' @param quantiles for quantile regression models with several quantiles
 #'   (`quantreg::rq(tau = c(.25, .5, .75))`), `"columns"` (default) to show
 #'   each quantile's estimates side by side under a column spanner (e.g.,
-#'   "*&tau;* = .25"), or `"rows"` to stack them under heading rows
+#'   "\eqn{\tau}{tau} = .25"), or `"rows"` to stack them under heading rows
 #' @details
 #' For quantile regression models (`quantreg::rq`), coefficients are the
 #' change in a quantile of the outcome (e.g., the median, with `tau = .5`)
@@ -58,7 +60,7 @@ apa_parameters.rq <- function(
   ...
 ) {
   rlang::check_installed("quantreg", reason = "for quantile regression tables.")
-  se <- rlang::arg_match(se)
+  se <- match.arg(se)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -90,8 +92,8 @@ apa_parameters.rqs <- function(
   ...
 ) {
   rlang::check_installed("quantreg", reason = "for quantile regression tables.")
-  se <- rlang::arg_match(se)
-  quantiles <- rlang::arg_match(quantiles)
+  se <- match.arg(se)
+  quantiles <- match.arg(quantiles)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }

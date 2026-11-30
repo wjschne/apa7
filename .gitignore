@@ -29,3 +29,6 @@ math-rendered-by-lua-filter.html
 /Meta/
 .positai
 .claude
+
+# Quarto render intermediates
+*.rmarkdown

@@ -1569,7 +1569,7 @@ the$columns <- list(
     name = "Pillai",
     header = "*V*",
     latex = "$V$",
-    formatter = the$trim_leading_zero,
+    formatter = the$number_formatter,
     abbreviation = paste0("Pillai's trace ", cite("pillaiNewTestCriteria1955"))
   ),
   Wilks = column_format(

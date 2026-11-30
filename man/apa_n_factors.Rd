@@ -25,7 +25,7 @@ by the most methods are bolded (methods table only)}
 
 \item{format_method_names}{if \code{TRUE} (default), method names are spelled
 out (e.g., "Velicer's MAP" becomes "Velicer's minimum average partial
-(MAP)" and "beta" becomes "Multiple regression (\emph{β})"). Set to \code{FALSE}
+(MAP)" and "beta" becomes "Multiple regression (\eqn{\beta}{beta})"). Set to \code{FALSE}
 to keep the names exactly as \code{\link[parameters:n_factors]{parameters::n_factors()}} gives them.}
 
 \item{components}{if \code{TRUE}, the table and note speak of components rather

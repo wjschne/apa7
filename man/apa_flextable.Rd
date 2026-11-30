@@ -215,10 +215,12 @@ d[, c("am", "mpg", "hp", "wt")] |>
   apa_flextable(row_title_column = am, row_title_align = "center")
 
 # Widths for a landscape page, one column of a two-column page, and 10 cm
+\donttest{
 fit <- lm(mpg ~ wt + hp, data = mtcars)
 apa_flextable(apa_parameters(fit), table_width = "landscape")
 apa_flextable(apa_parameters(fit), table_width = "column")
 apa_flextable(apa_parameters(fit), table_width = c(cm = 10))
+}
 }
 \references{
 American Psychological Association. (2020). \emph{Publication manual of the

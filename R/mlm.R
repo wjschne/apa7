@@ -36,7 +36,7 @@ apa_parameters.mlm <- function(
   outcomes = c("rows", "columns"),
   ...
 ) {
-  outcomes <- rlang::arg_match(outcomes)
+  outcomes <- match.arg(outcomes)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }

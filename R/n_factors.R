@@ -32,7 +32,7 @@
 #'   by the most methods are bolded (methods table only)
 #' @param format_method_names if `TRUE` (default), method names are spelled
 #'   out (e.g., "Velicer's MAP" becomes "Velicer's minimum average partial
-#'   (MAP)" and "beta" becomes "Multiple regression (*&beta;*)"). Set to `FALSE`
+#'   (MAP)" and "beta" becomes "Multiple regression (\eqn{\beta}{beta})"). Set to `FALSE`
 #'   to keep the names exactly as [parameters::n_factors()] gives them.
 #' @param components if `TRUE`, the table and note speak of components rather
 #'   than factors. If `NULL` (default), components are assumed when `fit` is a

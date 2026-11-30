@@ -967,10 +967,12 @@ cor_note_sentences <- function(record) {
 #'   apa_flextable(row_title_column = am, row_title_align = "center")
 #'
 #' # Widths for a landscape page, one column of a two-column page, and 10 cm
+#' \donttest{
 #' fit <- lm(mpg ~ wt + hp, data = mtcars)
 #' apa_flextable(apa_parameters(fit), table_width = "landscape")
 #' apa_flextable(apa_parameters(fit), table_width = "column")
 #' apa_flextable(apa_parameters(fit), table_width = c(cm = 10))
+#' }
 apa_flextable <- function(
   data,
   row_title_column = NULL,
@@ -1409,12 +1411,17 @@ align_padded_columns <- function(
 #'   `aovlist`, `afex_aov`, ordinal (`MASS::polr`, `ordinal::clm`), mixed
 #'   (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`), generalized
 #'   additive (`mgcv::gam`, `mgcv::bam`), structural equation (`lavaan`),
-#'   meta-analysis (`metafor::rma`), multinomial (`nnet::multinom`), or
-#'   zero-inflated and hurdle (`pscl::zeroinfl`, `pscl::hurdle`) models, or a
-#'   named list of models of the same kind (see `performance_parameters`)
+#'   meta-analysis (`metafor::rma`), multinomial (`nnet::multinom`),
+#'   zero-inflated and hurdle (`pscl::zeroinfl`, `pscl::hurdle`), beta
+#'   (`betareg::betareg`), quantile (`quantreg::rq`), robust (`MASS::rlm`,
+#'   `robustbase::lmrob`), survival (`survival::coxph`, `survival::survreg`),
+#'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
+#'   (`geepack::geeglm`), or multivariate linear (`lm(cbind(y1, y2) ~ x)`)
+#'   models, or a named list of models of the same kind (see
+#'   `performance_parameters`)
 #' @param predictor_parameters columns to display, in order, named as in
 #'   [parameters::model_parameters()]: `"Parameter"`, `"Coefficient"`, `"SE"`,
-#'   `"Std_Coefficient"` (standardized coefficient, *&beta;*), `"CI"`, `"t"`,
+#'   `"Std_Coefficient"` (standardized coefficient, \eqn{\beta}{beta}), `"CI"`, `"t"`,
 #'   `"z"`, `"df_error"`, `"p"`, and, for models with a log or logit link,
 #'   `"Exp_Coefficient"` and `"Exp_CI"`. If named vector, column names will be vector names. Columns not present in the model output (e.g., `t` for a model tested with *z*) are silently dropped. For lists of models, `NULL` (default) uses the default for each model's class. Add `"CI"` to show confidence intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of exponentiated coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals are not shown by default.
 #' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
@@ -1423,7 +1430,7 @@ align_padded_columns <- function(
 #' @param column_formats [column_formats()] object to format columns. If `NULL` (default), the column formats set with [apa7_defaults()].
 #' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
 #' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, and `clm` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. `ci = .90` sets the confidence level.
-#' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^).
+#' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Sigma_robust` for `rlm`, and `QIC` for generalized estimating equations.
 #' @details
 #' For lists of models in rows (the default layout), each model's statistics
 #' follow its parameters, and the first model is tested against a model with
@@ -1432,21 +1439,21 @@ align_padded_columns <- function(
 #'
 #' | Models | Fit | Test of the change | Also |
 #' |---|---|---|---|
-#' | `lm`; `glm` with an estimated dispersion | *R*^2^ and &Delta;*R*^2^ | *F* | |
-#' | `glm` with a fixed dispersion (e.g., binomial, Poisson) | pseudo-*R*^2^ | likelihood ratio *&chi;*^2^ | *AIC* |
-#' | `polr`, `clm`, `multinom`, `betareg` | pseudo-*R*^2^ | likelihood ratio *&chi;*^2^ | *AIC* |
-#' | `zeroinfl`, `hurdle` | | likelihood ratio *&chi;*^2^ | *AIC* |
-#' | Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio *&chi;*^2^ | *AIC* |
-#' | `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio *&chi;*^2^ | *AIC* |
-#' | `lmrob` | robust *R*^2^ and its change | robust Wald *&chi;*^2^ | |
+#' | `lm`; `glm` with an estimated dispersion | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | *F* | |
+#' | `glm` with a fixed dispersion (e.g., binomial, Poisson) | pseudo-*R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
+#' | `polr`, `clm`, `multinom`, `betareg` | pseudo-*R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
+#' | `zeroinfl`, `hurdle` | | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
+#' | Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
+#' | `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
+#' | `lmrob` | robust *R*^2^ and its change | robust Wald \eqn{\chi^2}{chi^2} | |
 #' | `rlm` | robust residual scale | none | |
 #' | `rq` | *R*^1^ | none | *AIC* |
-#' | GEE (`geeglm`) | QIC | Wald *&chi;*^2^ of the added terms | |
-#' | GAMs (`mgcv`) | *R*^2^ and &Delta;*R*^2^ | none | *AIC* |
+#' | GEE (`geeglm`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
+#' | GAMs (`mgcv`) | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | none | *AIC* |
 #'
-#' Lists of different kinds of models get *R*^2^ and &Delta;*R*^2^. Give
+#' Lists of different kinds of models get *R*^2^ and \eqn{\Delta R^2}{Delta R^2}. Give
 #' `performance_parameters` to choose the statistics yourself.
-#' @param performance_layout for lists of models, where the model comparison metrics go: `"rows"` (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., *R*^2^ and &Delta;*R*^2^) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in *R*^2^ of the first model) are left out; `"columns"` (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.
+#' @param performance_layout for lists of models, where the model comparison metrics go: `"rows"` (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., *R*^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in *R*^2^ of the first model) are left out; `"columns"` (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.
 #'
 #' @return `apa7_tbl` (tibble)
 #' @export
@@ -1457,6 +1464,7 @@ align_padded_columns <- function(
 #'    apa_flextable()
 #'
 #' # Confidence intervals with robust (HC3) standard errors
+#' \donttest{
 #' if (requireNamespace("sandwich", quietly = TRUE)) {
 #'   lm(mpg ~ cyl + wt, data = mtcars) |>
 #'     apa_parameters(
@@ -1464,6 +1472,7 @@ align_padded_columns <- function(
 #'       vcov = "HC3"
 #'     ) |>
 #'     apa_flextable()
+#' }
 #' }
 #'
 #' # Hierarchical regression: a list of models, with R-squared and its
@@ -1475,7 +1484,9 @@ align_padded_columns <- function(
 #' apa_parameters(models)
 #'
 #' # The same statistics in columns
+#' \donttest{
 #' apa_parameters(models, performance_layout = "columns")
+#' }
 #' @order 1
 apa_parameters <- function(
   fit,
@@ -1548,7 +1559,7 @@ apa_parameters.lm <- function(
   )
 }
 
-#' @param exponentiate if `NULL` (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios). If `TRUE`, exponentiated coefficients are always added. If `FALSE`, they are never added.
+#' @param exponentiate if `NULL` (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (`survival::survreg`), when the distribution models log time (time ratios). Cox models (`survival::coxph`) default to `TRUE` (hazard ratios). If `TRUE`, exponentiated coefficients are always added. If `FALSE`, they are never added.
 #' @details
 #' For `glm` objects (including `MASS::glm.nb`), the test statistic is *z* for families with a fixed dispersion parameter (binomial, Poisson, negative binomial) and *t* for families with an estimated dispersion parameter (Gaussian, Gamma, inverse Gaussian, quasi families). Whichever statistic applies is displayed. The exponentiated coefficient column (`Exp_Coefficient`) is labeled *OR* for logit links, *IRR* for log links in count models (Poisson, quasi-Poisson, negative binomial), *RR* for log links in binomial models, and Exp(*B*) otherwise.
 #' @export apa_parameters.glm
@@ -1558,8 +1569,7 @@ apa_parameters.lm <- function(
 #' @examples
 #' # Logistic regression, with odds ratios
 #' glm(am ~ wt + hp, data = mtcars, family = binomial) |>
-#'    apa_parameters() |>
-#'    apa_flextable()
+#'    apa_parameters()
 apa_parameters.glm <- function(
   fit,
   predictor_parameters = c(
@@ -3358,7 +3368,9 @@ has_fixed_dispersion <- function(fit) {
 #'
 #' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^ and *AIC*, without tests.
 #'
-#' Mixed models (`lme4::lmer` and `lme4::glmer`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
+#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`).
+#'
+#' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
 #' Nested `lavaan` models (e.g., the configural, metric, and scalar models of a measurement invariance analysis) are compared each with the one before it, so they should be listed from the least to the most constrained. Each row shows the fit of the model (any of the metrics of [apa_performance.lavaan()]), followed, under a "Change from previous model" spanner, by the chi-square difference test from [lavaan::lavTestLRT()] (`"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`) and the changes in fit indices (`"deltaCFI"`, `"deltaTLI"`, `"deltaRMSEA"`, `"deltaSRMR"`), shown with three decimals. The default metrics are `"Chi2"`, `"Chi2_df"`, `"CFI"`, `"RMSEA"`, `"RMSEA_CI"`, `"SRMR"`, `"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`, `"deltaCFI"`, and `"deltaRMSEA"`. With a robust estimator (e.g., MLR or WLSMV), the difference test is scaled (e.g., the Satorra-Bentler scaled difference test), and the changes in fit indices are computed from their robust versions. [apa_note()] names the difference test. `starred` is ignored for `lavaan` models.
 #' @param column_formats column_formats object to format columns. If NULL, the default column_formats is used.

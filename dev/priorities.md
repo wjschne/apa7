@@ -6,7 +6,8 @@ Last reviewed: 2026-11-23
 
 ## Before CRAN submission
 
-- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release)
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Reviewed 2026-11-29: the clear departures were fixed (Pillai's *V* format, the `ci`, `exponentiate`, `fit`, and `performance_parameters` documentation, `match.arg()` for ARG-5, a `clmm` list test, and NEWS entries for changed output); rows 12–17 of the "Open inconsistencies" table need decisions.
+- [ ] Second round of release checks for the work since 2026-11-23 (list rows, MANOVA, `mlm`, GEE, and the models before them): local `R CMD check --as-cran` (2026-11-29: a PDF-manual warning from Greek letters in the new Rd text and an example-timing note were fixed), all articles rendered (2026-11-29), NEWS "New models" regrouped, `cran-comments.md` updated. Still to do: push, pkgdown build, win-builder (R-release and R-devel), R-hub, and `urlchecker::url_check()`.
 - [x] Commit the current changes in `R/tables.R`, `vignettes/articles/multilevel.qmd`, and `vignettes/articles/regression.qmd`
 - [x] Make the version numbers match (both are 0.2.0)
 - [x] Make `apa_parameters()` handle `aov` objects correctly (they now return the `apa_anova()` table)

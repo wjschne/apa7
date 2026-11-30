@@ -1,7 +1,7 @@
 #' @param correlation_rows for generalized estimating equations
 #'   (`geepack::geeglm`), whether the estimated parameters of the working
 #'   correlation are shown below the coefficients. If `NULL` (default), they
-#'   are shown when there is a single parameter (*&alpha;* of exchangeable and
+#'   are shown when there is a single parameter (\eqn{\alpha}{alpha} of exchangeable and
 #'   AR(1) structures), and not for unstructured correlations, which have one
 #'   for each pair of occasions.
 #' @details
@@ -13,7 +13,7 @@
 #' fit with them (`std.err`). The estimated parameters of the working
 #' correlation are shown below the coefficients, with their standard errors
 #' but no tests (`correlation_rows`; when they are not shown, a single
-#' *&alpha;* is given in the note). [apa_note()] names the link, the
+#' \eqn{\alpha}{alpha} is given in the note). [apa_note()] names the link, the
 #' working correlation, the kind of standard errors, and the numbers of
 #' observations and clusters. Lists of models are compared with Wald tests
 #' of the terms added to the previous model (from geepack's `anova()`) and
@@ -34,6 +34,7 @@
 #' @rdname apa_parameters
 #' @examples
 #' # Generalized estimating equations
+#' \donttest{
 #' if (requireNamespace("geepack", quietly = TRUE)) {
 #'   data(ohio, package = "geepack")
 #'   fit_gee <- geepack::geeglm(
@@ -44,6 +45,7 @@
 #'     corstr = "exchangeable"
 #'   )
 #'   apa_parameters(fit_gee)
+#' }
 #' }
 apa_parameters.geeglm <- function(
   fit,

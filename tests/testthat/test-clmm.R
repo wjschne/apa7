@@ -54,3 +54,16 @@ test_that("apa_performance() and comparisons work for ordinal mixed models", {
   expect_equal(strip(comparison$`*&chi;*^2^`[2]), sprintf("%.2f", chisq))
   expect_true("*R*^2^~conditional~" %in% colnames(comparison))
 })
+
+test_that("lists of ordinal mixed models get both R2, a likelihood ratio test, and AIC", {
+  tbl <- apa_parameters(list(fit_temp, fit))
+  labels <- strip(tbl$Variable)
+  expect_equal(sum(labels == "*R*^2^~marginal~"), 2)
+  expect_equal(sum(labels == "*R*^2^~conditional~"), 2)
+  expect_equal(sum(labels == "*AIC*"), 2)
+  expect_equal(sum(labels == "*&chi;*^2^(1)"), 2)
+  # Model 2 against model 1
+  chisq <- 2 * (as.numeric(stats::logLik(fit)) - as.numeric(stats::logLik(fit_temp)))
+  values <- strip(tbl[["*B*"]][labels == "*&chi;*^2^(1)"])
+  expect_equal(sub("\\^.*$", "", values[2]), sprintf("%.2f", chisq))
+})

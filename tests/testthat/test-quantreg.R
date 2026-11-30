@@ -18,7 +18,7 @@ test_that("apa_parameters() makes a coefficient table for quantile regression", 
   iid <- apa_parameters(median_fit, se = "iid")
   s_iid <- quantreg::summary.rq(median_fit, se = "iid")$coefficients
   expect_equal(trimws(iid$`*SE*`[2]), sprintf("%.2f", s_iid["education", 2]))
-  expect_error(apa_parameters(median_fit, se = "rank"), "se")
+  expect_error(apa_parameters(median_fit, se = "rank"), "nid")
 })
 
 test_that("the note names the quantile and the standard errors", {

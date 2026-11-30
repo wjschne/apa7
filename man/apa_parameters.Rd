@@ -389,13 +389,18 @@ apa_parameters(
 \code{aovlist}, \code{afex_aov}, ordinal (\code{MASS::polr}, \code{ordinal::clm}), mixed
 (\code{lme4::lmer}, \code{lme4::glmer}, \code{glmmTMB::glmmTMB}, \code{nlme::lme}), generalized
 additive (\code{mgcv::gam}, \code{mgcv::bam}), structural equation (\code{lavaan}),
-meta-analysis (\code{metafor::rma}), multinomial (\code{nnet::multinom}), or
-zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}) models, or a
-named list of models of the same kind (see \code{performance_parameters})}
+meta-analysis (\code{metafor::rma}), multinomial (\code{nnet::multinom}),
+zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
+(\code{betareg::betareg}), quantile (\code{quantreg::rq}), robust (\code{MASS::rlm},
+\code{robustbase::lmrob}), survival (\code{survival::coxph}, \code{survival::survreg}),
+ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
+(\code{geepack::geeglm}), or multivariate linear (\code{lm(cbind(y1, y2) ~ x)})
+models, or a named list of models of the same kind (see
+\code{performance_parameters})}
 
 \item{predictor_parameters}{columns to display, in order, named as in
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}}: \code{"Parameter"}, \code{"Coefficient"}, \code{"SE"},
-\code{"Std_Coefficient"} (standardized coefficient, \emph{β}), \code{"CI"}, \code{"t"},
+\code{"Std_Coefficient"} (standardized coefficient, \eqn{\beta}{beta}), \code{"CI"}, \code{"t"},
 \code{"z"}, \code{"df_error"}, \code{"p"}, and, for models with a log or logit link,
 \code{"Exp_Coefficient"} and \code{"Exp_CI"}. If named vector, column names will be vector names. Columns not present in the model output (e.g., \code{t} for a model tested with \emph{z}) are silently dropped. For lists of models, \code{NULL} (default) uses the default for each model's class. Add \code{"CI"} to show confidence intervals as [\emph{LL}, \emph{UL}] (headed, e.g., "95\% CI"), and, for \code{glm}, \code{polr}, and \code{clm} models, \code{"Exp_CI"} to show confidence intervals of exponentiated coefficients (headed, e.g., "95\% CI for \emph{OR}"). Confidence intervals are not shown by default.}
 
@@ -410,7 +415,7 @@ named list of models of the same kind (see \code{performance_parameters})}
 
 \item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, and \code{clm} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. \code{ci = .90} sets the confidence level.}
 
-\item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios). If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
+\item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios). If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
 
 \item{component_headings}{for beta regression models, if \code{TRUE} (default),
 the mean model and the precision model are each introduced by a heading
@@ -432,7 +437,7 @@ under their own headings, \code{"parametric"}, or \code{"smooth"}}
 \item{correlation_rows}{for generalized estimating equations
 (\code{geepack::geeglm}), whether the estimated parameters of the working
 correlation are shown below the coefficients. If \code{NULL} (default), they
-are shown when there is a single parameter (\emph{α} of exchangeable and
+are shown when there is a single parameter (\eqn{\alpha}{alpha} of exchangeable and
 AR(1) structures), and not for unstructured correlations, which have one
 for each pair of occasions.}
 
@@ -440,8 +445,10 @@ for each pair of occasions.}
 
 \item{variances, intercepts}{for \code{lavaan} models, if \code{TRUE}, sections for (residual) variances or intercepts are added. Both are \code{FALSE} by default. (The \code{variance} argument of \code{\link[=apa_loadings]{apa_loadings()}} is different: it adds rows for the variance explained by each factor.)}
 
-\item{ci}{confidence level of the confidence intervals (\code{"CI"} in
-\code{predictor_parameters})}
+\item{ci}{for quantile regression (\code{quantreg::rq}) and \code{lavaan} models,
+the confidence level of the intervals shown when \code{predictor_parameters}
+includes \code{"CI"} (default .95). For other models, pass \code{ci} in \code{...} to
+\code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
 
 \item{groups}{for multiple-group \code{lavaan} models, \code{"columns"} (default) shows the groups side by side, each under a column spanner, and \code{"rows"} stacks them, each under a heading row.}
 
@@ -486,11 +493,11 @@ errors.)}
 \item{quantiles}{for quantile regression models with several quantiles
 (\code{quantreg::rq(tau = c(.25, .5, .75))}), \code{"columns"} (default) to show
 each quantile's estimates side by side under a column spanner (e.g.,
-"\emph{τ} = .25"), or \code{"rows"} to stack them under heading rows}
+"\eqn{\tau}{tau} = .25"), or \code{"rows"} to stack them under heading rows}
 
-\item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^).}
+\item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^), except for models without a valid \emph{R}^2^ or nested tests: \code{R2}, \code{deltaR2}, and \code{AIC} for GAMs, \code{R1} and \code{AIC} for quantile regressions, \code{Sigma_robust} for \code{rlm}, and \code{QIC} for generalized estimating equations.}
 
-\item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"rows"} (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and Δ\emph{R}^2^) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out; \code{"columns"} (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.}
+\item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"rows"} (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out; \code{"columns"} (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.}
 }
 \value{
 \code{apa7_tbl} (tibble)
@@ -504,21 +511,21 @@ follow its parameters, and the first model is tested against a model with
 only a constant (and the random effects of mixed models). The test row is
 starred, and the note defines it. The defaults by kind of model are:\tabular{llll}{
    Models \tab Fit \tab Test of the change \tab Also \cr
-   \code{lm}; \code{glm} with an estimated dispersion \tab \emph{R}^2^ and Δ\emph{R}^2^ \tab \emph{F} \tab  \cr
-   \code{glm} with a fixed dispersion (e.g., binomial, Poisson) \tab pseudo-\emph{R}^2^ \tab likelihood ratio \emph{χ}^2^ \tab \emph{AIC} \cr
-   \code{polr}, \code{clm}, \code{multinom}, \code{betareg} \tab pseudo-\emph{R}^2^ \tab likelihood ratio \emph{χ}^2^ \tab \emph{AIC} \cr
-   \code{zeroinfl}, \code{hurdle} \tab  \tab likelihood ratio \emph{χ}^2^ \tab \emph{AIC} \cr
-   Mixed models (\code{lme4}, \code{glmmTMB}, \code{nlme}, \code{clmm}) \tab marginal and conditional \emph{R}^2^ \tab likelihood ratio \emph{χ}^2^ \tab \emph{AIC} \cr
-   \code{coxph}, \code{survreg} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \emph{χ}^2^ \tab \emph{AIC} \cr
-   \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \emph{χ}^2^ \tab  \cr
+   \code{lm}; \code{glm} with an estimated dispersion \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab \emph{F} \tab  \cr
+   \code{glm} with a fixed dispersion (e.g., binomial, Poisson) \tab pseudo-\emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
+   \code{polr}, \code{clm}, \code{multinom}, \code{betareg} \tab pseudo-\emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
+   \code{zeroinfl}, \code{hurdle} \tab  \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
+   Mixed models (\code{lme4}, \code{glmmTMB}, \code{nlme}, \code{clmm}) \tab marginal and conditional \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
+   \code{coxph}, \code{survreg} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
+   \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr
    \code{rlm} \tab robust residual scale \tab none \tab  \cr
    \code{rq} \tab \emph{R}^1^ \tab none \tab \emph{AIC} \cr
-   GEE (\code{geeglm}) \tab QIC \tab Wald \emph{χ}^2^ of the added terms \tab  \cr
-   GAMs (\code{mgcv}) \tab \emph{R}^2^ and Δ\emph{R}^2^ \tab none \tab \emph{AIC} \cr
+   GEE (\code{geeglm}) \tab QIC \tab Wald \eqn{\chi^2}{chi^2} of the added terms \tab  \cr
+   GAMs (\code{mgcv}) \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab none \tab \emph{AIC} \cr
 }
 
 
-Lists of different kinds of models get \emph{R}^2^ and Δ\emph{R}^2^. Give
+Lists of different kinds of models get \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2}. Give
 \code{performance_parameters} to choose the statistics yourself.
 
 For \code{glm} objects (including \code{MASS::glm.nb}), the test statistic is \emph{z} for families with a fixed dispersion parameter (binomial, Poisson, negative binomial) and \emph{t} for families with an estimated dispersion parameter (Gaussian, Gamma, inverse Gaussian, quasi families). Whichever statistic applies is displayed. The exponentiated coefficient column (\code{Exp_Coefficient}) is labeled \emph{OR} for logit links, \emph{IRR} for log links in count models (Poisson, quasi-Poisson, negative binomial), \emph{RR} for log links in binomial models, and Exp(\emph{B}) otherwise.
@@ -565,7 +572,7 @@ robust (sandwich) estimates, or its jackknife estimates if the model was
 fit with them (\code{std.err}). The estimated parameters of the working
 correlation are shown below the coefficients, with their standard errors
 but no tests (\code{correlation_rows}; when they are not shown, a single
-\emph{α} is given in the note). \code{\link[=apa_note]{apa_note()}} names the link, the
+\eqn{\alpha}{alpha} is given in the note). \code{\link[=apa_note]{apa_note()}} names the link, the
 working correlation, the kind of standard errors, and the numbers of
 observations and clusters. Lists of models are compared with Wald tests
 of the terms added to the previous model (from geepack's \code{anova()}) and
@@ -679,6 +686,7 @@ lm(mpg ~ cyl + wt, data = mtcars) |>
    apa_flextable()
 
 # Confidence intervals with robust (HC3) standard errors
+\donttest{
 if (requireNamespace("sandwich", quietly = TRUE)) {
   lm(mpg ~ cyl + wt, data = mtcars) |>
     apa_parameters(
@@ -686,6 +694,7 @@ if (requireNamespace("sandwich", quietly = TRUE)) {
       vcov = "HC3"
     ) |>
     apa_flextable()
+}
 }
 
 # Hierarchical regression: a list of models, with R-squared and its
@@ -697,11 +706,12 @@ models <- list(
 apa_parameters(models)
 
 # The same statistics in columns
+\donttest{
 apa_parameters(models, performance_layout = "columns")
+}
 # Logistic regression, with odds ratios
 glm(am ~ wt + hp, data = mtcars, family = binomial) |>
-   apa_parameters() |>
-   apa_flextable()
+   apa_parameters()
 \donttest{
 if (requireNamespace("betareg", quietly = TRUE)) {
   data("ReadingSkills", package = "betareg")
@@ -728,6 +738,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
 }
 }
 # Generalized estimating equations
+\donttest{
 if (requireNamespace("geepack", quietly = TRUE)) {
   data(ohio, package = "geepack")
   fit_gee <- geepack::geeglm(
@@ -738,6 +749,7 @@ if (requireNamespace("geepack", quietly = TRUE)) {
     corstr = "exchangeable"
   )
   apa_parameters(fit_gee)
+}
 }
 \donttest{
 if (requireNamespace("lavaan", quietly = TRUE)) {

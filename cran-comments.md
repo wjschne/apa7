@@ -6,8 +6,12 @@ descriptive statistics (`apa_descriptives()`), reliability
 means, contrasts, and simple slopes (`apa_means()`, `apa_contrasts()`,
 `apa_slopes()`), collinearity (`apa_collinearity()`), and meta-analyses
 (`apa_subgroups()`, `apa_publication_bias()`, and methods for 'metafor'
-models), and support for more models ('lavaan', 'glmmTMB', 'nlme',
-multinomial, zero-inflated and hurdle, and generalized additive models).
+models), and support for more models: structural equation models ('lavaan'), mixed
+models ('glmmTMB', 'nlme', and ordinal mixed models), multinomial,
+zero-inflated and hurdle, beta, quantile, robust, and survival (Cox and
+parametric) regression, generalized additive models, generalized estimating
+equations ('geepack'), and multivariate analyses of variance. Tables of nested
+models show each kind of model's own fit statistics and tests.
 Table notes can cite the articles that describe a method, with the
 references in `inst/apa7.bib`. See NEWS.md for details, including the changes
 that can affect existing tables.
@@ -22,9 +26,12 @@ that can affect existing tables.
 
 0 errors | 0 warnings | 0 notes
 
-* New packages in Suggests ('marginaleffects', 'metadat', 'metafor', 'mgcv',
-  'modelbased', 'nnet', 'pscl') are used conditionally: examples check
+* New packages in Suggests ('betareg', 'geepack', 'ggbeeswarm', 'glmmTMB',
+  'jsonlite', 'lavaan', 'lmerTest', 'marginaleffects', 'metadat', 'metafor',
+  'mgcv', 'modelbased', 'nFactors', 'nlme', 'nnet', 'pscl', 'quantreg',
+  'robustbase', 'survival') are used conditionally: examples check
   `requireNamespace()` and tests call `skip_if_not_installed()`.
+* 'correlation' and 'insight' are new in Imports.
 
 ## Reverse dependencies
 

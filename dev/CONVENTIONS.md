@@ -183,7 +183,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
 * *Also*: *AIC* where there is no change statistic, or no test.
 * The note defines the test (`test_row_definition()`) and explains the stars.
 * The columns layout keeps the defaults of apa7 0.2.0 (*R*^2^ and
-  &Delta;*R*^2^).
+  &Delta;*R*^2^), except for models without a valid *R*^2^ or nested tests
+  (GAMs, `rq`, `rlm`, and `geeglm`), which get their own fit statistics.
 
 A new model class gets an entry in `list_row_defaults()`, a stored null test
 in `stored_null_test()` if the model has one, a check that `null_model()`
@@ -312,8 +313,17 @@ get the old behavior if it changed.
 ## Open inconsistencies
 
 Each needs a decision: fix it, or record it as an exception to the rule.
-None are open. The eleven found while drafting this document were resolved
-on 2026-11-26 (see NEWS.md and the exceptions noted under the rules).
+The eleven found while drafting this document were resolved on 2026-11-26
+(see NEWS.md and the exceptions noted under the rules). The ones below were
+found in the release review of 2026-11-29, after the clear departures
+(Pillai's *V* format, the `ci`, `exponentiate`, and `fit` documentation,
+`rlang::arg_match()` for ARG-5, and a missing `clmm` list test) were fixed.
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
+| 12 | ARG-2 | Where several fits go is named and defaulted differently: `quantiles = c("columns", "rows")` (`rq`), `groups` (lavaan, columns by default), and `outcomes = c("rows", "columns")` (`mlm`). | Keep the names, which say what is laid out, and record the rule: the argument is named for what is laid out, its values are `"rows"` and `"columns"`, and the default is `"columns"` when there are usually few fits with few columns. Or make `mlm` default to `"columns"` too. |
+| 13 | ARG-2 | Switches for heading rows have three names: `component_headings` (betareg), `category_headings` (multinom), and `effect_headings` (mixed models, `clmm`); `pscl` models have heading rows but no switch. | Keep the names (each says what the headings introduce) and add `component_headings` to `pscl` models; record the pattern `<thing>_headings` under ARG-2. |
+| 14 | ARG-4, ARG-5 | `correlation_rows = NULL` (`geeglm`) and `exponentiate = NULL` (`glm` and others) use `NULL` for a choice made from the model, which ARG-5 gives to `"auto"`. | Record as an exception under ARG-4: `NULL` may also mean "decide from the model" for logical switches whose default depends on the model, as `exponentiate` has since 0.2.0. |
+| 15 | NOTE | Notes give *N* in different ways: a sentence of its own (betareg, robust, survreg, lavaan), joined to the method sentence (Cox), in parentheses (`mlm`, MANOVA), as observations in clusters (GEE), or not at all (`rq`, `clmm`). | Add a NOTE rule: *N* in a sentence of its own ("*N* = 66." or "*N* = 2,148 observations in 537 clusters."), for every model method; add it to `rq` and `clmm`. Cox keeps its joined sentence only if lists of models need it. |
+| 16 | NOTE | Link names: betareg writes them out ("complementary log-log"), GEE prints R's name (`cloglog`). | Use one helper that writes out link names for every note that names a link. |
+| 17 | ARG-2 | `ci` is a formal argument of the `rq` method, read from `...` by the `geeglm` method, and passed through `...` to parameters by the others. | Make `ci` a formal argument wherever apa7 computes the intervals itself (`rq`, `geeglm`), as for `rq`. |
