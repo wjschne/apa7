@@ -41,6 +41,18 @@ Last reviewed: 2026-11-23
 - [x] `lmerTest` ANOVA tables for mixed models (F tests with Kenward-Roger (default) or Satterthwaite df; Type III by default; partial effect sizes from *F* only on request)
 - [x] Table note helper: type of SS and sphericity correction (e.g., "Greenhouse–Geisser corrected"). See **Table notes** below.
 - [ ] Revisit generalized η² CIs if `effectsize` fixes them (they can now exclude the point estimate, so they're hidden)
+- [x] MANOVA (`manova`, `car::Anova` of `mlm` fits) (done 2026-11-29; the plan is kept for reference). Differences from the plan: partial *&eta;*^2^ is computed from the approximate *F* of the chosen statistic (for Pillai's trace, this equals effectsize's *V*/*s*), the test statistics are computed in apa7 from the SSP matrices (the approximations of `summary.manova()`), and `univariate = TRUE` returns the follow-ups instead of the multivariate table, because their columns differ. Plan (2026-11-29):
+  - Why now: `apa_anova(manova_fit)` currently goes to the `aov` method (`manova` inherits from `aov`), and `mlm` fits from `lm(cbind(y1, y2) ~ ...)` are not handled. MANOVA is common in education and psychology papers, and the table is a variant of the existing ANOVA source table.
+  - Checked (2026-11-29, `carData::Baumann`): `manova()` returns class `c("manova", "maov", "aov", "mlm", "lm")`; `summary(m)` gives Pillai's trace .41, approx. *F*(6, 124) = 5.30, *p* < .001 for `cbind(post.test.1, post.test.2, post.test.3) ~ group` (Wilks, Hotelling–Lawley, and Roy with `test =`). `lm(cbind(...) ~ group + pretest.1)` has class `c("mlm", "lm")`, and `car::Anova(ml, type = 2)` returns an `Anova.mlm` object (Pillai by default). `parameters::model_parameters()` gives Parameter, Statistic, df, df_num, df_error, *F*, *p* for both (plus a Residuals row for `manova`), and coefficients by Response for a plain `mlm`. `effectsize::eta_squared()` gives partial *&eta;*^2^ with one-sided CIs for both (`manova`: group .20; `Anova.mlm`: group .26, pretest.1 .52). `summary.aov(m)` gives the univariate ANOVA of each outcome.
+    1. `apa_anova.manova()`, `apa_anova.mlm()` (through `car::Anova()`, with `type = 2` or `3` as for `lm`), and `apa_anova.Anova.mlm()`: one row per effect with the multivariate statistic (column named for it: *V* for Pillai, *&Lambda;* for Wilks, *T* for Hotelling–Lawley, *&theta;* for Roy), approx. *F*, *df*~1~, *df*~2~, *p*, and partial *&eta;*^2^ [CI]. No Residuals row. Argument `test = c("Pillai", "Wilks", "Hotelling-Lawley", "Roy")` (ARG-2/ARG-4 style: first value is the default), passed to `summary.manova()` or `car::Anova()`.
+    2. Effect sizes from `effectsize::eta_squared()` (partial only; two-sided CIs as in the other ANOVA tables). Check that the multivariate *&eta;*^2^ matches the chosen test (effectsize computes it from *F*), and say in the note which it is.
+    3. Note (`model_sentences` or the ANOVA note helper): the test statistic, the type of sums of squares (sequential for `manova`, Type II/III for `car::Anova`), the outcomes, and *N*. Cite Pillai (1955) for the default; Wilks (1932) if `test = "Wilks"`.
+    4. Optional univariate follow-ups (`univariate = TRUE`): the ANOVA of each outcome under a heading row per outcome, reusing the `aov` table code (from `summary.aov()` for `manova`, from `car::Anova()` of each single-outcome `lm` for `mlm`). Mention in the article that follow-ups need their own error control.
+    5. References for `inst/apa7.bib` (via the apa7 Zotero collection, then copy to `vignettes/articles/apa_more.bib`) and `@references`: Pillai, K. C. S. (1955). Some new test criteria in multivariate analysis. *The Annals of Mathematical Statistics, 26*(1), 117–121. doi:10.1214/aoms/1177728599 (checked 2026-11-29). Wilks, S. S. (1932). Certain generalizations in the analysis of variance. *Biometrika, 24*(3/4), 471–494 (check DOI).
+    6. Example and article: `carData::Baumann` (66 children randomly assigned to three methods of reading instruction; Baumann, J. F., Seifert-Kessell, N., & Jones, L. A. (1992). Effect of think-aloud instruction on elementary students' comprehension monitoring abilities. *Journal of Reading Behavior, 24*(2), 143–172. doi:10.1080/10862969209547770, checked 2026-11-29, for `vignettes/articles/refs.bib`). A "Multivariate ANOVA" section in anova.qmd: the one-way MANOVA, a MANCOVA with `pretest.1` through `car::Anova()`, and the univariate follow-ups.
+    7. Tests (`test-anova.R` or `test-manova.R`): each test statistic against `summary.manova()`, Type II/III against `car::Anova()`, partial *&eta;*^2^ against effectsize, note text, univariate follow-ups, names with spaces, carData/car skips; NEWS under "New models"; DOC references (DOC-5).
+    8. Not included: repeated-measures MANOVA (`car::Anova(idata =, idesign =)`), discriminant function follow-ups, and Box's *M* test.
+  - Effort: about a day.
 
 ### 2. htest objects
 
@@ -153,7 +165,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `aareg`
 - [x] `afex_aov`: `apa_anova()`, `apa_parameters()`
 - [ ] `AKP`
-- [ ] `Anova.mlm`
+- [x] `Anova.mlm`
 - [ ] `anova.rms`
 - [x] `aov`: `apa_anova()`, `apa_parameters()`
 - [x] `aovlist`: `apa_anova()`, `apa_parameters()`
@@ -283,7 +295,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `lqm`
 - [ ] `lqmm`
 - [ ] `lrm`
-- [ ] `manova`
+- [x] `manova`
 - [ ] `MANOVA`
 - [ ] `marginaleffects`
 - [ ] `marginaleffects.summary`
@@ -314,7 +326,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `mjoint`
 - [ ] `mle`
 - [ ] `mle2`
-- [ ] `mlm`: inherits from `lm`; `apa_anova()` gives an error for multivariate models
+- [x] `mlm`: MANOVA tables with `apa_anova()` (`apa_parameters()` coefficients by outcome not yet)
 - [ ] `mlogit`
 - [ ] `mmclogit`
 - [ ] `mmlogit`

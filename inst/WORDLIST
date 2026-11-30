@@ -50,8 +50,8 @@ CFI
 Cheung
 citeproc
 Citeproc
-CLI
 cli
+CLI
 Clogg
 communalities
 Communalities
@@ -118,6 +118,7 @@ Hofmann's
 Holm
 Holm's
 Holzinger
+Hotelling
 Huynh
 intraclass
 IQs
@@ -134,6 +135,7 @@ Labour
 Lakens
 lavaan
 lavaan's
+Lawley
 Lawley's
 Lifecycle
 lme
@@ -175,6 +177,8 @@ Pandoc's
 PargraphComprehension
 pbkrtest
 Pelham
+Pillai
+Pillai's
 Piscitello
 pmatrix
 Polychoric
@@ -248,6 +252,8 @@ vmatrix
 Vmatrix
 von
 Welch's
+Wilks
+Wilks's
 WLSMV
 Woodruff
 yaml

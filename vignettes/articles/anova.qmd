@@ -376,6 +376,61 @@ fit_ancova <- lm(conformity ~ `Authoritarianism Score` + `Partner Status`, data 
 apa_anova(fit_ancova, type = 2)
 ```
 
+# Multivariate Analysis of Variance
+
+A multivariate analysis of variance (MANOVA) tests effects on several outcomes at once. In the `Baumann` data set from the carData package, 66 children were randomly assigned to one of three methods of teaching reading comprehension, and their comprehension was measured with three tests after instruction [@baumannEffectThinkAloudInstruction1992]. Fit the model with `manova()`, with the outcomes in `cbind()`:
+
+```{r}
+#| label: tbl-manova
+#| tbl-cap: "Multivariate Analysis of Variance of Reading Comprehension by Instructional Method"
+d_baumann <- carData::Baumann |>
+  rename(
+    Method = group,
+    Pretest = pretest.1,
+    `Error Detection` = post.test.1,
+    `Comprehension Questions` = post.test.2,
+    `Cloze Test` = post.test.3
+  ) |>
+  mutate(Method = factor(Method, labels = c("Basal", "DRTA", "Strategy")))
+
+fit_manova <- manova(
+  cbind(`Error Detection`, `Comprehension Questions`, `Cloze Test`) ~ Method,
+  data = d_baumann
+)
+apa_anova(fit_manova)
+```
+
+The table shows Pillai's trace (*V*), the default in `summary.manova()` and `car::Anova()`, with its approximate *F* test and partial *&eta;*^2^. Use `test = "Wilks"`, `"Hotelling-Lawley"`, or `"Roy"` for the other statistics. The note names the statistic and the outcomes:
+
+```{r}
+#| label: manova-note
+apa_note(apa_anova(fit_manova))
+```
+
+## Multivariate analysis of covariance
+
+To control for a covariate, fit the model with `lm()`. As with univariate models, `type = 2` or `type = 3` gives tests from `car::Anova()`, and `car::Anova()` tables can be passed to `apa_anova()` directly:
+
+```{r}
+#| label: tbl-mancova
+#| tbl-cap: "Multivariate Analysis of Covariance of Reading Comprehension by Instructional Method, Controlling for Pretest Scores"
+fit_mancova <- lm(
+  cbind(`Error Detection`, `Comprehension Questions`, `Cloze Test`) ~ Method + Pretest,
+  data = d_baumann
+)
+apa_anova(fit_mancova, type = 2, test = "Wilks")
+```
+
+## Univariate follow-ups
+
+With `univariate = TRUE`, the table shows the ANOVA of each outcome under its own heading. These tests are not protected by the multivariate test, so control their error rate yourself (e.g., by testing each at .05 / 3).
+
+```{r}
+#| label: tbl-manova-univariate
+#| tbl-cap: "Univariate Analyses of Variance of Each Reading Comprehension Measure by Instructional Method"
+apa_anova(fit_manova, univariate = TRUE)
+```
+
 # Repeated-Measures Designs
 
 ## Error strata with `aov`

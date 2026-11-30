@@ -217,10 +217,12 @@ anova_note_record <- function(
   corrected_factors = character(0),
   mixed = FALSE,
   df_method = NA,
-  effect_size_header = NULL
+  effect_size_header = NULL,
+  model_sentences = NULL
 ) {
   list(
     table = "anova",
+    model_sentences = model_sentences,
     ss_type = ss_type,
     correction = correction,
     corrected_factors = corrected_factors,
@@ -291,7 +293,8 @@ abbreviation_sentence <- function(abbreviations) {
 #' @keywords internal
 #' @noRd
 anova_note_sentences <- function(record) {
-  sentences <- character(0)
+  # Sentences about the model (e.g., multivariate tests)
+  sentences <- as.character(record$model_sentences)
 
   # Sums of squares (mixed models: type of tests)
   if (isTRUE(record$mixed) && !is.null(record$ss_type) && !is.na(record$ss_type)) {

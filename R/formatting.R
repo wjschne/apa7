@@ -1565,6 +1565,34 @@ the$columns <- list(
     latex = "Variable",
     formatter = the$variable_name_formatter
   ),
+  Pillai = column_format(
+    name = "Pillai",
+    header = "*V*",
+    latex = "$V$",
+    formatter = the$trim_leading_zero,
+    abbreviation = paste0("Pillai's trace ", cite("pillaiNewTestCriteria1955"))
+  ),
+  Wilks = column_format(
+    name = "Wilks",
+    header = "*&Lambda;*",
+    latex = "$\\Lambda$",
+    formatter = the$trim_leading_zero,
+    abbreviation = paste0("Wilks's lambda ", cite("wilksCertainGeneralizationsAnalysis1932"))
+  ),
+  Hotelling_Lawley = column_format(
+    name = "Hotelling_Lawley",
+    header = "*T*",
+    latex = "$T$",
+    formatter = the$number_formatter,
+    abbreviation = paste0("Hotelling", intToUtf8(8211), "Lawley trace")
+  ),
+  Roy = column_format(
+    name = "Roy",
+    header = "*&Theta;*",
+    latex = "$\\Theta$",
+    formatter = the$number_formatter,
+    abbreviation = "Roy's largest root"
+  ),
   phi = column_format(
     name = "phi",
     header = "&phi;",

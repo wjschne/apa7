@@ -2,7 +2,7 @@
 #'
 #' Makes an analysis of variance source table with sums of squares, degrees of freedom, mean squares, *F* tests, *p*-values, and effect sizes. Values come from [parameters::model_parameters()], and effect sizes come from the `effectsize` package (e.g., [effectsize::eta_squared()]).
 #'
-#' @param fit an `aov` or `lm` model, a repeated-measures `aov` model with an `Error()` term (class `aovlist`), an `afex` model (class `afex_aov`), a linear mixed model from `lme4::lmer()` or `lmerTest::lmer()`, or an ANOVA table from [stats::anova()], `car::Anova()`, or lmerTest's `anova()`.
+#' @param fit an `aov` or `lm` model, a repeated-measures `aov` model with an `Error()` term (class `aovlist`), an `afex` model (class `afex_aov`), a linear mixed model from `lme4::lmer()` or `lmerTest::lmer()`, a multivariate model from [stats::manova()] or from [stats::lm()] with several outcomes (class `mlm`), or an ANOVA table from [stats::anova()], `car::Anova()`, or lmerTest's `anova()`.
 #' @param anova_parameters columns to display. `"Effect_Size"` stands for whichever effect size `effect_size`, `partial`, and `generalized` select, and `"CI"` adds its confidence interval as \[*LL*, *UL*\]. Columns not in the ANOVA table are silently dropped.
 #' @param effect_size effect size to display: `"eta"` (\eqn{\eta^2}{eta^2}, default), `"omega"` (\eqn{\omega^2}{omega^2}), or `"epsilon"` (\eqn{\epsilon^2}{epsilon^2}). If `NULL`, no effect size is computed.
 #' @param partial if `TRUE` (default), partial effect sizes (e.g., \eqn{\eta^2_p}{eta^2_p}) are displayed. For one-way designs, partial and non-partial effect sizes are the same.
@@ -120,10 +120,6 @@ apa_anova.lm <- function(
       i = "For generalized linear models, use {.fn apa_parameters} or {.fn apa_performance_comparison}."
     ))
   }
-  if (inherits(fit, "mlm")) {
-    cli::cli_abort("{.fn apa_anova} does not support multivariate linear models.")
-  }
-
   type <- anova_ss_type(type)
   if (type == 1) {
     tab <- if (inherits(fit, "aov")) fit else stats::anova(fit)
@@ -655,7 +651,7 @@ apa_anova_mixed <- function(
 apa_anova.default <- function(fit, ...) {
   cli::cli_abort(c(
     "{.fn apa_anova} does not support objects of class {.cls {class(fit)}}.",
-    i = "Supported objects are {.cls aov} and {.cls lm} models, repeated-measures {.cls aov} models, afex models, linear mixed models (lme4 and lmerTest), and ANOVA tables from {.fn stats::anova}, {.fn car::Anova}, or lmerTest."
+    i = "Supported objects are {.cls aov} and {.cls lm} models, repeated-measures {.cls aov} models, afex models, linear mixed models (lme4 and lmerTest), multivariate models ({.cls manova} and {.cls mlm}), and ANOVA tables from {.fn stats::anova}, {.fn car::Anova}, or lmerTest."
   ))
 }
 
