@@ -1586,6 +1586,27 @@ the$columns <- list(
     formatter = the$number_formatter,
     abbreviation = paste0("Hotelling", intToUtf8(8211), "Lawley trace")
   ),
+  QIC = column_format(
+    name = "QIC",
+    header = "*QIC*",
+    latex = "$QIC$",
+    formatter = the$number_formatter,
+    abbreviation = paste0("quasi-likelihood under the independence model criterion ", cite("panAkaikesInformationCriterion2001"))
+  ),
+  QICu = column_format(
+    name = "QICu",
+    header = "*QIC*~u~",
+    latex = "$QIC_u$",
+    formatter = the$number_formatter,
+    abbreviation = "QIC without its penalty for the working correlation (for comparing mean models)"
+  ),
+  CIC = column_format(
+    name = "CIC",
+    header = "*CIC*",
+    latex = "$CIC$",
+    formatter = the$number_formatter,
+    abbreviation = "correlation information criterion"
+  ),
   Roy = column_format(
     name = "Roy",
     header = "*&Theta;*",

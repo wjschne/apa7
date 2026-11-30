@@ -53,6 +53,7 @@ Suggests:
     conflicted,
     forcats,
     fresh,
+    geepack,
     ggbeeswarm,
     ggplot2,
     glmmTMB,

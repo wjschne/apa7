@@ -42,6 +42,10 @@ list_row_defaults <- function(models) {
   if (all_of_class(c("zeroinfl", "hurdle"))) {
     return(list(fit = character(0), test = "chisq", extra = "AIC"))
   }
+  # GEE models have no likelihood: QIC and Wald tests of the added terms
+  if (all_of_class("geeglm")) {
+    return(list(fit = "QIC", test = "gee", extra = character(0)))
+  }
   if (all_of_class("glm")) {
     if (all(purrr::map_lgl(models, has_fixed_dispersion))) {
       return(list(fit = "R2", test = "chisq", extra = "AIC"))
@@ -59,7 +63,7 @@ list_row_defaults <- function(models) {
 #'
 #' Each model is tested against the one before it, and the first against a
 #' model with only a constant (and the random effects of mixed models).
-#' @param test `"F"`, `"chisq"`, or `"wald"`
+#' @param test `"F"`, `"chisq"`, `"wald"`, or `"gee"`
 #' @returns tibble with `statistic`, `df1`, `df2` (`NA` except for *F*), and
 #'   `p`, one row per model (`NA` where a test could not be computed)
 #' @keywords internal
@@ -81,6 +85,9 @@ pairwise_tests <- function(models, test) {
     {
       if (test == "wald") {
         w <- lmrob_wald_tests(models)
+        tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
+      } else if (test == "gee") {
+        w <- gee_wald_tests(models)
         tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
       } else if (test == "chisq") {
         t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
@@ -160,6 +167,10 @@ null_lrt <- function(null_fit, fit) {
 #' @keywords internal
 #' @noRd
 stored_null_test <- function(fit, test) {
+  # GEE models have no likelihood or deviance test, so the null model is refit
+  if (inherits(fit, "geeglm")) {
+    return(NULL)
+  }
   if (inherits(fit, c("coxph"))) {
     lt <- summary(fit)$logtest
     return(tibble::tibble(statistic = unname(lt[["test"]]), df1 = unname(lt[["df"]]), df2 = NA_real_, p = unname(lt[["pvalue"]])))
@@ -282,7 +293,8 @@ test_row_definition <- function(test, mixed) {
   kind <- switch(test,
     F = "test",
     chisq = "likelihood ratio test",
-    wald = "robust Wald test"
+    wald = "robust Wald test",
+    gee = "Wald test"
   )
   symbol <- if (test == "F") "*F*" else "*&chi;*^2^"
   stats::setNames(

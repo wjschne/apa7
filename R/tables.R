@@ -1441,6 +1441,7 @@ align_padded_columns <- function(
 #' | `lmrob` | robust *R*^2^ and its change | robust Wald *&chi;*^2^ | |
 #' | `rlm` | robust residual scale | none | |
 #' | `rq` | *R*^1^ | none | *AIC* |
+#' | GEE (`geeglm`) | QIC | Wald *&chi;*^2^ of the added terms | |
 #' | GAMs (`mgcv`) | *R*^2^ and &Delta;*R*^2^ | none | *AIC* |
 #'
 #' Lists of different kinds of models get *R*^2^ and &Delta;*R*^2^. Give
@@ -2837,6 +2838,15 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
+  # GEE models: compared by QIC (with Wald tests in the rows layout)
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, "geeglm")))) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- "QIC"
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
 
   # In rows, each kind of model has its own default statistics, with the test
   # of the change starred (CONVENTIONS.md, TAB-7)
@@ -3320,6 +3330,10 @@ use_pseudo_r2 <- function(data, column_formats) {
 #' @keywords internal
 #' @noRd
 has_fixed_dispersion <- function(fit) {
+  # GEE models have no likelihood, so they get no likelihood ratio tests
+  if (inherits(fit, "geeglm")) {
+    return(FALSE)
+  }
   # Nested mixed models are also compared with likelihood ratio tests
   if (inherits(fit, c("polr", "clm", "multinom", "zeroinfl", "hurdle", "merMod", "glmmTMB", "lme", "clmm", "coxph", "survreg", "betareg"))) {
     return(TRUE)
@@ -3449,6 +3463,15 @@ apa_performance_comparison <- function(
   if (is_rlm && (is.null(metrics) || any(metrics == "all"))) {
     metrics <- "Sigma_robust"
   }
+  # GEE models: QIC and Wald tests of the added terms (no likelihood)
+  is_gee <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "geeglm")))
+  if (is_gee) {
+    if (is.null(metrics)) {
+      metrics <- c("QIC", "Chi2", "df", "p")
+    } else if (any(metrics == "all")) {
+      metrics <- c("QIC", "QICu", "CIC", "Chi2", "df", "p")
+    }
+  }
   if (is.null(metrics)) {
     metrics <- if (use_lrt) {
       c("R2", "deltaR2", conditional_r2, "Chi2", "df", "p")
@@ -3478,6 +3501,13 @@ apa_performance_comparison <- function(
   if (is_rq) {
     cp <- dplyr::bind_rows(purrr::map(models, rq_performance))
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "rq", .before = 1)
+  } else if (is_gee) {
+    rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")
+    cp <- dplyr::bind_cols(
+      dplyr::bind_rows(purrr::map(models, gee_performance)),
+      gee_wald_tests(models)
+    )
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "geeglm", .before = 1)
   } else if (is_rlm || is_lmrob) {
     cp <- dplyr::bind_rows(purrr::map(models, robust_performance))
     if (is_lmrob) {

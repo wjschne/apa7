@@ -390,6 +390,59 @@ apa_performance_comparison(
 )
 ```
 
+# Generalized Estimating Equations
+
+Generalized estimating equations (GEE) model clustered or repeated observations without random effects [@liangLongitudinalDataAnalysis1986]. The coefficients are population-average effects, and the standard errors are robust to misspecifying the correlation of observations within a cluster (the working correlation). In the `ohio` data set from the geepack package, 537 children were checked for wheezing at ages 7, 8, 9, and 10, and the data record whether their mothers smoked:
+
+```{r}
+#| label: tbl-gee
+#| tbl-cap: "Generalized Estimating Equations Predicting Wheezing From Age and Maternal Smoking"
+library(geepack)
+d_ohio <- geepack::ohio |>
+  mutate(Age = age + 9, `Maternal Smoking` = smoke)
+
+gee_age <- geeglm(
+  resp ~ Age,
+  id = id,
+  data = d_ohio,
+  family = binomial,
+  corstr = "exchangeable"
+)
+gee_smoking <- geeglm(
+  resp ~ Age + `Maternal Smoking`,
+  id = id,
+  data = d_ohio,
+  family = binomial,
+  corstr = "exchangeable"
+)
+apa_parameters(gee_smoking)
+```
+
+The table shows odds ratios with robust standard errors and Wald *z* tests, and the estimated working correlation (*&alpha;*) below the coefficients. Unstructured working correlations, which have a parameter for each pair of occasions, are left out unless `correlation_rows = TRUE`. The note names the link, the working correlation, the kind of standard errors, and the numbers of observations and clusters:
+
+```{r}
+#| label: gee-note
+apa_note(apa_parameters(gee_smoking))
+```
+
+GEE models have no likelihood, so they have no *AIC* or likelihood-based *R*^2^. `apa_performance()` gives QIC and QIC~u~ instead [@panAkaikesInformationCriterion2001]:
+
+```{r}
+#| label: tbl-gee-performance
+#| tbl-cap: "Fit of the Generalized Estimating Equations Model"
+apa_performance(gee_smoking)
+```
+
+A list of models shows each model's QIC and a Wald test of the terms it adds to the previous model. The first model is tested against a model with only a constant:
+
+```{r}
+#| label: tbl-gee-list
+#| tbl-cap: "Generalized Estimating Equations Predicting Wheezing, Adding Maternal Smoking"
+apa_parameters(list(Age = gee_age, `Age and smoking` = gee_smoking))
+```
+
+For logit and log links, GEE and mixed-model coefficients answer different questions. GEE odds ratios compare the average odds of groups of children, while the odds ratios of a mixed model compare children with the same random effects, and they are usually further from 1.
+
 # References
 
 ::: {#refs}

@@ -100,6 +100,8 @@ flextable's
 formatter
 formatters
 ftExtra
+geepack
+geepack's
 Geisser
 getter
 ggdiagram
@@ -108,6 +110,7 @@ Gnagy
 Gohel
 Greiner
 gtsummary
+Halekoh
 Hartung
 Heijmans
 heteroskedasticity
@@ -115,6 +118,7 @@ Hochberg
 Hoeffding's
 Hofmann
 Hofmann's
+Højsgaard
 Holm
 Holm's
 Holzinger
@@ -137,6 +141,7 @@ lavaan
 lavaan's
 Lawley
 Lawley's
+Liang
 Lifecycle
 lme
 lmer
@@ -151,6 +156,7 @@ Mdn
 metadat
 metafor
 midcorrelation
+misspecifying
 MLM
 MLR
 modelbased
@@ -186,6 +192,7 @@ pscl
 Psychometrika
 psychTools
 purrr
+QIC
 quantile's
 quantreg's
 ragg
@@ -257,8 +264,10 @@ Wilks's
 WLSMV
 Woodruff
 yaml
+Yan
 Yohai
 Zarembka
+Zeger
 Zotero
 Zotero's
 α
