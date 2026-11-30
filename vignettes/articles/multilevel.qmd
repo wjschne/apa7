@@ -138,7 +138,7 @@ apa_performance(sleep2)
 
 ## Comparing models
 
-A list of mixed models is compared with likelihood ratio tests, and the marginal and conditional *R*^2^ and their changes go in rows below each model's random effects. When the models differ in their fixed effects, the likelihood ratio test is based on maximum likelihood rather than restricted maximum likelihood (REML) estimates, as it should be.
+A list of mixed models is compared with likelihood ratio tests. The marginal and conditional *R*^2^, the likelihood ratio *&chi;*^2^ of the change (starred), and *AIC* go in rows below each model's random effects. The first model is tested against a model with only a constant and the same random effects. When the models differ in their fixed effects, the likelihood ratio test is based on maximum likelihood rather than restricted maximum likelihood (REML) estimates, as it should be.
 
 ```{r}
 #| label: tbl-sleep-list

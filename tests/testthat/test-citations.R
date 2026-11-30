@@ -189,7 +189,7 @@ test_that("named procedures are cited as keys in keys mode", {
     fixed = TRUE
   )
   expect_match(
-    apa_note(apa_parameters(list(g0, g1))),
+    apa_note(apa_parameters(list(g0, g1), performance_layout = "columns")),
     "&Delta;*R*^2^~Tjur~ = change in *R*^2^~Tjur~",
     fixed = TRUE
   )

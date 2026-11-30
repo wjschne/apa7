@@ -1423,7 +1423,28 @@ align_padded_columns <- function(
 #' @param column_formats [column_formats()] object to format columns. If `NULL` (default), the column formats set with [apa7_defaults()].
 #' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
 #' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, and `clm` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. `ci = .90` sets the confidence level.
-#' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, `R2` and `deltaR2`; for lists of mixed models (`lme4`), the default also includes the conditional *R*^2^ and its change (`R2_conditional`, `deltaR2_conditional`), and `R2` is the marginal *R*^2^.
+#' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^).
+#' @details
+#' For lists of models in rows (the default layout), each model's statistics
+#' follow its parameters, and the first model is tested against a model with
+#' only a constant (and the random effects of mixed models). The test row is
+#' starred, and the note defines it. The defaults by kind of model are:
+#'
+#' | Models | Fit | Test of the change | Also |
+#' |---|---|---|---|
+#' | `lm`; `glm` with an estimated dispersion | *R*^2^ and &Delta;*R*^2^ | *F* | |
+#' | `glm` with a fixed dispersion (e.g., binomial, Poisson) | pseudo-*R*^2^ | likelihood ratio *&chi;*^2^ | *AIC* |
+#' | `polr`, `clm`, `multinom`, `betareg` | pseudo-*R*^2^ | likelihood ratio *&chi;*^2^ | *AIC* |
+#' | `zeroinfl`, `hurdle` | | likelihood ratio *&chi;*^2^ | *AIC* |
+#' | Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio *&chi;*^2^ | *AIC* |
+#' | `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio *&chi;*^2^ | *AIC* |
+#' | `lmrob` | robust *R*^2^ and its change | robust Wald *&chi;*^2^ | |
+#' | `rlm` | robust residual scale | none | |
+#' | `rq` | *R*^1^ | none | *AIC* |
+#' | GAMs (`mgcv`) | *R*^2^ and &Delta;*R*^2^ | none | *AIC* |
+#'
+#' Lists of different kinds of models get *R*^2^ and &Delta;*R*^2^. Give
+#' `performance_parameters` to choose the statistics yourself.
 #' @param performance_layout for lists of models, where the model comparison metrics go: `"rows"` (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., *R*^2^ and &Delta;*R*^2^) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in *R*^2^ of the first model) are left out; `"columns"` (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.
 #'
 #' @return `apa7_tbl` (tibble)
@@ -2770,6 +2791,8 @@ apa_parameters.list <- function(
   # Prevent warnings
   Model <- NULL
   performance_layout <- match.arg(performance_layout)
+  performance_missing <- missing(performance_parameters)
+  starred_missing <- missing(starred)
 
   # Mixed models also show the conditional R2 and its change by default
   if (
@@ -2810,6 +2833,18 @@ apa_parameters.list <- function(
       performance_parameters <- c("R1", "AIC")
     }
     if (missing(starred)) {
+      starred <- NA
+    }
+  }
+
+  # In rows, each kind of model has its own default statistics, with the test
+  # of the change starred (CONVENTIONS.md, TAB-7)
+  row_defaults <- if (performance_layout == "rows" && performance_missing) {
+    list_row_defaults(fit)
+  }
+  if (!is.null(row_defaults)) {
+    performance_parameters <- c(row_defaults$fit, row_defaults$extra)
+    if (starred_missing) {
       starred <- NA
     }
   }
@@ -2879,7 +2914,23 @@ apa_parameters.list <- function(
           d_fit[[2]] <- labels
         }
       }
-      d_fit <- performance_rows(d_fit, comparison) |>
+      tests <- NULL
+      if (!is.null(row_defaults$test)) {
+        tests <- test_rows(
+          change_tests(unname(fit), row_defaults$test),
+          names(fit),
+          row_defaults$test
+        )
+      }
+      extra_headers <- vapply(
+        row_defaults$extra,
+        \(m) {
+          f <- note_formats[[m]] %||% the$columns[[m]]
+          if (is.null(f)) m else f@header
+        },
+        character(1)
+      )
+      d_fit <- performance_rows(d_fit, comparison, tests = tests, after_tests = extra_headers) |>
         flextable::as_grouped_data(groups = "Model") |>
         dplyr::mutate(dplyr::across(.cols = dplyr::where(is.character), \(x) dplyr::replace_values(x, from = NA, to = "")))
     } else {
@@ -2901,12 +2952,22 @@ apa_parameters.list <- function(
     attr(d_fit, "no_format_columns") <- colnames(d_fit)[2]
   }
 
-  attr(d_fit, "apa_note") <- merge_parameters_note_records(
+  record <- merge_parameters_note_records(
     purrr::map(model_tables, \(x) attr(x, "apa_note", exact = TRUE)),
     performance = if (show_performance) performance_parameters,
     performance_starred = show_performance && any(starred %in% performance_parameters),
     column_formats = note_formats
   )
+  # The test rows are defined, and their stars explained
+  if (show_performance && performance_layout == "rows" && !is.null(row_defaults$test)) {
+    mixed <- all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
+    record$abbreviations <- combine_abbreviations(
+      record$abbreviations,
+      test_row_definition(row_defaults$test, mixed)
+    )
+    record$performance_starred <- TRUE
+  }
+  attr(d_fit, "apa_note") <- record
   as_apa7_tbl(d_fit)
 }
 
@@ -2923,7 +2984,7 @@ apa_parameters.list <- function(
 #' @returns `d_fit` with the rows added, in the order of the models
 #' @keywords internal
 #' @noRd
-performance_rows <- function(d_fit, comparison) {
+performance_rows <- function(d_fit, comparison, tests = NULL, after_tests = character(0)) {
   label_column <- colnames(d_fit)[2]
   value_column <- colnames(d_fit)[3]
   statistics <- setdiff(colnames(comparison), "Model")
@@ -2937,6 +2998,12 @@ performance_rows <- function(d_fit, comparison) {
       label = names(values),
       value = unname(as.character(values))
     )
+    # The test of the change goes after the fit statistics and before the
+    # information criteria (e.g., AIC)
+    if (!is.null(tests)) {
+      after <- rows$label %in% after_tests
+      rows <- dplyr::bind_rows(rows[!after, ], tests[tests$Model == model, ], rows[after, ])
+    }
     names(rows) <- c("Model", label_column, value_column)
     dplyr::bind_rows(d_fit[d_fit$Model == model, , drop = FALSE], rows)
   })
@@ -3467,6 +3534,15 @@ apa_performance_comparison <- function(
       dplyr::left_join(t_nested, by = dplyr::join_by(Name, Model))
   } else {
     cp <- muffle_backtick_warning(performance::performance(.dots[[1]], metrics = "all"))
+  }
+
+  # Survival models: the concordance index of each model
+  if (
+    "Concordance" %in% metrics &&
+      all(purrr::map_lgl(models, \(m) inherits(m, c("coxph", "survreg"))))
+  ) {
+    rlang::check_installed("survival", reason = "for the concordance of survival models.")
+    cp$Concordance <- purrr::map_dbl(models, \(m) unname(survival::concordance(m)$concordance))
   }
 
   starred <- starred[starred %in% colnames(cp)]

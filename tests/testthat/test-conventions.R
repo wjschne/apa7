@@ -183,3 +183,17 @@ test_that("CODE-2: errors, warnings, and messages use cli", {
     expect_false(any(grepl(base_call, code)), label = f)
   }
 })
+
+test_that("TAB-7: every kind of model with default rows is in the apa_parameters() Details", {
+  code <- paste(deparse(get("list_row_defaults", ns)), collapse = " ")
+  calls <- regmatches(code, gregexpr("all_of_class[(][^)]*[)]", code))[[1]]
+  classes <- unique(unlist(regmatches(calls, gregexpr('"[A-Za-z_.]+"', calls))))
+  classes <- gsub('"', "", classes)
+  details <- rd_section(rd_for("apa_parameters"), "\\details")
+  # Mixed models are named by package in the table (lme4, glmmTMB, nlme)
+  named_by_package <- c(merMod = "lme4", lme = "nlme", gam = "mgcv")
+  for (cls in classes) {
+    name <- if (cls %in% names(named_by_package)) named_by_package[[cls]] else cls
+    expect_match(details, name, fixed = TRUE, label = cls)
+  }
+})

@@ -128,7 +128,10 @@ test_that("apa_note describes lists of models", {
   f2 <- lm(mpg ~ wt + hp, data = mtcars)
   expect_equal(
     apa_note(apa_parameters(list(f1, f2)), collapse = NULL),
-    c("&beta; = standardized coefficient; &Delta;*R*^2^ = change in *R*^2^.", star_note)
+    c(
+      "&beta; = standardized coefficient; &Delta;*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant).",
+      star_note
+    )
   )
   # No model comparison columns, no stars
   expect_equal(

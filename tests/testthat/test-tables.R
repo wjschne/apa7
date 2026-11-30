@@ -175,7 +175,7 @@ test_that("apa_parameters.list handles lists of glm models", {
   # Default performance parameters use the pseudo-R2, in rows by default
   result <- apa_parameters(fits)
   labels <- trimws(result$Variable, whitespace = "[\\h\\v]")
-  expect_true(all(c("*R*^2^~Tjur~", "&Delta;*R*^2^~Tjur~") %in% labels))
+  expect_true(all(c("*R*^2^~Tjur~", "*&chi;*^2^(1)", "*AIC*") %in% labels))
   expect_no_error(apa_flextable(result))
 })
 
@@ -526,7 +526,12 @@ test_that("performance_layout = 'rows' puts R2 and its change below each model",
   expect_equal(sum(labels == "&Delta;*R*^2^"), 2)
   heading <- which(rows$Model != "")
   block2 <- labels[heading[2]:(heading[3] - 1)]
-  expect_equal(utils::tail(block2, 2), c("*R*^2^", "&Delta;*R*^2^"))
+  expect_equal(utils::tail(block2, 3), c("*R*^2^", "&Delta;*R*^2^", "*F*(1, 29)"))
+  # Model 1 is tested against a model with only a constant: its overall F
+  overall <- summary(m1)$fstatistic
+  expect_true("*F*(1, 30)" %in% labels[heading[1]:(heading[2] - 1)])
+  f_rows <- strip_spaces(rows[["*B*"]][startsWith(labels, "*F*(")])
+  expect_equal(f_rows[1], paste0(sprintf("%.2f", overall[["value"]]), "^\\*\\*\\*^"))
   # Values are those of the columns layout, in the first value column
   r2_rows <- strip_spaces(rows[["*B*"]][labels == "*R*^2^"])
   expect_equal(r2_rows, strip_spaces(columns[["*R*^2^"]][columns$Model != ""]))
@@ -557,8 +562,15 @@ test_that("performance_layout = 'rows' puts metrics after random effects", {
   residual <- which(block2 == "Residual")
   expect_equal(
     block2[(residual + 1):length(block2)],
-    c("*R*^2^~marginal~", "&Delta;*R*^2^~marginal~", "*R*^2^~conditional~", "&Delta;*R*^2^~conditional~")
+    c("*R*^2^~marginal~", "*R*^2^~conditional~", "*&chi;*^2^(1)", "*AIC*")
   )
+  # The test of the change matches a likelihood ratio test
+  chisq <- 2 * (as.numeric(stats::logLik(m1)) - as.numeric(stats::logLik(m0)))
+  values <- strip_spaces(result[["*B*"]][labels == "*&chi;*^2^(1)"])
+  # The value is followed by its stars (e.g., "116.46^\*\*\*^")
+  # Model 1 has only a constant, so it is not tested against itself
+  expect_length(values, 1)
+  expect_equal(sub("\\^.*$", "", values), sprintf("%.2f", chisq))
   expect_no_error(apa_flextable(result))
 })
 

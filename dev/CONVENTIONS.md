@@ -26,6 +26,7 @@ For a new table function (or a new method of an existing one):
 - [ ] Note sentences cite methods through `inst/apa7.bib` ([NOTE](#table-notes-and-citations)), and the help page lists them under `@references` ([DOC-5](#documentation))
 - [ ] Help page: description, Details for anything with several steps, examples that run ([DOC](#documentation))
 - [ ] Listed in the `apa7_tbl` help page, in `apa_note()`'s error message, and in `_pkgdown.yml`
+- [ ] Lists of models: default rows in `list_row_defaults()`, model 1's test, and the table in the Details of `apa_parameters()` ([TAB-7](#tables))
 - [ ] Tests, including note text and missing-package skips ([TEST](#tests))
 - [ ] NEWS entry under the right heading ([NEWS](#news))
 
@@ -157,6 +158,38 @@ abbreviation, an `abbreviation` that `apa_note()` defines.
   `apa_performance_comparison()`.
 * *Mixed models*: "Fixed effects" and "Random effects" heading rows, random
   effects as *SD*s and correlations by default, one subheading per cluster.
+
+**TAB-7: Lists of models in rows show fit, the test of the change, and an
+information criterion.** For `apa_parameters()` lists in the rows layout
+(the default), each kind of model has default statistics in
+`list_row_defaults()` (`R/list_rows.R`), listed in the Details of
+`apa_parameters()`:
+
+* *Fit*: the model's fit, and its change where it is a proportion of
+  variance (*R*^2^ and &Delta;*R*^2^ for linear models, Gaussian GLMs, robust
+  regressions, and GAMs; a pseudo-*R*^2^ alone otherwise, because changes in
+  pseudo-*R*^2^ are not what the test examines).
+* *Test*: the test of the change from the previous model, one row per model,
+  with its degrees of freedom in the label ("*F*(1, 29)", "*&chi;*^2^(2)").
+  *F* for models with an estimated dispersion, likelihood ratio *&chi;*^2^ for
+  likelihood-based models, robust Wald *&chi;*^2^ for `lmrob`, and none where
+  nested tests are not valid (GAMs, `rq`, `rlm`). The stars go on this row,
+  not on &Delta;*R*^2^, and there is no *p* row.
+* *First model*: tested against a model with only a constant (and the random
+  effects of mixed models), from what the model stores where it can (the
+  overall *F* of `lm`, the deviances of `glm`, the tests stored by `coxph`
+  and `survreg`); otherwise by refitting that model to the same cases. A first
+  model that already has only a constant has no test row.
+* *Also*: *AIC* where there is no change statistic, or no test.
+* The note defines the test (`test_row_definition()`) and explains the stars.
+* The columns layout keeps the defaults of apa7 0.2.0 (*R*^2^ and
+  &Delta;*R*^2^).
+
+A new model class gets an entry in `list_row_defaults()`, a stored null test
+in `stored_null_test()` if the model has one, a check that `null_model()`
+can refit it, a row in the table in the Details of `apa_parameters()`, and a
+test of its default rows. *Checked* (a test covers the default rows of each
+kind of model).
 
 ## Formatting values
 

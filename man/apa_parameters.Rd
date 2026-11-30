@@ -450,7 +450,7 @@ errors.)}
 each quantile's estimates side by side under a column spanner (e.g.,
 "\emph{τ} = .25"), or \code{"rows"} to stack them under heading rows}
 
-\item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, \code{R2} and \code{deltaR2}; for lists of mixed models (\code{lme4}), the default also includes the conditional \emph{R}^2^ and its change (\code{R2_conditional}, \code{deltaR2_conditional}), and \code{R2} is the marginal \emph{R}^2^.}
+\item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^).}
 
 \item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"rows"} (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and Δ\emph{R}^2^) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out; \code{"columns"} (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.}
 }
@@ -461,6 +461,27 @@ each quantile's estimates side by side under a column spanner (e.g.,
 format model parameters in APA style
 }
 \details{
+For lists of models in rows (the default layout), each model's statistics
+follow its parameters, and the first model is tested against a model with
+only a constant (and the random effects of mixed models). The test row is
+starred, and the note defines it. The defaults by kind of model are:\tabular{llll}{
+   Models \tab Fit \tab Test of the change \tab Also \cr
+   \code{lm}; \code{glm} with an estimated dispersion \tab \emph{R}^2^ and Δ\emph{R}^2^ \tab \emph{F} \tab  \cr
+   \code{glm} with a fixed dispersion (e.g., binomial, Poisson) \tab pseudo-\emph{R}^2^ \tab likelihood ratio \emph{χ}^2^ \tab \emph{AIC} \cr
+   \code{polr}, \code{clm}, \code{multinom}, \code{betareg} \tab pseudo-\emph{R}^2^ \tab likelihood ratio \emph{χ}^2^ \tab \emph{AIC} \cr
+   \code{zeroinfl}, \code{hurdle} \tab  \tab likelihood ratio \emph{χ}^2^ \tab \emph{AIC} \cr
+   Mixed models (\code{lme4}, \code{glmmTMB}, \code{nlme}, \code{clmm}) \tab marginal and conditional \emph{R}^2^ \tab likelihood ratio \emph{χ}^2^ \tab \emph{AIC} \cr
+   \code{coxph}, \code{survreg} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \emph{χ}^2^ \tab \emph{AIC} \cr
+   \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \emph{χ}^2^ \tab  \cr
+   \code{rlm} \tab robust residual scale \tab none \tab  \cr
+   \code{rq} \tab \emph{R}^1^ \tab none \tab \emph{AIC} \cr
+   GAMs (\code{mgcv}) \tab \emph{R}^2^ and Δ\emph{R}^2^ \tab none \tab \emph{AIC} \cr
+}
+
+
+Lists of different kinds of models get \emph{R}^2^ and Δ\emph{R}^2^. Give
+\code{performance_parameters} to choose the statistics yourself.
+
 For \code{glm} objects (including \code{MASS::glm.nb}), the test statistic is \emph{z} for families with a fixed dispersion parameter (binomial, Poisson, negative binomial) and \emph{t} for families with an estimated dispersion parameter (Gaussian, Gamma, inverse Gaussian, quasi families). Whichever statistic applies is displayed. The exponentiated coefficient column (\code{Exp_Coefficient}) is labeled \emph{OR} for logit links, \emph{IRR} for log links in count models (Poisson, quasi-Poisson, negative binomial), \emph{RR} for log links in binomial models, and Exp(\emph{B}) otherwise.
 
 For \code{aov} models (including repeated-measures models with an \code{Error()} term) and \code{afex} models, \code{apa_parameters()} returns the ANOVA table from \code{\link[=apa_anova]{apa_anova()}}. \code{predictor_parameters} and \code{t_with_df} are ignored, and other arguments in \code{...} (e.g., \code{effect_size}, \code{type}) are passed to \code{\link[=apa_anova]{apa_anova()}}. To display regression coefficients instead, refit the model with \code{\link[stats:lm]{stats::lm()}}.
