@@ -1,3 +1,5 @@
+# LaTeX output ----
+
 #' @exportS3Method knitr::knit_print
 knit_print.latex <- function(x, ...) {
   res <- paste0('$$\n', x, '\n$$')

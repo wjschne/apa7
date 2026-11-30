@@ -1,3 +1,5 @@
+# Writing the bibliography of table notes ----
+
 #' Citations in table notes
 #'
 #' Some table notes cite the articles that describe a method (e.g., the
@@ -70,6 +72,8 @@ apa7_bib <- function() {
   system.file("apa7.bib", package = "apa7", mustWork = TRUE)
 }
 
+# Reading BibTeX entries ----
+
 #' Entries of a BibTeX file
 #'
 #' A small parser for the fields that citations need: the key, the authors'
@@ -132,6 +136,8 @@ apa7_bib_entries <- function() {
   the$bib_entries
 }
 
+# Marking citations and writing their text ----
+
 #' Author-date text of a citation
 #' @param key citation key in apa7's BibTeX file
 #' @param narrative if `TRUE`, "Egger et al. (1997)"; otherwise
@@ -167,6 +173,8 @@ citation_text <- function(key, narrative = FALSE) {
 cite <- function(key, narrative = FALSE) {
   paste0("<<", if (narrative) "citet" else "cite", ":", paste(key, collapse = ";"), ">>")
 }
+
+# Bibliography of the document being rendered ----
 
 #' Keys in the bibliography of the document being rendered
 #' @returns character vector of keys, or NULL when no document is being
@@ -243,6 +251,8 @@ quarto_bib_files <- function(input_dir) {
   }
 }
 
+# Resolving citation markers ----
+
 #' Turn citation markers into text or keys
 #' @param sentences character vector of note sentences
 #' @param citations `"auto"`, `"keys"`, or `"text"`
@@ -305,6 +315,8 @@ citation_keys <- function(text) {
   keys <- sub("[.:]+$", "", keys)
   unique(keys[nzchar(keys)])
 }
+
+# Listing note citations in the document (nocite) ----
 
 #' Record the citations in a flextable's note
 #'
@@ -411,6 +423,8 @@ document_nocite <- function() {
   lines <- unlist(strsplit(as.character(nocite), "\n", fixed = TRUE))
   lines[nzchar(trimws(lines))]
 }
+
+# Citation settings and method citations ----
 
 #' The citations setting
 #' @keywords internal

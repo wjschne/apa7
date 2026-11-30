@@ -5,6 +5,8 @@
 # constant (and the random effects of mixed models). See CONVENTIONS.md
 # (TAB-7).
 
+# Default rows of lists of models ----
+
 #' Default statistics for the rows of a list of models
 #'
 #' @param models list of fitted models
@@ -59,6 +61,8 @@ list_row_defaults <- function(models) {
   NULL
 }
 
+# Tests of change ----
+
 #' Test of each model's change in fit
 #'
 #' Each model is tested against the one before it, and the first against a
@@ -108,6 +112,8 @@ pairwise_tests <- function(models, test) {
   }
   out
 }
+
+# Tests against the null model ----
 
 #' Test of a model against a model with only a constant
 #'
@@ -248,6 +254,8 @@ lme4_bars <- function(f) {
   vapply(bars, \(b) paste0("(", paste(deparse(b), collapse = ""), ")"), character(1))
 }
 
+# Test rows and their note ----
+
 #' Rows of the tests of change, one per model
 #' @param tests output of change_tests()
 #' @returns tibble with `Model`, `label` (e.g., "*F*(1, 29)"), and `value`
@@ -302,6 +310,8 @@ test_row_definition <- function(test, mixed) {
     symbol
   )
 }
+
+# Refitting nlme models ----
 
 #' Refit an nlme::lme model by maximum likelihood, optionally with other
 #' fixed effects

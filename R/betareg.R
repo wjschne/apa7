@@ -1,3 +1,5 @@
+# Beta regression tables ----
+
 #' @param component_headings for models with two components, if `TRUE`
 #'   (default), each component is introduced by a heading row, with its
 #'   coefficients indented below it. If `FALSE`, there are no heading rows, and
@@ -166,6 +168,8 @@ apa_performance.betareg <- function(
     dplyr::rename(R2_pseudo = "R2")
   format_performance(d, metrics, column_formats)
 }
+
+# Note sentences ----
 
 #' Note sentences for beta regression models
 #' @keywords internal

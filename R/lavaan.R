@@ -1,3 +1,5 @@
+# Fit-index tables ----
+
 #' Fit indices of lavaan models
 #'
 #' @details
@@ -226,6 +228,8 @@ lavaan_estimator_name <- function(options, tests) {
   if (est %in% names(names)) names[[est]] else est
 }
 
+# Fit-index table notes ----
+
 #' Record what a fit-index table's note needs
 #' @keywords internal
 #' @noRd
@@ -331,6 +335,8 @@ fit_note_sentences <- function(record) {
   sentences
 }
 
+# Lists in text ----
+
 #' "A", "A and B", "A, B, and C"
 #' @keywords internal
 #' @noRd
@@ -344,6 +350,8 @@ and_list <- function(x) {
   }
   paste0(paste(x[-n], collapse = ", "), ", and ", x[n])
 }
+
+# Parameter tables ----
 
 #' @param standardize for `lavaan` models, if `TRUE` (default), fully standardized estimates (\eqn{\beta}{beta}) are displayed with their standard errors and *p*-values. If `FALSE`, unstandardized estimates (*B*) are displayed.
 #' @param variances,intercepts for `lavaan` models, if `TRUE`, sections for (residual) variances or intercepts are added. Both are `FALSE` by default. (The `variance` argument of [apa_loadings()] is different: it adds rows for the variance explained by each factor.)
@@ -665,6 +673,8 @@ lavaan_label <- function(x) {
   paste0(toupper(substring(x, 1, 1)), substring(x, 2))
 }
 
+# Parameter table notes ----
+
 #' Record what a lavaan parameter table's note needs
 #' @keywords internal
 #' @noRd
@@ -830,6 +840,8 @@ lavaan_partial_label <- function(x) {
   })
 }
 
+# Factor loadings from lavaan models ----
+
 #' What apa_loadings() and apa_factor_cor() need from a lavaan model
 #'
 #' Loadings, residual variances, and latent correlations come from the fully
@@ -890,6 +902,8 @@ lavaan_fa_parts <- function(fit) {
     structural = structural
   )
 }
+
+# Comparisons of nested models ----
 
 #' Change metrics available for lists of lavaan models
 #' @keywords internal

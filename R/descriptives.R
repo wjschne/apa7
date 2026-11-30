@@ -1,3 +1,5 @@
+# Descriptive statistics tables ----
+
 #' Descriptive statistics table ("Table 1")
 #'
 #' Makes an APA-style table describing a sample: for each continuous
@@ -307,6 +309,8 @@ apa_descriptives <- function(
   as_apa7_tbl(d)
 }
 
+# Summaries and tests of each variable ----
+
 #' How each continuous variable is described
 #' @keywords internal
 #' @noRd
@@ -370,6 +374,8 @@ descriptives_test <- function(x, g, method, categorical_test = "auto") {
   )
   result
 }
+
+# Note sentences ----
 
 #' @keywords internal
 #' @noRd

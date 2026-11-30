@@ -1,3 +1,5 @@
+# MANOVA tables ----
+
 #' @details
 #' For multivariate analyses of variance, from [stats::manova()] or from
 #' [stats::lm()] with several outcomes (`lm(cbind(y1, y2) ~ x)`), the table
@@ -162,6 +164,8 @@ apa_anova.Anova.mlm <- function(
   )
 }
 
+# Multivariate test statistics ----
+
 #' Columns of MANOVA tables
 #' @keywords internal
 #' @noRd
@@ -257,6 +261,8 @@ manova_statistic <- function(eig, q, df_res, test) {
     }
   )
 }
+
+# Formatting MANOVA tables ----
 
 #' Format the multivariate tests
 #' @keywords internal
@@ -372,6 +378,8 @@ apa_manova_table <- function(
   as_apa7_tbl(d_new)
 }
 
+# Note sentences ----
+
 #' "Multivariate tests of A, B, and C, with approximate *F* tests. *N* = 66.
 #' ..."
 #' @keywords internal
@@ -393,6 +401,8 @@ manova_note_sentences <- function(outcomes, n = NULL, effect_size_header = NULL)
   }
   sentences
 }
+
+# Univariate follow-up ANOVAs ----
 
 #' Univariate ANOVA of each outcome of a multivariate model, under a heading
 #' row for each outcome

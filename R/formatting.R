@@ -1,3 +1,5 @@
+# Aligning text ----
+
 #' Align text on center text (default is decimal)
 #'
 #' `align_chr()` formats numbers and pads them on both sides of the decimal
@@ -183,6 +185,8 @@ align_chr <- function(
   xx
 }
 
+# p-values ----
+
 #' p-value in APA format
 #'
 #' @param p probability
@@ -299,6 +303,8 @@ apa_p <- function(
   pv
 }
 
+# Renamed arguments ----
+
 #' Warn about a renamed argument
 #'
 #' @param old,new old and new argument names
@@ -311,6 +317,8 @@ warn_renamed_arg <- function(old, new, fn) {
     .frequency_id = paste0("apa7_", fn, "_", old)
   )
 }
+
+# Star notes ----
 
 #' Make star notes for p-values
 #'
@@ -354,6 +362,8 @@ apa_p_star_note <- function(
     collapse = ". "
   )
 }
+
+# Wrapping and indenting text ----
 
 #' Return markdown text with hanging indent
 #'
@@ -457,6 +467,8 @@ str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
     }
   })
 }
+
+# Padding numbers ----
 
 #' Tests if a character vector contains numeric-like values
 #'
@@ -679,6 +691,8 @@ space_fill <- function(deficit, font_family) {
   })
 }
 
+# Scientific notation and intervals ----
+
 #' Scientific notation for markdown
 #'
 #' @param x numeric vector
@@ -754,6 +768,8 @@ is_ci_md <- function(x) {
   x <- x[!is.na(x) & nzchar(stringr::str_trim(x))]
   is.character(x) && length(x) > 0 && all(grepl("^\\[.+, .+\\]$", x))
 }
+
+# Stars and markdown tags ----
 
 #' Convert p-values to stars
 #'
@@ -868,7 +884,7 @@ header_md <- function(x, level = 1) {
   tagger(x, paste0(paste0(rep("#", level), collapse = ""), " "), right_tag = "")
 }
 
-# Column format ----
+# The column_format class ----
 #' Column format class
 #'
 #' This class is used to define the format of columns in tables, including the name, header, latex representation, a formatter function, and what the header abbreviates.
@@ -1078,7 +1094,7 @@ variable_name_formatter <- function(
   x
 }
 
-# internal states ----
+# Package settings (the) ----
 the <- new.env(parent = emptyenv())
 the$accuracy <- .01
 the$intercept_text <- "Constant"
@@ -1127,7 +1143,7 @@ default_trim_leading_zero <- function(x, accuracy = the$accuracy, ...) {
 the$trim_leading_zero <- default_trim_leading_zero
 the$variable_name_formatter <- variable_name_formatter
 
-# Columns ----
+# Formats of each column ----
 the$columns <- list(
   alpha = column_format(
     name = "alpha",
@@ -1848,7 +1864,7 @@ the$columns <- list(
   )
 )
 
-# column_formats ----
+# Sets of column formats ----
 #' Create a set of column formats
 #'
 #' Returns an S7 object that contains a list of `column_format` objects that can be used to format parameters in APA style.
@@ -2034,6 +2050,8 @@ method(as_tibble, column_formats) <- function(x, ...) {
 }
 
 the$column_formats <- column_formats()
+
+# Setting defaults ----
 
 #' Set defaults for apa7 package
 #'
@@ -2371,6 +2389,8 @@ bind_option_settings <- function(env = the) {
   invisible(env)
 }
 
+# Formatting columns ----
+
 #' Format data columns
 #'
 #' `apa_format_columns()` formats the columns of a data frame of results and
@@ -2697,6 +2717,8 @@ format_columns <- function(
   names_now[unname(renamed)] <- names(renamed)
   list(data = data, names = names_now)
 }
+
+# Stars and spanner labels in headers ----
 
 #' Prefix text with figure spaces to balance star text
 #'

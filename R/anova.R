@@ -1,3 +1,5 @@
+# ANOVA tables of linear models ----
+
 #' Format ANOVA tables in APA style
 #'
 #' Makes an analysis of variance source table with sums of squares, degrees of freedom, mean squares, *F* tests, *p*-values, and effect sizes. Values come from [parameters::model_parameters()], and effect sizes come from the `effectsize` package (e.g., [effectsize::eta_squared()]).
@@ -266,6 +268,8 @@ apa_anova.anova <- function(
   )
 }
 
+# ANOVA tables of afex models ----
+
 #' @details
 #' For `afex` models (`afex::aov_car()`, `afex::aov_ez()`, `afex::aov_4()`), each effect has its own error term, so the table shows each effect's degrees of freedom (*df*~effect~, *df*~error~), mean squared error (*MSE*), *F*, *p*, and effect size, as in `afex`'s own `nice()` tables. Degrees of freedom and *p*-values reflect the sphericity correction set in `afex` (Greenhouse-Geisser by default), and generalized \eqn{\eta^2}{eta^2} is the default effect size, as in `afex`.
 #' @export
@@ -439,6 +443,8 @@ afex_corrected_factors <- function(fit, formatter) {
   }
   formatter(factors)
 }
+
+# ANOVA tables of linear mixed models ----
 
 #' @details
 #' For linear mixed models fit with `lme4::lmer()` or `lmerTest::lmer()`, *F* tests of the fixed effects come from the lmerTest package, which approximates the denominator degrees of freedom with Kenward-Roger's method (default, as in [apa_parameters()], which requires the pbkrtest package) or Satterthwaite's method (`ddf = "Satterthwaite"`). Tests are Type III by default, as in lmerTest, whose Type III tests do not depend on how factors are coded. The table shows each effect's degrees of freedom (*df*~effect~, *df*~error~), *F*, and *p*. Sums of squares and effect sizes have no agreed-upon definition in mixed models, so they are not shown by default. With `effect_size = "eta"` (or `"omega"` or `"epsilon"`), partial effect sizes are computed from *F* and its degrees of freedom (e.g., [effectsize::F_to_eta2()]), which only approximates them. ANOVA tables made by lmerTest's `anova()` are displayed the same way. Generalized linear mixed models (`lme4::glmer()`) have no *F* tests; use [apa_parameters()] for them.
@@ -646,6 +652,8 @@ apa_anova_mixed <- function(
   as_apa7_tbl(d_new)
 }
 
+# Models without an ANOVA method ----
+
 #' @export
 #' @rdname apa_anova
 apa_anova.default <- function(fit, ...) {
@@ -654,6 +662,8 @@ apa_anova.default <- function(fit, ...) {
     i = "Supported objects are {.cls aov} and {.cls lm} models, repeated-measures {.cls aov} models, afex models, linear mixed models (lme4 and lmerTest), multivariate models ({.cls manova} and {.cls mlm}), and ANOVA tables from {.fn stats::anova}, {.fn car::Anova}, or lmerTest."
   ))
 }
+
+# Formatting ANOVA tables ----
 
 #' Type of sums of squares as 1, 2, or 3
 #' @keywords internal
@@ -860,6 +870,8 @@ add_stratum_rows <- function(d, labels) {
   out
 }
 
+# Parameter tables of aov models ----
+
 #' @details
 #' For `aov` models (including repeated-measures models with an `Error()` term) and `afex` models, `apa_parameters()` returns the ANOVA table from [apa_anova()]. `predictor_parameters` and `t_with_df` are ignored, and other arguments in `...` (e.g., `effect_size`, `type`) are passed to [apa_anova()]. To display regression coefficients instead, refit the model with [stats::lm()].
 #' @export
@@ -889,6 +901,8 @@ apa_parameters.aovlist <- apa_parameters.aov
 #' @export
 #' @rdname apa_parameters
 apa_parameters.afex_aov <- apa_parameters.aov
+
+# Effect size intervals ----
 
 #' Format effect size intervals like effect sizes: no leading zero, and
 #' decimals kept even when a bound is exactly 0 (e.g., \[.00, .52\])

@@ -1,3 +1,5 @@
+# GEE parameter tables ----
+
 #' @param correlation_rows for generalized estimating equations
 #'   (`geepack::geeglm`), whether the estimated parameters of the working
 #'   correlation are shown below the coefficients. If `NULL` (default), they
@@ -133,6 +135,8 @@ apa_parameters.geeglm <- function(
     labels_formatted()
 }
 
+# Working correlation labels ----
+
 #' "Working correlation (*&alpha;*)" or, for unstructured correlations,
 #' "Working correlation (*&alpha;*~1,2~)"
 #' @keywords internal
@@ -146,6 +150,8 @@ gee_correlation_labels <- function(names) {
     "Working correlation (*&alpha;*)"
   )
 }
+
+# Note sentences ----
 
 #' Note sentences of a GEE model
 #' @param corr the estimated correlation parameters (summary(fit)$corr)
@@ -210,6 +216,8 @@ gee_note_sentences <- function(fit, corr = NULL, alpha_in_note = FALSE) {
     )
   )
 }
+
+# GEE fit statistics and comparisons ----
 
 #' @details
 #' For generalized estimating equations (`geepack::geeglm`), the default

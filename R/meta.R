@@ -1,3 +1,5 @@
+# Meta-analysis tables ----
+
 #' @param studies for meta-analyses (`metafor::rma()`), if `TRUE`, the table
 #'   has a row for each study (its effect size, confidence interval, and
 #'   weight) followed by the pooled estimate. If `FALSE`, the table has the
@@ -167,6 +169,8 @@ apa_parameters.rma <- function(
     labels_formatted()
 }
 
+# Heterogeneity tables ----
+
 #' @details
 #' For meta-analyses (`metafor::rma()`), the metrics are the number of
 #' studies (`"k"`), the test of residual heterogeneity (`"QE"` and `"p_QE"`,
@@ -304,6 +308,8 @@ apa_performance.rma <- function(
   as_apa7_tbl(d)
 }
 
+# Model checks and levels ----
+
 #' Only univariate models are supported
 #' @keywords internal
 #' @noRd
@@ -396,6 +402,8 @@ meta_level <- function(fit) {
   if (level < 0.5) 1 - level else level
 }
 
+# Effect-size measures ----
+
 #' Header, name, and transformation of an effect-size measure
 #' @param measure the measure given to metafor::escalc() (e.g., "SMD")
 #' @param transform whether to show estimates on their original scale
@@ -472,6 +480,8 @@ meta_pooled_label <- function(fit) {
   )
 }
 
+# Study rows ----
+
 #' Study rows and the pooled estimate
 #' @keywords internal
 #' @noRd
@@ -512,6 +522,8 @@ meta_study_table <- function(fit, info, weights = TRUE, column_formats = NULL) {
   attr(d, "apa_note") <- meta_record(fit, info, studies = TRUE, weights = weights)
   as_apa7_tbl(d)
 }
+
+# Note sentences ----
 
 #' What the note of a meta-analysis table needs
 #' @keywords internal

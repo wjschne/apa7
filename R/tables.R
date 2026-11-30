@@ -1,3 +1,5 @@
+# Break, list, and star columns ----
+
 #' Add break columns
 #'
 #' Inserts an empty column after (or before) each selected column. In
@@ -352,6 +354,8 @@ separate_star_column <- function(
   # Return reordered columns
   dplyr::select(d, dplyr::all_of(c_names_reordered))
 }
+
+# Correlation tables ----
 
 #' APA-formatted correlation table
 #'
@@ -867,6 +871,8 @@ cor_note_sentences <- function(record) {
   }
   sentences
 }
+
+# Flextables in APA style ----
 
 #' Convert data to flextable consistent with APA style
 #'
@@ -1405,6 +1411,8 @@ align_padded_columns <- function(
   ft
 }
 
+# Parameter tables of linear and generalized linear models ----
+
 #' format model parameters in APA style
 #'
 #' @param fit a fitted model: `lm`, `glm` (including `MASS::glm.nb`), `aov`,
@@ -1642,6 +1650,8 @@ apa_parameters.glm <- function(
   )
 }
 
+# Parameter tables of ordinal models ----
+
 #' @param thresholds for ordinal models, if `TRUE` (default), threshold (cutpoint) rows are displayed below the predictors. For `lavaan` models, if `TRUE`, a section for the thresholds of ordinal indicators is added (`FALSE` by default).
 #' @details
 #' For ordinal regression models (`MASS::polr` and `ordinal::clm`), coefficients are tested with Wald *z* tests. (`parameters` reports *t* for `polr`, but the test is asymptotically normal, and `clm` reports *z* for the same model.) With a logit link, exponentiated coefficients are cumulative odds ratios, labeled *OR*. Threshold rows show only the estimate, its standard error, and its confidence interval, because their exponentiated values are not odds ratios, and testing whether a threshold equals 0 is not meaningful. Confidence intervals (`"CI"`, `"Exp_CI"`) are Wald *z* intervals, consistent with the *z* tests.
@@ -1806,6 +1816,8 @@ apa_parameters_ordinal <- function(
     )
   )
 }
+
+# Parameter tables of lme4 and glmmTMB models ----
 
 #' @param random for mixed models, if `TRUE` (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.
 #' @param effect_headings for mixed models, if `TRUE` (default), the fixed and random effects are introduced by heading rows ("Fixed effects" and "Random effects"), with the effects indented below them. Headings are added only when random effects are displayed. The random-effects heading names the statistic of the *SD* (or variance) rows (e.g., "Random effects (*SD*)"), and each cluster (grouping factor) gets a subheading with its terms indented below it; correlation (or covariance) rows name their own statistic (e.g., "*r* (Constant, Days)"). Without headings, each random-effect label names its cluster and statistic (e.g., "Subject: *SD* (Days)").
@@ -2104,6 +2116,8 @@ apa_parameters.glmmTMB <- function(
     labels_formatted()
 }
 
+# Marking formatted labels ----
+
 #' Mark the first (label) column as already formatted
 #'
 #' Row labels such as "Subject: *SD* (Constant)" or headings such as
@@ -2118,6 +2132,8 @@ labels_formatted <- function(d) {
   )
   d
 }
+
+# Parameter tables of nlme models ----
 
 #' @details
 #' For linear mixed models fit with `nlme::lme()`, fixed effects are tested with *t* tests whose degrees of freedom are computed by nlme from the grouping levels at which each effect varies, and random effects are displayed as for `lme4` models. Parameters of residual correlation structures (`correlation`, e.g., `nlme::corAR1()`) and variance functions (`weights`, e.g., `nlme::varIdent()`) are displayed below the residual *SD*, and [apa_note()] names the structures.
@@ -2351,6 +2367,8 @@ lme_residual_structures <- function(fit, formatter, accuracy, scale = "sd") {
   list(rows = rows, note = note)
 }
 
+# Fixed and random effect rows ----
+
 #' Fixed effects, then random effects, each under a heading row
 #'
 #' @param fixed rows of fixed effects
@@ -2549,6 +2567,8 @@ random_effects_heading <- function(scale = "sd", kinds = c("spread", "associatio
   paste0("Random effects (", random_effect_symbols(scale)[["spread"]], ")")
 }
 
+# Exponentiated coefficients ----
+
 #' Add exponentiated coefficients and confidence limits
 #' @keywords internal
 #' @noRd
@@ -2626,6 +2646,8 @@ exp_coefficient_label <- function(fit) {
     latex = the$columns$Exp_Coefficient@latex
   )
 }
+
+# Formatting parameter tables ----
 
 #' Format a model parameter tibble in APA style
 #'
@@ -2785,6 +2807,8 @@ format_apa_parameters <- function(
   )
   as_apa7_tbl(d_b_new)
 }
+
+# Parameter tables of lists of models ----
 
 #' @export
 #' @rdname apa_parameters
@@ -3039,6 +3063,8 @@ performance_rows <- function(d_fit, comparison, tests = NULL, after_tests = char
   d[] <- lapply(d, \(x) if (is.character(x)) dplyr::replace_values(x, from = NA, to = "") else x)
   d
 }
+
+# Performance tables ----
 
 #' format model performance metrics in APA style
 #'
@@ -3355,6 +3381,8 @@ has_fixed_dispersion <- function(fit) {
   family %in% c("binomial", "poisson") ||
     startsWith(family, "Negative Binomial")
 }
+
+# Model comparison tables ----
 
 #' format model comparison metrics in APA style
 #'
@@ -3787,6 +3815,8 @@ model_names <- function(models) {
 #     gt::sub_missing(missing_text = "")
 # }
 
+# APA style for flextables ----
+
 #' Style `flextable::flextable` object according to APA style
 #'
 #' `apa_style()` applies the fonts, rules, spacing, and alignment of an APA-style
@@ -4092,6 +4122,8 @@ apa_style <- function(
   x
 }
 
+# Column widths ----
+
 #' Fit column widths to the contents and the table width
 #'
 #' `pretty_widths()` sets each column's width to fit its contents and then
@@ -4174,6 +4206,8 @@ pretty_widths <- function(
       unit = unit
     )
 }
+
+# Pivoting with name-first column names ----
 
 #' A wrapper for tidyr::pivot_wider that creates column names as `name_variable` instead of `variable_name`
 #'
@@ -4263,6 +4297,8 @@ pivot_wider_name_first <- function(
     unused_fn = unused_fn
   )
 }
+
+# Muffling insight warnings ----
 
 #' Evaluate an expression without insight's warning about backticked names
 #'

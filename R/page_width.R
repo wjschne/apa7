@@ -1,3 +1,5 @@
+# Paper sizes ----
+
 #' Widths of Typst's paper sizes, in millimeters
 #'
 #' The paper sizes accepted by the `paper` parameter of Typst's `page`
@@ -231,6 +233,8 @@ typst_paper_heights <- c(
   "presentation-16-9" = 167.0625,
   "presentation-4-3" = 210.0
 )
+
+# Text width of a page ----
 
 #' Width of the text area of a page, in inches
 #'

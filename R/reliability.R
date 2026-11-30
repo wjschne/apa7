@@ -1,3 +1,5 @@
+# Reliability tables ----
+
 #' Reliability and item analysis table
 #'
 #' Makes an APA-style table of the reliability of one or more scales: for each
@@ -252,6 +254,8 @@ apa_reliability <- function(
   as_apa7_tbl(d)
 }
 
+# Statistics of each scale ----
+
 #' Item names of each scale
 #'
 #' `scales` is either a call to `list()` whose elements are selections (e.g.,
@@ -352,6 +356,8 @@ reliability_scale <- function(x, reverse = character(0), item_range = NULL, omeg
     binary = all(unlist(x) %in% c(0, 1))
   )
 }
+
+# Note sentences ----
 
 #' @keywords internal
 #' @noRd

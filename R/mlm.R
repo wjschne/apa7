@@ -1,3 +1,5 @@
+# Coefficient tables of multivariate linear models ----
+
 #' @param outcomes for multivariate linear models (`lm(cbind(y1, y2) ~ x)`),
 #'   where each outcome's coefficients go: `"rows"` (default), under a heading
 #'   row for each outcome, or `"columns"`, side by side under a column spanner
@@ -108,6 +110,8 @@ apa_parameters.mlm <- function(
   labels_formatted(as_apa7_tbl(out))
 }
 
+# Standardized coefficients ----
+
 #' Standardized coefficients of each outcome, as
 #' `parameters::standardise_parameters(method = "basic")` computes them for
 #' an `lm` model of that outcome (it refuses multivariate models): the
@@ -128,6 +132,8 @@ mlm_std_coefficients <- function(fit) {
   )
 }
 
+# Lists of multivariate models ----
+
 #' Stop for lists of multivariate models, which are not supported yet
 #' @param models list of models
 #' @keywords internal
@@ -144,6 +150,8 @@ stop_multivariate_list <- function(models, call = rlang::caller_env()) {
   }
 }
 
+# Note sentences ----
+
 #' "Coefficients are from separate regressions of A, B, and C on the same
 #' predictors, ... *N* = 66."
 #' @keywords internal
@@ -158,6 +166,8 @@ mlm_note_sentences <- function(outcomes, n) {
     n_sentence(n)
   )
 }
+
+# Fit statistics of each outcome ----
 
 #' @details
 #' For multivariate linear models (class `mlm`), each outcome gets a row

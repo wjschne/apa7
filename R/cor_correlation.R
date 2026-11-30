@@ -1,3 +1,5 @@
+# Correlations from the correlation package ----
+
 #' What apa_cor() needs from correlation::correlation() output
 #'
 #' @param x an `easycorrelation` object
@@ -67,6 +69,8 @@ correlation_parts <- function(x) {
   )
 }
 
+# Note sentences ----
+
 #' General note sentences for correlation::correlation() output
 #' @keywords internal
 #' @noRd
@@ -111,6 +115,8 @@ correlation_note_sentences <- function(
   }
   sentences
 }
+
+# Computing correlations from data ----
 
 #' Correlations of a data frame, computed by correlation::correlation()
 #'
@@ -186,6 +192,8 @@ correlation_from_data <- function(
   }
   x
 }
+
+# Aligning correlations ----
 
 #' Pad correlations so that they line up on the decimal point
 #'

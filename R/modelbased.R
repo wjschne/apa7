@@ -1,3 +1,5 @@
+# Marginal means, contrasts, and slopes tables ----
+
 #' Estimated marginal means, contrasts, and slopes tables
 #'
 #' Makes APA-style tables of estimated marginal means, contrasts between them
@@ -224,6 +226,8 @@ apa_slopes <- function(
     johnson_neyman = johnson_neyman
   )
 }
+
+# Computing modelbased output ----
 
 #' modelbased output, computed from a model if needed, with numeric
 #' variables named in `by` without values set to their mean and 1 SD above
@@ -560,6 +564,8 @@ modelbased_numeric_by <- function(data, by) {
   by
 }
 
+# Shortcut labels ----
+
 #' Labels of moderator values set with a modelbased shortcut
 #'
 #' For example, `"x=[sd]"` gives "-1*SD* (12.23)", "*M* (14.23)", and
@@ -642,6 +648,8 @@ modelbased_shortcut_abbreviations <- function(shortcuts) {
   }
   defs
 }
+
+# Formatting modelbased tables ----
 
 #' Format numeric levels (e.g., moderator values) for row labels
 #' @keywords internal
@@ -983,6 +991,8 @@ modelbased_table <- function(
   as_apa7_tbl(labels_formatted(tbl))
 }
 
+# Note sentences ----
+
 #' Names of p-value adjustment methods
 #' @keywords internal
 #' @noRd
@@ -1128,6 +1138,8 @@ modelbased_note_sentences <- function(record) {
   # Abbreviations and probability notes
   c(sentences, parameters_note_sentences(record))
 }
+
+# Effect sizes of contrasts ----
 
 #' Cohen's d for contrasts
 #'

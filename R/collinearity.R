@@ -1,3 +1,5 @@
+# Collinearity tables ----
+
 #' Collinearity diagnostics table
 #'
 #' Makes an APA-style table of the variance inflation factor (*VIF*) and
@@ -173,6 +175,8 @@ apa_collinearity <- function(
   as_apa7_tbl(d)
 }
 
+# Term labels ----
+
 #' Format the term names of check_collinearity()
 #'
 #' Removes `factor()`, `as.factor()`, `ordered()`, and `I()` wrappers and
@@ -188,6 +192,8 @@ collinearity_term_labels <- function(terms) {
     paste(formatter(parts), collapse = " \u00d7 ")
   })
 }
+
+# Note sentences ----
 
 #' Are interaction terms or their components inflated?
 #'

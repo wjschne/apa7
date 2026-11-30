@@ -1,3 +1,5 @@
+# Tables of htest objects ----
+
 #' Table of hypothesis tests from htest objects
 #'
 #' @param x an `htest` object or a list of them
@@ -73,6 +75,8 @@ htest_from_objects <- function(
   as_apa7_tbl(labels_formatted(d_new))
 }
 
+# Recognizing htest objects ----
+
 #' Is x a list of htest objects?
 #' @keywords internal
 #' @noRd
@@ -122,6 +126,8 @@ htest_kind <- function(x) {
   }
   kind
 }
+
+# Rows and effect sizes ----
 
 #' Check and resolve effect_size for htest objects
 #'
@@ -241,6 +247,8 @@ htest_object_row <- function(x, kind, effect_size, ci) {
   }
   dplyr::bind_cols(row, es[setdiff(colnames(es), "CI")])
 }
+
+# Note sentences ----
 
 #' Names of the kinds of tests
 #' @keywords internal

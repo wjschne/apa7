@@ -1,3 +1,5 @@
+# Page and container widths ----
+
 #' The paper size of the page
 #' @returns the name of the paper set with `apa7_defaults(page_width = )`,
 #'   or, if it is not set, of the paper of the document being rendered;
@@ -89,6 +91,8 @@ container_width_in <- function(container) {
     column = column_width_in()
   )
 }
+
+# Resolving table widths ----
 
 #' Resolve a table width
 #'

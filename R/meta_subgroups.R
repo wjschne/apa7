@@ -1,3 +1,5 @@
+# Subgroup tables ----
+
 #' Subgroup analysis table for a meta-analysis
 #'
 #' Makes an APA-style table of a subgroup analysis of a meta-analysis fit
@@ -188,6 +190,8 @@ apa_subgroups <- function(
   )
   as_apa7_tbl(d)
 }
+
+# Note sentences ----
 
 #' @keywords internal
 #' @noRd

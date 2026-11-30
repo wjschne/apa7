@@ -1,3 +1,5 @@
+# Robust regression tables ----
+
 #' @details
 #' For robust regression models (`MASS::rlm` and `robustbase::lmrob`),
 #' coefficients are tested with *t* tests, as in linear regression, but
@@ -72,6 +74,8 @@ apa_parameters.rlm <- function(
 #' @export
 #' @rdname apa_parameters
 apa_parameters.lmrob <- apa_parameters.rlm
+
+# Fit statistics and comparisons ----
 
 #' @details
 #' For robust regression models fit with `robustbase::lmrob`, `R2` is the
@@ -148,6 +152,8 @@ lmrob_wald_tests <- function(models) {
   })
   dplyr::bind_rows(tests)
 }
+
+# Note sentences ----
 
 #' Robustness weights of the cases (1 for full weight, 0 for none)
 #' @keywords internal

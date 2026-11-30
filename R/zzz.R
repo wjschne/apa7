@@ -1,3 +1,5 @@
+# Loading and unloading the package ----
+
 .onLoad <- function(...) {
   # Settings such as the$accuracy read and write their apa7.* options
   bind_option_settings()

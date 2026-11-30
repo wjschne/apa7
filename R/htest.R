@@ -1,3 +1,5 @@
+# Hypothesis test tables ----
+
 #' Format hypothesis tests in APA style
 #'
 #' Runs *t* tests, Wilcoxon tests, correlation tests, or chi-square tests of
@@ -305,6 +307,8 @@ apa_htest <- function(
   as_apa7_tbl(labels_formatted(d_new))
 }
 
+# Table formats and effect sizes ----
+
 #' Formats and columns of a hypothesis test table
 #'
 #' @param d one row per test, with `Parameter` first
@@ -454,6 +458,8 @@ htest_effect_size <- function(test, effect_size, paired = FALSE) {
   effect_size
 }
 
+# Outcomes, pairs, and groups ----
+
 #' Outcomes on the left side of an apa_htest() formula
 #'
 #' @returns character vector of outcome names, or a list of length-2
@@ -562,6 +568,8 @@ htest_split <- function(y, x, groups) {
     y[ok & x == groups[2]]
   )
 }
+
+# Running each test ----
 
 #' Two-sided interval of an effect size computed from the data
 #' @keywords internal
@@ -794,6 +802,8 @@ check_numeric_outcome <- function(y, name, test) {
     )
   }
 }
+
+# Note sentences ----
 
 #' Record what a hypothesis test table's note needs
 #' @keywords internal

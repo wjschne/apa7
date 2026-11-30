@@ -1,3 +1,5 @@
+# Quantile regression tables ----
+
 #' @param se for quantile regression models, the method of computing standard
 #'   errors, passed to `quantreg::summary.rq()`: `"nid"` (default) for
 #'   Hendricks-Koenker sandwich estimates, which allow the errors to differ
@@ -199,6 +201,8 @@ apa_performance.rqs <- function(
     as_apa7_tbl()
 }
 
+# Coefficients and fit statistics ----
+
 #' Coefficients of a quantile regression model
 #' @param s a `summary.rq` object
 #' @keywords internal
@@ -257,6 +261,8 @@ rq_performance <- function(fit) {
     BIC = as.numeric(stats::AIC(fit, k = log(length(y))))
   )
 }
+
+# Note sentences ----
 
 #' Quantiles as text without leading zeros (e.g., .25 and .50)
 #' @keywords internal

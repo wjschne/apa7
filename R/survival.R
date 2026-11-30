@@ -1,3 +1,5 @@
+# Cox proportional hazards tables ----
+
 #' @details
 #' For Cox proportional hazards models (`survival::coxph`), coefficients are
 #' log hazard ratios, tested with Wald *z* tests, and their exponentiated
@@ -110,6 +112,8 @@ apa_performance.coxph <- function(
   format_performance(d, metrics, column_formats)
 }
 
+# Cox model note sentences ----
+
 #' Note sentences for Cox models
 #' @keywords internal
 #' @noRd
@@ -130,6 +134,8 @@ cox_note_sentences <- function(fit) {
 events_text <- function(events) {
   paste0(", with ", format(events, big.mark = ","), if (events == 1) " event" else " events")
 }
+
+# Parametric survival model tables ----
 
 #' @details
 #' For parametric survival models (`survival::survreg`), which are
@@ -256,6 +262,8 @@ apa_performance.survreg <- function(
   d$Concordance <- unname(survival::concordance(fit)$concordance)
   format_performance(d, metrics, column_formats)
 }
+
+# Parametric survival model note sentences ----
 
 #' Does a survreg model's distribution model log time?
 #' @keywords internal

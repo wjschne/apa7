@@ -1,3 +1,5 @@
+# Johnson-Neyman regions of significance ----
+
 #' Johnson-Neyman regions of significance
 #'
 #' For a model in which the slope of `trend` depends linearly on a numeric
@@ -108,6 +110,8 @@ johnson_neyman <- function(model, trend, moderator, ci = 0.95, required = FALSE,
     df = df
   )
 }
+
+# Note sentence ----
 
 #' Note sentence of Johnson-Neyman regions
 #' @param jn list from `johnson_neyman()`, with `trend` and `moderator`

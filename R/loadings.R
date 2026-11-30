@@ -1,3 +1,5 @@
+# Loading and factor correlation tables ----
+
 #' Factor loadings table
 #'
 #' Makes an APA-style table of factor loadings from an exploratory factor
@@ -299,6 +301,8 @@ apa_factor_cor <- function(
   as_apa7_tbl(d)
 }
 
+# Extracting factor solutions ----
+
 #' Extract what the loadings tables need from a supported fit object
 #'
 #' @returns list with `loadings` (matrix, variables by factors, in the model's
@@ -380,6 +384,8 @@ fa_sort_order <- function(L) {
   primary_loading <- abs(L)[cbind(seq_len(nrow(L)), primary)]
   order(primary, -primary_loading)
 }
+
+# Formatting loading tables ----
 
 #' Bold aligned strings, keeping the padding outside the markdown
 #' @keywords internal

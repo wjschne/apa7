@@ -2,6 +2,8 @@
 # these methods, they would get a table with wrong labels or notes, without
 # an error.
 
+# Models that are not supported ----
+
 #' Why a model class is not supported
 #' @keywords internal
 #' @noRd
@@ -42,6 +44,8 @@ stop_unsupported <- function(fit, call = rlang::caller_env()) {
 is_unsupported_model <- function(fit) {
   inherits(fit, names(unsupported_reasons))
 }
+
+# Methods that stop for unsupported models ----
 
 #' @export
 #' @noRd

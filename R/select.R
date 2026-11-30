@@ -1,3 +1,5 @@
+# Selecting columns ----
+
 #' Names of the columns selected by a tidyselect argument
 #'
 #' Accepts unquoted names (`c(mpg, hp)`), quoted names (`c("mpg", "hp")`),

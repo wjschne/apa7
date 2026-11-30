@@ -1,3 +1,5 @@
+# Multinomial regression tables ----
+
 #' @param category_headings for multinomial models, if `TRUE` (default), the
 #'   coefficients of each outcome category are introduced by a heading row
 #'   that names the comparison (e.g., "Part time vs. Not working"), with the
@@ -137,6 +139,8 @@ apa_performance.multinom <- function(
 ) {
   apa_performance.lm(fit, metrics = metrics, column_formats = column_formats)
 }
+
+# Note sentence ----
 
 #' Note sentence for multinomial models
 #' @param multinomial list with `response`, `reference`, and `exponentiated`

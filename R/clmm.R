@@ -1,3 +1,5 @@
+# Ordinal mixed model tables ----
+
 #' @details
 #' For ordinal mixed models (cumulative link mixed models fit with
 #' `ordinal::clmm()`), the predictors and thresholds are displayed as for

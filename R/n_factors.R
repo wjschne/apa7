@@ -1,3 +1,5 @@
+# Factor retention tables ----
+
 #' Factor retention table
 #'
 #' Makes an APA-style table of how many factors (or components) each method
@@ -155,6 +157,8 @@ apa_n_factors <- function(
   as_apa7_tbl(d)
 }
 
+# Method names ----
+
 #' Spelled-out names of the methods of parameters::n_factors()
 #' @keywords internal
 #' @noRd
@@ -186,6 +190,8 @@ n_factors_method_labels <- function(methods) {
   out[is.na(out)] <- methods[is.na(out)]
   out
 }
+
+# Note sentences ----
 
 #' @keywords internal
 #' @noRd

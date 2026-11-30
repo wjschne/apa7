@@ -1,3 +1,5 @@
+# Document metadata ----
+
 #' Metadata of the Quarto or R Markdown document being rendered
 #'
 #' Quarto writes the resolved options of the format being rendered (the front
@@ -45,6 +47,8 @@ document_metadata <- function() {
   }
   meta
 }
+
+# Paper size and page layout ----
 
 #' Typst's name for a paper size written in a document's `papersize`
 #'

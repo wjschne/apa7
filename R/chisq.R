@@ -1,3 +1,5 @@
+# Contingency tables ----
+
 #' Contingency table with a test of independence
 #'
 #' Makes an APA-style contingency table of two categorical variables: a row
@@ -244,6 +246,8 @@ apa_chisq <- function(
   d
 }
 
+# Deprecated flextable arguments ----
+
 #' Flextable for the deprecated arguments of apa_chisq()
 #' @keywords internal
 #' @noRd
@@ -281,6 +285,8 @@ chisq_deprecated_flextable <- function(d, dots, call = rlang::caller_env()) {
   styling <- dots[setdiff(names(dots), c("note", "suppress_warnings"))]
   do.call(apa_flextable, c(list(d, note = note), styling))
 }
+
+# Note sentences ----
 
 #' @keywords internal
 #' @noRd

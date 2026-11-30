@@ -32,6 +32,8 @@
 #'   apa_flextable()
 NULL
 
+# The apa7_tbl class ----
+
 #' @keywords internal
 #' @noRd
 as_apa7_tbl <- function(x) {
@@ -48,6 +50,8 @@ apa7_print_mode <- function() {
   }
   mode
 }
+
+# Printing apa7_tbl tables ----
 
 #' @rdname apa7_tbl
 #' @export

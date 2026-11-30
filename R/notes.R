@@ -1,3 +1,5 @@
+# Writing table notes ----
+
 #' Write a table note
 #'
 #' Makes the text of an APA-style table note from what a table function
@@ -195,6 +197,8 @@ apa_note <- function(x, collapse = " ", citations = NULL) {
   paste(sentences, collapse = collapse)
 }
 
+# ANOVA table note records ----
+
 #' Record what an ANOVA table's note needs
 #'
 #' @param ss_type 1, 2, 3, or NA
@@ -234,6 +238,8 @@ anova_note_record <- function(
     bolded = bolded
   )
 }
+
+# Abbreviations ----
 
 #' Definitions of the abbreviated headers of columns
 #'
@@ -289,6 +295,8 @@ abbreviation_sentence <- function(abbreviations) {
     "."
   )
 }
+
+# ANOVA table note sentences ----
 
 #' @keywords internal
 #' @noRd
@@ -435,6 +443,8 @@ anova_marked <- function(marked, anova_parameters) {
   length(intersect(marked, anova_parameters)) > 0
 }
 
+# Factor analysis notes ----
+
 #' "Principal axis factoring with oblimin rotation."
 #' @keywords internal
 #' @noRd
@@ -577,6 +587,8 @@ cfa_intro_sentences <- function(record) {
   }
   sentences
 }
+
+# Regression table notes ----
 
 #' Sentence about the covariance matrix behind the standard errors
 #' @param vcov the `vcov` argument passed to parameters::model_parameters()
@@ -811,6 +823,8 @@ parameters_note_sentences <- function(record) {
   )
 }
 
+# Adding notes to flextables ----
+
 #' Note text for apa_flextable(note = ...)
 #' @param data the data passed to apa_flextable()
 #' @param note `NULL`, `FALSE`, `TRUE`, or a character string
@@ -886,6 +900,8 @@ add_note_footer <- function(
       padding.right = horizontal_padding
     )
 }
+
+# Shared note wording ----
 
 #' Link names as written in notes (e.g., "cloglog" becomes "complementary
 #' log-log"); names not listed are kept as R gives them

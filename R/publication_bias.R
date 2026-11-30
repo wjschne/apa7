@@ -1,3 +1,5 @@
+# Publication bias tables ----
+
 #' Publication bias table for a meta-analysis
 #'
 #' Makes an APA-style table of tests and corrections for publication bias
@@ -197,6 +199,8 @@ apa_publication_bias <- function(
   )
   as_apa7_tbl(d)
 }
+
+# Note sentences ----
 
 #' @keywords internal
 #' @noRd

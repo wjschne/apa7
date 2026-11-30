@@ -1,3 +1,5 @@
+# Zero-inflated and hurdle model tables ----
+
 #' @details
 #' For zero-inflated and hurdle count models fit with `pscl::zeroinfl()` and
 #' `pscl::hurdle()`, the count model and the zero model are each introduced by
@@ -144,6 +146,8 @@ apa_performance.zeroinfl <- function(
 #' @export
 #' @rdname apa_performance
 apa_performance.hurdle <- apa_performance.zeroinfl
+
+# Note records and sentences ----
 
 #' What the note needs to know about a zero-inflated or hurdle model
 #' @keywords internal

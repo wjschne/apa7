@@ -27,6 +27,7 @@ For a new table function (or a new method of an existing one):
 - [ ] Help page: description, Details for anything with several steps, examples that run ([DOC](#documentation))
 - [ ] Listed in the `apa7_tbl` help page, in `apa_note()`'s error message, and in `_pkgdown.yml`
 - [ ] Lists of models: default rows in `list_row_defaults()`, model 1's test, and the table in the Details of `apa_parameters()` ([TAB-7](#tables))
+- [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
 - [ ] Tests, including note text and missing-package skips ([TEST](#tests))
 - [ ] NEWS entry under the right heading ([NEWS](#news))
 
@@ -340,6 +341,14 @@ function the user called. Missing packages are reported by
 are in Suggests and checked with `rlang::check_installed()` or
 `requireNamespace()`.
 
+**CODE-4: Each file in `R/` is organized under descriptive headings**,
+written as RStudio sections (`# Heading ----`) so that they appear in the
+document outline. A heading names what its functions do (e.g.,
+`# Note sentences ----`, `# Wald tests of lists of models ----`), not the
+kind of function (not `# Helpers ----`). Exported functions and methods
+come first, followed by the internal functions they use. A new function
+goes under the heading it belongs to, or under a new one.
+
 ## NEWS
 
 **NEWS-1:** Entries go under these headings, in this order: "Changes that
@@ -370,3 +379,4 @@ recorded as NOTE-6; added to `rq`).
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 18 | NOTE-6 | Notes of `lm`, `glm`, ordinal (`polr`, `clm`, `clmm`), `multinom`, mixed (`lme4`, `glmmTMB`, `nlme`), `gam`, and `pscl` models do not give *N*. The release review listed only `clmm`, which shares its note with the other mixed models. | Add `n_sentence()` to these notes after 0.3.0 (it changes 0.2.0 tables), with observations and clusters for mixed models. |
+| 19 | CODE-4 | Headings were added to every file on 2026-11-30 without moving code, so some sections are split (e.g., p-values and stars in `R/formatting.R`), and many files put internal functions before later exported ones (e.g., `R/anova.R`, `R/lavaan.R`, `R/notes.R`, `R/tables.R`). | After 0.3.0, reorder each file in its own commit that changes nothing else: exported functions first, sections merged. |

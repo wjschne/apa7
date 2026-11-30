@@ -1,3 +1,5 @@
+# Generalized additive model tables ----
+
 #' @param terms for generalized additive models (`mgcv::gam`), which terms to
 #'   show: `"all"` (default) for the parametric terms and the smooth terms
 #'   under their own headings, `"parametric"`, or `"smooth"`
@@ -176,6 +178,8 @@ apa_performance.gam <- function(
 #' @rdname apa_performance
 apa_performance.bam <- apa_performance.gam
 
+# Term labels ----
+
 #' Labels of parametric terms
 #'
 #' Factor coefficients (e.g., `gb`) are written as `g [b]`, as
@@ -235,6 +239,8 @@ gam_smooth_labels <- function(fit, smooth_labels, name_formatter) {
     out
   }, character(1), USE.NAMES = FALSE)
 }
+
+# Note sentences ----
 
 #' Note sentences of GAM tables
 #' @keywords internal

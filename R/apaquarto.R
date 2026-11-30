@@ -1,3 +1,5 @@
+# APA-style documents with apaquarto ----
+
 # nocov start
 # Check for missing packages and offer to install them.
 # The list of packages is printed as a message, and the question itself is
