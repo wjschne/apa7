@@ -2790,6 +2790,7 @@ apa_parameters.list <- function(
 ) {
   # Prevent warnings
   Model <- NULL
+  stop_multivariate_list(fit)
   performance_layout <- match.arg(performance_layout)
   performance_missing <- missing(performance_parameters)
   starred_missing <- missing(starred)
@@ -3411,6 +3412,7 @@ apa_performance_comparison <- function(
   if (length(unsupported) > 0) {
     stop_unsupported(unsupported[[1]])
   }
+  stop_multivariate_list(models)
   if (length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lavaan")))) {
     return(lavaan_performance_comparison(models, metrics, column_formats))
   }

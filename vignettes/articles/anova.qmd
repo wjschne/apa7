@@ -421,6 +421,22 @@ fit_mancova <- lm(
 apa_anova(fit_mancova, type = 2, test = "Wilks")
 ```
 
+`apa_parameters()` gives the coefficients of each outcome's regression, under a heading for each outcome (or side by side, with `outcomes = "columns"`). The coefficients and their tests are those of separate regressions, so the note says that they do not take the correlations among the outcomes into account:
+
+```{r}
+#| label: tbl-mancova-coefficients
+#| tbl-cap: "Regression of Each Reading Comprehension Measure on Instructional Method and Pretest Scores"
+apa_parameters(fit_mancova)
+```
+
+`apa_performance()` gives each outcome's *R*^2^:
+
+```{r}
+#| label: tbl-mancova-performance
+#| tbl-cap: "Fit of the Regression of Each Reading Comprehension Measure"
+apa_performance(fit_mancova)
+```
+
 ## Univariate follow-ups
 
 With `univariate = TRUE`, the table shows the ANOVA of each outcome under its own heading. These tests are not protected by the multivariate test, so control their error rate yourself (e.g., by testing each at .05 / 3).

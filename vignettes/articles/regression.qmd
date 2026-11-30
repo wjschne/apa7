@@ -109,6 +109,8 @@ With `performance_layout = "columns"`, the model fit statistics go in columns in
 apa_parameters(list(lm1, lm2, lm3), performance_layout = "columns")
 ```
 
+A regression with several outcomes (`lm(cbind(y1, y2) ~ x)`) gets a block of coefficients for each outcome. See the [multivariate analysis of variance section](anova.html#multivariate-analysis-of-variance) of the ANOVA article for an example, with multivariate tests of each predictor.
+
 # Binary Logistic Regression
 
 `apa_parameters` also accepts `glm` objects. The table reports coefficients on the link scale (*B*), their standard errors, the exponentiated coefficient, and the test statistic. For logistic regression, the exponentiated coefficient is the odds ratio (*OR*), and the test statistic is *z*.
