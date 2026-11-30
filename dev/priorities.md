@@ -98,6 +98,7 @@ Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, b
   - [x] CFA loading matrix with `apa_loadings()` (and latent correlations with `apa_factor_cor()`)
   - [x] Nested-model and measurement-invariance comparisons with `apa_performance_comparison()` (each model against the previous one)
 - [x] Let `apa_cor()` accept output from `correlation::correlation()` (not yet: grouped, two-set, or Bayesian correlations)
+- [ ] Reorder each file in `R/` for CODE-4 (CONVENTIONS open inconsistency 19): exported functions first, split sections merged, one file per commit that changes nothing else. Keep aliases (e.g., `apa_parameters.hurdle`) and `the`/`column_format` in `R/formatting.R` below what they use, check that `devtools::document()` leaves `man/` unchanged, and list the commits in `.git-blame-ignore-revs`.
 
 ### 6. Other analyses reported by easystats
 
