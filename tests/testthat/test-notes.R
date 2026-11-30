@@ -294,3 +294,7 @@ test_that("table notes are single-spaced in all table functions", {
     apa_style(line_spacing = 2)
   expect_equal(footer_spacing(ft), 1)
 })
+
+test_that("link_name() writes out R's link names", {
+  expect_equal(link_name(c("cloglog", "sqrt", "logit", "made_up")), c("complementary log-log", "square root", "logit", "made_up"))
+})

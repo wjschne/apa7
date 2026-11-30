@@ -147,6 +147,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  ci = 0.95,
   correlation_rows = NULL,
   ...
 )
@@ -213,6 +214,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
+  component_headings = TRUE,
   ...
 )
 
@@ -224,6 +226,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
+  component_headings = TRUE,
   ...
 )
 
@@ -417,10 +420,13 @@ models, or a named list of models of the same kind (see
 
 \item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios). If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
 
-\item{component_headings}{for beta regression models, if \code{TRUE} (default),
-the mean model and the precision model are each introduced by a heading
-row, with their coefficients indented below it. If \code{FALSE}, precision
-coefficients are labeled "Precision: " instead.}
+\item{component_headings}{for models with two components, if \code{TRUE}
+(default), each component is introduced by a heading row, with its
+coefficients indented below it. If \code{FALSE}, there are no heading rows, and
+the second component's coefficients are labeled instead: "Precision: " for
+the precision model of beta regression models (\code{betareg::betareg}), and
+"Zero-inflation: " or "Zero hurdle: " for the zero model of zero-inflated
+and hurdle models (\code{pscl::zeroinfl}, \code{pscl::hurdle}).}
 
 \item{thresholds}{for ordinal models, if \code{TRUE} (default), threshold (cutpoint) rows are displayed below the predictors. For \code{lavaan} models, if \code{TRUE}, a section for the thresholds of ordinal indicators is added (\code{FALSE} by default).}
 
@@ -434,6 +440,12 @@ coefficients are labeled "Precision: " instead.}
 show: \code{"all"} (default) for the parametric terms and the smooth terms
 under their own headings, \code{"parametric"}, or \code{"smooth"}}
 
+\item{ci}{for quantile regression (\code{quantreg::rq}), \code{lavaan}, and
+generalized estimating equation (\code{geepack::geeglm}) models,
+the confidence level of the intervals shown when \code{predictor_parameters}
+includes \code{"CI"} (default .95). For other models, pass \code{ci} in \code{...} to
+\code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
+
 \item{correlation_rows}{for generalized estimating equations
 (\code{geepack::geeglm}), whether the estimated parameters of the working
 correlation are shown below the coefficients. If \code{NULL} (default), they
@@ -444,11 +456,6 @@ for each pair of occasions.}
 \item{standardize}{for \code{lavaan} models, if \code{TRUE} (default), fully standardized estimates (\eqn{\beta}{beta}) are displayed with their standard errors and \emph{p}-values. If \code{FALSE}, unstandardized estimates (\emph{B}) are displayed.}
 
 \item{variances, intercepts}{for \code{lavaan} models, if \code{TRUE}, sections for (residual) variances or intercepts are added. Both are \code{FALSE} by default. (The \code{variance} argument of \code{\link[=apa_loadings]{apa_loadings()}} is different: it adds rows for the variance explained by each factor.)}
-
-\item{ci}{for quantile regression (\code{quantreg::rq}) and \code{lavaan} models,
-the confidence level of the intervals shown when \code{predictor_parameters}
-includes \code{"CI"} (default .95). For other models, pass \code{ci} in \code{...} to
-\code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
 
 \item{groups}{for multiple-group \code{lavaan} models, \code{"columns"} (default) shows the groups side by side, each under a column spanner, and \code{"rows"} stacks them, each under a heading row.}
 
@@ -626,7 +633,8 @@ the reference category.
 For zero-inflated and hurdle count models fit with \code{pscl::zeroinfl()} and
 \code{pscl::hurdle()}, the count model and the zero model are each introduced by
 a heading row ("Count model" and "Zero-inflation model" or "Zero hurdle
-model"). Coefficients are tested with Wald \emph{z} tests. Only the count model's
+model"); with \code{component_headings = FALSE}, the zero model's coefficients
+are labeled "Zero-inflation: " or "Zero hurdle: " instead. Coefficients are tested with Wald \emph{z} tests. Only the count model's
 coefficients are exponentiated (by default), giving incidence rate ratios
 (\emph{IRR}), because the zero model has a different link and meaning. In a
 zero-inflated model, the zero model predicts excess zeros (zeros not

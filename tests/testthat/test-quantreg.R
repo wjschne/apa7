@@ -25,6 +25,8 @@ test_that("the note names the quantile and the standard errors", {
   note <- apa_note(apa_parameters(median_fit))
   expect_match(note, "quantile regression (Koenker & Bassett, 1978) of the median of ACT (*&tau;* = .50)", fixed = TRUE)
   expect_match(note, "Hendricks–Koenker sandwich estimates", fixed = TRUE)
+  expect_match(note, paste0("*N* = ", format(length(median_fit$residuals), big.mark = ","), "."), fixed = TRUE)
+  expect_match(apa_note(apa_parameters(quartile_fit)), paste0("*N* = ", format(length(median_fit$residuals), big.mark = ","), "."), fixed = TRUE)
   q25 <- apa_note(apa_parameters(rq_fit(ACT ~ education, tau = .25), se = "iid"))
   expect_match(q25, "of the .25 quantile of ACT (*&tau;* = .25)", fixed = TRUE)
   expect_match(q25, "independent and identically distributed errors", fixed = TRUE)

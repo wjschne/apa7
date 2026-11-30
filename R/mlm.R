@@ -145,16 +145,17 @@ stop_multivariate_list <- function(models, call = rlang::caller_env()) {
 }
 
 #' "Coefficients are from separate regressions of A, B, and C on the same
-#' predictors (*N* = 66). ..."
+#' predictors, ... *N* = 66."
 #' @keywords internal
 #' @noRd
 mlm_note_sentences <- function(outcomes, n) {
-  paste0(
-    "Coefficients are from separate regressions of ",
-    and_list(outcomes),
-    " on the same predictors (*N* = ",
-    format(n, big.mark = ","),
-    "), so their tests do not take the correlations among the outcomes into account."
+  c(
+    paste0(
+      "Coefficients are from separate regressions of ",
+      and_list(outcomes),
+      " on the same predictors, so their tests do not take the correlations among the outcomes into account."
+    ),
+    n_sentence(n)
   )
 }
 

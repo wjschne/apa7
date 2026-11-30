@@ -564,7 +564,7 @@ factor_cor_note_sentences <- function(record) {
 cfa_intro_sentences <- function(record) {
   sentences <- character(0)
   if (length(record$n) == 1 && !is.na(record$n)) {
-    sentences <- paste0("*N* = ", format(record$n, big.mark = ","), ".")
+    sentences <- n_sentence(record$n)
   }
   if (length(record$estimator) > 0) {
     sentences <- c(sentences, paste0("Estimation used ", record$estimator, "."))
@@ -755,20 +755,11 @@ parameters_note_sentences <- function(record) {
 
   # Ordinal thresholds
   if (length(record$thresholds) > 0) {
-    scale_names <- c(
-      logit = "logit",
-      probit = "probit",
-      cloglog = "complementary log-log",
-      loglog = "log-log",
-      cauchit = "Cauchit"
-    )
-    link <- record$thresholds[1]
-    link_name <- if (link %in% names(scale_names)) scale_names[[link]] else link
     sentences <- c(
       sentences,
       paste0(
         "Thresholds (cutpoints) are on the ",
-        link_name,
+        link_name(record$thresholds[1]),
         " scale and are not tested."
       )
     )
@@ -894,4 +885,37 @@ add_note_footer <- function(
       padding.left = horizontal_padding,
       padding.right = horizontal_padding
     )
+}
+
+#' Link names as written in notes (e.g., "cloglog" becomes "complementary
+#' log-log"); names not listed are kept as R gives them
+#' @param link character vector of R's link names
+#' @keywords internal
+#' @noRd
+link_name <- function(link) {
+  names_written <- c(
+    logit = "logit",
+    probit = "probit",
+    cloglog = "complementary log-log",
+    loglog = "log-log",
+    cauchit = "Cauchit",
+    log = "log",
+    identity = "identity",
+    inverse = "inverse",
+    sqrt = "square root",
+    "1/mu^2" = "inverse squared"
+  )
+  ifelse(link %in% names(names_written), names_written[link], link) |>
+    unname()
+}
+
+#' The sample-size sentence of a model note: "*N* = 66." or, with details,
+#' "*N* = 228, with 165 events." or "*N* = 2,148 observations in 537
+#' clusters (4 per cluster)."
+#' @param n number of observations
+#' @param details text placed after the number (e.g., ", with 165 events")
+#' @keywords internal
+#' @noRd
+n_sentence <- function(n, details = "") {
+  paste0("*N* = ", format(n, big.mark = ","), details, ".")
 }

@@ -275,7 +275,7 @@ fit_note_sentences <- function(record) {
   # Sample size (only when all models share it)
   n <- record$n[!is.na(record$n)]
   if (length(n) == 1) {
-    sentences <- c(sentences, paste0("*N* = ", format(n, big.mark = ","), "."))
+    sentences <- c(sentences, n_sentence(n))
   }
 
   # Estimator
@@ -707,13 +707,10 @@ sem_note_sentences <- function(record) {
     )
     sentences <- c(
       sentences,
-      paste0(
-        "*N* = ", format(record$n, big.mark = ","),
-        " (", paste(group_n, collapse = "; "), ")."
-      )
+      n_sentence(record$n, paste0(" (", paste(group_n, collapse = "; "), ")"))
     )
   } else if (!is.na(record$n)) {
-    sentences <- c(sentences, paste0("*N* = ", format(record$n, big.mark = ","), "."))
+    sentences <- c(sentences, n_sentence(record$n))
   }
   if (length(record$estimator) > 0) {
     sentences <- c(sentences, paste0("Estimation used ", record$estimator, "."))

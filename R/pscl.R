@@ -2,7 +2,8 @@
 #' For zero-inflated and hurdle count models fit with `pscl::zeroinfl()` and
 #' `pscl::hurdle()`, the count model and the zero model are each introduced by
 #' a heading row ("Count model" and "Zero-inflation model" or "Zero hurdle
-#' model"). Coefficients are tested with Wald *z* tests. Only the count model's
+#' model"); with `component_headings = FALSE`, the zero model's coefficients
+#' are labeled "Zero-inflation: " or "Zero hurdle: " instead. Coefficients are tested with Wald *z* tests. Only the count model's
 #' coefficients are exponentiated (by default), giving incidence rate ratios
 #' (*IRR*), because the zero model has a different link and meaning. In a
 #' zero-inflated model, the zero model predicts excess zeros (zeros not
@@ -36,6 +37,7 @@ apa_parameters.zeroinfl <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
+  component_headings = TRUE,
   ...
 ) {
   if (is.null(column_formats)) {
@@ -85,16 +87,23 @@ apa_parameters.zeroinfl <- function(
     zero_inflated = if (is_hurdle) "Zero hurdle model" else "Zero-inflation model"
   )
   components <- intersect(names(headings), d_b$Component)
-  pieces <- purrr::map(components, \(component) {
-    block <- d_b[d_b$Component == component, ]
-    block$Component <- NULL
-    block$Parameter <- paste0("\u2003", block$Parameter)
-    dplyr::bind_rows(
-      tibble::tibble(Parameter = headings[[component]]),
-      block
-    )
-  })
-  d_b <- dplyr::bind_rows(pieces)
+  if (component_headings) {
+    pieces <- purrr::map(components, \(component) {
+      block <- d_b[d_b$Component == component, ]
+      block$Parameter <- paste0("\u2003", block$Parameter)
+      dplyr::bind_rows(
+        tibble::tibble(Parameter = headings[[component]]),
+        block
+      )
+    })
+    d_b <- dplyr::bind_rows(pieces)
+  } else {
+    d_b <- d_b[d_b$Component %in% components, ]
+    is_zero <- d_b$Component == "zero_inflated"
+    prefix <- if (is_hurdle) "Zero hurdle: " else "Zero-inflation: "
+    d_b$Parameter[is_zero] <- paste0(prefix, d_b$Parameter[is_zero])
+  }
+  d_b$Component <- NULL
 
   # Names were formatted above
   column_formats$Parameter@formatter <- \(x, ...) x
@@ -212,15 +221,9 @@ count_zero_note_sentences <- function(record) {
     ", and its coefficients are on the log scale."
   )
 
-  scale_names <- c(
-    logit = "log odds",
-    probit = "probit",
-    cloglog = "complementary log-log",
-    cauchit = "cauchit",
-    log = "log"
-  )
   link <- record$link
-  scale <- if (link %in% names(scale_names)) scale_names[[link]] else link
+  # Logit coefficients are described as log odds below
+  scale <- link_name(link)
   if (record$type == "hurdle") {
     zero_sentence <- if (identical(record$zero_dist, "binomial")) {
       paste0(

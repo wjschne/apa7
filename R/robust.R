@@ -209,7 +209,7 @@ robust_note_sentences <- function(fit) {
       "."
     ),
     se_text,
-    paste0("*N* = ", format(length(robust_weights(fit)), big.mark = ","), ".")
+    n_sentence(length(robust_weights(fit)))
   )
 }
 

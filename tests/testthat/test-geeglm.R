@@ -109,3 +109,18 @@ test_that("GEE names with spaces are formatted", {
   fit <- geepack::geeglm(resp ~ age + `Maternal Smoking`, id = id, data = d, family = binomial)
   expect_true("Maternal Smoking" %in% strip(apa_parameters(fit)$Variable))
 })
+
+test_that("ci sets the level of GEE confidence intervals", {
+  fit <- gee_fit()
+  co <- summary(fit)$coefficients
+  tbl <- apa_parameters(fit, predictor_parameters = c("Parameter", "Coefficient", "CI"), exponentiate = FALSE, ci = .90)
+  ci_col <- grep("CI", colnames(tbl), value = TRUE)
+  expect_match(ci_col, "90%")
+  low <- co[2, "Estimate"] - stats::qnorm(.95) * co[2, "Std.err"]
+  expect_match(strip(tbl[[ci_col]][2]), sprintf("%.2f", abs(low)), fixed = TRUE)
+})
+
+test_that("GEE notes write out link names", {
+  fit <- geepack::geeglm(resp ~ age + smoke, id = id, data = ohio, family = binomial(link = "cloglog"), corstr = "exchangeable")
+  expect_match(apa_note(apa_parameters(fit)), "with a complementary log-log link", fixed = TRUE)
+})

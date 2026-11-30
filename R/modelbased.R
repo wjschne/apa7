@@ -1076,15 +1076,7 @@ modelbased_note_sentences <- function(record) {
 
   # Scale of estimates from models with a link function
   if (!identical(record$link, "identity")) {
-    link_names <- c(
-      logit = "logit",
-      probit = "probit",
-      log = "log",
-      cloglog = "complementary log-log",
-      inverse = "inverse",
-      sqrt = "square root"
-    )
-    link <- if (record$link %in% names(link_names)) link_names[[record$link]] else record$link
+    link <- link_name(record$link)
     what <- switch(record$kind, means = "Estimates", contrasts = "Differences", slopes = "Slopes")
     if (identical(record$predict, "link")) {
       sentences <- c(sentences, paste0(what, " are on the ", link, " scale."))

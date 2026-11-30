@@ -114,15 +114,21 @@ apa_performance.coxph <- function(
 #' @keywords internal
 #' @noRd
 cox_note_sentences <- function(fit) {
-  paste0(
-    "Estimates are from a Cox proportional hazards model ",
-    cite("coxRegressionModelsLifetables1972"),
-    ". *N* = ",
-    format(fit$n, big.mark = ","),
-    ", with ",
-    format(fit$nevent, big.mark = ","),
-    if (fit$nevent == 1) " event." else " events."
+  c(
+    paste0(
+      "Estimates are from a Cox proportional hazards model ",
+      cite("coxRegressionModelsLifetables1972"),
+      "."
+    ),
+    n_sentence(fit$n, events_text(fit$nevent))
   )
+}
+
+#' ", with 165 events" (or "1 event") for the sample-size sentence
+#' @keywords internal
+#' @noRd
+events_text <- function(events) {
+  paste0(", with ", format(events, big.mark = ","), if (events == 1) " event" else " events")
 }
 
 #' @details
@@ -294,6 +300,6 @@ survreg_note_sentences <- function(fit) {
     ),
     if (log_time) "Coefficients are changes in log survival time.",
     if (identical(fit$dist, "weibull")) "The test of Log(scale) is a test of the exponential model (scale = 1).",
-    paste0("*N* = ", format(n, big.mark = ","), ", with ", format(events, big.mark = ","), if (events == 1) " event." else " events.")
+    n_sentence(n, events_text(events))
   )
 }

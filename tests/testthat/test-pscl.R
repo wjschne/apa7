@@ -68,3 +68,14 @@ test_that("performance and comparisons of zero-inflated models use LR tests", {
   note <- apa_note(both)
   expect_match(note, "The count model is negative binomial, and", fixed = TRUE)
 })
+
+test_that("component_headings = FALSE labels zero-model coefficients instead", {
+  d <- biochemists()
+  fit <- pscl::zeroinfl(art ~ fem + kid5 + ment | ment, data = d, dist = "negbin")
+  result <- apa_parameters(fit, component_headings = FALSE)
+  expect_false(any(result$Variable %in% c("Count model", "Zero-inflation model")))
+  expect_equal(result$Variable[c(1, 6)], c("Constant", "Zero-inflation: Ment"))
+  fit_h <- pscl::hurdle(art ~ fem + ment | ment, data = d)
+  result_h <- apa_parameters(fit_h, component_headings = FALSE)
+  expect_true("Zero hurdle: Constant" %in% result_h$Variable)
+})

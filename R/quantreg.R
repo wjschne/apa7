@@ -6,7 +6,8 @@
 #'   `"boot"` for bootstrap estimates. (quantreg's own default for fewer than
 #'   1,000 cases, `"rank"`, gives confidence intervals without standard
 #'   errors.)
-#' @param ci for quantile regression (`quantreg::rq`) and `lavaan` models,
+#' @param ci for quantile regression (`quantreg::rq`), `lavaan`, and
+#'   generalized estimating equation (`geepack::geeglm`) models,
 #'   the confidence level of the intervals shown when `predictor_parameters`
 #'   includes `"CI"` (default .95). For other models, pass `ci` in `...` to
 #'   [parameters::model_parameters()].
@@ -292,6 +293,7 @@ rq_note_sentences <- function(fit, taus, se) {
   )
   c(
     paste0("Estimates are from ", model_text, "."),
-    paste0("Standard errors are ", se_text[[se]], ".")
+    paste0("Standard errors are ", se_text[[se]], "."),
+    n_sentence(NROW(fit$residuals))
   )
 }

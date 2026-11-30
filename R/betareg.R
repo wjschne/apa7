@@ -1,7 +1,10 @@
-#' @param component_headings for beta regression models, if `TRUE` (default),
-#'   the mean model and the precision model are each introduced by a heading
-#'   row, with their coefficients indented below it. If `FALSE`, precision
-#'   coefficients are labeled "Precision: " instead.
+#' @param component_headings for models with two components, if `TRUE`
+#'   (default), each component is introduced by a heading row, with its
+#'   coefficients indented below it. If `FALSE`, there are no heading rows, and
+#'   the second component's coefficients are labeled instead: "Precision: " for
+#'   the precision model of beta regression models (`betareg::betareg`), and
+#'   "Zero-inflation: " or "Zero hurdle: " for the zero model of zero-inflated
+#'   and hurdle models (`pscl::zeroinfl`, `pscl::hurdle`).
 #' @details
 #' For beta regression models (`betareg::betareg`), which model outcomes
 #' between 0 and 1 (e.g., proportions), the mean model and the precision
@@ -168,17 +171,6 @@ apa_performance.betareg <- function(
 #' @keywords internal
 #' @noRd
 betareg_note_sentences <- function(fit) {
-  link_names <- c(
-    logit = "logit",
-    probit = "probit",
-    cloglog = "complementary log-log",
-    cauchit = "Cauchit",
-    log = "log",
-    loglog = "log-log",
-    sqrt = "square root",
-    identity = "identity"
-  )
-  link_name <- function(link) if (link %in% names(link_names)) link_names[[link]] else link
   mean_link <- fit$link$mean$name
   precision_link <- fit$link$precision$name
   constant_precision <- !("(phi)_(Intercept)" %in% names(stats::coef(fit))) &&
@@ -192,7 +184,7 @@ betareg_note_sentences <- function(fit) {
       link_name(mean_link),
       " link for the mean."
     ),
-    paste0("*N* = ", format(fit$nobs, big.mark = ","), "."),
+    n_sentence(fit$nobs),
     if (identical(mean_link, "logit")) "Mean coefficients are log odds of the mean proportion.",
     "Higher precision (*&phi;*) means less variability around the mean.",
     if (!constant_precision) {

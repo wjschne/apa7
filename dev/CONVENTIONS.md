@@ -69,6 +69,27 @@ on for every correlation, while `starred` and `bolded` select the columns
 that get them; `factor_names` in `apa_loadings()` names factors, not
 variables.
 
+Switches for heading rows are named `<thing>_headings`, for what the
+headings introduce, and default to `TRUE`: `component_headings` (betareg,
+`pscl`), `category_headings` (multinom), and `effect_headings` (mixed
+models, `clmm`). With `FALSE`, rows that a heading introduced are labeled
+instead (e.g., "Precision: ").
+
+When one model holds several fits, the argument for where they go is
+named for what is laid out (`quantiles` for `rq`, `groups` for lavaan,
+`outcomes` for `mlm`). Its values are `c("columns", "rows")` or
+`c("rows", "columns")`: `"columns"` puts each fit under a column spanner,
+and `"rows"` puts each under a heading row. The default is `"columns"` when
+the fits estimate the same parameters of the same outcome (quantiles,
+groups), so readers compare them across a row, and `"rows"` when the fits
+are of different outcomes, whose coefficients are on different scales
+(`mlm`).
+
+`ci` is a formal argument wherever apa7 computes the intervals itself
+(`rq`, `geeglm`, lavaan, and the table functions). Methods whose
+intervals come from `parameters::model_parameters()` pass `ci` through
+`...`, and the `ci` documentation says which models are which.
+
 **ARG-3: `digits` versus `accuracy`.**
 Table functions that round their own output take `digits` (a count of
 decimals). Formatters and functions that pass a value to `signs::signs()`
@@ -78,6 +99,11 @@ take `accuracy` (a rounding unit). A function does not take both.
 An argument whose default comes from `apa7_defaults()` (fonts, sizes,
 widths, column formats, accuracy) defaults to `NULL`. An argument that
 selects columns defaults to `NA` when none is the default.
+Exception: a logical on/off switch whose default depends on the model
+defaults to `NULL`, meaning "decide from the model" (e.g., `exponentiate`
+for logit and log links, `correlation_rows` for `geeglm`). Its
+documentation says what `NULL` decides. Choices with more than two values
+use `"auto"` instead (ARG-5).
 
 **ARG-5: Choices are character vectors resolved with `match.arg()`.**
 The first element is the default (e.g., `effect_size = c("eta", "omega",
@@ -243,6 +269,21 @@ written into each note.
 
 **NOTE-4: Notes are single-spaced**, even in double-spaced tables.
 
+**NOTE-5: Link names are written out with `link_name()`** (e.g.,
+"complementary log-log" for `cloglog`, "square root" for `sqrt`) in every
+note that names a link or scale, rather than printed as R gives them or
+listed again in each method. *Why:* betareg, GEE, ordinal, zero-inflated,
+and marginal-means notes each had their own list, or none.
+
+**NOTE-6: A model note gives *N* in a sentence of its own, written with
+`n_sentence()`**, after the sentences that name the method: "*N* = 66.",
+"*N* = 432, with 114 events.", "*N* = 2,148 observations in 537 clusters
+(4 per cluster).", or "*N* = 301 (Pasteur: *n* = 156; Grant-White: *n* =
+145)." A sentence of its own is shared by lists of models with the same
+*N*, rather than repeating the method sentence. *Why:* notes gave *N* in
+parentheses, joined to other sentences, or not at all. Models whose notes
+have no model sentences (row 18) do not give *N* yet.
+
 ## Documentation
 
 **DOC-1: Every argument is documented** with its accepted values, units
@@ -318,12 +359,14 @@ The eleven found while drafting this document were resolved on 2026-11-26
 found in the release review of 2026-11-29, after the clear departures
 (Pillai's *V* format, the `ci`, `exponentiate`, and `fit` documentation,
 `rlang::arg_match()` for ARG-5, and a missing `clmm` list test) were fixed.
+Resolved since, on 2026-11-30: 12 (where several fits go, recorded under
+ARG-2), 14 (`NULL` for model-dependent switches, recorded under ARG-4),
+17 (`ci` made a formal argument of the `geeglm` method, recorded under
+ARG-2), 16 (one helper for link names, recorded as NOTE-5), and 13
+(`component_headings` added to `pscl` models; the `<thing>_headings`
+pattern recorded under ARG-2), and 15 (*N* in a sentence of its own,
+recorded as NOTE-6; added to `rq`).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 12 | ARG-2 | Where several fits go is named and defaulted differently: `quantiles = c("columns", "rows")` (`rq`), `groups` (lavaan, columns by default), and `outcomes = c("rows", "columns")` (`mlm`). | Keep the names, which say what is laid out, and record the rule: the argument is named for what is laid out, its values are `"rows"` and `"columns"`, and the default is `"columns"` when there are usually few fits with few columns. Or make `mlm` default to `"columns"` too. |
-| 13 | ARG-2 | Switches for heading rows have three names: `component_headings` (betareg), `category_headings` (multinom), and `effect_headings` (mixed models, `clmm`); `pscl` models have heading rows but no switch. | Keep the names (each says what the headings introduce) and add `component_headings` to `pscl` models; record the pattern `<thing>_headings` under ARG-2. |
-| 14 | ARG-4, ARG-5 | `correlation_rows = NULL` (`geeglm`) and `exponentiate = NULL` (`glm` and others) use `NULL` for a choice made from the model, which ARG-5 gives to `"auto"`. | Record as an exception under ARG-4: `NULL` may also mean "decide from the model" for logical switches whose default depends on the model, as `exponentiate` has since 0.2.0. |
-| 15 | NOTE | Notes give *N* in different ways: a sentence of its own (betareg, robust, survreg, lavaan), joined to the method sentence (Cox), in parentheses (`mlm`, MANOVA), as observations in clusters (GEE), or not at all (`rq`, `clmm`). | Add a NOTE rule: *N* in a sentence of its own ("*N* = 66." or "*N* = 2,148 observations in 537 clusters."), for every model method; add it to `rq` and `clmm`. Cox keeps its joined sentence only if lists of models need it. |
-| 16 | NOTE | Link names: betareg writes them out ("complementary log-log"), GEE prints R's name (`cloglog`). | Use one helper that writes out link names for every note that names a link. |
-| 17 | ARG-2 | `ci` is a formal argument of the `rq` method, read from `...` by the `geeglm` method, and passed through `...` to parameters by the others. | Make `ci` a formal argument wherever apa7 computes the intervals itself (`rq`, `geeglm`), as for `rq`. |
+| 18 | NOTE-6 | Notes of `lm`, `glm`, ordinal (`polr`, `clm`, `clmm`), `multinom`, mixed (`lme4`, `glmmTMB`, `nlme`), `gam`, and `pscl` models do not give *N*. The release review listed only `clmm`, which shares its note with the other mixed models. | Add `n_sentence()` to these notes after 0.3.0 (it changes 0.2.0 tables), with observations and clusters for mixed models. |

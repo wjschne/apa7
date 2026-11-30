@@ -372,15 +372,18 @@ apa_manova_table <- function(
   as_apa7_tbl(d_new)
 }
 
-#' "The outcomes are A, B, and C (*N* = 66). ..."
+#' "Multivariate tests of A, B, and C, with approximate *F* tests. *N* = 66.
+#' ..."
 #' @keywords internal
 #' @noRd
 manova_note_sentences <- function(outcomes, n = NULL, effect_size_header = NULL) {
-  sentences <- paste0(
-    "Multivariate tests of ",
-    and_list(outcomes),
-    if (!is.null(n)) paste0(" (*N* = ", format(n, big.mark = ","), ")"),
-    ", with approximate *F* tests."
+  sentences <- c(
+    paste0(
+      "Multivariate tests of ",
+      and_list(outcomes),
+      ", with approximate *F* tests."
+    ),
+    if (!is.null(n)) n_sentence(n)
   )
   if (!is.null(effect_size_header)) {
     sentences <- c(

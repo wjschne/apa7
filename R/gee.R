@@ -62,6 +62,7 @@ apa_parameters.geeglm <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  ci = .95,
   correlation_rows = NULL,
   ...
 ) {
@@ -77,7 +78,6 @@ apa_parameters.geeglm <- function(
 
   s <- summary(fit)
   co <- s$coefficients
-  ci <- if (is.null(list(...)$ci)) .95 else list(...)$ci
   half <- stats::qnorm(1 - (1 - ci) / 2) * co[, "Std.err"]
   d_b <- tibble::tibble(
     Parameter = column_formats$Parameter@formatter(
@@ -184,7 +184,7 @@ gee_note_sentences <- function(fit, corr = NULL, alpha_in_note = FALSE) {
       "Estimates are from generalized estimating equations ",
       cite("liangLongitudinalDataAnalysis1986"),
       " with a ",
-      link,
+      link_name(link),
       " link and ",
       structure_text,
       " working correlation",
@@ -194,18 +194,19 @@ gee_note_sentences <- function(fit, corr = NULL, alpha_in_note = FALSE) {
       "."
     ),
     paste0("Standard errors are ", se_text, "."),
-    paste0(
-      "*N* = ",
-      format(stats::nobs(fit), big.mark = ","),
-      " observations in ",
-      format(length(cluster_sizes), big.mark = ","),
-      " clusters (",
-      if (length(unique(cluster_sizes)) == 1) {
-        paste0(max(cluster_sizes), " per cluster")
-      } else {
-        paste0("up to ", max(cluster_sizes), " per cluster")
-      },
-      ")."
+    n_sentence(
+      stats::nobs(fit),
+      paste0(
+        " observations in ",
+        format(length(cluster_sizes), big.mark = ","),
+        " clusters (",
+        if (length(unique(cluster_sizes)) == 1) {
+          paste0(max(cluster_sizes), " per cluster")
+        } else {
+          paste0("up to ", max(cluster_sizes), " per cluster")
+        },
+        ")"
+      )
     )
   )
 }
