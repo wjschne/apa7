@@ -91,6 +91,14 @@ are of different outcomes, whose coefficients are on different scales
 intervals come from `parameters::model_parameters()` pass `ci` through
 `...`, and the `ci` documentation says which models are which.
 
+Exception: `apa_cor()` has no `format_variable_names` and shows column
+names as given. The `Variable` formatter title-cases every name ("Reading
+comprehension" becomes "Reading Comprehension", "Weight (1000 lbs)"
+becomes "Weight (1000 Lbs)"), and `apa_cor()` tells users to set the names
+they want as column names. Revisit after 0.3.0, once the formatter leaves
+names that are already written for display alone (see
+`dev/priorities.md`).
+
 **ARG-3: `digits` versus `accuracy`.**
 Table functions that round their own output take `digits` (a count of
 decimals). Formatters and functions that pass a value to `signs::signs()`
@@ -388,9 +396,9 @@ ARG-2), 16 (one helper for link names, recorded as NOTE-5), 13
 (`component_headings` added to `pscl` models; the `<thing>_headings`
 pattern recorded under ARG-2), 15 (*N* in a sentence of its own,
 recorded as NOTE-6; added to `rq`), and 18 (*N* added to the notes of
-`lm`, `glm`, ordinal, `multinom`, mixed, `gam`, and `pscl` models).
+`lm`, `glm`, ordinal, `multinom`, mixed, `gam`, and `pscl` models), and 20
+(`apa_cor()` keeps names as given, recorded as an exception under ARG-2).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 19 | CODE-4 | Headings were added to every file on 2026-11-30 without moving code, so some sections are split (e.g., p-values and stars in `R/formatting.R`), and many files put internal functions before later exported ones (e.g., `R/anova.R`, `R/lavaan.R`, `R/notes.R`, `R/tables.R`). | After 0.3.0, reorder each file in its own commit that changes nothing else: exported functions first, sections merged. |
-| 20 | ARG-2 | `apa_cor()` has no `format_variable_names` argument and shows column names as they are (e.g., "respappr" in `psych::Garcia`), while `apa_descriptives()`, `apa_chisq()`, `apa_reliability()`, and `apa_loadings()` reformat them by default. Found 2026-11-30 while drafting the README. | Add `format_variable_names = TRUE` to `apa_cor()`, using the `Variable` column format, and consider `labels`. Changes the look of existing tables, so NEWS. |

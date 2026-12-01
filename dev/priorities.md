@@ -457,6 +457,7 @@ Tables record how they were made in an `apa_note` attribute, and `apa_note(tbl)`
 ## Ideas / backlog
 
 - **Variable labels for every table** (after 0.3.0; decided 2026-11-26). `column_formats(labels = c(ses = "Socioeconomic status"))`, set for all tables with `apa7_defaults(column_formats = )`, becomes the default `labels` of every table function (`apa_parameters()`, `apa_descriptives()`, `apa_cor()`, `apa_reliability()`, `apa_chisq()`, and others). A `labels` argument in a call overrides it, and `format_variable_names` handles variables without a label. The `labels` property exists but is not used yet.
+- **Variable formatter that leaves display names alone** (after 0.3.0; found 2026-11-30). The `Variable` column format title-cases every name: "Reading comprehension" becomes "Reading Comprehension", "Weight (1000 lbs)" becomes "Weight (1000 Lbs)", and "x1" becomes "X 1". Reformat only code-like names (e.g., snake_case or a single lowercase word, without spaces), and check which case APA tables use for stub entries. Then give `apa_cor()` `format_variable_names = TRUE`, which ends the ARG-2 exception in `dev/CONVENTIONS.md`. Do it with, or before, variable labels for every table. Affects `apa_descriptives()`, `apa_chisq()`, `apa_reliability()`, `apa_loadings()`, and model terms, so NEWS.
 
 <!-- New ideas go here until they get a priority -->
 

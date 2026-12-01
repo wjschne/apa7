@@ -45,7 +45,7 @@ d_personality <- psychTools::epi.bfi |>
     Openness = bfopen,
     Conscientiousness = bfcon,
     Extraversion = bfext,
-    Agreeablness = bfagree,
+    Agreeableness = bfagree,
     Neuroticism = bfneur,
     Depression = bdi
   )
