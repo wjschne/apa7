@@ -780,7 +780,7 @@ apa_note(tbl_bfi)
 ```
 
 ```
-[1] "Principal axis factoring with oblimin rotation. Loadings are pattern coefficients. Loadings smaller than .30 in absolute value are omitted. The largest loading for each variable is in bold. *h*^2^ = communality. Because the factors are correlated, the variance they explain overlaps, and the cumulative proportion is approximate."
+[1] "Principal axis factoring with oblimin rotation. Loadings are pattern coefficients. Loadings smaller than .30 in absolute value are omitted. The largest loading for each variable is in bold. *h*^2^ = communality. Because the factors are correlated, the variance they explain overlaps, and the cumulative proportion is approximate."
 ```
 
 The note names the extraction method and rotation, says that loadings
@@ -847,9 +847,9 @@ Factor Loadings of Big Five Personality Items
 
 *Note*. Principal axis factoring with oblimin rotation. Loadings are
 pattern coefficients. Loadings smaller than .30 in absolute value are
-omitted. The largest loading for each variable is in bold. *h*² =
-communality. Because the factors are correlated, the variance they
-explain overlaps, and the cumulative proportion is approximate.
+omitted. The largest loading for each variable is in bold.
+*h*² = communality. Because the factors are correlated, the variance
+they explain overlaps, and the cumulative proportion is approximate.
 
 `apa_note` also works for factor correlation tables:
 

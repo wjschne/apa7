@@ -414,7 +414,7 @@ apa_parameters(multinom1) |>
 |  Constant |  2.24 | 0.26 |  9.39 |   8.49 | \<.001 |
 |  Euroscepticism | −0.29 | 0.03 |  0.75 | −11.13 | \<.001 |
 |  Knowledge | −0.23 | 0.07 |  0.79 |  −3.12 |  .002 |
-| Note. Coefficients compare each category of Vote with the reference category (Conservative). N = 1,525. OR = odds ratio (relative to the reference category). |  |  |  |  |  |
+| Note. Coefficients compare each category of Vote with the reference category (Conservative). N = 1,525. OR = odds ratio (relative to the reference category). |  |  |  |  |  |
 
 Table 12
 
@@ -559,7 +559,7 @@ apa_parameters(zinb) |>
 |  Constant | −1.78 | 0.48 |  | −3.75 | \<.001 |
 |  Happiness |  0.50 | 0.09 |  |  5.36 | \<.001 |
 |  Religiousness |  0.25 | 0.09 |  |  2.74 |  .006 |
-| Note. The count model is negative binomial with dispersion parameter θ = 1.34, and its coefficients are on the log scale. Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the count model). N = 601. IRR = incidence rate ratio. |  |  |  |  |  |
+| Note. The count model is negative binomial with dispersion parameter θ = 1.34, and its coefficients are on the log scale. Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the count model). N = 601. IRR = incidence rate ratio. |  |  |  |  |  |
 
 Table 16
 
@@ -584,7 +584,7 @@ pscl::hurdle(
   apa_note()
 ```
 
-    [1] "The count model is zero-truncated negative binomial with dispersion parameter *θ* = 1.35, and its coefficients are on the log scale. Zero hurdle coefficients are log odds of a count greater than zero. *N* = 601. *IRR* = incidence rate ratio."
+    [1] "The count model is zero-truncated negative binomial with dispersion parameter *θ* = 1.35, and its coefficients are on the log scale. Zero hurdle coefficients are log odds of a count greater than zero. *N* = 601. *IRR* = incidence rate ratio."
 
 `apa_performance_comparison` compares nested zero-inflated or hurdle
 models with likelihood ratio tests.
@@ -644,7 +644,7 @@ apa_parameters(fit_beta) |>
 |  Constant |  1.56 | 0.32 |  |  4.88 | \<.001 |
 |  Dyslexia–Yes |  3.49 | 0.52 |  |  6.66 | \<.001 |
 |  IQ |  1.23 | 0.27 |  |  4.60 | \<.001 |
-| Note. Estimates are from a beta regression ([Ferrari](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[&](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[Cribari-Neto,](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[2004](#ref-ferrariBetaRegressionModelling2004); [Smithson](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[&](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[Verkuilen,](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[2006](#ref-smithsonBetterLemonSqueezer2006)) with a logit link for the mean. N = 44. Mean coefficients are log odds of the mean proportion. Higher precision (φ) means less variability around the mean. Precision coefficients are on the log scale. OR = odds ratio of the mean proportion. |  |  |  |  |  |
+| Note. Estimates are from a beta regression ([Ferrari](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[&](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[Cribari-Neto,](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[2004](#ref-ferrariBetaRegressionModelling2004); [Smithson](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[&](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[Verkuilen,](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[2006](#ref-smithsonBetterLemonSqueezer2006)) with a logit link for the mean. N = 44. Mean coefficients are log odds of the mean proportion. Higher precision (φ) means less variability around the mean. Precision coefficients are on the log scale. OR = odds ratio of the mean proportion. |  |  |  |  |  |
 
 Table 17
 
@@ -737,7 +737,7 @@ apa_parameters(fit_cox) |>
 | Financial Aid–Yes | −0.35 | 0.19 | 0.71 | −1.82 |  .07  |
 | Age | −0.07 | 0.02 | 0.94 | −3.22 |  .001 |
 | Prior Convictions |  0.10 | 0.03 | 1.10 |  3.56 | \<.001 |
-| Note. Estimates are from a Cox proportional hazards model ([Cox,](#ref-coxRegressionModelsLifetables1972)[ ](#ref-coxRegressionModelsLifetables1972)[1972](#ref-coxRegressionModelsLifetables1972)). N = 432, with 114 events. HR = hazard ratio. |  |  |  |  |  |
+| Note. Estimates are from a Cox proportional hazards model ([Cox,](#ref-coxRegressionModelsLifetables1972)[ ](#ref-coxRegressionModelsLifetables1972)[1972](#ref-coxRegressionModelsLifetables1972)). N = 432, with 114 events. HR = hazard ratio. |  |  |  |  |  |
 
 Table 19
 
@@ -816,7 +816,7 @@ apa_parameters(fit_weibull) |>
 | Age |  0.05 | 0.02 | 1.05 |  3.11 |  .002 |
 | Prior Convictions | −0.07 | 0.02 | 0.93 | −3.47 | \<.001 |
 | Log(scale) | −0.34 | 0.09 |  | −3.77 | \<.001 |
-| Note. Estimates are from an accelerated failure time model ([Wei,](#ref-weiAcceleratedFailureTime1992)[ ](#ref-weiAcceleratedFailureTime1992)[1992](#ref-weiAcceleratedFailureTime1992)) with a Weibull distribution. Coefficients are changes in log survival time. The test of Log(scale) is a test of the exponential model (scale = 1). N = 432, with 114 events. TR = time ratio. |  |  |  |  |  |
+| Note. Estimates are from an accelerated failure time model ([Wei,](#ref-weiAcceleratedFailureTime1992)[ ](#ref-weiAcceleratedFailureTime1992)[1992](#ref-weiAcceleratedFailureTime1992)) with a Weibull distribution. Coefficients are changes in log survival time. The test of Log(scale) is a test of the exponential model (scale = 1). N = 432, with 114 events. TR = time ratio. |  |  |  |  |  |
 
 Table 22
 
@@ -872,7 +872,7 @@ apa_parameters(fit_gam) |>
 | Smooth terms |  |  |  |  |  |  |
 |  s(Coma) |  |  |  | 2.67 | 5.88 | \<.001 |
 |  s(Recovery) |  |  |  | 1.00 | 1.27 |  .26  |
-| Note. Smoothing parameters were estimated by restricted maximum likelihood (REML). Smooth terms are tested with approximate F tests. N = 200. edf = effective degrees of freedom. |  |  |  |  |  |  |
+| Note. Smoothing parameters were estimated by restricted maximum likelihood (REML). Smooth terms are tested with approximate F tests. N = 200. edf = effective degrees of freedom. |  |  |  |  |  |  |
 
 Table 23
 
@@ -957,7 +957,7 @@ apa_parameters(list(OLS = fit_ols, Robust = fit_robust), performance_parameters 
 | Measured Weight |   0.95 | 0.03 |  |  35.66 | 179 | \<.001 |
 | Sex–Male |   3.03 | 2.13 |  |   1.43 | 179 |  .16  |
 | Measured Weight × Sex–Male |  −0.02 | 0.03 |  |  −0.59 | 179 |  .56  |
-| Note. N = 183. Estimates are from a robust regression using MM-estimation with bisquare weights ([Yohai,](#ref-yohaiHighBreakdownpointHigh1987)[ ](#ref-yohaiHighBreakdownpointHigh1987)[1987](#ref-yohaiHighBreakdownpointHigh1987)). Standard errors are robust estimates. N = 183. Cases with weights below .10 (n = 5) had almost no influence on the estimates. β = standardized coefficient. |  |  |  |  |  |  |
+| Note. N = 183. Estimates are from a robust regression using MM-estimation with bisquare weights ([Yohai,](#ref-yohaiHighBreakdownpointHigh1987)[ ](#ref-yohaiHighBreakdownpointHigh1987)[1987](#ref-yohaiHighBreakdownpointHigh1987)). Standard errors are robust estimates. N = 183. Cases with weights below .10 (n = 5) had almost no influence on the estimates. β = standardized coefficient. |  |  |  |  |  |  |
 
 Table 25
 
@@ -1024,7 +1024,7 @@ apa_parameters(fit_quantiles) |>
 | Constant | 23.67 | 0.91 | 26.12 | \<.001 |  | 28.00 | 0.70 | 40.02 | \<.001 |  | 33.00 | 0.64 | 51.93 | \<.001 |
 | Education |  0.67 | 0.24 |  2.83 |  .005 |  |  0.60 | 0.18 |  3.29 |  .001 |  |  0.00 | 0.14 |  0.00 | \>.99  |
 | Gender–Female | −0.67 | 0.69 | −0.97 |  .33  |  | −1.40 | 0.54 | −2.57 |  .01  |  | −1.00 | 0.30 | −3.35 | \<.001 |
-| Note. Estimates are from quantile regressions ([Koenker](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[&](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[Bassett,](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[1978](#ref-koenkerRegressionQuantiles1978)) of ACT at τ = .25, .50, and .75. Standard errors are Hendricks–Koenker sandwich estimates ([Hendricks](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[&](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[Koenker,](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[1992](#ref-hendricksHierarchicalSplineModels1992)). N = 700. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Note. Estimates are from quantile regressions ([Koenker](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[&](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[Bassett,](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[1978](#ref-koenkerRegressionQuantiles1978)) of ACT at τ = .25, .50, and .75. Standard errors are Hendricks–Koenker sandwich estimates ([Hendricks](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[&](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[Koenker,](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[1992](#ref-hendricksHierarchicalSplineModels1992)). N = 700. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 26
 
@@ -1087,7 +1087,7 @@ apa_collinearity(lm3) |>
 | Education | 1.84 | \[1.67, 2.00\] | .54 |
 | SATV | 1.74 | \[1.58, 1.88\] | .58 |
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
-| Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
+| Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
 Table 28
 
@@ -1114,7 +1114,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV | 18.20 | \[16.26, 20.09\] | .05 |
 | SATQ | 19.39 | \[17.32, 21.41\] | .05 |
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
-| Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
+| Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
 Table 29
 
@@ -1135,7 +1135,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV | 1.78 | \[1.63, 1.94\] | .56 |
 | SATQ | 1.76 | \[1.61, 1.92\] | .57 |
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
-| Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
+| Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
 Table 30
 
@@ -1155,7 +1155,7 @@ tbl_lm <- apa_parameters(list(lm1, lm2, lm3))
 apa_note(tbl_lm)
 ```
 
-    [1] "*N* = 687. &beta; = standardized coefficient; &Delta;*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+    [1] "*N* = 687. &beta; = standardized coefficient; &Delta;*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 
 The note changes with the table. With robust standard errors (`vcov`)
 and confidence intervals, it says which standard errors were used and
@@ -1171,7 +1171,7 @@ apa_parameters(
   apa_note()
 ```
 
-    [1] "Standard errors are heteroskedasticity-consistent (HC3). *N* = 687. CI = confidence interval."
+    [1] "Standard errors are heteroskedasticity-consistent (HC3). *N* = 687. CI = confidence interval."
 
 For logistic regression, it defines the odds ratio. For count models, it
 defines the incidence rate ratio, and for ordinal models, it says that
@@ -1185,7 +1185,7 @@ apa_parameters(glm1, starred = "p") |>
   apa_note()
 ```
 
-    [1] "*N* = 1,421. *OR* = odds ratio. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+    [1] "*N* = 1,421. *OR* = odds ratio. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 
 The text is in markdown and does not start with “*Note*.” because
 apaquarto adds that. With
@@ -1246,8 +1246,8 @@ Table 31
 
 Hierarchical Regression Predicting ACT Scores
 
-*Note*. *N* = 687. β = standardized coefficient; Δ*R*² = change in *R*²;
-*F* = test of the change in fit from the previous model (for the first
+*Note*. *N* = 687. β = standardized coefficient; Δ*R*² = change in *R*²;
+*F* = test of the change in fit from the previous model (for the first
 model, from a model with only a constant). ^(\* )*p* ≤ .05.
 ^(\*\* )*p* ≤ .01. ^(\*\*\* )*p* ≤ .001.
 
@@ -1271,7 +1271,7 @@ apa_parameters(glm1, starred = "p") |>
 | Extraversion |  0.07 | 0.01 | 1.07 |  4.65 | \<.001\*\*\* |
 | Neuroticism |  0.01 | 0.01 | 1.01 |  0.56 |  .57      |
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
-| Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
+| Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
 Table 32
 
@@ -1296,7 +1296,7 @@ apa_parameters(lm1, column_formats = cf) |>
   apa_note()
 ```
 
-    [1] "*N* = 687. *SE* = standard error; &beta; = standardized regression coefficient."
+    [1] "*N* = 687. *SE* = standard error; &beta; = standardized regression coefficient."
 
 The generated note is a starting point. Add to it with `paste` (e.g.,
 `paste(apa_note(tbl_lm), "Education was dummy coded with None as the reference group.")`),

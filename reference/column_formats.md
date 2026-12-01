@@ -38,8 +38,14 @@ column_formats(
   [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
   and
   [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md).
-  It is stored in the `labels` property; the table functions do not use
-  it yet.
+  Reserved for a future version, in which these labels will be the
+  default `labels` of every table function. For now, they are stored in
+  the `labels` property, and no table function uses them; pass `labels`
+  to
+  [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
+  or
+  [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md)
+  instead.
 
 - custom_columns:
 

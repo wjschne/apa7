@@ -54,7 +54,9 @@ apa_note(x, collapse = " ", citations = NULL)
 
 ## Value
 
-character
+character. Comparison signs (e.g., "=" in "*N* = 32") have non-breaking
+spaces (U+00A0) on both sides, so that a statistic is never split across
+lines.
 
 ## Details
 
@@ -222,7 +224,7 @@ d$am <- factor(d$am)
 fit <- aov(mpg ~ cyl * am, data = d)
 tbl <- apa_anova(fit, starred = "F")
 apa_note(tbl)
-#> [1] "Sums of squares are sequential (Type I). *&eta;*^2^~p~ = partial eta squared. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+#> [1] "Sums of squares are sequential (Type I). *&eta;*^2^~p~ = partial eta squared. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 
 # Descriptive statistics with tests of group differences
 d$Transmission <- factor(d$am, labels = c("Automatic", "Manual"))
@@ -234,11 +236,11 @@ apa_descriptives(d, variables = c(mpg, hp), by = Transmission, test = "auto") |>
 fit_fa <- psych::fa(Harman74.cor$cov, 4, fm = "pa", rotate = "varimax")
 apa_loadings(fit_fa, min_loading = .3, communality = TRUE) |>
   apa_note()
-#> [1] "Principal axis factoring with varimax rotation. Loadings smaller than .30 in absolute value are omitted. *h*^2^ = communality."
+#> [1] "Principal axis factoring with varimax rotation. Loadings smaller than .30 in absolute value are omitted. *h*^2^ = communality."
 
 # Regression
 lm(mpg ~ cyl + wt, data = mtcars) |>
   apa_parameters(starred = "p") |>
   apa_note()
-#> [1] "*N* = 32. &beta; = standardized coefficient. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+#> [1] "*N* = 32. &beta; = standardized coefficient. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 ```

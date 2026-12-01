@@ -101,10 +101,11 @@ These change the output of code that worked with apa7 0.2.0.
   and
   [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md)
   do. `variable_labels`, which was named by the labels, still works,
-  with a warning. Neither is used by the table functions yet. Its
-  `intercept_text` and `starred_columns` arguments, which no function
-  ever used, are deprecated: set the intercept label with
-  `apa7_defaults(intercept_text = )` and stars with each table
+  with a warning. Both are reserved for a future version, in which they
+  will be the default labels of every table function; no table function
+  uses them yet. Its `intercept_text` and `starred_columns` arguments,
+  which no function ever used, are deprecated: set the intercept label
+  with `apa7_defaults(intercept_text = )` and stars with each table
   function’s `starred`.
 - [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
   returns a tibble (an `apa7_tbl`) that is displayed as an APA-style
@@ -182,6 +183,11 @@ These change the output of code that worked with apa7 0.2.0.
   clusters of each grouping factor (e.g., “*N* = 180 observations
   (Subject: 18 clusters).”). Lists of models give *N* once when the
   models share it.
+- [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  puts non-breaking spaces (U+00A0) around comparison signs (=, \<, \>,
+  ≤, ≥, ≠, ≈), so that “*N* = 32” or “*p* ≤ .05” never breaks across
+  lines. Code that searches note text for `" = "` should search for
+  `"\u00A0=\u00A0"` instead.
 - Table notes are now single-spaced, even when the table is
   double-spaced. This applies to `apa_flextable(note = TRUE)`,
   [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),

@@ -113,5 +113,5 @@ apa_collinearity(fit)
 # Bold VIFs of 10 or more, and show the note
 apa_collinearity(fit, flag = 10) |>
   apa_note()
-#> [1] "For Cyl, which has more than 1 *df*, *VIF* is the generalized *VIF* (Fox & Monette, 1992). Tolerance = 1/*VIF*, the proportion of a predictor's variance not explained by the other predictors. *VIF* = variance inflation factor; CI = confidence interval. *VIF*s of 10 or more are bolded."
+#> [1] "For Cyl, which has more than 1 *df*, *VIF* is the generalized *VIF* (Fox & Monette, 1992). Tolerance = 1/*VIF*, the proportion of a predictor's variance not explained by the other predictors. *VIF* = variance inflation factor; CI = confidence interval. *VIF*s of 10 or more are bolded."
 ```

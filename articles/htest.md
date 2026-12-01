@@ -232,8 +232,8 @@ One-Sided Welch’s *t* Test of Negative Affect
 
 *Note*. Welch’s *t* test compares the groups of Film without assuming
 equal variances. The *p*-value is one-sided (alternative: greater).
-Cohen’s *d* uses the average of the two groups’ variances. CI =
-confidence interval for Cohen’s *d*.
+Cohen’s *d* uses the average of the two groups’ variances.
+CI = confidence interval for Cohen’s *d*.
 
 ## One-Sample Tests
 
@@ -361,7 +361,7 @@ Paired-Samples *t* test
 *Note*. Paired *t* test compares Drug 1 with Drug 2. *d*_(av) divides
 the mean difference by the average of the two variables’ standard
 deviations ([Lakens, 2013](#ref-lakensCalculatingReportingEffect2013)).
-CI = confidence interval for *d*_(av).
+CI = confidence interval for *d*_(av).
 
 With one pair, the variable names head their descriptive statistics, and
 differences are the first variable minus the second.
@@ -691,7 +691,7 @@ apa_htest(
 | Clapping | 235 | 19.25 | 2 | \<.001 | .29 | \[.15, .41\] |
 | Arm Folding | 236 |  1.58 | 2 |  .45  | .08 | \[.00, .19\] |
 | Smoker | 235 |  0.30 | 1 |  .58  | .06 | \[.00, .18\] |
-| Note. Chi-square tests of independence with Writing Hand. 2 × 2 tables use Yates’s continuity correction. CI = confidence interval for Cramér’s V. |  |  |  |  |  |  |
+| Note. Chi-square tests of independence with Writing Hand. 2 × 2 tables use Yates’s continuity correction. CI = confidence interval for Cramér’s V. |  |  |  |  |  |  |
 
 Table 13
 
@@ -731,7 +731,7 @@ apa_note(tbl_film)
 ```
 
 ```
-[1] "Welch's *t* tests compare the groups of Film without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+[1] "Welch's *t* tests compare the groups of Film without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 ```
 
 With [apaquarto](https://wjschne.github.io/apaquarto/), use `apa_note`
@@ -762,7 +762,7 @@ Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy
 
 *Note*. Welch’s *t* tests compare the groups of Film without assuming
 equal variances. Cohen’s *d* uses the average of the two groups’
-variances. CI = confidence interval for Cohen’s *d*. ^(\* )*p* ≤ .05.
+variances. CI = confidence interval for Cohen’s *d*. ^(\* )*p* ≤ .05.
 ^(\*\* )*p* ≤ .01. ^(\*\*\* )*p* ≤ .001.
 
 Without apaquarto, `apa_flextable(tbl, note = TRUE)` puts the same note
@@ -779,7 +779,7 @@ apa_flextable(tbl_film, note = TRUE)
 |  | M | SD |  | M | SD |  |  |  |  |  |
 | Positive Affect | −0.35 | 0.91 |  |  0.34 | 0.97 | −4.74\*\*\* | 164.57 | \<.001 | −0.73 | \[−1.05, −0.42\] |
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
-| Note. Welch’s t tests compare the groups of Film without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |
+| Note. Welch’s t tests compare the groups of Film without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |
 
 Table 15
 
@@ -878,7 +878,7 @@ apa_htest(neuroticism_tests) |>
 | Depression | 231 | .47 | \[ .36, .56\] |  7.97 | \<.001 |
 | Anxiety | 231 | .59 | \[ .50, .67\] | 11.14 | \<.001 |
 | Extraversion | 231 | .04 | \[−.09, .17\] |  0.56 |  .57  |
-| Note. Results are from Pearson correlation tests. CI = confidence interval for r. |  |  |  |  |  |
+| Note. Results are from Pearson correlation tests. CI = confidence interval for r. |  |  |  |  |  |
 
 Table 18
 
@@ -912,7 +912,7 @@ t.test(`Negative Affect` ~ Film, data = d_film) |>
 | Variable | t(125.57) | p | Cohen’s d | 95% CI |
 |----|----|----|----|----|
 | Negative Affect by Film | 10.32 | \<.001 | 1.84 | \[1.42, 2.26\] |
-| Note. The result is from Welch’s t test. Cohen’s d is approximated from t and its degrees of freedom (2t/√df), which assumes groups of equal size. CI = confidence interval for Cohen’s d. |  |  |  |  |
+| Note. The result is from Welch’s t test. Cohen’s d is approximated from t and its degrees of freedom (2t/√df), which assumes groups of equal size. CI = confidence interval for Cohen’s d. |  |  |  |  |
 
 Table 19
 

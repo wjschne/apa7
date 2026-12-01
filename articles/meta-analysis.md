@@ -63,7 +63,7 @@ apa_parameters(fit_adherence) |>
 | Stilley et al. 2004 |  .24 | \[ .09, .38\] |  6.8 |
 | Wiebe & Christensen 1997 |  .04 | \[−.21, .28\] |  4.1 |
 | Pooled estimate (random effects) |  .15 | \[ .09, .21\] |  |
-| Note. Effect sizes are correlations, analyzed on the Fisher’s z scale and converted back for the table. The 16 studies were pooled with a random-effects model, with τ2 estimated by restricted maximum likelihood. Weights are percentages of the total weight. Test of the pooled estimate: z = 4.75, p \< .001; 95% PI \[−.04, .32\]. Heterogeneity: Q(15) = 38.16, p \< .001, τ2 = 0.01, I2 = 61.7%. CI = confidence interval; PI = prediction interval. |  |  |  |
+| Note. Effect sizes are correlations, analyzed on the Fisher’s z scale and converted back for the table. The 16 studies were pooled with a random-effects model, with τ2 estimated by restricted maximum likelihood. Weights are percentages of the total weight. Test of the pooled estimate: z = 4.75, p \< .001; 95% PI \[−.04, .32\]. Heterogeneity: Q(15) = 38.16, p \< .001, τ2 = 0.01, I2 = 61.7%. CI = confidence interval; PI = prediction interval. |  |  |  |
 
 Table 1
 
@@ -98,7 +98,7 @@ apa_performance(fit_adherence) |>
 | k | Q(15) | p | τ2 | I2 (%) |
 |----|----|----|----|----|
 | 16 | 38.16 | \<.001 | 0.01 | 61.7 |
-| Note. τ2 was estimated by restricted maximum likelihood. k = number of studies; Q = test of heterogeneity; τ2 = variance of the true effects; I2 = percentage of total variability due to heterogeneity. |  |  |  |  |
+| Note. τ2 was estimated by restricted maximum likelihood. k = number of studies; Q = test of heterogeneity; τ2 = variance of the true effects; I2 = percentage of total variability due to heterogeneity. |  |  |  |  |
 
 Table 2
 
@@ -200,7 +200,7 @@ apa_parameters(fit_recidivism) |>
 | Pelissier (2001).1 | 0.73 | \[0.60, 0.90\] | 3.2 |
 | Pelissier (2001).2 | 1.00 | \[0.58, 1.72\] | 2.0 |
 | Pooled estimate (random effects) | 0.66 | \[0.58, 0.74\] |  |
-| Note. Effect sizes are odds ratios, analyzed on the log scale and exponentiated for the table. The 58 studies were pooled with a random-effects model, with τ2 estimated by restricted maximum likelihood. Weights are percentages of the total weight. Test of the pooled estimate: z = −6.99, p \< .001; 95% PI \[0.34, 1.25\]. Heterogeneity: Q(57) = 213.69, p \< .001, τ2 = 0.10, I2 = 70.6%. CI = confidence interval; PI = prediction interval. |  |  |  |
+| Note. Effect sizes are odds ratios, analyzed on the log scale and exponentiated for the table. The 58 studies were pooled with a random-effects model, with τ2 estimated by restricted maximum likelihood. Weights are percentages of the total weight. Test of the pooled estimate: z = −6.99, p \< .001; 95% PI \[0.34, 1.25\]. Heterogeneity: Q(57) = 213.69, p \< .001, τ2 = 0.10, I2 = 70.6%. CI = confidence interval; PI = prediction interval. |  |  |  |
 
 Table 3
 
@@ -227,7 +227,7 @@ apa_parameters(fit_sessions) |>
 |----|----|----|----|----|----|----|
 | Constant | −0.20 | 0.10 | \[−0.40,  0.00\] | 0.82 | −1.99 | .05 |
 | Sessions | −0.07 | 0.03 | \[−0.12, −0.01\] | 0.93 | −2.46 | .01 |
-| Note. Effect sizes are odds ratios, analyzed on the log scale, and coefficients are on that scale. The meta-regression of 58 studies used a mixed-effects model, with τ2 estimated by restricted maximum likelihood. CI = confidence interval; OR = odds ratio. |  |  |  |  |  |  |
+| Note. Effect sizes are odds ratios, analyzed on the log scale, and coefficients are on that scale. The meta-regression of 58 studies used a mixed-effects model, with τ2 estimated by restricted maximum likelihood. CI = confidence interval; OR = odds ratio. |  |  |  |  |  |  |
 
 Table 4
 
@@ -243,7 +243,7 @@ apa_performance(fit_sessions) |>
 | k | QE(56) | pE | τ2 | I2 (%) | QM(1) | pM | R2 (%) |
 |----|----|----|----|----|----|----|----|
 | 58 | 146.64 | \<.001 | 0.08 | 62.9 | 6.07 | .01 | 27.3 |
-| Note. τ2 was estimated by restricted maximum likelihood. k = number of studies; QE = test of residual heterogeneity; τ2 = variance of the true effects; I2 = percentage of total variability due to heterogeneity; QM = omnibus test of the moderators; R2 = percentage of heterogeneity explained by the moderators. |  |  |  |  |  |  |  |
+| Note. τ2 was estimated by restricted maximum likelihood. k = number of studies; QE = test of residual heterogeneity; τ2 = variance of the true effects; I2 = percentage of total variability due to heterogeneity; QM = omnibus test of the moderators; R2 = percentage of heterogeneity explained by the moderators. |  |  |  |  |  |  |  |
 
 Table 5
 
@@ -278,7 +278,7 @@ apa_subgroups(fit_recidivism, Program) |>
 | Practice | 31 | 0.75 | \[0.69, 0.83\] | \<.001 | 44.2 |
 | Research | 9 | 0.41 | \[0.22, 0.76\] |  .005 | 55.2 |
 | Overall | 58 | 0.66 | \[0.58, 0.74\] | \<.001 | 70.6 |
-| Note. Effect sizes are odds ratios, analyzed on the log scale and exponentiated for the table. Each subgroup of Program was pooled with its own random-effects model, with τ2 estimated by restricted maximum likelihood. The overall estimate is from the meta-analysis of all effect sizes. Test of subgroup differences ([Borenstein](#ref-borensteinIntroductionMetaanalysis2009)[ ](#ref-borensteinIntroductionMetaanalysis2009)[et](#ref-borensteinIntroductionMetaanalysis2009)[ ](#ref-borensteinIntroductionMetaanalysis2009)[al.,](#ref-borensteinIntroductionMetaanalysis2009)[ ](#ref-borensteinIntroductionMetaanalysis2009)[2009](#ref-borensteinIntroductionMetaanalysis2009)): Qbetween(2) = 9.08, p = .01. k = number of studies; CI = confidence interval; I2 = percentage of total variability due to heterogeneity. |  |  |  |  |  |
+| Note. Effect sizes are odds ratios, analyzed on the log scale and exponentiated for the table. Each subgroup of Program was pooled with its own random-effects model, with τ2 estimated by restricted maximum likelihood. The overall estimate is from the meta-analysis of all effect sizes. Test of subgroup differences ([Borenstein](#ref-borensteinIntroductionMetaanalysis2009)[ ](#ref-borensteinIntroductionMetaanalysis2009)[et](#ref-borensteinIntroductionMetaanalysis2009)[ ](#ref-borensteinIntroductionMetaanalysis2009)[al.,](#ref-borensteinIntroductionMetaanalysis2009)[ ](#ref-borensteinIntroductionMetaanalysis2009)[2009](#ref-borensteinIntroductionMetaanalysis2009)): Qbetween(2) = 9.08, p = .01. k = number of studies; CI = confidence interval; I2 = percentage of total variability due to heterogeneity. |  |  |  |  |  |
 
 Table 6
 
@@ -316,7 +316,7 @@ apa_publication_bias(fit_adherence) |>
 | Egger’s regression test | z | 1.02 | .31 | .08 | \[−.07, .22\] |
 | Rank correlation test | τ |  .16 | .39 |  |  |
 | Trim and fill | k0 | 2   |  | .13 | \[ .06, .19\] |
-| Note. The unadjusted pooled estimate of the 16 studies is r = .15, 95% CI \[.09, .21\]. Egger’s regression test ([Egger](#ref-eggerBiasMetaanalysisDetected1997)[ ](#ref-eggerBiasMetaanalysisDetected1997)[et](#ref-eggerBiasMetaanalysisDetected1997)[ ](#ref-eggerBiasMetaanalysisDetected1997)[al.,](#ref-eggerBiasMetaanalysisDetected1997)[ ](#ref-eggerBiasMetaanalysisDetected1997)[1997](#ref-eggerBiasMetaanalysisDetected1997)) is the test of the standard error in a meta-regression of the effect sizes on their standard errors; its adjusted estimate is the predicted effect as the standard error approaches zero. The rank correlation test ([Begg](#ref-beggOperatingCharacteristicsRank1994)[ ](#ref-beggOperatingCharacteristicsRank1994)[&](#ref-beggOperatingCharacteristicsRank1994)[ ](#ref-beggOperatingCharacteristicsRank1994)[Mazumdar,](#ref-beggOperatingCharacteristicsRank1994)[ ](#ref-beggOperatingCharacteristicsRank1994)[1994](#ref-beggOperatingCharacteristicsRank1994)) is Kendall’s τ between the standardized effect sizes and their sampling variances. Trim and fill ([Duval](#ref-duvalTrimFillSimple2000)[ ](#ref-duvalTrimFillSimple2000)[&](#ref-duvalTrimFillSimple2000)[ ](#ref-duvalTrimFillSimple2000)[Tweedie,](#ref-duvalTrimFillSimple2000)[ ](#ref-duvalTrimFillSimple2000)[2000](#ref-duvalTrimFillSimple2000)) with the L0 estimator imputed 2 studies on the left side of the funnel plot; its adjusted estimate includes them. Estimates are correlations, converted from the scale on which they were analyzed. CI = confidence interval; k0 = number of imputed studies. |  |  |  |  |  |
+| Note. The unadjusted pooled estimate of the 16 studies is r = .15, 95% CI \[.09, .21\]. Egger’s regression test ([Egger](#ref-eggerBiasMetaanalysisDetected1997)[ ](#ref-eggerBiasMetaanalysisDetected1997)[et](#ref-eggerBiasMetaanalysisDetected1997)[ ](#ref-eggerBiasMetaanalysisDetected1997)[al.,](#ref-eggerBiasMetaanalysisDetected1997)[ ](#ref-eggerBiasMetaanalysisDetected1997)[1997](#ref-eggerBiasMetaanalysisDetected1997)) is the test of the standard error in a meta-regression of the effect sizes on their standard errors; its adjusted estimate is the predicted effect as the standard error approaches zero. The rank correlation test ([Begg](#ref-beggOperatingCharacteristicsRank1994)[ ](#ref-beggOperatingCharacteristicsRank1994)[&](#ref-beggOperatingCharacteristicsRank1994)[ ](#ref-beggOperatingCharacteristicsRank1994)[Mazumdar,](#ref-beggOperatingCharacteristicsRank1994)[ ](#ref-beggOperatingCharacteristicsRank1994)[1994](#ref-beggOperatingCharacteristicsRank1994)) is Kendall’s τ between the standardized effect sizes and their sampling variances. Trim and fill ([Duval](#ref-duvalTrimFillSimple2000)[ ](#ref-duvalTrimFillSimple2000)[&](#ref-duvalTrimFillSimple2000)[ ](#ref-duvalTrimFillSimple2000)[Tweedie,](#ref-duvalTrimFillSimple2000)[ ](#ref-duvalTrimFillSimple2000)[2000](#ref-duvalTrimFillSimple2000)) with the L0 estimator imputed 2 studies on the left side of the funnel plot; its adjusted estimate includes them. Estimates are correlations, converted from the scale on which they were analyzed. CI = confidence interval; k0 = number of imputed studies. |  |  |  |  |  |
 
 Table 7
 
@@ -355,7 +355,7 @@ apa_parameters(fit_schools, studies = FALSE) |>
 | Variable | g | SE | 95% CI | z | p |
 |----|----|----|----|----|----|
 | Pooled estimate (random effects) | 0.18 | 0.08 | \[0.02, 0.35\] | 2.18 | .03 |
-| Note. Effect sizes are Hedges’ g values (standardized mean differences). The 56 effect sizes were pooled with a multilevel random-effects model with random intercepts for district (11 levels) and school in district (56 levels), with variance components estimated by restricted maximum likelihood. CI = confidence interval. |  |  |  |  |  |
+| Note. Effect sizes are Hedges’ g values (standardized mean differences). The 56 effect sizes were pooled with a multilevel random-effects model with random intercepts for district (11 levels) and school in district (56 levels), with variance components estimated by restricted maximum likelihood. CI = confidence interval. |  |  |  |  |  |
 
 Table 8
 
@@ -370,7 +370,7 @@ apa_performance(fit_schools) |>
 | k | Q(55) | p | σ2District | σ2School in District | I2 (%) |
 |----|----|----|----|----|----|
 | 56 | 578.86 | \<.001 | 0.07 | 0.03 | 95.2 |
-| Note. Variance components were estimated by restricted maximum likelihood. I2 is the multilevel I2 ([Cheung,](#ref-cheungModelingDependentEffect2014)[ ](#ref-cheungModelingDependentEffect2014)[2014](#ref-cheungModelingDependentEffect2014)): the percentage of total variability due to heterogeneity at all levels, or at the level in the subscript. k = number of effect sizes; Q = test of heterogeneity; σ2 = variance of the true effects at the level in the subscript. |  |  |  |  |  |
+| Note. Variance components were estimated by restricted maximum likelihood. I2 is the multilevel I2 ([Cheung,](#ref-cheungModelingDependentEffect2014)[ ](#ref-cheungModelingDependentEffect2014)[2014](#ref-cheungModelingDependentEffect2014)): the percentage of total variability due to heterogeneity at all levels, or at the level in the subscript. k = number of effect sizes; Q = test of heterogeneity; σ2 = variance of the true effects at the level in the subscript. |  |  |  |  |  |
 
 Table 9
 

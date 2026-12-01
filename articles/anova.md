@@ -161,7 +161,7 @@ apa_contrasts(fit_recall,
 | First − Standard | 6.30 | 2.47 | \[ 1.23, 11.37\] | 2.55 |  .04 |
 | Mixed In − Standard | 6.30 | 2.47 | \[ 1.23, 11.37\] | 2.55 |  .04 |
 | Mixed In − Recalled Words First | 0.00 | 2.47 | \[−5.07,  5.07\] | 0.00 | \>.99 |
-| Note. Values are differences between estimated marginal means of Words Recalled (the first level minus the second). p-values are adjusted for multiple comparisons with Tukey’s method ([Kramer,](#ref-kramerExtensionMultipleRange1956)[ ](#ref-kramerExtensionMultipleRange1956)[1956](#ref-kramerExtensionMultipleRange1956); [Tukey,](#ref-tukeyProblemMultipleComparisons1994)[ ](#ref-tukeyProblemMultipleComparisons1994)[1953/1994](#ref-tukeyProblemMultipleComparisons1994)). CI = confidence interval. |  |  |  |  |  |
+| Note. Values are differences between estimated marginal means of Words Recalled (the first level minus the second). p-values are adjusted for multiple comparisons with Tukey’s method ([Kramer,](#ref-kramerExtensionMultipleRange1956)[ ](#ref-kramerExtensionMultipleRange1956)[1956](#ref-kramerExtensionMultipleRange1956); [Tukey,](#ref-tukeyProblemMultipleComparisons1994)[ ](#ref-tukeyProblemMultipleComparisons1994)[1953/1994](#ref-tukeyProblemMultipleComparisons1994)). CI = confidence interval. |  |  |  |  |  |
 
 Table 3
 
@@ -547,7 +547,7 @@ apa_contrasts(fit_moore, contrast = `Partner Status`, by = Authoritarianism, eff
 |  High − Low |  7.02 | 2.67 | \[ 1.61, 12.43\] |  2.63 | .01  |
 | Authoritarianism: High |  |  |  |  |  |
 |  High − Low | −0.77 | 2.37 | \[−5.56,  4.03\] | −0.32 | .75  |
-| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). p-values are not adjusted for multiple comparisons. CI = confidence interval. |  |  |  |  |  |
+| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). p-values are not adjusted for multiple comparisons. CI = confidence interval. |  |  |  |  |  |
 
 Table 13
 
@@ -630,7 +630,7 @@ apa_note(apa_anova(fit_manova))
 ```
 
 ```
-[1] "Multivariate tests of Error Detection, Comprehension Questions, and Cloze Test, with approximate *F* tests. *N* = 66. *&eta;*^2^~p~ is computed from the approximate *F* and its degrees of freedom. Sums of squares are sequential (Type I). *V* = Pillai's trace [@pillaiNewTestCriteria1955]; *&eta;*^2^~p~ = partial eta squared."
+[1] "Multivariate tests of Error Detection, Comprehension Questions, and Cloze Test, with approximate *F* tests. *N* = 66. *&eta;*^2^~p~ is computed from the approximate *F* and its degrees of freedom. Sums of squares are sequential (Type I). *V* = Pillai's trace [@pillaiNewTestCriteria1955]; *&eta;*^2^~p~ = partial eta squared."
 ```
 
 ### Multivariate analysis of covariance
@@ -957,7 +957,7 @@ apa_anova(
 | Treatment | 2 |  13.00 |  2.91 |  .09  | .31 | \[.00, .60\] |
 | Phase | 2 | 218.00 | 36.71 | \<.001 | .25 | \[.16, .34\] |
 | Treatment × Phase | 4 | 218.00 | 10.33 | \<.001 | .16 | \[.07, .24\] |
-| Note. F tests of fixed effects are Type III. Denominator degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). η2p is computed from F and its degrees of freedom, which only approximates it in mixed models. η2p = partial eta squared; CI = confidence interval. |  |  |  |  |  |  |
+| Note. F tests of fixed effects are Type III. Denominator degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). η2p is computed from F and its degrees of freedom, which only approximates it in mixed models. η2p = partial eta squared; CI = confidence interval. |  |  |  |  |  |  |
 
 Table 24
 
@@ -987,7 +987,7 @@ apa_note(tbl_moore)
 ```
 
 ```
-[1] "Type II sums of squares. *&eta;*^2^~p~ = partial eta squared."
+[1] "Type II sums of squares. *&eta;*^2^~p~ = partial eta squared."
 ```
 
 The note says which type of sums of squares was used and defines the
@@ -1003,7 +1003,7 @@ apa_note(tbl_obk)
 ```
 
 ```
-[1] "Type III sums of squares. Degrees of freedom and *p*-values for effects involving Phase are Greenhouse–Geisser corrected [@greenhouseMethodsAnalysisProfile1959]. *MSE* = mean square error; *&eta;*^2^~G~ = generalized eta squared [@olejnikGeneralizedEtaOmega2003]. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+[1] "Type III sums of squares. Degrees of freedom and *p*-values for effects involving Phase are Greenhouse–Geisser corrected [@greenhouseMethodsAnalysisProfile1959]. *MSE* = mean square error; *&eta;*^2^~G~ = generalized eta squared [@olejnikGeneralizedEtaOmega2003]. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 ```
 
 When stars or bold values are used, the note explains them, after the
@@ -1040,8 +1040,8 @@ Mixed ANOVA of Treatment and Phase
 
 *Note*. Type III sums of squares. Degrees of freedom and *p*-values for
 effects involving Phase are Greenhouse–Geisser corrected ([Greenhouse &
-Geisser, 1959](#ref-greenhouseMethodsAnalysisProfile1959)). *MSE* = mean
-square error; *η*²_(G) = generalized eta squared ([Olejnik & Algina,
+Geisser, 1959](#ref-greenhouseMethodsAnalysisProfile1959)). *MSE* = mean
+square error; *η*²_(G) = generalized eta squared ([Olejnik & Algina,
 2003](#ref-olejnikGeneralizedEtaOmega2003)). ^(\* )*p* ≤ .05.
 ^(\*\* )*p* ≤ .01. ^(\*\*\* )*p* ≤ .001.
 

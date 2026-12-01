@@ -109,7 +109,7 @@ apa_descriptives(
 |  None | 11 (9.3) | 13 (11.0) | 24 (10.2) |
 |  Some | 58 (49.2) | 40 (33.9) | 98 (41.5) |
 |  Frequently | 49 (41.5) | 65 (55.1) | 114 (48.3) |
-| Note. Values are M (SD) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing values: 28 for Height (cm), 45 for Pulse (beats per minute), and 1 for Smoking. Respondents with a missing value of Sex (n = 1) are not included. |  |  |  |
+| Note. Values are M (SD) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing values: 28 for Height (cm), 45 for Pulse (beats per minute), and 1 for Smoking. Respondents with a missing value of Sex (n = 1) are not included. |  |  |  |
 
 Table 1
 
@@ -160,7 +160,7 @@ apa_descriptives(
 |  None | 11 (9.3) | 13 (11.0) | 24 (10.2) |  |
 |  Some | 58 (49.2) | 40 (33.9) | 98 (41.5) |  |
 |  Frequently | 49 (41.5) | 65 (55.1) | 114 (48.3) |  |
-| Note. Values are M (SD) or Mdn (IQR) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing values: 28 for Height (cm), 45 for Pulse (beats per minute), and 1 for Smoking. Respondents with a missing value of Sex (n = 1) are not included. p-values are from Welch’s t tests (variables described by M (SD)), Kruskal–Wallis tests (variables described by Mdn (IQR)), and chi-square tests of independence (categorical variables) comparing the groups of Sex. Mdn = median; IQR = interquartile range. |  |  |  |  |
+| Note. Values are M (SD) or Mdn (IQR) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing values: 28 for Height (cm), 45 for Pulse (beats per minute), and 1 for Smoking. Respondents with a missing value of Sex (n = 1) are not included. p-values are from Welch’s t tests (variables described by M (SD)), Kruskal–Wallis tests (variables described by Mdn (IQR)), and chi-square tests of independence (categorical variables) comparing the groups of Sex. Mdn = median; IQR = interquartile range. |  |  |  |  |
 
 Table 2
 
@@ -201,7 +201,7 @@ apa_descriptives(
 |  None | 11 (9.3) | 13 (11.0) | 24 (10.2) |
 |  Some | 58 (49.2) | 40 (33.9) | 98 (41.5) |
 |  Frequently | 49 (41.5) | 65 (55.1) | 114 (48.3) |
-| Note. Values are M (SD) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing rows give the number of missing values. Respondents with a missing value of Sex (n = 1) are not included. |  |  |  |
+| Note. Values are M (SD) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing rows give the number of missing values. Respondents with a missing value of Sex (n = 1) are not included. |  |  |  |
 
 Table 3
 

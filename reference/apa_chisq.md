@@ -146,7 +146,7 @@ tbl
 #> 6 5            46  18.6        95  21.0         141  20.1    
 #> 7 Total       247 100.0       453 100.0         700 100.0    
 apa_note(tbl)
-#> [1] "Values are counts (*n*) and percentages of each column (each group of Sex). Chi-square test of independence: *&chi;*^2^(5, *N* = 700) = 16.09, *p* = .007, Cramér's *V* = .15."
+#> [1] "Values are counts (*n*) and percentages of each column (each group of Sex). Chi-square test of independence: *&chi;*^2^(5, *N* = 700) = 16.09, *p* = .007, Cramér's *V* = .15."
 
 # Percentages of each row, and no totals
 apa_chisq(d, Education, by = Sex, percent = "row", total = FALSE)

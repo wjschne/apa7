@@ -239,5 +239,5 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
     apa_contrasts() |>
     apa_note()
 }
-#> [1] "Values are differences between estimated marginal means of Sepal Width (the first level minus the second). Sepal Length is held at its mean (5.84). *d* = difference divided by the residual standard deviation of the model (0.27); its confidence interval accounts for the uncertainty in the residual standard deviation. *p*-values are not adjusted for multiple comparisons. CI = confidence interval."
+#> [1] "Values are differences between estimated marginal means of Sepal Width (the first level minus the second). Sepal Length is held at its mean (5.84). *d* = difference divided by the residual standard deviation of the model (0.27); its confidence interval accounts for the uncertainty in the residual standard deviation. *p*-values are not adjusted for multiple comparisons. CI = confidence interval."
 ```

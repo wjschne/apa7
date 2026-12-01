@@ -126,7 +126,7 @@ apa_note(tbl_exercise)
 ```
 
 ```
-[1] "Values are counts (*n*) and percentages of each column (each group of Sex). Chi-square test of independence: *&chi;*^2^(2, *N* = 236) = 5.72, *p* = .06, Cramér's *V* = .16. Cases with a missing value of Exercise or Sex (*n* = 1) are not included."
+[1] "Values are counts (*n*) and percentages of each column (each group of Sex). Chi-square test of independence: *&chi;*^2^(2, *N* = 236) = 5.72, *p* = .06, Cramér's *V* = .16. Cases with a missing value of Exercise or Sex (*n* = 1) are not included."
 ```
 
 With [apaquarto](https://wjschne.github.io/apaquarto/), use `apa_note`
@@ -157,9 +157,9 @@ Table 2
 Exercise by Sex With a Note
 
 *Note*. Values are counts (*n*) and percentages of each column (each
-group of Sex). Chi-square test of independence: *χ*²(2, *N* = 236) =
-5.72, *p* = .06, Cramér’s *V* = .16. Cases with a missing value of
-Exercise or Sex (*n* = 1) are not included.
+group of Sex). Chi-square test of independence: *χ*²(2,
+*N* = 236) = 5.72, *p* = .06, Cramér’s *V* = .16. Cases with a missing
+value of Exercise or Sex (*n* = 1) are not included.
 
 Without apaquarto, `apa_flextable(note = TRUE)` puts the same note below
 the table. Do not combine it with the `apa-note` chunk option, or the
@@ -177,7 +177,7 @@ apa_flextable(tbl_exercise, note = TRUE)
 | Some |  58 |  49.2 |  |  40 |  33.9 |  |  98 |  41.5 |
 | Frequent |  49 |  41.5 |  |  65 |  55.1 |  | 114 |  48.3 |
 | Total | 118 | 100.0 |  | 118 | 100.0 |  | 236 | 100.0 |
-| Note. Values are counts (n) and percentages of each column (each group of Sex). Chi-square test of independence: χ2(2, N = 236) = 5.72, p = .06, Cramér’s V = .16. Cases with a missing value of Exercise or Sex (n = 1) are not included. |  |  |  |  |  |  |  |  |
+| Note. Values are counts (n) and percentages of each column (each group of Sex). Chi-square test of independence: χ2(2, N = 236) = 5.72, p = .06, Cramér’s V = .16. Cases with a missing value of Exercise or Sex (n = 1) are not included. |  |  |  |  |  |  |  |  |
 
 Table 3
 
@@ -203,7 +203,7 @@ apa_chisq(d_survey, Exercise, by = Sex, percent = "row") |>
 | Some |  58 | 59.2 |  |  40 | 40.8 |  |  98 | 100.0 |
 | Frequent |  49 | 43.0 |  |  65 | 57.0 |  | 114 | 100.0 |
 | Total | 118 | 50.0 |  | 118 | 50.0 |  | 236 | 100.0 |
-| Note. Values are counts (n) and percentages of each row (each level of Exercise). Chi-square test of independence: χ2(2, N = 236) = 5.72, p = .06, Cramér’s V = .16. Cases with a missing value of Exercise or Sex (n = 1) are not included. |  |  |  |  |  |  |  |  |
+| Note. Values are counts (n) and percentages of each row (each level of Exercise). Chi-square test of independence: χ2(2, N = 236) = 5.72, p = .06, Cramér’s V = .16. Cases with a missing value of Exercise or Sex (n = 1) are not included. |  |  |  |  |  |  |  |  |
 
 Table 4
 
@@ -224,7 +224,7 @@ apa_chisq(d_survey, Exercise, by = Sex, percent = "none", total = FALSE) |>
 | None | 11 | 13 |
 | Some | 58 | 40 |
 | Frequent | 49 | 65 |
-| Note. Values are counts. Chi-square test of independence: χ2(2, N = 236) = 5.72, p = .06, Cramér’s V = .16. Cases with a missing value of Exercise or Sex (n = 1) are not included. |  |  |
+| Note. Values are counts. Chi-square test of independence: χ2(2, N = 236) = 5.72, p = .06, Cramér’s V = .16. Cases with a missing value of Exercise or Sex (n = 1) are not included. |  |  |
 
 Table 5
 
@@ -292,7 +292,7 @@ apa_chisq(d_volunteer, Volunteered, by = Sex) |>
 | Yes | 349 |  44.7 |  | 248 |  38.7 |  |   597 |  42.0 |
 | No | 431 |  55.3 |  | 393 |  61.3 |  |   824 |  58.0 |
 | Total | 780 | 100.0 |  | 641 | 100.0 |  | 1,421 | 100.0 |
-| Note. Values are counts (n) and percentages of each column (each group of Sex). Chi-square test of independence: χ2(1, N = 1,421) = 5.05, p = .03, φ = .06. The test uses Yates’s continuity correction. |  |  |  |  |  |  |  |  |
+| Note. Values are counts (n) and percentages of each column (each group of Sex). Chi-square test of independence: χ2(1, N = 1,421) = 5.05, p = .03, φ = .06. The test uses Yates’s continuity correction. |  |  |  |  |  |  |  |  |
 
 Table 6
 
@@ -323,7 +323,7 @@ apa_chisq(d_survey, Smoking, by = Exercise) |>
 | Regularly |  1 |   4.3 |  |  7 |   7.1 |  |   9 |   7.8 |  |  17 |   7.2 |
 | Heavily |  1 |   4.3 |  |  3 |   3.1 |  |   7 |   6.1 |  |  11 |   4.7 |
 | Total | 23 | 100.0 |  | 98 | 100.0 |  | 115 | 100.0 |  | 236 | 100.0 |
-| Note. Values are counts (n) and percentages of each column (each group of Exercise). Chi-square test of independence: χ2(6, N = 236) = 5.49, p = .48, Cramér’s V = .11. The smallest expected count is 1.07, below 5, so the chi-square approximation may be inaccurate. Cases with a missing value of Smoking or Exercise (n = 1) are not included. |  |  |  |  |  |  |  |  |  |  |  |
+| Note. Values are counts (n) and percentages of each column (each group of Exercise). Chi-square test of independence: χ2(6, N = 236) = 5.49, p = .48, Cramér’s V = .11. The smallest expected count is 1.07, below 5, so the chi-square approximation may be inaccurate. Cases with a missing value of Smoking or Exercise (n = 1) are not included. |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 7
 
@@ -347,7 +347,7 @@ apa_chisq(d_survey, Smoking, by = Exercise, test = "fisher") |>
 | Regularly |  1 |   4.3 |  |  7 |   7.1 |  |   9 |   7.8 |  |  17 |   7.2 |
 | Heavily |  1 |   4.3 |  |  3 |   3.1 |  |   7 |   6.1 |  |  11 |   4.7 |
 | Total | 23 | 100.0 |  | 98 | 100.0 |  | 115 | 100.0 |  | 236 | 100.0 |
-| Note. Values are counts (n) and percentages of each column (each group of Exercise). Fisher’s exact test: p = .41, Cramér’s V = .11. Cases with a missing value of Smoking or Exercise (n = 1) are not included. |  |  |  |  |  |  |  |  |  |  |  |
+| Note. Values are counts (n) and percentages of each column (each group of Exercise). Fisher’s exact test: p = .41, Cramér’s V = .11. Cases with a missing value of Smoking or Exercise (n = 1) are not included. |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 8
 

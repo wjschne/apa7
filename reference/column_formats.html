@@ -82,8 +82,10 @@
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
 <dd><p>named character vector of variable labels, named by the
 variables (e.g., <code>c(parental_income = "Parental Income", n_siblings = "Number of Siblings")</code>), as in <code><a href="apa_descriptives.html">apa_descriptives()</a></code> and <code><a href="apa_chisq.html">apa_chisq()</a></code>.
-It is stored in the <code>labels</code> property; the table functions do not use it
-yet.</p></dd>
+Reserved for a future version, in which these labels will be the
+default <code>labels</code> of every table function. For now, they are stored in
+the <code>labels</code> property, and no table function uses them; pass <code>labels</code>
+to <code><a href="apa_descriptives.html">apa_descriptives()</a></code> or <code><a href="apa_chisq.html">apa_chisq()</a></code> instead.</p></dd>
 
 
 <dt id="arg-custom-columns">custom_columns<a class="anchor" aria-label="anchor" href="#arg-custom-columns"></a></dt>

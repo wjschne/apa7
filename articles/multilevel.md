@@ -423,7 +423,7 @@ adjacent days correlate about .45. The table note names the structure:
 apa_note(tbl_sleep_lme)
 ```
 
-    [1] "Degrees of freedom are computed by nlme from the grouping levels at which each effect varies. Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. *N* = 144 observations (Participant: 18 clusters). *SD* = standard deviation; *r* = correlation."
+    [1] "Degrees of freedom are computed by nlme from the grouping levels at which each effect varies. Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. *N* = 144 observations (Participant: 18 clusters). *SD* = standard deviation; *r* = correlation."
 
 Because the AR(1) structure and the random slopes both describe how a
 participant’s reaction times hang together over days, they compete with
@@ -562,7 +562,7 @@ apa_parameters(clmm_va) |>
 |   Constant |  1.23 |  |  |  |  |
 |  Item |  |  |  |  |  |
 |   Constant |  0.33 |  |  |  |  |
-| Note. Thresholds (cutpoints) are on the logit scale and are not tested. N = 7,584 observations (Person: 316 clusters; Item: 24 clusters). OR = cumulative odds ratio; SD = standard deviation. |  |  |  |  |  |
+| Note. Thresholds (cutpoints) are on the logit scale and are not tested. N = 7,584 observations (Person: 316 clusters; Item: 24 clusters). OR = cumulative odds ratio; SD = standard deviation. |  |  |  |  |  |
 
 Table 13
 
@@ -719,7 +719,7 @@ zero-inflation coefficients are:
 apa_note(tbl_zip)
 ```
 
-    [1] "*N* = 1,680 observations (Person: 120 clusters). Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the conditional model). *IRR* = incidence rate ratio; *SD* = standard deviation."
+    [1] "*N* = 1,680 observations (Person: 120 clusters). Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the conditional model). *IRR* = incidence rate ratio; *SD* = standard deviation."
 
 The two models explain the zeros differently, and their *AIC*s can be
 compared with `apa_performance`. Here the negative binomial model fits
@@ -868,7 +868,7 @@ observations and clusters:
 apa_note(apa_parameters(gee_smoking))
 ```
 
-    [1] "Estimates are from generalized estimating equations [@liangLongitudinalDataAnalysis1986] with a logit link and an exchangeable working correlation, fit with geepack [@halekohPackageGeepackGeneralized2006]. Standard errors are robust (sandwich) estimates. *N* = 2,148 observations in 537 clusters (4 per cluster). *OR* = odds ratio."
+    [1] "Estimates are from generalized estimating equations [@liangLongitudinalDataAnalysis1986] with a logit link and an exchangeable working correlation, fit with geepack [@halekohPackageGeepackGeneralized2006]. Standard errors are robust (sandwich) estimates. *N* = 2,148 observations in 537 clusters (4 per cluster). *OR* = odds ratio."
 
 GEE models have no likelihood, so they have no *AIC* or likelihood-based
 *R*².

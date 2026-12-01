@@ -8,13 +8,25 @@ statistics, correlations, reliability, factor loadings, marginal means,
 meta-analyses, and more. It also has functions for formatting numbers
 and statistics in APA style, in tables and in text.
 
-apa7 builds its tables with the
-[flextable](https://ardata-fr.github.io/flextable-book/) package, which
-has the fullest support for Word (.docx) documents, so the tables look
-right in Word, HTML, and PDF. It works in [Quarto](https://quarto.org/)
-and R Markdown documents, and with
+Because apa7 is built atop the aptly named
+[flextable](https://ardata-fr.github.io/flextable-book/) package, apa7
+tables are easily customized. If the initial output fails to give you
+exactly what you need, apa7 functions do not box you in. After apa7’s
+initial processing, you can perform additional tweaks to the data before
+it is converted to a table. After the table is created, you can add any
+polishing touches (e.g., bolding, borders, and footnotes) using a series
+of [flextable](https://ardata-fr.github.io/flextable-book/) functions.
+Thus, apa7 removes most the tedious processing steps one would otherwise
+need to perform on every table, but allows you to focus on the final
+finishing touches that tables often need.
+
+The apa7 package was specifically designed to work with
 [apaquarto](https://wjschne.github.io/apaquarto/), a Quarto extension
-for writing whole papers in APA style.
+that generates APA manuscripts in .docx, .pdf, and .html formats.
+However, it can be used in whatever context you wish (e.g., in regular
+Quarto or in R Markdown). Even if you are writing directly in MS Word,
+each table can be saved to MS Word’s .docx format with flextable’s
+`save_as_docx` function.
 
 ``` r
 
@@ -89,7 +101,7 @@ tests were used, how *p*-values were adjusted, and what the stars mean.
 
 apa_parameters(fit, starred = "p") |>
   apa_note()
-#> [1] "*N* = 687. &beta; = standardized coefficient. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+#> [1] "*N* = 687. &beta; = standardized coefficient. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 ```
 
 `apa_flextable(note = TRUE)` puts the note below the table:
@@ -105,7 +117,7 @@ apa_parameters(fit, starred = "p") |>
 | Constant | 10.57 | 0.85 | .00 | 12.37 | \<.001\*\*\* |
 | Verbal |  0.01 | 0.00 | .31 |  8.05 | \<.001\*\*\* |
 | Quantitative |  0.02 | 0.00 | .39 |  9.99 | \<.001\*\*\* |
-| Note. N = 687. β = standardized coefficient. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
+| Note. N = 687. β = standardized coefficient. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
 When using [apaquarto](https://wjschne.github.io/apaquarto/), put the
 note in the `apa-note` chunk option instead, as described in the [table

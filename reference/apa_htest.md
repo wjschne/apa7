@@ -271,7 +271,7 @@ tbl
 #> 1 Cyl      32    8.74         2      .01   .52            [.11, .85]
 #> 2 Vs       32    0.35         1      .56   .17            [.00, .51]
 apa_note(tbl)
-#> [1] "Chi-square tests of independence with Am. 2 × 2 tables use Yates's continuity correction. CI = confidence interval for Cramér's *V*."
+#> [1] "Chi-square tests of independence with Am. 2 × 2 tables use Yates's continuity correction. CI = confidence interval for Cramér's *V*."
 
 # Test results already computed
 apa_htest(t.test(mpg ~ am, data = d))

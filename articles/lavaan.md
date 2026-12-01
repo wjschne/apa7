@@ -177,7 +177,7 @@ apa_performance(
 |----|----|----|----|----|----|----|----|----|
 | One factor | 312.26 | 27 | \<.001 | .68 | .57 | .19 | \[.17, .21\] | .14 |
 | Three factors |  85.31 | 24 | \<.001 | .93 | .90 | .09 | \[.07, .11\] | .07 |
-| Note. N = 301. Estimation used maximum likelihood (ML). CFI = comparative fit index; TLI = Tucker–Lewis index; RMSEA = root mean square error of approximation; CI = confidence interval for RMSEA; SRMR = standardized root mean square residual. |  |  |  |  |  |  |  |  |
+| Note. N = 301. Estimation used maximum likelihood (ML). CFI = comparative fit index; TLI = Tucker–Lewis index; RMSEA = root mean square error of approximation; CI = confidence interval for RMSEA; SRMR = standardized root mean square residual. |  |  |  |  |  |  |  |  |
 
 Table 1
 
@@ -224,7 +224,7 @@ apa_parameters(fit_3) |>
 |  Visual ↔ Textual | .46 | 0.06 | \<.001 |
 |  Visual ↔ Speed | .47 | 0.07 | \<.001 |
 |  Textual ↔ Speed | .28 | 0.07 | \<.001 |
-| Note. N = 301. Estimation used maximum likelihood (ML). Estimates are fully standardized, and their standard errors and p-values are for the standardized estimates. β = standardized coefficient. |  |  |  |
+| Note. N = 301. Estimation used maximum likelihood (ML). Estimates are fully standardized, and their standard errors and p-values are for the standardized estimates. β = standardized coefficient. |  |  |  |
 
 Table 2
 
@@ -263,7 +263,7 @@ apa_parameters(
 |  Visual ↔ Textual | 0.41 | 0.07 | .46 |  5.55 | \<.001 |
 |  Visual ↔ Speed | 0.26 | 0.06 | .47 |  4.66 | \<.001 |
 |  Textual ↔ Speed | 0.17 | 0.05 | .28 |  3.52 | \<.001 |
-| Note. N = 301. Estimation used maximum likelihood (ML). To set the scale of each factor, the loadings Visual → V1, Textual → T1, and Speed → S1 were fixed at 1. β = standardized coefficient. |  |  |  |  |  |
+| Note. N = 301. Estimation used maximum likelihood (ML). To set the scale of each factor, the loadings Visual → V1, Textual → T1, and Speed → S1 were fixed at 1. β = standardized coefficient. |  |  |  |  |  |
 
 Table 3
 
@@ -329,7 +329,7 @@ apa_loadings(fit_3x, communality = TRUE) |>
 | Speeded Counting of Dots |  |  | .80 | .63 |
 | Speeded Addition |  |  | .61 | .37 |
 | Speeded Discrimination | .38 |  | .45 | .45 |
-| Note. N = 301. Estimation used maximum likelihood (ML). Loadings are fully standardized estimates from a confirmatory factor analysis. Blank cells are loadings fixed at 0. h2 = communality. |  |  |  |  |
+| Note. N = 301. Estimation used maximum likelihood (ML). Loadings are fully standardized estimates from a confirmatory factor analysis. Blank cells are loadings fixed at 0. h2 = communality. |  |  |  |  |
 
 Table 4
 
@@ -351,7 +351,7 @@ apa_factor_cor(fit_3x) |>
 | 1. Visual | — |  |  |
 | 2. Textual |  .45 | — |  |
 | 3. Speed |  .30 |  .21 | — |
-| Note. N = 301. Estimation used maximum likelihood (ML). Correlations among the latent variables are from the fully standardized solution. |  |  |  |
+| Note. N = 301. Estimation used maximum likelihood (ML). Correlations among the latent variables are from the fully standardized solution. |  |  |  |
 
 Table 5
 
@@ -381,7 +381,7 @@ apa_performance(fit_mlr) |>
 | χ2 | df | p | CFI | TLI | RMSEA | 90% CI | SRMR |
 |----|----|----|----|----|----|----|----|
 | 87.13 | 24 | \<.001 | .93 | .90 | .09 | \[.07, .11\] | .06 |
-| Note. N = 301. Estimation used robust maximum likelihood (MLR), as described by Yuan & Bentler ([2000](#ref-yuanThreeLikelihoodbasedMethods2000)). χ2 is a scaled test statistic, and CFI, TLI, and RMSEA are the robust versions. Missing data were handled with full information maximum likelihood. CFI = comparative fit index; TLI = Tucker–Lewis index; RMSEA = root mean square error of approximation; CI = confidence interval for RMSEA; SRMR = standardized root mean square residual. |  |  |  |  |  |  |  |
+| Note. N = 301. Estimation used robust maximum likelihood (MLR), as described by Yuan & Bentler ([2000](#ref-yuanThreeLikelihoodbasedMethods2000)). χ2 is a scaled test statistic, and CFI, TLI, and RMSEA are the robust versions. Missing data were handled with full information maximum likelihood. CFI = comparative fit index; TLI = Tucker–Lewis index; RMSEA = root mean square error of approximation; CI = confidence interval for RMSEA; SRMR = standardized root mean square residual. |  |  |  |  |  |  |  |
 
 Table 6
 
@@ -435,7 +435,7 @@ apa_performance_comparison(
 | Configural | 115.85 | 48 | .92 | .10 | \[.07, .12\] | .07 |  |  |  |  |  |
 | Metric | 124.04 | 54 | .92 | .09 | \[.07, .11\] | .07 |  8.19 | 6 |  .22  | −.002 | −.004 |
 | Scalar | 164.10 | 60 | .88 | .11 | \[.09, .13\] | .08 | 40.06 | 6 | \<.001 | −.038 |  .015 |
-| Note. N = 301. Estimation used maximum likelihood (ML). CFI = comparative fit index; RMSEA = root mean square error of approximation; CI = confidence interval for RMSEA; SRMR = standardized root mean square residual. Δ = change from the previous model. Δχ2 is a likelihood ratio (χ2 difference) test. |  |  |  |  |  |  |  |  |  |  |  |
+| Note. N = 301. Estimation used maximum likelihood (ML). CFI = comparative fit index; RMSEA = root mean square error of approximation; CI = confidence interval for RMSEA; SRMR = standardized root mean square residual. Δ = change from the previous model. Δχ2 is a likelihood ratio (χ2 difference) test. |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 7
 
@@ -483,7 +483,7 @@ apa_parameters(fit_metric) |>
 |  Visual ↔ Textual | .48 | 0.09 | \<.001 |  | .54 | 0.09 | \<.001 |
 |  Visual ↔ Speed | .34 | 0.11 |  .003 |  | .54 | 0.09 | \<.001 |
 |  Textual ↔ Speed | .33 | 0.10 | \<.001 |  | .34 | 0.09 | \<.001 |
-| Note. N = 301 (Pasteur: n = 156; Grant-White: n = 145). Estimation used maximum likelihood (ML). Estimates are fully standardized, and their standard errors and p-values are for the standardized estimates. Loadings were constrained to be equal across groups. Standardized estimates of equal parameters can differ across groups because the groups’ variances differ. β = standardized coefficient. |  |  |  |  |  |  |  |
+| Note. N = 301 (Pasteur: n = 156; Grant-White: n = 145). Estimation used maximum likelihood (ML). Estimates are fully standardized, and their standard errors and p-values are for the standardized estimates. Loadings were constrained to be equal across groups. Standardized estimates of equal parameters can differ across groups because the groups’ variances differ. β = standardized coefficient. |  |  |  |  |  |  |  |
 
 Table 8
 
@@ -782,7 +782,7 @@ apa_parameters(
 | Defined parameters |  |  |  |  |
 |  Indirect | 1.24 | 0.34 | \[ 0.65, 2.00\] | .40 |
 |  Total | 1.81 | 0.41 | \[ 1.01, 2.67\] | .58 |
-| Note. N = 75. Estimation used maximum likelihood (ML). Standard errors are based on 500 bootstrap samples, and confidence intervals are bootstrap percentile intervals. To set the scale of each factor, the loadings Ind60 → X1, Dem60 → Y1, and Dem65 → Y5 were fixed at 1. CI = confidence interval; β = standardized coefficient. |  |  |  |  |
+| Note. N = 75. Estimation used maximum likelihood (ML). Standard errors are based on 500 bootstrap samples, and confidence intervals are bootstrap percentile intervals. To set the scale of each factor, the loadings Ind60 → X1, Dem60 → Y1, and Dem65 → Y5 were fixed at 1. CI = confidence interval; β = standardized coefficient. |  |  |  |  |
 
 Table 11
 
@@ -843,9 +843,9 @@ Table 12
 
 Standardized Parameter Estimates of the Political Democracy Model
 
-*Note*. *N* = 75. Estimation used maximum likelihood (ML). Estimates are
+*Note*. *N* = 75. Estimation used maximum likelihood (ML). Estimates are
 fully standardized, and their standard errors and *p*-values are for the
-standardized estimates. β = standardized coefficient. ^(\* )*p* ≤ .05.
+standardized estimates. β = standardized coefficient. ^(\* )*p* ≤ .05.
 ^(\*\* )*p* ≤ .01. ^(\*\*\* )*p* ≤ .001.
 
 Without apaquarto, `apa_flextable(tbl, note = TRUE)` puts the note below
