@@ -105,7 +105,7 @@ Internal consistency of the Big Five scales in the psych package’s `bfi`
 data, with reverse-keyed items:
 
 ``` r
-tb <- apa_reliability(
+apa_reliability(
   psych::bfi,
   scales = list(
     Agreeableness = A1:A5,
@@ -119,6 +119,9 @@ tb <- apa_reliability(
 ) |> 
   apa_flextable(note = TRUE)
 ```
+
+<img src="man/figures/README-reliability-1.png" style="width:100.0%"
+alt="A table of reliability coefficients for five personality scales." />
 
 ## Learn more
 
