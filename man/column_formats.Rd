@@ -21,8 +21,10 @@ column_formats(
 
 \item{labels}{named character vector of variable labels, named by the
 variables (e.g., \code{c(parental_income = "Parental Income", n_siblings = "Number of Siblings")}), as in \code{\link[=apa_descriptives]{apa_descriptives()}} and \code{\link[=apa_chisq]{apa_chisq()}}.
-It is stored in the \code{labels} property; the table functions do not use it
-yet.}
+Reserved for a future version, in which these labels will be the
+default \code{labels} of every table function. For now, they are stored in
+the \code{labels} property, and no table function uses them; pass \code{labels}
+to \code{\link[=apa_descriptives]{apa_descriptives()}} or \code{\link[=apa_chisq]{apa_chisq()}} instead.}
 
 \item{custom_columns}{named list of \code{\link[=column_format]{column_format()}} objects that are added, or that replace the formats of the same name}
 

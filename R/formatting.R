@@ -1887,8 +1887,10 @@ the$columns <- list(
 #' @param labels named character vector of variable labels, named by the
 #'   variables (e.g., `c(parental_income = "Parental Income", n_siblings =
 #'   "Number of Siblings")`), as in [apa_descriptives()] and [apa_chisq()].
-#'   It is stored in the `labels` property; the table functions do not use it
-#'   yet.
+#'   Reserved for a future version, in which these labels will be the
+#'   default `labels` of every table function. For now, they are stored in
+#'   the `labels` property, and no table function uses them; pass `labels`
+#'   to [apa_descriptives()] or [apa_chisq()] instead.
 #' @param variable_labels deprecated; use `labels`, with the variables as the
 #'   names and the labels as the values
 #' @param intercept_text,starred_columns deprecated, and never used. Set the
