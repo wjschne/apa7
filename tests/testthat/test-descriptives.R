@@ -73,7 +73,7 @@ test_that("medians, labels, numeric categories, and tests of group differences",
   expect_match(note, "*M* (*SD*) or *Mdn* (*IQR*) for continuous variables", fixed = TRUE)
   expect_match(note, "Welch's *t* tests", fixed = TRUE)
   expect_match(note, "Kruskal", fixed = TRUE)
-  expect_match(note, "*Mdn* = median; *IQR* = interquartile range.", fixed = TRUE)
+  expect_match(note, "*Mdn*\u00A0=\u00A0median; *IQR*\u00A0=\u00A0interquartile range.", fixed = TRUE)
 })
 
 test_that("more than two groups use Welch's ANOVA; no groups give one column", {
@@ -92,7 +92,7 @@ test_that("more than two groups use Welch's ANOVA; no groups give one column", {
   d$am[1:2] <- NA
   dropped <- apa_descriptives(d, variables = "mpg", by = "am")
   expect_equal(colnames(dropped)[4], "Total (*N* = 30)")
-  expect_match(apa_note(dropped), "Respondents with a missing value of Am (*n* = 2) are not included.", fixed = TRUE)
+  expect_match(apa_note(dropped), "Respondents with a missing value of Am (*n*\u00A0=\u00A02) are not included.", fixed = TRUE)
 })
 
 test_that("apa_descriptives() checks its arguments", {

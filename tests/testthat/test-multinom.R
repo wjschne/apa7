@@ -37,7 +37,7 @@ test_that("multinomial models get a block of coefficients for each category", {
     "Coefficients compare each category of Partic with the reference category (Not working).",
     fixed = TRUE
   )
-  expect_match(note, "*OR* = odds ratio (relative to the reference category)", fixed = TRUE)
+  expect_match(note, "*OR*\u00A0=\u00A0odds ratio (relative to the reference category)", fixed = TRUE)
   expect_equal(apa_flextable(result)$body$dataset[[1]], result$Variable)
 })
 

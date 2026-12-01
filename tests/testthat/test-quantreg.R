@@ -23,16 +23,16 @@ test_that("apa_parameters() makes a coefficient table for quantile regression", 
 
 test_that("the note names the quantile and the standard errors", {
   note <- apa_note(apa_parameters(median_fit))
-  expect_match(note, "quantile regression (Koenker & Bassett, 1978) of the median of ACT (*&tau;* = .50)", fixed = TRUE)
+  expect_match(note, "quantile regression (Koenker & Bassett, 1978) of the median of ACT (*&tau;*\u00A0=\u00A0.50)", fixed = TRUE)
   expect_match(note, "Hendricks–Koenker sandwich estimates", fixed = TRUE)
-  expect_match(note, paste0("*N* = ", format(length(median_fit$residuals), big.mark = ","), "."), fixed = TRUE)
-  expect_match(apa_note(apa_parameters(quartile_fit)), paste0("*N* = ", format(length(median_fit$residuals), big.mark = ","), "."), fixed = TRUE)
+  expect_match(note, paste0("*N*\u00A0=\u00A0", format(length(median_fit$residuals), big.mark = ","), "."), fixed = TRUE)
+  expect_match(apa_note(apa_parameters(quartile_fit)), paste0("*N*\u00A0=\u00A0", format(length(median_fit$residuals), big.mark = ","), "."), fixed = TRUE)
   q25 <- apa_note(apa_parameters(rq_fit(ACT ~ education, tau = .25), se = "iid"))
-  expect_match(q25, "of the .25 quantile of ACT (*&tau;* = .25)", fixed = TRUE)
+  expect_match(q25, "of the .25 quantile of ACT (*&tau;*\u00A0=\u00A0.25)", fixed = TRUE)
   expect_match(q25, "independent and identically distributed errors", fixed = TRUE)
   expect_match(
     apa_note(apa_parameters(quartile_fit)),
-    "quantile regressions (Koenker & Bassett, 1978) of ACT at *&tau;* = .25, .50, and .75.",
+    "quantile regressions (Koenker & Bassett, 1978) of ACT at *&tau;*\u00A0=\u00A0.25, .50, and .75.",
     fixed = TRUE
   )
 })
@@ -69,7 +69,7 @@ test_that("lists of quantile regressions are compared by R1 and AIC", {
   expect_equal(colnames(comparison), c("Model", "*R*^1^", "*AIC*"))
   both <- apa_parameters(list(small, median_fit), performance_layout = "columns")
   expect_true(all(c("*R*^1^", "*AIC*") %in% colnames(both)))
-  expect_match(apa_note(both), "*R*^1^ = Koenker–Machado goodness of fit", fixed = TRUE)
+  expect_match(apa_note(both), "*R*^1^\u00A0=\u00A0Koenker–Machado goodness of fit", fixed = TRUE)
   expect_no_match(apa_note(both), "\\*p\\*")
 })
 

@@ -31,7 +31,7 @@ test_that("apa_parameters.glmmTMB matches glmer-style tables for one-part models
   expect_equal(as_num(result$`*IRR*`[2:3]), unname(round(exp(b), 2)))
   # The unmodeled dispersion parameter is not shown
   expect_false(any(grepl("Dispersion", result$Variable)))
-  expect_match(apa_note(result), "*IRR* = incidence rate ratio", fixed = TRUE)
+  expect_match(apa_note(result), "*IRR*\u00A0=\u00A0incidence rate ratio", fixed = TRUE)
 })
 
 test_that("zero-inflation and dispersion parts get headings and notes", {

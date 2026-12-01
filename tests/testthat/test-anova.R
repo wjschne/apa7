@@ -204,7 +204,7 @@ test_that("apa_note describes aov tables", {
     notes,
     c(
       "Sums of squares are sequential (Type I).",
-      "*&eta;*^2^~p~ = partial eta squared."
+      "*&eta;*^2^~p~\u00A0=\u00A0partial eta squared."
     )
   )
   expect_equal(apa_note(apa_anova(fit)), paste(notes, collapse = " "))
@@ -212,7 +212,7 @@ test_that("apa_note describes aov tables", {
   # Effect size choices
   expect_match(
     apa_note(apa_anova(fit, effect_size = "omega", partial = FALSE)),
-    "*&omega;*^2^ = omega squared.",
+    "*&omega;*^2^\u00A0=\u00A0omega squared.",
     fixed = TRUE
   )
   expect_match(
@@ -287,7 +287,7 @@ test_that("apa_note describes afex tables and sphericity corrections", {
   )
   expect_equal(
     notes[3],
-    "*MSE* = mean square error; *&eta;*^2^~G~ = generalized eta squared (Olejnik & Algina, 2003)."
+    "*MSE*\u00A0=\u00A0mean square error; *&eta;*^2^~G~\u00A0=\u00A0generalized eta squared (Olejnik & Algina, 2003)."
   )
 
   # Huynh-Feldt and no correction

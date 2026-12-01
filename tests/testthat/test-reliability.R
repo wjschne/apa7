@@ -41,9 +41,9 @@ test_that("item rows match psych::alpha(), with scale statistics below", {
   expect_equal(as_num(result$`*M*`[10]), round(a$total$average_r, 2))
 
   note <- apa_note(result)
-  expect_match(note, "Agreeableness: *n* = 2,709; Conscientiousness: *n* = 2,707", fixed = TRUE)
+  expect_match(note, "Agreeableness: *n*\u00A0=\u00A02,709; Conscientiousness: *n*\u00A0=\u00A02,707", fixed = TRUE)
   expect_match(note, "Items marked (R) were reverse-scored.", fixed = TRUE)
-  expect_match(note, "CI = 95% confidence interval (Feldt et al., 1987)", fixed = TRUE)
+  expect_match(note, "CI\u00A0=\u00A095% confidence interval (Feldt et al., 1987)", fixed = TRUE)
   # Labels are not formatted again in flextables
   expect_equal(apa_flextable(result)$body$dataset[[1]], result$Item)
 })
@@ -55,7 +55,7 @@ test_that("omega matches psych::omega(); one scale has no heading", {
   o <- suppressWarnings(suppressMessages(psych::omega(x, nfactors = 1, plot = FALSE)))
   omega_row <- result$Item == "*&omega;*~total~"
   expect_equal(as_num(result$`*M*`[omega_row]), round(o$omega.tot, 2))
-  expect_match(apa_note(result), "*N* = 2,709 respondents with complete responses.", fixed = TRUE)
+  expect_match(apa_note(result), "*N*\u00A0=\u00A02,709 respondents with complete responses.", fixed = TRUE)
 
   no_omega <- apa_reliability(x, omega = FALSE)
   expect_false("*&omega;*~total~" %in% no_omega$Item)
@@ -81,7 +81,7 @@ test_that("one row per scale with level = 'scales'", {
   )
   expect_equal(result$Scale, c("Agreeableness", "Conscientiousness"))
   expect_true(is_ci_md(result$`95% CI`))
-  expect_match(apa_note(result), "*k* = number of items", fixed = TRUE)
+  expect_match(apa_note(result), "*k*\u00A0=\u00A0number of items", fixed = TRUE)
   expect_match(apa_note(result), "Reverse-keyed items were reverse-scored.", fixed = TRUE)
 })
 

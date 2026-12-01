@@ -89,7 +89,7 @@ test_that("Wilcoxon rank-sum tests show medians and rank-biserial r", {
   expect_false(grepl("0\\.", result$`*r*~rb~`[1]))
   expect_match(
     apa_note(result),
-    "*r*~rb~ = rank-biserial correlation; CI = confidence interval for *r*~rb~.",
+    "*r*~rb~\u00A0=\u00A0rank-biserial correlation; CI\u00A0=\u00A0confidence interval for *r*~rb~.",
     fixed = TRUE
   )
 })
@@ -106,7 +106,7 @@ test_that("correlation tests show r, its interval, and t", {
 
   result_s <- apa_htest(d_htest, mpg ~ wt, test = "cor", method = "spearman", exact = FALSE)
   expect_equal(colnames(result_s), c("Variable", "*n*", "&rho;", "*p*"))
-  expect_match(apa_note(result_s), "&rho; = Spearman's rank correlation.", fixed = TRUE)
+  expect_match(apa_note(result_s), "&rho;\u00A0=\u00A0Spearman's rank correlation.", fixed = TRUE)
 
   result_k <- apa_htest(d_htest, mpg ~ wt, test = "cor", method = "kendall", exact = FALSE)
   expect_true("&tau;" %in% colnames(result_k))

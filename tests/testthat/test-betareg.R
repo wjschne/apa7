@@ -50,9 +50,9 @@ test_that("the note names the model, the links, and the cases", {
     "beta regression (Ferrari & Cribari-Neto, 2004; Smithson & Verkuilen, 2006) with a logit link for the mean.",
     fixed = TRUE
   )
-  expect_match(note, "*N* = 44.", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A044.", fixed = TRUE)
   expect_match(note, "Precision coefficients are on the log scale.", fixed = TRUE)
-  expect_match(note, "*OR* = odds ratio of the mean proportion", fixed = TRUE)
+  expect_match(note, "*OR*\u00A0=\u00A0odds ratio of the mean proportion", fixed = TRUE)
   expect_no_match(apa_note(apa_parameters(beta_constant)), "log scale", fixed = TRUE)
 })
 

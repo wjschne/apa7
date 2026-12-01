@@ -44,10 +44,10 @@ test_that("the GEE note names the link, correlation, SEs, and clusters", {
   note <- apa_note(apa_parameters(gee_fit()))
   expect_match(note, "generalized estimating equations (Liang & Zeger, 1986) with a logit link and an exchangeable working correlation, fit with geepack (Halekoh et al., 2006).", fixed = TRUE)
   expect_match(note, "Standard errors are robust (sandwich) estimates.", fixed = TRUE)
-  expect_match(note, "*N* = 2,148 observations in 537 clusters (4 per cluster).", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A02,148 observations in 537 clusters (4 per cluster).", fixed = TRUE)
   # Without the correlation row, alpha is in the note
   note <- apa_note(apa_parameters(gee_fit(), correlation_rows = FALSE))
-  expect_match(note, "exchangeable working correlation (*&alpha;* = .35)", fixed = TRUE)
+  expect_match(note, "exchangeable working correlation (*&alpha;*\u00A0=\u00A0.35)", fixed = TRUE)
   # Jackknife standard errors
   note <- apa_note(apa_parameters(gee_fit(std.err = "jack")))
   expect_match(note, "approximate jackknife estimates", fixed = TRUE)
@@ -91,7 +91,7 @@ test_that("lists of GEE models get QIC and Wald tests, not likelihood ratio test
   d <- ohio_data()
   f0 <- geepack::geeglm(resp ~ 1, id = id, data = d, family = binomial, corstr = "exchangeable")
   expect_equal(sub("\\^.*$", "", values[1]), sprintf("%.2f", anova(f1, f0)$X2))
-  expect_match(apa_note(tbl), "*&chi;*^2^ = Wald test of the change in fit from the previous model", fixed = TRUE)
+  expect_match(apa_note(tbl), "*&chi;*^2^\u00A0=\u00A0Wald test of the change in fit from the previous model", fixed = TRUE)
   expect_false(apa7:::has_fixed_dispersion(f1))
 })
 

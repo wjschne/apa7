@@ -16,8 +16,8 @@ test_that("apa_collinearity shows VIF, its CI, and tolerance", {
 
   note <- apa_note(result)
   expect_match(note, "For Cyl, which has more than 1 *df*, *VIF* is the generalized *VIF* (Fox & Monette, 1992).", fixed = TRUE)
-  expect_match(note, "Tolerance = 1/*VIF*", fixed = TRUE)
-  expect_match(note, "*VIF* = variance inflation factor; CI = confidence interval.", fixed = TRUE)
+  expect_match(note, "Tolerance\u00A0=\u00A01/*VIF*", fixed = TRUE)
+  expect_match(note, "*VIF*\u00A0=\u00A0variance inflation factor; CI\u00A0=\u00A0confidence interval.", fixed = TRUE)
   expect_no_match(note, "bolded", fixed = TRUE)
   expect_equal(apa_flextable(result)$body$dataset[[1]], result$Variable)
 })
@@ -36,11 +36,11 @@ test_that("columns, flags, interactions, and names", {
   note <- apa_note(result)
   expect_match(note, "*VIF*s of 15 or more are bolded.", fixed = TRUE)
   expect_match(note, "interaction terms and their components", fixed = TRUE)
-  expect_match(note, "Tolerance =", fixed = TRUE)
-  expect_match(note, "CI = confidence interval", fixed = TRUE)
+  expect_match(note, "Tolerance\u00A0=", fixed = TRUE)
+  expect_match(note, "CI\u00A0=\u00A0confidence interval", fixed = TRUE)
   vif_only <- apa_note(apa_collinearity(fit, columns = "VIF"))
-  expect_no_match(vif_only, "Tolerance =", fixed = TRUE)
-  expect_no_match(vif_only, "CI = confidence interval", fixed = TRUE)
+  expect_no_match(vif_only, "Tolerance\u00A0=", fixed = TRUE)
+  expect_no_match(vif_only, "CI\u00A0=\u00A0confidence interval", fixed = TRUE)
 
   # Centered predictors: the interaction does not inflate the VIFs
   centered <- transform(mtcars, wt = wt - mean(wt), hp = hp - mean(hp))

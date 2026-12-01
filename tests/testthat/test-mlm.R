@@ -51,10 +51,10 @@ test_that("the note says the coefficients are from separate regressions", {
   note <- apa_note(apa_parameters(mlm_fit()))
   expect_match(
     note,
-    "Coefficients are from separate regressions of Mpg and Qsec on the same predictors, so their tests do not take the correlations among the outcomes into account. *N* = 32.",
+    "Coefficients are from separate regressions of Mpg and Qsec on the same predictors, so their tests do not take the correlations among the outcomes into account. *N*\u00A0=\u00A032.",
     fixed = TRUE
   )
-  expect_match(note, "&beta; = standardized coefficient", fixed = TRUE)
+  expect_match(note, "&beta;\u00A0=\u00A0standardized coefficient", fixed = TRUE)
 })
 
 test_that("names with spaces and matrix outcomes work", {

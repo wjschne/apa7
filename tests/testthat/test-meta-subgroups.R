@@ -31,7 +31,7 @@ test_that("separate tau2: each subgroup's estimate, then the overall estimate, a
   fits <- lapply(split(seq_len(nrow(d)), d$alloc), \(i) metafor::rma(d$yi[i], d$vi[i]))
   between <- metafor::rma(sapply(fits, \(f) f$b[1]), sei = sapply(fits, \(f) f$se), method = "EE")
   note <- apa_note(result)
-  expect_match(note, paste0("Test of subgroup differences (Borenstein et al., 2009): *Q*~between~(2) = ", sprintf("%.2f", between$QE)), fixed = TRUE)
+  expect_match(note, paste0("Test of subgroup differences (Borenstein et al., 2009): *Q*~between~(2)\u00A0=\u00A0", sprintf("%.2f", between$QE)), fixed = TRUE)
   expect_match(note, "Each subgroup of Alloc was pooled with its own random-effects model", fixed = TRUE)
   expect_match(note, "Effect sizes are risk ratios, analyzed on the log scale and exponentiated", fixed = TRUE)
 
@@ -46,12 +46,12 @@ test_that("common tau2 uses a meta-regression and its omnibus test", {
   expect_false("*I*^2^ (%)" %in% colnames(result))
   contrast <- metafor::rma(yi, vi, mods = ~ factor(alloc), data = d)
   note <- apa_note(result)
-  expect_match(note, paste0("*Q*~M~(2) = ", sprintf("%.2f", contrast$QM)), fixed = TRUE)
+  expect_match(note, paste0("*Q*~M~(2)\u00A0=\u00A0", sprintf("%.2f", contrast$QM)), fixed = TRUE)
   expect_match(note, "with a common *&tau;*^2^", fixed = TRUE)
 
   # Knapp-Hartung gives an F test
   kh <- apa_subgroups(metafor::rma(yi, vi, data = d, test = "knha"), alloc, tau2 = "common")
-  expect_match(apa_note(kh), "*F*(2, 10) = ", fixed = TRUE)
+  expect_match(apa_note(kh), "*F*(2, 10)\u00A0=\u00A0", fixed = TRUE)
 })
 
 test_that("subgroup vectors, missing subgroups, and errors", {
@@ -64,7 +64,7 @@ test_that("subgroup vectors, missing subgroups, and errors", {
   d$alloc[1] <- NA
   missing <- apa_subgroups(metafor::rma(yi, vi, data = d), alloc)
   expect_equal(missing$`*k*`[2], "6")
-  expect_match(apa_note(missing), "Effect sizes with a missing value of Alloc (*n* = 1) are not in any subgroup.", fixed = TRUE)
+  expect_match(apa_note(missing), "Effect sizes with a missing value of Alloc (*n*\u00A0=\u00A01) are not in any subgroup.", fixed = TRUE)
 
   expect_error(apa_subgroups(fit, nope), "must name a column")
   expect_error(apa_subgroups(fit, rep("a", 13)), "at least 2 subgroups")

@@ -95,7 +95,7 @@ test_that("apa_loadings variance rows", {
   expect_false("Cumulative proportion" %in% x1$Variable)
 })
 
-test_that("apa_loadings keeps item text when format_variable_names = FALSE", {
+test_that("apa_loadings keeps item text when format_variable_names\ =\ FALSE", {
   d <- psych::bfi[1:300, 1:5]
   items <- c(
     "am indifferent to others",
@@ -256,7 +256,7 @@ test_that("apa_note describes loadings tables", {
   expect_equal(notes[3], "The largest loading for each variable is in bold.")
   expect_equal(
     notes[4],
-    "*h*^2^ = communality; *u*^2^ = uniqueness; Complexity = Hofmann's complexity index."
+    "*h*^2^\u00A0=\u00A0communality; *u*^2^\u00A0=\u00A0uniqueness; Complexity\u00A0=\u00A0Hofmann's complexity index."
   )
 
   # No cutoff sentence when every loading is shown

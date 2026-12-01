@@ -286,6 +286,18 @@ and marginal-means notes each had their own list, or none.
 *N*, rather than repeating the method sentence. *Why:* notes gave *N* in
 parentheses, joined to other sentences, or not at all.
 
+**NOTE-7: Comparison signs in notes have non-breaking spaces on both
+sides.** `apa_note()` passes its sentences through `nbsp_comparisons()`
+last, which turns " = ", " < ", " > ", " ≤ ", " ≥ ", " ≠ ", and " ≈ " into
+the sign between U+00A0 characters, for statistics ("*N* = 32") and
+definitions ("*SD* = standard deviation") alike. Use the character
+(`"\u00A0"` in code), not `&nbsp;`, which shows literally where the note is
+not read as Markdown. Sentence writers keep ordinary spaces; headers and
+row labels (e.g., "Total (*N* = 32)") are not notes and are unchanged.
+Tests of note text expect ` `. *Why:* a statistic split across lines
+("*N* =" at the end of one, "32" at the start of the next) is hard to
+read, and star notes already kept "*p* ≤ .05" together.
+
 ## Documentation
 
 **DOC-1: Every argument is documented** with its accepted values, units
@@ -381,3 +393,4 @@ recorded as NOTE-6; added to `rq`), and 18 (*N* added to the notes of
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 19 | CODE-4 | Headings were added to every file on 2026-11-30 without moving code, so some sections are split (e.g., p-values and stars in `R/formatting.R`), and many files put internal functions before later exported ones (e.g., `R/anova.R`, `R/lavaan.R`, `R/notes.R`, `R/tables.R`). | After 0.3.0, reorder each file in its own commit that changes nothing else: exported functions first, sections merged. |
+| 20 | ARG-2 | `apa_cor()` has no `format_variable_names` argument and shows column names as they are (e.g., "respappr" in `psych::Garcia`), while `apa_descriptives()`, `apa_chisq()`, `apa_reliability()`, and `apa_loadings()` reformat them by default. Found 2026-11-30 while drafting the README. | Add `format_variable_names = TRUE` to `apa_cor()`, using the `Variable` column format, and consider `labels`. Changes the look of existing tables, so NEWS. |

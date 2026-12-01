@@ -18,8 +18,8 @@ test_that("apa_parameters() shows hazard ratios for Cox models", {
 test_that("the note names the Cox model, the cases, and the events", {
   note <- apa_note(apa_parameters(cox1))
   expect_match(note, "Cox proportional hazards model (Cox, 1972)", fixed = TRUE)
-  expect_match(note, "*N* = 432, with 114 events.", fixed = TRUE)
-  expect_match(note, "*HR* = hazard ratio", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A0432, with 114 events.", fixed = TRUE)
+  expect_match(note, "*HR*\u00A0=\u00A0hazard ratio", fixed = TRUE)
 })
 
 test_that("apa_performance() gives Nagelkerke's R2, the concordance, and AIC", {
@@ -74,8 +74,8 @@ test_that("apa_parameters() shows time ratios for parametric survival models", {
 test_that("the note names the distribution, the cases, and the events", {
   note <- apa_note(apa_parameters(weibull))
   expect_match(note, "accelerated failure time model (Wei, 1992) with a Weibull distribution.", fixed = TRUE)
-  expect_match(note, "*N* = 432, with 114 events.", fixed = TRUE)
-  expect_match(note, "*TR* = time ratio", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A0432, with 114 events.", fixed = TRUE)
+  expect_match(note, "*TR*\u00A0=\u00A0time ratio", fixed = TRUE)
   expect_match(note, "test of the exponential model", fixed = TRUE)
   exponential <- survival::survreg(survival::Surv(week, arrest) ~ fin, data = rossi, dist = "exponential")
   expect_match(apa_note(apa_parameters(exponential)), "with an exponential distribution.", fixed = TRUE)

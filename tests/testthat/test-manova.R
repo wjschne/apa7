@@ -56,9 +56,9 @@ test_that("multivariate linear models get Type II and III tests from car", {
 
 test_that("the MANOVA note names the statistic, outcomes, N, and sums of squares", {
   note <- apa_note(apa_anova(manova_fit()))
-  expect_match(note, "Multivariate tests of Post Test 1, Post Test 2, and Post Test 3, with approximate *F* tests. *N* = 66.", fixed = TRUE)
+  expect_match(note, "Multivariate tests of Post Test 1, Post Test 2, and Post Test 3, with approximate *F* tests. *N*\u00A0=\u00A066.", fixed = TRUE)
   expect_match(note, "Sums of squares are sequential (Type I).", fixed = TRUE)
-  expect_match(note, "*V* = Pillai's trace (Pillai, 1955)", fixed = TRUE)
+  expect_match(note, "*V*\u00A0=\u00A0Pillai's trace (Pillai, 1955)", fixed = TRUE)
   expect_match(note, "computed from the approximate *F*", fixed = TRUE)
   expect_match(apa_note(apa_anova(manova_fit(), test = "Wilks")), "Wilks's lambda (Wilks, 1932)", fixed = TRUE)
 })

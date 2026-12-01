@@ -185,12 +185,12 @@ test_that("named procedures are cited as keys in keys mode", {
   g1 <- glm(am ~ wt + hp, data = mtcars, family = binomial)
   expect_match(
     apa_note(apa_parameters(list(g0, g1)), citations = "keys"),
-    "*R*^2^~Tjur~ = Tjur's coefficient of discrimination [@tjurCoefficientsDeterminationLogistic2009]",
+    "*R*^2^~Tjur~\u00A0=\u00A0Tjur's coefficient of discrimination [@tjurCoefficientsDeterminationLogistic2009]",
     fixed = TRUE
   )
   expect_match(
     apa_note(apa_parameters(list(g0, g1), performance_layout = "columns")),
-    "&Delta;*R*^2^~Tjur~ = change in *R*^2^~Tjur~",
+    "&Delta;*R*^2^~Tjur~\u00A0=\u00A0change in *R*^2^~Tjur~",
     fixed = TRUE
   )
 })

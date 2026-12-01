@@ -35,9 +35,9 @@ test_that("models without moderators get a row for each study and the pooled est
   note <- apa_note(result)
   expect_match(note, "Effect sizes are risk ratios, analyzed on the log scale and exponentiated for the table.", fixed = TRUE)
   expect_match(note, "The 13 studies were pooled with a random-effects model, with *&tau;*^2^ estimated by restricted maximum likelihood.", fixed = TRUE)
-  expect_match(note, "Test of the pooled estimate: *z* = \u22123.97, *p* < .001; 95% PI [", fixed = TRUE)
-  expect_match(note, "Heterogeneity: *Q*(12) = 152.23, *p* < .001", fixed = TRUE)
-  expect_match(note, "PI = prediction interval", fixed = TRUE)
+  expect_match(note, "Test of the pooled estimate: *z*\u00A0=\u00A0\u22123.97, *p*\u00A0<\u00A0.001; 95% PI [", fixed = TRUE)
+  expect_match(note, "Heterogeneity: *Q*(12)\u00A0=\u00A0152.23, *p*\u00A0<\u00A0.001", fixed = TRUE)
+  expect_match(note, "PI\u00A0=\u00A0prediction interval", fixed = TRUE)
 
   ft <- apa_flextable(result)
   expect_equal(ft$body$dataset[[1]], result$Study)
@@ -64,7 +64,7 @@ test_that("transform, weights, and studies options", {
   # Knapp-Hartung adjustment gives t tests
   kh <- apa_parameters(metafor::rma(yi, vi, data = d, test = "knha", method = "DL"))
   expect_match(apa_note(kh), "Knapp\u2013Hartung adjustment", fixed = TRUE)
-  expect_match(apa_note(kh), "*t*(12) = ", fixed = TRUE)
+  expect_match(apa_note(kh), "*t*(12)\u00A0=\u00A0", fixed = TRUE)
   expect_match(apa_note(kh), "DerSimonian\u2013Laird", fixed = TRUE)
 
   expect_error(
@@ -95,7 +95,7 @@ test_that("meta-regressions get a coefficient table", {
   expect_equal(unpad(result$`*RR*`[2]), sprintf("%.2f", exp(coef(fit)[["ablat"]])))
   note <- apa_note(result)
   expect_match(note, "The meta-regression of 13 studies used a mixed-effects model", fixed = TRUE)
-  expect_match(note, "*RR* = risk ratio", fixed = TRUE)
+  expect_match(note, "*RR*\u00A0=\u00A0risk ratio", fixed = TRUE)
 })
 
 test_that("apa_performance gives heterogeneity statistics", {
@@ -105,7 +105,7 @@ test_that("apa_performance gives heterogeneity statistics", {
   expect_equal(colnames(perf), c("*k*", "*Q*(12)", "*p*", "*&tau;*^2^", "*I*^2^ (%)"))
   expect_equal(unpad(perf$`*Q*(12)`), sprintf("%.2f", fit$QE))
   expect_equal(unpad(perf$`*I*^2^ (%)`), sprintf("%.1f", fit$I2))
-  expect_match(apa_note(perf), "*I*^2^ = percentage of total variability due to heterogeneity", fixed = TRUE)
+  expect_match(apa_note(perf), "*I*^2^\u00A0=\u00A0percentage of total variability due to heterogeneity", fixed = TRUE)
 
   all <- apa_performance(fit, metrics = "all")
   expect_true(all(c("95% CI for *&tau;*^2^", "95% CI for *I*^2^", "*H*^2^") %in% colnames(all)))
@@ -151,8 +151,8 @@ test_that("multilevel meta-analyses (rma.mv) get effect-size rows and variance c
     "The 56 effect sizes were pooled with a multilevel random-effects model with random intercepts for district (11 levels) and school in district (56 levels), with variance components estimated by restricted maximum likelihood.",
     fixed = TRUE
   )
-  expect_match(note, "*&sigma;*^2^~District~ = 0.07, *&sigma;*^2^~School\u00a0in\u00a0District~ = 0.03", fixed = TRUE)
-  expect_match(note, paste0("*I*^2^ = ", sprintf("%.1f", I2), "%"), fixed = TRUE)
+  expect_match(note, "*&sigma;*^2^~District~\u00A0=\u00A00.07, *&sigma;*^2^~School\u00a0in\u00a0District~\u00A0=\u00A00.03", fixed = TRUE)
+  expect_match(note, paste0("*I*^2^\u00A0=\u00A0", sprintf("%.1f", I2), "%"), fixed = TRUE)
 
   perf <- apa_performance(fit)
   expect_equal(
@@ -161,7 +161,7 @@ test_that("multilevel meta-analyses (rma.mv) get effect-size rows and variance c
   )
   expect_equal(unpad(perf$`*I*^2^ (%)`), sprintf("%.1f", I2))
   perf_note <- apa_note(perf)
-  expect_match(perf_note, "*k* = number of effect sizes", fixed = TRUE)
+  expect_match(perf_note, "*k*\u00A0=\u00A0number of effect sizes", fixed = TRUE)
   expect_match(perf_note, "multilevel *I*^2^ (Cheung, 2014)", fixed = TRUE)
 
   all <- apa_performance(fit, metrics = "all")

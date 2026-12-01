@@ -23,9 +23,9 @@ test_that("the note names the estimator, the weights, and the down-weighted case
   note <- apa_note(apa_parameters(mm))
   expect_match(note, "MM-estimation with bisquare weights (Yohai, 1987).", fixed = TRUE)
   expect_match(note, "Standard errors are robust estimates.", fixed = TRUE)
-  expect_match(note, "*N* = 183.", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A0183.", fixed = TRUE)
   low <- sum(mm$rweights < .1)
-  expect_match(note, paste0("Cases with weights below .10 (*n* = ", low, ")"), fixed = TRUE)
+  expect_match(note, paste0("Cases with weights below .10 (*n*\u00A0=\u00A0", low, ")"), fixed = TRUE)
 
   expect_match(apa_note(apa_parameters(huber)), "M-estimation with Huber weights (Huber, 1964).", fixed = TRUE)
   bisquare <- MASS::rlm(repwt ~ weight * Sex, data = davis, psi = MASS::psi.bisquare)

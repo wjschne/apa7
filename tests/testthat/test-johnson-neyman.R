@@ -32,7 +32,7 @@ test_that("apa_slopes() notes give the Johnson-Neyman intervals", {
   expect_match(
     note,
     paste0(
-      "Johnson\u2013Neyman intervals (Johnson & Neyman, 1936): the slope of Wt is significant (*p* \u2264 .05) when Hp is from 52 to ",
+      "Johnson\u2013Neyman intervals (Johnson & Neyman, 1936): the slope of Wt is significant (*p*\u00A0\u2264\u00A0.05) when Hp is from 52 to ",
       boundary, " (observed range: 52 to 335)."
     ),
     fixed = TRUE

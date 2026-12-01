@@ -42,8 +42,8 @@ test_that("thresholds, random effects, and headings can be left out", {
 test_that("the note covers the thresholds and the random effects", {
   note <- apa_note(apa_parameters(fit))
   expect_match(note, "Thresholds (cutpoints) are on the logit scale and are not tested.", fixed = TRUE)
-  expect_match(note, "*OR* = cumulative odds ratio", fixed = TRUE)
-  expect_match(note, "*SD* = standard deviation", fixed = TRUE)
+  expect_match(note, "*OR*\u00A0=\u00A0cumulative odds ratio", fixed = TRUE)
+  expect_match(note, "*SD*\u00A0=\u00A0standard deviation", fixed = TRUE)
 })
 
 test_that("apa_performance() and comparisons work for ordinal mixed models", {

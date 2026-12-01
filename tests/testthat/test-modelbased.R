@@ -41,7 +41,7 @@ test_that("apa_means() shows means, SE, and CI, and says what was held constant"
     sprintf("Sepal Length is held at its mean (%.2f).", mean(iris$Sepal.Length)),
     fixed = TRUE
   )
-  expect_match(note, "*M* = estimated marginal mean", fixed = TRUE)
+  expect_match(note, "*M*\u00A0=\u00A0estimated marginal mean", fixed = TRUE)
   expect_equal(apa_flextable(result)$body$dataset[[1]], result$Species)
 })
 
@@ -158,7 +158,7 @@ test_that("shortcut moderator values are named, and numeric by defaults to [sd]"
     five$Hp,
     c("Min (52)", "*Q*~1~ (96)", "*Mdn* (123)", "*Q*~3~ (180)", "Max (335)")
   )
-  expect_match(apa_note(five), "*Q*~1~ = first quartile (lower hinge)", fixed = TRUE)
+  expect_match(apa_note(five), "*Q*~1~\u00A0=\u00A0first quartile (lower hinge)", fixed = TRUE)
 
   # Explicit values are left as they are
   expect_equal(apa_slopes(fit, trend = "wt", by = "hp=c(100, 150)")$Hp, c("100", "150"))
@@ -200,7 +200,7 @@ test_that("numeric by defaults to [sd] in means and contrasts; contrasted shortc
   )
   expect_match(
     apa_note(sd_contrasts),
-    sprintf("The values of Hp are %s1*SD* = %.2f, *M* = %.2f, and +1*SD* = %.2f.", minus, m - s, m, m + s),
+    sprintf("The values of Hp are %s1*SD*\u00A0=\u00A0%.2f, *M*\u00A0=\u00A0%.2f, and +1*SD*\u00A0=\u00A0%.2f.", minus, m - s, m, m + s),
     fixed = TRUE
   )
   five <- apa_contrasts(fit, contrast = "hp=[fivenum]")
@@ -293,14 +293,14 @@ test_that("apa_contrasts() adds Cohen's d for models with a residual SD", {
     paste0("[", num(d[1] - crit * se[1]), ",", num(d[1] + crit * se[1]), "]")
   )
   note <- apa_note(result)
-  expect_match(note, "*d* = difference divided by the residual standard deviation of the model (", fixed = TRUE)
+  expect_match(note, "*d*\u00A0=\u00A0difference divided by the residual standard deviation of the model (", fixed = TRUE)
   expect_match(note, "accounts for the uncertainty in the residual standard deviation", fixed = TRUE)
 
   # Turned off, or with a given standardizer
   expect_false("*d*" %in% colnames(apa_contrasts(fit, contrast = "Species", effect_size = FALSE)))
   given <- apa_contrasts(fit, contrast = "Species", sd = 2)
   expect_equal(unpad(given$`*d*`[1]), num(mb$Difference[1] / 2))
-  expect_match(apa_note(given), "*d* = difference divided by 2.", fixed = TRUE)
+  expect_match(apa_note(given), "*d*\u00A0=\u00A0difference divided by 2.", fixed = TRUE)
 
   # Also for modelbased output
   expect_equal(apa_contrasts(mb)$`*d*`, result$`*d*`)

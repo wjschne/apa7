@@ -112,7 +112,7 @@ test_that("the test row is starred and defined in the note", {
   expect_true(all(grepl("^", f_values, fixed = TRUE)))
   delta <- tbl[["*B*"]][labels == "&Delta;*R*^2^"]
   expect_false(grepl("*", delta, fixed = TRUE))
-  expect_match(apa_note(tbl), "*F* = test of the change in fit from the previous model", fixed = TRUE)
+  expect_match(apa_note(tbl), "*F*\u00A0=\u00A0test of the change in fit from the previous model", fixed = TRUE)
   # Stars only: no p rows
   expect_false("*p*" %in% labels)
 })

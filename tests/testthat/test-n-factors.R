@@ -37,8 +37,8 @@ test_that("apa_n_factors() makes a row per suggested number of factors", {
   expect_equal(sum(result$Methods), nrow(as.data.frame(nf)))
   expect_true(all(grepl("^\\s*\\.\\d\\d", result[["Cumulative variance"]])))
   note <- apa_note(result)
-  expect_match(note, "Methods = number of methods")
-  expect_match(note, "Cumulative variance = proportion of variance")
+  expect_match(note, "Methods\u00A0=\u00A0number of methods")
+  expect_match(note, "Cumulative variance\u00A0=\u00A0proportion of variance")
 })
 
 test_that("apa_n_factors() notes the number supported by the most methods", {

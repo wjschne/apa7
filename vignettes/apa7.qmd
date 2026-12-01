@@ -22,7 +22,9 @@ apa7_defaults(line_spacing = 1.5)
 
 The apa7 package makes tables in the style of the *Publication Manual of the American Psychological Association* (7th edition). Most of its functions take a fitted model or a data frame and return a finished table: regression coefficients, ANOVA source tables, descriptive statistics, correlations, reliability, factor loadings, marginal means, meta-analyses, and more. It also has functions for formatting numbers and statistics in APA style, in tables and in text.
 
-apa7 builds its tables with the [flextable](https://ardata-fr.github.io/flextable-book/) package, which has the fullest support for Word (.docx) documents, so the tables look right in Word, HTML, and PDF. It works in [Quarto](https://quarto.org/) and R Markdown documents, and with [apaquarto](https://wjschne.github.io/apaquarto/), a Quarto extension for writing whole papers in APA style.
+Because apa7 is built atop the aptly named [flextable](https://ardata-fr.github.io/flextable-book/) package, apa7 tables are easily customized. If the initial output fails to give you exactly what you need, apa7 functions do not box you in. After apa7's initial processing, you can perform additional tweaks to the data before it is converted to a table. After the table is created, you can add any polishing touches (e.g., bolding, borders, and footnotes) using a series of [flextable](https://ardata-fr.github.io/flextable-book/) functions. Thus, apa7 removes most the tedious processing steps one would otherwise need to perform on every table, but allows you to focus on the final finishing touches that tables often need. 
+
+The apa7 package was specifically designed to work with [apaquarto](https://wjschne.github.io/apaquarto/), a Quarto extension that generates APA manuscripts in .docx, .pdf, and .html formats. However, it can be used in whatever context you wish (e.g., in regular Quarto or in RMarkdown). Even if you are writing directly in MS Word, each table can be saved to MS Word's .docx format with flextable's `save_as_docx` function.
 
 ```{r}
 #| label: setup2

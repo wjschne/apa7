@@ -131,7 +131,9 @@
 #'   `apa7.citations` option is used, which is `"auto"` unless set. See
 #'   [apa7_write_bib()].
 #'
-#' @returns character
+#' @returns character. Comparison signs (e.g., "=" in "*N* = 32") have
+#'   non-breaking spaces (U+00A0) on both sides, so that a statistic is
+#'   never split across lines.
 #' @export
 #' @examples
 #' d <- mtcars
@@ -189,7 +191,8 @@ apa_note <- function(x, collapse = " ", citations = NULL) {
     cli::cli_abort("Unknown table type {.val {record$table}}.") # nocov
   )
 
-  sentences <- resolve_citations(sentences, citations)
+  sentences <- resolve_citations(sentences, citations) |>
+    nbsp_comparisons()
 
   if (is.null(collapse)) {
     return(sentences)
@@ -929,6 +932,20 @@ link_name <- function(link) {
   )
   ifelse(link %in% names(names_written), names_written[link], link) |>
     unname()
+}
+
+#' Put non-breaking spaces around comparison signs (NOTE-7), so that
+#' "*N* = 32" or "*p* < .05" is never split across lines
+#' @param x character vector of note sentences
+#' @keywords internal
+#' @noRd
+nbsp_comparisons <- function(x) {
+  gsub(
+    " ([=<>\u2264\u2265\u2260\u2248]) ",
+    "\u00A0\\1\u00A0",
+    x,
+    perl = TRUE
+  )
 }
 
 #' The sample-size sentence of a model note: "*N* = 66." or, with details,

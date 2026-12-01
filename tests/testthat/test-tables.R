@@ -509,7 +509,7 @@ test_that("mixed-model fit and comparisons", {
 # Remove spaces, including the figure, em, and thin spaces used for alignment
 strip_spaces <- function(x) gsub("[[:space:]     ]", "", x)
 
-test_that("performance_layout = 'rows' puts R2 and its change below each model", {
+test_that("performance_layout\ =\ 'rows' puts R2 and its change below each model", {
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + hp, data = mtcars)
   m3 <- lm(mpg ~ wt + hp + qsec, data = mtcars)
@@ -547,7 +547,7 @@ test_that("performance_layout = 'rows' puts R2 and its change below each model",
   expect_error(apa_parameters(list(m1, m2), performance_layout = "side"), "should be one of")
 })
 
-test_that("performance_layout = 'rows' puts metrics after random effects", {
+test_that("performance_layout\ =\ 'rows' puts metrics after random effects", {
   skip_if_not_installed("lme4")
   skip_on_cran()
   d <- lme4::sleepstudy
@@ -1024,13 +1024,13 @@ test_that("random effects can be shown as variances and covariances", {
   values <- as.numeric(gsub("[^0-9.\u2212-]", "", result[["*B*"]][c(6:8, 9)]))
   expect_equal(values, round(vc$vcov, 2))
   note <- apa_note(result)
-  expect_match(note, "*Var* = variance; *Cov* = covariance.", fixed = TRUE)
+  expect_match(note, "*Var*\u00A0=\u00A0variance; *Cov*\u00A0=\u00A0covariance.", fixed = TRUE)
   expect_no_match(note, "standard deviation", fixed = TRUE)
 
   # The SD scale defines its symbols, too
   expect_match(
     apa_note(apa_parameters(fit)),
-    "*SD* = standard deviation; *r* = correlation.",
+    "*SD*\u00A0=\u00A0standard deviation; *r*\u00A0=\u00A0correlation.",
     fixed = TRUE
   )
 

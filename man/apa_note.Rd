@@ -25,7 +25,9 @@ drop the information it needs.}
 \code{\link[=apa7_write_bib]{apa7_write_bib()}}.}
 }
 \value{
-character
+character. Comparison signs (e.g., "=" in "\emph{N} = 32") have
+non-breaking spaces (U+00A0) on both sides, so that a statistic is
+never split across lines.
 }
 \description{
 Makes the text of an APA-style table note from what a table function

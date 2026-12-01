@@ -43,7 +43,7 @@ test_that("percent_digits sets the decimals of the percentages", {
   expect_equal(unpad(tbl$`Female_%`), c("42", "9", "49", "100"))
 })
 
-test_that("total = FALSE leaves out the Total row and column", {
+test_that("total\ =\ FALSE leaves out the Total row and column", {
   tbl <- apa_chisq(d_survey, Exer, by = Sex, total = FALSE)
   expect_false(any(grepl("Total", colnames(tbl))))
   expect_false("Total" %in% tbl$Exer)
@@ -59,26 +59,26 @@ test_that("the note reports the chi-square test and Cramer's V", {
   expect_match(
     note,
     paste0(
-      "*&chi;*^2^(2, *N* = 236) = ", sprintf("%.2f", ch$statistic), ", ",
-      apa_p(ch$p.value, inline = TRUE), ", Cramér's *V* = ",
+      "*&chi;*^2^(2, *N*\u00A0=\u00A0236)\u00A0=\u00A0", sprintf("%.2f", ch$statistic), ", ",
+      apa_p(ch$p.value, inline = TRUE), ", Cramér's *V*\u00A0=\u00A0",
       sub("^0", "", sprintf("%.2f", v))
     ),
     fixed = TRUE
   )
-  expect_match(note, "(*n* = 1) are not included", fixed = TRUE)
+  expect_match(note, "(*n*\u00A0=\u00A01) are not included", fixed = TRUE)
   expect_no_match(note, "Yates", fixed = TRUE)
 })
 
-test_that("2 x 2 tables use phi and Yates's correction unless correct = FALSE", {
+test_that("2 x 2 tables use phi and Yates's correction unless correct\ =\ FALSE", {
   d <- carData::Cowles
   tab <- table(d$volunteer, d$sex)
   note <- apa_note(apa_chisq(d, volunteer, by = sex))
-  expect_match(note, "*&phi;* = ", fixed = TRUE)
+  expect_match(note, "*&phi;*\u00A0=\u00A0", fixed = TRUE)
   expect_match(note, "Yates's continuity correction", fixed = TRUE)
-  expect_match(note, sprintf("= %.2f,", chisq.test(tab)$statistic), fixed = TRUE)
+  expect_match(note, sprintf("=\u00A0%.2f,", chisq.test(tab)$statistic), fixed = TRUE)
   uncorrected <- apa_note(apa_chisq(d, volunteer, by = sex, correct = FALSE))
   expect_no_match(uncorrected, "Yates", fixed = TRUE)
-  expect_match(uncorrected, sprintf("= %.2f,", chisq.test(tab, correct = FALSE)$statistic), fixed = TRUE)
+  expect_match(uncorrected, sprintf("=\u00A0%.2f,", chisq.test(tab, correct = FALSE)$statistic), fixed = TRUE)
   expect_match(apa_note(apa_chisq(d, volunteer, by = sex, effect_size = "cramers_v")), "Cramér's *V*", fixed = TRUE)
 })
 
@@ -91,7 +91,7 @@ test_that("small expected counts are noted, and Fisher's exact test can be used"
   expect_no_match(fisher, "chi^2", fixed = TRUE)
   none <- apa_note(apa_chisq(d_survey, Smoke, by = Sex, test = "none"))
   expect_no_match(none, "test", fixed = TRUE)
-  expect_match(none, "Cramér's *V* = ", fixed = TRUE)
+  expect_match(none, "Cramér's *V*\u00A0=\u00A0", fixed = TRUE)
   expect_no_match(apa_note(apa_chisq(d_survey, Smoke, by = Sex, test = "none", effect_size = "none")), "*V*", fixed = TRUE)
 })
 

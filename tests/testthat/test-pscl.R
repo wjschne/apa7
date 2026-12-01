@@ -31,9 +31,9 @@ test_that("zero-inflated models get count and zero-inflation blocks", {
   )
 
   note <- apa_note(result)
-  expect_match(note, "The count model is negative binomial with dispersion parameter *\u03b8* = 2.70", fixed = TRUE)
+  expect_match(note, "The count model is negative binomial with dispersion parameter *\u03b8*\u00A0=\u00A02.70", fixed = TRUE)
   expect_match(note, "Zero-inflation coefficients are log odds of an excess zero", fixed = TRUE)
-  expect_match(note, "*IRR* = incidence rate ratio", fixed = TRUE)
+  expect_match(note, "*IRR*\u00A0=\u00A0incidence rate ratio", fixed = TRUE)
   expect_equal(apa_flextable(result)$body$dataset[[1]], result$Variable)
 
   raw <- apa_parameters(fit, exponentiate = FALSE)
@@ -69,7 +69,7 @@ test_that("performance and comparisons of zero-inflated models use LR tests", {
   expect_match(note, "The count model is negative binomial, and", fixed = TRUE)
 })
 
-test_that("component_headings = FALSE labels zero-model coefficients instead", {
+test_that("component_headings\ =\ FALSE labels zero-model coefficients instead", {
   d <- biochemists()
   fit <- pscl::zeroinfl(art ~ fem + kid5 + ment | ment, data = d, dist = "negbin")
   result <- apa_parameters(fit, component_headings = FALSE)

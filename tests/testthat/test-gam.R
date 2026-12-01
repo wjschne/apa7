@@ -33,7 +33,7 @@ test_that("GAMs get parametric and smooth terms under headings", {
   note <- apa_note(result)
   expect_match(note, "Smoothing parameters were estimated by restricted maximum likelihood (REML).", fixed = TRUE)
   expect_match(note, "Smooth terms are tested with approximate *F* tests.", fixed = TRUE)
-  expect_match(note, "*edf* = effective degrees of freedom", fixed = TRUE)
+  expect_match(note, "*edf*\u00A0=\u00A0effective degrees of freedom", fixed = TRUE)
   expect_equal(apa_flextable(result)$body$dataset[[1]], result$Variable)
 })
 

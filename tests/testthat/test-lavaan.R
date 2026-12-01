@@ -21,9 +21,9 @@ test_that("apa_performance.lavaan shows the standard fit indices", {
     round(unname(fm[c("rmsea.ci.lower", "rmsea.ci.upper")]), 2)
   )
   note <- apa_note(result)
-  expect_match(note, "*N* = 301. Estimation used maximum likelihood (ML).", fixed = TRUE)
-  expect_match(note, "TLI = Tucker–Lewis index", fixed = TRUE)
-  expect_match(note, "CI = confidence interval for RMSEA", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A0301. Estimation used maximum likelihood (ML).", fixed = TRUE)
+  expect_match(note, "TLI\u00A0=\u00A0Tucker–Lewis index", fixed = TRUE)
+  expect_match(note, "CI\u00A0=\u00A0confidence interval for RMSEA", fixed = TRUE)
   expect_no_match(note, "scaled", fixed = TRUE)
 })
 
@@ -68,7 +68,7 @@ test_that("lists of lavaan models keep the note; metrics can be chosen", {
   result <- apa_performance(list(`One factor` = fit1, `Three factors` = fit3))
   expect_equal(result$Model, c("One factor", "Three factors"))
   expect_true(is_ci_md(result$`90% CI`))
-  expect_match(apa_note(result), "*N* = 301.", fixed = TRUE)
+  expect_match(apa_note(result), "*N*\u00A0=\u00A0301.", fixed = TRUE)
 
   expect_equal(
     colnames(apa_performance(fit3, metrics = c("CFI", "AIC"))),
@@ -105,7 +105,7 @@ test_that("apa_parameters.lavaan shows standardized estimates under headings", {
   )
   note <- apa_note(result)
   expect_match(note, "Estimates are fully standardized", fixed = TRUE)
-  expect_match(note, "*N* = 301.", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A0301.", fixed = TRUE)
   # Labels and headings survive flextables
   expect_equal(apa_flextable(result)$body$dataset[[1]], result$Parameter)
 })
@@ -214,7 +214,7 @@ test_that("apa_loadings() shows standardized CFA loadings sorted as in EFA", {
     round(1 - diag(std$theta)[["x1"]], 2)
   )
   note <- apa_note(result)
-  expect_match(note, "*N* = 301. Estimation used maximum likelihood (ML).", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A0301. Estimation used maximum likelihood (ML).", fixed = TRUE)
   expect_match(note, "fully standardized estimates from a confirmatory factor analysis", fixed = TRUE)
   expect_match(note, "Blank cells are loadings fixed at 0.", fixed = TRUE)
   expect_no_match(note, "omitted", fixed = TRUE)
@@ -310,7 +310,7 @@ test_that("apa_performance_comparison() compares each lavaan model with the prev
     round(cfi[[3]] - cfi[[2]], 3)
   )
   note <- apa_note(result)
-  expect_match(note, "&Delta; = change from the previous model.", fixed = TRUE)
+  expect_match(note, "&Delta;\u00A0=\u00A0change from the previous model.", fixed = TRUE)
   expect_match(note, "is a likelihood ratio (*&chi;*^2^ difference) test.", fixed = TRUE)
   expect_equal(apa_flextable(result)$body$dataset$Model, result$Model)
 })
@@ -389,7 +389,7 @@ test_that("multiple-group models show groups side by side by default", {
   expect_true(all(trimws(result$`Grant-White_&beta;`[defined]) == ""))
 
   note <- apa_note(result)
-  expect_match(note, "*N* = 301 (Pasteur: *n* = 156; Grant-White: *n* = 145).", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A0301 (Pasteur: *n*\u00A0=\u00A0156; Grant-White: *n*\u00A0=\u00A0145).", fixed = TRUE)
   expect_match(
     note,
     "Loadings were constrained to be equal across groups, except Visual → X3.",
