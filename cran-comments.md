@@ -18,14 +18,20 @@ that can affect existing tables.
 
 ## Test environments
 
-* Local: Windows 11, R 4.6.2 (`R CMD check --as-cran`)
-* win-builder: R-release and R-devel (TO DO)
+* Local: Windows 11, R 4.6.2 (`R CMD check --as-cran`): no errors, warnings,
+  or notes
+* win-builder: R-release (4.6.2) and R-devel (2026-11-17 r90926)
 * R-hub: Linux (Ubuntu, R-devel), macOS arm64 (R-devel), and Windows (R-devel)
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 note
 
+* win-builder (R-release and R-devel) gave 1 NOTE: the `add_list_column()`
+  examples took 12.7 s and 11.4 s elapsed (1.2 s and 1.3 s CPU).
+  These are the package's first examples, so they pay the one-time cost of
+  loading 'flextable' and its fonts; the examples themselves are small. The
+  R-hub checks gave no notes.
 * New packages in Suggests ('betareg', 'geepack', 'ggbeeswarm', 'glmmTMB',
   'jsonlite', 'lavaan', 'lmerTest', 'marginaleffects', 'metadat', 'metafor',
   'mgcv', 'modelbased', 'nFactors', 'nlme', 'nnet', 'pscl', 'quantreg',
