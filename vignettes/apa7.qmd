@@ -24,7 +24,7 @@ The apa7 package makes tables in the style of the *Publication Manual of the Ame
 
 Because apa7 is built atop the aptly named [flextable](https://ardata-fr.github.io/flextable-book/) package, apa7 tables are easily customized. If the initial output fails to give you exactly what you need, apa7 functions do not box you in. After apa7's initial processing, you can perform additional tweaks to the data before it is converted to a table. After the table is created, you can add any polishing touches (e.g., bolding, borders, and footnotes) using a series of [flextable](https://ardata-fr.github.io/flextable-book/) functions. Thus, apa7 removes most the tedious processing steps one would otherwise need to perform on every table, but allows you to focus on the final finishing touches that tables often need. 
 
-The apa7 package was specifically designed to work with [apaquarto](https://wjschne.github.io/apaquarto/), a Quarto extension that generates APA manuscripts in .docx, .pdf, and .html formats. However, it can be used in whatever context you wish (e.g., in regular Quarto or in RMarkdown). Even if you are writing directly in MS Word, each table can be saved to MS Word's .docx format with flextable's `save_as_docx` function.
+The apa7 package was specifically designed to work with [apaquarto](https://wjschne.github.io/apaquarto/), a Quarto extension that generates APA manuscripts in .docx, .pdf, and .html formats. However, it can be used in whatever context you wish (e.g., in regular Quarto or in R Markdown). Even if you are writing directly in MS Word, each table can be saved to MS Word's .docx format with flextable's `save_as_docx` function.
 
 ```{r}
 #| label: setup2
