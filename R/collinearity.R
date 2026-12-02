@@ -16,6 +16,11 @@
 #' two levels), *VIF* is the generalized *VIF* (Fox & Monette, 1992), and
 #' `"SE_factor"` is \eqn{GVIF^{1/(2df)}}{GVIF^(1/(2df))}, which is comparable
 #' across terms with different degrees of freedom. The note names these terms.
+#' `flag` compares \eqn{GVIF^{1/df}}{GVIF^(1/df)} of these terms (the square
+#' of \eqn{GVIF^{1/(2df)}}{GVIF^(1/(2df))}, on the scale of the *VIF* of a
+#' 1-*df* term) with its cutoff, as [performance::check_collinearity()] does
+#' when it rates collinearity, so that a factor's *VIF* is not flagged only
+#' because it has several coefficients.
 #'
 #' In models with interactions, the *VIF*s of the interaction and its
 #' component terms are high in part because product terms are correlated with
@@ -33,10 +38,14 @@
 #'   [performance::check_collinearity()]
 #' @param columns columns to display, in order: any of `"VIF"`, `"VIF_CI"`
 #'   (confidence interval of *VIF*), `"SE_factor"` (\eqn{\sqrt{VIF}}{sqrt(VIF)},
-#'   the factor by which the standard error is inflated), `"Tolerance"`, and
+#'   the factor by which the standard error is inflated, or
+#'   \eqn{GVIF^{1/(2df)}}{GVIF^(1/(2df))} for terms with more than 1 degree of
+#'   freedom), `"Tolerance"`, and
 #'   `"Tolerance_CI"`
 #' @param flag `NULL` (default) or a number: *VIF*s at or above it are bolded
-#'   (e.g., `flag = 5` or `flag = 10`), and the note says so
+#'   (e.g., `flag = 5` or `flag = 10`), and the note says so. For terms with
+#'   more than 1 degree of freedom, \eqn{GVIF^{1/df}}{GVIF^(1/df)} is compared
+#'   with it.
 #' @param ci confidence level of the intervals
 #' @param format_variable_names if `TRUE` (default), term names are formatted
 #'   as in [apa_parameters()] (e.g., "factor(cyl)" becomes "Cyl", and "wt:hp"
@@ -120,7 +129,9 @@ apa_collinearity <- function(
   ci_header <- paste0(round(ci * 100), "% CI")
 
   vif <- num(d_cc$VIF)
-  flagged <- if (is.null(flag)) rep(FALSE, nrow(d_cc)) else d_cc$VIF >= flag
+  # Terms with several df are judged by GVIF^(1/df), on the scale of a 1-df VIF
+  vif_scaled <- d_cc$VIF^(1 / term_df)
+  flagged <- if (is.null(flag)) rep(FALSE, nrow(d_cc)) else !is.na(vif_scaled) & vif_scaled >= flag
   vif[flagged] <- bold_padded(vif[flagged])
 
   d <- tibble::tibble(Variable = labels)
@@ -170,7 +181,8 @@ apa_collinearity <- function(
     ci = ci,
     flag = if (any(flagged)) flag,
     generalized = unique(labels[term_df > 1]),
-    interaction = interaction_inflated(d_cc$Term, d_cc$VIF, flag %||% 5)
+    generalized_flag = !is.null(flag) && any(term_df > 1),
+    interaction = interaction_inflated(d_cc$Term, vif_scaled, flag %||% 5)
   )
   as_apa7_tbl(d)
 }
@@ -256,7 +268,15 @@ collinearity_note_sentences <- function(record) {
   if (!is.null(record$flag)) {
     sentences <- c(
       sentences,
-      paste0("*VIF*s of ", record$flag, " or more are bolded.")
+      paste0(
+        "*VIF*s of ", record$flag, " or more are bolded",
+        if (isTRUE(record$generalized_flag)) {
+          " (for terms with more than 1 *df*, *VIF*^1/*df*^ is compared with this value)"
+        } else {
+          ""
+        },
+        "."
+      )
     )
   }
   sentences

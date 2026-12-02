@@ -113,7 +113,22 @@ test_that("logistic models give probabilities without leading zeros and z tests"
   expect_false(any(grepl("^0\\.", unpad(means$Probability))))
   note <- apa_note(means)
   expect_match(note, "Values are estimated probabilities of Am.", fixed = TRUE)
-  expect_match(note, "back-transformed from the logit scale", fixed = TRUE)
+  expect_match(note, "Estimates are on the response scale (back-transformed from the logit scale).", fixed = TRUE)
+
+  # The scale sentence says whether predictions were averaged before or after
+  # back-transforming
+  avg_response <- suppressMessages(apa_means(fit, by = "cyl", estimate = "average", predict = "response"))
+  expect_match(
+    apa_note(avg_response),
+    "Estimates are on the response scale (each prediction was back-transformed from the logit scale before averaging).",
+    fixed = TRUE
+  )
+  avg_link <- suppressMessages(apa_means(fit, by = "cyl", estimate = "average", predict = "inverse_link"))
+  expect_match(
+    apa_note(avg_link),
+    "Estimates are on the response scale (predictions were averaged on the logit scale and then back-transformed).",
+    fixed = TRUE
+  )
 
   contrasts <- apa_contrasts(fit, contrast = "cyl")
   expect_true("*z*" %in% colnames(contrasts))

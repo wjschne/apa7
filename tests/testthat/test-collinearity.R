@@ -55,6 +55,27 @@ test_that("columns, flags, interactions, and names", {
   expect_equal(colnames(g)[3], "*VIF*^1/(2*df*)^")
   expect_match(apa_note(g), "comparable across terms with different *df*", fixed = TRUE)
 
+  # flag compares GVIF^(1/df) of terms with several df, not the raw GVIF
+  fit_g <- lm(mpg ~ factor(cyl) + disp + hp + wt, data = mtcars)
+  cc_g <- performance::check_collinearity(fit_g)
+  flagged_g <- apa_collinearity(fit_g, flag = 5)
+  cyl_row <- flagged_g$Variable == "Cyl"
+  expect_gt(cc_g$VIF[cc_g$Term == "factor(cyl)"], 5)
+  expect_lt(cc_g$VIF[cc_g$Term == "factor(cyl)"]^(1 / 2), 5)
+  expect_false(grepl("**", flagged_g$`*VIF*`[cyl_row], fixed = TRUE))
+  expect_true(grepl("**", flagged_g$`*VIF*`[flagged_g$Variable == "Disp"], fixed = TRUE))
+  expect_match(
+    apa_note(flagged_g),
+    "*VIF*s of 5 or more are bolded (for terms with more than 1 *df*, *VIF*^1/*df*^ is compared with this value).",
+    fixed = TRUE
+  )
+  # Without terms with several df, the flag sentence is unchanged
+  expect_match(
+    apa_note(apa_collinearity(lm(mpg ~ disp + hp + wt, data = mtcars), flag = 5)),
+    "*VIF*s of 5 or more are bolded.",
+    fixed = TRUE
+  )
+
   # check_collinearity() output is accepted
   cc <- performance::check_collinearity(lm(mpg ~ wt + hp, data = mtcars))
   expect_equal(apa_collinearity(cc)$Variable, c("Wt", "Hp"))

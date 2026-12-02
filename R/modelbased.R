@@ -1088,8 +1088,29 @@ modelbased_note_sentences <- function(record) {
   if (!identical(record$link, "identity")) {
     link <- link_name(record$link)
     what <- switch(record$kind, means = "Estimates", contrasts = "Differences", slopes = "Slopes")
+    # Whether predictions are averaged (over observations or factor levels),
+    # which makes the order of back-transforming and averaging matter
+    averaged_obs <- isTRUE(record$estimate %in% c("average", "population"))
+    averages <- averaged_obs || length(averaged) > 0
     if (identical(record$predict, "link")) {
       sentences <- c(sentences, paste0(what, " are on the ", link, " scale."))
+    } else if (identical(record$predict, "response") && averages) {
+      # modelbased >= 0.19 default for estimate = "average" or "population"
+      sentences <- c(
+        sentences,
+        paste0(
+          what, " are on the response scale (each prediction was back-transformed from the ",
+          link, " scale before averaging)."
+        )
+      )
+    } else if (isTRUE(record$predict %in% c("invlink(link)", "inverse_link")) && averaged_obs) {
+      sentences <- c(
+        sentences,
+        paste0(
+          what, " are on the response scale (predictions were averaged on the ",
+          link, " scale and then back-transformed)."
+        )
+      )
     } else {
       sentences <- c(
         sentences,

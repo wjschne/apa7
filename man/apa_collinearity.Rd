@@ -22,11 +22,15 @@ apa_collinearity(
 
 \item{columns}{columns to display, in order: any of \code{"VIF"}, \code{"VIF_CI"}
 (confidence interval of \emph{VIF}), \code{"SE_factor"} (\eqn{\sqrt{VIF}}{sqrt(VIF)},
-the factor by which the standard error is inflated), \code{"Tolerance"}, and
+the factor by which the standard error is inflated, or
+\eqn{GVIF^{1/(2df)}}{GVIF^(1/(2df))} for terms with more than 1 degree of
+freedom), \code{"Tolerance"}, and
 \code{"Tolerance_CI"}}
 
 \item{flag}{\code{NULL} (default) or a number: \emph{VIF}s at or above it are bolded
-(e.g., \code{flag = 5} or \code{flag = 10}), and the note says so}
+(e.g., \code{flag = 5} or \code{flag = 10}), and the note says so. For terms with
+more than 1 degree of freedom, \eqn{GVIF^{1/df}}{GVIF^(1/df)} is compared
+with it.}
 
 \item{ci}{confidence level of the intervals}
 
@@ -60,6 +64,11 @@ For terms with more than 1 degree of freedom (e.g., factors with more than
 two levels), \emph{VIF} is the generalized \emph{VIF} (Fox & Monette, 1992), and
 \code{"SE_factor"} is \eqn{GVIF^{1/(2df)}}{GVIF^(1/(2df))}, which is comparable
 across terms with different degrees of freedom. The note names these terms.
+\code{flag} compares \eqn{GVIF^{1/df}}{GVIF^(1/df)} of these terms (the square
+of \eqn{GVIF^{1/(2df)}}{GVIF^(1/(2df))}, on the scale of the \emph{VIF} of a
+1-\emph{df} term) with its cutoff, as \code{\link[performance:check_collinearity]{performance::check_collinearity()}} does
+when it rates collinearity, so that a factor's \emph{VIF} is not flagged only
+because it has several coefficients.
 
 In models with interactions, the \emph{VIF}s of the interaction and its
 component terms are high in part because product terms are correlated with
