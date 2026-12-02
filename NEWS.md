@@ -1,3 +1,17 @@
+# apa7 (development version)
+
+## Changes that can affect existing tables
+
+* `apa_collinearity(flag = )` judges terms with more than 1 *df* (e.g., factors with three or more levels) by *GVIF*^1/*df*^, which is on the scale of the *VIF* of a 1-*df* term, as `performance::check_collinearity()` does since performance 0.20.0. Before, it compared their raw generalized *VIF*s with the cutoff, so a factor could be bolded only because it has several coefficients (e.g., in `lm(mpg ~ factor(cyl) + disp + hp + wt, mtcars)`, Cyl's generalized *VIF* of 8.99 was bolded with `flag = 5`, though 8.99^1/2^ = 3.00). The note says so when the table has such terms. The values shown do not change. The interaction sentence of the note uses the same scale. To bold by the raw values, bold the cells yourself (e.g., with `flextable::bold()`).
+
+## Table notes and citations
+
+* The scale sentence of `apa_means()`, `apa_contrasts()`, and `apa_slopes()` notes for models with a link function (e.g., logistic regression) says whether predictions were back-transformed before or after averaging. Since modelbased 0.19.0, `estimate = "average"` and `"population"` default to `predict = "response"` for `glm` models, which back-transforms each prediction and then averages them; the note now says "each prediction was back-transformed from the logit scale before averaging". With `predict = "inverse_link"`, it says "predictions were averaged on the logit scale and then back-transformed". Before, both said "back-transformed from the logit scale", which described only the default `estimate = "typical"` (unchanged).
+
+## Other improvements and bug fixes
+
+* The documentation of `apa_collinearity()`'s `"SE_factor"` column says that it is *GVIF*^1/(2*df*)^ for terms with more than 1 *df*, not &radic;*VIF* (as the column's header already did).
+
 # apa7 0.3.0
 
 ## Changes that can affect existing tables
