@@ -2,115 +2,32 @@
 
 Working checklist for apa7 development. Check items off (`- [x]`) as they are finished, and add new items under the right section. Keep finished items in place until the next release, then move them to the **Done** section (and to NEWS.md).
 
-Last reviewed: 2026-11-23
+Last reviewed: 2026-12-02
 
-## Before CRAN submission
+## Before the next CRAN release
 
-- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Reviewed 2026-11-29: the clear departures were fixed (Pillai's *V* format, the `ci`, `exponentiate`, `fit`, and `performance_parameters` documentation, `match.arg()` for ARG-5, a `clmm` list test, and NEWS entries for changed output); rows 12–17 of the "Open inconsistencies" table need decisions.
-- [ ] Second round of release checks for the work since 2026-11-23 (list rows, MANOVA, `mlm`, GEE, and the models before them): local `R CMD check --as-cran` (2026-11-29: a PDF-manual warning from Greek letters in the new Rd text and an example-timing note were fixed), all articles rendered (2026-11-29), NEWS "New models" regrouped, `cran-comments.md` updated. Still to do: push, pkgdown build, win-builder (R-release and R-devel), R-hub, and `urlchecker::url_check()`.
-- [x] Commit the current changes in `R/tables.R`, `vignettes/articles/multilevel.qmd`, and `vignettes/articles/regression.qmd`
-- [x] Make the version numbers match (both are 0.2.0)
-- [x] Make `apa_parameters()` handle `aov` objects correctly (they now return the `apa_anova()` table)
-- [x] Put new model packages (e.g., `afex`, `car`, `glmmTMB`) in Suggests and guard them with `requireNamespace()` in examples and tests (`afex`, `car`, `glmmTMB`, `lme4`, `lmerTest`, `MASS`, `carData`, `ordinal`, and `sandwich` done)
-- [x] Update NEWS.md with the new functions and methods
-- [x] Run `R CMD check --as-cran` locally with 0 errors, 0 warnings, and 0 notes (clean on 2026-11-20 with R 4.6.2 on Windows). (An earlier size NOTE about `inst/doc/apa7.pdf` came from a stale `vignettes/apa7.pdf`, now deleted; the vignette is HTML only.) Issues fixed from the earlier 2026-11-20 check:
-  - [x] Add `sandwich` to Suggests (the `vcov = "HC3"` example and two robust-SE tests fail without it) and guard those with `requireNamespace()` / `skip_if_not_installed()`
-  - [x] Add `withr` to Suggests (used in tests)
-  - [x] Replace non-ASCII characters in code with `\u` escapes in `R/formatting.R`, `R/tables.R`, and `R/anova.R`
-  - [x] Document `include_names` in `matrix_display()`
-  - [x] Remove `xfun` from Imports or use it
-  - [x] Declare globals: `:=` in `apa_format_columns()` (replaced with `[[<-`), `Model` in `apa_parameters.list()`
-  - [x] Shorten the long file path under `vignettes/apa7_files/libs/` (the build-ignore pattern is now `^vignettes/.*_files$`)
-  - [x] Move packages used unconditionally in package code (`cli`, `knitr`, `snakecase`, `tidyselect`) from Suggests to Imports, and replace `R.utils::insert()` with a base helper
-- [x] Run `devtools::check_win_devel()` and `rhub` checks (2026-11-21: rhub Linux and macOS arm64 pass; rhub Windows fails only because its runner's Quarto R session cannot find the temporary library, while win-builder builds the vignette fine; win-builder resubmitted after fixing the PDF manual and example timing)
-- [x] Run `spelling::spell_check_package()` and `urlchecker::url_check()` (2026-11-20: no typos; terms added to `inst/WORDLIST`; redundant `doi.apa.org` URLs removed from `refs.bib`, whose DOIs remain)
-- [x] Rebuild the pkgdown site and vignettes (deployed from `4b7c1ff` by the pkgdown workflow on 2026-11-21)
-- [x] Update `cran-comments.md` (confirm the win-builder resubmission is clean before submitting)
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Reviewed 2026-11-29: the clear departures were fixed (Pillai's *V* format, the `ci`, `exponentiate`, `fit`, and `performance_parameters` documentation, `match.arg()` for ARG-5, a `clmm` list test, and NEWS entries for changed output); rows 12–18 and 20 of the "Open inconsistencies" table were decided on 2026-11-30, and only 19 (CODE-4 file order) is left.
 
 ## easystats tables
 
 ### 1. ANOVA tables
 
-- [x] `aov` method: source table with *SS*, *df*, *MS*, *F*, *p*
-- [x] Effect sizes from `effectsize`: η², partial η², generalized η², ω², ε², with optional two-sided CIs
-- [x] `car::Anova` (Type II/III) support, also via `apa_anova(lm_fit, type = 2)`
-- [x] `afex` (`afex_aov`) support for within-subjects and mixed designs, including sphericity corrections
-- [x] Repeated-measures `aov` with `Error()` strata (Between/Within subjects heading rows)
-- [x] `anova(m1, m2)` model comparison objects: give an error pointing to `apa_performance_comparison()`
-- [x] Tests (`tests/testthat/test-anova.R`)
-- [x] Vignette article (`vignettes/articles/anova.qmd`)
-- [x] `lmerTest` ANOVA tables for mixed models (F tests with Kenward-Roger (default) or Satterthwaite df; Type III by default; partial effect sizes from *F* only on request)
-- [x] Table note helper: type of SS and sphericity correction (e.g., "Greenhouse–Geisser corrected"). See **Table notes** below.
 - [ ] Revisit generalized η² CIs if `effectsize` fixes them (they can now exclude the point estimate, so they're hidden)
-- [x] MANOVA (`manova`, `car::Anova` of `mlm` fits) (done 2026-11-29; the plan is kept for reference). Differences from the plan: partial *&eta;*^2^ is computed from the approximate *F* of the chosen statistic (for Pillai's trace, this equals effectsize's *V*/*s*), the test statistics are computed in apa7 from the SSP matrices (the approximations of `summary.manova()`), and `univariate = TRUE` returns the follow-ups instead of the multivariate table, because their columns differ. Plan (2026-11-29):
-  - Why now: `apa_anova(manova_fit)` currently goes to the `aov` method (`manova` inherits from `aov`), and `mlm` fits from `lm(cbind(y1, y2) ~ ...)` are not handled. MANOVA is common in education and psychology papers, and the table is a variant of the existing ANOVA source table.
-  - Checked (2026-11-29, `carData::Baumann`): `manova()` returns class `c("manova", "maov", "aov", "mlm", "lm")`; `summary(m)` gives Pillai's trace .41, approx. *F*(6, 124) = 5.30, *p* < .001 for `cbind(post.test.1, post.test.2, post.test.3) ~ group` (Wilks, Hotelling–Lawley, and Roy with `test =`). `lm(cbind(...) ~ group + pretest.1)` has class `c("mlm", "lm")`, and `car::Anova(ml, type = 2)` returns an `Anova.mlm` object (Pillai by default). `parameters::model_parameters()` gives Parameter, Statistic, df, df_num, df_error, *F*, *p* for both (plus a Residuals row for `manova`), and coefficients by Response for a plain `mlm`. `effectsize::eta_squared()` gives partial *&eta;*^2^ with one-sided CIs for both (`manova`: group .20; `Anova.mlm`: group .26, pretest.1 .52). `summary.aov(m)` gives the univariate ANOVA of each outcome.
-    1. `apa_anova.manova()`, `apa_anova.mlm()` (through `car::Anova()`, with `type = 2` or `3` as for `lm`), and `apa_anova.Anova.mlm()`: one row per effect with the multivariate statistic (column named for it: *V* for Pillai, *&Lambda;* for Wilks, *T* for Hotelling–Lawley, *&theta;* for Roy), approx. *F*, *df*~1~, *df*~2~, *p*, and partial *&eta;*^2^ [CI]. No Residuals row. Argument `test = c("Pillai", "Wilks", "Hotelling-Lawley", "Roy")` (ARG-2/ARG-4 style: first value is the default), passed to `summary.manova()` or `car::Anova()`.
-    2. Effect sizes from `effectsize::eta_squared()` (partial only; two-sided CIs as in the other ANOVA tables). Check that the multivariate *&eta;*^2^ matches the chosen test (effectsize computes it from *F*), and say in the note which it is.
-    3. Note (`model_sentences` or the ANOVA note helper): the test statistic, the type of sums of squares (sequential for `manova`, Type II/III for `car::Anova`), the outcomes, and *N*. Cite Pillai (1955) for the default; Wilks (1932) if `test = "Wilks"`.
-    4. Optional univariate follow-ups (`univariate = TRUE`): the ANOVA of each outcome under a heading row per outcome, reusing the `aov` table code (from `summary.aov()` for `manova`, from `car::Anova()` of each single-outcome `lm` for `mlm`). Mention in the article that follow-ups need their own error control.
-    5. References for `inst/apa7.bib` (via the apa7 Zotero collection, then copy to `vignettes/articles/apa_more.bib`) and `@references`: Pillai, K. C. S. (1955). Some new test criteria in multivariate analysis. *The Annals of Mathematical Statistics, 26*(1), 117–121. doi:10.1214/aoms/1177728599 (checked 2026-11-29). Wilks, S. S. (1932). Certain generalizations in the analysis of variance. *Biometrika, 24*(3/4), 471–494 (check DOI).
-    6. Example and article: `carData::Baumann` (66 children randomly assigned to three methods of reading instruction; Baumann, J. F., Seifert-Kessell, N., & Jones, L. A. (1992). Effect of think-aloud instruction on elementary students' comprehension monitoring abilities. *Journal of Reading Behavior, 24*(2), 143–172. doi:10.1080/10862969209547770, checked 2026-11-29, for `vignettes/articles/refs.bib`). A "Multivariate ANOVA" section in anova.qmd: the one-way MANOVA, a MANCOVA with `pretest.1` through `car::Anova()`, and the univariate follow-ups.
-    7. Tests (`test-anova.R` or `test-manova.R`): each test statistic against `summary.manova()`, Type II/III against `car::Anova()`, partial *&eta;*^2^ against effectsize, note text, univariate follow-ups, names with spaces, carData/car skips; NEWS under "New models"; DOC references (DOC-5).
-    8. Not included: repeated-measures MANOVA (`car::Anova(idata =, idesign =)`), discriminant function follow-ups, and Box's *M* test.
-  - Effort: about a day.
 
 ### 2. htest objects
 
 Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, because `htest` objects don't keep their data, so `effectsize` can't reliably find it (the formula interface never works, and Cohen's *d* silently falls back to an approximation from *t*).
 
-- [x] `apa_htest()` for *t* tests (Welch, Student, one-sample), Wilcoxon (rank-sum, signed-rank), correlation (Pearson, Spearman, Kendall), and chi-square tests of independence
-- [x] Effect sizes computed from the data with `effectsize` (Cohen's *d*, Hedges' *g*, rank-biserial *r*, Cramér's *V*, *φ*, Cohen's *w*), with two-sided CIs
-- [x] Several outcomes stacked into one table (`y1 + y2 ~ group`)
-- [x] Group-comparison table: *M* and *SD* by group (group spanners), plus *t*, *df*, *p*, *d*
-- [x] Table note via `apa_note()`
-- [x] Tests (`tests/testthat/test-htest.R`)
-- [x] Paired *t* tests and Wilcoxon signed-rank tests of paired variables, with `Pair(pre, post) ~ 1` (*d*~av~ by default; *d*~z~, *d*~rm~, and *g* versions)
-- [x] Accept a plain `htest` object (or a list of them), with effect sizes computed from what the object keeps (and the note saying so)
 - [ ] Stack different kinds of tests in one table (list method)
-- [x] Vignette article (`vignettes/articles/htest.qmd`)
-
-### 3. Factor analysis (`apa_loadings()`)
-
-- [x] Return an `apa7_tbl` like the other table functions
-- [x] Support `psych::principal` in addition to `psych::fa`
-- [x] Optional rows for variance explained (SS loadings, proportion, cumulative)
-- [x] Optional factor correlation table for oblique rotations (`apa_factor_cor()`)
-- [x] Tests (`tests/testthat/test-loadings.R`) and vignette examples (`vignettes/apa7.qmd`)
-- [x] Vignette article (`vignettes/articles/factor-analysis.qmd`)
-- [x] Rule above the variance rows in the flextable, so they stand apart from the loadings
-- [x] Bold the largest loading in each row (optional, `bold_max = TRUE`)
-- [x] Support `parameters::factor_analysis()` / `principal_components()` output directly
-
-### 4. More mixed-model classes
-
-- [x] `glmmTMB` methods for `apa_parameters()` and `apa_performance()` (zero-inflation and dispersion parts under their own headings; only the conditional model exponentiated)
-- [x] `nlme::lme` methods (nlme's df; residual correlation and variance structures as rows, named in the note)
-- [x] Tests (`test-glmmtmb.R`, `test-nlme.R`)
-- [x] For lists comparing models, allow for summaries like R2 and change in R2 to be reported in rows below random effects rather than as separate columns. `apa_parameters(performance_layout = "rows")`: a row per metric below each model's parameters (and random effects), with the value in the first value column; examples in the regression and multilevel articles.
 
 ### 5. After CRAN
 
-- [x] lavaan CFA/SEM tables (arrows in path labels; standardized estimates by default)
-  - [x] Fit indices with `apa_performance()` (*χ*², CFI, TLI, RMSEA [90% CI], SRMR; scaled tests and robust indices for MLR/WLSMV; note with *N*, estimator, FIML)
-  - [x] Parameter estimates with `apa_parameters()` (loadings, regressions, correlations, defined parameters under headings; standardized by default)
-  - [x] Multiple-group models in `apa_parameters()` (groups side by side by default; stacked with `groups = "rows"`)
-  - [x] CFA loading matrix with `apa_loadings()` (and latent correlations with `apa_factor_cor()`)
-  - [x] Nested-model and measurement-invariance comparisons with `apa_performance_comparison()` (each model against the previous one)
-- [x] Let `apa_cor()` accept output from `correlation::correlation()` (not yet: grouped, two-set, or Bayesian correlations)
 - [ ] Reorder each file in `R/` for CODE-4 (CONVENTIONS open inconsistency 19): exported functions first, split sections merged, one file per commit that changes nothing else. Keep aliases (e.g., `apa_parameters.hurdle`) and `the`/`column_format` in `R/formatting.R` below what they use, check that `devtools::document()` leaves `man/` unchanged, and list the commits in `.git-blame-ignore-revs`.
 
 ### 6. Other analyses reported by easystats
 
 Roughly in order of how often they appear in APA-style papers. `apa_parameters()` and `apa_performance()` have no default method, so other model classes give errors until they are supported. Bayesian models wait until the rest are more or less complete.
 
-- [x] Descriptive and sample tables ("Table 1") with `apa_descriptives()`: *M* (*SD*) or *Mdn* (*IQR*) and *n* (%), a column for each group and the total, and optional tests of group differences (computed in apa7 rather than with `report::report_sample()`, so the layout and notes match the other tables)
-  - [x] Ranges (`range = TRUE`), missing-value rows (`missing = "row"`), and Fisher's exact test for sparse tables (`categorical_test = "auto"`)
-- [x] Estimated marginal means, contrasts, and simple slopes (post hoc tests, moderation) with `apa_means()`, `apa_contrasts()`, and `apa_slopes()`, from `modelbased::estimate_means()`, `estimate_contrasts()`, and `estimate_slopes()`: means with CIs, differences with adjusted *p*-values, heading rows for other `by` variables
-  - [x] Cohen's *d* [CI] for contrasts (residual *SD* of `lm`/`aov` models, or `sd` for mixed models)
-  - [x] Johnson–Neyman intervals in the `apa_slopes()` note (exact boundaries for a two-way interaction with a continuous moderator; identity-link models)
-  - [ ] Possible additions: joint and omnibus tests; Johnson–Neyman intervals for link-function models (on the link scale)
-- [x] Reliability and item analysis with `apa_reliability()`: item *M*, *SD*, *r*~it~, and α if deleted; scale mean, α [CI], *ω*~total~, and mean inter-item *r*. Computed with `psych`, which covers what `performance`'s `cronbachs_alpha()`, `item_reliability()`, `item_difficulty()`, `item_discrimination()`, `item_intercor()`, and `item_omega()` report and adds the CI of α.
 - [ ] Other regression families via `parameters`
   - [x] Multinomial logistic regression (`nnet::multinom`): one block of coefficients per outcome category, with McFadden's *R*^2^ and likelihood ratio tests for comparisons
   - [x] Multivariate regression coefficients (`mlm`, from `lm(cbind(y1, y2) ~ x)`), the follow-up to the MANOVA tables of `apa_anova()` (done 2026-11-29; the plan is kept for reference). Differences from the plan: *&beta;* is computed in apa7 as `standardise_parameters(method = "basic")` does for each outcome's `lm()`, because parameters refuses to post-hoc standardize multivariate models (and `"refit"` would not standardize dummy codes, unlike the `lm` tables); NEWS lists it under bug fixes, since both functions gave wrong or no output before. Plan (2026-11-29):
@@ -171,16 +88,8 @@ Roughly in order of how often they appear in APA-style papers. `apa_parameters()
         7. geepack in Suggests; guarded examples and tests (`test-geeglm.R`): robust *SE*s against `summary(fit)`, *z*^2^ against geepack's Wald, correlation rows by `corstr`, *OR* labels, note text (link, correlation, clusters, *N*), QIC against `geepack::QIC()`, list rows (QIC and Wald test rows, model 1 against the null), no likelihood ratio test or *AIC* anywhere, names with spaces; NEWS under "New models" (and a bug fix if `geeglm` tables were silently wrong before); checklist row.
         8. Not included: `gee::gee` (give a clear error through `unsupported_reasons` if it reaches a wrong method), `geepack::geese` and `ordgee`, `glmtoolbox::glmgee`, and GEE with time-varying weights. `fixest` and `ivreg` stay for later.
       - Effort: about a day, once geepack is installed.
-- [x] Generalized additive models (`mgcv::gam`, `mgcv::bam`): parametric and smooth terms under headings (*edf*, approximate *F* or *&chi;*^2^), adjusted *R*^2^ and deviance explained; lists compared by *R*^2^ and *AIC*
-- [x] Collinearity diagnostics with `apa_collinearity()`, from `performance::check_collinearity()`: *VIF* [CI] and tolerance for each predictor, generalized *VIF*s, headings for model parts, bolded large *VIF*s
 - [ ] Mediation (`mediation::mediate`): ACME, ADE, and total effect with CIs (beyond `lavaan`'s defined parameters). On hold (2026-11-23): undecided whether apa7 should support the mediation package
-- [x] Factor retention with `apa_n_factors()` (from `parameters::n_factors()`): a row per method (numbers supported by the most methods bolded), or a row per suggested number (`table = "agreement"`); example in the factor-analysis article. (Correlation-matrix input is broken in parameters 0.30.0, so only data frames and `n_factors()` output are accepted.)
 - [ ] Cluster analysis (`parameters::cluster_analysis()`)
-- [x] Meta-analyses (`metafor::rma()`): study-level effect sizes with weights and the pooled estimate, heterogeneity (*Q*, *I*², *τ*²) with `apa_performance()`, and meta-regressions (computed from the metafor object rather than `parameters`, which gives equal-effects inverse-variance weights rather than percentages and exponentiates only the pooled estimate)
-  - [x] Multilevel models (`rma.mv` with nested random intercepts): variance components and multilevel *I*^2^ for each level
-  - [ ] Possible additions: `rma.mv` with `~ inner | outer` structures (multivariate models) and `rma.mh`/`rma.peto`
-  - [x] Subgroup analyses with `apa_subgroups()`: estimate per subgroup and the test of subgroup differences (separate or common *&tau;*^2^)
-  - [x] Publication bias with `apa_publication_bias()`: Egger's test (with limit estimate), rank correlation test, trim and fill, and fail-safe *N* (`rma` models only)
 - [ ] Bayesian models (`brms`, `rstanarm`) via `bayestestR` (on hold until the other major easystats analyses are supported)
 
 ## Models supported by parameters
@@ -440,7 +349,127 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [x] `zeroinfl`: `apa_parameters()`, `apa_performance()`
 - [ ] `zerotrunc`
 
-## Table notes
+## Ideas / backlog
+
+- **Variable labels for every table** (after 0.3.0; decided 2026-11-26). `column_formats(labels = c(ses = "Socioeconomic status"))`, set for all tables with `apa7_defaults(column_formats = )`, becomes the default `labels` of every table function (`apa_parameters()`, `apa_descriptives()`, `apa_cor()`, `apa_reliability()`, `apa_chisq()`, and others). A `labels` argument in a call overrides it, and `format_variable_names` handles variables without a label. The `labels` property exists but is not used yet.
+- **Variable formatter that leaves display names alone** (after 0.3.0; found 2026-11-30). The `Variable` column format title-cases every name: "Reading comprehension" becomes "Reading Comprehension", "Weight (1000 lbs)" becomes "Weight (1000 Lbs)", and "x1" becomes "X 1". Reformat only code-like names (e.g., snake_case or a single lowercase word, without spaces), and check which case APA tables use for stub entries. Then give `apa_cor()` `format_variable_names = TRUE`, which ends the ARG-2 exception in `dev/CONVENTIONS.md`. Do it with, or before, variable labels for every table. Affects `apa_descriptives()`, `apa_chisq()`, `apa_reliability()`, `apa_loadings()`, and model terms, so NEWS.
+- **Leave the constant's β blank** (after 0.3.0; decided 2026-12-01). With "basic" standardization, the constant's β is 0 by construction (its model-matrix column has an *SD* of 0), but tables show it as ".00", which looks like an estimate. Set the constant's `Std_Coefficient` to `NA` in `apa_parameters.lm()` and `apa_parameters.glm()` (`R/tables.R`), and in `mlm_std_coefficients()` (`R/mlm.R`), so lists of models get it too. `lavaan` standardized intercepts are real estimates; leave them alone. Add a convention rule to `dev/CONVENTIONS.md`, tests, and a NEWS bullet; update README and article tables that show the ".00".
+
+<!-- New ideas go here until they get a priority -->
+
+## Done
+
+<!-- Move finished items here at release time -->
+
+### 0.3.0 (on CRAN, 2026-12)
+
+#### Release checks
+
+- [x] Second round of release checks for the work since 2026-11-23 (list rows, MANOVA, `mlm`, GEE, and the models before them): local `R CMD check --as-cran` (2026-11-29: a PDF-manual warning from Greek letters in the new Rd text and an example-timing note were fixed), all articles rendered (2026-11-29), NEWS "New models" regrouped, `cran-comments.md` updated. Push, pkgdown build, win-builder, R-hub, and `urlchecker::url_check()` were done before submission (results in `cran-comments.md`); 0.3.0 is on CRAN (2026-12).
+- [x] Commit the current changes in `R/tables.R`, `vignettes/articles/multilevel.qmd`, and `vignettes/articles/regression.qmd`
+- [x] Make the version numbers match (both are 0.2.0)
+- [x] Make `apa_parameters()` handle `aov` objects correctly (they now return the `apa_anova()` table)
+- [x] Put new model packages (e.g., `afex`, `car`, `glmmTMB`) in Suggests and guard them with `requireNamespace()` in examples and tests (`afex`, `car`, `glmmTMB`, `lme4`, `lmerTest`, `MASS`, `carData`, `ordinal`, and `sandwich` done)
+- [x] Update NEWS.md with the new functions and methods
+- [x] Run `R CMD check --as-cran` locally with 0 errors, 0 warnings, and 0 notes (clean on 2026-11-20 with R 4.6.2 on Windows). (An earlier size NOTE about `inst/doc/apa7.pdf` came from a stale `vignettes/apa7.pdf`, now deleted; the vignette is HTML only.) Issues fixed from the earlier 2026-11-20 check:
+  - [x] Add `sandwich` to Suggests (the `vcov = "HC3"` example and two robust-SE tests fail without it) and guard those with `requireNamespace()` / `skip_if_not_installed()`
+  - [x] Add `withr` to Suggests (used in tests)
+  - [x] Replace non-ASCII characters in code with `\u` escapes in `R/formatting.R`, `R/tables.R`, and `R/anova.R`
+  - [x] Document `include_names` in `matrix_display()`
+  - [x] Remove `xfun` from Imports or use it
+  - [x] Declare globals: `:=` in `apa_format_columns()` (replaced with `[[<-`), `Model` in `apa_parameters.list()`
+  - [x] Shorten the long file path under `vignettes/apa7_files/libs/` (the build-ignore pattern is now `^vignettes/.*_files$`)
+  - [x] Move packages used unconditionally in package code (`cli`, `knitr`, `snakecase`, `tidyselect`) from Suggests to Imports, and replace `R.utils::insert()` with a base helper
+- [x] Run `devtools::check_win_devel()` and `rhub` checks (2026-11-21: rhub Linux and macOS arm64 pass; rhub Windows fails only because its runner's Quarto R session cannot find the temporary library, while win-builder builds the vignette fine; win-builder resubmitted after fixing the PDF manual and example timing)
+- [x] Run `spelling::spell_check_package()` and `urlchecker::url_check()` (2026-11-20: no typos; terms added to `inst/WORDLIST`; redundant `doi.apa.org` URLs removed from `refs.bib`, whose DOIs remain)
+- [x] Rebuild the pkgdown site and vignettes (deployed from `4b7c1ff` by the pkgdown workflow on 2026-11-21)
+- [x] Update `cran-comments.md` (confirm the win-builder resubmission is clean before submitting)
+
+#### easystats tables: 1. ANOVA tables
+
+- [x] `aov` method: source table with *SS*, *df*, *MS*, *F*, *p*
+- [x] Effect sizes from `effectsize`: η², partial η², generalized η², ω², ε², with optional two-sided CIs
+- [x] `car::Anova` (Type II/III) support, also via `apa_anova(lm_fit, type = 2)`
+- [x] `afex` (`afex_aov`) support for within-subjects and mixed designs, including sphericity corrections
+- [x] Repeated-measures `aov` with `Error()` strata (Between/Within subjects heading rows)
+- [x] `anova(m1, m2)` model comparison objects: give an error pointing to `apa_performance_comparison()`
+- [x] Tests (`tests/testthat/test-anova.R`)
+- [x] Vignette article (`vignettes/articles/anova.qmd`)
+- [x] `lmerTest` ANOVA tables for mixed models (F tests with Kenward-Roger (default) or Satterthwaite df; Type III by default; partial effect sizes from *F* only on request)
+- [x] Table note helper: type of SS and sphericity correction (e.g., "Greenhouse–Geisser corrected"). See **Table notes** below.
+- [x] MANOVA (`manova`, `car::Anova` of `mlm` fits) (done 2026-11-29; the plan is kept for reference). Differences from the plan: partial *&eta;*^2^ is computed from the approximate *F* of the chosen statistic (for Pillai's trace, this equals effectsize's *V*/*s*), the test statistics are computed in apa7 from the SSP matrices (the approximations of `summary.manova()`), and `univariate = TRUE` returns the follow-ups instead of the multivariate table, because their columns differ. Plan (2026-11-29):
+  - Why now: `apa_anova(manova_fit)` currently goes to the `aov` method (`manova` inherits from `aov`), and `mlm` fits from `lm(cbind(y1, y2) ~ ...)` are not handled. MANOVA is common in education and psychology papers, and the table is a variant of the existing ANOVA source table.
+  - Checked (2026-11-29, `carData::Baumann`): `manova()` returns class `c("manova", "maov", "aov", "mlm", "lm")`; `summary(m)` gives Pillai's trace .41, approx. *F*(6, 124) = 5.30, *p* < .001 for `cbind(post.test.1, post.test.2, post.test.3) ~ group` (Wilks, Hotelling–Lawley, and Roy with `test =`). `lm(cbind(...) ~ group + pretest.1)` has class `c("mlm", "lm")`, and `car::Anova(ml, type = 2)` returns an `Anova.mlm` object (Pillai by default). `parameters::model_parameters()` gives Parameter, Statistic, df, df_num, df_error, *F*, *p* for both (plus a Residuals row for `manova`), and coefficients by Response for a plain `mlm`. `effectsize::eta_squared()` gives partial *&eta;*^2^ with one-sided CIs for both (`manova`: group .20; `Anova.mlm`: group .26, pretest.1 .52). `summary.aov(m)` gives the univariate ANOVA of each outcome.
+    1. `apa_anova.manova()`, `apa_anova.mlm()` (through `car::Anova()`, with `type = 2` or `3` as for `lm`), and `apa_anova.Anova.mlm()`: one row per effect with the multivariate statistic (column named for it: *V* for Pillai, *&Lambda;* for Wilks, *T* for Hotelling–Lawley, *&theta;* for Roy), approx. *F*, *df*~1~, *df*~2~, *p*, and partial *&eta;*^2^ [CI]. No Residuals row. Argument `test = c("Pillai", "Wilks", "Hotelling-Lawley", "Roy")` (ARG-2/ARG-4 style: first value is the default), passed to `summary.manova()` or `car::Anova()`.
+    2. Effect sizes from `effectsize::eta_squared()` (partial only; two-sided CIs as in the other ANOVA tables). Check that the multivariate *&eta;*^2^ matches the chosen test (effectsize computes it from *F*), and say in the note which it is.
+    3. Note (`model_sentences` or the ANOVA note helper): the test statistic, the type of sums of squares (sequential for `manova`, Type II/III for `car::Anova`), the outcomes, and *N*. Cite Pillai (1955) for the default; Wilks (1932) if `test = "Wilks"`.
+    4. Optional univariate follow-ups (`univariate = TRUE`): the ANOVA of each outcome under a heading row per outcome, reusing the `aov` table code (from `summary.aov()` for `manova`, from `car::Anova()` of each single-outcome `lm` for `mlm`). Mention in the article that follow-ups need their own error control.
+    5. References for `inst/apa7.bib` (via the apa7 Zotero collection, then copy to `vignettes/articles/apa_more.bib`) and `@references`: Pillai, K. C. S. (1955). Some new test criteria in multivariate analysis. *The Annals of Mathematical Statistics, 26*(1), 117–121. doi:10.1214/aoms/1177728599 (checked 2026-11-29). Wilks, S. S. (1932). Certain generalizations in the analysis of variance. *Biometrika, 24*(3/4), 471–494 (check DOI).
+    6. Example and article: `carData::Baumann` (66 children randomly assigned to three methods of reading instruction; Baumann, J. F., Seifert-Kessell, N., & Jones, L. A. (1992). Effect of think-aloud instruction on elementary students' comprehension monitoring abilities. *Journal of Reading Behavior, 24*(2), 143–172. doi:10.1080/10862969209547770, checked 2026-11-29, for `vignettes/articles/refs.bib`). A "Multivariate ANOVA" section in anova.qmd: the one-way MANOVA, a MANCOVA with `pretest.1` through `car::Anova()`, and the univariate follow-ups.
+    7. Tests (`test-anova.R` or `test-manova.R`): each test statistic against `summary.manova()`, Type II/III against `car::Anova()`, partial *&eta;*^2^ against effectsize, note text, univariate follow-ups, names with spaces, carData/car skips; NEWS under "New models"; DOC references (DOC-5).
+    8. Not included: repeated-measures MANOVA (`car::Anova(idata =, idesign =)`), discriminant function follow-ups, and Box's *M* test.
+  - Effort: about a day.
+
+#### easystats tables: 2. htest objects
+
+- [x] `apa_htest()` for *t* tests (Welch, Student, one-sample), Wilcoxon (rank-sum, signed-rank), correlation (Pearson, Spearman, Kendall), and chi-square tests of independence
+- [x] Effect sizes computed from the data with `effectsize` (Cohen's *d*, Hedges' *g*, rank-biserial *r*, Cramér's *V*, *φ*, Cohen's *w*), with two-sided CIs
+- [x] Several outcomes stacked into one table (`y1 + y2 ~ group`)
+- [x] Group-comparison table: *M* and *SD* by group (group spanners), plus *t*, *df*, *p*, *d*
+- [x] Table note via `apa_note()`
+- [x] Tests (`tests/testthat/test-htest.R`)
+- [x] Paired *t* tests and Wilcoxon signed-rank tests of paired variables, with `Pair(pre, post) ~ 1` (*d*~av~ by default; *d*~z~, *d*~rm~, and *g* versions)
+- [x] Accept a plain `htest` object (or a list of them), with effect sizes computed from what the object keeps (and the note saying so)
+- [x] Vignette article (`vignettes/articles/htest.qmd`)
+
+#### easystats tables: 3. Factor analysis (`apa_loadings()`)
+
+- [x] Return an `apa7_tbl` like the other table functions
+- [x] Support `psych::principal` in addition to `psych::fa`
+- [x] Optional rows for variance explained (SS loadings, proportion, cumulative)
+- [x] Optional factor correlation table for oblique rotations (`apa_factor_cor()`)
+- [x] Tests (`tests/testthat/test-loadings.R`) and vignette examples (`vignettes/apa7.qmd`)
+- [x] Vignette article (`vignettes/articles/factor-analysis.qmd`)
+- [x] Rule above the variance rows in the flextable, so they stand apart from the loadings
+- [x] Bold the largest loading in each row (optional, `bold_max = TRUE`)
+- [x] Support `parameters::factor_analysis()` / `principal_components()` output directly
+
+#### easystats tables: 4. More mixed-model classes
+
+- [x] `glmmTMB` methods for `apa_parameters()` and `apa_performance()` (zero-inflation and dispersion parts under their own headings; only the conditional model exponentiated)
+- [x] `nlme::lme` methods (nlme's df; residual correlation and variance structures as rows, named in the note)
+- [x] Tests (`test-glmmtmb.R`, `test-nlme.R`)
+- [x] For lists comparing models, allow for summaries like R2 and change in R2 to be reported in rows below random effects rather than as separate columns. `apa_parameters(performance_layout = "rows")`: a row per metric below each model's parameters (and random effects), with the value in the first value column; examples in the regression and multilevel articles.
+
+#### easystats tables: 5. After CRAN
+
+- [x] lavaan CFA/SEM tables (arrows in path labels; standardized estimates by default)
+  - [x] Fit indices with `apa_performance()` (*χ*², CFI, TLI, RMSEA [90% CI], SRMR; scaled tests and robust indices for MLR/WLSMV; note with *N*, estimator, FIML)
+  - [x] Parameter estimates with `apa_parameters()` (loadings, regressions, correlations, defined parameters under headings; standardized by default)
+  - [x] Multiple-group models in `apa_parameters()` (groups side by side by default; stacked with `groups = "rows"`)
+  - [x] CFA loading matrix with `apa_loadings()` (and latent correlations with `apa_factor_cor()`)
+  - [x] Nested-model and measurement-invariance comparisons with `apa_performance_comparison()` (each model against the previous one)
+- [x] Let `apa_cor()` accept output from `correlation::correlation()` (not yet: grouped, two-set, or Bayesian correlations)
+
+#### easystats tables: 6. Other analyses reported by easystats
+
+- [x] Descriptive and sample tables ("Table 1") with `apa_descriptives()`: *M* (*SD*) or *Mdn* (*IQR*) and *n* (%), a column for each group and the total, and optional tests of group differences (computed in apa7 rather than with `report::report_sample()`, so the layout and notes match the other tables)
+  - [x] Ranges (`range = TRUE`), missing-value rows (`missing = "row"`), and Fisher's exact test for sparse tables (`categorical_test = "auto"`)
+- [x] Estimated marginal means, contrasts, and simple slopes (post hoc tests, moderation) with `apa_means()`, `apa_contrasts()`, and `apa_slopes()`, from `modelbased::estimate_means()`, `estimate_contrasts()`, and `estimate_slopes()`: means with CIs, differences with adjusted *p*-values, heading rows for other `by` variables
+  - [x] Cohen's *d* [CI] for contrasts (residual *SD* of `lm`/`aov` models, or `sd` for mixed models)
+  - [x] Johnson–Neyman intervals in the `apa_slopes()` note (exact boundaries for a two-way interaction with a continuous moderator; identity-link models)
+  - [ ] Possible additions: joint and omnibus tests; Johnson–Neyman intervals for link-function models (on the link scale)
+- [x] Reliability and item analysis with `apa_reliability()`: item *M*, *SD*, *r*~it~, and α if deleted; scale mean, α [CI], *ω*~total~, and mean inter-item *r*. Computed with `psych`, which covers what `performance`'s `cronbachs_alpha()`, `item_reliability()`, `item_difficulty()`, `item_discrimination()`, `item_intercor()`, and `item_omega()` report and adds the CI of α.
+- [x] Generalized additive models (`mgcv::gam`, `mgcv::bam`): parametric and smooth terms under headings (*edf*, approximate *F* or *&chi;*^2^), adjusted *R*^2^ and deviance explained; lists compared by *R*^2^ and *AIC*
+- [x] Collinearity diagnostics with `apa_collinearity()`, from `performance::check_collinearity()`: *VIF* [CI] and tolerance for each predictor, generalized *VIF*s, headings for model parts, bolded large *VIF*s
+- [x] Factor retention with `apa_n_factors()` (from `parameters::n_factors()`): a row per method (numbers supported by the most methods bolded), or a row per suggested number (`table = "agreement"`); example in the factor-analysis article. (Correlation-matrix input is broken in parameters 0.30.0, so only data frames and `n_factors()` output are accepted.)
+- [x] Meta-analyses (`metafor::rma()`): study-level effect sizes with weights and the pooled estimate, heterogeneity (*Q*, *I*², *τ*²) with `apa_performance()`, and meta-regressions (computed from the metafor object rather than `parameters`, which gives equal-effects inverse-variance weights rather than percentages and exponentiates only the pooled estimate)
+  - [x] Multilevel models (`rma.mv` with nested random intercepts): variance components and multilevel *I*^2^ for each level
+  - [ ] Possible additions: `rma.mv` with `~ inner | outer` structures (multivariate models) and `rma.mh`/`rma.peto`
+  - [x] Subgroup analyses with `apa_subgroups()`: estimate per subgroup and the test of subgroup differences (separate or common *&tau;*^2^)
+  - [x] Publication bias with `apa_publication_bias()`: Egger's test (with limit estimate), rank correlation test, trim and fill, and fail-safe *N* (`rma` models only)
+
+#### Table notes
 
 Tables record how they were made in an `apa_note` attribute, and `apa_note(tbl)` turns that record into note text in APA order (general note, then specific notes, then probability notes). The text is a starting point that authors can edit or add to.
 
@@ -454,16 +483,10 @@ Tables record how they were made in an `apa_note` attribute, and `apa_note(tbl)`
 - [x] Give a clear message when the `apa_note` attribute has been lost (e.g., after `bind_rows()` or a join)
 - [x] Citations in notes: references ship in `inst/apa7.bib` (exported from the apa7 Zotero collection, Better BibTeX keys); note functions write `cite()` markers, and `apa_note(citations = )` / `options(apa7.citations = )` writes them as Pandoc keys or text (`"auto"`: keys when rendering and the document's bibliography has the entry). `apa7_write_bib()` copies the file. Verified with apaquarto (HTML and Word, both the `apa-note` option and `apa_flextable(note = TRUE)`). When adding a cited method, add the reference to the Zotero collection, re-export `inst/apa7.bib`, and cite it with `cite("key")`. Before export, check the Zotero entry: sentence-case titles (Better BibTeX braces protect Title Case words from citeproc), full page ranges, article numbers as "Article 863", no trailing periods. A test checks that every key cited in the code is in `inst/apa7.bib`.
 
-## Ideas / backlog
-
-- **Variable labels for every table** (after 0.3.0; decided 2026-11-26). `column_formats(labels = c(ses = "Socioeconomic status"))`, set for all tables with `apa7_defaults(column_formats = )`, becomes the default `labels` of every table function (`apa_parameters()`, `apa_descriptives()`, `apa_cor()`, `apa_reliability()`, `apa_chisq()`, and others). A `labels` argument in a call overrides it, and `format_variable_names` handles variables without a label. The `labels` property exists but is not used yet.
-- **Variable formatter that leaves display names alone** (after 0.3.0; found 2026-11-30). The `Variable` column format title-cases every name: "Reading comprehension" becomes "Reading Comprehension", "Weight (1000 lbs)" becomes "Weight (1000 Lbs)", and "x1" becomes "X 1". Reformat only code-like names (e.g., snake_case or a single lowercase word, without spaces), and check which case APA tables use for stub entries. Then give `apa_cor()` `format_variable_names = TRUE`, which ends the ARG-2 exception in `dev/CONVENTIONS.md`. Do it with, or before, variable labels for every table. Affects `apa_descriptives()`, `apa_chisq()`, `apa_reliability()`, `apa_loadings()`, and model terms, so NEWS.
-- **Leave the constant's β blank** (after 0.3.0; decided 2026-12-01). With "basic" standardization, the constant's β is 0 by construction (its model-matrix column has an *SD* of 0), but tables show it as ".00", which looks like an estimate. Set the constant's `Std_Coefficient` to `NA` in `apa_parameters.lm()` and `apa_parameters.glm()` (`R/tables.R`), and in `mlm_std_coefficients()` (`R/mlm.R`), so lists of models get it too. `lavaan` standardized intercepts are real estimates; leave them alone. Add a convention rule to `dev/CONVENTIONS.md`, tests, and a NEWS bullet; update README and article tables that show the ".00".
-
-<!-- New ideas go here until they get a priority -->
+#### Ideas / backlog
 
 - [x] Make a better contingency table article. `apa_chisq()` was rewritten (tibble output, `apa_note()`, percentages, Fisher's exact test), and `chisquare.qmd` was rewritten around it; its cell-statistics example moved to `summarize.qmd`.
-- [ ] Use examples and data sets relevant to psychology in all articles (e.g., data from `psych`, `psychTools`, `carData`, or simulated psychological variables), replacing general-purpose data sets like `mtcars`, `iris`, and `ToothGrowth`. Process the data so that variable names and factor levels are whole words and phrases that read well in tables.
+- [x] Use examples and data sets relevant to psychology in all articles (e.g., data from `psych`, `psychTools`, `carData`, or simulated psychological variables), replacing general-purpose data sets like `mtcars`, `iris`, and `ToothGrowth`. Process the data so that variable names and factor levels are whole words and phrases that read well in tables.
   - [x] `anova.qmd`: `carData::Friendly` (one-way) and `carData::Adler` (factorial) replace `ToothGrowth`
   - [x] `correlations.qmd`: `psychTools::epi.bfi`
   - [x] `htest.qmd`: `psych::sat.act`, `psychTools::epi.bfi`, and `MASS::survey` replace `iris`, `ToothGrowth`, and `mtcars`
@@ -489,7 +512,3 @@ Tables record how they were made in an `apa_note` attribute, and `apa_note(tbl)`
   - [x] Use new landscape mode for tables that do not currently fit in 6.5 inches (`#| apa7-width: landscape` on the 20 tables whose natural width is over 6.5 inches, and 10 more that went over 6.5 inches in Open Sans; `tbl-numberedlist` in summarize.qmd is left in portrait because only its quotation column, which wraps, is wide)
   - [x] Add AI acknowledgement to all articles. Done site-wide instead, as a pkgdown footer component (`ai` in `_pkgdown.yml`) on every page.
   - [x] Add `apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)` to `setup` chunk in all articles that do not have it already. Changed to Open Sans, embedded from Google Fonts by a hidden `web-font` chunk (`gdtools::register_gfont()` for width measurement on the build machine, `gdtools::gfontHtmlDependency()` for the page), because Segoe UI is Windows-only and the tables declare no fallback font.
-
-## Done
-
-<!-- Move finished items here at release time -->
