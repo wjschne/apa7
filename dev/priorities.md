@@ -88,7 +88,7 @@ Roughly in order of how often they appear in APA-style papers. `apa_parameters()
         7. geepack in Suggests; guarded examples and tests (`test-geeglm.R`): robust *SE*s against `summary(fit)`, *z*^2^ against geepack's Wald, correlation rows by `corstr`, *OR* labels, note text (link, correlation, clusters, *N*), QIC against `geepack::QIC()`, list rows (QIC and Wald test rows, model 1 against the null), no likelihood ratio test or *AIC* anywhere, names with spaces; NEWS under "New models" (and a bug fix if `geeglm` tables were silently wrong before); checklist row.
         8. Not included: `gee::gee` (give a clear error through `unsupported_reasons` if it reaches a wrong method), `geepack::geese` and `ordgee`, `glmtoolbox::glmgee`, and GEE with time-varying weights. `fixest` and `ivreg` stay for later.
       - Effort: about a day, once geepack is installed.
-- [ ] Mediation (`mediation::mediate`): ACME, ADE, and total effect with CIs (beyond `lavaan`'s defined parameters). On hold (2026-11-23): undecided whether apa7 should support the mediation package
+- [x] Mediation (`mediation::mediate`): ACME, ADE, and total effect with CIs (beyond `lavaan`'s defined parameters). Done 2026-12-03: `apa_parameters.mediate()`, and a Mediation article that also shows the lavaan route
 - [ ] Cluster analysis (`parameters::cluster_analysis()`)
 - [ ] Bayesian models (`brms`, `rstanarm`) via `bayestestR` (on hold until the other major easystats analyses are supported)
 

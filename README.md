@@ -145,6 +145,7 @@ alt="A table of reliability coefficients for five personality scales." />
   analysis](https://wjschne.github.io/apa7/articles/factor-analysis.html),
   [structural equation
   models](https://wjschne.github.io/apa7/articles/lavaan.html),
+  [mediation](https://wjschne.github.io/apa7/articles/mediation.html),
   [meta-analysis](https://wjschne.github.io/apa7/articles/meta-analysis.html),
   and [tables built by
   hand](https://wjschne.github.io/apa7/articles/summarize.html).

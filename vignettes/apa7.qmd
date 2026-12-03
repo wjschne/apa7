@@ -104,6 +104,7 @@ Each family of tables has an article with examples and options.
 | Reliability and item analysis | `apa_reliability` | [Reliability](https://wjschne.github.io/apa7/articles/reliability.html) |
 | Factor analysis | `apa_loadings`, `apa_factor_cor` | [Factor analysis](https://wjschne.github.io/apa7/articles/factor-analysis.html) |
 | Structural equation models (lavaan) | `apa_parameters`, `apa_performance`, `apa_loadings` | [Structural equation models](https://wjschne.github.io/apa7/articles/lavaan.html) |
+| Mediation (mediation, lavaan) | `apa_parameters` | [Mediation](https://wjschne.github.io/apa7/articles/mediation.html) |
 | Meta-analysis (metafor) | `apa_parameters`, `apa_performance`, `apa_publication_bias` | [Meta-analysis](https://wjschne.github.io/apa7/articles/meta-analysis.html) |
 | Any data frame | `apa_flextable` and helpers | [Building tables by hand](https://wjschne.github.io/apa7/articles/summarize.html) |
 

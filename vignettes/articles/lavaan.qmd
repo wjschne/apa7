@@ -321,7 +321,7 @@ The note gives the size of each group and says which parameters were constrained
 
 Does industrialization lead to democracy? In the classic `PoliticalDemocracy` data set [@bollenStructuralEquationsLatent1989] from the lavaan package, industrialization in 1960 was measured in 75 developing countries with three indicators (*x*~1~ to *x*~3~), and political democracy was measured in 1960 and in 1965 with four indicators each (*y*~1~ to *y*~4~ and *y*~5~ to *y*~8~). The same democracy indicator measured in different years can share specific variance, so the residuals of matching indicators are allowed to correlate.
 
-In this model, industrialization affects democracy in 1965 directly (*c*&prime;) and indirectly, through democracy in 1960 (*a* &times; *b*). The labels `a`, `b`, and `c` name the paths, and `:=` defines the indirect and total effects from them.
+In this model, industrialization affects democracy in 1965 directly (*c*&prime;) and indirectly, through democracy in 1960 (*a* &times; *b*). The labels `a`, `b`, and `c` name the paths, and `:=` defines the indirect and total effects from them. The [mediation article](mediation.html) compares this approach with causal mediation analysis, using observed variables.
 
 ```{r}
 #| label: pd-fit
