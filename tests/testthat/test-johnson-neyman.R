@@ -65,11 +65,48 @@ test_that("Johnson-Neyman intervals are skipped or refused when they do not appl
   three_way <- lm(mpg ~ wt * hp * am, data = mtcars)
   expect_error(apa_slopes(three_way, trend = wt, by = hp, johnson_neyman = TRUE), "depend only on")
 
-  logistic <- glm(am ~ wt * hp, data = mtcars, family = binomial)
-  expect_no_match(apa_note(apa_slopes(logistic, trend = wt, by = hp)), "Neyman", fixed = TRUE)
-  expect_error(apa_slopes(logistic, trend = wt, by = hp, johnson_neyman = TRUE), "identity link")
+  # Ordinal models have several thresholds, not one linear predictor
+  set.seed(3)
+  d_ord <- data.frame(x = rnorm(300), m = runif(300, 0, 10))
+  latent <- d_ord$x * d_ord$m / 5 + rnorm(300)
+  d_ord$y <- cut(latent, stats::quantile(latent, 0:3 / 3), include.lowest = TRUE)
+  ordinal_fit <- MASS::polr(y ~ x * m, data = d_ord, Hess = TRUE)
+  expect_null(apa7:::johnson_neyman(ordinal_fit, "x", "m"))
+  expect_error(apa7:::johnson_neyman(ordinal_fit, "x", "m", required = TRUE), "one linear predictor")
 
   fit <- lm(mpg ~ wt * hp, data = mtcars)
   expect_error(apa_slopes(fit, trend = wt, johnson_neyman = TRUE), "one numeric moderator")
   expect_error(apa_slopes(fit, trend = wt, by = hp, johnson_neyman = "yes"), "johnson_neyman")
+})
+
+test_that("Johnson-Neyman regions of link-function models are on the link scale", {
+  set.seed(2)
+  d <- data.frame(x = rnorm(400), m = runif(400, 0, 10))
+  d$y <- rbinom(400, 1, stats::plogis(-0.5 + 0.1 * d$x + 0.15 * d$x * d$m))
+  fit <- glm(y ~ x * m, data = d, family = binomial)
+  jn <- apa7:::johnson_neyman(fit, "x", "m")
+  # The boundaries solve (b1 + b3 m)^2 = z^2 Var(b1 + b3 m) on the logit scale
+  b <- stats::coef(fit)
+  V <- stats::vcov(fit)
+  z <- stats::qnorm(.975)
+  qa <- b[["x:m"]]^2 - z^2 * V["x:m", "x:m"]
+  qb <- 2 * (b[["x"]] * b[["x:m"]] - z^2 * V["x", "x:m"])
+  qc <- b[["x"]]^2 - z^2 * V["x", "x"]
+  expect_equal(jn$roots, sort((-qb + c(-1, 1) * sqrt(qb^2 - 4 * qa * qc)) / (2 * qa)))
+  expect_equal(jn$df, Inf)
+  expect_equal(jn$link, "logit")
+  skip_if_not_installed("modelbased")
+  note <- apa_note(apa_slopes(fit, trend = x, by = m))
+  expect_match(note, "the slope of X (on the logit scale) is significant", fixed = TRUE)
+
+  # Poisson models: the log scale; GLMs with an estimated dispersion: t
+  d$count <- stats::rpois(400, exp(0.2 + 0.05 * d$x + 0.04 * d$x * d$m))
+  poisson_fit <- glm(count ~ x * m, data = d, family = poisson)
+  expect_match(apa_note(apa_slopes(poisson_fit, trend = x, by = m)), "(on the log scale)", fixed = TRUE)
+  gamma_fit <- glm(count + 1 ~ x * m, data = d, family = Gamma(link = "log"))
+  expect_equal(apa7:::johnson_neyman(gamma_fit, "x", "m")$df, stats::df.residual(gamma_fit))
+
+  # Linear models do not mention a scale
+  linear_note <- apa_note(apa_slopes(lm(mpg ~ wt * hp, data = mtcars), trend = wt, by = hp))
+  expect_no_match(linear_note, "scale)", fixed = TRUE)
 })

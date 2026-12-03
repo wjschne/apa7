@@ -19,6 +19,7 @@
 
 ## Table notes and citations
 
+* The notes of `apa_slopes()` give Johnson–Neyman intervals for models with a link function, such as logistic and Poisson regression (`glm()`, `lme4::glmer()`, and `glmmTMB::glmmTMB()`). The intervals are computed on the link scale (e.g., log odds), where the slope changes linearly with the moderator, and the note says so (e.g., "the slope of Extraversion (on the logit scale) is significant"). Before, they were given only for models with an identity link. Generalized linear models whose dispersion is estimated (e.g., Gaussian or Gamma) use *t* with the residual degrees of freedom, as their coefficient tests do; before, Gaussian `glm()` models used the normal distribution.
 * The scale sentence of `apa_means()`, `apa_contrasts()`, and `apa_slopes()` notes for models with a link function (e.g., logistic regression) says whether predictions were back-transformed before or after averaging. Since modelbased 0.19.0, `estimate = "average"` and `"population"` default to `predict = "response"` for `glm` models, which back-transforms each prediction and then averages them; the note now says "each prediction was back-transformed from the logit scale before averaging". With `predict = "inverse_link"`, it says "predictions were averaged on the logit scale and then back-transformed". Before, both said "back-transformed from the logit scale", which described only the default `estimate = "typical"` (unchanged).
 
 ## Settings

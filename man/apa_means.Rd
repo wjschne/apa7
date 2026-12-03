@@ -164,10 +164,17 @@ Neyman, 1936): the values of the moderator, within its observed range, at
 which the slope is significant. The boundaries are computed exactly from
 the coefficients and their covariance matrix (the values of the moderator
 at which the slope's test statistic equals its critical value), with \emph{t}
-and the residual degrees of freedom for \code{lm()} models and the normal
-distribution for other models (e.g., mixed models). They are not computed
-for models with a link function (e.g., logistic regression), or when the
-slope also depends on other variables (e.g., a three-way interaction).
+and the residual degrees of freedom for \code{lm()} models and for generalized
+linear models whose dispersion is estimated (e.g., Gamma), and the normal
+distribution for other models (e.g., mixed models, and logistic and Poisson
+regression). For models with a link function (e.g., \code{glm()},
+\code{lme4::glmer()}, and \code{glmmTMB::glmmTMB()}), the intervals are computed on
+the link scale (e.g., log odds), where the slope depends linearly on the
+moderator, and the note says so. The slopes in the table may be on the
+response scale, where their tests can differ. The intervals are not
+computed for models with several linear predictors (e.g., ordinal,
+multinomial, or zero-inflated models), or when the slope also depends on
+other variables (e.g., a three-way interaction).
 
 Bayesian models are not yet supported.
 }

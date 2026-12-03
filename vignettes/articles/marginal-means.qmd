@@ -180,6 +180,30 @@ Negative emotions about climate change go with more support for government actio
 
 The notes of the simple-slopes tables above also give the Johnson–Neyman intervals: the values of age, within its observed range, at which the slope of negative emotions is significant (here, the whole range). Rather than testing the slope at a few chosen values of the moderator, the Johnson–Neyman technique finds the values at which the slope's test becomes significant, so readers can see where the effect holds. apa7 computes the boundaries exactly from the model's coefficients and adds the intervals to the note whenever the slope depends on a single continuous moderator through a two-way interaction. Use `johnson_neyman = FALSE` to leave them out.
 
+For models with a link function, such as logistic regression, the intervals are computed on the link scale (here, log odds), where the slope changes linearly with the moderator. In the `Cowles` data from the carData package, students were asked to volunteer for a psychological study. Does the relation between extraversion and volunteering depend on neuroticism?
+
+```{r}
+#| label: tbl-slopes-logistic
+#| tbl-cap: "Simple Slopes of Extraversion on the Probability of Volunteering"
+d_volunteer <- carData::Cowles |>
+  transmute(
+    Volunteered = as.numeric(volunteer == "yes"),
+    Extraversion = extraversion,
+    Neuroticism = neuroticism
+  )
+
+fit_volunteer <- glm(
+  Volunteered ~ Extraversion * Neuroticism,
+  data = d_volunteer,
+  family = binomial
+)
+
+apa_slopes(fit_volunteer, trend = Extraversion, by = Neuroticism) |>
+  apa_flextable(note = TRUE)
+```
+
+More extraverted students were more likely to volunteer, except among the most neurotic. The slopes in the table are changes in the probability of volunteering, and the note says that the Johnson–Neyman intervals are on the logit scale. The two scales can disagree near a boundary, because a slope that is constant in log odds is not constant in probability.
+
 modelbased has shortcuts for common moderator values, and `apa_slopes` names the values they give. A numeric moderator named without values (`by = "Age"`) is set to its mean and 1 standard deviation above and below it, as with `by = "Age=[sd]"`:
 
 ```{r}

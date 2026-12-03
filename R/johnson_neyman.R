@@ -32,10 +32,23 @@ johnson_neyman <- function(model, trend, moderator, ci = 0.95, required = FALSE,
     return(fail("Johnson-Neyman intervals need the model."))
   }
   info <- tryCatch(insight::model_info(model, verbose = FALSE), error = function(e) NULL)
-  if (!isTRUE(info$is_linear) || isTRUE(info$is_bayesian)) {
+  # Generalized linear (mixed) models with one linear predictor: the region is
+  # computed on the link scale, where the slope is linear in the moderator
+  link <- tryCatch(stats::family(model)$link, error = function(e) NULL)
+  one_predictor <- inherits(model, c("glm", "glmerMod", "glmmTMB")) &&
+    !inherits(model, "geeglm") &&
+    length(link) == 1 &&
+    !isTRUE(info$is_zero_inflated) &&
+    !isTRUE(info$is_ordinal) &&
+    !isTRUE(info$is_multinomial) &&
+    !isTRUE(info$is_dispersion)
+  if (is.null(info) || isTRUE(info$is_bayesian) || !(isTRUE(info$is_linear) || one_predictor)) {
     return(fail(
-      "Johnson-Neyman intervals are computed only for models of continuous outcomes with an identity link (e.g., {.fn lm} or {.fn lme4::lmer})."
+      "Johnson-Neyman intervals are computed only for linear models (e.g., {.fn lm} or {.fn lme4::lmer}) and generalized linear models (e.g., {.fn glm} or {.fn lme4::glmer}) with one linear predictor."
     ))
+  }
+  if (length(link) != 1 || identical(link, "identity")) {
+    link <- NULL
   }
   b <- tryCatch(insight::get_parameters(model, effects = "fixed"), error = function(e) NULL)
   V <- tryCatch(as.matrix(insight::get_varcov(model, component = "conditional", verbose = FALSE)), error = function(e) NULL)
@@ -71,7 +84,13 @@ johnson_neyman <- function(model, trend, moderator, ci = 0.95, required = FALSE,
   v11 <- V[trend, trend]
   v33 <- V[interaction, interaction]
   v13 <- V[trend, interaction]
-  df <- if (inherits(model, "lm") && !inherits(model, "glm")) stats::df.residual(model) else Inf
+  # t tests with the residual df for lm() and for GLMs whose dispersion is
+  # estimated (e.g., Gamma or quasi families), as in parameters; z otherwise
+  df <- if (inherits(model, "lm") && (!inherits(model, "glm") || !has_fixed_dispersion(model))) {
+    stats::df.residual(model)
+  } else {
+    Inf
+  }
   alpha <- 1 - ci
   crit <- if (is.finite(df)) stats::qt(1 - alpha / 2, df) else stats::qnorm(1 - alpha / 2)
 
@@ -107,7 +126,8 @@ johnson_neyman <- function(model, trend, moderator, ci = 0.95, required = FALSE,
     roots = roots,
     range = observed,
     alpha = alpha,
-    df = df
+    df = df,
+    link = link
   )
 }
 
@@ -139,9 +159,12 @@ johnson_neyman_sentence <- function(jn) {
       " (observed range: ", range_text, ")"
     )
   }
+  # For models with a link function, the slope is on the link scale (e.g.,
+  # log odds), where it is linear in the moderator
+  scale <- if (length(jn$link) == 1) paste0(" (on the ", link_name(jn$link), " scale)") else ""
   paste0(
     "Johnson", intToUtf8(8211), "Neyman intervals ",
     cite("johnsonTestsCertainLinear1936"),
-    ": the slope of ", jn$trend, where, "."
+    ": the slope of ", jn$trend, scale, where, "."
   )
 }
