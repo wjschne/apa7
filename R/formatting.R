@@ -1037,9 +1037,9 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #' | `print` | `apa7.print` | `"auto"` |
 #' | `citations` | `apa7.citations` | `"auto"` |
 #'
-#' `column_formats`, `number_formatter`, and `trim_leading_zero` are objects
-#' that need apa7 to be loaded, so they are set only with `apa7_defaults()`
-#' and last for the R session.
+#' `column_formats`, `number_formatter`, `trim_leading_zero`, and `labels`
+#' are objects that need apa7 to be loaded, so they are set only with
+#' `apa7_defaults()` and last for the R session.
 #'
 #' When `page_width` and `table_width` are not set, a Quarto or R Markdown
 #' document being rendered supplies them: its `papersize` sets the paper, and
@@ -1107,6 +1107,11 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #'   everywhere, or `"tibble"` as tibbles everywhere
 #' @param citations how articles cited in table notes are written: `"auto"`
 #'   (default), `"keys"`, or `"text"`. See [apa7_write_bib()].
+#' @param labels default variable labels, a character vector named by the
+#'   variables (e.g., `c(ses = "Socioeconomic status")`), stored as the
+#'   `labels` property of the column formats (see [column_formats()]).
+#'   `character(0)` removes them. Reserved for a future version, in which
+#'   they will be the default labels of every table function.
 #' @param reset if `TRUE`, reset all defaults (except as specified)
 #'
 #' @return the previous values of the settings that were changed (all of
@@ -1127,6 +1132,9 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #' # Restore the earlier accuracy
 #' do.call(apa7_defaults, old)
 #'
+#' # Default variable labels
+#' apa7_defaults(labels = c(ses = "Socioeconomic status"))
+#'
 #' # Reset to package defaults
 #' apa7_defaults(reset = TRUE)
 apa7_defaults <- function(
@@ -1145,6 +1153,7 @@ apa7_defaults <- function(
   table_width = NULL,
   print = NULL,
   citations = NULL,
+  labels = NULL,
   reset = FALSE
 ) {
   previous <- apa7_current_defaults()
@@ -1186,6 +1195,7 @@ apa7_defaults <- function(
   if (!is.null(citations)) {
     citations_mode(citations)
   }
+  check_labels(labels)
 
   if (reset) {
     options(stats::setNames(
@@ -1225,6 +1235,9 @@ apa7_defaults <- function(
     }
     the$column_formats <- column_formats
   }
+  if (!is.null(labels)) {
+    the$column_formats@labels <- labels
+  }
   if (!is.null(number_formatter)) {
     the$number_formatter <- number_formatter
   }
@@ -1240,7 +1253,7 @@ apa7_defaults <- function(
       trim_leading_zero = trim_leading_zero, width_aware_padding = width_aware_padding,
       page_width = page_width, landscape_width = landscape_width,
       column_width = column_width, table_width = table_width,
-      print = print, citations = citations
+      print = print, citations = citations, labels = labels
     )[names(previous)],
     is.null,
     logical(1)
@@ -1542,14 +1555,27 @@ abbreviation_text <- function(x) {
   if (length(a) == 0) NA_character_ else paste0(names(a), " = ", a)
 }
 
+#' Format variable names and model terms for display (FMT-8)
+#'
+#' @param x character vector of names or model terms (e.g., `"ses [High]"`)
+#' @param pattern,replacement optional final substitution
+#' @param formatter unused
+#' @param labels named character vector of labels, named by the variables.
+#'   Each variable name in `x` (outside the brackets of factor levels) is
+#'   replaced by its label, which is used as written (FMT-9).
 #' @keywords internal
 #' @noRd
 variable_name_formatter <- function(
   x,
   pattern = NULL,
   replacement = NULL,
-  formatter = NULL
+  formatter = NULL,
+  labels = NULL
 ) {
+  missing_x <- is.na(x)
+  labelled <- label_placeholders(x, labels)
+  x <- labelled$x
+
   # Rules are applied in order: specific exponent rules must come before the
   # generic caret rule, which would otherwise consume their carets
   pre_p2r <- c(
@@ -1619,10 +1645,133 @@ variable_name_formatter <- function(
       paste0(substring(m, 1, n - 1), toupper(substring(m, n)))
     })
 
+  for (i in seq_along(labelled$keys)) {
+    x <- gsub(labelled$keys[i], labelled$labels[i], x, fixed = TRUE)
+  }
+
   if (!is.null(pattern) && !is.null(replacement)) {
     x <- stringr::str_replace_all(x, pattern, replacement)
   }
+  x[missing_x] <- NA_character_
   x
+}
+
+#' Replace variable names in terms with placeholders for their labels
+#'
+#' Whole variable names (longest first) outside the brackets of factor
+#' levels are replaced by placeholders (e.g., "Apasevenlabelbz") that the
+#' formatter leaves alone, so that the labels can be put back as written.
+#' @param x character vector of names or terms
+#' @param labels named character vector of labels, or `NULL`
+#' @returns list of `x` with placeholders, the placeholders (`keys`), and
+#'   their `labels`
+#' @keywords internal
+#' @noRd
+label_placeholders <- function(x, labels) {
+  labels <- labels[!is.na(labels) & nzchar(names(labels) %||% character(0))]
+  if (length(labels) == 0 || length(x) == 0) {
+    return(list(x = x, keys = character(0), labels = character(0)))
+  }
+  labels <- labels[order(-nchar(names(labels)))]
+  keys <- paste0(
+    "Apasevenlabel",
+    chartr("0123456789", "abcdefghij", seq_along(labels)),
+    "z"
+  )
+  # A name is whole when no letter, digit, period, or underscore touches it
+  patterns <- paste0(
+    "(?<![\\p{L}\\p{N}._])",
+    gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", names(labels)),
+    "(?![\\p{L}\\p{N}._])"
+  )
+  x <- vapply(x, \(term) {
+    if (is.na(term)) {
+      return(term)
+    }
+    # Factor levels in brackets (e.g., "[High]") are not variable names
+    parts <- regmatches(term, gregexpr("\\[[^]]*\\]", term), invert = NA)[[1]]
+    outside <- seq(1, length(parts), by = 2)
+    for (i in seq_along(patterns)) {
+      parts[outside] <- gsub(patterns[i], keys[i], parts[outside], perl = TRUE)
+    }
+    paste(parts, collapse = "")
+  }, "", USE.NAMES = FALSE)
+  list(x = x, keys = keys, labels = unname(labels))
+}
+
+#' Merge the labels of a call over the default labels (FMT-9)
+#'
+#' @param labels named character vector of labels given to a table function,
+#'   or `NULL`
+#' @param column_formats [column_formats()] object whose `labels` property
+#'   holds the default labels, or `NULL` for the formats set with
+#'   [apa7_defaults()]
+#' @param arg,call name of the argument and the calling function, for errors
+#' @returns named character vector: the default labels, with the call's
+#'   labels added or replacing them
+#' @keywords internal
+#' @noRd
+resolve_labels <- function(labels = NULL, column_formats = NULL, arg = "labels", call = rlang::caller_env()) {
+  check_labels(labels, arg = arg, call = call)
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  out <- column_formats@labels
+  if (length(labels) > 0) {
+    out[names(labels)] <- labels
+  }
+  out
+}
+
+#' Check a named character vector of labels
+#' @keywords internal
+#' @noRd
+check_labels <- function(labels, arg = "labels", call = rlang::caller_env()) {
+  if (is.null(labels)) {
+    return(invisible(NULL))
+  }
+  if (!is.character(labels) || (length(labels) > 0 && (is.null(names(labels)) ||
+    anyNA(names(labels)) || any(!nzchar(names(labels))) || anyNA(labels)))) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must be a character vector of labels named by the variables.",
+        i = "For example, {.code c(ses = \"Socioeconomic status\")}."
+      ),
+      call = call
+    )
+  }
+  if (anyDuplicated(names(labels))) {
+    cli::cli_abort(
+      "{.arg {arg}} has more than one label for {.val {unique(names(labels)[duplicated(names(labels))])}}.",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+#' Display names of variables: label, formatted name, or name (FMT-9)
+#'
+#' @param x character vector of variable names
+#' @param labels named character vector of labels (already merged with
+#'   `resolve_labels()`)
+#' @param format if `TRUE`, names without a label are formatted with
+#'   `formatter`
+#' @param formatter function that formats names (the `Variable` column
+#'   format's formatter by default)
+#' @returns character vector of display names
+#' @keywords internal
+#' @noRd
+display_names <- function(x, labels = NULL, format = TRUE, formatter = NULL) {
+  if (is.null(formatter)) {
+    formatter <- the$column_formats$Variable@formatter
+  }
+  out <- x
+  has_label <- !is.na(x) & x %in% names(labels)
+  out[has_label] <- unname(labels[x[has_label]])
+  if (format && any(!has_label)) {
+    out[!has_label] <- formatter(x[!has_label])
+  }
+  out
 }
 
 #' The display text of one word of a variable name
@@ -2500,7 +2649,8 @@ apa7_current_defaults <- function() {
       number_formatter = the$number_formatter,
       trim_leading_zero = the$trim_leading_zero
     ),
-    options_now[c("width_aware_padding", "page_width", "landscape_width", "column_width", "table_width", "print", "citations")]
+    options_now[c("width_aware_padding", "page_width", "landscape_width", "column_width", "table_width", "print", "citations")],
+    list(labels = the$column_formats@labels)
   )
 }
 

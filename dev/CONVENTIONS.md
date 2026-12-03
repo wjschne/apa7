@@ -261,6 +261,19 @@ from a capital first letter. Letters and digits stay together (`x1` becomes
 *Why:* stub entries in APA tables are in sentence case, and title-casing
 names the user wrote for display changed them ("1000 Lbs").
 
+**FMT-9: A variable's label replaces its name, as written.** Labels come
+from the `labels` argument of a table function, merged over the default
+labels set with `apa7_defaults(labels = )` (the `labels` property of
+`column_formats()`): the call's labels win for the variables they name.
+A label is never reformatted. Variables without a label are formatted by
+FMT-8 (or shown as they are with `format_variable_names = FALSE`). In model
+terms, each variable name is replaced by its label, and factor levels are
+not (e.g., `ses [High]` with `c(ses = "Socioeconomic status")` gives
+"Socioeconomic status–High"). Notes name variables by the same display
+names. Use `resolve_labels()` and `display_names()` (or
+`variable_name_formatter(labels = )` for terms) rather than looking up
+labels by hand.
+*Why:* a label set once should appear in every table and note.
 ## Table notes and citations
 
 **NOTE-1: Notes are written from the record, in full sentences.** Each
@@ -417,7 +430,9 @@ Resolved on 2026-12-02: 19 (CODE-4 order; 11 files in `R/` reordered, one
 commit each, listed in `.git-blame-ignore-revs`; the exceptions for code
 that runs at build time are recorded under CODE-4).
 
-No inconsistencies are open.
+Open since 2026-12-03 (found while adding variable labels):
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
+| 21 | FMT-8 | `apa_reliability()` and the `lavaan` tables format names with `lavaan_label()` (underscores to spaces, first letter capitalized) rather than the `Variable` formatter | Use `display_names()` (phase 2 of variable labels) |
+| 22 | FMT-9 | Only `apa_descriptives()` and `apa_chisq()` take `labels`, and they look labels up by hand without the defaults; no other table function uses labels yet | Add `labels` to every table function that shows variable names (phases 2 and 3) |

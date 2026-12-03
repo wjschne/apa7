@@ -67,6 +67,56 @@ test_that("code-like names are put in sentence case and display names are kept (
   )
 })
 
+test_that("labels replace variable names in terms, as written (FMT-9)", {
+  vnf <- apa7:::variable_name_formatter
+  lab <- c(ses = "Socioeconomic status", ph = "pH", x.1 = "X (one)")
+  expect_equal(
+    vnf(c("ses [High]", "ses × grade", "ses^2", "(Intercept)"), labels = lab),
+    c("Socioeconomic status–High", "Socioeconomic status × Grade", "Socioeconomic status^2^", "Constant")
+  )
+  # Labels are not reformatted, even when they begin with a lowercase letter
+  expect_equal(vnf(c("ph", "x.1"), labels = lab), c("pH", "X (one)"))
+  # Only whole names outside the brackets of factor levels are replaced
+  expect_equal(vnf(c("ses_total", "group [ses]"), labels = lab), c("Ses total", "Group–Ses"))
+  # Longer names are replaced before names they contain
+  expect_equal(
+    vnf("ses:ses.cat", labels = c(ses = "SES", ses.cat = "SES category")),
+    "SES:SES category"
+  )
+  expect_equal(vnf(c("ses", NA), labels = lab), c("Socioeconomic status", NA))
+})
+
+test_that("display_names() uses labels, then formatted names, then names (FMT-9)", {
+  dn <- apa7:::display_names
+  lab <- c(ses = "Socioeconomic status")
+  expect_equal(dn(c("ses", "read_comp"), lab), c("Socioeconomic status", "Read comp"))
+  expect_equal(dn(c("ses", "read_comp"), lab, format = FALSE), c("Socioeconomic status", "read_comp"))
+  expect_equal(dn("read_comp"), "Read comp")
+})
+
+test_that("resolve_labels() merges the call's labels over the defaults (FMT-9)", {
+  rl <- apa7:::resolve_labels
+  cf <- column_formats(labels = c(ses = "SES", age = "Age (years)"))
+  expect_equal(
+    rl(c(ses = "Socioeconomic status", grade = "Grade level"), cf),
+    c(ses = "Socioeconomic status", age = "Age (years)", grade = "Grade level")
+  )
+  expect_equal(rl(NULL, cf), c(ses = "SES", age = "Age (years)"))
+  expect_error(rl(c("Socioeconomic status"), cf), "named by the variables")
+  expect_error(rl(c(ses = "A", ses = "B"), cf), "more than one label")
+})
+
+test_that("apa7_defaults(labels = ) sets the default labels and restores them", {
+  old <- apa7_defaults(labels = c(ses = "Socioeconomic status"))
+  on.exit(do.call(apa7_defaults, old), add = TRUE)
+  expect_equal(old$labels, character(0))
+  expect_equal(apa7:::resolve_labels(), c(ses = "Socioeconomic status"))
+  previous <- apa7_defaults(labels = character(0))
+  expect_equal(previous$labels, c(ses = "Socioeconomic status"))
+  expect_length(apa7:::resolve_labels(), 0)
+  expect_error(apa7_defaults(labels = "Socioeconomic status"), "named by the variables")
+})
+
 test_that("apa_cor() formats code-like names unless format_variable_names = FALSE", {
   d <- data.frame(reading_comp = mtcars$mpg, `Weight (1000 lbs)` = mtcars$wt, check.names = FALSE)
   expect_equal(apa_cor(d)$Variable, c("Reading comp", "Weight (1000 lbs)"))
@@ -410,7 +460,7 @@ test_that("apa7_defaults() returns the previous values, which restore them", {
     names(all_old),
     c("accuracy", "font_family", "font_size", "line_spacing", "intercept_text", "column_formats", "number_formatter",
       "trim_leading_zero", "width_aware_padding", "page_width", "landscape_width", "column_width",
-      "table_width", "print", "citations")
+      "table_width", "print", "citations", "labels")
   )
   expect_true(S7::S7_inherits(all_old$column_formats, column_formats))
 })

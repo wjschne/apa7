@@ -20,6 +20,7 @@ apa7_defaults(
   table_width = NULL,
   print = NULL,
   citations = NULL,
+  labels = NULL,
   reset = FALSE
 )
 }
@@ -92,6 +93,12 @@ everywhere, or \code{"tibble"} as tibbles everywhere}
 \item{citations}{how articles cited in table notes are written: \code{"auto"}
 (default), \code{"keys"}, or \code{"text"}. See \code{\link[=apa7_write_bib]{apa7_write_bib()}}.}
 
+\item{labels}{default variable labels, a character vector named by the
+variables (e.g., \code{c(ses = "Socioeconomic status")}), stored as the
+\code{labels} property of the column formats (see \code{\link[=column_formats]{column_formats()}}).
+\code{character(0)} removes them. Reserved for a future version, in which
+they will be the default labels of every table function.}
+
 \item{reset}{if \code{TRUE}, reset all defaults (except as specified)}
 }
 \value{
@@ -125,9 +132,9 @@ that runs at the start of every R session, before apa7 is loaded:\tabular{lll}{
 }
 
 
-\code{column_formats}, \code{number_formatter}, and \code{trim_leading_zero} are objects
-that need apa7 to be loaded, so they are set only with \code{apa7_defaults()}
-and last for the R session.
+\code{column_formats}, \code{number_formatter}, \code{trim_leading_zero}, and \code{labels}
+are objects that need apa7 to be loaded, so they are set only with
+\code{apa7_defaults()} and last for the R session.
 
 When \code{page_width} and \code{table_width} are not set, a Quarto or R Markdown
 document being rendered supplies them: its \code{papersize} sets the paper, and
@@ -154,6 +161,9 @@ apa7_defaults(table_width = "column")
 
 # Restore the earlier accuracy
 do.call(apa7_defaults, old)
+
+# Default variable labels
+apa7_defaults(labels = c(ses = "Socioeconomic status"))
 
 # Reset to package defaults
 apa7_defaults(reset = TRUE)
