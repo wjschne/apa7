@@ -710,6 +710,66 @@ exact test, which `apa_chisq` offers, is safer. To display the cell
 counts of one contingency table, use `apa_chisq` (see the [contingency
 tables article](https://wjschne.github.io/apa7/articles/chisquare.md)).
 
+## Different Tests in One Table
+
+A results section often reports different kinds of tests together: here,
+whether female and male students differ in height and pulse (*t* tests),
+in writing hand and smoking (chi-square tests), and whether pulse is
+related to age (a correlation). Give `apa_htest` a list of formulas,
+each named by its test, and the tests share one table, with a row for
+each test in the order given:
+
+``` r
+
+d_students <- MASS::survey |>
+  as_tibble() |>
+  transmute(
+    Sex,
+    `Height (cm)` = Height,
+    `Pulse (beats per minute)` = Pulse,
+    Age,
+    `Writing hand` = W.Hnd,
+    Smoker = factor(Smoke != "Never", labels = c("No", "Yes"))
+  )
+
+apa_htest(
+  d_students,
+  list(
+    t = `Height (cm)` + `Pulse (beats per minute)` ~ Sex,
+    chisq = `Writing hand` + Smoker ~ Sex,
+    cor = `Pulse (beats per minute)` ~ Age
+  )
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | Test | Statistic | df | p | Effect size | Value | 95% CI |
+|----|----|----|----|----|----|----|----|
+| Height (cm) | Welch’s t | −12.92 | 192.70 | \<.001 | Cohen’s d | −1.79 | \[−2.11, −1.46\] |
+| Pulse (beats per minute) | Welch’s t |   1.14 | 188.70 |  .26  | Cohen’s d |  0.16 | \[−0.12,  0.45\] |
+| Writing hand | χ2 |   0.24 |   1   |  .63  | Cramér’s V |   .05 | \[  .00,   .18\] |
+| Smoker | χ2 |   1.79 |   1   |  .18  | Cramér’s V |   .10 | \[  .00,   .23\] |
+| Pulse (beats per minute) | Pearson’s r |  | 190   |  .10  | r |  −.12 | \[ −.26,   .02\] |
+| Note. Welch’s t tests compare the groups of Sex without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. Chi-square tests of independence with Sex. 2 × 2 tables use Yates’s continuity correction. Pearson correlation with Age. CI = confidence interval for the effect size. |  |  |  |  |  |  |  |
+
+Table 14
+
+Sex Differences and the Correlation of Pulse With Age
+
+Because the tests report different statistics, the table has the same
+columns for every test. The Test column names each test and its
+statistic, the effect size is named in each row, and correlations show
+*r* with its degrees of freedom. The numbers are the same as in the
+tables of one kind of test above. Descriptive statistics differ by kind
+of test, so they are left out; [Table 12](#tbl-descriptives) shows how
+to report them with `apa_descriptives`.
+
+`effect_size` applies to the tests it concerns (e.g.,
+`effect_size = "hedges_g"` changes the *t* tests and leaves the
+chi-square tests with Cramér’s *V*). A list of test results of different
+kinds, such as `list(t.test(...), chisq.test(...))`, gives the same
+layout.
+
 ## Customizing Hypothesis Test Tables
 
 ### Notes
@@ -756,7 +816,7 @@ tbl_film
 | Positive Affect | −0.35 | 0.91 |  |  0.34 | 0.97 | −4.74\*\*\* | 164.57 | \<.001 | −0.73 | \[−1.05, −0.42\] |
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 
-Table 14
+Table 15
 
 Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy
 
@@ -781,7 +841,7 @@ apa_flextable(tbl_film, note = TRUE)
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 | Note. Welch’s t tests compare the groups of Film without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |
 
-Table 15
+Table 16
 
 Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy With a
 Generated Note
@@ -810,7 +870,7 @@ apa_htest(
 | Energetic Arousal | −0.25 | 0.90 |  |  0.24 | 1.04 | −3.27 | 162.32 |  .001 | −0.51 | \[−0.81, −0.20\] |
 | Tense Arousal |  0.43 | 1.07 |  | −0.42 | 0.71 |  6.00 | 142.09 | \<.001 |  0.93 | \[ 0.61,  1.25\] |
 
-Table 16
+Table 17
 
 Welch’s *t* Tests With Significant *p*-Values in Bold
 
@@ -834,7 +894,7 @@ apa_htest(
 | Energetic Arousal | −3.27 | 162.32 |  .001  |
 | Tense Arousal     |  6.00 | 142.09 | \<.001 |
 
-Table 17
+Table 18
 
 Welch’s *t* Tests Without Descriptive Statistics or Effect Sizes
 
@@ -882,7 +942,7 @@ apa_htest(neuroticism_tests) |>
 | Extraversion | 231 | .04 | \[−.09, .17\] |  0.56 |  .57  |
 | Note. Results are from Pearson correlation tests. CI = confidence interval for r. |  |  |  |  |  |
 
-Table 18
+Table 19
 
 Correlations of Neuroticism With Depression, Anxiety, and Extraversion
 
@@ -916,7 +976,7 @@ t.test(`Negative Affect` ~ Film, data = d_film) |>
 | Negative Affect by Film | 10.32 | \<.001 | 1.84 | \[1.42, 2.26\] |
 | Note. The result is from Welch’s t test. Cohen’s d is approximated from t and its degrees of freedom (2t/√df), which assumes groups of equal size. CI = confidence interval for Cohen’s d. |  |  |  |  |
 
-Table 19
+Table 20
 
 Welch’s *t* Test of Negative Affect by Film
 

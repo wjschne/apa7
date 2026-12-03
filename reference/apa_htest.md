@@ -41,8 +41,9 @@ apa_htest(
   [`stats::wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html),
   [`stats::cor.test()`](https://rdrr.io/r/stats/cor.test.html), or
   [`stats::chisq.test()`](https://rdrr.io/r/stats/chisq.test.html), or a
-  list of such objects of the same kind (named lists label the rows).
-  See **Test results**.
+  list of such objects (named lists label the rows). Objects of
+  different kinds give one table of different tests (see **Different
+  tests in one table**). See **Test results**.
 
 - formula:
 
@@ -54,6 +55,11 @@ apa_htest(
   [`Pair()`](https://rdrr.io/r/stats/Pair.html) with `1` on the right
   (e.g., `Pair(pre, post) ~ 1`, or
   `Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1` for several pairs).
+
+  A list of formulas, named by test (e.g.,
+  `list(t = mpg + wt ~ am, chisq = vs ~ am, cor = mpg ~ hp)`), gives one
+  table of different tests (see **Different tests in one table**).
+  Unnamed formulas use `test`.
 
 - test:
 
@@ -185,6 +191,30 @@ Use [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 to write a table note that says which tests were done, how the effect
 size was computed, and what the abbreviations stand for.
 
+## Different tests in one table
+
+A list of formulas named by test, or a list of `htest` objects of
+different kinds, gives one table with a row for each test, in the order
+given. Since the kinds of tests report different statistics, the table
+has the same columns for every test: the variable, the test (which names
+its statistic, e.g., "Welch's *t*" or "\\\chi^2\\"), the statistic, its
+degrees of freedom, the *p*-value, the effect size (named in each row),
+its value, and its confidence interval. Correlations show the
+correlation with its degrees of freedom rather than their *t* statistic,
+and Wilcoxon tests have no degrees of freedom. Descriptive statistics
+differ by kind, so they are left out; use
+[`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md),
+or a table of one kind of test, for them.
+
+The numbers are those of the tables of one kind of test. `effect_size`
+applies to the tests it concerns (e.g., `"hedges_g"` to *t* tests), and
+the others show their default effect size. Other arguments (e.g., `ci`,
+`labels`, and those passed to the tests in `...`) apply to every test.
+Stars and bold (`starred` and `bolded`) can be added to `"p"`,
+`"Statistic"`, or `"Value"`.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+combines the sentences of each kind of test.
+
 ## Test results
 
 `htest` objects keep the test statistic, its degrees of freedom, and the
@@ -306,4 +336,21 @@ apa_htest(list(
 #>   <chr>        <chr> <chr> <chr>        <chr>     <chr>
 #> 1 Weight       32    −.87  [−.93, −.74] −9.56     <.001
 #> 2 Displacement 32    −.85  [−.92, −.71] −8.75     <.001
+
+# Different tests in one table
+tbl_mixed <- apa_htest(d, list(
+  t = mpg + qsec ~ am,
+  chisq = vs ~ am,
+  cor = mpg ~ wt
+))
+tbl_mixed
+#> # A tibble: 4 × 8
+#>   Variable Test          Statistic `*df*` `*p*` `Effect size` Value `95% CI`    
+#>   <chr>    <chr>         <chr>     <chr>  <chr> <chr>         <chr> <chr>       
+#> 1 Mpg      Welch's *t*   "−3.77"   18.33   .001 Cohen's *d*   −1.41 [−2.26, −0.…
+#> 2 Qsec     Welch's *t*   " 1.29"   25.53   .21  Cohen's *d*    0.46 [−0.26,  1.…
+#> 3 Vs       *&chi;*^2^    " 0.35"    1      .56  Cramér's *V*    .17 [  .00,   .…
+#> 4 Mpg      Pearson's *r* ""        30     <.001 *r*            −.87 [ −.93,  −.…
+apa_note(tbl_mixed)
+#> [1] "Welch's *t* tests compare the groups of Am without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. Chi-square test of independence with Am. 2 × 2 tables use Yates's continuity correction. Pearson correlation with Wt. CI = confidence interval for the effect size."
 ```

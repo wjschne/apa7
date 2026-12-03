@@ -64,6 +64,25 @@
   To bold by the raw values, bold the cells yourself (e.g., with
   [`flextable::bold()`](https://davidgohel.github.io/flextable/reference/bold.html)).
 
+### New table functions
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  puts different kinds of tests in one table. Give it a list of formulas
+  named by test (e.g.,
+  `apa_htest(d, list(t = mpg + wt ~ am, chisq = vs ~ am, cor = mpg ~ hp))`),
+  or a list of `htest` objects of different kinds (e.g., from
+  [`t.test()`](https://rdrr.io/r/stats/t.test.html) and
+  [`chisq.test()`](https://rdrr.io/r/stats/chisq.test.html)), which
+  before gave an error. Each test gets a row, in the order given, with
+  the same columns for every test: the variable, the test (which names
+  its statistic), the statistic, its *df*, *p*, the effect size (named
+  in each row), its value, and its confidence interval. The numbers are
+  those of the tables of one kind of test, `effect_size` applies to the
+  tests it concerns, and
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  combines the sentences of each kind. Descriptive statistics are left
+  out, since they differ by kind.
+
 ### Table notes and citations
 
 - The scale sentence of

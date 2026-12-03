@@ -101,8 +101,9 @@ effect sizes are computed from the data with the effectsize package (e.g.,
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>data frame, or test results already computed: an <code>htest</code>
 object from <code><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">stats::t.test()</a></code>, <code><a href="https://rdrr.io/r/stats/wilcox.test.html" class="external-link">stats::wilcox.test()</a></code>, <code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">stats::cor.test()</a></code>,
-or <code><a href="https://rdrr.io/r/stats/chisq.test.html" class="external-link">stats::chisq.test()</a></code>, or a list of such objects of the same kind
-(named lists label the rows). See <strong>Test results</strong>.</p></dd>
+or <code><a href="https://rdrr.io/r/stats/chisq.test.html" class="external-link">stats::chisq.test()</a></code>, or a list of such objects (named lists label
+the rows). Objects of different kinds give one table of different tests
+(see <strong>Different tests in one table</strong>). See <strong>Test results</strong>.</p></dd>
 
 
 <dt id="arg-formula">formula<a class="anchor" aria-label="anchor" href="#arg-formula"></a></dt>
@@ -112,7 +113,9 @@ with <code>+</code> (e.g., <code>mpg + hp ~ am</code>), and each gets its own ro
 <em>t</em> tests and Wilcoxon signed-rank tests, use <code>1</code> on the right (e.g.,
 <code>mpg ~ 1</code>). For paired tests, put each pair of variables in <code><a href="https://rdrr.io/r/stats/Pair.html" class="external-link">Pair()</a></code> with
 <code>1</code> on the right (e.g., <code>Pair(pre, post) ~ 1</code>, or
-<code>Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1</code> for several pairs).</p></dd>
+<code>Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1</code> for several pairs).</p>
+<p>A list of formulas, named by test (e.g., <code>list(t = mpg + wt ~ am, chisq = vs ~ am, cor = mpg ~ hp)</code>), gives one table of different tests (see
+<strong>Different tests in one table</strong>). Unnamed formulas use <code>test</code>.</p></dd>
 
 
 <dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
@@ -233,6 +236,29 @@ approximated from <em>t</em>.</p>
 the effect size was computed, and what the abbreviations stand for.</p>
     </div>
     <div class="section level2">
+    <h2 id="different-tests-in-one-table">Different tests in one table<a class="anchor" aria-label="anchor" href="#different-tests-in-one-table"></a></h2>
+
+
+<p>A list of formulas named by test, or a list of <code>htest</code> objects of different
+kinds, gives one table with a row for each test, in the order given. Since
+the kinds of tests report different statistics, the table has the same
+columns for every test: the variable, the test (which names its
+statistic, e.g., "Welch's <em>t</em>" or "\(\chi^2\)"), the
+statistic, its degrees of freedom, the <em>p</em>-value, the effect size (named in
+each row), its value, and its confidence interval. Correlations show the
+correlation with its degrees of freedom rather than their <em>t</em> statistic,
+and Wilcoxon tests have no degrees of freedom. Descriptive statistics
+differ by kind, so they are left out; use <code><a href="apa_descriptives.html">apa_descriptives()</a></code>, or a table
+of one kind of test, for them.</p>
+<p>The numbers are those of the tables of one kind of test. <code>effect_size</code>
+applies to the tests it concerns (e.g., <code>"hedges_g"</code> to <em>t</em> tests), and the
+others show their default effect size. Other arguments (e.g., <code>ci</code>,
+<code>labels</code>, and those passed to the tests in <code>...</code>) apply to every test.
+Stars and bold (<code>starred</code> and <code>bolded</code>) can be added to <code>"p"</code>,
+<code>"Statistic"</code>, or <code>"Value"</code>. <code><a href="apa_note.html">apa_note()</a></code> combines the sentences of each
+kind of test.</p>
+    </div>
+    <div class="section level2">
     <h2 id="test-results">Test results<a class="anchor" aria-label="anchor" href="#test-results"></a></h2>
 
 
@@ -347,6 +373,23 @@ in Psychology, 4</em>, Article 863. <a href="https://doi.org/10.3389/fpsyg.2013.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Weight       32    −.87  [−.93, −.74] −9.56     &lt;.001</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Displacement 32    −.85  [−.92, −.71] −8.75     &lt;.001</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Different tests in one table</span></span></span>
+<span class="r-in"><span><span class="va">tbl_mixed</span> <span class="op">&lt;-</span> <span class="fu">apa_htest</span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  t <span class="op">=</span> <span class="va">mpg</span> <span class="op">+</span> <span class="va">qsec</span> <span class="op">~</span> <span class="va">am</span>,</span></span>
+<span class="r-in"><span>  chisq <span class="op">=</span> <span class="va">vs</span> <span class="op">~</span> <span class="va">am</span>,</span></span>
+<span class="r-in"><span>  cor <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tbl_mixed</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable Test          Statistic `*df*` `*p*` `Effect size` Value `95% CI`    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Mpg      Welch's *t*   <span style="color: #949494;">"</span>−3.77<span style="color: #949494;">"</span>   18.33   .001 Cohen's *d*   −1.41 [−2.26, −0.…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Qsec     Welch's *t*   <span style="color: #949494;">"</span> 1.29<span style="color: #949494;">"</span>   25.53   .21  Cohen's *d*    0.46 [−0.26,  1.…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Vs       *&amp;chi;*^2^    <span style="color: #949494;">"</span> 0.35<span style="color: #949494;">"</span>    1      .56  Cramér's *V*    .17 [  .00,   .…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Mpg      Pearson's *r* <span style="color: #949494;">""</span>        30     &lt;.001 *r*            −.87 [ −.93,  −.…</span>
+<span class="r-in"><span><span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_mixed</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Welch's *t* tests compare the groups of Am without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. Chi-square test of independence with Am. 2 × 2 tables use Yates's continuity correction. Pearson correlation with Wt. CI = confidence interval for the effect size."</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
