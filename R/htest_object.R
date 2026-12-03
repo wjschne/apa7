@@ -72,6 +72,9 @@ htest_from_objects <- function(
     kind = kind,
     null_values = null_values[!is.na(null_values)]
   )
+  if (isTRUE(the$htest_keep_raw)) {
+    attr(d_new, "apa7_htest_raw") <- htest_raw(d, kind, formatted, attr(d_new, "apa_note", exact = TRUE))
+  }
   as_apa7_tbl(labels_formatted(d_new))
 }
 

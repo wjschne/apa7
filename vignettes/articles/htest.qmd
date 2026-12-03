@@ -498,6 +498,40 @@ apa_htest(
 
 Left-handed writers were much more likely than right-handed writers to clap with the left hand on top, but the two groups did not differ in how they folded their arms or in how many smoked. As in `chisq.test`, 2 × 2 tables (here, Smoker × Writing Hand) use Yates's continuity correction, and the note says so. Use `correct = FALSE` to turn it off. If some expected counts are small, `chisq.test` warns that the chi-square approximation may be incorrect. Here, only 18 students wrote with their left hand, so it warns for every table (the warnings are hidden with the `warning: false` chunk option). With so few cases in a group, Fisher's exact test, which `apa_chisq` offers, is safer. To display the cell counts of one contingency table, use `apa_chisq` (see the [contingency tables article](chisquare.html)).
 
+# Different Tests in One Table
+
+A results section often reports different kinds of tests together: here, whether female and male students differ in height and pulse (*t* tests), in writing hand and smoking (chi-square tests), and whether pulse is related to age (a correlation). Give `apa_htest` a list of formulas, each named by its test, and the tests share one table, with a row for each test in the order given:
+
+```{r}
+#| label: tbl-stacked
+#| tbl-cap: Sex Differences and the Correlation of Pulse With Age
+#| warning: false
+d_students <- MASS::survey |>
+  as_tibble() |>
+  transmute(
+    Sex,
+    `Height (cm)` = Height,
+    `Pulse (beats per minute)` = Pulse,
+    Age,
+    `Writing hand` = W.Hnd,
+    Smoker = factor(Smoke != "Never", labels = c("No", "Yes"))
+  )
+
+apa_htest(
+  d_students,
+  list(
+    t = `Height (cm)` + `Pulse (beats per minute)` ~ Sex,
+    chisq = `Writing hand` + Smoker ~ Sex,
+    cor = `Pulse (beats per minute)` ~ Age
+  )
+) |>
+  apa_flextable(note = TRUE)
+```
+
+Because the tests report different statistics, the table has the same columns for every test. The Test column names each test and its statistic, the effect size is named in each row, and correlations show *r* with its degrees of freedom. The numbers are the same as in the tables of one kind of test above. Descriptive statistics differ by kind of test, so they are left out; @tbl-descriptives shows how to report them with `apa_descriptives`.
+
+`effect_size` applies to the tests it concerns (e.g., `effect_size = "hedges_g"` changes the *t* tests and leaves the chi-square tests with Cramér's *V*). A list of test results of different kinds, such as `list(t.test(...), chisq.test(...))`, gives the same layout.
+
 # Customizing Hypothesis Test Tables
 
 ## Notes

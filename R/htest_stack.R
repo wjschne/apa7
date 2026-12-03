@@ -1,0 +1,317 @@
+# Tables of different kinds of hypothesis tests ----
+
+#' Short names of the kinds of tests, for the Test column of stacked tables
+#' @keywords internal
+#' @noRd
+htest_stack_test_labels <- c(
+  t_welch = "Welch's *t*",
+  t_student = "Student's *t*",
+  t_one = "One-sample *t*",
+  t_paired = "Paired *t*",
+  wilcoxon_ranksum = "Wilcoxon *W*",
+  wilcoxon_signed = "Wilcoxon *V*",
+  cor_pearson = "Pearson's *r*",
+  cor_spearman = "Spearman's *&rho;*",
+  cor_kendall = "Kendall's *&tau;*",
+  chisq_independence = "*&chi;*^2^",
+  chisq_gof = "*&chi;*^2^ (goodness of fit)"
+)
+
+#' The kind of test of a table made from data (as htest_kind() names them)
+#' @keywords internal
+#' @noRd
+htest_formula_kind <- function(test, paired, one_sample, var_equal, method) {
+  switch(
+    test,
+    t = if (paired) {
+      "t_paired"
+    } else if (one_sample) {
+      "t_one"
+    } else if (isTRUE(var_equal)) {
+      "t_student"
+    } else {
+      "t_welch"
+    },
+    wilcoxon = if (paired || one_sample) "wilcoxon_signed" else "wilcoxon_ranksum",
+    cor = paste0("cor_", method),
+    chisq = "chisq_independence"
+  )
+}
+
+#' The unformatted rows of a single-kind table, kept when a stacked table is
+#' made (the$htest_keep_raw)
+#' @param d one row per test, with `Parameter` first and unformatted values
+#' @param kind kind of test (e.g., `"t_welch"`)
+#' @param formatted output of htest_format()
+#' @param record note record of the single-kind table
+#' @keywords internal
+#' @noRd
+htest_raw <- function(d, kind, formatted, record) {
+  list(
+    d = d,
+    kind = kind,
+    es_col = formatted$es_col,
+    es_header = formatted$es_header,
+    record = record
+  )
+}
+
+#' Use effect_size for a kind of test only if it applies to it
+#'
+#' In a table of different kinds of tests, `effect_size` applies to the tests
+#' it concerns, and the others get their default effect size.
+#' @param effect_size the `effect_size` argument
+#' @param applies function of `effect_size` that errors if it does not apply
+#' @keywords internal
+#' @noRd
+htest_stack_effect_size <- function(effect_size, applies) {
+  if (is.null(effect_size) || identical(effect_size, "none")) {
+    return(effect_size)
+  }
+  ok <- tryCatch(
+    {
+      applies(effect_size)
+      TRUE
+    },
+    error = function(e) FALSE
+  )
+  if (ok) effect_size else NULL
+}
+
+#' Stacked table of htest objects of different kinds
+#' @keywords internal
+#' @noRd
+htest_stack_objects <- function(tests, kinds, effect_size, ci, starred, bolded, column_formats) {
+  old <- the$htest_keep_raw
+  the$htest_keep_raw <- TRUE
+  on.exit(the$htest_keep_raw <- old, add = TRUE)
+
+  used <- logical(0)
+  blocks <- purrr::map(unique(kinds), \(k) {
+    idx <- which(kinds == k)
+    es <- htest_stack_effect_size(effect_size, \(e) htest_object_effect_size(k, e))
+    used[[k]] <<- !is.null(es) && !identical(es, "none")
+    tbl <- htest_from_objects(
+      tests[idx],
+      effect_size = es,
+      ci = ci,
+      column_formats = column_formats
+    )
+    raw <- attr(tbl, "apa7_htest_raw", exact = TRUE)
+    raw$order <- idx
+    raw
+  })
+  htest_check_effect_size_used(effect_size, used)
+  htest_stack(blocks, ci = ci, starred = starred, bolded = bolded, column_formats = column_formats)
+}
+
+#' Stacked table of tests run on data, one formula per kind of test
+#' @param formulas list of two-sided formulas, named by test (or unnamed, for
+#'   `test`)
+#' @param args other arguments of apa_htest()
+#' @keywords internal
+#' @noRd
+htest_stack_formulas <- function(data, formulas, test, effect_size, args, call = rlang::caller_env()) {
+  tests_allowed <- c("t", "wilcoxon", "cor", "chisq")
+  if (length(formulas) == 0 || !all(purrr::map_lgl(formulas, \(f) inherits(f, "formula")))) {
+    cli::cli_abort(
+      c(
+        "{.arg formula} must be a formula or a list of formulas.",
+        i = "For example, {.code list(t = y1 + y2 ~ group, chisq = z ~ group)}."
+      ),
+      call = call
+    )
+  }
+  tests_each <- names(formulas) %||% rep("", length(formulas))
+  tests_each[is.na(tests_each) | tests_each == ""] <- test
+  unknown <- setdiff(tests_each, tests_allowed)
+  if (length(unknown) > 0) {
+    cli::cli_abort(
+      c(
+        "The names of {.arg formula} must be tests: {.or {.val {tests_allowed}}}, not {.val {unknown}}.",
+        i = "Unnamed formulas use {.arg test} ({.val {test}})."
+      ),
+      call = call
+    )
+  }
+
+  old <- the$htest_keep_raw
+  the$htest_keep_raw <- TRUE
+  on.exit(the$htest_keep_raw <- old, add = TRUE)
+
+  used <- logical(0)
+  offset <- 0
+  blocks <- purrr::map(seq_along(formulas), \(i) {
+    f <- formulas[[i]]
+    paired <- length(f) == 3 && is.list(htest_outcomes(f[[2]]))
+    es <- htest_stack_effect_size(effect_size, \(e) htest_effect_size(tests_each[i], e, paired))
+    used[[as.character(i)]] <<- !is.null(es) && !identical(es, "none")
+    tbl <- do.call(
+      apa_htest,
+      c(list(data = data, formula = f, test = tests_each[i], effect_size = es), args)
+    )
+    raw <- attr(tbl, "apa7_htest_raw", exact = TRUE)
+    raw$order <- offset + seq_len(nrow(raw$d))
+    offset <<- offset + nrow(raw$d)
+    raw
+  })
+  htest_check_effect_size_used(effect_size, used, call = call)
+  htest_stack(
+    blocks,
+    ci = args$ci,
+    starred = args$starred,
+    bolded = args$bolded,
+    column_formats = args$column_formats
+  )
+}
+
+#' An effect_size that applies to none of the tests is an error
+#' @keywords internal
+#' @noRd
+htest_check_effect_size_used <- function(effect_size, used, call = rlang::caller_env()) {
+  if (!is.null(effect_size) && !identical(effect_size, "none") && !any(used)) {
+    cli::cli_abort(
+      "{.code effect_size = \"{effect_size}\"} does not apply to any of the tests.",
+      call = call
+    )
+  }
+}
+
+#' Combine single-kind blocks into one table, one row per test
+#'
+#' Columns: the variable, the test (which names its statistic), the
+#' statistic, its *df*, *p*, the effect size (named in each row, since the
+#' kinds differ), its value, and its confidence interval. Correlations show
+#' *r* (with *df*) rather than their *t* statistic. Descriptive statistics
+#' are left out, since they differ by kind.
+#' @param blocks list of htest_raw() lists, each with `order` (row positions)
+#' @keywords internal
+#' @noRd
+htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = NULL) {
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  rows <- purrr::map(blocks, \(b) {
+    d <- b$d
+    n <- nrow(d)
+    stat_col <- intersect(c("t", "W", "V", "Chi2"), colnames(d))[1]
+    df_col <- intersect(c("df_error", "df"), colnames(d))[1]
+    is_cor <- startsWith(b$kind, "cor_")
+    es <- b$es_col
+    has_ci <- !is.null(es) && all(c("CI_low", "CI_high") %in% colnames(d))
+    tibble::tibble(
+      Parameter = d$Parameter,
+      Test = rep(unname(htest_stack_test_labels[[b$kind]]), n),
+      Statistic = if (!is_cor && !is.na(stat_col)) d[[stat_col]] else rep(NA_real_, n),
+      df = if (!is.na(df_col)) d[[df_col]] else rep(NA_real_, n),
+      p = d$p,
+      Effect_size = rep(if (is.null(es)) "" else b$es_header %||% es, n),
+      ES_value = if (is.null(es)) rep(NA_real_, n) else d[[es]],
+      CI_low = if (has_ci) d$CI_low else rep(NA_real_, n),
+      CI_high = if (has_ci) d$CI_high else rep(NA_real_, n),
+      bounded = rep(!is.null(es) && es %in% htest_bounded_es, n),
+      .order = b$order
+    )
+  })
+  d <- dplyr::bind_rows(rows)
+  d <- d[order(d$.order), , drop = FALSE]
+
+  # Each value is formatted for its row (bounded effect sizes have no leading
+  # zero, FMT-3), and then the column is lined up on the decimal point
+  one <- function(v, bounded) {
+    if (is.na(v)) {
+      return("")
+    }
+    if (bounded) {
+      align_chr(v, trim_leading_zeros = TRUE, format_integers = TRUE)
+    } else {
+      align_chr(v)
+    }
+  }
+  values <- function(v, bounded) {
+    align_chr(unname(purrr::map2_chr(v, bounded, one)), format_numeric_character = FALSE)
+  }
+  # Whole degrees of freedom have no decimals (FMT-6); Welch's keep two
+  df_chr <- ifelse(
+    is.na(d$df),
+    "",
+    ifelse(
+      abs(d$df - round(d$df)) < 1e-8,
+      formatC(round(d$df), format = "d"),
+      formatC(d$df, format = "f", digits = 2)
+    )
+  )
+  ci_missing <- is.na(d$CI_low) | is.na(d$CI_high)
+  ci_header <- paste0(round(ci * 100), "% CI")
+
+  out <- tibble::tibble(
+    Variable = d$Parameter,
+    Test = d$Test,
+    Statistic = align_chr(d$Statistic),
+    `*df*` = align_chr(df_chr, format_numeric_character = FALSE),
+    `*p*` = the$pvalue_formatter(d$p),
+    `Effect size` = d$Effect_size,
+    Value = values(d$ES_value, d$bounded),
+    CI = ci_md(values(d$CI_low, d$bounded), values(d$CI_high, d$bounded), missing = ci_missing)
+  )
+  names(out)[names(out) == "CI"] <- ci_header
+  if (all(ci_missing)) {
+    out[[ci_header]] <- NULL
+  }
+  if (all(d$Effect_size == "")) {
+    out[["Effect size"]] <- NULL
+    out$Value <- NULL
+  }
+
+  # Stars and bold, keyed by the p-values (as in the single-kind tables)
+  stack_cols <- c(
+    t = "Statistic", W = "Statistic", V = "Statistic", Chi2 = "Statistic",
+    Statistic = "Statistic", p = "*p*", Value = "Value"
+  )
+  starred <- unname(stack_cols[intersect(starred, names(stack_cols))])
+  starred <- intersect(starred, colnames(out))
+  is_starred <- length(starred) > 0
+  if (is_starred) {
+    pstar <- p2stars(d$p, superscript = TRUE)
+    pstar[is.na(pstar)] <- ""
+    for (col in starred) {
+      out[[col]] <- align_chr(paste0(out[[col]], pstar))
+    }
+  }
+  bolded <- unname(stack_cols[intersect(bolded, names(stack_cols))])
+  bolded <- intersect(bolded, colnames(out))
+  is_bolded <- length(bolded) > 0
+  if (is_bolded) {
+    my_bold <- ifelse(!is.na(d$p) & d$p <= 0.05, "**", "")
+    for (col in bolded) {
+      out[[col]] <- tagger(out[[col]], my_bold)
+    }
+  }
+
+  # The note: each kind's sentences (repeats dropped), the definitions of the
+  # effect sizes, and the stars or bold
+  sentences <- unique(unlist(purrr::map(blocks, \(b) {
+    r <- b$record
+    r$abbreviations <- character(0)
+    r$starred <- FALSE
+    r$bolded <- FALSE
+    htest_note_sentences(r)
+  })))
+  abbreviations <- unlist(purrr::map(blocks, \(b) b$record$abbreviations))
+  abbreviations <- abbreviations[!startsWith(names(abbreviations), "CI")]
+  abbreviations <- abbreviations[!duplicated(names(abbreviations))]
+  if (!all(ci_missing)) {
+    abbreviations <- c(abbreviations, CI = "confidence interval for the effect size")
+  }
+  attr(out, "apa_note") <- list(
+    table = "htest_stack",
+    sentences = c(
+      sentences,
+      abbreviation_sentence(abbreviations),
+      probability_note_sentences(is_starred, is_bolded)
+    )
+  )
+  # Every column is already formatted
+  attr(out, "no_format_columns") <- colnames(out)
+  as_apa7_tbl(labels_formatted(out))
+}

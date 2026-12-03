@@ -18,7 +18,7 @@ Last reviewed: 2026-12-02
 
 Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, because `htest` objects don't keep their data, so `effectsize` can't reliably find it (the formula interface never works, and Cohen's *d* silently falls back to an approximation from *t*).
 
-- [ ] Stack different kinds of tests in one table (list method)
+- [x] Stack different kinds of tests in one table (done 2026-12-03: a list of formulas named by test, or `htest` objects of different kinds; one row per test with shared columns, recorded as TAB-8)
 
 ### 5. After CRAN
 

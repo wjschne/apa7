@@ -26,8 +26,9 @@ apa_htest(
 \arguments{
 \item{data}{data frame, or test results already computed: an \code{htest}
 object from \code{\link[stats:t.test]{stats::t.test()}}, \code{\link[stats:wilcox.test]{stats::wilcox.test()}}, \code{\link[stats:cor.test]{stats::cor.test()}},
-or \code{\link[stats:chisq.test]{stats::chisq.test()}}, or a list of such objects of the same kind
-(named lists label the rows). See \strong{Test results}.}
+or \code{\link[stats:chisq.test]{stats::chisq.test()}}, or a list of such objects (named lists label
+the rows). Objects of different kinds give one table of different tests
+(see \strong{Different tests in one table}). See \strong{Test results}.}
 
 \item{formula}{two-sided formula with outcome variables on the left and a
 grouping or predictor variable on the right. Several outcomes are joined
@@ -35,7 +36,10 @@ with \code{+} (e.g., \code{mpg + hp ~ am}), and each gets its own row. For one-s
 \emph{t} tests and Wilcoxon signed-rank tests, use \code{1} on the right (e.g.,
 \code{mpg ~ 1}). For paired tests, put each pair of variables in \code{Pair()} with
 \code{1} on the right (e.g., \code{Pair(pre, post) ~ 1}, or
-\code{Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1} for several pairs).}
+\code{Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1} for several pairs).
+
+A list of formulas, named by test (e.g., \code{list(t = mpg + wt ~ am, chisq = vs ~ am, cor = mpg ~ hp)}), gives one table of different tests (see
+\strong{Different tests in one table}). Unnamed formulas use \code{test}.}
 
 \item{test}{type of test:
 \itemize{
@@ -138,6 +142,29 @@ approximated from \emph{t}.
 Use \code{\link[=apa_note]{apa_note()}} to write a table note that says which tests were done, how
 the effect size was computed, and what the abbreviations stand for.
 }
+\section{Different tests in one table}{
+
+A list of formulas named by test, or a list of \code{htest} objects of different
+kinds, gives one table with a row for each test, in the order given. Since
+the kinds of tests report different statistics, the table has the same
+columns for every test: the variable, the test (which names its
+statistic, e.g., "Welch's \emph{t}" or "\eqn{\chi^2}{chi-square}"), the
+statistic, its degrees of freedom, the \emph{p}-value, the effect size (named in
+each row), its value, and its confidence interval. Correlations show the
+correlation with its degrees of freedom rather than their \emph{t} statistic,
+and Wilcoxon tests have no degrees of freedom. Descriptive statistics
+differ by kind, so they are left out; use \code{\link[=apa_descriptives]{apa_descriptives()}}, or a table
+of one kind of test, for them.
+
+The numbers are those of the tables of one kind of test. \code{effect_size}
+applies to the tests it concerns (e.g., \code{"hedges_g"} to \emph{t} tests), and the
+others show their default effect size. Other arguments (e.g., \code{ci},
+\code{labels}, and those passed to the tests in \code{...}) apply to every test.
+Stars and bold (\code{starred} and \code{bolded}) can be added to \code{"p"},
+\code{"Statistic"}, or \code{"Value"}. \code{\link[=apa_note]{apa_note()}} combines the sentences of each
+kind of test.
+}
+
 \section{Test results}{
 
 \code{htest} objects keep the test statistic, its degrees of freedom, and the
@@ -199,6 +226,15 @@ apa_htest(list(
   Weight = cor.test(d$mpg, d$wt),
   Displacement = cor.test(d$mpg, d$disp)
 ))
+
+# Different tests in one table
+tbl_mixed <- apa_htest(d, list(
+  t = mpg + qsec ~ am,
+  chisq = vs ~ am,
+  cor = mpg ~ wt
+))
+tbl_mixed
+apa_note(tbl_mixed)
 }
 \references{
 Lakens, D. (2013). Calculating and reporting effect sizes to facilitate

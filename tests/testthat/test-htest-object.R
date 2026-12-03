@@ -79,10 +79,9 @@ test_that("Wilcoxon test objects have no effect size; unsupported tests give err
   expect_equal(colnames(result), c("Variable", "*W*", "*p*"))
   expect_match(apa_note(result), "do not include the sample sizes", fixed = TRUE)
   expect_error(apa_htest(wt, effect_size = "rank_biserial"), "No effect size")
-  expect_error(
-    apa_htest(list(t.test(d_mt$mpg), cor.test(d_mt$mpg, d_mt$wt))),
-    "same kind"
-  )
+  # Objects of different kinds are stacked in one table (TAB-8)
+  mixed <- apa_htest(list(t.test(d_mt$mpg), cor.test(d_mt$mpg, d_mt$wt)))
+  expect_equal(mixed$Test, c("One-sample *t*", "Pearson's *r*"))
   expect_error(apa_htest(fisher.test(table(d_mt$vs, d_mt$am))), "does not support")
   expect_error(apa_htest(t.test(d_mt$mpg), effect_size = "hedges_g"), "must be")
   # The data interface still works

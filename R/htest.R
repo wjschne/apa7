@@ -12,8 +12,9 @@
 #'
 #' @param data data frame, or test results already computed: an `htest`
 #'   object from [stats::t.test()], [stats::wilcox.test()], [stats::cor.test()],
-#'   or [stats::chisq.test()], or a list of such objects of the same kind
-#'   (named lists label the rows). See **Test results**.
+#'   or [stats::chisq.test()], or a list of such objects (named lists label
+#'   the rows). Objects of different kinds give one table of different tests
+#'   (see **Different tests in one table**). See **Test results**.
 #' @param formula two-sided formula with outcome variables on the left and a
 #'   grouping or predictor variable on the right. Several outcomes are joined
 #'   with `+` (e.g., `mpg + hp ~ am`), and each gets its own row. For one-sample
@@ -21,6 +22,10 @@
 #'   `mpg ~ 1`). For paired tests, put each pair of variables in `Pair()` with
 #'   `1` on the right (e.g., `Pair(pre, post) ~ 1`, or
 #'   `Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1` for several pairs).
+#'
+#'   A list of formulas, named by test (e.g., `list(t = mpg + wt ~ am, chisq
+#'   = vs ~ am, cor = mpg ~ hp)`), gives one table of different tests (see
+#'   **Different tests in one table**). Unnamed formulas use `test`.
 #' @param test type of test:
 #'
 #'   * `"t"`: *t* test comparing the means of two groups (Welch's test unless
@@ -96,6 +101,27 @@
 #' Use [apa_note()] to write a table note that says which tests were done, how
 #' the effect size was computed, and what the abbreviations stand for.
 #'
+#' @section Different tests in one table:
+#' A list of formulas named by test, or a list of `htest` objects of different
+#' kinds, gives one table with a row for each test, in the order given. Since
+#' the kinds of tests report different statistics, the table has the same
+#' columns for every test: the variable, the test (which names its
+#' statistic, e.g., "Welch's *t*" or "\eqn{\chi^2}{chi-square}"), the
+#' statistic, its degrees of freedom, the *p*-value, the effect size (named in
+#' each row), its value, and its confidence interval. Correlations show the
+#' correlation with its degrees of freedom rather than their *t* statistic,
+#' and Wilcoxon tests have no degrees of freedom. Descriptive statistics
+#' differ by kind, so they are left out; use [apa_descriptives()], or a table
+#' of one kind of test, for them.
+#'
+#' The numbers are those of the tables of one kind of test. `effect_size`
+#' applies to the tests it concerns (e.g., `"hedges_g"` to *t* tests), and the
+#' others show their default effect size. Other arguments (e.g., `ci`,
+#' `labels`, and those passed to the tests in `...`) apply to every test.
+#' Stars and bold (`starred` and `bolded`) can be added to `"p"`,
+#' `"Statistic"`, or `"Value"`. [apa_note()] combines the sentences of each
+#' kind of test.
+#'
 #' @section Test results:
 #' `htest` objects keep the test statistic, its degrees of freedom, and the
 #' *p*-value, but not the data, so `formula` and the arguments that control
@@ -161,6 +187,15 @@
 #'   Weight = cor.test(d$mpg, d$wt),
 #'   Displacement = cor.test(d$mpg, d$disp)
 #' ))
+#'
+#' # Different tests in one table
+#' tbl_mixed <- apa_htest(d, list(
+#'   t = mpg + qsec ~ am,
+#'   chisq = vs ~ am,
+#'   cor = mpg ~ wt
+#' ))
+#' tbl_mixed
+#' apa_note(tbl_mixed)
 apa_htest <- function(
   data,
   formula,
@@ -181,6 +216,12 @@ apa_htest <- function(
 ) {
   # Test results that were already computed
   if (inherits(data, "htest") || is_htest_list(data)) {
+    tests <- if (inherits(data, "htest")) list(data) else data
+    kinds <- purrr::map_chr(tests, htest_kind)
+    # Different kinds of tests are stacked in one table
+    if (length(unique(kinds)) > 1) {
+      return(htest_stack_objects(tests, kinds, effect_size, ci, starred, bolded, column_formats))
+    }
     return(htest_from_objects(
       data,
       effect_size = effect_size,
@@ -195,6 +236,31 @@ apa_htest <- function(
 
   if (!is.data.frame(data)) {
     cli::cli_abort("{.arg data} must be a data frame, not {.obj_type_friendly {data}}.")
+  }
+  # A list of formulas, one for each kind of test, gives one stacked table
+  if (is.list(formula) && !inherits(formula, "formula")) {
+    return(htest_stack_formulas(
+      data,
+      formula,
+      test = test,
+      effect_size = effect_size,
+      args = c(
+        list(
+          ci = ci,
+          var_equal = var_equal,
+          mu = mu,
+          method = method,
+          descriptives = FALSE,
+          pair_labels = pair_labels,
+          format_variable_names = format_variable_names,
+          labels = labels,
+          starred = starred,
+          bolded = bolded,
+          column_formats = column_formats
+        ),
+        list(...)
+      )
+    ))
   }
   if (!inherits(formula, "formula") || length(formula) != 3) {
     cli::cli_abort(c(
@@ -324,6 +390,14 @@ apa_htest <- function(
     starred = record$starred,
     bolded = record$bolded
   )
+  if (isTRUE(the$htest_keep_raw)) {
+    attr(d_new, "apa7_htest_raw") <- htest_raw(
+      d,
+      htest_formula_kind(test, paired, one_sample, var_equal, method),
+      formatted,
+      attr(d_new, "apa_note", exact = TRUE)
+    )
+  }
   as_apa7_tbl(labels_formatted(d_new))
 }
 

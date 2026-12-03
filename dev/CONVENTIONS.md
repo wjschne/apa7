@@ -219,6 +219,19 @@ can refit it, a row in the table in the Details of `apa_parameters()`, and a
 test of its default rows. *Checked* (a test covers the default rows of each
 kind of model).
 
+**TAB-8: Tables of different kinds of results share columns, one row per
+result.** When results that report different statistics go in one table
+(e.g., `apa_htest()` with a list of formulas or of `htest` objects of
+different kinds), each result gets a row, in the order given, and every
+row has the same columns: what was tested, the kind of result (naming its
+statistic), the statistic, its *df*, *p*, the effect size named in its own
+column, its value, and its interval. Values are formatted row by row (e.g.,
+no leading zero for bounded effect sizes, FMT-3) and then lined up on the
+decimal point. Columns whose meaning would change from row to row (e.g.,
+descriptive statistics) are left out. The numbers come from the code that
+makes the table of one kind (`htest_raw()`), never from a second
+computation, and the note combines each kind's sentences, without repeats.
+
 ## Formatting values
 
 **FMT-1: Numbers are decimal-aligned.**
