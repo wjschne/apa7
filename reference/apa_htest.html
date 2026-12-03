@@ -85,6 +85,7 @@ effect sizes are computed from the data with the effectsize package (e.g.,
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pearson"</span>, <span class="st">"spearman"</span>, <span class="st">"kendall"</span><span class="op">)</span>,</span>
 <span>  descriptives <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  pair_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
@@ -178,6 +179,13 @@ variable of each pair, used as the headings above their descriptive
 statistics (e.g., <code>c("Pretest", "Posttest")</code>). If <code>NULL</code> (default), the
 headings are the variable names when there is one pair, and "First" and
 "Second" otherwise.</p></dd>
+
+
+<dt id="arg-format-variable-names">format_variable_names<a class="anchor" aria-label="anchor" href="#arg-format-variable-names"></a></dt>
+<dd><p>if <code>TRUE</code> (default), code-like variable
+names are formatted with the <code>Parameter</code> column format (e.g.,
+<code>life_satisfaction</code> becomes "Life satisfaction"). Set to <code>FALSE</code> to show
+names without labels exactly as they are.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>

@@ -74,9 +74,9 @@ apa_parameters(fit)
 #> # A tibble: 3 × 6
 #>   Variable `*B*` `*SE*` `&beta;` `*t*(29)` `*p*`
 #>   <chr>    <chr> <chr>  <chr>    <chr>     <chr>
-#> 1 Constant 39.69 1.71    .00     23.14     <.001
-#> 2 Cyl      −1.51 0.41   −.45     −3.64      .001
-#> 3 Wt       −3.19 0.76   −.52     −4.22     <.001
+#> 1 Constant 39.69 1.71   ""       23.14     <.001
+#> 2 Cyl      −1.51 0.41   "−.45"   −3.64      .001
+#> 3 Wt       −3.19 0.76   "−.52"   −4.22     <.001
 
 # It is still a tibble, so it can be post-processed
 apa_parameters(fit) |>

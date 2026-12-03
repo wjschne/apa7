@@ -112,9 +112,9 @@ explicitly, which always returns a flextable.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `*B*` `*SE*` `&amp;beta;` `*t*(29)` `*p*`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant 39.69 1.71    .00     23.14     &lt;.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Cyl      −1.51 0.41   −.45     −3.64      .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Wt       −3.19 0.76   −.52     −4.22     &lt;.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant 39.69 1.71   <span style="color: #949494;">""</span>       23.14     &lt;.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Cyl      −1.51 0.41   <span style="color: #949494;">"</span>−.45<span style="color: #949494;">"</span>   −3.64      .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Wt       −3.19 0.76   <span style="color: #949494;">"</span>−.52<span style="color: #949494;">"</span>   −4.22     &lt;.001</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># It is still a tibble, so it can be post-processed</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>

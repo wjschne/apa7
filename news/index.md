@@ -41,6 +41,15 @@
   (now “Self esteem”) and `self.esteem` stayed “Self.esteem”. Item codes
   such as A1 and names written for display are unchanged. Use
   `format_variable_names = FALSE` or `labels` to choose the names.
+- The constant’s standardized coefficient (*β*) is left blank in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  tables of linear, generalized linear, and multivariate models, and in
+  lists of them. It is 0 by construction (its column of the model matrix
+  has an *SD* of 0), and the “.00” shown before read as an estimate.
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  gains `format_variable_names = TRUE`, as in the other table functions.
+  Use `format_variable_names = FALSE` to show variable names without
+  labels exactly as they are. Before, names were always formatted.
 - `apa_collinearity(flag = )` judges terms with more than 1 *df* (e.g.,
   factors with three or more levels) by *GVIF*^(1/*df*), which is on the
   scale of the *VIF* of a 1-*df* term, as

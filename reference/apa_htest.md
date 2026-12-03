@@ -23,6 +23,7 @@ apa_htest(
   method = c("pearson", "spearman", "kendall"),
   descriptives = TRUE,
   pair_labels = NULL,
+  format_variable_names = TRUE,
   labels = NULL,
   starred = NA,
   bolded = NA,
@@ -127,6 +128,13 @@ apa_htest(
   `c("Pretest", "Posttest")`). If `NULL` (default), the headings are the
   variable names when there is one pair, and "First" and "Second"
   otherwise.
+
+- format_variable_names:
+
+  if `TRUE` (default), code-like variable names are formatted with the
+  `Parameter` column format (e.g., `life_satisfaction` becomes "Life
+  satisfaction"). Set to `FALSE` to show names without labels exactly as
+  they are.
 
 - labels:
 
