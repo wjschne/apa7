@@ -310,7 +310,8 @@ apa_parameters.lavaan <- function(
   if (multigroup) {
     record$group_n <- stats::setNames(nobs, group_labels)
     record$group_equal <- options$group.equal
-    record$group_partial <- options$group.partial
+    # Labeled now, while the call's labels are in effect (FMT-9)
+    record$group_partial <- lavaan_partial_label(options$group.partial)
     record$cross_group_defined <- cross_group_defined && groups == "columns"
     record$first_group <- group_labels[1]
   }
@@ -814,7 +815,7 @@ group_equal_sentences <- function(record) {
     sentence <- paste0(
       sentence,
       ", except ",
-      and_list(lavaan_partial_label(record$group_partial))
+      and_list(record$group_partial)
     )
   }
   sentences <- paste0(sentence, ".")

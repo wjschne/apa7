@@ -275,7 +275,9 @@ tables call `local_call_labels(labels, column_formats)` first, which puts
 the call's labels in effect until the function returns;
 `variable_name_formatter()` reads the labels in effect
 (`active_labels()`), so every helper and note that formats names uses
-them. Never look up labels by hand.
+them. Never look up labels by hand. Format names for notes when the table
+is made and store the formatted text in the `apa_note` attribute: by the
+time `apa_note()` runs, the call's labels are no longer in effect.
 *Why:* a label set once should appear in every table and note.
 ## Table notes and citations
 

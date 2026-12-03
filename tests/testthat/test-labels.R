@@ -157,3 +157,17 @@ test_that("lavaan tables and notes name variables by their labels", {
 test_that("invalid labels give a clear error in model tables", {
   expect_error(apa_parameters(lm(mpg ~ wt, d_lab), labels = "Weight"), "named by the variables")
 })
+
+test_that("notes formatted after the call still use the call's labels", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "vis =~ x1 + x2 + x3",
+    data = lavaan::HolzingerSwineford1939,
+    group = "school",
+    group.equal = "loadings",
+    group.partial = "vis=~x3"
+  )
+  tbl <- apa_parameters(fit, standardize = FALSE, labels = c(vis = "Visual ability", x3 = "Lozenges"))
+  # apa_note() runs after apa_parameters() has returned
+  expect_match(apa_note(tbl), "except Visual ability → Lozenges", fixed = TRUE)
+})
