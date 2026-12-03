@@ -83,6 +83,24 @@
   combines the sentences of each kind. Descriptive statistics are left
   out, since they differ by kind.
 
+### New models
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  supports causal mediation analyses fit with
+  [`mediation::mediate()`](https://rdrr.io/pkg/mediation/man/mediate.html):
+  the indirect effect (ACME), the direct effect (ADE), the total effect,
+  and the proportion mediated, each with its confidence interval and
+  *p*-value. Effects that differ between the treatment and control
+  conditions (e.g., with a logistic outcome model or a
+  treatment-by-mediator interaction) are averaged over them, or shown
+  for each with `conditions = "separate"`.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the treatment, mediator, and outcome, the values compared, how
+  the intervals were computed (quasi-Bayesian or bootstrap), and *N*,
+  and cites Imai et al. (2010) and Tingley et al. (2014). A new article,
+  “Mediation”, shows this approach and mediation as defined parameters
+  of a lavaan model, with the same data.
+
 ### Table notes and citations
 
 - The scale sentence of
@@ -152,6 +170,15 @@
 
 ### Other improvements and bug fixes
 
+- [`matrix_display()`](https://wjschne.github.io/apa7/reference/matrix_display.md)
+  returns an object of class `apa7_latex` rather than `latex`, a class
+  that other packages use too. When `Hmisc` was loaded (e.g., by the
+  `mediation` package), printing the result gave the error “\$ operator
+  is invalid for atomic vectors”, and apa7’s `knit_print()` method would
+  have displayed `Hmisc`’s own `latex` objects. The result is displayed
+  the same way in documents, and is printed as LaTeX in the console.
+- `matrix_display(include_names = FALSE)` works. Before, it always gave
+  an error.
 - The documentation of
   [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)’s
   `"SE_factor"` column says that it is *GVIF*^(1/(2*df*)) for terms with

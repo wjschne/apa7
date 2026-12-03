@@ -27,6 +27,7 @@
     <li><a class="dropdown-item" href="../articles/htest.html">Hypothesis Tests</a></li>
     <li><a class="dropdown-item" href="../articles/lavaan.html">Structural Equation Model Tables</a></li>
     <li><a class="dropdown-item" href="../articles/marginal-means.html">Estimated Marginal Means, Contrasts, and Simple Slopes</a></li>
+    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation</a></li>
     <li><a class="dropdown-item" href="../articles/meta-analysis.html">Meta-Analysis Tables</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel.html">Multilevel Model Tables</a></li>
     <li><a class="dropdown-item" href="../articles/regression.html">Regression Analysis Tables</a></li>
@@ -77,15 +78,27 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>character</p>
+    <p>character string of LaTeX, with class <code>apa7_latex</code>, which is
+displayed as a math block in Quarto and R Markdown documents and printed
+as LaTeX in the console</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">matrix_display</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "\\begin{array}{c c}\n&amp; \\begin{array} {@{} c c @{}}\n    \n  \\end{array}\\\\\n\\begin{array}{c}\n  \n\\end{array}\\hspace{-1em} &amp;\n\\left[\n \\begin{array} {@{} c c @{}}\n    1 &amp; 0\\\\\n    0 &amp; 1\n  \\end{array}\\right]\n\\end{array}"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "latex"     "character"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \begin{array}{c c}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &amp; \begin{array} {@{} c c @{}}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   \end{array}\\</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \begin{array}{c}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \end{array}\hspace{-1em} &amp;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \left[</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  \begin{array} {@{} c c @{}}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1 &amp; 0\\</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     0 &amp; 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   \end{array}\right]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \end{array}</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

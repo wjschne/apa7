@@ -27,13 +27,25 @@ matrix_display(x, bracket = c("[", "(", "|", ""), include_names = TRUE)
 
 ## Value
 
-character
+character string of LaTeX, with class `apa7_latex`, which is displayed
+as a math block in Quarto and R Markdown documents and printed as LaTeX
+in the console
 
 ## Examples
 
 ``` r
 matrix_display(diag(2))
-#> [1] "\\begin{array}{c c}\n& \\begin{array} {@{} c c @{}}\n    \n  \\end{array}\\\\\n\\begin{array}{c}\n  \n\\end{array}\\hspace{-1em} &\n\\left[\n \\begin{array} {@{} c c @{}}\n    1 & 0\\\\\n    0 & 1\n  \\end{array}\\right]\n\\end{array}"
-#> attr(,"class")
-#> [1] "latex"     "character"
+#> \begin{array}{c c}
+#> & \begin{array} {@{} c c @{}}
+#>     
+#>   \end{array}\\
+#> \begin{array}{c}
+#>   
+#> \end{array}\hspace{-1em} &
+#> \left[
+#>  \begin{array} {@{} c c @{}}
+#>     1 & 0\\
+#>     0 & 1
+#>   \end{array}\right]
+#> \end{array}
 ```

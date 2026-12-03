@@ -160,6 +160,19 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'mediate'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "CI", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  conditions = c("average", "separate"),
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'rma'
 apa_parameters(
   fit,
@@ -618,6 +631,15 @@ apa_parameters(
   groups side by side, each under a column spanner, and `"rows"` stacks
   them, each under a heading row.
 
+- conditions:
+
+  for
+  [`mediation::mediate()`](https://rdrr.io/pkg/mediation/man/mediate.html)
+  objects whose effects differ between the treatment and control
+  conditions, `"average"` (default) for effects averaged over the
+  conditions, or `"separate"` for the effects in each condition. Effects
+  that do not differ are shown once either way.
+
 - studies:
 
   for meta-analyses
@@ -848,6 +870,23 @@ equal across groups (`group.equal`), and any exceptions
 differ across groups, because standardization uses each group's
 variances.
 
+For causal mediation analyses fit with
+[`mediation::mediate()`](https://rdrr.io/pkg/mediation/man/mediate.html),
+the table shows the indirect effect (the average causal mediation
+effect, ACME), the direct effect (the average direct effect, ADE), the
+total effect, and the proportion of the total effect that is mediated,
+each with its confidence interval and *p*-value from the simulations
+(quasi-Bayesian or bootstrap). When the indirect and direct effects
+differ between the treatment and control conditions (e.g., with a
+treatment-by-mediator interaction, or a logistic outcome model), they
+are averaged over the conditions by default; `conditions = "separate"`
+shows them for each condition.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the treatment, mediator, and outcome, the treatment and control
+values compared, how the confidence intervals were computed, and *N*.
+For mediation estimated as defined parameters of a structural equation
+model (e.g., `indirect := a*b` in lavaan), see the `lavaan` method.
+
 For meta-analyses fit with
 [`metafor::rma()`](https://wviechtb.github.io/metafor/reference/rma.uni.html)
 (random-effects or equal-effects models, without or with moderators),
@@ -1049,6 +1088,15 @@ generalized linear models. *Biometrika, 73*(1), 13–22.
 Pan, W. (2001). Akaike's information criterion in generalized estimating
 equations. *Biometrics, 57*(1), 120–125.
 [doi:10.1111/j.0006-341X.2001.00120.x](https://doi.org/10.1111/j.0006-341X.2001.00120.x)
+
+Imai, K., Keele, L., & Tingley, D. (2010). A general approach to causal
+mediation analysis. *Psychological Methods, 15*(4), 309–334.
+[doi:10.1037/a0020761](https://doi.org/10.1037/a0020761)
+
+Tingley, D., Yamamoto, T., Hirose, K., Keele, L., & Imai, K. (2014).
+mediation: R package for causal mediation analysis. *Journal of
+Statistical Software, 59*(5).
+[doi:10.18637/jss.v059.i05](https://doi.org/10.18637/jss.v059.i05)
 
 Cheung, M. W.-L. (2014). Modeling dependent effect sizes with
 three-level meta-analyses: A structural equation modeling approach.

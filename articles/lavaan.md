@@ -511,7 +511,9 @@ indicators are allowed to correlate.
 In this model, industrialization affects democracy in 1965 directly
 (*c*′) and indirectly, through democracy in 1960 (*a* × *b*). The labels
 `a`, `b`, and `c` name the paths, and `:=` defines the indirect and
-total effects from them.
+total effects from them. The [mediation
+article](https://wjschne.github.io/apa7/articles/mediation.md) compares
+this approach with causal mediation analysis, using observed variables.
 
 ``` r
 

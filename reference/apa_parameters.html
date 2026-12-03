@@ -27,6 +27,7 @@
     <li><a class="dropdown-item" href="../articles/htest.html">Hypothesis Tests</a></li>
     <li><a class="dropdown-item" href="../articles/lavaan.html">Structural Equation Model Tables</a></li>
     <li><a class="dropdown-item" href="../articles/marginal-means.html">Estimated Marginal Means, Contrasts, and Simple Slopes</a></li>
+    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation</a></li>
     <li><a class="dropdown-item" href="../articles/meta-analysis.html">Meta-Analysis Tables</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel.html">Multilevel Model Tables</a></li>
     <li><a class="dropdown-item" href="../articles/regression.html">Regression Analysis Tables</a></li>
@@ -46,7 +47,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model parameters in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 11 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 12 more</small>
       <div class="d-none name"><code>apa_parameters.Rd</code></div>
     </div>
 
@@ -207,6 +208,19 @@
 <span>  thresholds <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"columns"</span>, <span class="st">"rows"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'mediate'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"CI"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  conditions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"average"</span>, <span class="st">"separate"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -591,6 +605,13 @@ for each pair of occasions.</p></dd>
 <dd><p>for multiple-group <code>lavaan</code> models, <code>"columns"</code> (default) shows the groups side by side, each under a column spanner, and <code>"rows"</code> stacks them, each under a heading row.</p></dd>
 
 
+<dt id="arg-conditions">conditions<a class="anchor" aria-label="anchor" href="#arg-conditions"></a></dt>
+<dd><p>for <code><a href="https://rdrr.io/pkg/mediation/man/mediate.html" class="external-link">mediation::mediate()</a></code> objects whose effects differ
+between the treatment and control conditions, <code>"average"</code> (default) for
+effects averaged over the conditions, or <code>"separate"</code> for the effects in
+each condition. Effects that do not differ are shown once either way.</p></dd>
+
+
 <dt id="arg-studies">studies<a class="anchor" aria-label="anchor" href="#arg-studies"></a></dt>
 <dd><p>for meta-analyses (<code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma()</a></code>), if <code>TRUE</code>, the table
 has a row for each study (its effect size, confidence interval, and
@@ -713,6 +734,20 @@ of the terms added to the previous model (from geepack's <code><a href="https://
 by QIC, because GEE models have no likelihood.</p>
 <p>For structural equation models and confirmatory factor analyses fit with <code>lavaan</code>, estimates come from <code><a href="https://rdrr.io/pkg/lavaan/man/standardizedSolution.html" class="external-link">lavaan::standardizedSolution()</a></code> (<code>standardize = TRUE</code>, default) or <code><a href="https://rdrr.io/pkg/lavaan/man/parameterEstimates.html" class="external-link">lavaan::parameterEstimates()</a></code> (<code>standardize = FALSE</code>). Each kind of parameter is introduced by a heading row: "Factor loadings" (e.g., Visual \(\rightarrow\) x1), "Regressions" (e.g., Speed \(\leftarrow\) Visual), "Correlations" (or "Covariances", if unstandardized; e.g., Visual \(\leftrightarrow\) Textual), and "Defined parameters" (e.g., indirect effects defined with <code>:=</code>), followed, if requested, by variances, intercepts, and thresholds. The default columns are the estimate, its standard error, and its <em>p</em>-value; <code>"z"</code>, <code>"CI"</code>, and (with <code>standardize = TRUE</code>) <code>"Coefficient"</code> for unstandardized estimates can be added to <code>predictor_parameters</code>. Unstandardized parameters fixed to set the scale of a factor (e.g., marker loadings fixed at 1) are not tested. Variable names are shown as written in the model, with the first letter capitalized and underscores replaced by spaces.</p>
 <p>For multiple-group models (e.g., <code>group = "school"</code>), the groups are shown side by side by default, with one row for each parameter and a column spanner for each group, so that the groups can be compared row by row. With <code>groups = "rows"</code>, each group has a heading row, with the kinds of parameters indented below it. A defined parameter that uses the labels of one group is shown with that group. One that combines groups (e.g., the difference between two groups' paths) is shown in the first group's columns, or under an "Across groups" heading. <code><a href="apa_note.html">apa_note()</a></code> gives the size of each group and names the parameters constrained to be equal across groups (<code>group.equal</code>), and any exceptions (<code>group.partial</code>). Standardized estimates of equal parameters can still differ across groups, because standardization uses each group's variances.</p>
+<p>For causal mediation analyses fit with <code><a href="https://rdrr.io/pkg/mediation/man/mediate.html" class="external-link">mediation::mediate()</a></code>, the table
+shows the indirect effect (the average causal mediation effect, ACME), the
+direct effect (the average direct effect, ADE), the total effect, and the
+proportion of the total effect that is mediated, each with its confidence
+interval and <em>p</em>-value from the simulations (quasi-Bayesian or bootstrap).
+When the indirect and direct effects differ between the treatment and
+control conditions (e.g., with a treatment-by-mediator interaction, or a
+logistic outcome model), they are averaged over the conditions by
+default; <code>conditions = "separate"</code> shows them for each condition.
+<code><a href="apa_note.html">apa_note()</a></code> names the treatment, mediator, and outcome, the treatment
+and control values compared, how the confidence intervals were computed,
+and <em>N</em>. For mediation estimated as defined parameters of a structural
+equation model (e.g., <code>indirect := a*b</code> in lavaan), see the <code>lavaan</code>
+method.</p>
 <p>For meta-analyses fit with <code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma()</a></code> (random-effects or
 equal-effects models, without or with moderators), the table of a model
 without moderators has a row for each study, labeled by the study labels
@@ -817,6 +852,12 @@ generalized linear models. <em>Biometrika, 73</em>(1), 13–22.
 <p>Pan, W. (2001). Akaike's information criterion in generalized estimating
 equations. <em>Biometrics, 57</em>(1), 120–125.
 <a href="https://doi.org/10.1111/j.0006-341X.2001.00120.x" class="external-link">doi:10.1111/j.0006-341X.2001.00120.x</a></p>
+<p>Imai, K., Keele, L., &amp; Tingley, D. (2010). A general approach to causal
+mediation analysis. <em>Psychological Methods, 15</em>(4), 309–334.
+<a href="https://doi.org/10.1037/a0020761" class="external-link">doi:10.1037/a0020761</a></p>
+<p>Tingley, D., Yamamoto, T., Hirose, K., Keele, L., &amp; Imai, K. (2014).
+mediation: R package for causal mediation analysis. <em>Journal of
+Statistical Software, 59</em>(5). <a href="https://doi.org/10.18637/jss.v059.i05" class="external-link">doi:10.18637/jss.v059.i05</a></p>
 <p>Cheung, M. W.-L. (2014). Modeling dependent effect sizes with
 three-level meta-analyses: A structural equation modeling approach.
 <em>Psychological Methods, 19</em>(2), 211–229. <a href="https://doi.org/10.1037/a0032968" class="external-link">doi:10.1037/a0032968</a></p>
@@ -1022,6 +1063,25 @@ in Medicine, 11</em>(14–15), 1871–1879. <a href="https://doi.org/10.1002/sim
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>  Visual → … <span style="color: #949494;">"</span>.48<span style="color: #949494;">"</span>            <span style="color: #949494;">"</span>0.07<span style="color: #949494;">"</span>         <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span>       <span style="color: #949494;">"</span>.52<span style="color: #949494;">"</span>               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>  Visual → … <span style="color: #949494;">"</span>.72<span style="color: #949494;">"</span>            <span style="color: #949494;">"</span>0.08<span style="color: #949494;">"</span>         <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span>       <span style="color: #949494;">"</span>.77<span style="color: #949494;">"</span>               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: `Grant-White_*SE*` &lt;chr&gt;, `Grant-White_*p*` &lt;chr&gt;</span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"mediation"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="co"># Does a job-search intervention reduce depression by raising</span></span></span>
+<span class="r-in"><span>  <span class="co"># job-search self-efficacy?</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">jobs</span>, package <span class="op">=</span> <span class="st">"mediation"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">fit_m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">job_seek</span> <span class="op">~</span> <span class="va">treat</span> <span class="op">+</span> <span class="va">econ_hard</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">jobs</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">fit_y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">depress2</span> <span class="op">~</span> <span class="va">treat</span> <span class="op">+</span> <span class="va">job_seek</span> <span class="op">+</span> <span class="va">econ_hard</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">jobs</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">med</span> <span class="op">&lt;-</span> <span class="fu">mediation</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/mediation/man/mediate.html" class="external-link">mediate</a></span><span class="op">(</span><span class="va">fit_m</span>, <span class="va">fit_y</span>, treat <span class="op">=</span> <span class="st">"treat"</span>, mediator <span class="op">=</span> <span class="st">"job_seek"</span>, sims <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_parameters</span><span class="op">(</span><span class="va">med</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable            Effect `95% CI`      `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Indirect effect     −0.02  [−0.04, 0.01] .22  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Direct effect       −0.05  [−0.13, 0.06] .34  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Total effect        −0.06  [−0.15, 0.03] .22  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Proportion mediated  0.21  [−2.60, 1.28] .28  </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"metafor"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
