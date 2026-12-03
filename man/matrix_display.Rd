@@ -14,7 +14,9 @@ matrix_display(x, bracket = c("[", "(", "|", ""), include_names = TRUE)
 \item{include_names}{if \code{TRUE} (default), the matrix's row and column names are displayed above and to the left of the matrix}
 }
 \value{
-character
+character string of LaTeX, with class \code{apa7_latex}, which is
+displayed as a math block in Quarto and R Markdown documents and printed
+as LaTeX in the console
 }
 \description{
 Display latex matrices
