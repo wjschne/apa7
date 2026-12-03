@@ -1089,6 +1089,19 @@ displayed below the residual *SD*, and
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 names the structures.
 
+## Other models
+
+Each method was built and tested for particular kinds of models. A model
+of another class that inherits a method (e.g., a model that is also a
+`glm`) gets that method's table with a warning, once per session,
+because its labels, tests, or note may not fit the model; check the
+table before reporting it. Objects that no method handles give an error.
+When the easystats packages support the model, the error suggests a
+basic table without an apa7 note
+(`parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable()`).
+To ask for support of a model, open an issue at
+<https://github.com/wjschne/apa7/issues>.
+
 ## References
 
 Ferrari, S. L. P., & Cribari-Neto, F. (2004). Beta regression for

@@ -89,6 +89,8 @@
 <div class="section level3">
 <h3 id="other-improvements-and-bug-fixes-development-version">Other improvements and bug fixes<a class="anchor" aria-label="anchor" href="#other-improvements-and-bug-fixes-development-version"></a></h3>
 <ul><li>
+<code><a href="../reference/apa_parameters.html">apa_parameters()</a></code>, <code><a href="../reference/apa_performance.html">apa_performance()</a></code>, and <code><a href="../reference/apa_anova.html">apa_anova()</a></code> warn, once per session, when a model inherits a method that apa7 has not checked for its class (e.g., a model that is also a <code>glm</code> or a <code>gam</code>), because the table’s labels, tests, or note may not fit it. Before, such models got the other model’s table without a warning. Objects that no method handles give a clear error instead of R’s “no applicable method”; when the easystats packages support the model, the error suggests a basic table, <code>parameters::model_parameters(fit) |&gt; apa_format_columns() |&gt; apa_flextable()</code>.</li>
+<li>
 <code><a href="../reference/matrix_display.html">matrix_display()</a></code> returns an object of class <code>apa7_latex</code> rather than <code>latex</code>, a class that other packages use too. When <code>Hmisc</code> was loaded (e.g., by the <code>mediation</code> package), printing the result gave the error “$ operator is invalid for atomic vectors”, and apa7’s <code>knit_print()</code> method would have displayed <code>Hmisc</code>’s own <code>latex</code> objects. The result is displayed the same way in documents, and is printed as LaTeX in the console.</li>
 <li>
 <code>matrix_display(include_names = FALSE)</code> works. Before, it always gave an error.</li>

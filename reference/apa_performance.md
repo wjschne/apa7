@@ -309,6 +309,19 @@ labeled in a `Model` column by the list's names (or "Model 1", "Model
 2", ... for unnamed elements). If `metrics` is `NULL` (default), each
 model's default metrics are used.
 
+## Other models
+
+Each method was built and tested for particular kinds of models. A model
+of another class that inherits a method (e.g., a model that is also a
+`glm`) gets that method's table with a warning, once per session,
+because its labels, tests, or note may not fit the model; check the
+table before reporting it. Objects that no method handles give an error.
+When the easystats packages support the model, the error suggests a
+basic table without an apa7 note
+(`performance::model_performance(fit) |> apa_format_columns() |> apa_flextable()`).
+To ask for support of a model, open an issue at
+<https://github.com/wjschne/apa7/issues>.
+
 ## References
 
 McFadden, D. (1974). Conditional logit analysis of qualitative choice

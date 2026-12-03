@@ -299,6 +299,19 @@ ratio tests in <code><a href="apa_performance_comparison.html">apa_performance_c
 <p>For a list of models, each model's metrics are displayed in a row, labeled in a <code>Model</code> column by the list's names (or "Model 1", "Model 2", ... for unnamed elements). If <code>metrics</code> is <code>NULL</code> (default), each model's default metrics are used.</p>
     </div>
     <div class="section level2">
+    <h2 id="other-models">Other models<a class="anchor" aria-label="anchor" href="#other-models"></a></h2>
+
+
+<p>Each method was built and tested for particular kinds of models. A model
+of another class that inherits a method (e.g., a model that is also a
+<code>glm</code>) gets that method's table with a warning, once per session, because
+its labels, tests, or note may not fit the model; check the table before
+reporting it. Objects that no method handles give an error. When the
+easystats packages support the model, the error suggests a basic table
+without an apa7 note (<code>performance::model_performance(fit) |&gt; apa_format_columns() |&gt; apa_flextable()</code>). To ask for support of a model, open an issue at
+<a href="https://github.com/wjschne/apa7/issues" class="external-link">https://github.com/wjschne/apa7/issues</a>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>McFadden, D. (1974). Conditional logit analysis of qualitative choice
 behavior. In P. Zarembka (Ed.), <em>Frontiers in econometrics</em> (pp. 105–142).

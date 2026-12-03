@@ -196,6 +196,18 @@
 
 ### Other improvements and bug fixes
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
+  and
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  warn, once per session, when a model inherits a method that apa7 has
+  not checked for its class (e.g., a model that is also a `glm` or a
+  `gam`), because the table’s labels, tests, or note may not fit it.
+  Before, such models got the other model’s table without a warning.
+  Objects that no method handles give a clear error instead of R’s “no
+  applicable method”; when the easystats packages support the model, the
+  error suggests a basic table,
+  `parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable()`.
 - [`matrix_display()`](https://wjschne.github.io/apa7/reference/matrix_display.md)
   returns an object of class `apa7_latex` rather than `latex`, a class
   that other packages use too. When `Hmisc` was loaded (e.g., by the

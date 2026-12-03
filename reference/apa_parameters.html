@@ -860,6 +860,19 @@ and of events.</p>
 <p>For linear mixed models fit with <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code>, fixed effects are tested with <em>t</em> tests whose degrees of freedom are computed by nlme from the grouping levels at which each effect varies, and random effects are displayed as for <code>lme4</code> models. Parameters of residual correlation structures (<code>correlation</code>, e.g., <code><a href="https://rdrr.io/pkg/nlme/man/corAR1.html" class="external-link">nlme::corAR1()</a></code>) and variance functions (<code>weights</code>, e.g., <code><a href="https://rdrr.io/pkg/nlme/man/varIdent.html" class="external-link">nlme::varIdent()</a></code>) are displayed below the residual <em>SD</em>, and <code><a href="apa_note.html">apa_note()</a></code> names the structures.</p>
     </div>
     <div class="section level2">
+    <h2 id="other-models">Other models<a class="anchor" aria-label="anchor" href="#other-models"></a></h2>
+
+
+<p>Each method was built and tested for particular kinds of models. A model
+of another class that inherits a method (e.g., a model that is also a
+<code>glm</code>) gets that method's table with a warning, once per session, because
+its labels, tests, or note may not fit the model; check the table before
+reporting it. Objects that no method handles give an error. When the
+easystats packages support the model, the error suggests a basic table
+without an apa7 note (<code>parameters::model_parameters(fit) |&gt; apa_format_columns() |&gt; apa_flextable()</code>). To ask for support of a model, open an issue at
+<a href="https://github.com/wjschne/apa7/issues" class="external-link">https://github.com/wjschne/apa7/issues</a>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Ferrari, S. L. P., &amp; Cribari-Neto, F. (2004). Beta regression for
 modelling rates and proportions. <em>Journal of Applied Statistics, 31</em>(7),
