@@ -23,7 +23,7 @@ test_that("GAMs get parametric and smooth terms under headings", {
   expect_equal(colnames(result), c("Variable", "*B*", "*SE*", df_header, "*edf*", "*F*", "*p*"))
   expect_equal(
     result$Variable,
-    c("Parametric terms", "\u2003Constant", "\u2003G\u2013B", "Smooth terms", "\u2003s(X 0)", "\u2003te(X 2, X 3)")
+    c("Parametric terms", "\u2003Constant", "\u2003G\u2013B", "Smooth terms", "\u2003s(X0)", "\u2003te(X2, X3)")
   )
   expect_equal(unpad(result$`*B*`[3]), num(s$p.table["gb", "Estimate"]))
   expect_equal(unpad(result$`*edf*`[5]), num(s$s.table["s(x0)", "edf"]))
@@ -42,7 +42,7 @@ test_that("terms, binomial models, and factor-by smooths", {
   fit <- mgcv::gam(y ~ g + s(x0), data = d, method = "REML")
   smooth <- apa_parameters(fit, terms = "smooth")
   expect_equal(colnames(smooth), c("Variable", "*edf*", "*F*", "*p*"))
-  expect_equal(smooth$Variable, "s(X 0)")
+  expect_equal(smooth$Variable, "s(X0)")
   parametric <- apa_parameters(fit, terms = "parametric")
   expect_false("*edf*" %in% colnames(parametric))
   expect_no_match(apa_note(parametric), "Smooth", fixed = TRUE)
@@ -53,7 +53,7 @@ test_that("terms, binomial models, and factor-by smooths", {
   expect_match(apa_note(binomial), "approximate *&chi;*^2^ tests", fixed = TRUE)
 
   by <- apa_parameters(mgcv::gam(y ~ g + s(x0, by = g), data = d, method = "REML"))
-  expect_true(all(c("\u2003s(X 0): G = a", "\u2003s(X 0): G = b") %in% by$Variable))
+  expect_true(all(c("\u2003s(X0): G = a", "\u2003s(X0): G = b") %in% by$Variable))
 
   gcv <- apa_parameters(mgcv::gam(y ~ s(x0), data = d))
   expect_match(apa_note(gcv), "generalized cross-validation (GCV)", fixed = TRUE)

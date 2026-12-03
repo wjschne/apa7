@@ -40,7 +40,8 @@
 #' factor overlaps with the others and the cumulative proportion is only
 #' approximate. Report the factor correlations with [apa_factor_cor()].
 #'
-#' The variable names are formatted (e.g., title case) when
+#' Code-like variable names are formatted (e.g., `reading_comp` becomes
+#' "Reading comp") when
 #' `format_variable_names = TRUE`. Either way, [apa_flextable()] leaves the
 #' `Variable` column as it is, so item text is never changed again when the
 #' table is rendered.

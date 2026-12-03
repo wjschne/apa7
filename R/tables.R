@@ -365,6 +365,11 @@ separate_star_column <- function(
 #' @param partial if `TRUE`, partial correlations, each controlling for all
 #'   other variables in the table. Not used for [correlation::correlation()]
 #'   output.
+#' @param format_variable_names if `TRUE` (default), code-like variable names
+#'   (e.g., `reading_comp`) are formatted with the `Variable` column format
+#'   ("Reading comp"), and names that are already written for display (e.g.,
+#'   "Reading comprehension") are kept. If `FALSE`, every name is shown as it
+#'   is.
 #' @param ... other arguments passed to [correlation::correlation()] (e.g.,
 #'   `robust = TRUE`, `winsorize = .2`, or `multilevel = TRUE`). Not used for
 #'   [correlation::correlation()] output.
@@ -374,7 +379,8 @@ separate_star_column <- function(
 #' observations, and the stars are for unadjusted *p*-values. Use `method`,
 #' `p_adjust`, `partial`, and the other arguments of
 #' [correlation::correlation()] for other kinds of correlations. The column
-#' names of `data` are the variable names in the table, and they can contain
+#' names of `data` are the variable names in the table (see
+#' `format_variable_names`), and they can contain
 #' spaces and symbols (e.g., `"Reading comprehension"`) for every kind of
 #' correlation: `apa_cor()` gives the variables internal names while the
 #' correlations are computed. Logical columns are correlated as 0 and 1.
@@ -449,6 +455,7 @@ apa_cor <- function(
   method = "pearson",
   p_adjust = "none",
   partial = FALSE,
+  format_variable_names = TRUE,
   ...,
   output,
   note,
@@ -507,6 +514,12 @@ apa_cor <- function(
   }
   v_names <- colnames(data)
   v_seq <- seq_len(ncol(data))
+  # Names shown in the table (code-like names reformatted, FMT-8)
+  v_display <- if (format_variable_names) {
+    column_formats$Variable@formatter(v_names)
+  } else {
+    v_names
+  }
 
   R <- apply(
     X = ct$r,
@@ -622,7 +635,7 @@ apa_cor <- function(
           unlist
         )
       ) |>
-      dplyr::mutate(Variable = v_names) |>
+      dplyr::mutate(Variable = v_display) |>
       dplyr::select(Variable, dplyr::everything()) |>
       dplyr::mutate(
         dplyr::across(
@@ -639,7 +652,7 @@ apa_cor <- function(
         .before = Variable
       )
   } else {
-    d_msd <- tibble::tibble(Variable = v_names) |>
+    d_msd <- tibble::tibble(Variable = v_display) |>
       dplyr::mutate(
         apa7listcolumn = paste0(
           dplyr::row_number(),
@@ -672,7 +685,7 @@ apa_cor <- function(
   d_R <- dplyr::bind_cols(d_msd, R)
 
   # Summary columns get their formats and headers (e.g., *M*), and the
-  # variable names are kept as they are
+  # variable names, already formatted, are left alone
   cf <- column_formats
   cf$Variable <- NULL
   d_R <- apa_format_columns(d_R, column_formats = cf)

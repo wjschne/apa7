@@ -44,6 +44,35 @@ test_that("variable_name_formatter renders exponents as superscripts", {
   expect_equal(apa_parameters(fit)$Variable, c("Constant", "Wt", "Wt^2^"))
 })
 
+test_that("code-like names are put in sentence case and display names are kept (FMT-8)", {
+  vnf <- apa7:::variable_name_formatter
+  # Code-like names
+  expect_equal(
+    vnf(c("reading_comp", "parental.income", "readingComp", "ReadingComp", "age_years")),
+    c("Reading comp", "Parental income", "Reading comp", "Reading comp", "Age years")
+  )
+  # Words in capitals are kept, and letters and digits stay together
+  expect_equal(vnf(c("SAT_V", "SAT-V", "ACT", "self_esteem_T1", "x1")), c("SAT V", "SAT-V", "ACT", "Self esteem T1", "X1"))
+  # Display names keep their case, apart from a capital first letter
+  expect_equal(
+    vnf(c("Reading comprehension", "reading comprehension", "Weight (1000 lbs)", "Partner Status", "pre-test")),
+    c("Reading comprehension", "Reading comprehension", "Weight (1000 lbs)", "Partner Status", "Pre-test")
+  )
+  # Surnames and abbreviations with periods are not split
+  expect_equal(vnf(c("McDonald", "U.S.")), c("McDonald", "U.S."))
+  # Model terms: factor levels, interactions, and labels that were already formatted
+  expect_equal(
+    vnf(c("protest [Individual]", "sexism × protest [Individual]", "level [very_high]", "wt:hp", "Subject: r (Constant, Days)")),
+    c("Protest–Individual", "Sexism × Protest–Individual", "Level–Very high", "Wt:Hp", "Subject: r (Constant, Days)")
+  )
+})
+
+test_that("apa_cor() formats code-like names unless format_variable_names = FALSE", {
+  d <- data.frame(reading_comp = mtcars$mpg, `Weight (1000 lbs)` = mtcars$wt, check.names = FALSE)
+  expect_equal(apa_cor(d)$Variable, c("Reading comp", "Weight (1000 lbs)"))
+  expect_equal(apa_cor(d, format_variable_names = FALSE)$Variable, c("reading_comp", "Weight (1000 lbs)"))
+})
+
 # sci_md ----
 
 test_that("sci_md uses fixed notation within bounds and scientific outside", {

@@ -17,6 +17,7 @@ apa_cor(
   method = "pearson",
   p_adjust = "none",
   partial = FALSE,
+  format_variable_names = TRUE,
   ...,
   output,
   note,
@@ -77,6 +78,12 @@ for \code{\link[correlation:correlation]{correlation::correlation()}} output.}
 other variables in the table. Not used for \code{\link[correlation:correlation]{correlation::correlation()}}
 output.}
 
+\item{format_variable_names}{if \code{TRUE} (default), code-like variable names
+(e.g., \code{reading_comp}) are formatted with the \code{Variable} column format
+("Reading comp"), and names that are already written for display (e.g.,
+"Reading comprehension") are kept. If \code{FALSE}, every name is shown as it
+is.}
+
 \item{...}{other arguments passed to \code{\link[correlation:correlation]{correlation::correlation()}} (e.g.,
 \code{robust = TRUE}, \code{winsorize = .2}, or \code{multilevel = TRUE}). Not used for
 \code{\link[correlation:correlation]{correlation::correlation()}} output.}
@@ -101,7 +108,8 @@ By default, they are Pearson correlations of all pairwise complete
 observations, and the stars are for unadjusted \emph{p}-values. Use \code{method},
 \code{p_adjust}, \code{partial}, and the other arguments of
 \code{\link[correlation:correlation]{correlation::correlation()}} for other kinds of correlations. The column
-names of \code{data} are the variable names in the table, and they can contain
+names of \code{data} are the variable names in the table (see
+\code{format_variable_names}), and they can contain
 spaces and symbols (e.g., \code{"Reading comprehension"}) for every kind of
 correlation: \code{apa_cor()} gives the variables internal names while the
 correlations are computed. Logical columns are correlated as 0 and 1.

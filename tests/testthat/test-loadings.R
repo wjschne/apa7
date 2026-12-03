@@ -13,7 +13,7 @@ test_that("apa_loadings returns an apa7_tbl of loadings", {
   expect_true(all(vapply(x, is.character, logical(1))))
   expect_equal(attr(x, "no_format_columns"), "Variable")
   # Variable names are formatted
-  expect_true("Sentence Completion" %in% x$Variable)
+  expect_true("Sentence completion" %in% x$Variable)
 })
 
 test_that("apa_loadings blanks small loadings", {

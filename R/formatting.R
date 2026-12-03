@@ -1553,7 +1553,6 @@ variable_name_formatter <- function(
   # Rules are applied in order: specific exponent rules must come before the
   # generic caret rule, which would otherwise consume their carets
   pre_p2r <- c(
-    `\\:` = " : ",
     `\\(Intercept\\)` = the$intercept_text,
     ` \\[linear\\]$` = "",
     ` \\[quadratic\\]$` = " Apasevencaret 2 Apasevencaret",
@@ -1591,82 +1590,87 @@ variable_name_formatter <- function(
     ` Apasevencaret (\\d+) Apasevencaret` = "^\\1^"
   )
 
-  # Protect all-caps words (e.g., ACT, SAT-V) from title casing
-  caps_regex <- "(?<![A-Za-z0-9])[A-Z]{2,}[A-Z0-9]*(?:[-_][A-Z0-9]+)*(?![A-Za-z0-9])"
-  x <- stringr::str_replace_all(x, pre_p2r)
-  caps_words <- unique(unlist(stringr::str_extract_all(x, caps_regex)))
-  caps_words <- caps_words[order(-nchar(caps_words))]
-  caps_keys <- paste0(
-    "Apasevencap",
-    chartr("0123456789", "abcdefghij", seq_along(caps_words)),
-    "z"
-  )
-  for (i in seq_along(caps_words)) {
-    x <- stringr::str_replace_all(
-      x,
-      paste0("(?<![A-Za-z0-9])", caps_words[i], "(?![A-Za-z0-9])"),
-      caps_keys[i]
-    )
-  }
-
   x <- x |>
+    stringr::str_replace_all(pre_p2r) |>
     stringr::str_replace_all("\\.\u2007", "Apasevendotspace") |>
     stringr::str_replace_all("\u2007", "Apasevennumsp") |>
     stringr::str_replace_all("\u00A0", "Apasevennbsp") |>
-    stringr::str_replace_all("\u2009", "Apaseventhinsp") |>
-    snakecase::to_title_case(
-      abbreviations = c(
-        ":",
-        "\u00D7",
-        "\\^",
-        "\\(",
-        "\\)",
-        "\\$",
-        "\\]",
-        "\\[",
-        "s\\)",
-        "\\.\u2007",
-        "\u2007",
-        "\\\\\\\n",
-        "\u00A0",
-        "\u2007",
-        "&thinsp;",
-        "&numsp;",
-        "&nbsp;",
-        "Apasevendotspace",
-        "Apasevennumsp",
-        "Apasevennbsp",
-        "Apaseventhinsp",
-        "Apasevencaret",
-        "Apasevenendash",
-        "Apasevenpipe",
-        "Apasevenvs",
-        "\u2013",
-        "\t",
-        "\n"
-      )
-    ) |>
-    stringr::str_replace_all(post_p2r)
+    stringr::str_replace_all("\u2009", "Apaseventhinsp")
 
-  for (i in seq_along(caps_words)) {
-    x <- stringr::str_replace_all(
-      x,
-      stringr::fixed(caps_keys[i]),
-      gsub("_", " ", caps_words[i], fixed = TRUE)
-    )
-  }
+  # Code-like words become words in sentence case; display names keep their
+  # case (FMT-8)
+  x <- vapply(
+    strsplit(x, " ", fixed = TRUE),
+    \(words) paste(vapply(words, code_word_text, ""), collapse = " "),
+    "",
+    USE.NAMES = FALSE
+  )
 
   x <- x |>
-    stringr::str_replace_all("\u2013(\\p{Ll})", \(m) {
-      paste0("\u2013", toupper(substring(m, 2)))
-    }) |>
+    stringr::str_replace_all(post_p2r) |>
+    stringr::str_replace_all(" {2,}", " ") |>
+    stringr::str_trim() |>
     stringr::str_replace_all(" \u00D7 ", "\u00D7") |>
-    stringr::str_replace_all("\u00D7", " \u00D7 ")
+    stringr::str_replace_all("\u00D7", " \u00D7 ") |>
+    # The first letter of the label, of a factor level (after an en dash), of
+    # each term of an interaction (after x or a colon without a space)
+    stringr::str_replace_all("(^|\u2013|\u00D7 |(?<=\\p{L}):)(\\p{Ll})", \(m) {
+      n <- nchar(m)
+      paste0(substring(m, 1, n - 1), toupper(substring(m, n)))
+    })
 
   if (!is.null(pattern) && !is.null(replacement)) {
     x <- stringr::str_replace_all(x, pattern, replacement)
   }
   x
+}
+
+#' The display text of one word of a variable name
+#'
+#' A code-like word (snake_case, dot.case, camelCase, or PascalCase, e.g.,
+#' `reading_comp`, `parental.income`, `readingComp`, or `ReadingComp`)
+#' becomes words in
+#' lowercase, except words in capitals (e.g., `SAT_V` gives "SAT V"). Other
+#' words, including display names such as "Reading" or "lbs)", are returned
+#' as they are. Brackets and punctuation around a word are kept, and the parts
+#' of a word joined by colons (e.g., `wt:hp`) or by placeholders are treated
+#' separately.
+#' Capitalizing the first letter of the label is left to the caller.
+#' @param word one word, without spaces
+#' @keywords internal
+#' @noRd
+code_word_text <- function(word) {
+  # Colons and the placeholders of variable_name_formatter() (e.g.,
+  # "Apasevenendash") separate words
+  separators <- "Apaseven[a-z]+|:"
+  if (grepl(separators, word)) {
+    parts <- regmatches(word, gregexpr(separators, word), invert = NA)[[1]]
+    words <- seq(1, length(parts), by = 2)
+    parts[words] <- vapply(parts[words], code_word_text, "")
+    return(paste(parts, collapse = ""))
+  }
+  if (!nzchar(word)) {
+    return(word)
+  }
+  m <- regmatches(word, regexec("^([[(]*)(.*?)([])},;.]*)$", word))[[1]]
+  core <- m[3]
+  # Abbreviations with periods (e.g., "U.S" or "e.g") are not dot.case
+  snake <- grepl("^[A-Za-z0-9]+(?:[._][A-Za-z0-9]+)+$", core, perl = TRUE) &&
+    !grepl("^[A-Za-z](?:\\.[A-Za-z])+$", core)
+  # camelCase, or PascalCase whose first word has at least three letters (so
+  # that names such as "McDonald" or "DeVries" are kept)
+  camel <- grepl("^[a-z][a-z0-9]*(?:[A-Z][a-z0-9]+)+$", core) ||
+    grepl("^[A-Z][a-z]{2,}[a-z0-9]*(?:[A-Z][a-z0-9]+)+$", core)
+  if (!snake && !camel) {
+    return(word)
+  }
+  if (camel) {
+    core <- gsub("([a-z0-9])([A-Z])", "\\1 \\2", core)
+  }
+  words <- strsplit(core, "[._ ]")[[1]]
+  in_caps <- grepl("^[A-Z][A-Z0-9]*$", words)
+  words[!in_caps] <- tolower(words[!in_caps])
+  paste0(m[2], paste(words, collapse = " "), m[4])
 }
 
 # Package settings (the) ----

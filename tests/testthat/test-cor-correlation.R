@@ -75,7 +75,7 @@ test_that("unsupported correlation output gives clear errors", {
   attr(r, "data") <- NULL
   tbl <- apa_cor(r)
   expect_false(any(c("*M*", "*SD*") %in% colnames(tbl)))
-  expect_equal(tbl$Variable, colnames(d_cor))
+  expect_equal(tbl$Variable, apa7:::variable_name_formatter(colnames(d_cor)))
 })
 
 test_that("correlation_note_sentences() names other adjustments", {

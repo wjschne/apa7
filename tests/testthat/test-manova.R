@@ -56,7 +56,7 @@ test_that("multivariate linear models get Type II and III tests from car", {
 
 test_that("the MANOVA note names the statistic, outcomes, N, and sums of squares", {
   note <- apa_note(apa_anova(manova_fit()))
-  expect_match(note, "Multivariate tests of Post Test 1, Post Test 2, and Post Test 3, with approximate *F* tests. *N*\u00A0=\u00A066.", fixed = TRUE)
+  expect_match(note, "Multivariate tests of Post test 1, Post test 2, and Post test 3, with approximate *F* tests. *N*\u00A0=\u00A066.", fixed = TRUE)
   expect_match(note, "Sums of squares are sequential (Type I).", fixed = TRUE)
   expect_match(note, "*V*\u00A0=\u00A0Pillai's trace (Pillai, 1955)", fixed = TRUE)
   expect_match(note, "computed from the approximate *F*", fixed = TRUE)
@@ -69,7 +69,7 @@ test_that("univariate follow-ups show each outcome's ANOVA under a heading", {
   strip <- function(x) trimws(x, whitespace = "[\\h\\v]")
   expect_equal(
     strip(tbl$Source),
-    c("Post Test 1", "Group", "Error", "Post Test 2", "Group", "Error", "Post Test 3", "Group", "Error")
+    c("Post test 1", "Group", "Error", "Post test 2", "Group", "Error", "Post test 3", "Group", "Error")
   )
   uni <- summary.aov(fit)
   f <- vapply(uni, \(x) x[["F value"]][1], numeric(1))

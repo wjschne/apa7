@@ -56,7 +56,7 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Column formats | `column_formats` | `NULL` (the setting in `apa7_defaults()`) |
 | Table width | `table_width` | `NULL` (chunk option, then `apa7_defaults()`) |
 | Grouping variable | `by` | `NULL` |
-| Reformat snake_case variable names for display | `format_variable_names` | `TRUE` |
+| Reformat code-like variable names for display (FMT-8) | `format_variable_names` | `TRUE` |
 | Flag values past a cutoff | `flag` | `NULL` (no flag) |
 | Labels of variables, named by the variables | `labels` | `NULL` |
 | Model fit statistics to show | `metrics` | per model class |
@@ -90,14 +90,6 @@ are of different outcomes, whose coefficients are on different scales
 (`rq`, `geeglm`, lavaan, and the table functions). Methods whose
 intervals come from `parameters::model_parameters()` pass `ci` through
 `...`, and the `ci` documentation says which models are which.
-
-Exception: `apa_cor()` has no `format_variable_names` and shows column
-names as given. The `Variable` formatter title-cases every name ("Reading
-comprehension" becomes "Reading Comprehension", "Weight (1000 lbs)"
-becomes "Weight (1000 Lbs)"), and `apa_cor()` tells users to set the names
-they want as column names. Revisit after 0.3.0, once the formatter leaves
-names that are already written for display alone (see
-`dev/priorities.md`).
 
 **ARG-3: `digits` versus `accuracy`.**
 Table functions that round their own output take `digits` (a count of
@@ -257,6 +249,18 @@ sample sizes), unless the column's format says otherwise.
 `*SE*`), Greek letters use HTML entities (`*&beta;*`), and superscripts and
 subscripts use `^` and `~`.
 
+**FMT-8: Code-like variable names are put in sentence case; display names
+are kept.** The `Variable` formatter turns snake_case, dot.case, camelCase,
+and PascalCase names into words, with only the first word capitalized and
+words in capitals kept (e.g., `reading_comp` becomes "Reading comp", and
+`SAT_V` becomes "SAT V"). Names that are already written for display (e.g.,
+"Reading comprehension" or "Weight (1000 lbs)") keep their case, apart
+from a capital first letter. Letters and digits stay together (`x1` becomes
+"X1"). Every table function that shows variable names has
+`format_variable_names = TRUE` (ARG-2) and formats them this way.
+*Why:* stub entries in APA tables are in sentence case, and title-casing
+names the user wrote for display changed them ("1000 Lbs").
+
 ## Table notes and citations
 
 **NOTE-1: Notes are written from the record, in full sentences.** Each
@@ -408,7 +412,7 @@ ARG-2), 16 (one helper for link names, recorded as NOTE-5), 13
 pattern recorded under ARG-2), 15 (*N* in a sentence of its own,
 recorded as NOTE-6; added to `rq`), and 18 (*N* added to the notes of
 `lm`, `glm`, ordinal, `multinom`, mixed, `gam`, and `pscl` models), and 20
-(`apa_cor()` keeps names as given, recorded as an exception under ARG-2).
+(`apa_cor()` kept names as given, an exception under ARG-2 that FMT-8 ended on 2026-12-02).
 Resolved on 2026-12-02: 19 (CODE-4 order; 11 files in `R/` reordered, one
 commit each, listed in `.git-blame-ignore-revs`; the exceptions for code
 that runs at build time are recorded under CODE-4).

@@ -103,7 +103,7 @@ By default, `apa_loadings`
 
 * sorts the items so that they are grouped by the factor on which they load most strongly,
 * leaves loadings smaller than .20 in absolute value blank, and
-* puts the variable names in title case.
+* formats code-like variable names (e.g., `reading_comp` becomes Reading comp).
 
 The bfi items are short sentences, so `format_variable_names = FALSE` keeps them as they are.
 
@@ -297,7 +297,7 @@ apa_loadings(fit_harman,
              communality = TRUE)
 ```
 
-The names are split into words and put in title case (e.g., SentenceCompletion becomes Sentence Completion). Names that are misspelled in the data stay misspelled (the data set has PargraphComprehension), but the tibble can be fixed before it is displayed.
+The names are split into words in sentence case (e.g., SentenceCompletion becomes Sentence completion). Names that are misspelled in the data stay misspelled (the data set has PargraphComprehension), but the tibble can be fixed before it is displayed.
 
 # Customizing
 

@@ -35,10 +35,10 @@ test_that("apa_means() shows means, SE, and CI, and says what was held constant"
   expect_equal(apa_means(em_means), result, ignore_attr = TRUE)
 
   note <- apa_note(result)
-  expect_match(note, "Values are estimated marginal means of Sepal Width.", fixed = TRUE)
+  expect_match(note, "Values are estimated marginal means of Sepal width.", fixed = TRUE)
   expect_match(
     note,
-    sprintf("Sepal Length is held at its mean (%.2f).", mean(iris$Sepal.Length)),
+    sprintf("Sepal length is held at its mean (%.2f).", mean(iris$Sepal.Length)),
     fixed = TRUE
   )
   expect_match(note, "*M*\u00A0=\u00A0estimated marginal mean", fixed = TRUE)
@@ -91,7 +91,7 @@ test_that("apa_slopes() shows simple slopes at moderator values, or one average 
   expect_equal(unpad(result$Slope), sprintf("%.2f", es$Slope))
   expect_match(
     apa_note(result),
-    "Values are simple slopes of Sepal Length (the expected change in Sepal Width for a one-unit increase in Sepal Length) at each value of Species.",
+    "Values are simple slopes of Sepal length (the expected change in Sepal width for a one-unit increase in Sepal length) at each value of Species.",
     fixed = TRUE
   )
 
@@ -347,42 +347,42 @@ test_that("variables with non-syntactic names get correct standard errors and ke
   skip_if_not_installed("carData")
   d <- carData::Moore
   d$Authoritarianism <- factor(d$fcategory, levels = c("low", "medium", "high"))
-  d$`Partner Status` <- factor(d$partner.status, levels = c("low", "high"))
-  d$`Authoritarianism Score` <- d$fscore
+  d$`Partner status` <- factor(d$partner.status, levels = c("low", "high"))
+  d$`Authoritarianism score` <- d$fscore
   d_ok <- d
-  names(d_ok)[names(d_ok) == "Partner Status"] <- "Partner_Status"
-  names(d_ok)[names(d_ok) == "Authoritarianism Score"] <- "Authoritarianism_Score"
+  names(d_ok)[names(d_ok) == "Partner status"] <- "Partner_status"
+  names(d_ok)[names(d_ok) == "Authoritarianism score"] <- "Authoritarianism_score"
 
-  fit <- suppressWarnings(lm(conformity ~ Authoritarianism * `Partner Status`, data = d))
-  fit_ok <- lm(conformity ~ Authoritarianism * Partner_Status, data = d_ok)
-  result <- suppressWarnings(apa_contrasts(fit, contrast = `Partner Status`, by = Authoritarianism))
-  expected <- apa_contrasts(fit_ok, contrast = Partner_Status, by = Authoritarianism)
-  expect_equal(colnames(result)[1], "Partner Status")
+  fit <- suppressWarnings(lm(conformity ~ Authoritarianism * `Partner status`, data = d))
+  fit_ok <- lm(conformity ~ Authoritarianism * Partner_status, data = d_ok)
+  result <- suppressWarnings(apa_contrasts(fit, contrast = `Partner status`, by = Authoritarianism))
+  expected <- apa_contrasts(fit_ok, contrast = Partner_status, by = Authoritarianism)
+  expect_equal(colnames(result)[1], "Partner status")
   expect_equal(unname(as.list(result)[-1]), unname(as.list(expected)[-1]))
   expect_equal(result[[1]], expected[[1]])
 
-  means <- suppressWarnings(apa_means(fit, by = c("Authoritarianism", "Partner Status")))
-  means_ok <- apa_means(fit_ok, by = c("Authoritarianism", "Partner_Status"))
+  means <- suppressWarnings(apa_means(fit, by = c("Authoritarianism", "Partner status")))
+  means_ok <- apa_means(fit_ok, by = c("Authoritarianism", "Partner_status"))
   expect_equal(unname(as.list(means)), unname(as.list(means_ok)))
 
   # Formula stored in an object, numeric variable with a shortcut, and slopes
-  f <- conformity ~ `Authoritarianism Score` * `Partner Status`
+  f <- conformity ~ `Authoritarianism score` * `Partner status`
   fit2 <- suppressWarnings(lm(f, data = d))
-  fit2_ok <- lm(conformity ~ Authoritarianism_Score * Partner_Status, data = d_ok)
+  fit2_ok <- lm(conformity ~ Authoritarianism_score * Partner_status, data = d_ok)
   contrasts <- suppressWarnings(
-    apa_contrasts(fit2, contrast = "Partner Status", by = "Authoritarianism Score=[sd]")
+    apa_contrasts(fit2, contrast = "Partner status", by = "Authoritarianism score=[sd]")
   )
-  contrasts_ok <- apa_contrasts(fit2_ok, contrast = "Partner_Status", by = "Authoritarianism_Score=[sd]")
+  contrasts_ok <- apa_contrasts(fit2_ok, contrast = "Partner_status", by = "Authoritarianism_score=[sd]")
   expect_equal(contrasts[[2]], contrasts_ok[[2]])
   expect_equal(contrasts[[3]], contrasts_ok[[3]])
-  expect_match(contrasts[[1]][1], "^Authoritarianism Score: ")
+  expect_match(contrasts[[1]][1], "^Authoritarianism score: ")
 
   slopes <- suppressWarnings(
-    apa_slopes(fit2, trend = `Authoritarianism Score`, by = `Partner Status`)
+    apa_slopes(fit2, trend = `Authoritarianism score`, by = `Partner status`)
   )
-  slopes_ok <- apa_slopes(fit2_ok, trend = Authoritarianism_Score, by = Partner_Status)
+  slopes_ok <- apa_slopes(fit2_ok, trend = Authoritarianism_score, by = Partner_status)
   expect_equal(unname(as.list(slopes)), unname(as.list(slopes_ok)))
-  expect_match(apa_note(slopes), "simple slopes of Authoritarianism Score")
+  expect_match(apa_note(slopes), "simple slopes of Authoritarianism score")
 })
 
 test_that("mixed models with non-syntactic names are refit", {

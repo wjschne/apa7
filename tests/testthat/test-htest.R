@@ -201,11 +201,11 @@ test_that("paired t tests use Pair() and d_av by default", {
   expect_equal(
     colnames(result),
     c(
-      "Variable", "Drug 1_*M*", "Drug 1_*SD*", "Drug 2_*M*", "Drug 2_*SD*",
+      "Variable", "Drug1_*M*", "Drug1_*SD*", "Drug2_*M*", "Drug2_*SD*",
       "*t*(9)", "*p*", "*d*~av~", "95% CI"
     )
   )
-  expect_equal(result$Variable, "Drug 1 vs. Drug 2")
+  expect_equal(result$Variable, "Drug1 vs. Drug2")
   tt <- t.test(d_paired$drug1, d_paired$drug2, paired = TRUE)
   expect_equal(as_num(result$`*t*(9)`), round(unname(tt$statistic), 2))
   es <- effectsize::repeated_measures_d(
@@ -217,7 +217,7 @@ test_that("paired t tests use Pair() and d_av by default", {
     round(c(es$CI_low, es$CI_high), 2)
   )
   note <- apa_note(result)
-  expect_match(note, "Paired *t* test compares Drug 1 with Drug 2.", fixed = TRUE)
+  expect_match(note, "Paired *t* test compares Drug1 with Drug2.", fixed = TRUE)
   expect_match(note, "*d*~av~ divides the mean difference by the average", fixed = TRUE)
 })
 
@@ -257,7 +257,7 @@ test_that("several pairs share pair_labels headings", {
     Pair(anx_pre, anx_post) + Pair(dep_pre, dep_post) ~ 1,
     pair_labels = c("Pretest", "Posttest")
   )
-  expect_equal(result$Variable, c("Anx Pre vs. Anx Post", "Dep Pre vs. Dep Post"))
+  expect_equal(result$Variable, c("Anx pre vs. Anx post", "Dep pre vs. Dep post"))
   expect_true(all(c("Pretest_*M*", "Posttest_*SD*") %in% colnames(result)))
   expect_match(
     apa_note(result),
@@ -277,13 +277,13 @@ test_that("paired Wilcoxon signed-rank tests show medians and rank-biserial r", 
   result <- apa_htest(d_paired, Pair(drug1, drug2) ~ 1, test = "wilcoxon", exact = FALSE)
   expect_equal(
     colnames(result),
-    c("Variable", "Drug 1_*Mdn*", "Drug 2_*Mdn*", "*V*", "*p*", "*r*~rb~", "95% CI")
+    c("Variable", "Drug1_*Mdn*", "Drug2_*Mdn*", "*V*", "*p*", "*r*~rb~", "95% CI")
   )
   # Exact values keep their decimals
   expect_equal(trimws(result$`*r*~rb~`), paste0(intToUtf8(8722), "1.00"))
   expect_match(
     apa_note(result),
-    "Wilcoxon signed-rank test compares Drug 1 with Drug 2.",
+    "Wilcoxon signed-rank test compares Drug1 with Drug2.",
     fixed = TRUE
   )
 })
@@ -312,5 +312,5 @@ test_that("Pair() gives clear errors", {
 test_that("paired row labels keep 'vs.' in flextables", {
   result <- apa_htest(d_paired, Pair(drug1, drug2) ~ 1)
   ft <- apa_flextable(result)
-  expect_equal(ft$body$dataset[[1]], "Drug 1 vs. Drug 2")
+  expect_equal(ft$body$dataset[[1]], "Drug1 vs. Drug2")
 })

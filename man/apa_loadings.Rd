@@ -88,7 +88,8 @@ rotation the factors are correlated, so the variance explained by each
 factor overlaps with the others and the cumulative proportion is only
 approximate. Report the factor correlations with \code{\link[=apa_factor_cor]{apa_factor_cor()}}.
 
-The variable names are formatted (e.g., title case) when
+Code-like variable names are formatted (e.g., \code{reading_comp} becomes
+"Reading comp") when
 \code{format_variable_names = TRUE}. Either way, \code{\link[=apa_flextable]{apa_flextable()}} leaves the
 \code{Variable} column as it is, so item text is never changed again when the
 table is rendered.
