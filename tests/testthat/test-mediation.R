@@ -60,3 +60,40 @@ test_that("effects that differ by condition are averaged, or shown for each cond
   expect_true("Indirect effect (treatment)" %in% separate$Variable)
   expect_error(apa_parameters(med, conditions = "both"), "conditions")
 })
+
+# Sensitivity analysis (mediation::medsens) ----
+
+test_that("sensitivity tables give the values at which each effect would be 0", {
+  med <- med_fits()
+  set.seed(1)
+  sens <- mediation::medsens(med, rho.by = 0.1, effect.type = "both", sims = 50)
+  tbl <- apa_parameters(sens)
+  expect_equal(
+    colnames(tbl),
+    c("Effect", "*&rho;*", "Residual *R*^2^ product", "Total *R*^2^ product")
+  )
+  expect_equal(tbl$Effect, c("Indirect effect (ACME)", "Direct effect (ADE)"))
+  num <- function(x) as.numeric(sub("−", "-", gsub("[\\h\\v]", "", x, perl = TRUE)))
+  expect_equal(num(tbl[["*&rho;*"]]), c(sens$err.cr.d, sens$err.cr.z))
+  expect_equal(num(tbl[["Residual *R*^2^ product"]]), round(c(sens$R2star.d.thresh, sens$R2star.z.thresh), 2))
+  # Bounded values have no leading zero (FMT-3)
+  expect_false(any(grepl("0.", tbl[["Total *R*^2^ product"]], fixed = TRUE)))
+  note <- apa_note(tbl)
+  expect_match(note, "(Imai et al., 2010)", fixed = TRUE)
+  expect_match(note, "in steps of .1.", fixed = TRUE)
+})
+
+test_that("sensitivity tables of one effect have one row, and missing values are explained", {
+  med <- med_fits()
+  set.seed(1)
+  sens <- mediation::medsens(med, rho.by = 0.1, effect.type = "indirect", sims = 50)
+  tbl <- apa_parameters(sens)
+  expect_equal(tbl$Effect, "Indirect effect (ACME)")
+  # An effect that never reaches 0 on the grid gets an empty cell and a note
+  sens$err.cr.d <- numeric(0)
+  sens$R2star.d.thresh <- numeric(0)
+  sens$R2tilde.d.thresh <- numeric(0)
+  empty <- apa_parameters(sens)
+  expect_equal(trimws(empty[["*&rho;*"]]), "")
+  expect_match(apa_note(empty), "does not reach 0 anywhere on the grid", fixed = TRUE)
+})

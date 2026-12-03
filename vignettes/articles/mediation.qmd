@@ -87,6 +87,22 @@ apa_parameters(med, labels = job_labels) |>
 
 The workshop lowered depression slightly, partly through higher job-search self-efficacy, but neither the indirect nor the direct effect was significant. The note names the variables, the treatment and control values compared, and how the intervals were computed. With `boot = TRUE` in `mediate`, the intervals are bootstrap intervals (percentile, or bias-corrected and accelerated with `boot.ci.type = "bca"`), and the note says so.
 
+## Sensitivity analysis
+
+The indirect effect is a causal effect only if no unmeasured variable confounds the mediator and the outcome. Randomization rules out confounding of the treatment, but not of the mediator: people with high job-search self-efficacy might be less depressed for other reasons. `medsens` asks how strong such a confounder would have to be for the indirect effect to be 0, and `apa_parameters` reports the values at which it would be:
+
+```{r}
+#| label: tbl-medsens
+#| tbl-cap: Sensitivity of the Indirect and Direct Effects to Unmeasured Confounding
+set.seed(1)
+sens <- mediation::medsens(med, rho.by = 0.1, effect.type = "both")
+
+apa_parameters(sens) |>
+  apa_flextable(note = TRUE)
+```
+
+The indirect effect would be 0 if the residuals of the mediator and outcome models were correlated at *&rho;* = −.30, that is, if an unmeasured confounder explained, for example, 30% of the residual variance of both job-search self-efficacy and depression (.30 × .30 = .09). Larger values mean that an effect is more robust to confounding. Since the indirect effect here was not significant to begin with, the analysis matters most for effects that are.
+
 When the outcome model is not linear (e.g., a logistic regression of whether participants found work), or when the treatment interacts with the mediator (`mediate(..., INT = TRUE)` with a `treat:job_seek` term in the outcome model), the indirect and direct effects differ between the treatment and control conditions. The table then shows the effects averaged over the conditions, and `conditions = "separate"` shows them for each condition:
 
 ```{r}

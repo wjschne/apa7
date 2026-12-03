@@ -193,3 +193,98 @@ mediate_note_sentences <- function(fit, conditions = "average") {
   # N comes last, in a sentence of its own (NOTE-6)
   c(sentences, n_sentence(fit$nobs))
 }
+
+# Sensitivity analysis of causal mediation (mediation::medsens) ----
+
+#' @details
+#' For sensitivity analyses of causal mediation made with
+#' [mediation::medsens()], the table shows, for each effect that was
+#' analyzed (the indirect effect, the direct effect, or both), the values of
+#' the sensitivity parameters at which the effect would be 0 (Imai et al.,
+#' 2010): the correlation between the residuals of the mediator and outcome
+#' models (\eqn{\rho}{rho}), and the products of the proportions of the
+#' residual variance and of the total variance of the mediator and the
+#' outcome that an unmeasured confounder would have to explain. The larger
+#' these values, the more robust the effect is to unmeasured confounding.
+#' The values are found on the grid of \eqn{\rho}{rho} given to `medsens()`
+#' (`rho.by`). An empty cell means that the effect does not reach 0 anywhere
+#' on the grid.
+#' @export
+#' @rdname apa_parameters
+apa_parameters.medsens <- function(
+  fit,
+  predictor_parameters = NULL,
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+) {
+  rows <- medsens_rows(fit)
+  bounded <- function(v) align_chr(v, trim_leading_zeros = TRUE, format_integers = TRUE)
+  d <- tibble::tibble(
+    Effect = rows$Effect,
+    `*&rho;*` = bounded(rows$rho),
+    `Residual *R*^2^ product` = bounded(rows$R2_residual),
+    `Total *R*^2^ product` = bounded(rows$R2_total)
+  )
+  attr(d, "apa_note") <- list(
+    table = "sentences",
+    sentences = medsens_note_sentences(fit, any(is.na(rows$rho)))
+  )
+  attr(d, "no_format_columns") <- colnames(d)
+  as_apa7_tbl(labels_formatted(d))
+}
+
+#' Rows of a sensitivity table: the values at which each effect would be 0
+#' @keywords internal
+#' @noRd
+medsens_rows <- function(fit) {
+  value <- function(x, i) if (length(x) >= i && !is.null(x[i]) && is.finite(x[i])) unname(x[i]) else NA_real_
+  one <- function(label, rho, residual, total) {
+    n <- max(1L, length(rho))
+    suffix <- if (n > 1) c(" (control)", " (treatment)")[seq_len(n)] else ""
+    tibble::tibble(
+      Effect = paste0(label, suffix),
+      rho = vapply(seq_len(n), \(i) value(rho, i), numeric(1)),
+      R2_residual = vapply(seq_len(n), \(i) value(residual, i), numeric(1)),
+      R2_total = vapply(seq_len(n), \(i) value(total, i), numeric(1))
+    )
+  }
+  effect_type <- fit$effect.type %||% "indirect"
+  rows <- list(
+    if (effect_type %in% c("indirect", "both")) {
+      one("Indirect effect (ACME)", fit$err.cr.d, fit$R2star.d.thresh, fit$R2tilde.d.thresh)
+    },
+    if (effect_type %in% c("direct", "both")) {
+      one("Direct effect (ADE)", fit$err.cr.z, fit$R2star.z.thresh, fit$R2tilde.z.thresh)
+    }
+  )
+  dplyr::bind_rows(rows)
+}
+
+#' Note sentences of a sensitivity table
+#' @keywords internal
+#' @noRd
+medsens_note_sentences <- function(fit, any_missing = FALSE) {
+  grid <- if (length(fit$rho.by) == 1) sub("^0", "", format(fit$rho.by)) else NULL
+  c(
+    paste0(
+      "Values are those at which the effect would be 0 if an unmeasured variable confounded the mediator and the outcome ",
+      cite("imaiGeneralApproachCausal2010"),
+      "."
+    ),
+    paste0(
+      "*&rho;* = correlation between the residuals of the mediator and outcome models; ",
+      "residual *R*^2^ product = product of the proportions of the residual variance of the mediator and of the outcome that the confounder would explain; ",
+      "total *R*^2^ product = product of the proportions of their total variance."
+    ),
+    if (!is.null(grid)) {
+      paste0("The values were found on a grid of *&rho;* in steps of ", grid, ".")
+    },
+    if (any_missing) {
+      "An empty cell means that the effect does not reach 0 anywhere on the grid."
+    }
+  )
+}
