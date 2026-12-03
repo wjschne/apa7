@@ -840,10 +840,12 @@ Welch’s *t* Tests Without Descriptive Statistics or Effect Sizes
 
 ### Labels
 
-Variable names are converted to title case (e.g., `bdi` becomes Bdi).
-For better labels, rename the variables before calling `apa_htest`, as
-was done throughout this article. Because the output is a tibble, you
-can also change the labels afterward.
+Code-like variable names are split into words in sentence case (e.g.,
+`bdi` becomes Bdi, and `life_satisfaction` becomes Life satisfaction),
+and names that are already written for display are kept. For better
+labels, rename the variables before calling `apa_htest`, as was done
+throughout this article. Because the output is a tibble, you can also
+change the labels afterward.
 
 ### Missing data
 

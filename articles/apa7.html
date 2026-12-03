@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/vignettes/apa7.qmd" class="external-link"><code>vignettes/apa7.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/vignettes/apa7.qmd" class="external-link"><code>vignettes/apa7.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -622,12 +622,138 @@
 </div>
 </div>
 </div>
+</section><section class="section level2"><h2 id="variable-labels">Variable Labels<a class="anchor" aria-label="anchor" href="#variable-labels"></a>
+</h2>
+<p>Names that work well in code often read poorly in a table. Code-like names are reformatted automatically: they are split into words in sentence case (e.g., <code>reading_comp</code> and <code>readingComp</code> become “Reading comp”). Names that are already written for display, such as “Reading comprehension” or “Weight (1000 lbs)”, are kept as they are.</p>
+<p>Instead of renaming variables in every data set, you can give them labels once. Here, the variables of <code>sat.act</code> keep their original names:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa7_defaults.html">apa7_defaults</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  SATV <span class="op">=</span> <span class="st">"SAT Verbal"</span>,</span>
+<span>  SATQ <span class="op">=</span> <span class="st">"SAT Quantitative"</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit_raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">SATV</span> <span class="op">+</span> <span class="va">SATQ</span>, data <span class="op">=</span> <span class="fu">psych</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psych/man/sat.act.html" class="external-link">sat.act</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_raw</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-fd7caf76{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-f148d26d{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-e1badab0{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-12d12871{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-f4f51c2b{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:18.9pt;padding-right:15.9pt;line-height: 1.15;background-color:transparent;}.cl-aac61330{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:21pt;padding-right:18pt;line-height: 1.15;background-color:transparent;}.cl-bdea00ee{width:2.388in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-079fbb8a{width:0.899in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d1d7a6e0{width:0.745in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-59e1f59b{width:0.591in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-15d21157{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-244f3705{width:0.919in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53de9d19{width:2.388in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a452f6fc{width:0.899in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-af24cad8{width:0.745in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-34405110{width:0.591in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f72be74b{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4555c2e3{width:0.919in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-49f97529{width:2.388in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-52d72400{width:0.899in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5f23d8a5{width:0.745in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1ef823e0{width:0.591in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8cd9eb15{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f6f5e4fc{width:0.919in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-bdea00ee"><p class="cl-e1badab0"><span class="cl-fd7caf76">Variable</span></p></th>
+<th class="cl-079fbb8a"><p class="cl-e1badab0"><span class="cl-f148d26d">B</span></p></th>
+<th class="cl-d1d7a6e0"><p class="cl-e1badab0"><span class="cl-f148d26d">SE</span></p></th>
+<th class="cl-59e1f59b"><p class="cl-e1badab0"><span class="cl-fd7caf76">β</span></p></th>
+<th class="cl-15d21157"><p class="cl-e1badab0"><span class="cl-f148d26d">t</span><span class="cl-fd7caf76">(684)</span></p></th>
+<th class="cl-244f3705"><p class="cl-e1badab0"><span class="cl-f148d26d">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-53de9d19"><p class="cl-12d12871"><span class="cl-fd7caf76">Constant</span></p></td>
+<td class="cl-a452f6fc"><p class="cl-f4f51c2b"><span class="cl-fd7caf76">10.57</span></p></td>
+<td class="cl-af24cad8"><p class="cl-e1badab0"><span class="cl-fd7caf76">0.85</span></p></td>
+<td class="cl-34405110"><p class="cl-e1badab0"><span class="cl-fd7caf76">.00</span></p></td>
+<td class="cl-f72be74b"><p class="cl-aac61330"><span class="cl-fd7caf76">12.37</span></p></td>
+<td class="cl-4555c2e3"><p class="cl-e1badab0"><span class="cl-fd7caf76">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-53de9d19"><p class="cl-12d12871"><span class="cl-fd7caf76">SAT</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">Verbal</span></p></td>
+<td class="cl-a452f6fc"><p class="cl-f4f51c2b"><span class="cl-fd7caf76"> 0.01</span></p></td>
+<td class="cl-af24cad8"><p class="cl-e1badab0"><span class="cl-fd7caf76">0.00</span></p></td>
+<td class="cl-34405110"><p class="cl-e1badab0"><span class="cl-fd7caf76">.31</span></p></td>
+<td class="cl-f72be74b"><p class="cl-aac61330"><span class="cl-fd7caf76"> 8.05</span></p></td>
+<td class="cl-4555c2e3"><p class="cl-e1badab0"><span class="cl-fd7caf76">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-49f97529"><p class="cl-12d12871"><span class="cl-fd7caf76">SAT</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">Quantitative</span></p></td>
+<td class="cl-52d72400"><p class="cl-f4f51c2b"><span class="cl-fd7caf76"> 0.02</span></p></td>
+<td class="cl-5f23d8a5"><p class="cl-e1badab0"><span class="cl-fd7caf76">0.00</span></p></td>
+<td class="cl-1ef823e0"><p class="cl-e1badab0"><span class="cl-fd7caf76">.39</span></p></td>
+<td class="cl-8cd9eb15"><p class="cl-aac61330"><span class="cl-fd7caf76"> 9.99</span></p></td>
+<td class="cl-f6f5e4fc"><p class="cl-e1badab0"><span class="cl-fd7caf76">&lt;.001</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Every table and note uses the labels, including the terms of models: a factor <code>ses</code> with the label “Socioeconomic status” gives rows such as “Socioeconomic status–High”, and its interaction with <code>grade</code> gives “Socioeconomic status × Grade”. Labels are used exactly as written, and factor levels are not labeled (set them with <code><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor()</a></code>).</p>
+<p>To label variables for one table, use the <code>labels</code> argument, which every table function takes. Its labels are added to the defaults and replace them for the variables they name:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_cor.html">apa_cor</a></span><span class="op">(</span></span>
+<span>  <span class="fu">psych</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psych/man/sat.act.html" class="external-link">sat.act</a></span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ACT"</span>, <span class="st">"SATV"</span>, <span class="st">"SATQ"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ACT <span class="op">=</span> <span class="st">"ACT composite"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-fd7caf76{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-f148d26d{font-family:'Times New Roman';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-733a321e{font-family:'Times New Roman';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-df5c939b{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:0;line-height: 1.15;background-color:transparent;}.cl-7c5209d7{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:0;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-e1badab0{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.15;background-color:transparent;}.cl-f132c798{margin:0;text-align:right;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:0;line-height: 1.15;background-color:transparent;}.cl-c988b9e3{margin:0;text-align:right;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:0;padding-right:0;line-height: 1.15;background-color:transparent;}.cl-4112a1eb{width:0.278in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-21814d04{width:2.147in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8f2b40df{width:0.939in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0fc4e29c{width:0.435in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-42d9b848{width:0.298in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-65586705{width:0.278in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f3bc0ee6{width:2.147in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-60a6b3e9{width:0.939in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-19e9a7d2{width:0.435in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-87fee51d{width:0.298in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-85f444e6{width:0.278in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-75a4f648{width:2.147in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d02ce956{width:0.939in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9f2e9947{width:0.435in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-65cbbf01{width:0.298in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th colspan="2" class="cl-4112a1eb"><p class="cl-df5c939b"><span class="cl-fd7caf76">Variable</span></p></th>
+<th class="cl-8f2b40df"><p class="cl-e1badab0"><span class="cl-f148d26d">M</span></p></th>
+<th class="cl-8f2b40df"><p class="cl-e1badab0"><span class="cl-f148d26d">SD</span></p></th>
+<th class="cl-0fc4e29c"><p class="cl-f132c798"><span class="cl-fd7caf76">1</span></p></th>
+<th class="cl-42d9b848"><p class="cl-e1badab0"><span class="cl-fd7caf76"></span></p></th>
+<th class="cl-0fc4e29c"><p class="cl-f132c798"><span class="cl-fd7caf76">2</span></p></th>
+<th class="cl-42d9b848"><p class="cl-e1badab0"><span class="cl-fd7caf76"></span></p></th>
+<th class="cl-0fc4e29c"><p class="cl-f132c798"><span class="cl-fd7caf76">3</span></p></th>
+<th class="cl-42d9b848"><p class="cl-e1badab0"><span class="cl-fd7caf76"></span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-65586705"><p class="cl-c988b9e3"><span class="cl-fd7caf76">1. </span></p></td>
+<td class="cl-f3bc0ee6"><p class="cl-7c5209d7"><span class="cl-fd7caf76">ACT</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">composite</span></p></td>
+<td class="cl-60a6b3e9"><p class="cl-e1badab0"><span class="cl-fd7caf76"> 28.55</span></p></td>
+<td class="cl-60a6b3e9"><p class="cl-e1badab0"><span class="cl-fd7caf76">  4.82</span></p></td>
+<td class="cl-19e9a7d2"><p class="cl-f132c798"><span class="cl-fd7caf76">—</span></p></td>
+<td class="cl-87fee51d"><p class="cl-7c5209d7"><span class="cl-fd7caf76"></span></p></td>
+<td class="cl-19e9a7d2"><p class="cl-f132c798"><span class="cl-fd7caf76"></span></p></td>
+<td class="cl-87fee51d"><p class="cl-7c5209d7"><span class="cl-fd7caf76"></span></p></td>
+<td class="cl-19e9a7d2"><p class="cl-f132c798"><span class="cl-fd7caf76"></span></p></td>
+<td class="cl-87fee51d"><p class="cl-7c5209d7"><span class="cl-fd7caf76"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-65586705"><p class="cl-c988b9e3"><span class="cl-fd7caf76">2. </span></p></td>
+<td class="cl-f3bc0ee6"><p class="cl-7c5209d7"><span class="cl-fd7caf76">SAT</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">Verbal</span></p></td>
+<td class="cl-60a6b3e9"><p class="cl-e1badab0"><span class="cl-fd7caf76">612.23</span></p></td>
+<td class="cl-60a6b3e9"><p class="cl-e1badab0"><span class="cl-fd7caf76">112.90</span></p></td>
+<td class="cl-19e9a7d2"><p class="cl-f132c798"><span class="cl-fd7caf76">.56</span></p></td>
+<td class="cl-87fee51d"><p class="cl-7c5209d7"><span class="cl-733a321e">***</span></p></td>
+<td class="cl-19e9a7d2"><p class="cl-f132c798"><span class="cl-fd7caf76">—</span></p></td>
+<td class="cl-87fee51d"><p class="cl-7c5209d7"><span class="cl-fd7caf76"></span></p></td>
+<td class="cl-19e9a7d2"><p class="cl-f132c798"><span class="cl-fd7caf76"></span></p></td>
+<td class="cl-87fee51d"><p class="cl-7c5209d7"><span class="cl-fd7caf76"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-85f444e6"><p class="cl-c988b9e3"><span class="cl-fd7caf76">3. </span></p></td>
+<td class="cl-75a4f648"><p class="cl-7c5209d7"><span class="cl-fd7caf76">SAT</span><span class="cl-fd7caf76"> </span><span class="cl-fd7caf76">Quantitative</span></p></td>
+<td class="cl-d02ce956"><p class="cl-e1badab0"><span class="cl-fd7caf76">610.22</span></p></td>
+<td class="cl-d02ce956"><p class="cl-e1badab0"><span class="cl-fd7caf76">115.64</span></p></td>
+<td class="cl-9f2e9947"><p class="cl-f132c798"><span class="cl-fd7caf76">.59</span></p></td>
+<td class="cl-65cbbf01"><p class="cl-7c5209d7"><span class="cl-733a321e">***</span></p></td>
+<td class="cl-9f2e9947"><p class="cl-f132c798"><span class="cl-fd7caf76">.64</span></p></td>
+<td class="cl-65cbbf01"><p class="cl-7c5209d7"><span class="cl-733a321e">***</span></p></td>
+<td class="cl-9f2e9947"><p class="cl-f132c798"><span class="cl-fd7caf76">—</span></p></td>
+<td class="cl-65cbbf01"><p class="cl-7c5209d7"><span class="cl-fd7caf76"></span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Data imported from SPSS, Stata, or SAS with the haven package, or labeled with the labelled package, keep each variable’s label in a <code>"label"</code> attribute. apa7 uses these labels for variables that the default labels and the <code>labels</code> argument do not name, so labels written in SPSS appear in the tables without further work. To ignore them, use <code>apa7_defaults(label_attributes = FALSE)</code>.</p>
+<p><code>apa7_defaults(labels = character(0))</code> removes the default labels:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa7_defaults.html">apa7_defaults</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
 </section><section class="section level2"><h2 id="apa-style-outside-of-tables">APA Style Outside of Tables<a class="anchor" aria-label="anchor" href="#apa-style-outside-of-tables"></a>
 </h2>
 <p>apa7’s formatting functions are useful in text, too, especially in inline R code (e.g., <code>`r apa_p(.0004, inline = TRUE)`</code>).</p>
 <p><em>p</em>-values have no leading zero, and very small ones are written as “&lt;.001” in tables (and “<em>p</em> &lt; .001” in text):</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_p.html">apa_p</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0004</span>, <span class="fl">.0312</span>, <span class="fl">.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "&lt;.001" ".03"   ".50"</span></span>
 <span><span class="fu"><a href="../reference/apa_p.html">apa_p</a></span><span class="op">(</span><span class="fl">.0312</span>, inline <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -635,7 +761,7 @@
 </div>
 <p><code>p2stars</code> converts <em>p</em>-values to stars, and <code>apa_p_star_note</code> writes the note that explains them:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/p2stars.html">p2stars</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0004</span>, <span class="fl">.0312</span>, <span class="fl">.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "\\*\\*\\*" "\\*"       ""</span></span>
 <span><span class="fu"><a href="../reference/apa_p_star_note.html">apa_p_star_note</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -643,7 +769,7 @@
 </div>
 <p><code>align_chr</code> rounds numbers, replaces hyphens with true minus signs, and pads the numbers so that they line up on their decimals in a table column. <code>sci_md</code> writes very large or very small numbers in scientific notation:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/align_chr.html">align_chr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.431</span>, <span class="op">-</span><span class="fl">0.4</span>, <span class="op">-</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "  2.43" " −0.40" "−10.00"</span></span>
 <span><span class="fu"><a href="../reference/sci_md.html">sci_md</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">123251</span>, <span class="fl">0.00045</span>, <span class="fl">12.3</span><span class="op">)</span><span class="op">)</span></span>
@@ -651,7 +777,7 @@
 </div>
 <p>The markdown helpers write italics, bold, subscripts, and superscripts, which apa7 tables and Quarto documents display:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tagger.html">italic_md</a></span><span class="op">(</span><span class="st">"M"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "*M*"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"*R*"</span>, <span class="fu"><a href="../reference/tagger.html">superscript_md</a></span><span class="op">(</span><span class="st">"2"</span><span class="op">)</span>, <span class="fu"><a href="../reference/tagger.html">subscript_md</a></span><span class="op">(</span><span class="st">"adj"</span><span class="op">)</span><span class="op">)</span></span>
@@ -661,7 +787,7 @@
 </h2>
 <p><code>apa7_defaults</code> sets options for all tables, such as the rounding accuracy, the font and its size, the line spacing, the label of the intercept, and the width of the page that tables fill (6.5 inches, the text width of letter-size paper with 1-inch margins, unless changed to another width in inches or to a paper size such as <code>"a4"</code>):</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa7_defaults.html">apa7_defaults</a></span><span class="op">(</span>accuracy <span class="op">=</span> <span class="fl">.001</span>, </span>
 <span>              font_family <span class="op">=</span> <span class="st">"Arial"</span>,</span>
 <span>              font_size <span class="op">=</span> <span class="fl">11</span>,</span>
@@ -744,18 +870,23 @@
 <td style="text-align: left;">apa7.citations</td>
 <td style="text-align: left;">“auto”</td>
 </tr>
+<tr class="odd">
+<td style="text-align: left;">label_attributes</td>
+<td style="text-align: left;">apa7.label_attributes</td>
+<td style="text-align: left;">TRUE</td>
+</tr>
 </tbody>
 </table>
 <p>For example, to set the default font family:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>apa7.font_family <span class="op">=</span> <span class="st">"Arial"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="section level2"><h2 id="table-widths">Table Widths<a class="anchor" aria-label="anchor" href="#table-widths"></a>
 </h2>
 <p>A manuscript can have tables of three widths: the text area of a portrait page, the text area of a landscape page, and one column of a two-column page. Every apa7 function that makes a table has a <code>table_width</code> argument that can name any of them:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, table_width <span class="op">=</span> <span class="st">"page"</span><span class="op">)</span>      <span class="co"># 6.5 in (the default)</span></span>
 <span><span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, table_width <span class="op">=</span> <span class="st">"landscape"</span><span class="op">)</span> <span class="co"># 9 in</span></span>
 <span><span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, table_width <span class="op">=</span> <span class="st">"column"</span><span class="op">)</span>    <span class="co"># 3.36 in</span></span></code></pre></div>
@@ -811,11 +942,11 @@
 <section class="level2"><h3 id="one-table-at-a-time">One Table at a Time<a class="anchor" aria-label="anchor" href="#one-table-at-a-time"></a>
 </h3>
 <p>In a Quarto document, the width of one table can be set in its code chunk with the <code>apa7-width</code> option, so that a table printed automatically (without <code>apa_flextable</code>) gets that width, and no other table is affected:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-landscape</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="fu">apa_parameters</span>(fit)</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-landscape</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="fu">apa_parameters</span>(fit)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <p>A named number is written as a YAML map (e.g., <code>#| apa7-width: {landscape: .8}</code>). In R Markdown, the option is <code>apa7.width</code> (e.g., <code>{r, apa7.width = "landscape"}</code>). A <code>table_width</code> given to a function overrides the chunk option.</p>
 </section><section class="level2"><h3 id="widths-from-the-document">Widths From the Document<a class="anchor" aria-label="anchor" href="#widths-from-the-document"></a>
 </h3>
@@ -824,7 +955,7 @@
 </h3>
 <p>In a two-column document that is not in apaquarto’s journal mode, make the column the default width for every table:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa7_defaults.html">apa7_defaults</a></span><span class="op">(</span>table_width <span class="op">=</span> <span class="st">"column"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>Proportions are then proportions of the column (e.g., <code>table_width = .5</code> is half a column). A table that spans both columns, which apaquarto makes with the <code>apa-twocolumn: true</code> chunk option, is as wide as the page without any other setting.</p>
@@ -832,7 +963,7 @@
 </h2>
 <p><a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a> is a Quarto extension that formats a whole document in APA style, with the title page, headings, citations, references, and figures and tables in their proper places, and renders it to Word, HTML, PDF, or Typst. <code>install_apaquarto</code> installs it in the current project, and <code>make_apaquarto</code> opens an app that writes a new document for you:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/install_apaquarto.html">install_apaquarto</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/make_apaquarto.html">make_apaquarto</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>

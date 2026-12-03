@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/vignettes/articles/anova.qmd" class="external-link"><code>vignettes/articles/anova.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/vignettes/articles/anova.qmd" class="external-link"><code>vignettes/articles/anova.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -2282,7 +2282,7 @@
 <p><code>apa_note</code> reads an attribute of the table. dplyr functions such as <code>mutate</code> and <code>filter</code> keep it, but some operations (e.g., joins) drop it, so call <code>apa_note</code> on the table that <code>apa_anova</code> returned.</p>
 </section><section class="level2"><h3 id="labels-and-post-processing">Labels and post-processing<a class="anchor" aria-label="anchor" href="#labels-and-post-processing"></a>
 </h3>
-<p>Variable names are converted to title case (e.g., <code>correct</code> would become Correct). For better labels, rename the variables before fitting the model, as was done for the Moore data above. Because the output is a tibble, you can also change the labels afterward.</p>
+<p>Code-like variable names are split into words in sentence case (e.g., <code>reading_comp</code> would become Reading comp, and <code>correct</code> would become Correct), and names that are already written for display are kept. For better labels, rename the variables before fitting the model, as was done for the Moore data above. Because the output is a tibble, you can also change the labels afterward.</p>
 <p>Further formatting is available with <code>apa_flextable</code>.</p>
 <div class="cell FigureWithoutNote" data-apa7-width="landscape" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
 <div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">

@@ -33,19 +33,13 @@ column_formats(
 
   named character vector of variable labels, named by the variables
   (e.g.,
-  `c(parental_income = "Parental Income", n_siblings = "Number of Siblings")`),
-  as in
-  [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
-  and
-  [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md).
-  Reserved for a future version, in which these labels will be the
-  default `labels` of every table function. For now, they are stored in
-  the `labels` property, and no table function uses them; pass `labels`
-  to
-  [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
-  or
-  [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md)
-  instead.
+  `c(parental_income = "Parental income", n_siblings = "Number of siblings")`),
+  stored in the `labels` property. When these formats are set with
+  `apa7_defaults(column_formats = )`, or given to a table function's
+  `column_formats`, every table and note names these variables by their
+  labels, as written. The `labels` argument of a table function adds to
+  them and replaces them for the variables it names.
+  `apa7_defaults(labels = )` sets them more simply.
 
 - custom_columns:
 

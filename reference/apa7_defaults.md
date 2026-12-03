@@ -22,6 +22,8 @@ apa7_defaults(
   table_width = NULL,
   print = NULL,
   citations = NULL,
+  labels = NULL,
+  label_attributes = NULL,
   reset = FALSE
 )
 ```
@@ -153,6 +155,25 @@ apa7_defaults(
   `"keys"`, or `"text"`. See
   [`apa7_write_bib()`](https://wjschne.github.io/apa7/reference/apa7_write_bib.md).
 
+- labels:
+
+  default variable labels, a character vector named by the variables
+  (e.g., `c(ses = "Socioeconomic status")`), stored as the `labels`
+  property of the column formats (see
+  [`column_formats()`](https://wjschne.github.io/apa7/reference/column_formats.md)).
+  `character(0)` removes them. Every table and note names these
+  variables by their labels, as written, including in the terms of
+  models (e.g., `ses [High]` becomes "Socioeconomic status–High"). The
+  `labels` argument of a table function adds to them and replaces them
+  for the variables it names.
+
+- label_attributes:
+
+  if `TRUE` (default), variables with a `"label"` attribute, as in data
+  imported from SPSS, Stata, or SAS with haven, or labeled with the
+  labelled package, are named by it, unless `labels` or the `labels` of
+  a table function name them. If `FALSE`, the attribute is ignored.
+
 - reset:
 
   if `TRUE`, reset all defaults (except as specified)
@@ -189,9 +210,10 @@ is loaded:
 | `table_width`         | `apa7.table_width`         | `1`                      |
 | `print`               | `apa7.print`               | `"auto"`                 |
 | `citations`           | `apa7.citations`           | `"auto"`                 |
+| `label_attributes`    | `apa7.label_attributes`    | `TRUE`                   |
 
-`column_formats`, `number_formatter`, and `trim_leading_zero` are
-objects that need apa7 to be loaded, so they are set only with
+`column_formats`, `number_formatter`, `trim_leading_zero`, and `labels`
+are objects that need apa7 to be loaded, so they are set only with
 `apa7_defaults()` and last for the R session.
 
 When `page_width` and `table_width` are not set, a Quarto or R Markdown
@@ -222,6 +244,9 @@ apa7_defaults(table_width = "column")
 
 # Restore the earlier accuracy
 do.call(apa7_defaults, old)
+
+# Default variable labels
+apa7_defaults(labels = c(ses = "Socioeconomic status"))
 
 # Reset to package defaults
 apa7_defaults(reset = TRUE)

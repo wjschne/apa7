@@ -77,8 +77,11 @@ apa_chisq(
 - labels:
 
   named character vector of labels for `variable` and `by` (e.g.,
-  `c(smoke = "Smoking")`). Variables without a label are named by their
-  formatted names.
+  `c(smoke = "Smoking")`), used as written. They are added to the
+  default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`), and replace them for the variables they name. Variables
+  without a label are named by their formatted names.
 
 - format_variable_names:
 

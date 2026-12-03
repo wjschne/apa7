@@ -9,7 +9,13 @@ estimate, with the test of subgroup differences in the note.
 ## Usage
 
 ``` r
-apa_subgroups(fit, subgroup, tau2 = c("separate", "common"), transform = TRUE)
+apa_subgroups(
+  fit,
+  subgroup,
+  tau2 = c("separate", "common"),
+  transform = TRUE,
+  labels = NULL
+)
 ```
 
 ## Arguments
@@ -36,6 +42,15 @@ apa_subgroups(fit, subgroup, tau2 = c("separate", "common"), transform = TRUE)
   if `TRUE` (default), estimates computed on a transformed scale are
   shown on their original scale, as in
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+
+- labels:
+
+  named character vector of variable labels, named by the variables
+  (e.g., `c(alloc = "Allocation")`); the subgroup variable is named by
+  its label, as written, in the header and note. They are added to the
+  default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`), and replace them for the variables they name.
 
 ## Value
 

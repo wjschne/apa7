@@ -174,7 +174,8 @@ By default, `apa_loadings`
 - sorts the items so that they are grouped by the factor on which they
   load most strongly,
 - leaves loadings smaller than .20 in absolute value blank, and
-- puts the variable names in title case.
+- formats code-like variable names (e.g., `reading_comp` becomes Reading
+  comp).
 
 The bfi items are short sentences, so `format_variable_names = FALSE`
 keeps them as they are.
@@ -724,37 +725,37 @@ apa_loadings(fit_harman,
 
 | Variable                 | Verbal | Spatial | Speed | Memory | h2  |
 |--------------------------|--------|---------|-------|--------|-----|
-| Sentence Completion      | .81    |         |       |        | .73 |
-| Word Meaning             | .81    |         |       |        | .74 |
-| Pargraph Comprehension   | .76    |         |       |        | .68 |
-| General Information      | .73    |         |       |        | .64 |
-| Word Classification      | .57    |  .34    |       |        | .51 |
-| Visual Perception        |        |  .68    |       |        | .55 |
-| Paper Form Board         |        |  .55    |       |        | .34 |
+| Sentence completion      | .81    |         |       |        | .73 |
+| Word meaning             | .81    |         |       |        | .74 |
+| Pargraph comprehension   | .76    |         |       |        | .68 |
+| General information      | .73    |         |       |        | .64 |
+| Word classification      | .57    |  .34    |       |        | .51 |
+| Visual perception        |        |  .68    |       |        | .55 |
+| Paper form board         |        |  .55    |       |        | .34 |
 | Flags                    |        |  .53    |       |        | .35 |
-| Series Completion        | .37    |  .52    |       |        | .51 |
+| Series completion        | .37    |  .52    |       |        | .51 |
 | Cubes                    |        |  .45    |       |        | .23 |
 | Deduction                | .38    |  .42    |       |        | .42 |
-| Problem Reasoning        | .37    |  .41    |       |        | .40 |
+| Problem reasoning        | .37    |  .41    |       |        | .40 |
 | Addition                 |        |         |  .82  |        | .74 |
-| Counting Dots            |        |         |  .71  |        | .55 |
-| Straight Curved Capitals |        |  .42    |  .54  |        | .51 |
+| Counting dots            |        |         |  .71  |        | .55 |
+| Straight curved capitals |        |  .42    |  .54  |        | .51 |
 | Code                     |        |         |  .54  | .37    | .47 |
-| Arithmetic Problems      | .36    |         |  .49  |        | .49 |
-| Numerical Puzzles        |        |  .40    |  .43  |        | .42 |
-| Object Number            |        |         |       | .58    | .41 |
-| Word Recognition         |        |         |       | .56    | .36 |
-| Number Recognition       |        |         |       | .52    | .31 |
-| Figure Recognition       |        |  .42    |       | .52    | .45 |
-| Number Figure            |        |  .31    |  .34  | .45    | .41 |
-| Figure Word              |        |         |       | .35    | .23 |
+| Arithmetic problems      | .36    |         |  .49  |        | .49 |
+| Numerical puzzles        |        |  .40    |  .43  |        | .42 |
+| Object number            |        |         |       | .58    | .41 |
+| Word recognition         |        |         |       | .56    | .36 |
+| Number recognition       |        |         |       | .52    | .31 |
+| Figure recognition       |        |  .42    |       | .52    | .45 |
+| Number figure            |        |  .31    |  .34  | .45    | .41 |
+| Figure word              |        |         |       | .35    | .23 |
 
 Table 14
 
 Factor Loadings of 24 Ability Tests
 
-The names are split into words and put in title case (e.g.,
-SentenceCompletion becomes Sentence Completion). Names that are
+The names are split into words in sentence case (e.g.,
+SentenceCompletion becomes Sentence completion). Names that are
 misspelled in the data stay misspelled (the data set has
 PargraphComprehension), but the tibble can be fixed before it is
 displayed.
@@ -889,30 +890,30 @@ apa_loadings(fit_harman,
 
 | Variable                 | Verbal | Spatial | Speed | Memory |
 |--------------------------|--------|---------|-------|--------|
-| Sentence Completion      | .81    |         |       |        |
-| Word Meaning             | .81    |         |       |        |
-| Paragraph Comprehension  | .76    |         |       |        |
-| General Information      | .73    |         |       |        |
-| Word Classification      | .57    |  .34    |       |        |
-| Visual Perception        |        |  .68    |       |        |
-| Paper Form Board         |        |  .55    |       |        |
+| Sentence completion      | .81    |         |       |        |
+| Word meaning             | .81    |         |       |        |
+| Paragraph comprehension  | .76    |         |       |        |
+| General information      | .73    |         |       |        |
+| Word classification      | .57    |  .34    |       |        |
+| Visual perception        |        |  .68    |       |        |
+| Paper form board         |        |  .55    |       |        |
 | Flags                    |        |  .53    |       |        |
-| Series Completion        | .37    |  .52    |       |        |
+| Series completion        | .37    |  .52    |       |        |
 | Cubes                    |        |  .45    |       |        |
 | Deduction                | .38    |  .42    |       |        |
-| Problem Reasoning        | .37    |  .41    |       |        |
+| Problem reasoning        | .37    |  .41    |       |        |
 | Addition                 |        |         |  .82  |        |
-| Counting Dots            |        |         |  .71  |        |
-| Straight Curved Capitals |        |  .42    |  .54  |        |
+| Counting dots            |        |         |  .71  |        |
+| Straight curved capitals |        |  .42    |  .54  |        |
 | Code                     |        |         |  .54  | .37    |
-| Arithmetic Problems      | .36    |         |  .49  |        |
-| Numerical Puzzles        |        |  .40    |  .43  |        |
-| Object Number            |        |         |       | .58    |
-| Word Recognition         |        |         |       | .56    |
-| Number Recognition       |        |         |       | .52    |
-| Figure Recognition       |        |  .42    |       | .52    |
-| Number Figure            |        |  .31    |  .34  | .45    |
-| Figure Word              |        |         |       | .35    |
+| Arithmetic problems      | .36    |         |  .49  |        |
+| Numerical puzzles        |        |  .40    |  .43  |        |
+| Object number            |        |         |       | .58    |
+| Word recognition         |        |         |       | .56    |
+| Number recognition       |        |         |       | .52    |
+| Figure recognition       |        |  .42    |       | .52    |
+| Number figure            |        |  .31    |  .34  | .45    |
+| Figure word              |        |         |       | .35    |
 
 Table 16
 

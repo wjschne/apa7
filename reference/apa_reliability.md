@@ -22,7 +22,8 @@ apa_reliability(
   score = c("mean", "sum"),
   flag = NULL,
   format_variable_names = TRUE,
-  digits = 2
+  digits = 2,
+  labels = NULL
 )
 ```
 
@@ -80,14 +81,23 @@ apa_reliability(
 
 - format_variable_names:
 
-  if `TRUE` (default), item and scale names are lightly formatted:
-  underscores become spaces, and the first letter is capitalized (item
-  codes such as "A1" stay intact). Set to `FALSE` to keep names exactly
-  as they are.
+  if `TRUE` (default), code-like item and scale names are formatted with
+  the `Variable` column format (e.g., `self_esteem` becomes "Self
+  esteem"), and item codes such as "A1" stay intact. Set to `FALSE` to
+  keep names exactly as they are.
 
 - digits:
 
   number of decimal places (unaffected by `apa7_defaults(accuracy = )`)
+
+- labels:
+
+  named character vector of labels for items and scales, named by the
+  item names or the names of `scales` (e.g.,
+  `c(A1 = "Am indifferent to the feelings of others")`), used as
+  written. They are added to the default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`), and replace them for the names they name.
 
 ## Value
 

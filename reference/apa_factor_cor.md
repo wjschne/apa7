@@ -15,7 +15,7 @@ linked by regression paths, these correlations are implied by the model.
 ## Usage
 
 ``` r
-apa_factor_cor(fit, factor_names = NULL, digits = 2)
+apa_factor_cor(fit, factor_names = NULL, digits = 2, labels = NULL)
 ```
 
 ## Arguments
@@ -40,6 +40,15 @@ apa_factor_cor(fit, factor_names = NULL, digits = 2)
 - digits:
 
   number of decimal places (unaffected by `apa7_defaults(accuracy = )`)
+
+- labels:
+
+  named character vector of labels for the latent variables of `lavaan`
+  models (e.g., `c(visual = "Visual ability")`), used as written. They
+  are added to the default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`), and replace them for the variables they name.
+  `factor_names` takes precedence.
 
 ## Value
 

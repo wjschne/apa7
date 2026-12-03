@@ -1061,10 +1061,12 @@ it, so call `apa_note` on the table that `apa_anova` returned.
 
 ### Labels and post-processing
 
-Variable names are converted to title case (e.g., `correct` would become
-Correct). For better labels, rename the variables before fitting the
-model, as was done for the Moore data above. Because the output is a
-tibble, you can also change the labels afterward.
+Code-like variable names are split into words in sentence case (e.g.,
+`reading_comp` would become Reading comp, and `correct` would become
+Correct), and names that are already written for display are kept. For
+better labels, rename the variables before fitting the model, as was
+done for the Moore data above. Because the output is a tibble, you can
+also change the labels afterward.
 
 Further formatting is available with `apa_flextable`.
 

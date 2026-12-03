@@ -14,7 +14,8 @@ apa_collinearity(
   ci = 0.95,
   format_variable_names = TRUE,
   digits = 2,
-  ...
+  ...,
+  labels = NULL
 )
 ```
 
@@ -32,12 +33,14 @@ apa_collinearity(
 
   columns to display, in order: any of `"VIF"`, `"VIF_CI"` (confidence
   interval of *VIF*), `"SE_factor"` (\\\sqrt{VIF}\\, the factor by which
-  the standard error is inflated), `"Tolerance"`, and `"Tolerance_CI"`
+  the standard error is inflated, or \\GVIF^{1/(2df)}\\ for terms with
+  more than 1 degree of freedom), `"Tolerance"`, and `"Tolerance_CI"`
 
 - flag:
 
   `NULL` (default) or a number: *VIF*s at or above it are bolded (e.g.,
-  `flag = 5` or `flag = 10`), and the note says so
+  `flag = 5` or `flag = 10`), and the note says so. For terms with more
+  than 1 degree of freedom, \\GVIF^{1/df}\\ is compared with it.
 
 - ci:
 
@@ -62,6 +65,14 @@ apa_collinearity(
   [`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html)
   (e.g., `component`)
 
+- labels:
+
+  named character vector of variable labels, named by the variables
+  (e.g., `c(hp = "Horsepower")`), used as written. They are added to the
+  default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`), and replace them for the variables they name.
+
 ## Value
 
 `apa7_tbl` (tibble)
@@ -78,6 +89,12 @@ For terms with more than 1 degree of freedom (e.g., factors with more
 than two levels), *VIF* is the generalized *VIF* (Fox & Monette, 1992),
 and `"SE_factor"` is \\GVIF^{1/(2df)}\\, which is comparable across
 terms with different degrees of freedom. The note names these terms.
+`flag` compares \\GVIF^{1/df}\\ of these terms (the square of
+\\GVIF^{1/(2df)}\\, on the scale of the *VIF* of a 1-*df* term) with its
+cutoff, as
+[`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html)
+does when it rates collinearity, so that a factor's *VIF* is not flagged
+only because it has several coefficients.
 
 In models with interactions, the *VIF*s of the interaction and its
 component terms are high in part because product terms are correlated
@@ -113,5 +130,5 @@ apa_collinearity(fit)
 # Bold VIFs of 10 or more, and show the note
 apa_collinearity(fit, flag = 10) |>
   apa_note()
-#> [1] "For Cyl, which has more than 1 *df*, *VIF* is the generalized *VIF* (Fox & Monette, 1992). Tolerance = 1/*VIF*, the proportion of a predictor's variance not explained by the other predictors. *VIF* = variance inflation factor; CI = confidence interval. *VIF*s of 10 or more are bolded."
+#> [1] "For Cyl, which has more than 1 *df*, *VIF* is the generalized *VIF* (Fox & Monette, 1992). Tolerance = 1/*VIF*, the proportion of a predictor's variance not explained by the other predictors. *VIF* = variance inflation factor; CI = confidence interval. *VIF*s of 10 or more are bolded (for terms with more than 1 *df*, *VIF*^1/*df*^ is compared with this value)."
 ```

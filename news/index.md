@@ -1,6 +1,137 @@
 # Changelog
 
+## apa7 (development version)
+
+### Changes that can affect existing tables
+
+- Variable names are formatted in sentence case, and names that are
+  already written for display keep their case. Code-like names
+  (snake_case, dot.case, camelCase, and PascalCase) are split into words
+  with only the first capitalized: `reading_comp` and `ReadingComp`
+  become “Reading comp” (before, “Reading Comp”), and `Sepal.Width`
+  becomes “Sepal width”. Words in capitals are kept (`SAT_V` gives “SAT
+  V”), and letters and digits stay together (`x1` gives “X1”, not “X
+  1”). Names with spaces keep their case apart from a capital first
+  letter: “Reading comprehension” and “Weight (1000 lbs)” are no longer
+  changed to “Reading Comprehension” and “Weight (1000 Lbs)”. This
+  applies to every table that formats variable names (e.g.,
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md),
+  [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md),
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
+  [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md),
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and their notes). Use `format_variable_names = FALSE` or rename the
+  variables to choose other labels.
+- [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
+  gains `format_variable_names = TRUE`, as in the other table functions,
+  so code-like column names are formatted (e.g., `reading_comp` becomes
+  “Reading comp”). Column names that are already written for display are
+  shown as before. Use `format_variable_names = FALSE` to show every
+  name as it is.
+- [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
+  (item and scale names),
+  [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md)
+  and
+  [`apa_factor_cor()`](https://wjschne.github.io/apa7/reference/apa_factor_cor.md)
+  for `lavaan` models, and the parameter tables and notes of `lavaan`
+  models format variable names like the other tables (sentence case for
+  code-like names). Before, they only replaced underscores with spaces
+  and capitalized the first letter, so `selfEsteem` stayed “SelfEsteem”
+  (now “Self esteem”) and `self.esteem` stayed “Self.esteem”. Item codes
+  such as A1 and names written for display are unchanged. Use
+  `format_variable_names = FALSE` or `labels` to choose the names.
+- `apa_collinearity(flag = )` judges terms with more than 1 *df* (e.g.,
+  factors with three or more levels) by *GVIF*^(1/*df*), which is on the
+  scale of the *VIF* of a 1-*df* term, as
+  [`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html)
+  does since performance 0.20.0. Before, it compared their raw
+  generalized *VIF*s with the cutoff, so a factor could be bolded only
+  because it has several coefficients (e.g., in
+  `lm(mpg ~ factor(cyl) + disp + hp + wt, mtcars)`, Cyl’s generalized
+  *VIF* of 8.99 was bolded with `flag = 5`, though 8.99^(1/2) = 3.00).
+  The note says so when the table has such terms. The values shown do
+  not change. The interaction sentence of the note uses the same scale.
+  To bold by the raw values, bold the cells yourself (e.g., with
+  [`flextable::bold()`](https://davidgohel.github.io/flextable/reference/bold.html)).
+
+### Table notes and citations
+
+- The scale sentence of
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  notes for models with a link function (e.g., logistic regression) says
+  whether predictions were back-transformed before or after averaging.
+  Since modelbased 0.19.0, `estimate = "average"` and `"population"`
+  default to `predict = "response"` for `glm` models, which
+  back-transforms each prediction and then averages them; the note now
+  says “each prediction was back-transformed from the logit scale before
+  averaging”. With `predict = "inverse_link"`, it says “predictions were
+  averaged on the logit scale and then back-transformed”. Before, both
+  said “back-transformed from the logit scale”, which described only the
+  default `estimate = "typical"` (unchanged).
+
+### Settings
+
+- Variable labels can be set once for every table.
+  `apa7_defaults(labels = c(ses = "Socioeconomic status", read_comp = "Reading comprehension"))`
+  names these variables by their labels, as written, in every table and
+  note: the rows of
+  [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md),
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
+  [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md),
+  [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md),
+  and
+  [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md);
+  the terms, headings, and notes of
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_subgroups()`](https://wjschne.github.io/apa7/reference/apa_subgroups.md);
+  and the variables of `lavaan` and meta-analysis tables. In model
+  terms, each variable is replaced by its label and factor levels are
+  not (e.g., `ses [High]` becomes “Socioeconomic status–High”, and an
+  interaction with `grade` becomes “Socioeconomic status × Grade”).
+  `apa7_defaults(labels = character(0))` removes them, and like the
+  other settings,
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  returns the previous labels so that they can be restored. The labels
+  are stored in the `labels` property of
+  [`column_formats()`](https://wjschne.github.io/apa7/reference/column_formats.md),
+  which was reserved in apa7 0.3.0, so labels set there are now used,
+  too.
+- Variables with a `"label"` attribute, as in data imported from SPSS,
+  Stata, or SAS with haven, or labeled with the labelled package, are
+  named by it in every table and note, unless the default labels or the
+  `labels` argument name them. Model tables read the attributes from the
+  model’s data. Before, the attributes were ignored; use
+  `apa7_defaults(label_attributes = FALSE)` (or
+  `options(apa7.label_attributes = FALSE)`) to ignore them again.
+- Every table function that shows variable names takes `labels`
+  ([`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
+  and
+  [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md)
+  already did). Its labels are added to the default labels and replace
+  them for the variables they name. Variables without a label are
+  formatted as before (or shown as they are with
+  `format_variable_names = FALSE`).
+
+### Other improvements and bug fixes
+
+- The documentation of
+  [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)’s
+  `"SE_factor"` column says that it is *GVIF*^(1/(2*df*)) for terms with
+  more than 1 *df*, not √*VIF* (as the column’s header already did).
+
 ## apa7 0.3.0
+
+CRAN release: 2026-12-01
 
 ### Changes that can affect existing tables
 

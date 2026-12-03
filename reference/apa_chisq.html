@@ -15,7 +15,7 @@ with the result of the test and its effect size."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@ with the result of the test and its effect size."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Contingency table with a test of independence</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/R/chisq.R" class="external-link"><code>R/chisq.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/chisq.R" class="external-link"><code>R/chisq.R</code></a></small>
       <div class="d-none name"><code>apa_chisq.Rd</code></div>
     </div>
 
@@ -137,8 +137,10 @@ or <code>"none"</code></p></dd>
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
 <dd><p>named character vector of labels for <code>variable</code> and <code>by</code>
-(e.g., <code>c(smoke = "Smoking")</code>). Variables without a label are named by
-their formatted names.</p></dd>
+(e.g., <code>c(smoke = "Smoking")</code>), used as written. They are added to the
+default labels set with <code><a href="apa7_defaults.html">apa7_defaults()</a></code> (<code>labels</code>), and replace them for
+the variables they name. Variables without a label are named by their
+formatted names.</p></dd>
 
 
 <dt id="arg-format-variable-names">format_variable_names<a class="anchor" aria-label="anchor" href="#arg-format-variable-names"></a></dt>

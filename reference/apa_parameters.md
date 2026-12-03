@@ -12,7 +12,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'glm'
@@ -25,7 +26,8 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'aov'
@@ -36,7 +38,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'aovlist'
@@ -47,7 +50,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'afex_aov'
@@ -58,7 +62,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'betareg'
@@ -71,7 +76,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   component_headings = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'clmm'
@@ -87,7 +93,8 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'gam'
@@ -101,7 +108,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   terms = c("all", "parametric", "smooth"),
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'bam'
@@ -115,7 +123,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   terms = c("all", "parametric", "smooth"),
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'geeglm'
@@ -129,7 +138,8 @@ apa_parameters(
   exponentiate = NULL,
   ci = 0.95,
   correlation_rows = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'lavaan'
@@ -146,7 +156,8 @@ apa_parameters(
   thresholds = FALSE,
   ci = 0.95,
   groups = c("columns", "rows"),
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'rma'
@@ -161,7 +172,8 @@ apa_parameters(
   studies = NULL,
   weights = TRUE,
   transform = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'mlm'
@@ -174,7 +186,8 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   outcomes = c("rows", "columns"),
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'multinom'
@@ -187,7 +200,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   category_headings = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'zeroinfl'
@@ -200,7 +214,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   component_headings = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'hurdle'
@@ -213,7 +228,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   component_headings = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'rq'
@@ -226,7 +242,8 @@ apa_parameters(
   t_with_df = TRUE,
   se = c("nid", "iid", "ker", "boot"),
   ci = 0.95,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'rqs'
@@ -240,7 +257,8 @@ apa_parameters(
   se = c("nid", "iid", "ker", "boot"),
   ci = 0.95,
   quantiles = c("columns", "rows"),
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'rlm'
@@ -251,7 +269,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'lmrob'
@@ -262,7 +281,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'coxph'
@@ -274,7 +294,8 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'survreg'
@@ -286,7 +307,8 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'lm'
@@ -298,7 +320,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'polr'
@@ -311,7 +334,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'clm'
@@ -324,7 +348,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'merMod'
@@ -340,7 +365,8 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'glmmTMB'
@@ -356,7 +382,8 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'lme'
@@ -370,7 +397,8 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'list'
@@ -383,7 +411,8 @@ apa_parameters(
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
   performance_layout = c("rows", "columns"),
-  ...
+  ...,
+  labels = NULL
 )
 ```
 
@@ -471,6 +500,18 @@ apa_parameters(
   (robust) standard errors, and the test statistics, *p*-values, and
   confidence intervals are based on them. `ci = .90` sets the confidence
   level.
+
+- labels:
+
+  named character vector of variable labels, named by the variables
+  (e.g., `c(ses = "Socioeconomic status")`). Each variable is named by
+  its label, as written, in the terms (e.g., `ses [High]` becomes
+  "Socioeconomic status–High", and an interaction with `grade` becomes
+  "Socioeconomic status × Grade"), headings, and note. Factor levels are
+  not labeled. They are added to the default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`, or the `labels` of `column_formats`), and replace them for
+  the variables they name.
 
 - exponentiate:
 

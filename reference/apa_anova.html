@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Format ANOVA tables in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/0.3.0/R/manova.R" class="external-link"><code>R/manova.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/manova.R" class="external-link"><code>R/manova.R</code></a></small>
       <div class="d-none name"><code>apa_anova.Rd</code></div>
     </div>
 
@@ -69,7 +69,8 @@
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'lm'</span></span>
@@ -86,7 +87,8 @@
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'aovlist'</span></span>
@@ -103,7 +105,8 @@
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'anova'</span></span>
@@ -120,7 +123,8 @@
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'afex_aov'</span></span>
@@ -137,7 +141,8 @@
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'merMod'</span></span>
@@ -154,7 +159,8 @@
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ddf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Kenward-Roger"</span>, <span class="st">"Satterthwaite"</span><span class="op">)</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Default S3 method</span></span>
@@ -175,7 +181,8 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pillai"</span>, <span class="st">"Wilks"</span>, <span class="st">"Hotelling-Lawley"</span>, <span class="st">"Roy"</span><span class="op">)</span>,</span>
 <span>  univariate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'manova'</span></span>
@@ -193,7 +200,8 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pillai"</span>, <span class="st">"Wilks"</span>, <span class="st">"Hotelling-Lawley"</span>, <span class="st">"Roy"</span><span class="op">)</span>,</span>
 <span>  univariate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'Anova.mlm'</span></span>
@@ -211,7 +219,8 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  test <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  univariate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -265,6 +274,16 @@
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>further arguments passed to <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code></p></dd>
+
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p>named character vector of variable labels, named by the
+variables (e.g., <code>c(ses = "Socioeconomic status")</code>). Each variable is
+named by its label, as written, in the sources (e.g., an interaction of
+<code>ses</code> with <code>grade</code> becomes "Socioeconomic status × Grade"), headings,
+and note. Factor levels are not labeled. They are added to the default
+labels set with <code><a href="apa7_defaults.html">apa7_defaults()</a></code> (<code>labels</code>, or the <code>labels</code> of
+<code>column_formats</code>), and replace them for the variables they name.</p></dd>
 
 
 <dt id="arg-ddf">ddf<a class="anchor" aria-label="anchor" href="#arg-ddf"></a></dt>
@@ -420,13 +439,13 @@ of variance components. <em>Biometrics Bulletin, 2</em>(6), 110–114.
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 9 × 7</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Source      `*SS*`     `*df*` `*MS*`   `*F*`  `*p*`   `*&amp;eta;*^2^`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Post Test 1 <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Post test 1 <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>  Group      <span style="color: #949494;">"</span>108.12<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span> 2<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>54.06<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span>5.32<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>.007<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span>.14<span style="color: #949494;">"</span>       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>  Error      <span style="color: #949494;">"</span>640.50<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>63<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>10.17<span style="color: #949494;">"</span>  <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Post Test 2 <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Post test 2 <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span>  Group      <span style="color: #949494;">"</span> 95.12<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span> 2<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>47.56<span style="color: #949494;">"</span>  <span style="color: #949494;">"</span>8.41<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>.21<span style="color: #949494;">"</span>       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span>  Error      <span style="color: #949494;">"</span>356.41<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>63<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span> 5.66<span style="color: #949494;">"</span>  <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> Post Test 3 <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> Post test 3 <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span>  Group      <span style="color: #949494;">"</span>  357.30<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> 2<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>178.65<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>4.48<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>.01<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>.12<span style="color: #949494;">"</span>       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">9</span>  Error      <span style="color: #949494;">"</span>2,511.68<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>63<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span> 39.87<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
 </code></pre></div>

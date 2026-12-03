@@ -11,7 +11,7 @@ performance::check_collinearity()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,7 @@ performance::check_collinearity()."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Collinearity diagnostics table</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/R/collinearity.R" class="external-link"><code>R/collinearity.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/collinearity.R" class="external-link"><code>R/collinearity.R</code></a></small>
       <div class="d-none name"><code>apa_collinearity.Rd</code></div>
     </div>
 
@@ -69,7 +69,8 @@ tolerance of each predictor in a regression model, as computed by
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -87,13 +88,17 @@ tolerance of each predictor in a regression model, as computed by
 <dt id="arg-columns">columns<a class="anchor" aria-label="anchor" href="#arg-columns"></a></dt>
 <dd><p>columns to display, in order: any of <code>"VIF"</code>, <code>"VIF_CI"</code>
 (confidence interval of <em>VIF</em>), <code>"SE_factor"</code> (\(\sqrt{VIF}\),
-the factor by which the standard error is inflated), <code>"Tolerance"</code>, and
+the factor by which the standard error is inflated, or
+\(GVIF^{1/(2df)}\) for terms with more than 1 degree of
+freedom), <code>"Tolerance"</code>, and
 <code>"Tolerance_CI"</code></p></dd>
 
 
 <dt id="arg-flag">flag<a class="anchor" aria-label="anchor" href="#arg-flag"></a></dt>
 <dd><p><code>NULL</code> (default) or a number: <em>VIF</em>s at or above it are bolded
-(e.g., <code>flag = 5</code> or <code>flag = 10</code>), and the note says so</p></dd>
+(e.g., <code>flag = 5</code> or <code>flag = 10</code>), and the note says so. For terms with
+more than 1 degree of freedom, \(GVIF^{1/df}\) is compared
+with it.</p></dd>
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
@@ -116,6 +121,13 @@ becomes "Wt \(\times\) Hp"). Set to <code>FALSE</code> to keep the names exactly
 <dd><p>arguments passed to <code><a href="https://easystats.github.io/performance/reference/check_collinearity.html" class="external-link">performance::check_collinearity()</a></code> (e.g.,
 <code>component</code>)</p></dd>
 
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p>named character vector of variable labels, named by the
+variables (e.g., <code>c(hp = "Horsepower")</code>), used as written. They are added
+to the default labels set with <code><a href="apa7_defaults.html">apa7_defaults()</a></code> (<code>labels</code>), and replace
+them for the variables they name.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -131,7 +143,12 @@ or 10 as signs of problematic collinearity; <code>flag</code> bolds them.</p>
 <p>For terms with more than 1 degree of freedom (e.g., factors with more than
 two levels), <em>VIF</em> is the generalized <em>VIF</em> (Fox &amp; Monette, 1992), and
 <code>"SE_factor"</code> is \(GVIF^{1/(2df)}\), which is comparable
-across terms with different degrees of freedom. The note names these terms.</p>
+across terms with different degrees of freedom. The note names these terms.
+<code>flag</code> compares \(GVIF^{1/df}\) of these terms (the square
+of \(GVIF^{1/(2df)}\), on the scale of the <em>VIF</em> of a
+1-<em>df</em> term) with its cutoff, as <code><a href="https://easystats.github.io/performance/reference/check_collinearity.html" class="external-link">performance::check_collinearity()</a></code> does
+when it rates collinearity, so that a factor's <em>VIF</em> is not flagged only
+because it has several coefficients.</p>
 <p>In models with interactions, the <em>VIF</em>s of the interaction and its
 component terms are high in part because product terms are correlated with
 their components. This kind of collinearity does not affect the test of the
@@ -163,7 +180,7 @@ diagnostics. <em>Journal of the American Statistical Association, 87</em>(417),
 <span class="r-in"><span><span class="co"># Bold VIFs of 10 or more, and show the note</span></span></span>
 <span class="r-in"><span><span class="fu">apa_collinearity</span><span class="op">(</span><span class="va">fit</span>, flag <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "For Cyl, which has more than 1 *df*, *VIF* is the generalized *VIF* (Fox &amp; Monette, 1992). Tolerance = 1/*VIF*, the proportion of a predictor's variance not explained by the other predictors. *VIF* = variance inflation factor; CI = confidence interval. *VIF*s of 10 or more are bolded."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "For Cyl, which has more than 1 *df*, *VIF* is the generalized *VIF* (Fox &amp; Monette, 1992). Tolerance = 1/*VIF*, the proportion of a predictor's variance not explained by the other predictors. *VIF* = variance inflation factor; CI = confidence interval. *VIF*s of 10 or more are bolded (for terms with more than 1 *df*, *VIF*^1/*df*^ is compared with this value)."</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

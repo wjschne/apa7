@@ -9,7 +9,7 @@ are left as they are."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,7 @@ are left as they are."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Set defaults for apa7 package</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/R/formatting.R" class="external-link"><code>R/formatting.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/formatting.R" class="external-link"><code>R/formatting.R</code></a></small>
       <div class="d-none name"><code>apa7_defaults.Rd</code></div>
     </div>
 
@@ -75,6 +75,8 @@ are left as they are.</p>
 <span>  table_width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  print <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  citations <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  label_attributes <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  reset <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -181,6 +183,25 @@ everywhere, or <code>"tibble"</code> as tibbles everywhere</p></dd>
 (default), <code>"keys"</code>, or <code>"text"</code>. See <code><a href="apa7_write_bib.html">apa7_write_bib()</a></code>.</p></dd>
 
 
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p>default variable labels, a character vector named by the
+variables (e.g., <code>c(ses = "Socioeconomic status")</code>), stored as the
+<code>labels</code> property of the column formats (see <code><a href="column_formats.html">column_formats()</a></code>).
+<code>character(0)</code> removes them. Every table and note names these
+variables by their labels, as written, including in the terms of models
+(e.g., <code>ses [High]</code> becomes "Socioeconomic status–High"). The <code>labels</code>
+argument of a table function adds to them and replaces them for the
+variables it names.</p></dd>
+
+
+<dt id="arg-label-attributes">label_attributes<a class="anchor" aria-label="anchor" href="#arg-label-attributes"></a></dt>
+<dd><p>if <code>TRUE</code> (default), variables with a <code>"label"</code>
+attribute, as in data imported from SPSS, Stata, or SAS with haven, or
+labeled with the labelled package, are named by it, unless <code>labels</code> or
+the <code>labels</code> of a table function name them. If <code>FALSE</code>, the attribute is
+ignored.</p></dd>
+
+
 <dt id="arg-reset">reset<a class="anchor" aria-label="anchor" href="#arg-reset"></a></dt>
 <dd><p>if <code>TRUE</code>, reset all defaults (except as specified)</p></dd>
 
@@ -197,9 +218,9 @@ passed back to <code>apa7_defaults()</code> (e.g., with <code><a href="https://r
 <code>trim_leading_zero</code> is stored as an R option (e.g.,
 <code>apa7_defaults(page_width = "a4")</code> sets <code>options(apa7.page_width = "a4")</code>),
 so it can also be set with <code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code>, including in an <code>.Rprofile</code> file
-that runs at the start of every R session, before apa7 is loaded:</p><table class="table table"><tr><td>Argument</td><td>Option</td><td>Default</td></tr><tr><td><code>accuracy</code></td><td><code>apa7.accuracy</code></td><td><code>.01</code></td></tr><tr><td><code>font_family</code></td><td><code>apa7.font_family</code></td><td><code>"Times New Roman"</code></td></tr><tr><td><code>font_size</code></td><td><code>apa7.font_size</code></td><td><code>12</code></td></tr><tr><td><code>line_spacing</code></td><td><code>apa7.line_spacing</code></td><td><code>2</code></td></tr><tr><td><code>intercept_text</code></td><td><code>apa7.intercept_text</code></td><td><code>"Constant"</code></td></tr><tr><td><code>width_aware_padding</code></td><td><code>apa7.width_aware_padding</code></td><td><code>TRUE</code></td></tr><tr><td><code>page_width</code></td><td><code>apa7.page_width</code></td><td><code>6.5</code></td></tr><tr><td><code>landscape_width</code></td><td><code>apa7.landscape_width</code></td><td><code>NA</code> (from <code>page_width</code>)</td></tr><tr><td><code>column_width</code></td><td><code>apa7.column_width</code></td><td><code>NA</code> (from <code>page_width</code>)</td></tr><tr><td><code>table_width</code></td><td><code>apa7.table_width</code></td><td><code>1</code></td></tr><tr><td><code>print</code></td><td><code>apa7.print</code></td><td><code>"auto"</code></td></tr><tr><td><code>citations</code></td><td><code>apa7.citations</code></td><td><code>"auto"</code></td></tr></table><p><code>column_formats</code>, <code>number_formatter</code>, and <code>trim_leading_zero</code> are objects
-that need apa7 to be loaded, so they are set only with <code>apa7_defaults()</code>
-and last for the R session.</p>
+that runs at the start of every R session, before apa7 is loaded:</p><table class="table table"><tr><td>Argument</td><td>Option</td><td>Default</td></tr><tr><td><code>accuracy</code></td><td><code>apa7.accuracy</code></td><td><code>.01</code></td></tr><tr><td><code>font_family</code></td><td><code>apa7.font_family</code></td><td><code>"Times New Roman"</code></td></tr><tr><td><code>font_size</code></td><td><code>apa7.font_size</code></td><td><code>12</code></td></tr><tr><td><code>line_spacing</code></td><td><code>apa7.line_spacing</code></td><td><code>2</code></td></tr><tr><td><code>intercept_text</code></td><td><code>apa7.intercept_text</code></td><td><code>"Constant"</code></td></tr><tr><td><code>width_aware_padding</code></td><td><code>apa7.width_aware_padding</code></td><td><code>TRUE</code></td></tr><tr><td><code>page_width</code></td><td><code>apa7.page_width</code></td><td><code>6.5</code></td></tr><tr><td><code>landscape_width</code></td><td><code>apa7.landscape_width</code></td><td><code>NA</code> (from <code>page_width</code>)</td></tr><tr><td><code>column_width</code></td><td><code>apa7.column_width</code></td><td><code>NA</code> (from <code>page_width</code>)</td></tr><tr><td><code>table_width</code></td><td><code>apa7.table_width</code></td><td><code>1</code></td></tr><tr><td><code>print</code></td><td><code>apa7.print</code></td><td><code>"auto"</code></td></tr><tr><td><code>citations</code></td><td><code>apa7.citations</code></td><td><code>"auto"</code></td></tr><tr><td><code>label_attributes</code></td><td><code>apa7.label_attributes</code></td><td><code>TRUE</code></td></tr></table><p><code>column_formats</code>, <code>number_formatter</code>, <code>trim_leading_zero</code>, and <code>labels</code>
+are objects that need apa7 to be loaded, so they are set only with
+<code>apa7_defaults()</code> and last for the R session.</p>
 <p>When <code>page_width</code> and <code>table_width</code> are not set, a Quarto or R Markdown
 document being rendered supplies them: its <code>papersize</code> sets the paper, and
 apaquarto's <code>documentmode</code> sets the margins (0.75 inches on each side in
@@ -226,6 +247,9 @@ formats' own accuracy the <code>accuracy</code> setting.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Restore the earlier accuracy</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">apa7_defaults</span>, <span class="va">old</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Default variable labels</span></span></span>
+<span class="r-in"><span><span class="fu">apa7_defaults</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ses <span class="op">=</span> <span class="st">"Socioeconomic status"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Reset to package defaults</span></span></span>
 <span class="r-in"><span><span class="fu">apa7_defaults</span><span class="op">(</span>reset <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>

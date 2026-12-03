@@ -13,7 +13,7 @@ modelbased package."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,7 @@ modelbased package."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Estimated marginal means, contrasts, and slopes tables</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/R/modelbased.R" class="external-link"><code>R/modelbased.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/modelbased.R" class="external-link"><code>R/modelbased.R</code></a></small>
       <div class="d-none name"><code>apa_means.Rd</code></div>
     </div>
 
@@ -72,7 +72,8 @@ probe a moderation effect), computed with the
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">apa_contrasts</span><span class="op">(</span></span>
@@ -85,7 +86,8 @@ probe a moderation effect), computed with the
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">apa_slopes</span><span class="op">(</span></span>
@@ -97,7 +99,8 @@ probe a moderation effect), computed with the
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -144,8 +147,17 @@ defaults are used. The estimate column is named <code>"Estimate"</code>.</p></dd
 
 <dt id="arg-format-variable-names">format_variable_names<a class="anchor" aria-label="anchor" href="#arg-format-variable-names"></a></dt>
 <dd><p>if <code>TRUE</code> (default), variable names are
-formatted (e.g., <code>"Sepal.Length"</code> becomes "Sepal Length"). Factor levels
+formatted (e.g., <code>"Sepal.Length"</code> becomes "Sepal length"). Factor levels
 are shown as they are.</p></dd>
+
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p>named character vector of variable labels, named by the
+variables (e.g., <code>c(negemot = "Negative emotions")</code>), used as written
+in the table, headings, and note, whether or not other names are
+formatted. They are added to the default labels set with
+<code><a href="apa7_defaults.html">apa7_defaults()</a></code> (<code>labels</code>, or the <code>labels</code> of <code>column_formats</code>), and
+replace them for the variables they name.</p></dd>
 
 
 <dt id="arg-contrast">contrast<a class="anchor" aria-label="anchor" href="#arg-contrast"></a></dt>
@@ -277,7 +289,7 @@ comparisons, 1948–1983</em> (pp. 1–300). Chapman &amp; Hall.</p>
 <span class="r-in"><span>    <span class="fu">apa_contrasts</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Values are differences between estimated marginal means of Sepal Width (the first level minus the second). Sepal Length is held at its mean (5.84). *d* = difference divided by the residual standard deviation of the model (0.27); its confidence interval accounts for the uncertainty in the residual standard deviation. *p*-values are not adjusted for multiple comparisons. CI = confidence interval."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Values are differences between estimated marginal means of Sepal width (the first level minus the second). Sepal length is held at its mean (5.84). *d* = difference divided by the residual standard deviation of the model (0.27); its confidence interval accounts for the uncertainty in the residual standard deviation. *p*-values are not adjusted for multiple comparisons. CI = confidence interval."</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -19,7 +19,7 @@ correlation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,7 +58,7 @@ correlation."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Reliability and item analysis table</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/R/reliability.R" class="external-link"><code>R/reliability.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/reliability.R" class="external-link"><code>R/reliability.R</code></a></small>
       <div class="d-none name"><code>apa_reliability.Rd</code></div>
     </div>
 
@@ -85,7 +85,8 @@ correlation.</p>
 <span>  score <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"sum"</span><span class="op">)</span>,</span>
 <span>  flag <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  digits <span class="op">=</span> <span class="fl">2</span></span>
+<span>  digits <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -144,15 +145,22 @@ so. <code>TRUE</code> is the same as <code>.30</code>. This works like <code>fla
 
 
 <dt id="arg-format-variable-names">format_variable_names<a class="anchor" aria-label="anchor" href="#arg-format-variable-names"></a></dt>
-<dd><p>if <code>TRUE</code> (default), item and scale names are
-lightly formatted: underscores become spaces, and the first letter is
-capitalized (item codes such as "A1" stay intact). Set to <code>FALSE</code> to keep
-names exactly as they are.</p></dd>
+<dd><p>if <code>TRUE</code> (default), code-like item and scale
+names are formatted with the <code>Variable</code> column format (e.g.,
+<code>self_esteem</code> becomes "Self esteem"), and item codes such as "A1" stay
+intact. Set to <code>FALSE</code> to keep names exactly as they are.</p></dd>
 
 
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
 <dd><p>number of decimal places (unaffected by
 <code>apa7_defaults(accuracy = )</code>)</p></dd>
+
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p>named character vector of labels for items and scales, named
+by the item names or the names of <code>scales</code> (e.g., <code>c(A1 = "Am indifferent to the feelings of others")</code>), used as written. They are added to the
+default labels set with <code><a href="apa7_defaults.html">apa7_defaults()</a></code> (<code>labels</code>), and replace them
+for the names they name.</p></dd>
 
 </dl></div>
     <div class="section level2">

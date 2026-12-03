@@ -19,7 +19,7 @@ linked by regression paths, these correlations are implied by the model."></head
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,7 +58,7 @@ linked by regression paths, these correlations are implied by the model."></head
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Factor correlation table</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/R/loadings.R" class="external-link"><code>R/loadings.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/loadings.R" class="external-link"><code>R/loadings.R</code></a></small>
       <div class="d-none name"><code>apa_factor_cor.Rd</code></div>
     </div>
 
@@ -74,7 +74,7 @@ linked by regression paths, these correlations are implied by the model.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">apa_factor_cor</span><span class="op">(</span><span class="va">fit</span>, factor_names <span class="op">=</span> <span class="cn">NULL</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">apa_factor_cor</span><span class="op">(</span><span class="va">fit</span>, factor_names <span class="op">=</span> <span class="cn">NULL</span>, digits <span class="op">=</span> <span class="fl">2</span>, labels <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -92,6 +92,14 @@ linked by regression paths, these correlations are implied by the model.</p>
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
 <dd><p>number of decimal places (unaffected by
 <code>apa7_defaults(accuracy = )</code>)</p></dd>
+
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p>named character vector of labels for the latent variables of
+<code>lavaan</code> models (e.g., <code>c(visual = "Visual ability")</code>), used as written.
+They are added to the default labels set with <code><a href="apa7_defaults.html">apa7_defaults()</a></code>
+(<code>labels</code>), and replace them for the variables they name. <code>factor_names</code>
+takes precedence.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -18,7 +18,8 @@ apa_loadings(
   complexity = FALSE,
   bold_max = FALSE,
   format_variable_names = TRUE,
-  digits = 2
+  digits = 2,
+  labels = NULL
 )
 ```
 
@@ -90,6 +91,16 @@ apa_loadings(
   number of decimal places for loadings (unaffected by
   `apa7_defaults(accuracy = )`)
 
+- labels:
+
+  named character vector of labels for the items, and for the latent
+  variables of `lavaan` models, named by the variables (e.g.,
+  `c(x1 = "Visual perception")`), used as written. They are added to the
+  default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`), and replace them for the variables they name.
+  `factor_names` takes precedence for factors.
+
 ## Value
 
 `apa7_tbl` (tibble)
@@ -144,8 +155,8 @@ others and the cumulative proportion is only approximate. Report the
 factor correlations with
 [`apa_factor_cor()`](https://wjschne.github.io/apa7/reference/apa_factor_cor.md).
 
-The variable names are formatted (e.g., title case) when
-`format_variable_names = TRUE`. Either way,
+Code-like variable names are formatted (e.g., `reading_comp` becomes
+"Reading comp") when `format_variable_names = TRUE`. Either way,
 [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
 leaves the `Variable` column as it is, so item text is never changed
 again when the table is rendered.
@@ -161,15 +172,15 @@ apa_loadings(
 #> # A tibble: 24 × 5
 #>    Variable               Verbal Spatial Speed  Memory
 #>    <chr>                  <chr>  <chr>   <chr>  <chr> 
-#>  1 Sentence Completion    ".81"  ""      ""     ""    
-#>  2 Word Meaning           ".81"  ""      ""     ".22" 
-#>  3 Pargraph Comprehension ".76"  " .21"  ""     ".23" 
-#>  4 General Information    ".73"  ""      " .22" ""    
-#>  5 Word Classification    ".57"  " .34"  " .23" ""    
-#>  6 Visual Perception      ""     " .68"  ""     ""    
-#>  7 Paper Form Board       ""     " .55"  ""     ""    
+#>  1 Sentence completion    ".81"  ""      ""     ""    
+#>  2 Word meaning           ".81"  ""      ""     ".22" 
+#>  3 Pargraph comprehension ".76"  " .21"  ""     ".23" 
+#>  4 General information    ".73"  ""      " .22" ""    
+#>  5 Word classification    ".57"  " .34"  " .23" ""    
+#>  6 Visual perception      ""     " .68"  ""     ""    
+#>  7 Paper form board       ""     " .55"  ""     ""    
 #>  8 Flags                  ".23"  " .53"  ""     ""    
-#>  9 Series Completion      ".37"  " .52"  " .23" ".22" 
+#>  9 Series completion      ".37"  " .52"  " .23" ".22" 
 #> 10 Cubes                  ""     " .45"  ""     ""    
 #> # ℹ 14 more rows
 
@@ -178,15 +189,15 @@ apa_loadings(fit, variance = TRUE, communality = TRUE, bold_max = TRUE)
 #> # A tibble: 27 × 6
 #>    Variable               PA1       PA3        PA2    PA4   `*h*^2^`
 #>    <chr>                  <chr>     <chr>      <chr>  <chr> <chr>   
-#>  1 Sentence Completion    "**.81**" ""         ""     ""    .73     
-#>  2 Word Meaning           "**.81**" ""         ""     ".22" .74     
-#>  3 Pargraph Comprehension "**.76**" " .21"     ""     ".23" .68     
-#>  4 General Information    "**.73**" ""         " .22" ""    .64     
-#>  5 Word Classification    "**.57**" " .34"     " .23" ""    .51     
-#>  6 Visual Perception      ""        " **.68**" ""     ""    .55     
-#>  7 Paper Form Board       ""        " **.55**" ""     ""    .34     
+#>  1 Sentence completion    "**.81**" ""         ""     ""    .73     
+#>  2 Word meaning           "**.81**" ""         ""     ".22" .74     
+#>  3 Pargraph comprehension "**.76**" " .21"     ""     ".23" .68     
+#>  4 General information    "**.73**" ""         " .22" ""    .64     
+#>  5 Word classification    "**.57**" " .34"     " .23" ""    .51     
+#>  6 Visual perception      ""        " **.68**" ""     ""    .55     
+#>  7 Paper form board       ""        " **.55**" ""     ""    .34     
 #>  8 Flags                  ".23"     " **.53**" ""     ""    .35     
-#>  9 Series Completion      ".37"     " **.52**" " .23" ".22" .51     
+#>  9 Series completion      ".37"     " **.52**" " .23" ".22" .51     
 #> 10 Cubes                  ""        " **.45**" ""     ""    .23     
 #> # ℹ 17 more rows
 
@@ -196,14 +207,14 @@ psych::principal(Harman74.cor$cov, 4) |>
 #> # A tibble: 24 × 5
 #>    Variable               RC1    RC3    RC2    RC4  
 #>    <chr>                  <chr>  <chr>  <chr>  <chr>
-#>  1 Sentence Completion    " .85" ""     ""     ""   
-#>  2 Word Meaning           " .84" ""     ""     ""   
-#>  3 Pargraph Comprehension " .81" ""     ""     ".21"
-#>  4 General Information    " .79" ""     " .22" ""   
-#>  5 Word Classification    " .64" " .31" " .24" ""   
-#>  6 Problem Reasoning      " .42" " .41" ""     ".29"
-#>  7 Visual Perception      ""     " .71" " .23" ""   
-#>  8 Paper Form Board       ""     " .66" ""     ""   
+#>  1 Sentence completion    " .85" ""     ""     ""   
+#>  2 Word meaning           " .84" ""     ""     ""   
+#>  3 Pargraph comprehension " .81" ""     ""     ".21"
+#>  4 General information    " .79" ""     " .22" ""   
+#>  5 Word classification    " .64" " .31" " .24" ""   
+#>  6 Problem reasoning      " .42" " .41" ""     ".29"
+#>  7 Visual perception      ""     " .71" " .23" ""   
+#>  8 Paper form board       ""     " .66" ""     ""   
 #>  9 Flags                  " .25" " .62" ""     ""   
 #> 10 Cubes                  ""     " .59" ""     ""   
 #> # ℹ 14 more rows

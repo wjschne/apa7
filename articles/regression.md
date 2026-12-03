@@ -205,6 +205,68 @@ Table 5
 
 Hierarchical Regression of ACT Scores With Model Fit in Columns
 
+The variable names in these tables are formatted from the names in the
+data (e.g., `age` becomes Age, and `SATV` stays SATV). Labels give
+better ones without renaming the variables. Each variable is replaced by
+its label in every term, so the levels of `education` are labeled
+“Education–High School” and so on:
+
+``` r
+
+apa_parameters(
+  list(lm1, lm2, lm3),
+  labels = c(
+    age = "Age (years)",
+    education = "Education",
+    SATV = "SAT Verbal",
+    SATQ = "SAT Quantitative"
+  )
+)
+```
+
+| Model   | Variable               | B             | SE   | β    | t     | df  | p      |
+|---------|------------------------|---------------|------|------|-------|-----|--------|
+| Model 1 |                        |               |      |      |       |     |        |
+|         | Constant               |  27.35        | 0.59 |  .00 | 46.55 | 684 | \<.001 |
+|         | Age (years)            |   0.06        | 0.02 |  .11 |  2.93 | 684 |  .004  |
+|         | Gender–Female          |  −0.40        | 0.38 | −.04 | −1.03 | 684 |  .30   |
+|         | R2                     |    .01        |      |      |       |     |        |
+|         | F(2, 684)              |   4.90\*\*    |      |      |       |     |        |
+| Model 2 |                        |               |      |      |       |     |        |
+|         | Constant               |  27.54        | 0.80 |  .00 | 34.47 | 679 | \<.001 |
+|         | Age (years)            |   0.02        | 0.03 |  .03 |  0.60 | 679 |  .55   |
+|         | Gender–Female          |  −0.57        | 0.38 | −.06 | −1.49 | 679 |  .14   |
+|         | Education–High School  |  −0.24        | 0.97 | −.01 | −0.25 | 679 |  .81   |
+|         | Education–Some College |  −0.78        | 1.00 | −.04 | −0.78 | 679 |  .44   |
+|         | Education–Bachelor     |   0.86        | 0.71 |  .09 |  1.20 | 679 |  .23   |
+|         | Education–Master       |   1.57        | 0.83 |  .13 |  1.89 | 679 |  .06   |
+|         | Education–Doctorate    |   1.99        | 0.89 |  .17 |  2.25 | 679 |  .03   |
+|         | R2                     |    .04        |      |      |       |     |        |
+|         | ΔR2                    |    .02        |      |      |       |     |        |
+|         | F(5, 679)              |   4.95\*\*\*  |      |      |       |     |        |
+| Model 3 |                        |               |      |      |       |     |        |
+|         | Constant               |   8.15        | 1.09 |  .00 |  7.46 | 677 | \<.001 |
+|         | Age (years)            |   0.05        | 0.02 |  .11 |  2.77 | 677 |  .006  |
+|         | Gender–Female          |   0.23        | 0.30 |  .02 |  0.75 | 677 |  .45   |
+|         | Education–High School  |   0.08        | 0.75 |  .00 |  0.10 | 677 |  .92   |
+|         | Education–Some College |   0.14        | 0.77 |  .01 |  0.18 | 677 |  .85   |
+|         | Education–Bachelor     |   0.86        | 0.55 |  .09 |  1.57 | 677 |  .12   |
+|         | Education–Master       |   1.12        | 0.64 |  .09 |  1.75 | 677 |  .08   |
+|         | Education–Doctorate    |   1.05        | 0.69 |  .09 |  1.52 | 677 |  .13   |
+|         | SAT Verbal             |   0.01        | 0.00 |  .31 |  8.01 | 677 | \<.001 |
+|         | SAT Quantitative       |   0.02        | 0.00 |  .39 | 10.12 | 677 | \<.001 |
+|         | R2                     |    .43        |      |      |       |     |        |
+|         | ΔR2                    |    .39        |      |      |       |     |        |
+|         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
+
+Table 6
+
+Hierarchical Regression of ACT Scores With Variable Labels
+
+To use the same labels in every table, set them once with
+`apa7_defaults(labels = )`, as described in [Getting
+Started](https://wjschne.github.io/apa7/articles/apa7.html#variable-labels).
+
 A regression with several outcomes (`lm(cbind(y1, y2) ~ x)`) gets a
 block of coefficients for each outcome. See the [multivariate analysis
 of variance
@@ -251,7 +313,7 @@ apa_parameters(glm1)
 | Neuroticism  |  0.01 | 0.01 | 1.01 |  0.56 |  .57   |
 | Sex–Male     | −0.24 | 0.11 | 0.79 | −2.12 |  .03   |
 
-Table 6
+Table 7
 
 Logistic Regression of Volunteering on Personality and Sex
 
@@ -273,7 +335,7 @@ apa_parameters(glm1, exponentiate = FALSE)
 | Neuroticism  |  0.01 | 0.01 |  0.56 |  .57   |
 | Sex–Male     | −0.24 | 0.11 | −2.12 |  .03   |
 
-Table 7
+Table 8
 
 Logistic Regression Coefficients on the Log-Odds Scale
 
@@ -296,7 +358,7 @@ apa_parameters(
 | Neuroticism  | 1.01 |  0.56 |  .57   |
 | Sex–Male     | 0.79 | −2.12 |  .03   |
 
-Table 8
+Table 9
 
 Logistic Regression With Selected Columns
 
@@ -314,7 +376,7 @@ apa_parameters(glm1, starred = "Coefficient", bolded = "p")
 | Neuroticism  |  0.01       | 0.01 | 1.01 |  0.56 |  .57   |
 | Sex–Male     | −0.24\*     | 0.11 | 0.79 | −2.12 |  .03   |
 
-Table 9
+Table 10
 
 Logistic Regression With Significance Stars and Bold *p*-Values
 
@@ -349,7 +411,7 @@ apa_parameters(list(glm0, glm1))
 |         | χ2(2)        |     5.42       |      |      |       |        |
 |         | AIC          | 1,914.06       |      |      |       |        |
 
-Table 10
+Table 11
 
 Two Logistic Regression Models of Volunteering
 
@@ -366,7 +428,7 @@ apa_performance_comparison(list(glm0, glm1))
 | Model 1 | .02    | .02     |      |     |     |
 | Model 2 | .02    | .00     | 5.42 | 2   | .07 |
 
-Table 11
+Table 12
 
 Comparison of Two Logistic Regression Models of Volunteering
 
@@ -416,7 +478,7 @@ apa_parameters(multinom1) |>
 |  Knowledge | −0.23 | 0.07 |  0.79 |  −3.12 |  .002 |
 | Note. Coefficients compare each category of Vote with the reference category (Conservative). N = 1,525. OR = odds ratio (relative to the reference category). |  |  |  |  |  |
 
-Table 12
+Table 13
 
 Multinomial Logistic Regression of Vote on Euroscepticism and Political
 Knowledge
@@ -445,7 +507,7 @@ apa_performance_comparison(list(multinom0, multinom1))
 | Model 1 | .08        | .08         |       |     |        |
 | Model 2 | .10        | .02         | 75.16 | 2   | \<.001 |
 
-Table 13
+Table 14
 
 Comparison of Multinomial Models of Vote
 
@@ -478,7 +540,7 @@ apa_parameters(glm_pois)
 | Sex–Male     | 0.18 | 0.04 |  1.20 |  4.43 | \<.001 |
 | Learner–Slow | 0.12 | 0.04 |  1.12 |  2.84 |  .004  |
 
-Table 14
+Table 15
 
 Poisson Regression of School Absences on Sex and Learner Status
 
@@ -501,7 +563,7 @@ apa_parameters(glm_qpois)
 | Sex–Male     | 0.18 | 0.16 |  1.20 |  1.11  |  .27   |
 | Learner–Slow | 0.12 | 0.17 |  1.12 |  0.71  |  .48   |
 
-Table 15
+Table 16
 
 Quasi-Poisson Regression of School Absences on Sex and Learner Status
 
@@ -561,7 +623,7 @@ apa_parameters(zinb) |>
 |  Religiousness |  0.25 | 0.09 |  |  2.74 |  .006 |
 | Note. The count model is negative binomial with dispersion parameter θ = 1.34, and its coefficients are on the log scale. Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the count model). N = 601. IRR = incidence rate ratio. |  |  |  |  |  |
 
-Table 16
+Table 17
 
 Zero-Inflated Negative Binomial Regression of Extramarital Affairs
 
@@ -646,7 +708,7 @@ apa_parameters(fit_beta) |>
 |  IQ |  1.23 | 0.27 |  |  4.60 | \<.001 |
 | Note. Estimates are from a beta regression ([Ferrari](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[&](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[Cribari-Neto,](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[2004](#ref-ferrariBetaRegressionModelling2004); [Smithson](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[&](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[Verkuilen,](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[2006](#ref-smithsonBetterLemonSqueezer2006)) with a logit link for the mean. N = 44. Mean coefficients are log odds of the mean proportion. Higher precision (φ) means less variability around the mean. Precision coefficients are on the log scale. OR = odds ratio of the mean proportion. |  |  |  |  |  |
 
-Table 17
+Table 18
 
 Beta Regression of Reading Accuracy on Dyslexia and IQ
 
@@ -683,7 +745,7 @@ apa_performance_comparison(list(
 | Constant precision | .61      |  .61      |       |     |        |
 | Modeled precision  | .58      | −.03      | 29.10 | 2   | \<.001 |
 
-Table 18
+Table 19
 
 Comparison of Beta Regressions of Reading Accuracy With Constant and
 Modeled Precision
@@ -739,7 +801,7 @@ apa_parameters(fit_cox) |>
 | Prior Convictions |  0.10 | 0.03 | 1.10 |  3.56 | \<.001 |
 | Note. Estimates are from a Cox proportional hazards model ([Cox,](#ref-coxRegressionModelsLifetables1972)[ ](#ref-coxRegressionModelsLifetables1972)[1972](#ref-coxRegressionModelsLifetables1972)). N = 432, with 114 events. HR = hazard ratio. |  |  |  |  |  |
 
-Table 19
+Table 20
 
 Cox Regression of Time to Rearrest
 
@@ -766,7 +828,7 @@ apa_performance(fit_cox)
 |--------------|-----|----------|
 | .07          | .63 | 1,327.71 |
 
-Table 20
+Table 21
 
 Fit of the Cox Regression of Time to Rearrest
 
@@ -783,7 +845,7 @@ apa_performance_comparison(list(fit_cox0, fit_cox))
 | Model 1 | .01          | .01           |       |     |        |
 | Model 2 | .07          | .06           | 25.21 | 2   | \<.001 |
 
-Table 21
+Table 22
 
 Comparison of Cox Regressions of Time to Rearrest
 
@@ -818,7 +880,7 @@ apa_parameters(fit_weibull) |>
 | Log(scale) | −0.34 | 0.09 |  | −3.77 | \<.001 |
 | Note. Estimates are from an accelerated failure time model ([Wei,](#ref-weiAcceleratedFailureTime1992)[ ](#ref-weiAcceleratedFailureTime1992)[1992](#ref-weiAcceleratedFailureTime1992)) with a Weibull distribution. Coefficients are changes in log survival time. The test of Log(scale) is a test of the exponential model (scale = 1). N = 432, with 114 events. TR = time ratio. |  |  |  |  |  |
 
-Table 22
+Table 23
 
 Weibull Accelerated Failure Time Model of Time to Rearrest
 
@@ -874,7 +936,7 @@ apa_parameters(fit_gam) |>
 |  s(Recovery) |  |  |  | 1.00 | 1.27 |  .26  |
 | Note. Smoothing parameters were estimated by restricted maximum likelihood (REML). Smooth terms are tested with approximate F tests. N = 200. edf = effective degrees of freedom. |  |  |  |  |  |  |
 
-Table 23
+Table 24
 
 Generalized Additive Model of Performance IQ After a Coma
 
@@ -904,7 +966,7 @@ apa_performance(fit_gam)
 |-------|------------------------|----------|
 | .08   | 9.8                    | 1,612.78 |
 
-Table 24
+Table 25
 
 Fit of the Generalized Additive Model
 
@@ -959,7 +1021,7 @@ apa_parameters(list(OLS = fit_ols, Robust = fit_robust), performance_parameters 
 | Measured Weight × Sex–Male |  −0.02 | 0.03 |  |  −0.59 | 179 |  .56  |
 | Note. N = 183. Estimates are from a robust regression using MM-estimation with bisquare weights ([Yohai,](#ref-yohaiHighBreakdownpointHigh1987)[ ](#ref-yohaiHighBreakdownpointHigh1987)[1987](#ref-yohaiHighBreakdownpointHigh1987)). Standard errors are robust estimates. N = 183. Cases with weights below .10 (n = 5) had almost no influence on the estimates. β = standardized coefficient. |  |  |  |  |  |  |
 
-Table 25
+Table 26
 
 Ordinary and Robust Regressions of Reported Weight on Measured Weight
 and Sex
@@ -1026,7 +1088,7 @@ apa_parameters(fit_quantiles) |>
 | Gender–Female | −0.67 | 0.69 | −0.97 |  .33  |  | −1.40 | 0.54 | −2.57 |  .01  |  | −1.00 | 0.30 | −3.35 | \<.001 |
 | Note. Estimates are from quantile regressions ([Koenker](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[&](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[Bassett,](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[1978](#ref-koenkerRegressionQuantiles1978)) of ACT at τ = .25, .50, and .75. Standard errors are Hendricks–Koenker sandwich estimates ([Hendricks](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[&](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[Koenker,](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[1992](#ref-hendricksHierarchicalSplineModels1992)). N = 700. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 26
+Table 27
 
 Quantile Regressions of ACT Scores on Education and Gender
 
@@ -1059,7 +1121,7 @@ apa_performance(fit_quantiles)
 | .50      | .02 | 4,253.28 |
 | .75      | .00 | 4,204.82 |
 
-Table 27
+Table 28
 
 Fit of the Quantile Regressions of ACT Scores
 
@@ -1089,7 +1151,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 28
+Table 29
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -1116,7 +1178,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 29
+Table 30
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -1137,7 +1199,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 30
+Table 31
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -1242,7 +1304,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 31
+Table 32
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -1273,7 +1335,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 32
+Table 33
 
 Logistic Regression With a Generated Note
 

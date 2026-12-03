@@ -19,7 +19,7 @@ effectsize::cohens_d())."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,7 +58,7 @@ effectsize::cohens_d())."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Format hypothesis tests in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/R/htest.R" class="external-link"><code>R/htest.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/htest.R" class="external-link"><code>R/htest.R</code></a></small>
       <div class="d-none name"><code>apa_htest.Rd</code></div>
     </div>
 
@@ -85,6 +85,7 @@ effect sizes are computed from the data with the effectsize package (e.g.,
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pearson"</span>, <span class="st">"spearman"</span>, <span class="st">"kendall"</span><span class="op">)</span>,</span>
 <span>  descriptives <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  pair_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -177,6 +178,14 @@ variable of each pair, used as the headings above their descriptive
 statistics (e.g., <code>c("Pretest", "Posttest")</code>). If <code>NULL</code> (default), the
 headings are the variable names when there is one pair, and "First" and
 "Second" otherwise.</p></dd>
+
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p>named character vector of variable labels, named by the
+variables (e.g., <code>c(bdi = "Depression")</code>), used as written in the rows,
+headings, and note. They are added to the default labels set with
+<code><a href="apa7_defaults.html">apa7_defaults()</a></code> (<code>labels</code>, or the <code>labels</code> of <code>column_formats</code>), and
+replace them for the variables they name. Not used for <code>htest</code> objects.</p></dd>
 
 
 <dt id="arg-starred">starred<a class="anchor" aria-label="anchor" href="#arg-starred"></a></dt>
@@ -279,9 +288,9 @@ in Psychology, 4</em>, Article 863. <a href="https://doi.org/10.3389/fpsyg.2013.
 <span class="r-in"><span><span class="va">d_sleep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>drug1 <span class="op">=</span> <span class="va">sleep</span><span class="op">$</span><span class="va">extra</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span>, drug2 <span class="op">=</span> <span class="va">sleep</span><span class="op">$</span><span class="va">extra</span><span class="op">[</span><span class="fl">11</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">apa_htest</span><span class="op">(</span><span class="va">d_sleep</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Pair.html" class="external-link">Pair</a></span><span class="op">(</span><span class="va">drug1</span>, <span class="va">drug2</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 9</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable  `Drug 1_*M*` `Drug 1_*SD*` `Drug 2_*M*` `Drug 2_*SD*` `*t*(9)` `*p*`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Drug 1 v… 0.75         1.79          2.33         2.00          −4.06    .003 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable      `Drug1_*M*` `Drug1_*SD*` `Drug2_*M*` `Drug2_*SD*` `*t*(9)` `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Drug1 vs. Dr… 0.75        1.79         2.33        2.00         −4.06    .003 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: `*d*~av~` &lt;chr&gt;, `95% CI` &lt;chr&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Wilcoxon rank-sum tests with rank-biserial correlations</span></span></span>

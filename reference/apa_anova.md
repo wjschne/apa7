@@ -23,7 +23,8 @@ apa_anova(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'lm'
@@ -40,7 +41,8 @@ apa_anova(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'aovlist'
@@ -57,7 +59,8 @@ apa_anova(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'anova'
@@ -74,7 +77,8 @@ apa_anova(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'afex_aov'
@@ -91,7 +95,8 @@ apa_anova(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'merMod'
@@ -108,7 +113,8 @@ apa_anova(
   bolded = NA,
   column_formats = NULL,
   ddf = c("Kenward-Roger", "Satterthwaite"),
-  ...
+  ...,
+  labels = NULL
 )
 
 # Default S3 method
@@ -129,7 +135,8 @@ apa_anova(
   column_formats = NULL,
   test = c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"),
   univariate = FALSE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'manova'
@@ -147,7 +154,8 @@ apa_anova(
   column_formats = NULL,
   test = c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"),
   univariate = FALSE,
-  ...
+  ...,
+  labels = NULL
 )
 
 # S3 method for class 'Anova.mlm'
@@ -165,7 +173,8 @@ apa_anova(
   column_formats = NULL,
   test = NULL,
   univariate = FALSE,
-  ...
+  ...,
+  labels = NULL
 )
 ```
 
@@ -253,6 +262,18 @@ apa_anova(
 
   further arguments passed to
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html)
+
+- labels:
+
+  named character vector of variable labels, named by the variables
+  (e.g., `c(ses = "Socioeconomic status")`). Each variable is named by
+  its label, as written, in the sources (e.g., an interaction of `ses`
+  with `grade` becomes "Socioeconomic status × Grade"), headings, and
+  note. Factor levels are not labeled. They are added to the default
+  labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`, or the `labels` of `column_formats`), and replace them for
+  the variables they name.
 
 - ddf:
 
@@ -465,13 +486,13 @@ if (requireNamespace("carData", quietly = TRUE)) {
 #> # A tibble: 9 × 7
 #>   Source      `*SS*`     `*df*` `*MS*`   `*F*`  `*p*`   `*&eta;*^2^`
 #>   <chr>       <chr>      <chr>  <chr>    <chr>  <chr>   <chr>       
-#> 1 Post Test 1 ""         ""     ""       ""     ""      ""          
+#> 1 Post test 1 ""         ""     ""       ""     ""      ""          
 #> 2  Group      "108.12"   " 2"   "54.06"  "5.32" ".007"  ".14"       
 #> 3  Error      "640.50"   "63"   "10.17"  ""     ""      ""          
-#> 4 Post Test 2 ""         ""     ""       ""     ""      ""          
+#> 4 Post test 2 ""         ""     ""       ""     ""      ""          
 #> 5  Group      " 95.12"   " 2"   "47.56"  "8.41" "<.001" ".21"       
 #> 6  Error      "356.41"   "63"   " 5.66"  ""     ""      ""          
-#> 7 Post Test 3 ""         ""     ""       ""     ""      ""          
+#> 7 Post test 3 ""         ""     ""       ""     ""      ""          
 #> 8  Group      "  357.30" " 2"   "178.65" "4.48" ".01"   ".12"       
 #> 9  Error      "2,511.68" "63"   " 39.87" ""     ""      ""          
 ```

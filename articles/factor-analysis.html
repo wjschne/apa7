@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/vignettes/articles/factor-analysis.qmd" class="external-link"><code>vignettes/articles/factor-analysis.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/vignettes/articles/factor-analysis.qmd" class="external-link"><code>vignettes/articles/factor-analysis.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -331,7 +331,7 @@
 <ul>
 <li>sorts the items so that they are grouped by the factor on which they load most strongly,</li>
 <li>leaves loadings smaller than .20 in absolute value blank, and</li>
-<li>puts the variable names in title case.</li>
+<li>formats code-like variable names (e.g., <code>reading_comp</code> becomes Reading comp).</li>
 </ul>
 <p>The bfi items are short sentences, so <code>format_variable_names = FALSE</code> keeps them as they are.</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
@@ -2806,208 +2806,208 @@
 </figcaption><div aria-describedby="tbl-harman-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <div class="tabwid tabwid_left">
-<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-b767b4a6{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:17.4pt;padding-right:14.4pt;line-height: 1.442;background-color:transparent;}.cl-8991d35a{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:15.6pt;padding-right:12.6pt;line-height: 1.442;background-color:transparent;}.cl-f338f4a0{width:2.719in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d7a3afad{width:0.782in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-88cab03b{width:0.814in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-cd324eb0{width:0.763in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-de947f53{width:0.978in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-396465a9{width:0.444in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-89256504{width:2.719in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d17b6174{width:0.782in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-24bfa3b4{width:0.814in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c2564436{width:0.763in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-525743e6{width:0.978in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b180c2a2{width:0.444in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c54ee5dd{width:2.719in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6f8a8860{width:0.782in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3326c3d7{width:0.814in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-80d3b67b{width:0.763in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6738d9d1{width:0.978in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b8909250{width:0.444in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-c72bd46f{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:17.6pt;padding-right:14.6pt;line-height: 1.442;background-color:transparent;}.cl-e8cad19e{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:15.7pt;padding-right:12.7pt;line-height: 1.442;background-color:transparent;}.cl-f1d61f35{width:2.7in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-87f1454c{width:0.786in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-621be906{width:0.818in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2457a2e9{width:0.767in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-456e1e1d{width:0.983in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-287b627c{width:0.446in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d29208d1{width:2.7in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d4f833e3{width:0.786in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9b62c164{width:0.818in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-264b1d15{width:0.767in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-203a6c38{width:0.983in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-40003184{width:0.446in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2d313b1b{width:2.7in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3927e05b{width:0.786in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-737846e6{width:0.818in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8b444c24{width:0.767in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6efbf5f7{width:0.983in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-167752c7{width:0.446in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
 <table data-quarto-disable-processing="true" class="table cl-d8bad469">
 <thead><tr style="overflow-wrap:break-word;">
-<th class="cl-f338f4a0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
-<th class="cl-d7a3afad"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Verbal</span></p></th>
-<th class="cl-88cab03b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Spatial</span></p></th>
-<th class="cl-cd324eb0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Speed</span></p></th>
-<th class="cl-de947f53"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Memory</span></p></th>
-<th class="cl-396465a9"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">h</span><span class="cl-fe4be2bd">2</span></p></th>
+<th class="cl-f1d61f35"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-87f1454c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Verbal</span></p></th>
+<th class="cl-621be906"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Spatial</span></p></th>
+<th class="cl-2457a2e9"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Speed</span></p></th>
+<th class="cl-456e1e1d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Memory</span></p></th>
+<th class="cl-287b627c"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">h</span><span class="cl-fe4be2bd">2</span></p></th>
 </tr></thead>
 <tbody>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sentence</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Completion</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.81</span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.73</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sentence</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">completion</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.81</span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.73</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Meaning</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.81</span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.74</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">meaning</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.81</span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.74</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Pargraph</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Comprehension</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.76</span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.68</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Pargraph</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">comprehension</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.76</span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.68</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">General</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Information</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.73</span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.64</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">General</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">information</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.73</span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.64</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Classification</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.57</span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .34</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.51</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">classification</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.57</span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .34</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.51</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Visual</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Perception</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .68</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.55</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Visual</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">perception</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .68</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.55</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Paper</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Form</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Board</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .55</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.34</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Paper</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">form</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">board</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .55</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.34</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Flags</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .53</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.35</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Flags</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .53</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.35</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Series</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Completion</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .52</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.51</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Series</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">completion</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .52</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.51</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Cubes</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .45</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.23</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Cubes</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .45</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.23</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Deduction</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.38</span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .42</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.42</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Deduction</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.38</span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .42</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.42</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Problem</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Reasoning</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .41</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.40</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Problem</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">reasoning</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .41</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.40</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Addition</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"> .82</span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.74</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Addition</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"> .82</span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.74</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Counting</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Dots</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"> .71</span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.55</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Counting</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">dots</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"> .71</span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.55</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Straight</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Curved</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Capitals</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .42</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"> .54</span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.51</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Straight</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">curved</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">capitals</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .42</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"> .54</span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.51</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Code</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"> .54</span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.47</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Code</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"> .54</span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.47</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Arithmetic</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Problems</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.36</span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"> .49</span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.49</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Arithmetic</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">problems</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.36</span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"> .49</span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.49</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Numerical</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Puzzles</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .40</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"> .43</span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.42</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Numerical</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">puzzles</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .40</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"> .43</span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.42</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Object</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Number</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.58</span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.41</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Object</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">number</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.58</span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.41</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Recognition</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.56</span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.36</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">recognition</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.56</span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.36</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Number</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Recognition</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.52</span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.31</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Number</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">recognition</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.52</span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.31</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Figure</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Recognition</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .42</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.52</span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.45</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Figure</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">recognition</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .42</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.52</span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.45</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89256504"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Number</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Figure</span></p></td>
-<td class="cl-d17b6174"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-24bfa3b4"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"> .31</span></p></td>
-<td class="cl-c2564436"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"> .34</span></p></td>
-<td class="cl-525743e6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.45</span></p></td>
-<td class="cl-b180c2a2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.41</span></p></td>
+<td class="cl-d29208d1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Number</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">figure</span></p></td>
+<td class="cl-d4f833e3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9b62c164"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"> .31</span></p></td>
+<td class="cl-264b1d15"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"> .34</span></p></td>
+<td class="cl-203a6c38"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.45</span></p></td>
+<td class="cl-40003184"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.41</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c54ee5dd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Figure</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Word</span></p></td>
-<td class="cl-6f8a8860"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-3326c3d7"><p class="cl-b767b4a6"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-80d3b67b"><p class="cl-8991d35a"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-6738d9d1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.35</span></p></td>
-<td class="cl-b8909250"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.23</span></p></td>
+<td class="cl-2d313b1b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Figure</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">word</span></p></td>
+<td class="cl-3927e05b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-737846e6"><p class="cl-c72bd46f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-8b444c24"><p class="cl-e8cad19e"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-6efbf5f7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.35</span></p></td>
+<td class="cl-167752c7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.23</span></p></td>
 </tr>
 </tbody>
 </table>
@@ -3018,7 +3018,7 @@
 </div>
 </div>
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
-<p>The names are split into words and put in title case (e.g., SentenceCompletion becomes Sentence Completion). Names that are misspelled in the data stay misspelled (the data set has PargraphComprehension), but the tibble can be fixed before it is displayed.</p>
+<p>The names are split into words in sentence case (e.g., SentenceCompletion becomes Sentence completion). Names that are misspelled in the data stay misspelled (the data set has PargraphComprehension), but the tibble can be fixed before it is displayed.</p>
 </div>
 </section><section class="section level2"><h2 id="customizing">Customizing<a class="anchor" aria-label="anchor" href="#customizing"></a>
 </h2>
@@ -3049,7 +3049,7 @@
 <span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_bfi)</span></span>
 <span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>tbl_bfi</span>
 <span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top" data-apa-note="Principal axis factoring with oblimin rotation. Loadings are pattern coefficients. Loadings smaller than .30 in absolute value are omitted. The largest loading for each variable is in bold. *h*^2^ = communality. Because the factors are correlated, the variance they explain overlaps, and the cumulative proportion is approximate." data-apa-note-written="da7923ed">
+<div id="tbl-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="Principal axis factoring with oblimin rotation. Loadings are pattern coefficients. Loadings smaller than .30 in absolute value are omitted. The largest loading for each variable is in bold. *h*^2^ = communality. Because the factors are correlated, the variance they explain overlaps, and the cumulative proportion is approximate." data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note-written="da7923ed">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 15</p>
 </div>
@@ -3365,183 +3365,183 @@
 </figcaption><div aria-describedby="tbl-fix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <div class="tabwid tabwid_left">
-<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-52b3cf09{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:19pt;padding-right:16pt;line-height: 1.442;background-color:transparent;}.cl-3083b74d{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:17pt;padding-right:14pt;line-height: 1.442;background-color:transparent;}.cl-7a6ddd5c{width:2.988in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d4af5627{width:0.824in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e19717f3{width:0.857in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a058ceee{width:0.803in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d9d3dec0{width:1.029in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ec60bef1{width:2.988in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8b976152{width:0.824in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c443e7b7{width:0.857in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-30f4d354{width:0.803in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-00ff58b7{width:1.029in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e109892a{width:2.988in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-57c64c14{width:0.824in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-47d6f2a3{width:0.857in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ebc1eaff{width:0.803in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bf354291{width:1.029in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-65677db2{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:19.1pt;padding-right:16.1pt;line-height: 1.442;background-color:transparent;}.cl-a39d4f41{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:17.2pt;padding-right:14.2pt;line-height: 1.442;background-color:transparent;}.cl-5ccb68d2{width:2.969in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-642dc46e{width:0.828in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-63a57b4d{width:0.861in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3df04d35{width:0.807in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b29f5f3b{width:1.035in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f8f70c33{width:2.969in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4bbd49fa{width:0.828in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-84ce73e0{width:0.861in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9cc780d9{width:0.807in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b2c2f722{width:1.035in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a4ff1ed3{width:2.969in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-71f01211{width:0.828in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-73f699d3{width:0.861in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-67a542bc{width:0.807in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-aaf431b0{width:1.035in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
 <table data-quarto-disable-processing="true" class="table cl-d8bad469">
 <thead><tr style="overflow-wrap:break-word;">
-<th class="cl-7a6ddd5c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
-<th class="cl-d4af5627"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Verbal</span></p></th>
-<th class="cl-e19717f3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Spatial</span></p></th>
-<th class="cl-a058ceee"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Speed</span></p></th>
-<th class="cl-d9d3dec0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Memory</span></p></th>
+<th class="cl-5ccb68d2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-642dc46e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Verbal</span></p></th>
+<th class="cl-63a57b4d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Spatial</span></p></th>
+<th class="cl-3df04d35"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Speed</span></p></th>
+<th class="cl-b29f5f3b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Memory</span></p></th>
 </tr></thead>
 <tbody>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sentence</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Completion</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.81</span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sentence</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">completion</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.81</span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Meaning</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.81</span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">meaning</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.81</span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Paragraph</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Comprehension</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.76</span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Paragraph</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">comprehension</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.76</span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">General</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Information</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.73</span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">General</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">information</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.73</span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Classification</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.57</span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .34</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">classification</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.57</span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .34</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Visual</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Perception</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .68</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Visual</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">perception</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .68</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Paper</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Form</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Board</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .55</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Paper</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">form</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">board</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .55</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Flags</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .53</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Flags</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .53</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Series</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Completion</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .52</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Series</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">completion</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .52</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Cubes</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .45</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Cubes</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .45</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Deduction</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.38</span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .42</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Deduction</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.38</span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .42</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Problem</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Reasoning</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .41</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Problem</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">reasoning</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .41</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Addition</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"> .82</span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Addition</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"> .82</span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Counting</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Dots</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"> .71</span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Counting</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">dots</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"> .71</span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Straight</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Curved</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Capitals</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .42</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"> .54</span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Straight</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">curved</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">capitals</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .42</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"> .54</span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Code</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"> .54</span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Code</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"> .54</span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Arithmetic</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Problems</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.36</span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"> .49</span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Arithmetic</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">problems</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.36</span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"> .49</span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Numerical</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Puzzles</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .40</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"> .43</span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Numerical</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">puzzles</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .40</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"> .43</span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Object</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Number</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.58</span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Object</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">number</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.58</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Recognition</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.56</span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Word</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">recognition</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.56</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Number</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Recognition</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.52</span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Number</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">recognition</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.52</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Figure</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Recognition</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .42</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.52</span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Figure</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">recognition</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .42</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.52</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ec60bef1"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Number</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Figure</span></p></td>
-<td class="cl-8b976152"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-c443e7b7"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"> .31</span></p></td>
-<td class="cl-30f4d354"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"> .34</span></p></td>
-<td class="cl-00ff58b7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.45</span></p></td>
+<td class="cl-f8f70c33"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Number</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">figure</span></p></td>
+<td class="cl-4bbd49fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-84ce73e0"><p class="cl-65677db2"><span class="cl-cbf2dfd9"> .31</span></p></td>
+<td class="cl-9cc780d9"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"> .34</span></p></td>
+<td class="cl-b2c2f722"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.45</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-e109892a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Figure</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Word</span></p></td>
-<td class="cl-57c64c14"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-47d6f2a3"><p class="cl-52b3cf09"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-ebc1eaff"><p class="cl-3083b74d"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-bf354291"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.35</span></p></td>
+<td class="cl-a4ff1ed3"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Figure</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">word</span></p></td>
+<td class="cl-71f01211"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-73f699d3"><p class="cl-65677db2"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-67a542bc"><p class="cl-a39d4f41"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-aaf431b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.35</span></p></td>
 </tr>
 </tbody>
 </table>

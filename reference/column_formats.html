@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Create a set of column formats</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/0.3.0/R/formatting.R" class="external-link"><code>R/formatting.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/formatting.R" class="external-link"><code>R/formatting.R</code></a></small>
       <div class="d-none name"><code>column_formats.Rd</code></div>
     </div>
 
@@ -81,11 +81,12 @@
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
 <dd><p>named character vector of variable labels, named by the
-variables (e.g., <code>c(parental_income = "Parental Income", n_siblings = "Number of Siblings")</code>), as in <code><a href="apa_descriptives.html">apa_descriptives()</a></code> and <code><a href="apa_chisq.html">apa_chisq()</a></code>.
-Reserved for a future version, in which these labels will be the
-default <code>labels</code> of every table function. For now, they are stored in
-the <code>labels</code> property, and no table function uses them; pass <code>labels</code>
-to <code><a href="apa_descriptives.html">apa_descriptives()</a></code> or <code><a href="apa_chisq.html">apa_chisq()</a></code> instead.</p></dd>
+variables (e.g., <code>c(parental_income = "Parental income", n_siblings = "Number of siblings")</code>), stored in the <code>labels</code> property. When these
+formats are set with <code>apa7_defaults(column_formats = )</code>, or given to a
+table function's <code>column_formats</code>, every table and note names these
+variables by their labels, as written. The <code>labels</code> argument of a table
+function adds to them and replaces them for the variables it names.
+<code>apa7_defaults(labels = )</code> sets them more simply.</p></dd>
 
 
 <dt id="arg-custom-columns">custom_columns<a class="anchor" aria-label="anchor" href="#arg-custom-columns"></a></dt>

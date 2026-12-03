@@ -63,8 +63,11 @@ apa_descriptives(
 - labels:
 
   named character vector of variable labels (e.g.,
-  `c(age = "Age (years)")`). Variables without a label are named by
-  their formatted names.
+  `c(age = "Age (years)")`), used as written. They are added to the
+  default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`), and replace them for the variables they name. Variables
+  without a label are named by their formatted names.
 
 - test:
 

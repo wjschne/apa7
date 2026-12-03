@@ -99,7 +99,7 @@ data, with reverse-keyed items:
 
 ``` r
 
-tb <- apa_reliability(
+apa_reliability(
   psych::bfi,
   scales = list(
     Agreeableness = A1:A5,
@@ -113,6 +113,9 @@ tb <- apa_reliability(
 ) |> 
   apa_flextable(note = TRUE)
 ```
+
+![A table of reliability coefficients for five personality
+scales.](reference/figures/README-reliability-1.png)
 
 ## Learn more
 

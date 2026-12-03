@@ -15,7 +15,8 @@ apa_means(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  labels = NULL
 )
 
 apa_contrasts(
@@ -28,7 +29,8 @@ apa_contrasts(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  labels = NULL
 )
 
 apa_slopes(
@@ -40,7 +42,8 @@ apa_slopes(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  labels = NULL
 )
 ```
 
@@ -90,8 +93,18 @@ apa_slopes(
 - format_variable_names:
 
   if `TRUE` (default), variable names are formatted (e.g.,
-  `"Sepal.Length"` becomes "Sepal Length"). Factor levels are shown as
+  `"Sepal.Length"` becomes "Sepal length"). Factor levels are shown as
   they are.
+
+- labels:
+
+  named character vector of variable labels, named by the variables
+  (e.g., `c(negemot = "Negative emotions")`), used as written in the
+  table, headings, and note, whether or not other names are formatted.
+  They are added to the default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`, or the `labels` of `column_formats`), and replace them for
+  the variables they name.
 
 - contrast:
 
@@ -239,5 +252,5 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
     apa_contrasts() |>
     apa_note()
 }
-#> [1] "Values are differences between estimated marginal means of Sepal Width (the first level minus the second). Sepal Length is held at its mean (5.84). *d* = difference divided by the residual standard deviation of the model (0.27); its confidence interval accounts for the uncertainty in the residual standard deviation. *p*-values are not adjusted for multiple comparisons. CI = confidence interval."
+#> [1] "Values are differences between estimated marginal means of Sepal width (the first level minus the second). Sepal length is held at its mean (5.84). *d* = difference divided by the residual standard deviation of the model (0.27); its confidence interval accounts for the uncertainty in the residual standard deviation. *p*-values are not adjusted for multiple comparisons. CI = confidence interval."
 ```

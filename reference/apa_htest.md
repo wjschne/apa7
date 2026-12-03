@@ -23,6 +23,7 @@ apa_htest(
   method = c("pearson", "spearman", "kendall"),
   descriptives = TRUE,
   pair_labels = NULL,
+  labels = NULL,
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -126,6 +127,15 @@ apa_htest(
   `c("Pretest", "Posttest")`). If `NULL` (default), the headings are the
   variable names when there is one pair, and "First" and "Second"
   otherwise.
+
+- labels:
+
+  named character vector of variable labels, named by the variables
+  (e.g., `c(bdi = "Depression")`), used as written in the rows,
+  headings, and note. They are added to the default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (`labels`, or the `labels` of `column_formats`), and replace them for
+  the variables they name. Not used for `htest` objects.
 
 - starred:
 
@@ -237,9 +247,9 @@ apa_htest(d, mpg ~ 1, mu = 20)
 d_sleep <- data.frame(drug1 = sleep$extra[1:10], drug2 = sleep$extra[11:20])
 apa_htest(d_sleep, Pair(drug1, drug2) ~ 1)
 #> # A tibble: 1 × 9
-#>   Variable  `Drug 1_*M*` `Drug 1_*SD*` `Drug 2_*M*` `Drug 2_*SD*` `*t*(9)` `*p*`
-#>   <chr>     <chr>        <chr>         <chr>        <chr>         <chr>    <chr>
-#> 1 Drug 1 v… 0.75         1.79          2.33         2.00          −4.06    .003 
+#>   Variable      `Drug1_*M*` `Drug1_*SD*` `Drug2_*M*` `Drug2_*SD*` `*t*(9)` `*p*`
+#>   <chr>         <chr>       <chr>        <chr>       <chr>        <chr>    <chr>
+#> 1 Drug1 vs. Dr… 0.75        1.79         2.33        2.00         −4.06    .003 
 #> # ℹ 2 more variables: `*d*~av~` <chr>, `95% CI` <chr>
 
 # Wilcoxon rank-sum tests with rank-biserial correlations

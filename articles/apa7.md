@@ -203,6 +203,73 @@ apa_parameters(list(
 |         | ΔR2          |    .09       |      |     |       |     |        |
 |         | F(1, 684)    |  99.79\*\*\* |      |     |       |     |        |
 
+## Variable Labels
+
+Names that work well in code often read poorly in a table. Code-like
+names are reformatted automatically: they are split into words in
+sentence case (e.g., `reading_comp` and `readingComp` become “Reading
+comp”). Names that are already written for display, such as “Reading
+comprehension” or “Weight (1000 lbs)”, are kept as they are.
+
+Instead of renaming variables in every data set, you can give them
+labels once. Here, the variables of `sat.act` keep their original names:
+
+``` r
+
+apa7_defaults(labels = c(
+  SATV = "SAT Verbal",
+  SATQ = "SAT Quantitative"
+))
+
+fit_raw <- lm(ACT ~ SATV + SATQ, data = psych::sat.act)
+apa_parameters(fit_raw)
+```
+
+| Variable         | B     | SE   | β   | t(684) | p      |
+|------------------|-------|------|-----|--------|--------|
+| Constant         | 10.57 | 0.85 | .00 | 12.37  | \<.001 |
+| SAT Verbal       |  0.01 | 0.00 | .31 |  8.05  | \<.001 |
+| SAT Quantitative |  0.02 | 0.00 | .39 |  9.99  | \<.001 |
+
+Every table and note uses the labels, including the terms of models: a
+factor `ses` with the label “Socioeconomic status” gives rows such as
+“Socioeconomic status–High”, and its interaction with `grade` gives
+“Socioeconomic status × Grade”. Labels are used exactly as written, and
+factor levels are not labeled (set them with
+[`factor()`](https://rdrr.io/r/base/factor.html)).
+
+To label variables for one table, use the `labels` argument, which every
+table function takes. Its labels are added to the defaults and replace
+them for the variables they name:
+
+``` r
+
+apa_cor(
+  psych::sat.act[, c("ACT", "SATV", "SATQ")],
+  labels = c(ACT = "ACT composite")
+)
+```
+
+| Variable |                  | M      | SD     | 1   |        | 2   |        | 3   |     |
+|----------|------------------|--------|--------|-----|--------|-----|--------|-----|-----|
+| 1.       | ACT composite    |  28.55 |   4.82 | —   |        |     |        |     |     |
+| 2.       | SAT Verbal       | 612.23 | 112.90 | .56 | \*\*\* | —   |        |     |     |
+| 3.       | SAT Quantitative | 610.22 | 115.64 | .59 | \*\*\* | .64 | \*\*\* | —   |     |
+
+Data imported from SPSS, Stata, or SAS with the haven package, or
+labeled with the labelled package, keep each variable’s label in a
+`"label"` attribute. apa7 uses these labels for variables that the
+default labels and the `labels` argument do not name, so labels written
+in SPSS appear in the tables without further work. To ignore them, use
+`apa7_defaults(label_attributes = FALSE)`.
+
+`apa7_defaults(labels = character(0))` removes the default labels:
+
+``` r
+
+apa7_defaults(labels = character(0))
+```
+
 ## APA Style Outside of Tables
 
 apa7’s formatting functions are useful in text, too, especially in
@@ -295,6 +362,7 @@ Each of these settings is also an R option
 | table_width         | apa7.table_width         | 1                 |
 | print               | apa7.print               | “auto”            |
 | citations           | apa7.citations           | “auto”            |
+| label_attributes    | apa7.label_attributes    | TRUE              |
 
 For example, to set the default font family:
 
