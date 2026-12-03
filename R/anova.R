@@ -94,8 +94,8 @@ apa_anova <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   UseMethod("apa_anova")
 }
@@ -122,8 +122,8 @@ apa_anova.lm <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if (inherits(fit, "glm")) {
@@ -178,8 +178,8 @@ apa_anova.aovlist <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if (anova_ss_type(type) != 1) {
@@ -226,8 +226,8 @@ apa_anova.anova <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if ("RSS" %in% colnames(fit)) {
@@ -317,8 +317,8 @@ apa_anova.afex_aov <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   # Prevent warnings
@@ -463,8 +463,8 @@ apa_anova.merMod <- function(
   bolded = NA,
   column_formats = NULL,
   ddf = c("Kenward-Roger", "Satterthwaite"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if (inherits(fit, "glmerMod")) {
@@ -526,8 +526,8 @@ apa_parameters.aov <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   apa_anova(

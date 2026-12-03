@@ -843,12 +843,13 @@ method(str, column_format) <- function(object, ...) {
 #' @param .data list of `column_format` objects
 #' @param accuracy rounding accuracy of the formatters (e.g., `.01` for two decimals). If `NULL` (default), the `accuracy` set with [apa7_defaults()].
 #' @param labels named character vector of variable labels, named by the
-#'   variables (e.g., `c(parental_income = "Parental Income", n_siblings =
-#'   "Number of Siblings")`), as in [apa_descriptives()] and [apa_chisq()].
-#'   Reserved for a future version, in which these labels will be the
-#'   default `labels` of every table function. For now, they are stored in
-#'   the `labels` property, and no table function uses them; pass `labels`
-#'   to [apa_descriptives()] or [apa_chisq()] instead.
+#'   variables (e.g., `c(parental_income = "Parental income", n_siblings =
+#'   "Number of siblings")`), stored in the `labels` property. When these
+#'   formats are set with `apa7_defaults(column_formats = )`, or given to a
+#'   table function's `column_formats`, every table and note names these
+#'   variables by their labels, as written. The `labels` argument of a table
+#'   function adds to them and replaces them for the variables it names.
+#'   `apa7_defaults(labels = )` sets them more simply.
 #' @param variable_labels deprecated; use `labels`, with the variables as the
 #'   names and the labels as the values
 #' @param intercept_text,starred_columns deprecated, and never used. Set the
@@ -1110,8 +1111,11 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #' @param labels default variable labels, a character vector named by the
 #'   variables (e.g., `c(ses = "Socioeconomic status")`), stored as the
 #'   `labels` property of the column formats (see [column_formats()]).
-#'   `character(0)` removes them. Reserved for a future version, in which
-#'   they will be the default labels of every table function.
+#'   `character(0)` removes them. Every table and note names these
+#'   variables by their labels, as written, including in the terms of models
+#'   (e.g., `ses [High]` becomes "Socioeconomic status–High"). The `labels`
+#'   argument of a table function adds to them and replaces them for the
+#'   variables it names.
 #' @param reset if `TRUE`, reset all defaults (except as specified)
 #'
 #' @return the previous values of the settings that were changed (all of

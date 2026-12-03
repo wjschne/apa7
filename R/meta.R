@@ -88,8 +88,8 @@ apa_parameters.rma <- function(
   studies = NULL,
   weights = TRUE,
   transform = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   meta_check_class(fit)

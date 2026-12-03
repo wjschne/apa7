@@ -79,8 +79,8 @@ apa_collinearity <- function(
   ci = 0.95,
   format_variable_names = TRUE,
   digits = 2,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   labels <- resolve_labels(labels)
   allowed <- c("VIF", "VIF_CI", "SE_factor", "Tolerance", "Tolerance_CI")

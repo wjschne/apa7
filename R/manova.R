@@ -55,8 +55,8 @@ apa_anova.mlm <- function(
   column_formats = NULL,
   test = c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"),
   univariate = FALSE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   type <- anova_ss_type(type)
@@ -129,8 +129,8 @@ apa_anova.Anova.mlm <- function(
   column_formats = NULL,
   test = NULL,
   univariate = FALSE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if (isTRUE(fit$repeated)) {

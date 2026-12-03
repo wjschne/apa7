@@ -58,7 +58,7 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Grouping variable | `by` | `NULL` |
 | Reformat code-like variable names for display (FMT-8) | `format_variable_names` | `TRUE` |
 | Flag values past a cutoff | `flag` | `NULL` (no flag) |
-| Labels of variables, named by the variables | `labels` | `NULL` |
+| Labels of variables, named by the variables (FMT-9); after `...` in S3 generics and their methods, so that methods with extra arguments keep the generic's argument order | `labels` | `NULL` |
 | Model fit statistics to show | `metrics` | per model class |
 
 *Why:* 0.3.0 renamed `p_value`, `x`, `d`, and `variable_labels` because the

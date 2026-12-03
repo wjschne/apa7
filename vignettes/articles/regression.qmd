@@ -109,6 +109,24 @@ With `performance_layout = "columns"`, the model fit statistics go in columns in
 apa_parameters(list(lm1, lm2, lm3), performance_layout = "columns")
 ```
 
+The variable names in these tables are formatted from the names in the data (e.g., `age` becomes Age, and `SATV` stays SATV). Labels give better ones without renaming the variables. Each variable is replaced by its label in every term, so the levels of `education` are labeled "Education–High School" and so on:
+
+```{r}
+#| label: tbl-lm-labels
+#| tbl-cap: "Hierarchical Regression of ACT Scores With Variable Labels"
+apa_parameters(
+  list(lm1, lm2, lm3),
+  labels = c(
+    age = "Age (years)",
+    education = "Education",
+    SATV = "SAT Verbal",
+    SATQ = "SAT Quantitative"
+  )
+)
+```
+
+To use the same labels in every table, set them once with `apa7_defaults(labels = )`, as described in [Getting Started](apa7.html#variable-labels).
+
 A regression with several outcomes (`lm(cbind(y1, y2) ~ x)`) gets a block of coefficients for each outcome. See the [multivariate analysis of variance section](anova.html#multivariate-analysis-of-variance) of the ANOVA article for an example, with multivariate tests of each predictor.
 
 # Binary Logistic Regression

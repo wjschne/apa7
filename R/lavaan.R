@@ -137,8 +137,8 @@ apa_parameters.lavaan <- function(
   thresholds = FALSE,
   ci = 0.95,
   groups = c("columns", "rows"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   rlang::check_installed("lavaan", reason = "for lavaan models.")

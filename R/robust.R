@@ -43,8 +43,8 @@ apa_parameters.rlm <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if (is.null(column_formats)) {

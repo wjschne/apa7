@@ -44,8 +44,8 @@ apa_parameters.coxph <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if (is.null(column_formats)) {
@@ -149,8 +149,8 @@ apa_parameters.survreg <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if (is.null(column_formats)) {

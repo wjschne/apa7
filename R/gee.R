@@ -66,8 +66,8 @@ apa_parameters.geeglm <- function(
   exponentiate = NULL,
   ci = .95,
   correlation_rows = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   rlang::check_installed("geepack", reason = "for tables of generalized estimating equations.")

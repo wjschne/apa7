@@ -60,8 +60,8 @@ apa_parameters.rq <- function(
   t_with_df = TRUE,
   se = c("nid", "iid", "ker", "boot"),
   ci = .95,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   rlang::check_installed("quantreg", reason = "for quantile regression tables.")
@@ -94,8 +94,8 @@ apa_parameters.rqs <- function(
   se = c("nid", "iid", "ker", "boot"),
   ci = .95,
   quantiles = c("columns", "rows"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   rlang::check_installed("quantreg", reason = "for quantile regression tables.")

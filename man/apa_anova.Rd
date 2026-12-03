@@ -26,8 +26,8 @@ apa_anova(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_anova}{lm}(
@@ -43,8 +43,8 @@ apa_anova(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_anova}{aovlist}(
@@ -60,8 +60,8 @@ apa_anova(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_anova}{anova}(
@@ -77,8 +77,8 @@ apa_anova(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_anova}{afex_aov}(
@@ -94,8 +94,8 @@ apa_anova(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_anova}{merMod}(
@@ -111,8 +111,8 @@ apa_anova(
   bolded = NA,
   column_formats = NULL,
   ddf = c("Kenward-Roger", "Satterthwaite"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_anova}{default}(fit, ...)
@@ -131,8 +131,8 @@ apa_anova(
   column_formats = NULL,
   test = c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"),
   univariate = FALSE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_anova}{manova}(
@@ -149,8 +149,8 @@ apa_anova(
   column_formats = NULL,
   test = c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"),
   univariate = FALSE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_anova}{Anova.mlm}(
@@ -167,8 +167,8 @@ apa_anova(
   column_formats = NULL,
   test = NULL,
   univariate = FALSE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 }
 \arguments{
@@ -194,6 +194,8 @@ apa_anova(
 
 \item{column_formats}{column_formats object to format columns. If NULL, the default column_formats is used.}
 
+\item{...}{further arguments passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}}
+
 \item{labels}{named character vector of variable labels, named by the
 variables (e.g., \code{c(ses = "Socioeconomic status")}). Each variable is
 named by its label, as written, in the sources (e.g., an interaction of
@@ -201,8 +203,6 @@ named by its label, as written, in the sources (e.g., an interaction of
 and note. Factor levels are not labeled. They are added to the default
 labels set with \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of
 \code{column_formats}), and replace them for the variables they name.}
-
-\item{...}{further arguments passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}}
 
 \item{ddf}{for linear mixed models, method of approximating the denominator degrees of freedom: \code{"Kenward-Roger"} (default) or \code{"Satterthwaite"}}
 

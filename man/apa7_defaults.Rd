@@ -96,8 +96,11 @@ everywhere, or \code{"tibble"} as tibbles everywhere}
 \item{labels}{default variable labels, a character vector named by the
 variables (e.g., \code{c(ses = "Socioeconomic status")}), stored as the
 \code{labels} property of the column formats (see \code{\link[=column_formats]{column_formats()}}).
-\code{character(0)} removes them. Reserved for a future version, in which
-they will be the default labels of every table function.}
+\code{character(0)} removes them. Every table and note names these
+variables by their labels, as written, including in the terms of models
+(e.g., \code{ses [High]} becomes "Socioeconomic status–High"). The \code{labels}
+argument of a table function adds to them and replaces them for the
+variables it names.}
 
 \item{reset}{if \code{TRUE}, reset all defaults (except as specified)}
 }

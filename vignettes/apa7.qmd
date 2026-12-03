@@ -131,6 +131,42 @@ apa_parameters(list(
 ))
 ```
 
+# Variable Labels
+
+Names that work well in code often read poorly in a table. Code-like names are reformatted automatically: they are split into words in sentence case (e.g., `reading_comp` and `readingComp` become "Reading comp"). Names that are already written for display, such as "Reading comprehension" or "Weight (1000 lbs)", are kept as they are.
+
+Instead of renaming variables in every data set, you can give them labels once. Here, the variables of `sat.act` keep their original names:
+
+```{r}
+#| label: labels-defaults
+apa7_defaults(labels = c(
+  SATV = "SAT Verbal",
+  SATQ = "SAT Quantitative"
+))
+
+fit_raw <- lm(ACT ~ SATV + SATQ, data = psych::sat.act)
+apa_parameters(fit_raw)
+```
+
+Every table and note uses the labels, including the terms of models: a factor `ses` with the label "Socioeconomic status" gives rows such as "Socioeconomic status–High", and its interaction with `grade` gives "Socioeconomic status × Grade". Labels are used exactly as written, and factor levels are not labeled (set them with `factor()`).
+
+To label variables for one table, use the `labels` argument, which every table function takes. Its labels are added to the defaults and replace them for the variables they name:
+
+```{r}
+#| label: labels-call
+apa_cor(
+  psych::sat.act[, c("ACT", "SATV", "SATQ")],
+  labels = c(ACT = "ACT composite")
+)
+```
+
+`apa7_defaults(labels = character(0))` removes the default labels:
+
+```{r}
+#| label: labels-remove
+apa7_defaults(labels = character(0))
+```
+
 # APA Style Outside of Tables
 
 apa7's formatting functions are useful in text, too, especially in inline R code (e.g., `` `r knitr::inline_expr("apa_p(.0004, inline = TRUE)")` ``).

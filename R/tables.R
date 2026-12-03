@@ -1305,8 +1305,8 @@ apa_parameters <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   UseMethod("apa_parameters")
 }
@@ -1329,8 +1329,8 @@ apa_parameters.lm <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   # Prevent warnings
@@ -1396,8 +1396,8 @@ apa_parameters.glm <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   # Prevent warnings
@@ -1487,8 +1487,8 @@ apa_parameters.polr <- function(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   link <- if (fit$method == "logistic") "logit" else fit$method
@@ -1524,8 +1524,8 @@ apa_parameters.clm <- function(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   apa_parameters_ordinal(
@@ -1579,8 +1579,8 @@ apa_parameters.merMod <- function(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if (is.null(column_formats)) {
@@ -1701,8 +1701,8 @@ apa_parameters.glmmTMB <- function(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if (is.null(column_formats)) {
@@ -1882,8 +1882,8 @@ apa_parameters.lme <- function(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   if (inherits(fit, "glmmPQL")) {
@@ -1969,8 +1969,8 @@ apa_parameters.list <- function(
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
   performance_layout = c("rows", "columns"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 ) {
   local_call_labels(labels, column_formats)
   # Prevent warnings

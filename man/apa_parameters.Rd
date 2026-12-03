@@ -41,8 +41,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{glm}(
@@ -54,8 +54,8 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{aov}(
@@ -65,8 +65,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{aovlist}(
@@ -76,8 +76,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{afex_aov}(
@@ -87,8 +87,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{betareg}(
@@ -100,8 +100,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   component_headings = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{clmm}(
@@ -116,8 +116,8 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{gam}(
@@ -130,8 +130,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   terms = c("all", "parametric", "smooth"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{bam}(
@@ -144,8 +144,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   terms = c("all", "parametric", "smooth"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{geeglm}(
@@ -158,8 +158,8 @@ apa_parameters(
   exponentiate = NULL,
   ci = 0.95,
   correlation_rows = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{lavaan}(
@@ -175,8 +175,8 @@ apa_parameters(
   thresholds = FALSE,
   ci = 0.95,
   groups = c("columns", "rows"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{rma}(
@@ -190,8 +190,8 @@ apa_parameters(
   studies = NULL,
   weights = TRUE,
   transform = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{mlm}(
@@ -203,8 +203,8 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   outcomes = c("rows", "columns"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{multinom}(
@@ -216,8 +216,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   category_headings = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{zeroinfl}(
@@ -229,8 +229,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   component_headings = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{hurdle}(
@@ -242,8 +242,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   component_headings = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{rq}(
@@ -255,8 +255,8 @@ apa_parameters(
   t_with_df = TRUE,
   se = c("nid", "iid", "ker", "boot"),
   ci = 0.95,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{rqs}(
@@ -269,8 +269,8 @@ apa_parameters(
   se = c("nid", "iid", "ker", "boot"),
   ci = 0.95,
   quantiles = c("columns", "rows"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{rlm}(
@@ -280,8 +280,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{lmrob}(
@@ -291,8 +291,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{coxph}(
@@ -303,8 +303,8 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{survreg}(
@@ -315,8 +315,8 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{lm}(
@@ -327,8 +327,8 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{polr}(
@@ -340,8 +340,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{clm}(
@@ -353,8 +353,8 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{merMod}(
@@ -369,8 +369,8 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{glmmTMB}(
@@ -385,8 +385,8 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{lme}(
@@ -399,8 +399,8 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 
 \method{apa_parameters}{list}(
@@ -412,8 +412,8 @@ apa_parameters(
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
   performance_layout = c("rows", "columns"),
-  labels = NULL,
-  ...
+  ...,
+  labels = NULL
 )
 }
 \arguments{
@@ -445,6 +445,8 @@ models, or a named list of models of the same kind (see
 
 \item{t_with_df}{if \code{TRUE} (default), the \emph{t} column header includes the degrees of freedom (e.g., \emph{t}(29)), and the \emph{df} column is dropped, when all rows have the same \emph{df}. If \code{FALSE}, \emph{t} and \emph{df} are separate columns.}
 
+\item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, and \code{clm} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. \code{ci = .90} sets the confidence level.}
+
 \item{labels}{named character vector of variable labels, named by the
 variables (e.g., \code{c(ses = "Socioeconomic status")}). Each variable is
 named by its label, as written, in the terms (e.g., \code{ses [High]} becomes
@@ -453,8 +455,6 @@ named by its label, as written, in the terms (e.g., \code{ses [High]} becomes
 not labeled. They are added to the default labels set with
 \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
 replace them for the variables they name.}
-
-\item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, and \code{clm} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. \code{ci = .90} sets the confidence level.}
 
 \item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios). If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
 

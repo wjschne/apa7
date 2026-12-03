@@ -20,11 +20,12 @@ column_formats(
 \item{accuracy}{rounding accuracy of the formatters (e.g., \code{.01} for two decimals). If \code{NULL} (default), the \code{accuracy} set with \code{\link[=apa7_defaults]{apa7_defaults()}}.}
 
 \item{labels}{named character vector of variable labels, named by the
-variables (e.g., \code{c(parental_income = "Parental Income", n_siblings = "Number of Siblings")}), as in \code{\link[=apa_descriptives]{apa_descriptives()}} and \code{\link[=apa_chisq]{apa_chisq()}}.
-Reserved for a future version, in which these labels will be the
-default \code{labels} of every table function. For now, they are stored in
-the \code{labels} property, and no table function uses them; pass \code{labels}
-to \code{\link[=apa_descriptives]{apa_descriptives()}} or \code{\link[=apa_chisq]{apa_chisq()}} instead.}
+variables (e.g., \code{c(parental_income = "Parental income", n_siblings = "Number of siblings")}), stored in the \code{labels} property. When these
+formats are set with \code{apa7_defaults(column_formats = )}, or given to a
+table function's \code{column_formats}, every table and note names these
+variables by their labels, as written. The \code{labels} argument of a table
+function adds to them and replaces them for the variables it names.
+\code{apa7_defaults(labels = )} sets them more simply.}
 
 \item{custom_columns}{named list of \code{\link[=column_format]{column_format()}} objects that are added, or that replace the formats of the same name}
 
