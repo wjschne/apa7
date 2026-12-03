@@ -26,7 +26,7 @@ Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, b
 
 ### 6. Other analyses reported by easystats
 
-Roughly in order of how often they appear in APA-style papers. `apa_parameters()` and `apa_performance()` have no default method, so other model classes give errors until they are supported. Bayesian models wait until the rest are more or less complete.
+Roughly in order of how often they appear in APA-style papers. Models of other classes give a clear error (or, if they inherit a method that was not checked for them, a warning; TAB-9) until they are supported. Bayesian models wait until the rest are more or less complete.
 
 - [ ] Other regression families via `parameters`
   - [x] Multinomial logistic regression (`nnet::multinom`): one block of coefficients per outcome category, with McFadden's *R*^2^ and likelihood ratio tests for comparisons

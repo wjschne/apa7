@@ -54,6 +54,7 @@ apa_parameters.mediate <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit$model.y)
+  check_model_class(fit, "apa_parameters", "mediate")
   conditions <- rlang::arg_match(conditions)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -221,6 +222,7 @@ apa_parameters.medsens <- function(
   ...,
   labels = NULL
 ) {
+  check_model_class(fit, "apa_parameters", "medsens")
   rows <- medsens_rows(fit)
   bounded <- function(v) align_chr(v, trim_leading_zeros = TRUE, format_integers = TRUE)
   d <- tibble::tibble(

@@ -44,6 +44,7 @@ apa_parameters.zeroinfl <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "zeroinfl")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -143,7 +144,8 @@ apa_performance.zeroinfl <- function(
   metrics = c("R2", "AIC"),
   column_formats = NULL
 ) {
-  apa_performance.lm(fit, metrics = metrics, column_formats = column_formats)
+  check_model_class(fit, "apa_performance", "zeroinfl")
+  performance_table(fit, metrics = metrics, column_formats = column_formats)
 }
 
 #' @export

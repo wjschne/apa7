@@ -59,6 +59,7 @@ apa_anova.mlm <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_anova", "mlm")
   type <- anova_ss_type(type)
   if (isTRUE(univariate)) {
     return(manova_univariate(
@@ -133,6 +134,7 @@ apa_anova.Anova.mlm <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_anova", "Anova.mlm")
   if (isTRUE(fit$repeated)) {
     cli::cli_abort(c(
       "{.fn apa_anova} does not support repeated-measures multivariate tests.",

@@ -48,6 +48,7 @@ apa_parameters.coxph <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "coxph")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -98,6 +99,7 @@ apa_performance.coxph <- function(
   metrics = c("R2", "Concordance", "AIC"),
   column_formats = NULL
 ) {
+  check_model_class(fit, "apa_performance", "coxph")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -153,6 +155,7 @@ apa_parameters.survreg <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "survreg")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -228,6 +231,7 @@ apa_performance.survreg <- function(
   metrics = c("R2", "Concordance", "AIC"),
   column_formats = NULL
 ) {
+  check_model_class(fit, "apa_performance", "survreg")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }

@@ -232,6 +232,25 @@ descriptive statistics) are left out. The numbers come from the code that
 makes the table of one kind (`htest_raw()`), never from a second
 computation, and the note combines each kind's sentences, without repeats.
 
+**TAB-9: A table method is registered with the classes it was checked for.**
+`checked_model_classes` (`R/unsupported.R`) lists, for each generic
+(`apa_parameters()`, `apa_performance()`, `apa_anova()`) and each method
+that holds code, the first classes of the models the method is known to
+make the right table for (aliases share their method's entry). Each method
+calls `check_model_class(fit, generic, method)` first (after
+`local_call_labels()`), which warns once per session when a model of
+another class inherits the method. Methods that share another method's
+body call the shared helper (e.g., `performance_table()`), not the other
+method, so that only the method R dispatched to checks the class. Objects
+that no method handles reach the default method, which stops with a clear
+error and, when the easystats packages support the model, a basic
+fallback. Classes known to get a wrong table stop with their own error
+(`unsupported_reasons`). A new method, or a new class for a method, is
+added to the registry with a test; a test checks that every registered S3
+method has an entry.
+*Why:* a model that silently gets another model's table can be reported
+with wrong labels or tests.
+
 ## Formatting values
 
 **FMT-1: Numbers are decimal-aligned.**

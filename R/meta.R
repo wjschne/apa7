@@ -92,6 +92,7 @@ apa_parameters.rma <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "rma")
   meta_check_class(fit)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -201,6 +202,7 @@ apa_performance.rma <- function(
   metrics = NULL,
   column_formats = NULL
 ) {
+  check_model_class(fit, "apa_performance", "rma")
   meta_check_class(fit)
   int_only <- isTRUE(fit$int.only)
   multilevel <- meta_multilevel(fit)

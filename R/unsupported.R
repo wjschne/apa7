@@ -70,3 +70,143 @@ stop_unsupported <- function(fit, call = rlang::caller_env()) {
 is_unsupported_model <- function(fit) {
   inherits(fit, names(unsupported_reasons))
 }
+
+# Classes each method was built and tested for ----
+
+#' Model classes that each table method was built and tested for (TAB-9)
+#'
+#' Keyed by generic, then by the class of the method that holds the code
+#' (aliases such as `apa_parameters.bam <- apa_parameters.gam` share their
+#' entry). Each entry lists the first classes (`class(fit)[1]`) of the models
+#' the method is known to make the right table for. A model whose class is not
+#' listed but that inherits the method (e.g., a `gamlss` model, which is also a
+#' `gam`) gets the table with a warning. A new method, or a new class that a
+#' method supports, is added here with a test.
+#' @keywords internal
+#' @noRd
+checked_model_classes <- list(
+  apa_parameters = list(
+    aov = c("aov", "aovlist", "afex_aov", "manova"),
+    betareg = "betareg",
+    clm = "clm",
+    clmm = "clmm",
+    coxph = "coxph",
+    gam = c("gam", "bam"),
+    geeglm = "geeglm",
+    glm = c("glm", "negbin"),
+    glmmTMB = "glmmTMB",
+    lavaan = "lavaan",
+    lm = "lm",
+    lme = "lme",
+    mediate = "mediate",
+    medsens = "medsens",
+    merMod = c("lmerMod", "glmerMod", "lmerModLmerTest"),
+    mlm = "mlm",
+    multinom = "multinom",
+    polr = "polr",
+    rlm = c("rlm", "lmrob"),
+    rma = c("rma.uni", "rma.mv"),
+    rq = "rq",
+    rqs = "rqs",
+    survreg = "survreg",
+    zeroinfl = c("zeroinfl", "hurdle")
+  ),
+  apa_performance = list(
+    betareg = "betareg",
+    clmm = "clmm",
+    coxph = "coxph",
+    gam = c("gam", "bam"),
+    geeglm = "geeglm",
+    glm = c("glm", "negbin", "polr", "clm"),
+    lavaan = "lavaan",
+    lm = c("lm", "aov"),
+    lmrob = "lmrob",
+    merMod = c("lmerMod", "glmerMod", "lmerModLmerTest", "glmmTMB", "lme"),
+    mlm = "mlm",
+    multinom = "multinom",
+    rlm = "rlm",
+    rma = c("rma.uni", "rma.mv"),
+    rq = "rq",
+    rqs = "rqs",
+    survreg = "survreg",
+    zeroinfl = c("zeroinfl", "hurdle")
+  ),
+  apa_anova = list(
+    afex_aov = "afex_aov",
+    anova = "anova",
+    Anova.mlm = "Anova.mlm",
+    aovlist = "aovlist",
+    # glm models reach the lm method, which stops with its own error
+    lm = c("lm", "aov", "glm", "negbin"),
+    merMod = c("lmerMod", "lmerModLmerTest", "glmerMod"),
+    mlm = c("mlm", "manova")
+  )
+)
+
+#' Warn when a model inherits a method that was not checked for its class
+#'
+#' Warns once per session for each class and method (TAB-9).
+#' @param fit model given to the method
+#' @param generic name of the generic (e.g., `"apa_parameters"`)
+#' @param method class of the method that holds the code (e.g., `"gam"`)
+#' @keywords internal
+#' @noRd
+check_model_class <- function(fit, generic, method) {
+  checked <- checked_model_classes[[generic]][[method]] %||% method
+  cls <- class(fit)[1]
+  if (cls %in% checked) {
+    return(invisible(TRUE))
+  }
+  cli::cli_warn(
+    c(
+      "{.fn {generic}} has not been checked for models of class {.cls {cls}}.",
+      i = "They get the table for {.cls {method}} models, whose labels, tests, or note may not fit them. Check the table before reporting it.",
+      i = "To ask for support, open an issue at {.url https://github.com/wjschne/apa7/issues}."
+    ),
+    .frequency = "once",
+    .frequency_id = paste("apa7_unchecked", generic, method, cls, sep = "_")
+  )
+  invisible(FALSE)
+}
+
+# Models without a table method ----
+
+#' @export
+#' @noRd
+apa_parameters.default <- function(fit, ...) stop_no_method(fit, "apa_parameters")
+
+#' @export
+#' @noRd
+apa_performance.default <- function(fit, ...) stop_no_method(fit, "apa_performance")
+
+#' Stop for an object that no table method handles
+#'
+#' When the parameters (or performance) package supports the model, the
+#' error gives a basic table made from its output, without an apa7 note.
+#' @param fit the object given to the generic
+#' @param generic name of the generic
+#' @keywords internal
+#' @noRd
+stop_no_method <- function(fit, generic, call = rlang::caller_env()) {
+  cls <- class(fit)[1]
+  supported <- isTRUE(tryCatch(
+    insight::is_model_supported(fit),
+    error = function(e) FALSE
+  ))
+  fallback <- switch(
+    generic,
+    apa_parameters = "parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable()",
+    apa_performance = "performance::model_performance(fit) |> apa_format_columns() |> apa_flextable()"
+  )
+  cli::cli_abort(
+    c(
+      "{.fn {generic}} has no table for objects of class {.cls {cls}}.",
+      if (supported) {
+        c(i = "The easystats packages support this model. For a basic table, without an apa7 note: {.code {fallback}}")
+      },
+      i = "{.fn {generic}} lists the models it supports in its help ({.code ?{generic}}).",
+      i = "To ask for support, open an issue at {.url https://github.com/wjschne/apa7/issues}."
+    ),
+    call = call
+  )
+}

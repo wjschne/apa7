@@ -43,6 +43,7 @@ apa_parameters.clmm <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "clmm")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -144,6 +145,7 @@ apa_performance.clmm <- function(
   metrics = c("R2_marginal", "R2_conditional", "AIC"),
   column_formats = NULL
 ) {
+  check_model_class(fit, "apa_performance", "clmm")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }

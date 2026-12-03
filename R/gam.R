@@ -49,6 +49,7 @@ apa_parameters.gam <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "gam")
   terms <- rlang::arg_match(terms)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -153,6 +154,7 @@ apa_performance.gam <- function(
   metrics = c("R2_adjusted", "Deviance_explained", "AIC"),
   column_formats = NULL
 ) {
+  check_model_class(fit, "apa_performance", "gam")
   allowed <- c("R2_adjusted", "Deviance_explained", "n", "AIC", "BIC")
   if (any(metrics == "all")) {
     metrics <- allowed

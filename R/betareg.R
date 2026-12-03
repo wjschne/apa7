@@ -60,6 +60,7 @@ apa_parameters.betareg <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "betareg")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -155,6 +156,7 @@ apa_performance.betareg <- function(
   metrics = c("R2", "AIC"),
   column_formats = NULL
 ) {
+  check_model_class(fit, "apa_performance", "betareg")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }

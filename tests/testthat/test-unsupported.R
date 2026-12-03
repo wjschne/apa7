@@ -29,3 +29,48 @@ test_that("survey-weighted GLMs give an error", {
   expect_error(apa_parameters(fit), "Survey-weighted")
   expect_error(apa_performance(fit), "survey design")
 })
+
+# Checked classes and models without a method (TAB-9) ----
+
+test_that("every method's class is in the registry of checked classes", {
+  ns <- readLines(system.file("NAMESPACE", package = "apa7"))
+  if (length(ns) == 0) {
+    ns <- readLines(testthat::test_path("..", "..", "NAMESPACE"))
+  }
+  for (generic in names(apa7:::checked_model_classes)) {
+    methods <- sub(
+      paste0("^S3method[(]", generic, ",(.+)[)]$"), "\\1",
+      grep(paste0("^S3method[(]", generic, ","), ns, value = TRUE)
+    )
+    methods <- setdiff(methods, c("list", "default", "clogit", "tobit", "svyglm"))
+    checked <- apa7:::checked_model_classes[[generic]]
+    known <- union(names(checked), unlist(checked))
+    expect_true(all(methods %in% known), label = paste(generic, toString(setdiff(methods, known))))
+  }
+})
+
+test_that("models that inherit a method not checked for them get a warning", {
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  fit <- lm(mpg ~ wt, data = mtcars)
+  class(fit) <- c("mylm", class(fit))
+  expect_warning(apa_parameters(fit), "has not been checked for models of class <mylm>")
+  expect_warning(apa_performance(fit), "get the table for <lm> models")
+  # Checked classes get no warning
+  expect_no_warning(apa_parameters(lm(mpg ~ wt, data = mtcars)))
+})
+
+test_that("objects without a table method get a clear error", {
+  expect_error(
+    apa_parameters(structure(list(), class = "notamodel")),
+    "has no table for objects of class <notamodel>"
+  )
+  skip_if_not_installed("nlme")
+  fit <- nlme::gls(mpg ~ wt, data = mtcars)
+  expect_error(apa_parameters(fit), "easystats packages support this model")
+  expect_error(apa_performance(fit), "performance::model_performance")
+  # The basic table the error suggests works
+  expect_s3_class(
+    parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable(),
+    "flextable"
+  )
+})

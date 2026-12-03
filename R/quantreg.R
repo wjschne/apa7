@@ -64,6 +64,7 @@ apa_parameters.rq <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "rq")
   rlang::check_installed("quantreg", reason = "for quantile regression tables.")
   se <- match.arg(se)
   if (is.null(column_formats)) {
@@ -98,6 +99,7 @@ apa_parameters.rqs <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "rqs")
   rlang::check_installed("quantreg", reason = "for quantile regression tables.")
   se <- match.arg(se)
   quantiles <- match.arg(quantiles)
@@ -176,6 +178,7 @@ apa_performance.rq <- function(
   metrics = c("R1", "AIC"),
   column_formats = NULL
 ) {
+  check_model_class(fit, "apa_performance", "rq")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -193,6 +196,7 @@ apa_performance.rqs <- function(
   metrics = c("R1", "AIC"),
   column_formats = NULL
 ) {
+  check_model_class(fit, "apa_performance", "rqs")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }

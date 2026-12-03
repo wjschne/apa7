@@ -32,6 +32,7 @@
 
 ## Other improvements and bug fixes
 
+* `apa_parameters()`, `apa_performance()`, and `apa_anova()` warn, once per session, when a model inherits a method that apa7 has not checked for its class (e.g., a model that is also a `glm` or a `gam`), because the table's labels, tests, or note may not fit it. Before, such models got the other model's table without a warning. Objects that no method handles give a clear error instead of R's "no applicable method"; when the easystats packages support the model, the error suggests a basic table, `parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable()`.
 * `matrix_display()` returns an object of class `apa7_latex` rather than `latex`, a class that other packages use too. When `Hmisc` was loaded (e.g., by the `mediation` package), printing the result gave the error "$ operator is invalid for atomic vectors", and apa7's `knit_print()` method would have displayed `Hmisc`'s own `latex` objects. The result is displayed the same way in documents, and is printed as LaTeX in the console.
 * `matrix_display(include_names = FALSE)` works. Before, it always gave an error.
 * The documentation of `apa_collinearity()`'s `"SE_factor"` column says that it is *GVIF*^1/(2*df*)^ for terms with more than 1 *df*, not &radic;*VIF* (as the column's header already did).

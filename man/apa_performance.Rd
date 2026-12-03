@@ -253,6 +253,18 @@ For mixed models (\code{lme4::lmer}, \code{lme4::glmer}, \code{glmmTMB::glmmTMB}
 
 For a list of models, each model's metrics are displayed in a row, labeled in a \code{Model} column by the list's names (or "Model 1", "Model 2", ... for unnamed elements). If \code{metrics} is \code{NULL} (default), each model's default metrics are used.
 }
+\section{Other models}{
+
+Each method was built and tested for particular kinds of models. A model
+of another class that inherits a method (e.g., a model that is also a
+\code{glm}) gets that method's table with a warning, once per session, because
+its labels, tests, or note may not fit the model; check the table before
+reporting it. Objects that no method handles give an error. When the
+easystats packages support the model, the error suggests a basic table
+without an apa7 note (\code{performance::model_performance(fit) |> apa_format_columns() |> apa_flextable()}). To ask for support of a model, open an issue at
+\url{https://github.com/wjschne/apa7/issues}.
+}
+
 \examples{
 lm(mpg ~ cyl + wt, data = mtcars) |>
    apa_performance() |>

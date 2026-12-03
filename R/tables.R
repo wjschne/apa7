@@ -1290,6 +1290,16 @@ apa_flextable <- function(
 #' \donttest{
 #' apa_parameters(models, performance_layout = "columns")
 #' }
+#' @section Other models:
+#' Each method was built and tested for particular kinds of models. A model
+#' of another class that inherits a method (e.g., a model that is also a
+#' `glm`) gets that method's table with a warning, once per session, because
+#' its labels, tests, or note may not fit the model; check the table before
+#' reporting it. Objects that no method handles give an error. When the
+#' easystats packages support the model, the error suggests a basic table
+#' without an apa7 note (`parameters::model_parameters(fit) |> apa_format_columns() |>
+#' apa_flextable()`). To ask for support of a model, open an issue at
+#' <https://github.com/wjschne/apa7/issues>.
 #' @order 1
 apa_parameters <- function(
   fit,
@@ -1333,6 +1343,7 @@ apa_parameters.lm <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "lm")
   # Prevent warnings
   Parameter <- Std_Coefficient <- NULL
 
@@ -1404,6 +1415,7 @@ apa_parameters.glm <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "glm")
   # Prevent warnings
   Parameter <- Std_Coefficient <- Coefficient <- NULL
 
@@ -1499,6 +1511,7 @@ apa_parameters.polr <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "polr")
   link <- if (fit$method == "logistic") "logit" else fit$method
   apa_parameters_ordinal(
     fit,
@@ -1536,6 +1549,7 @@ apa_parameters.clm <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "clm")
   apa_parameters_ordinal(
     fit,
     link = as.character(fit$link),
@@ -1591,6 +1605,7 @@ apa_parameters.merMod <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "merMod")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -1713,6 +1728,7 @@ apa_parameters.glmmTMB <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "glmmTMB")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -1900,6 +1916,7 @@ apa_parameters.lme <- function(
       i = "Fit generalized linear mixed models with {.fn lme4::glmer} or {.fn glmmTMB::glmmTMB}."
     ))
   }
+  check_model_class(fit, "apa_parameters", "lme")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -2225,6 +2242,16 @@ apa_parameters.list <- function(
 #' lm(mpg ~ cyl + wt, data = mtcars) |>
 #'    apa_performance() |>
 #'    apa_flextable()
+#' @section Other models:
+#' Each method was built and tested for particular kinds of models. A model
+#' of another class that inherits a method (e.g., a model that is also a
+#' `glm`) gets that method's table with a warning, once per session, because
+#' its labels, tests, or note may not fit the model; check the table before
+#' reporting it. Objects that no method handles give an error. When the
+#' easystats packages support the model, the error suggests a basic table
+#' without an apa7 note (`performance::model_performance(fit) |> apa_format_columns() |>
+#' apa_flextable()`). To ask for support of a model, open an issue at
+#' <https://github.com/wjschne/apa7/issues>.
 #' @order 1
 apa_performance <- function(
   fit,
@@ -2237,6 +2264,21 @@ apa_performance <- function(
 #' @export
 #' @rdname apa_performance
 apa_performance.lm <- function(
+  fit,
+  metrics = c("R2", "Sigma"),
+  column_formats = NULL
+) {
+  check_model_class(fit, "apa_performance", "lm")
+  performance_table(fit, metrics = metrics, column_formats = column_formats)
+}
+
+#' The fit-index table of apa_performance.lm(), which other methods share
+#'
+#' Called by the methods directly (not through apa_performance()), so that
+#' only the method that R dispatched to checks the model's class (TAB-9).
+#' @keywords internal
+#' @noRd
+performance_table <- function(
   fit,
   metrics = c("R2", "Sigma"),
   column_formats = NULL
@@ -2272,7 +2314,8 @@ apa_performance.glm <- function(
   metrics = c("R2", "AIC"),
   column_formats = NULL
 ) {
-  apa_performance.lm(fit, metrics = metrics, column_formats = column_formats)
+  check_model_class(fit, "apa_performance", "glm")
+  performance_table(fit, metrics = metrics, column_formats = column_formats)
 }
 
 #' @export
@@ -2292,7 +2335,8 @@ apa_performance.merMod <- function(
   metrics = c("R2_marginal", "R2_conditional", "ICC"),
   column_formats = NULL
 ) {
-  apa_performance.lm(fit, metrics = metrics, column_formats = column_formats)
+  check_model_class(fit, "apa_performance", "merMod")
+  performance_table(fit, metrics = metrics, column_formats = column_formats)
 }
 
 #' @export

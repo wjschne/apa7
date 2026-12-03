@@ -784,6 +784,18 @@ For mixed models fit with \code{glmmTMB::glmmTMB()}, fixed effects are tested wi
 
 For linear mixed models fit with \code{nlme::lme()}, fixed effects are tested with \emph{t} tests whose degrees of freedom are computed by nlme from the grouping levels at which each effect varies, and random effects are displayed as for \code{lme4} models. Parameters of residual correlation structures (\code{correlation}, e.g., \code{nlme::corAR1()}) and variance functions (\code{weights}, e.g., \code{nlme::varIdent()}) are displayed below the residual \emph{SD}, and \code{\link[=apa_note]{apa_note()}} names the structures.
 }
+\section{Other models}{
+
+Each method was built and tested for particular kinds of models. A model
+of another class that inherits a method (e.g., a model that is also a
+\code{glm}) gets that method's table with a warning, once per session, because
+its labels, tests, or note may not fit the model; check the table before
+reporting it. Objects that no method handles give an error. When the
+easystats packages support the model, the error suggests a basic table
+without an apa7 note (\code{parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable()}). To ask for support of a model, open an issue at
+\url{https://github.com/wjschne/apa7/issues}.
+}
+
 \examples{
 lm(mpg ~ cyl + wt, data = mtcars) |>
    apa_parameters() |>

@@ -33,6 +33,7 @@ apa_performance.lavaan <- function(
   metrics = c("Chi2", "Chi2_df", "p_Chi2", "CFI", "TLI", "RMSEA", "RMSEA_CI", "SRMR"),
   column_formats = NULL
 ) {
+  check_model_class(fit, "apa_performance", "lavaan")
   rlang::check_installed("lavaan", reason = "for lavaan models.")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -141,6 +142,7 @@ apa_parameters.lavaan <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "lavaan")
   rlang::check_installed("lavaan", reason = "for lavaan models.")
   groups <- match.arg(groups)
   if (is.null(column_formats)) {
