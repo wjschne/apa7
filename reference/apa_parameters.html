@@ -225,6 +225,18 @@
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'medsens'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'rma'</span></span>
 <span><span class="fu">apa_parameters</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -748,6 +760,18 @@ and control values compared, how the confidence intervals were computed,
 and <em>N</em>. For mediation estimated as defined parameters of a structural
 equation model (e.g., <code>indirect := a*b</code> in lavaan), see the <code>lavaan</code>
 method.</p>
+<p>For sensitivity analyses of causal mediation made with
+<code><a href="https://rdrr.io/pkg/mediation/man/medsens.html" class="external-link">mediation::medsens()</a></code>, the table shows, for each effect that was
+analyzed (the indirect effect, the direct effect, or both), the values of
+the sensitivity parameters at which the effect would be 0 (Imai et al.,
+2010): the correlation between the residuals of the mediator and outcome
+models (\(\rho\)), and the products of the proportions of the
+residual variance and of the total variance of the mediator and the
+outcome that an unmeasured confounder would have to explain. The larger
+these values, the more robust the effect is to unmeasured confounding.
+The values are found on the grid of \(\rho\) given to <code>medsens()</code>
+(<code>rho.by</code>). An empty cell means that the effect does not reach 0 anywhere
+on the grid.</p>
 <p>For meta-analyses fit with <code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma()</a></code> (random-effects or
 equal-effects models, without or with moderators), the table of a model
 without moderators has a row for each study, labeled by the study labels

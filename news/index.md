@@ -101,6 +101,16 @@
   “Mediation”, shows this approach and mediation as defined parameters
   of a lavaan model, with the same data.
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  makes tables of sensitivity analyses of causal mediation from
+  [`mediation::medsens()`](https://rdrr.io/pkg/mediation/man/medsens.html):
+  for the indirect effect, the direct effect, or both, the values at
+  which the effect would be 0 if an unmeasured variable confounded the
+  mediator and the outcome (the correlation between the residuals of the
+  mediator and outcome models, *ρ*, and the products of residual and of
+  total *R*²). The note defines them and cites Imai et al. (2010). The
+  Mediation article has an example.
+
 ### Table notes and citations
 
 - The notes of

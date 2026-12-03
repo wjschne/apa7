@@ -173,6 +173,18 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'medsens'
+apa_parameters(
+  fit,
+  predictor_parameters = NULL,
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'rma'
 apa_parameters(
   fit,
@@ -886,6 +898,19 @@ names the treatment, mediator, and outcome, the treatment and control
 values compared, how the confidence intervals were computed, and *N*.
 For mediation estimated as defined parameters of a structural equation
 model (e.g., `indirect := a*b` in lavaan), see the `lavaan` method.
+
+For sensitivity analyses of causal mediation made with
+[`mediation::medsens()`](https://rdrr.io/pkg/mediation/man/medsens.html),
+the table shows, for each effect that was analyzed (the indirect effect,
+the direct effect, or both), the values of the sensitivity parameters at
+which the effect would be 0 (Imai et al., 2010): the correlation between
+the residuals of the mediator and outcome models (\\\rho\\), and the
+products of the proportions of the residual variance and of the total
+variance of the mediator and the outcome that an unmeasured confounder
+would have to explain. The larger these values, the more robust the
+effect is to unmeasured confounding. The values are found on the grid of
+\\\rho\\ given to `medsens()` (`rho.by`). An empty cell means that the
+effect does not reach 0 anywhere on the grid.
 
 For meta-analyses fit with
 [`metafor::rma()`](https://wviechtb.github.io/metafor/reference/rma.uni.html)

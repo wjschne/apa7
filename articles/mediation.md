@@ -101,6 +101,43 @@ in `mediate`, the intervals are bootstrap intervals (percentile, or
 bias-corrected and accelerated with `boot.ci.type = "bca"`), and the
 note says so.
 
+### Sensitivity analysis
+
+The indirect effect is a causal effect only if no unmeasured variable
+confounds the mediator and the outcome. Randomization rules out
+confounding of the treatment, but not of the mediator: people with high
+job-search self-efficacy might be less depressed for other reasons.
+`medsens` asks how strong such a confounder would have to be for the
+indirect effect to be 0, and `apa_parameters` reports the values at
+which it would be:
+
+``` r
+
+set.seed(1)
+sens <- mediation::medsens(med, rho.by = 0.1, effect.type = "both")
+
+apa_parameters(sens) |>
+  apa_flextable(note = TRUE)
+```
+
+| Effect | ρ | Residual R2 product | Total R2 product |
+|----|----|----|----|
+| Indirect effect (ACME) | −.30 | .09 | .08 |
+| Direct effect (ADE) |  .60 | .36 | .31 |
+| Note. Values are those at which the effect would be 0 if an unmeasured variable confounded the mediator and the outcome ([Imai](#ref-imaiGeneralApproachCausal2010)[ ](#ref-imaiGeneralApproachCausal2010)[et](#ref-imaiGeneralApproachCausal2010)[ ](#ref-imaiGeneralApproachCausal2010)[al.,](#ref-imaiGeneralApproachCausal2010)[ ](#ref-imaiGeneralApproachCausal2010)[2010](#ref-imaiGeneralApproachCausal2010)). ρ = correlation between the residuals of the mediator and outcome models; residual R2 product = product of the proportions of the residual variance of the mediator and of the outcome that the confounder would explain; total R2 product = product of the proportions of their total variance. The values were found on a grid of ρ in steps of .1. |  |  |  |
+
+Table 2
+
+Sensitivity of the Indirect and Direct Effects to Unmeasured Confounding
+
+The indirect effect would be 0 if the residuals of the mediator and
+outcome models were correlated at *ρ* = −.30, that is, if an unmeasured
+confounder explained, for example, 30% of the residual variance of both
+job-search self-efficacy and depression (.30 × .30 = .09). Larger values
+mean that an effect is more robust to confounding. Since the indirect
+effect here was not significant to begin with, the analysis matters most
+for effects that are.
+
 When the outcome model is not linear (e.g., a logistic regression of
 whether participants found work), or when the treatment interacts with
 the mediator (`mediate(..., INT = TRUE)` with a `treat:job_seek` term in
@@ -142,7 +179,7 @@ apa_parameters(
 | Proportion mediated (treatment) | 0.04 | \[−0.28, 0.37\] | .31 |
 | Note. Effects are from a causal mediation analysis ([Imai](#ref-imaiGeneralApproachCausal2010)[ ](#ref-imaiGeneralApproachCausal2010)[et](#ref-imaiGeneralApproachCausal2010)[ ](#ref-imaiGeneralApproachCausal2010)[al.,](#ref-imaiGeneralApproachCausal2010)[ ](#ref-imaiGeneralApproachCausal2010)[2010](#ref-imaiGeneralApproachCausal2010); [Tingley](#ref-tingleyMediationPackageCausal2014)[ ](#ref-tingleyMediationPackageCausal2014)[et](#ref-tingleyMediationPackageCausal2014)[ ](#ref-tingleyMediationPackageCausal2014)[al.,](#ref-tingleyMediationPackageCausal2014)[ ](#ref-tingleyMediationPackageCausal2014)[2014](#ref-tingleyMediationPackageCausal2014)) of the effect of Workshop on Finding work through Job-search self-efficacy, comparing Workshop = 1 with 0. The indirect effect is the average causal mediation effect (ACME), and the direct effect is the average direct effect (ADE). The indirect and direct effects differ between the treatment and control conditions and are shown for each. Confidence intervals are quasi-Bayesian intervals (1,000 simulations), and p-values are from the same simulations. N = 899. CI = confidence interval. |  |  |  |
 
-Table 2
+Table 3
 
 Causal Mediation Analysis of the Effect of the Workshop on Finding Work
 
@@ -209,7 +246,7 @@ apa_parameters(
 |  Total | −0.06 | 0.05 | \[−0.14,  0.03\] |  .21  |
 | Note. N = 899. Estimation used maximum likelihood (ML). Standard errors are based on 1,000 bootstrap samples, and confidence intervals are bootstrap percentile intervals. CI = confidence interval. |  |  |  |  |
 
-Table 3
+Table 4
 
 Structural Equation Model of the Effect of the Workshop on Depression
 
