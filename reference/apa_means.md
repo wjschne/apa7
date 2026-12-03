@@ -200,9 +200,18 @@ at which the slope is significant. The boundaries are computed exactly
 from the coefficients and their covariance matrix (the values of the
 moderator at which the slope's test statistic equals its critical
 value), with *t* and the residual degrees of freedom for
-[`lm()`](https://rdrr.io/r/stats/lm.html) models and the normal
-distribution for other models (e.g., mixed models). They are not
-computed for models with a link function (e.g., logistic regression), or
+[`lm()`](https://rdrr.io/r/stats/lm.html) models and for generalized
+linear models whose dispersion is estimated (e.g., Gamma), and the
+normal distribution for other models (e.g., mixed models, and logistic
+and Poisson regression). For models with a link function (e.g.,
+[`glm()`](https://rdrr.io/r/stats/glm.html),
+[`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), and
+[`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html)),
+the intervals are computed on the link scale (e.g., log odds), where the
+slope depends linearly on the moderator, and the note says so. The
+slopes in the table may be on the response scale, where their tests can
+differ. The intervals are not computed for models with several linear
+predictors (e.g., ordinal, multinomial, or zero-inflated models), or
 when the slope also depends on other variables (e.g., a three-way
 interaction).
 

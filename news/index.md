@@ -103,6 +103,22 @@
 
 ### Table notes and citations
 
+- The notes of
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  give Johnson–Neyman intervals for models with a link function, such as
+  logistic and Poisson regression
+  ([`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), and
+  [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html)).
+  The intervals are computed on the link scale (e.g., log odds), where
+  the slope changes linearly with the moderator, and the note says so
+  (e.g., “the slope of Extraversion (on the logit scale) is
+  significant”). Before, they were given only for models with an
+  identity link. Generalized linear models whose dispersion is estimated
+  (e.g., Gaussian or Gamma) use *t* with the residual degrees of
+  freedom, as their coefficient tests do; before, Gaussian
+  [`glm()`](https://rdrr.io/r/stats/glm.html) models used the normal
+  distribution.
 - The scale sentence of
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),

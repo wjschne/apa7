@@ -115,7 +115,7 @@ apa_means(fit, by = c(`Partner Status`, Authoritarianism)) |>
 | Partner Status: Low |  |  |  |
 |  Low |  8.90 | 1.45 | \[ 5.97, 11.83\] |
 |  Medium |  7.25 | 2.29 | \[ 2.62, 11.88\] |
-|  High | 12.63 | 1.62 | \[ 9.35, 15.90\] |
+|  High | 12.62 | 1.62 | \[ 9.35, 15.90\] |
 | Partner Status: High |  |  |  |
 |  Low | 17.40 | 2.05 | \[13.26, 21.54\] |
 |  Medium | 14.27 | 1.38 | \[11.48, 17.07\] |
@@ -299,6 +299,50 @@ the intervals to the note whenever the slope depends on a single
 continuous moderator through a two-way interaction. Use
 `johnson_neyman = FALSE` to leave them out.
 
+For models with a link function, such as logistic regression, the
+intervals are computed on the link scale (here, log odds), where the
+slope changes linearly with the moderator. In the `Cowles` data from the
+carData package, students were asked to volunteer for a psychological
+study. Does the relation between extraversion and volunteering depend on
+neuroticism?
+
+``` r
+
+d_volunteer <- carData::Cowles |>
+  transmute(
+    Volunteered = as.numeric(volunteer == "yes"),
+    Extraversion = extraversion,
+    Neuroticism = neuroticism
+  )
+
+fit_volunteer <- glm(
+  Volunteered ~ Extraversion * Neuroticism,
+  data = d_volunteer,
+  family = binomial
+)
+
+apa_slopes(fit_volunteer, trend = Extraversion, by = Neuroticism) |>
+  apa_flextable(note = TRUE)
+```
+
+| Neuroticism | Slope | SE | 95% CI | z | p |
+|----|----|----|----|----|----|
+| −1SD (6.57) | 0.03 | 0.01 | \[0.02, 0.04\] | 5.25 | \<.001 |
+| M (11.47) | 0.02 | 0.00 | \[0.01, 0.02\] | 4.83 | \<.001 |
+| +1SD (16.37) | 0.01 | 0.00 | \[0.00, 0.02\] | 1.47 |  .14  |
+| Note. Values are simple slopes of Extraversion (the expected change in Volunteered for a one-unit increase in Extraversion) at each value of Neuroticism. Slopes are on the response scale (back-transformed from the logit scale). Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Extraversion (on the logit scale) is significant (p ≤ .05) when Neuroticism is from 0 to 15.59 (observed range: 0 to 24). CI = confidence interval. |  |  |  |  |  |
+
+Table 9
+
+Simple Slopes of Extraversion on the Probability of Volunteering
+
+More extraverted students were more likely to volunteer, except among
+the most neurotic. The slopes in the table are changes in the
+probability of volunteering, and the note says that the Johnson–Neyman
+intervals are on the logit scale. The two scales can disagree near a
+boundary, because a slope that is constant in log odds is not constant
+in probability.
+
 modelbased has shortcuts for common moderator values, and `apa_slopes`
 names the values they give. A numeric moderator named without values
 (`by = "Age"`) is set to its mean and 1 standard deviation above and
@@ -317,7 +361,7 @@ apa_slopes(fit_mod, trend = `Negative Emotions`, by = Age) |>
 | +1SD (65.87) | 0.62 | 0.03 | \[0.55, 0.69\] | 17.85 | \<.001 |
 | Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). CI = confidence interval. |  |  |  |  |  |
 
-Table 9
+Table 10
 
 Simple Slopes of Negative Emotions at the Mean Age and 1 *SD* Above and
 Below It
@@ -341,7 +385,7 @@ apa_slopes(fit_mod, trend = `Negative Emotions`,
 | Max (87) | 0.77 | 0.06 | \[0.64, 0.89\] | 12.25 | \<.001 |
 | Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). CI = confidence interval; Q1 = first quartile (lower hinge); Q3 = third quartile (upper hinge). |  |  |  |  |  |
 
-Table 10
+Table 11
 
 Simple Slopes of Negative Emotions at the Five-Number Summary of Age
 
@@ -389,7 +433,7 @@ apa_contrasts(fit_protest, contrast = Protest, by = Sexism) |>
 |  Collective − Individual | −0.09 | 0.30 | \[−0.68, 0.50\] | −0.09 | \[−0.68, 0.50\] | −0.30 |  .76  |
 | Note. Values are differences between estimated marginal means of Liking (the first level minus the second). d = difference divided by the residual standard deviation of the model (1.00); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are not adjusted for multiple comparisons. CI = confidence interval. |  |  |  |  |  |  |  |
 
-Table 11
+Table 12
 
 Differences in Liking Between Protest Conditions at Three Levels of
 Perceived Sexism
@@ -438,7 +482,7 @@ apa_means(fit_logistic, by = Treatment) |>
 | Family | .77 | \[.52, .91\] |
 | Note. Values are estimated probabilities of Weight Gain. Baseline is held at its mean (82.41). Estimates are on the response scale (back-transformed from the logit scale). CI = confidence interval. |  |  |
 
-Table 12
+Table 13
 
 Estimated Probabilities of Gaining Weight by Treatment
 
@@ -455,7 +499,7 @@ apa_contrasts(fit_logistic, contrast = Treatment, p_adjust = "holm") |>
 | Family − Cognitive behavioral | .15 | .14 | \[−.12, .41\] | 1.09 | .28 |
 | Note. Values are differences between estimated probabilities of Weight Gain (the first level minus the second). Baseline is held at its mean (82.41). Differences are on the response scale (back-transformed from the logit scale). p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). CI = confidence interval. |  |  |  |  |  |
 
-Table 13
+Table 14
 
 Differences in the Probability of Gaining Weight Between Treatments
 
@@ -478,7 +522,7 @@ apa_contrasts(fit_logistic,
 | Family − Cognitive behavioral | 0.71 | 0.69 | \[−0.64, 2.07\] | 1.03 | .30 |
 | Note. Values are differences between estimated marginal means of Weight Gain (the first level minus the second). Baseline is held at its mean (82.41). Differences are on the logit scale. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). CI = confidence interval. |  |  |  |  |  |
 
-Table 14
+Table 15
 
 Differences in the Log Odds of Gaining Weight Between Treatments
 
