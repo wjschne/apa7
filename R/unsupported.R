@@ -2,6 +2,32 @@
 # these methods, they would get a table with wrong labels or notes, without
 # an error.
 
+# Methods that stop for unsupported models ----
+
+#' @export
+#' @noRd
+apa_parameters.clogit <- function(fit, ...) stop_unsupported(fit)
+
+#' @export
+#' @noRd
+apa_parameters.tobit <- function(fit, ...) stop_unsupported(fit)
+
+#' @export
+#' @noRd
+apa_parameters.svyglm <- function(fit, ...) stop_unsupported(fit)
+
+#' @export
+#' @noRd
+apa_performance.clogit <- function(fit, ...) stop_unsupported(fit)
+
+#' @export
+#' @noRd
+apa_performance.tobit <- function(fit, ...) stop_unsupported(fit)
+
+#' @export
+#' @noRd
+apa_performance.svyglm <- function(fit, ...) stop_unsupported(fit)
+
 # Models that are not supported ----
 
 #' Why a model class is not supported
@@ -44,29 +70,3 @@ stop_unsupported <- function(fit, call = rlang::caller_env()) {
 is_unsupported_model <- function(fit) {
   inherits(fit, names(unsupported_reasons))
 }
-
-# Methods that stop for unsupported models ----
-
-#' @export
-#' @noRd
-apa_parameters.clogit <- function(fit, ...) stop_unsupported(fit)
-
-#' @export
-#' @noRd
-apa_parameters.tobit <- function(fit, ...) stop_unsupported(fit)
-
-#' @export
-#' @noRd
-apa_parameters.svyglm <- function(fit, ...) stop_unsupported(fit)
-
-#' @export
-#' @noRd
-apa_performance.clogit <- function(fit, ...) stop_unsupported(fit)
-
-#' @export
-#' @noRd
-apa_performance.tobit <- function(fit, ...) stop_unsupported(fit)
-
-#' @export
-#' @noRd
-apa_performance.svyglm <- function(fit, ...) stop_unsupported(fit)

@@ -88,19 +88,6 @@ add_break_columns <- function(
   data[, keys]
 }
 
-#' Insert values into a vector
-#'
-#' Like `R.utils::insert()`: each value is inserted before the element at the
-#' matching position of the original vector (`length(x) + 1` appends).
-#' @param x vector
-#' @param ats positions in `x`, one per value
-#' @param values values to insert
-#' @keywords internal
-#' @noRd
-insert_at <- function(x, ats, values) {
-  c(x, values)[order(c(seq_along(x), ats - 0.5))]
-}
-
 #' Make a column into a list column
 #'
 #' @param data data.frame or tibble
@@ -165,28 +152,6 @@ add_list_column <- function(
     }
   }
   data
-}
-
-#' @noRd
-#' @keywords internal
-rep_letters <- function(i, type = c("a", "A")) {
-  # https://stackoverflow.com/a/25881167/4513316
-  if (any(i < 1)) {
-    return(character(0))
-  }
-  type <- match.arg(type)
-  if (type == "a") {
-    letts <- letters
-  } else {
-    letts <- LETTERS
-  }
-  base10toA <- function(n, A) {
-    stopifnot(n >= 0L)
-    N <- length(A)
-    j <- n %/% N
-    if (j == 0L) A[n + 1L] else paste0(Recall(j - 1L, A), A[n %% N + 1L])
-  }
-  vapply(i - 1L, base10toA, character(1L), letts)
 }
 
 #' Adds stars next to a column based on p-values
@@ -745,133 +710,6 @@ apa_cor <- function(
   d_R
 }
 
-#' Flextable for the deprecated arguments of apa_cor()
-#' @param given names of the deprecated arguments that were given
-#' @param styling named list of the styling arguments that were given
-#' @keywords internal
-#' @noRd
-cor_deprecated_flextable <- function(d, given, output, note, styling, call = rlang::caller_env()) {
-  output <- rlang::arg_match0(output, c("flextable", "tibble"), arg_nm = "output", error_call = call)
-  cli::cli_warn(
-    c(
-      "{.fn apa_cor} now returns a table that is displayed automatically, and its note comes from {.fn apa_note}. These arguments are deprecated: {.arg {given}}.",
-      i = "Pass the table to {.fn apa_flextable} to style it, with {.code note = TRUE} for the note."
-    ),
-    call = call,
-    .frequency = "regularly",
-    .frequency_id = "apa7_cor_deprecated"
-  )
-  if (output == "tibble") {
-    return(d)
-  }
-  if (is.null(note) || (length(note) == 1 && is.na(note))) {
-    note <- TRUE
-  }
-  do.call(apa_flextable, c(list(d, note = note), styling))
-}
-
-#' Lay out an apa_cor() table
-#'
-#' The numbers of the variables are in a column of their own, under a
-#' "Variable" header that spans them and the names. The correlation columns
-#' (and their star columns) have equal widths, and the summary columns are
-#' centered.
-#' @param ft flextable made by apa_flextable()
-#' @param layout the `apa7_cor_layout` attribute set by apa_cor()
-#' @param table_width resolved table width (see resolve_table_width())
-#' @keywords internal
-#' @noRd
-cor_layout <- function(ft, layout, table_width, font_size) {
-  value <- name <- group <- width <- NULL
-  keys <- ft$col_keys
-  # A table changed after apa_cor() (e.g., with the numbers and names united
-  # in one column) keeps the layout of apa_flextable()
-  if (!all(c("apa7listcolumn", "Variable") %in% keys)) {
-    return(ft)
-  }
-  star_keys <- keys[endsWith(keys, "apa7starcolumn")]
-  r_keys <- keys[!is.na(suppressWarnings(as.integer(keys)))]
-  # Summary columns (e.g., M and SD) hold plain numbers padded with figure
-  # spaces to equal width, so centering them keeps the decimals aligned.
-  # apa_flextable() instead left-aligns padded columns with a left padding
-  # computed from the column width, which is off once the widths change
-  # below, and in HTML, where browsers size columns to their contents.
-  # Correlation columns without star columns are padded the same way.
-  summary_keys <- setdiff(
-    keys,
-    c("apa7listcolumn", "Variable", if (isTRUE(layout$starred)) r_keys, star_keys)
-  )
-  if (length(summary_keys) > 0) {
-    ft <- ft |>
-      flextable::align(j = summary_keys, align = "center", part = "body") |>
-      flextable::padding(
-        j = summary_keys,
-        padding.left = 3,
-        padding.right = 3,
-        part = "body"
-      )
-  }
-
-  ft <- ft |>
-    flextable::padding(j = "apa7listcolumn", padding.right = 0, padding.left = 0) |>
-    flextable::padding(j = "Variable", padding.left = 0) |>
-    flextable::align(align = "left", j = "Variable", part = "body") |>
-    flextable::align(align = "right", j = "apa7listcolumn") |>
-    flextable::set_header_labels(apa7listcolumn = "Variable") |>
-    flextable::merge_h_range(j1 = "apa7listcolumn", j2 = "Variable", part = "header") |>
-    flextable::autofit(add_w = 0, add_h = 0) |>
-    pretty_widths(table_width = table_width)
-
-  w <- ft$body$colwidths |>
-    tibble::enframe() |>
-    dplyr::mutate(
-      group = dplyr::case_when(
-        name %in% r_keys ~ "r",
-        name %in% star_keys ~ "apa7starcolumn",
-        TRUE ~ name
-      )
-    ) |>
-    dplyr::mutate(width = max(value, na.rm = TRUE), .by = group) |>
-    dplyr::pull(width)
-
-  # With table_width = 0, the widths that fit the contents are kept
-  if (table_width$inches > 0) {
-    # The number column is as wide as its labels need, and the other
-    # columns share the rest of the width in proportion to their widths,
-    # so the total is the requested width
-    number_width <- (.444 * font_size * layout$number_chars + 4) / 72
-    rest <- max(table_width$inches - number_width, 0)
-    w[-1] <- rest * w[-1] / sum(w[-1])
-    w[1] <- number_width
-  }
-  ft <- flextable::width(ft, width = w)
-  # Proportion of the container's width (autofit() and pretty_widths()
-  # reset it)
-  ft$properties$width <- table_width$proportion
-  ft
-}
-
-#' @keywords internal
-#' @noRd
-cor_note_sentences <- function(record) {
-  sentences <- record$sentences
-  if (isTRUE(record$show_significance)) {
-    sentences <- c(
-      sentences,
-      if (isTRUE(record$bolded)) {
-        paste0(
-          "Correlations significant at *p* \u2264 ",
-          record$cutoff,
-          " are **bolded**."
-        )
-      } else {
-        paste0(record$star_note, ".")
-      }
-    )
-  }
-  sentences
-}
-
 # Flextables in APA style ----
 
 #' Convert data to flextable consistent with APA style
@@ -1339,78 +1177,6 @@ apa_flextable <- function(
   ft
 }
 
-#' Align padded columns on one side
-#'
-#' Columns padded by [align_chr()] line up only if every cell's text starts at
-#' the same position. In a centered cell, that requires the text on both sides
-#' of the alignment character to have equal widths, which is hard to achieve
-#' with superscripts and other glyphs of irregular width. Instead, body cells
-#' of padded columns are left-aligned, so only the left side's padding matters.
-#' A uniform left padding centers the widest cell under the header. An
-#' inaccurate width estimate shifts all rows equally, so it does not misalign
-#' them. A nearly equal right padding keeps the block centered where columns
-#' are sized to their contents (HTML).
-#' @param ft flextable
-#' @param d data used to make `ft`
-#' @keywords internal
-#' @noRd
-align_padded_columns <- function(
-  ft,
-  d,
-  font_family,
-  font_size,
-  horizontal_padding
-) {
-  # Spaces that align_chr and num_pad use for padding
-  pad_re <- "[\u2002-\u200a]|&numsp;"
-
-  keys <- intersect(ft$col_keys[-1], colnames(d))
-
-  # Leave value columns paired with star or list columns as apa_style sets them
-  star_keys <- ft$col_keys[grepl("apa7starcolumn$", ft$col_keys)]
-  list_keys <- ft$col_keys[grepl("apa7listcolumn$", ft$col_keys)]
-  paired <- c(
-    ft$col_keys[match(star_keys, ft$col_keys) - 1],
-    ft$col_keys[match(list_keys, ft$col_keys) + 1]
-  )
-  keys <- keys[!grepl("apa7(starcolumn|listcolumn)$|^apa7breakcolumn", keys)]
-  keys <- setdiff(keys, paired)
-
-  # Skip row-title rows, which span the table
-  rows <- seq_len(nrow(d))
-  if ("row_title" %in% colnames(d)) {
-    rows <- which(is.na(d$row_title))
-  }
-  if (length(rows) == 0) {
-    return(ft)
-  }
-
-  for (k in keys) {
-    v <- as.character(d[[k]])[rows]
-    if (!any(grepl(pad_re, v))) {
-      next
-    }
-    block_width <- max(md_text_width(v, font_family)) * font_size
-    col_width <- ft$body$colwidths[[match(k, ft$col_keys)]] * 72
-    padding_left <- max(horizontal_padding, (col_width - block_width) / 2)
-    # Browsers size HTML table columns to their cells, so a right padding is
-    # needed to balance the left one. It is smaller by the horizontal padding,
-    # so that an underestimated text width does not make cells wrap where
-    # the column width is fixed (e.g., Word).
-    padding_right <- max(horizontal_padding, padding_left - horizontal_padding)
-    ft <- ft |>
-      flextable::align(i = rows, j = k, align = "left", part = "body") |>
-      flextable::padding(
-        i = rows,
-        j = k,
-        padding.left = padding_left,
-        padding.right = padding_right,
-        part = "body"
-      )
-  }
-  ft
-}
-
 # Parameter tables of linear and generalized linear models ----
 
 #' format model parameters in APA style
@@ -1738,92 +1504,6 @@ apa_parameters.clm <- function(
   )
 }
 
-#' Parameters of ordinal cumulative link models
-#' @param link link function ("logit", "probit", ...)
-#' @keywords internal
-#' @noRd
-apa_parameters_ordinal <- function(
-  fit,
-  link,
-  predictor_parameters,
-  starred,
-  bolded,
-  column_formats,
-  t_with_df,
-  exponentiate,
-  thresholds,
-  ...
-) {
-
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
-  names(predictor_parameters) <- NULL
-
-  if (is.null(exponentiate)) {
-    exponentiate <- link == "logit"
-  }
-
-  d_b <- parameters::model_parameters(fit, ...) |>
-    tibble::as_tibble() |>
-    dplyr::mutate(Parameter = parameters::format_parameters(fit))
-
-  # Thresholds are "alpha" (polr) or "intercept" (clm)
-  is_threshold <- d_b$Component %in% c("alpha", "intercept")
-
-  # Wald tests of ordinal models are asymptotically normal
-  if ("t" %in% colnames(d_b)) {
-    d_b <- dplyr::rename(d_b, z = "t")
-    # Wald z intervals, consistent with the z test
-    if (all(c("CI", "CI_low", "CI_high", "SE") %in% colnames(d_b))) {
-      crit <- stats::qnorm((1 + d_b$CI) / 2)
-      d_b$CI_low <- d_b$Coefficient - crit * d_b$SE
-      d_b$CI_high <- d_b$Coefficient + crit * d_b$SE
-    }
-  }
-  d_b$p <- 2 * stats::pnorm(-abs(d_b$z))
-  d_b$df_error <- NULL
-
-  if (exponentiate) {
-    d_b <- add_exp_columns(d_b, predictor_parameters)
-    exp_columns <- intersect(
-      c("Exp_Coefficient", "Exp_CI_low", "Exp_CI_high"),
-      colnames(d_b)
-    )
-    d_b[is_threshold, exp_columns] <- NA
-    if (link == "logit") {
-      column_formats <- label_exp_columns(
-        column_formats,
-        c(header = "*OR*", latex = "$OR$", abbreviation = "cumulative odds ratio")
-      )
-    }
-  }
-
-  # Testing whether a threshold equals 0 is not meaningful
-  d_b$z[is_threshold] <- NA
-  d_b$p[is_threshold] <- NA
-
-  # Predictors first, then thresholds
-  d_b <- d_b[order(is_threshold), ]
-  if (!thresholds) {
-    d_b <- d_b[!sort(is_threshold), ]
-  }
-
-  format_apa_parameters(
-    d_b,
-    predictor_parameters = predictor_parameters,
-    starred = starred,
-    bolded = bolded,
-    column_formats = column_formats,
-    t_with_df = t_with_df,
-    note = list(
-      n = model_n_sentence(fit),
-      vcov = describe_vcov(list(...)$vcov),
-      thresholds = if (thresholds && any(is_threshold)) link
-    )
-  )
-}
-
 # Parameter tables of lme4 and glmmTMB models ----
 
 #' @param random for mixed models, if `TRUE` (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.
@@ -2125,23 +1805,6 @@ apa_parameters.glmmTMB <- function(
     labels_formatted()
 }
 
-# Marking formatted labels ----
-
-#' Mark the first (label) column as already formatted
-#'
-#' Row labels such as "Subject: *SD* (Constant)" or headings such as
-#' "Zero-inflation model" are formatted when the table is made. Formatting them
-#' again in apa_flextable() would drop their punctuation and indentation.
-#' @keywords internal
-#' @noRd
-labels_formatted <- function(d) {
-  attr(d, "no_format_columns") <- union(
-    attr(d, "no_format_columns", exact = TRUE),
-    colnames(d)[1]
-  )
-  d
-}
-
 # Parameter tables of nlme models ----
 
 #' @details
@@ -2248,6 +1911,1519 @@ apa_parameters.lme <- function(
   ) |>
     labels_formatted()
 }
+
+# Parameter tables of lists of models ----
+
+#' @export
+#' @rdname apa_parameters
+apa_parameters.list <- function(
+  fit,
+  predictor_parameters = NULL,
+  starred = "deltaR2",
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  performance_parameters = c("R2", "deltaR2"),
+  performance_layout = c("rows", "columns"),
+  ...
+) {
+  # Prevent warnings
+  Model <- NULL
+  stop_multivariate_list(fit)
+  performance_layout <- match.arg(performance_layout)
+  performance_missing <- missing(performance_parameters)
+  starred_missing <- missing(starred)
+
+  # Mixed models also show the conditional R2 and its change by default
+  if (
+    missing(performance_parameters) &&
+      all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
+  ) {
+    performance_parameters <- c(
+      "R2",
+      "deltaR2",
+      "R2_conditional",
+      "deltaR2_conditional"
+    )
+  }
+
+  # GAMs: nested tests are not well defined for penalized smooths, so models
+  # are compared by R2 and AIC, without p-values or stars
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, "gam")))) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- c("R2", "deltaR2", "AIC")
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
+  # Robust regressions fit with rlm: compared by the robust scale, without
+  # tests
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, "rlm")))) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- "Sigma_robust"
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
+  # Quantile regression models: compared by R1 and AIC, without tests
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, "rq")))) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- c("R1", "AIC")
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
+  # GEE models: compared by QIC (with Wald tests in the rows layout)
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, "geeglm")))) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- "QIC"
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
+
+  # In rows, each kind of model has its own default statistics, with the test
+  # of the change starred (CONVENTIONS.md, TAB-7)
+  row_defaults <- if (performance_layout == "rows" && performance_missing) {
+    list_row_defaults(fit)
+  }
+  if (!is.null(row_defaults)) {
+    performance_parameters <- c(row_defaults$fit, row_defaults$extra)
+    if (starred_missing) {
+      starred <- NA
+    }
+  }
+
+  # List names label the models ("Model 1", ... if unnamed)
+  names(fit) <- model_names(fit)
+  model_tables <- purrr::map(
+    fit,
+    \(f1) {
+      args <- list(
+        f1,
+        column_formats = column_formats,
+        t_with_df = FALSE,
+        starred = starred,
+        bolded = bolded,
+        ...
+      )
+      # If NULL, use the default predictor_parameters of each model's method
+      if (!is.null(predictor_parameters)) {
+        args$predictor_parameters <- predictor_parameters
+      }
+      do.call(apa_parameters, args)
+    }
+  )
+  d_fit <- dplyr::bind_rows(model_tables, .id = "Model")
+
+  # Each model was aligned separately; re-align values across all models.
+  # Skip Model and the variable-name column that follows it.
+  value_columns <- setdiff(colnames(d_fit), colnames(d_fit)[1:2])
+  ci_value_columns <- value_columns[purrr::map_lgl(d_fit[value_columns], is_ci_md)]
+  d_fit <- d_fit |>
+    dplyr::mutate(
+      dplyr::across(dplyr::all_of(ci_value_columns), realign_ci),
+      dplyr::across(
+        dplyr::all_of(setdiff(value_columns, ci_value_columns)) &
+          dplyr::where(is.character),
+        align_chr
+      )
+    )
+
+  show_performance <- !(is.null(performance_parameters) ||
+    length(performance_parameters) == 0 ||
+    all(is.na(performance_parameters)))
+  note_formats <- column_formats
+  if (show_performance) {
+    comparison <- apa_performance_comparison(
+      fit,
+      metrics = performance_parameters,
+      starred = starred
+    )
+    note_formats <- attr(comparison, "column_formats", exact = TRUE) %||% column_formats
+    # The first model has no change to report (apa_performance_comparison()
+    # gives its R2 as its change, which is blank here only when starred)
+    change_columns <- grep("^&Delta;", colnames(comparison), value = TRUE)
+    if (length(change_columns) > 0 && nrow(comparison) > 0) {
+      comparison[1, change_columns] <- NA
+    }
+    if (performance_layout == "rows") {
+      # The labels of the parameters are formatted here, so that the labels
+      # of the statistics (e.g., "*R*^2^") are not formatted as variable names
+      if (is.null(attr(d_fit, "no_format_columns", exact = TRUE))) {
+        label_format <- (column_formats %||% the$column_formats)[[colnames(d_fit)[2]]]
+        if (!is.null(label_format)) {
+          labels <- d_fit[[2]]
+          filled <- !is.na(labels) & labels != ""
+          labels[filled] <- label_format@formatter(labels[filled])
+          d_fit[[2]] <- labels
+        }
+      }
+      tests <- NULL
+      if (!is.null(row_defaults$test)) {
+        tests <- test_rows(
+          change_tests(unname(fit), row_defaults$test),
+          names(fit),
+          row_defaults$test
+        )
+      }
+      extra_headers <- vapply(
+        row_defaults$extra,
+        \(m) {
+          f <- note_formats[[m]] %||% the$columns[[m]]
+          if (is.null(f)) m else f@header
+        },
+        character(1)
+      )
+      d_fit <- performance_rows(d_fit, comparison, tests = tests, after_tests = extra_headers) |>
+        flextable::as_grouped_data(groups = "Model") |>
+        dplyr::mutate(dplyr::across(.cols = dplyr::where(is.character), \(x) dplyr::replace_values(x, from = NA, to = "")))
+    } else {
+      d_fit <- d_fit |>
+        flextable::as_grouped_data(groups = "Model") |>
+        dplyr::left_join(
+          comparison,
+          by = dplyr::join_by(Model)
+        ) |>
+        dplyr::mutate(dplyr::across(.cols = dplyr::where(is.character), \(x) dplyr::replace_values(x, from = NA, to = "")))
+    }
+  }
+
+  # Labels of each model's table were formatted when it was made
+  if (
+    (show_performance && performance_layout == "rows") ||
+      any(purrr::map_lgl(model_tables, \(x) !is.null(attr(x, "no_format_columns", exact = TRUE))))
+  ) {
+    attr(d_fit, "no_format_columns") <- colnames(d_fit)[2]
+  }
+
+  record <- merge_parameters_note_records(
+    purrr::map(model_tables, \(x) attr(x, "apa_note", exact = TRUE)),
+    performance = if (show_performance) performance_parameters,
+    performance_starred = show_performance && any(starred %in% performance_parameters),
+    column_formats = note_formats
+  )
+  # The test rows are defined, and their stars explained
+  if (show_performance && performance_layout == "rows" && !is.null(row_defaults$test)) {
+    mixed <- all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
+    record$abbreviations <- combine_abbreviations(
+      record$abbreviations,
+      test_row_definition(row_defaults$test, mixed)
+    )
+    record$performance_starred <- TRUE
+  }
+  attr(d_fit, "apa_note") <- record
+  as_apa7_tbl(d_fit)
+}
+
+# Performance tables ----
+
+#' format model performance metrics in APA style
+#'
+#' @param fit a fitted model of any class that [apa_parameters()] accepts
+#'   (except `aov`, `aovlist`, and `afex_aov`), or a named list of models
+#' @param metrics fit statistics to display, named as in
+#'   [performance::model_performance()] (e.g., `"R2"`, `"R2_adjusted"`,
+#'   `"AIC"`, `"BIC"`, `"RMSE"`, `"Sigma"`). The defaults depend on the
+#'   model: `R2` and `Sigma` for `lm`; `R2` (a pseudo-*R*^2^) and `AIC` for
+#'   `glm`, ordinal, multinomial, zero-inflated, and hurdle models;
+#'   `R2_marginal`, `R2_conditional`, and `ICC` for mixed models;
+#'   `R2_adjusted`, `Deviance_explained`, and `AIC` for generalized additive
+#'   models; and the fit indices listed under `apa_performance.lavaan()` for
+#'   `lavaan` models. For meta-analyses and lists, `NULL` (default) chooses
+#'   them.
+#' @param column_formats column_formats object to format columns. If NULL, the default column_formats is used.
+#'
+#' @references
+#' McFadden, D. (1974). Conditional logit analysis of qualitative choice
+#' behavior. In P. Zarembka (Ed.), *Frontiers in econometrics* (pp. 105--142).
+#' Academic Press.
+#'
+#' Nagelkerke, N. J. D. (1991). A note on a general definition of the
+#' coefficient of determination. *Biometrika, 78*(3), 691--692.
+#' \doi{10.1093/biomet/78.3.691}
+#'
+#' Nakagawa, S., & Schielzeth, H. (2013). A general and simple method for
+#' obtaining \eqn{R^2} from generalized linear mixed-effects models. *Methods
+#' in Ecology and Evolution, 4*(2), 133--142.
+#' \doi{10.1111/j.2041-210x.2012.00261.x}
+#'
+#' Satorra, A., & Bentler, P. M. (1994). Corrections to test statistics
+#' and standard errors in covariance structure analysis. In A. von Eye & C. C.
+#' Clogg (Eds.), *Latent variables analysis: Applications for developmental
+#' research* (pp. 399--419). Sage.
+#'
+#' Tjur, T. (2009). Coefficients of determination in logistic regression
+#' models---A new proposal: The coefficient of discrimination. *The American
+#' Statistician, 63*(4), 366--372. \doi{10.1198/tast.2009.08210}
+#'
+#' Yuan, K.-H., & Bentler, P. M. (2000). Three likelihood-based methods
+#' for mean and covariance structure analysis with nonnormal missing data.
+#' *Sociological Methodology, 30*(1), 165--200. \doi{10.1111/0081-1750.00078}
+#' @return `apa7_tbl` (tibble)
+#' @export
+#'
+#' @examples
+#' lm(mpg ~ cyl + wt, data = mtcars) |>
+#'    apa_performance() |>
+#'    apa_flextable()
+#' @order 1
+apa_performance <- function(
+  fit,
+  metrics = c("R2", "Sigma"),
+  column_formats = NULL
+) {
+  UseMethod("apa_performance")
+}
+
+#' @export
+#' @rdname apa_performance
+apa_performance.lm <- function(
+  fit,
+  metrics = c("R2", "Sigma"),
+  column_formats = NULL
+) {
+  if (any(metrics == "all")) {
+    metrics <- c("AIC", "AICc", "BIC", "R2", "R2_adjusted", "RMSE", "Sigma")
+  }
+
+  header <- name <- NULL
+
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+
+  names(metrics) <- NULL
+
+  d <- muffle_backtick_warning(performance::model_performance(fit, metrics = "all")) |>
+    tibble::as_tibble()
+  # Multinomial models report McFadden's R2 as R2
+  if (inherits(fit, "multinom") && "R2" %in% colnames(d)) {
+    d <- dplyr::rename(d, R2_McFadden = "R2")
+  }
+
+  format_performance(d, metrics, column_formats)
+}
+
+#' @details
+#' For `glm` objects, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family (e.g., Tjur's *R*^2^ for logistic regression and Nagelkerke's *R*^2^ for count models). The header names the pseudo-*R*^2^ that was used. Because the residual standard deviation is not meaningful for most GLMs, the default metrics are `R2` and `AIC`.
+#' @export
+#' @rdname apa_performance
+apa_performance.glm <- function(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL
+) {
+  apa_performance.lm(fit, metrics = metrics, column_formats = column_formats)
+}
+
+#' @export
+#' @rdname apa_performance
+apa_performance.polr <- apa_performance.glm
+
+#' @export
+#' @rdname apa_performance
+apa_performance.clm <- apa_performance.glm
+
+#' @details
+#' For mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, and `nlme::lme`), the default metrics are the marginal *R*^2^ (variance explained by the fixed effects), the conditional *R*^2^ (fixed and random effects), and the intraclass correlation (ICC), as computed by [performance::model_performance()].
+#' @export
+#' @rdname apa_performance
+apa_performance.merMod <- function(
+  fit,
+  metrics = c("R2_marginal", "R2_conditional", "ICC"),
+  column_formats = NULL
+) {
+  apa_performance.lm(fit, metrics = metrics, column_formats = column_formats)
+}
+
+#' @export
+#' @rdname apa_performance
+apa_performance.glmmTMB <- apa_performance.merMod
+
+#' @export
+#' @rdname apa_performance
+apa_performance.lme <- apa_performance.merMod
+
+#' @details
+#' For a list of models, each model's metrics are displayed in a row, labeled in a `Model` column by the list's names (or "Model 1", "Model 2", ... for unnamed elements). If `metrics` is `NULL` (default), each model's default metrics are used.
+#' @export
+#' @rdname apa_performance
+#' @examples
+#' list(
+#'   `Cylinders` = lm(mpg ~ cyl, data = mtcars),
+#'   `Cylinders and weight` = lm(mpg ~ cyl + wt, data = mtcars)
+#' ) |>
+#'   apa_performance()
+apa_performance.list <- function(
+  fit,
+  metrics = NULL,
+  column_formats = NULL
+) {
+  Model <- NULL
+  names(fit) <- model_names(fit)
+  tables <- purrr::map(
+    fit,
+    \(f1) {
+      args <- list(f1, column_formats = column_formats)
+      if (!is.null(metrics)) {
+        args$metrics <- metrics
+      }
+      do.call(apa_performance, args)
+    }
+  )
+  records <- purrr::map(tables, \(x) attr(x, "apa_note", exact = TRUE))
+  d <- purrr::map(tables, tibble::as_tibble) |>
+    dplyr::bind_rows(.id = "Model")
+
+  # Each model was aligned separately; re-align values across models
+  value_columns <- setdiff(colnames(d), "Model")
+  ci_columns <- value_columns[purrr::map_lgl(d[value_columns], is_ci_md)]
+  d <- d |>
+    dplyr::mutate(
+      dplyr::across(dplyr::all_of(ci_columns), realign_ci),
+      dplyr::across(
+        dplyr::all_of(setdiff(value_columns, ci_columns)) & dplyr::where(is.character),
+        align_chr
+      )
+    )
+
+  # Fit-index tables of lavaan models keep their note
+  if (length(records) > 0 && all(purrr::map_lgl(records, \(r) identical(r$table, "fit")))) {
+    attr(d, "apa_note") <- merge_fit_note_records(records)
+  }
+  as_apa7_tbl(d)
+}
+
+# Model comparison tables ----
+
+#' format model comparison metrics in APA style
+#'
+#' @param ... model fit objects, or a list of them. Models are labeled by the list's names (or the argument names), and "Model 1", "Model 2", ... for unnamed models.
+#' @param metrics performance metrics. If `NULL` (default), R2, deltaR2, F, and p for models with an estimated dispersion parameter (e.g., `lm`, Gaussian or quasi-family `glm`), and R2, deltaR2, Chi2, df, and p for GLMs with a fixed dispersion parameter (binomial, Poisson, negative binomial). Use "all" for all available metrics.
+#' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
+#' @details
+#' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
+#'
+#' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
+#'
+#' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^ and *AIC*, without tests.
+#'
+#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`).
+#'
+#' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
+#'
+#' Nested `lavaan` models (e.g., the configural, metric, and scalar models of a measurement invariance analysis) are compared each with the one before it, so they should be listed from the least to the most constrained. Each row shows the fit of the model (any of the metrics of [apa_performance.lavaan()]), followed, under a "Change from previous model" spanner, by the chi-square difference test from [lavaan::lavTestLRT()] (`"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`) and the changes in fit indices (`"deltaCFI"`, `"deltaTLI"`, `"deltaRMSEA"`, `"deltaSRMR"`), shown with three decimals. The default metrics are `"Chi2"`, `"Chi2_df"`, `"CFI"`, `"RMSEA"`, `"RMSEA_CI"`, `"SRMR"`, `"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`, `"deltaCFI"`, and `"deltaRMSEA"`. With a robust estimator (e.g., MLR or WLSMV), the difference test is scaled (e.g., the Satorra-Bentler scaled difference test), and the changes in fit indices are computed from their robust versions. [apa_note()] names the difference test. `starred` is ignored for `lavaan` models.
+#' @param column_formats column_formats object to format columns. If NULL, the default column_formats is used.
+#'
+#' @references
+#' Satorra, A. (2000). Scaled and adjusted restricted tests in
+#' multi-sample analysis of moment structures. In R. D. H. Heijmans, D. S. G.
+#' Pollock, & A. Satorra (Eds.), *Innovations in multivariate statistical
+#' analysis* (pp. 233--247). Kluwer Academic Publishers.
+#' \doi{10.1007/978-1-4615-4603-0_17}
+#'
+#' Satorra, A., & Bentler, P. M. (2001). A scaled difference chi-square
+#' test statistic for moment structure analysis. *Psychometrika, 66*(4),
+#' 507--514. \doi{10.1007/BF02296192}
+#'
+#' Satorra, A., & Bentler, P. M. (2010). Ensuring positiveness of the
+#' scaled difference chi-square test statistic. *Psychometrika, 75*(2),
+#' 243--248. \doi{10.1007/s11336-009-9135-y}
+#' @return `apa7_tbl` (tibble)
+#' @export
+#'
+#' @examples
+#' m1 <- lm(mpg ~ cyl, data = mtcars)
+#' m2 <- lm(mpg ~ cyl + wt, data = mtcars)
+#' apa_performance_comparison(list(Cylinders = m1, `Cylinders and weight` = m2)) |>
+#'    apa_flextable()
+#'
+#' # Measurement invariance across schools
+#' \donttest{
+#' if (requireNamespace("lavaan", quietly = TRUE)) {
+#'   model <- "visual =~ x1 + x2 + x3
+#'             textual =~ x4 + x5 + x6
+#'             speed =~ x7 + x8 + x9"
+#'   hs <- lavaan::HolzingerSwineford1939
+#'   apa_performance_comparison(
+#'     Configural = lavaan::cfa(model, data = hs, group = "school"),
+#'     Metric = lavaan::cfa(model, data = hs, group = "school",
+#'                          group.equal = "loadings"),
+#'     Scalar = lavaan::cfa(model, data = hs, group = "school",
+#'                          group.equal = c("loadings", "intercepts"))
+#'   )
+#' }
+#' }
+apa_performance_comparison <- function(
+  ...,
+  metrics = NULL,
+  starred = NA,
+  column_formats = NULL
+) {
+  R2 <- Model <- pstar <- df <- df_diff <- Name <- NULL
+
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+
+  .dots <- rlang::list2(...)
+
+  # Models may be passed individually or as a single (unclassed) list
+  models <- .dots
+  if (length(.dots) == 1 && is.list(.dots[[1]]) && !is.object(.dots[[1]])) {
+    models <- .dots[[1]]
+  }
+  # Classes that would inherit methods that do not fit them
+  unsupported <- purrr::keep(models, is_unsupported_model)
+  if (length(unsupported) > 0) {
+    stop_unsupported(unsupported[[1]])
+  }
+  stop_multivariate_list(models)
+  if (length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lavaan")))) {
+    return(lavaan_performance_comparison(models, metrics, column_formats))
+  }
+  use_lrt <- all(purrr::map_lgl(models, has_fixed_dispersion))
+  # Nested tests are not well defined for GAMs with penalized smooths
+  is_gam <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gam")))
+  # Quantile regression models are compared by R1 and AIC, without tests
+  is_rq <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rq")))
+  # Mixed models have marginal and conditional R2
+  is_mixed <- all(purrr::map_lgl(models, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
+  conditional_r2 <- if (is_mixed) c("R2_conditional", "deltaR2_conditional")
+
+  if (is.null(metrics) && is_gam) {
+    metrics <- c("R2", "deltaR2", "AIC")
+  }
+  if (is_rq) {
+    if (is.null(metrics)) {
+      metrics <- c("R1", "AIC")
+    } else if (any(metrics == "all")) {
+      metrics <- c("R1", "AIC", "BIC")
+    }
+  }
+  # Robust regressions: lmrob models with robust Wald tests, and rlm models
+  # (whose F tests are not robust) without tests
+  is_lmrob <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lmrob")))
+  is_rlm <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rlm")))
+  if (is_lmrob) {
+    if (is.null(metrics)) {
+      metrics <- c("R2", "deltaR2", "Chi2", "df", "p")
+    } else if (any(metrics == "all")) {
+      metrics <- c("R2", "deltaR2", "R2_adjusted", "Sigma_robust", "Chi2", "df", "p")
+    }
+  }
+  if (is_rlm && (is.null(metrics) || any(metrics == "all"))) {
+    metrics <- "Sigma_robust"
+  }
+  # GEE models: QIC and Wald tests of the added terms (no likelihood)
+  is_gee <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "geeglm")))
+  if (is_gee) {
+    if (is.null(metrics)) {
+      metrics <- c("QIC", "Chi2", "df", "p")
+    } else if (any(metrics == "all")) {
+      metrics <- c("QIC", "QICu", "CIC", "Chi2", "df", "p")
+    }
+  }
+  if (is.null(metrics)) {
+    metrics <- if (use_lrt) {
+      c("R2", "deltaR2", conditional_r2, "Chi2", "df", "p")
+    } else {
+      c("R2", "deltaR2", "F", "p")
+    }
+  }
+
+  if (any(metrics == "all")) {
+    metrics <- c(
+      "R2",
+      "deltaR2",
+      conditional_r2,
+      "R2_adjusted",
+      "RMSE",
+      # Sigma is fixed at 1 when dispersion is fixed
+      if (!use_lrt) "Sigma",
+      "AIC",
+      "AICc",
+      "BIC",
+      if (use_lrt) "Chi2" else "F",
+      "df",
+      "p"
+    )
+  }
+
+  if (is_rq) {
+    cp <- dplyr::bind_rows(purrr::map(models, rq_performance))
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "rq", .before = 1)
+  } else if (is_gee) {
+    rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")
+    cp <- dplyr::bind_cols(
+      dplyr::bind_rows(purrr::map(models, gee_performance)),
+      gee_wald_tests(models)
+    )
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "geeglm", .before = 1)
+  } else if (is_rlm || is_lmrob) {
+    cp <- dplyr::bind_rows(purrr::map(models, robust_performance))
+    if (is_lmrob) {
+      cp <- dplyr::bind_cols(cp, lmrob_wald_tests(models))
+      cp$deltaR2 <- c(cp$R2_robust[1], diff(cp$R2_robust))
+      pr2 <- use_pseudo_r2(cp, column_formats)
+      cp <- pr2$data
+      column_formats <- pr2$column_formats
+    }
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
+  } else if (length(.dots[[1]]) > 1) {
+
+    cp <- muffle_backtick_warning(performance::compare_performance(..., metrics = "all")) |>
+      tibble::as_tibble()
+    # Multinomial models report McFadden's R2 as R2, and beta regression
+    # models report Ferrari and Cribari-Neto's pseudo-R2 as R2
+    if (all(purrr::map_lgl(models, \(m) inherits(m, "multinom"))) && "R2" %in% colnames(cp)) {
+      cp <- dplyr::rename(cp, R2_McFadden = "R2")
+    }
+    if (all(purrr::map_lgl(models, \(m) inherits(m, "betareg"))) && "R2" %in% colnames(cp)) {
+      cp <- dplyr::rename(cp, R2_pseudo = "R2")
+    }
+
+    pr2 <- use_pseudo_r2(cp, column_formats)
+    cp <- pr2$data
+    column_formats <- pr2$column_formats
+
+    # Likelihood ratio tests for fixed-dispersion GLMs, F tests otherwise
+    # (none for GAMs, whose nested tests are not well defined)
+    t_nested <- if (is_gam) {
+      tibble::tibble(Name = cp$Name, Model = cp$Model)
+    } else if (use_lrt) {
+      muffle_backtick_warning(performance::test_likelihoodratio(...))
+    } else {
+      muffle_backtick_warning(performance::test_wald(...))
+    }
+    t_nested <- tibble::as_tibble(t_nested) |>
+      dplyr::select(-dplyr::any_of("Criterion"))
+
+    if ("deltaR2" %in% metrics) {
+      cp <- cp |>
+        dplyr::mutate(deltaR2 = ifelse(is.na(dplyr::lag(R2)), R2, R2 - dplyr::lag(R2)))
+    }
+    if (
+      "deltaR2_conditional" %in% metrics &&
+        "R2_conditional" %in% colnames(cp)
+    ) {
+      r2c <- cp$R2_conditional
+      cp$deltaR2_conditional <- ifelse(
+        is.na(dplyr::lag(r2c)),
+        r2c,
+        r2c - dplyr::lag(r2c)
+      )
+    }
+    cp <- cp |>
+      dplyr::left_join(t_nested, by = dplyr::join_by(Name, Model))
+  } else {
+    cp <- muffle_backtick_warning(performance::performance(.dots[[1]], metrics = "all"))
+  }
+
+  # Survival models: the concordance index of each model
+  if (
+    "Concordance" %in% metrics &&
+      all(purrr::map_lgl(models, \(m) inherits(m, c("coxph", "survreg"))))
+  ) {
+    rlang::check_installed("survival", reason = "for the concordance of survival models.")
+    cp$Concordance <- purrr::map_dbl(models, \(m) unname(survival::concordance(m)$concordance))
+  }
+
+  starred <- starred[starred %in% colnames(cp)]
+  starred <- starred[!is.na(starred) & starred != ""]
+  if (length(starred) > 0) {
+    p_empty <- is.na(cp$p)
+    pstar <- p2stars(cp$p, superscript = TRUE)
+    pstar[is.na(pstar)] <- ""
+    # Each starred column is formatted, and then the stars are appended
+    for (s_col in starred) {
+      formatted <- if (is.null(column_formats[[s_col]])) {
+        as.character(cp[[s_col]])
+      } else {
+        column_formats[[s_col]]@formatter(cp[[s_col]])
+      }
+      cp[[s_col]] <- ifelse(is.na(formatted), pstar, paste0(formatted, pstar))
+    }
+    cp[p_empty, starred] <- NA
+    # Leave every change column blank where there is no test of the change
+    delta_columns <- intersect(c("deltaR2", "deltaR2_conditional"), colnames(cp))
+    if (any(starred %in% delta_columns)) {
+      cp[p_empty, delta_columns] <- NA
+    }
+  }
+
+  if ("Chi2" %in% colnames(cp) && all(c("df", "df_diff") %in% colnames(cp))) {
+    # Chi-square tests report only the df of the difference
+    cp$df <- align_chr(abs(cp$df_diff), accuracy = the$accuracy)
+    cp$df[is.na(cp$df_diff)] <- NA
+    cp$df_diff <- NULL
+  } else if (all(c("df", "df_diff") %in% colnames(cp))) {
+    cp <- cp |>
+      dplyr::mutate(
+        dplyr::across(c(df_diff, df), .fns = \(x) {
+          xx <- align_chr(abs(x), accuracy = the$accuracy)
+          xx[is.na(x)] <- NA
+          xx
+        })
+      ) |>
+      dplyr::mutate(df = paste0("(", df_diff, ", ", df, ")"))
+
+    cp$df[is.na(cp$df_diff)] <- NA
+    cp$df_diff <- NULL
+  }
+
+
+  # Use the names of a named list (or of named arguments) as model labels
+  model_labels <- model_names(models)
+  if (length(model_labels) != nrow(cp)) {
+    model_labels <- paste("Model", seq_len(nrow(cp))) # nocov
+  }
+
+  out <- cp |>
+    dplyr::select(Model = Name, dplyr::any_of(metrics)) |>
+    dplyr::mutate(Model = model_labels) |>
+    apa_format_columns(column_formats) |>
+    as_apa7_tbl()
+  # The column formats used (e.g., with the pseudo-R2 named), for the notes of
+  # apa_parameters() tables of lists of models
+  attr(out, "column_formats") <- column_formats
+  out
+}
+
+# APA style for flextables ----
+
+#' Style `flextable::flextable` object according to APA style
+#'
+#' `apa_style()` applies the fonts, rules, spacing, and alignment of an APA-style
+#' table to a flextable and converts markdown in its cells. [apa_flextable()]
+#' calls it, so it is needed only for a flextable made some other way.
+#'
+#' @details
+#' With a few minor details omitted, `apa_style()` does roughly this:
+#'
+#' 1. Separates the headers into column spanners and deckered heads at
+#'    underscores, if `separate_headers = TRUE` and the header has one row.
+#' 2. Sets the font, font size, and text color of every cell.
+#' 3. Draws the three horizontal rules of an APA table: above the header, below
+#'    the header, and below the body.
+#' 4. Top-aligns the body cells, centers the header text, and aligns the
+#'    header cells vertically with `header_align_vertical`.
+#' 5. Adds space above and below each cell's text, (`line_spacing` - 1) times
+#'    2/3 of the font size, so that rows have the spacing of `line_spacing`
+#'    while text that wraps within a cell stays single-spaced. In Typst output,
+#'    the space is a little larger, because Typst measures lines differently
+#'    than Word does. The left and right padding is `horizontal_padding`.
+#' 6. Styles apa7's helper columns. Break columns (from [add_break_columns()])
+#'    are left empty. Star columns (from [add_star_column()] and
+#'    [separate_star_column()]) and list columns (from [add_list_column()]) have
+#'    no header and no padding on the side next to the column they belong to,
+#'    so that the two read as one column.
+#' 7. Sets the table's layout, alignment on the page, and width (`layout`,
+#'    `table_align`, and `table_width`). In Word, the table is kept on the same
+#'    page as the text that follows it.
+#' 8. Converts markdown in the header and the body with
+#'    [ftExtra::colformat_md()], except in the columns named in
+#'    `no_markdown_columns_header` and `no_markdown_columns` and in cells that
+#'    are already formatted.
+#' 9. If the first column is named `Variable` or `Predictor`, left-aligns it.
+#'
+#' @param x a [flextable::flextable()]
+#' @param font_family font family (e.g., `"Times New Roman"` or `"Arial"`). If
+#'   `NULL` (default), the font set with `apa7_defaults(font_family = )`
+#'   (Times New Roman unless changed).
+#' @param font_size font size, in points. If `NULL` (default), the size set
+#'   with `apa7_defaults(font_size = )` (12 unless changed).
+#' @param text_color color of the text: an R color name (e.g., `"black"`, the
+#'   default) or a hex code (e.g., `"#333333"`)
+#' @param border_color color of the rules, in the same forms as `text_color`
+#' @param border_width width of the rules, in points (default: 0.5)
+#' @param line_spacing spacing between lines of the header and body (e.g., 2
+#'   for double spacing or 1 for single spacing). If `NULL` (default), the
+#'   spacing set with `apa7_defaults(line_spacing = )` (2 unless changed). Table
+#'   notes are single-spaced.
+#' @param horizontal_padding space to the left and right of each cell's
+#'   contents, in points (default: 3)
+#' @param markdown if `TRUE` (default), text in the header and body is
+#'   converted from markdown (e.g., `*p*` becomes an italic *p*)
+#' @param markdown_header,markdown_body whether the header or the body is
+#'   converted from markdown (both default to `markdown`)
+#' @param table_align alignment of the table on the page: `"left"` (default),
+#'   `"center"`, or `"right"`
+#' @param header_align_vertical vertical alignment of header text when header
+#'   cells differ in height: `"top"` (default), `"middle"`, or `"bottom"`
+#' @param layout `"autofit"` (default) lets the column widths adjust to the
+#'   contents in Word; `"fixed"` keeps the widths as set (see
+#'   [flextable::set_table_properties()])
+#' @param table_width width of the table, in the same forms in every apa7
+#'   function: a proportion from 0 to 1 of the default width (the full width
+#'   of a portrait page unless changed with `apa7_defaults(table_width = )`),
+#'   `"page"` (or `"portrait"`) for the full width of a portrait page,
+#'   `"landscape"` for a landscape page, `"column"` for one column of a
+#'   two-column page, or a named number: a proportion of one of these widths
+#'   (e.g., `c(landscape = .8)`) or a width in `inches`, `cm`, or `mm` (e.g.,
+#'   `c(inches = 5)`). With 0, the columns are only as wide as their contents
+#'   need. If `NULL` (default), the width set by the code chunk's
+#'   `apa7-width` option in Quarto (e.g., `#| apa7-width: landscape`, or
+#'   `#| apa7-width: {landscape: .8}` for a named number) or `apa7.width`
+#'   option in R Markdown, or `"page"` for a chunk with apaquarto's
+#'   `apa-twocolumn: true`; otherwise, the `table_width` set with
+#'   [apa7_defaults()] (1 unless changed). The widths of the pages and the column are set with
+#'   the `page_width`, `landscape_width`, and `column_width` arguments of
+#'   [apa7_defaults()]. A number greater than 1 is read as inches, with a
+#'   warning to write it as `c(inches = )`.
+#' @param no_markdown_columns body columns whose text is shown as it is, not
+#'   converted from markdown (unquoted or quoted names, or tidyselect helpers)
+#' @param no_markdown_columns_header column headers that are not converted
+#'   from markdown. By default, the same columns as `no_markdown_columns`.
+#' @param separate_headers if `TRUE` (default) and the table has one header
+#'   row, column names with an underscore are split into a column spanner and
+#'   a header (e.g., `Model 1_B` becomes "B" under a "Model 1" spanner)
+#' @name apa_style
+#' @references
+#' American Psychological Association. (2020). *Publication manual of the
+#' American Psychological Association* (7th ed.). \doi{10.1037/0000165-000}
+#' @return flextable::flextable
+#' @export
+#'
+#' @examples
+#' d <- data.frame(x = 1:3, y = 4:6)
+#' flextable::flextable(d) |>
+#'   apa_style()
+apa_style <- function(
+  x,
+  font_family = NULL,
+  font_size = NULL,
+  text_color = "black",
+  border_color = "black",
+  border_width = 0.5,
+  line_spacing = NULL,
+  horizontal_padding = 3,
+  table_align = "left",
+  header_align_vertical = c("top", "middle", "bottom"),
+  layout = "autofit",
+  table_width = NULL,
+  markdown = TRUE,
+  markdown_header = markdown,
+  markdown_body = markdown,
+  no_markdown_columns = NULL,
+  no_markdown_columns_header = no_markdown_columns,
+  separate_headers = TRUE
+) {
+  table_width <- resolve_table_width(table_width)
+  if (is.null(line_spacing)) {
+    line_spacing <- the$line_spacing
+  }
+  if (is.null(font_size)) {
+    font_size <- the$font_size
+  }
+  header_align_vertical <- match.arg(header_align_vertical)
+
+  if (is.null(font_family)) {
+    font_family <- the$font_family
+  }
+
+  myborder <- list(
+    color = border_color,
+    width = border_width,
+    style = "solid"
+  )
+
+  pd <- (line_spacing - 1) * font_size * 2 / 3
+
+  # Typst sizes a line from cap height to baseline (about 0.66em) instead of
+  # ascender to descender (about 1.15em in Word), so add the difference.
+  if (isTRUE(knitr::pandoc_to("typst"))) {
+    pd <- pd + font_size * 0.245
+  }
+
+  break_keys <- x$col_keys[grepl("^apa7breakcolumn", x$col_keys)]
+  break_labels <- rep(" ", length(break_keys))
+  names(break_labels) <- break_keys
+
+  star_keys <- x$col_keys[grepl("apa7starcolumn$", x$col_keys)]
+  star_match <- x$col_keys %in% star_keys
+  r_match <- c(star_match[-1], star_match[1])
+  r_keys <- x$col_keys[r_match]
+
+  listcolumn_keys <- x$col_keys[grepl("apa7listcolumn$", x$col_keys)]
+  listcolumn_match <- x$col_keys %in% listcolumn_keys
+  l_match <- rev(c(rev(listcolumn_match)[-1], rev(listcolumn_match)[1]))
+  l_keys <- x$col_keys[l_match]
+  listcolumn_labels <- l_keys |> `names<-`(listcolumn_keys)
+
+  if (flextable::nrow_part(x, "header") == 1 && separate_headers) {
+    x <- flextable::separate_header(x, split = "[_]")
+  }
+
+  x <- x |>
+    flextable::font(part = "all", fontname = font_family) |>
+    flextable::color(color = text_color, part = "all") |>
+    flextable::border(
+      border.top = myborder,
+      border.bottom = myborder,
+      part = "header"
+    ) |>
+    flextable::hline_bottom(part = "body", border = myborder) |>
+    flextable::hline_bottom(part = "header", border = myborder) |>
+    flextable::fontsize(part = "all", size = font_size) |>
+    flextable::valign(part = "all", valign = "top") |>
+    flextable::align(part = "header", align = "center") |>
+    flextable::line_spacing(space = 1, part = "all") |>
+    flextable::padding(
+      padding.top = pd,
+      padding.bottom = pd,
+      padding.left = horizontal_padding,
+      padding.right = horizontal_padding,
+      part = "all"
+    ) |>
+    flextable::padding(
+      padding.top = 2,
+      padding.bottom = 0,
+      padding.left = horizontal_padding,
+      padding.right = horizontal_padding,
+      part = "footer"
+    ) |>
+    flextable::padding(j = star_keys, padding.left = 0, part = "body") |>
+    flextable::padding(j = r_keys, padding.right = 0, part = "body") |>
+    flextable::padding(j = r_keys, padding.right = 0, part = "header") |>
+    flextable::padding(j = listcolumn_keys, padding.right = 0, part = "body") |>
+    flextable::padding(
+      j = listcolumn_keys,
+      padding.right = 0,
+      part = "header"
+    ) |>
+    flextable::padding(j = l_keys, padding.left = 0, part = "body") |>
+    flextable::padding(j = l_keys, padding.left = 0, part = "header") |>
+    flextable::align(j = star_keys, align = "left") |>
+    flextable::align(j = listcolumn_keys, align = "right") |>
+    flextable::align(
+      j = r_keys,
+      align = "right",
+      part = "body"
+    ) |>
+    flextable::align(
+      j = r_keys,
+      align = "right",
+      part = "header"
+    ) |>
+    flextable::align(
+      j = l_keys,
+      align = "left",
+      part = "header"
+    ) |>
+    flextable::align(
+      j = l_keys,
+      align = "left",
+      part = "body"
+    )
+
+  if (length(break_labels) > 0) {
+    x <- flextable::void(x, j = break_keys, part = "body") |>
+      flextable::labelizor(
+        part = "header",
+        labels = break_labels
+      )
+  }
+
+  if (length(listcolumn_keys) > 0) {
+    x <- flextable::void(
+      x,
+      j = listcolumn_keys,
+      part = "header"
+    )
+  }
+
+  if (length(star_keys) > 0) {
+    x <- flextable::void(
+      x,
+      j = star_keys,
+      part = "header"
+    )
+  }
+
+  x <- flextable::set_table_properties(
+    x,
+    layout = layout,
+    align = table_align,
+    width = table_width$proportion,
+    opts_word = list(keep_with_next = TRUE)
+  )
+
+  if (markdown_header) {
+    # Make sure content is not already formatted
+    dt <- x$header$content$data
+    hh <- character(0)
+    md_keys <- x$col_keys[
+      !(x$col_keys %in%
+        unique(c(listcolumn_keys, break_keys, no_markdown_columns_header)))
+    ]
+    for (ch in md_keys) {
+      if (!(inherits(dt$header$content$data[[1, ch]], "chunk"))) {
+        hh <- c(hh, ch)
+      }
+    }
+    if (length(hh) > 0) {
+      x <- ftExtra::colformat_md(
+        x,
+        j = dplyr::all_of(!!hh),
+        part = "header"
+      )
+    }
+  }
+  if (markdown_body) {
+    dt <- x$body$content$data
+    hh <- character(0)
+    md_keys <- x$col_keys[
+      !(x$col_keys %in%
+        unique(c(listcolumn_keys, break_keys, no_markdown_columns)))
+    ]
+    for (ch in md_keys) {
+      if (!(inherits(dt$body$content$data[[1, ch]], "chunk"))) {
+        hh <- c(hh, ch)
+      }
+    }
+    if (length(hh) > 0) {
+      x <- ftExtra::colformat_md(
+        x,
+        j = dplyr::all_of(!!hh),
+        part = "body"
+      )
+    }
+  }
+  x <- flextable::valign(x, valign = header_align_vertical, part = "header")
+  if (x$col_keys[1] == "Variable" || x$col_keys[1] == "Predictor") {
+    x <- flextable::align(x, j = 1, align = "left", part = "body")
+  }
+  x
+}
+
+# Column widths ----
+
+#' Fit column widths to the contents and the table width
+#'
+#' `pretty_widths()` sets each column's width to fit its contents and then
+#' scales the widths so that the table has the width given by `table_width`.
+#'
+#' @details
+#' The widths are first measured with [flextable::dim_pretty()], and no column
+#' is narrower than `min_width`. If the table width is 0, these widths are kept.
+#' Otherwise, they are scaled up or down in proportion so that they add up to
+#' the table width, with two exceptions:
+#'
+#' * Break columns (from [add_break_columns()]) are kept at `min_width`.
+#' * List columns (from [add_list_column()]) keep their measured width, and the
+#'   column to the right of each one (the text of the list) gets the extra width
+#'   instead.
+#'
+#' The table's layout is then set to `"fixed"`, so that Word keeps the widths.
+#'
+#' If `table_width` is `NULL` (default), the width is taken from the code
+#' chunk's options or from [apa7_defaults()] (see the `table_width` argument).
+#' With the defaults, the table is as wide as the text on a portrait page.
+#'
+#' @param x flextable
+#' @inheritParams apa_flextable
+#' @param min_width minimum width of columns
+#' @param unit unit of the column widths: `in`, `cm`, or `mm`. A
+#'   `table_width` greater than 1 (without a name) is read in this unit.
+#' @return flextable::flextable
+#' @export
+#' @examples
+#' ft <- flextable::flextable(head(mtcars[, 1:4]))
+#' # Widths fitted to the contents
+#' pretty_widths(ft)
+#' # Widths stretched to a total of 4 inches
+#' pretty_widths(ft, table_width = c(inches = 4))
+pretty_widths <- function(
+  x,
+  min_width = 0.05,
+  unit = c("in", "cm", "mm"),
+  table_width = NULL
+) {
+  unit <- match.arg(unit, choices = c("in", "cm", "mm"))
+  width <- resolve_table_width(table_width, unit = unit)
+  # The total width in the requested unit (0 keeps the widths of the contents)
+  table_width <- width$inches * c(`in` = 1, cm = 2.54, mm = 25.4)[[unit]]
+  pwidth <- flextable::dim_pretty(x, unit = unit)$widths
+  pwidth[pwidth < min_width] <- min_width
+  if (table_width > 0) {
+    # Are there breaks and lists?
+    break_keys <- grepl("^apa7breakcolumn", x$col_keys)
+    listcolumn_keys <- x$col_keys[grepl("apa7listcolumn$", x$col_keys)]
+    if (length(listcolumn_keys) > 0) {
+      listcolumn_match <- match(listcolumn_keys, x$col_keys)
+      l_match <- listcolumn_match + 1
+      l_keys <- x$col_keys[l_match]
+      listcolumn_width_before <- pwidth[listcolumn_match]
+    }
+
+    nbreaks <- sum(break_keys)
+    pwidth[!break_keys] <- pwidth[!break_keys] /
+      sum(pwidth[!break_keys]) *
+      (table_width - nbreaks * min_width)
+    pwidth[break_keys] <- min_width
+
+    if (length(listcolumn_keys) > 0) {
+      # Give extra width to column right of list columns
+      listcolumn_width_after <- pwidth[listcolumn_match]
+      pwidth[listcolumn_match] <- listcolumn_width_before
+      pwidth[l_match] <- pwidth[l_match] +
+        listcolumn_width_after -
+        listcolumn_width_before
+    }
+  }
+  x_props <- x$properties
+  x_props$layout <- "fixed"
+  x_props$width <- width$proportion
+  rlang::inject(flextable::set_table_properties(x, !!!x_props)) |>
+    flextable::width(
+      width = pwidth,
+      unit = unit
+    )
+}
+
+# Pivoting with name-first column names ----
+
+#' A wrapper for tidyr::pivot_wider that creates column names as `name_variable` instead of `variable_name`
+#'
+#' `pivot_wider_name_first()` reshapes data from long to wide like
+#' [tidyr::pivot_wider()], but it puts the value of `names_from` first in the
+#' new column names (e.g., `Model 1_t` instead of `t_Model 1`). In
+#' [apa_flextable()], the `names_from` values then become column spanners.
+#'
+#' @details
+#' The new column names are made of `names_prefix`, the value of
+#' `names_from`, `names_sep`, and the name of the `values_from` column, in
+#' that order (e.g., `names_prefix = "Model "` gives `Model 1_t`). Only one
+#' `names_from` column is allowed.
+#'
+#' Unlike in [tidyr::pivot_wider()], `names_vary` defaults to `"slowest"`,
+#' which keeps the columns of each `names_from` value next to each other
+#' (e.g., `Model 1_t`, `Model 1_p`, `Model 2_t`, `Model 2_p`). Two settings
+#' keep [apa_flextable()] from making one spanner per `names_from` value:
+#' `names_vary = "fastest"`, which interleaves the columns (`Model 1_t`,
+#' `Model 2_t`, `Model 1_p`, `Model 2_p`), and a `names_sep` other than an
+#' underscore, which [apa_flextable()] does not split into header rows.
+#'
+#' @inheritParams tidyr::pivot_wider
+#' @param names_vary `"slowest"` (default) to keep the columns of each
+#'   `names_from` value together, or `"fastest"` to interleave them (see
+#'   [tidyr::pivot_wider()])
+#' @return data.frame
+#' @export
+#' @examples
+#' d <- data.frame(Model = 1:2, t = c(2.1, 0.8), p = c(.04, .45))
+#' pivot_wider_name_first(d, names_from = Model, values_from = c(t, p),
+#'                        names_prefix = "Model ")
+#' # For comparison:
+#' tidyr::pivot_wider(d, names_from = Model, values_from = c(t, p))
+pivot_wider_name_first <- function(
+  data,
+  ...,
+  id_cols = NULL,
+  id_expand = FALSE,
+  names_from = name,
+  names_prefix = "",
+  names_sep = "_",
+  names_sort = FALSE,
+  names_vary = "slowest",
+  names_expand = FALSE,
+  names_repair = "check_unique",
+  values_from = value,
+  values_fill = NULL,
+  values_fn = NULL,
+  unused_fn = NULL
+) {
+  name <- value <- NULL
+  nf <- tidyselect::eval_select(data = data, rlang::enquo(names_from)) |>
+    names()
+
+  if (length(nf) > 1) {
+    cli::cli_abort("Only one {.arg names_from} column is allowed.")
+  }
+  # Braces in the prefix and separator are literal text, not glue
+  glue_literal <- function(s) {
+    gsub("}", "}}", gsub("{", "{{", s, fixed = TRUE), fixed = TRUE)
+  }
+
+  tidyr::pivot_wider(
+    data = data,
+    ...,
+    id_cols = {{ id_cols }},
+    id_expand = id_expand,
+    names_from = {{ names_from }},
+    names_prefix = names_prefix,
+    names_sep = names_sep,
+    names_glue = paste0(
+      glue_literal(names_prefix),
+      "{",
+      nf,
+      "}",
+      glue_literal(names_sep),
+      "{.value}"
+    ),
+    names_sort = names_sort,
+    names_vary = names_vary,
+    names_expand = names_expand,
+    names_repair = names_repair,
+    values_from = {{ values_from }},
+    values_fill = values_fill,
+    values_fn = values_fn,
+    unused_fn = unused_fn
+  )
+}
+
+# Inserting values and repeating letters ----
+
+#' Insert values into a vector
+#'
+#' Like `R.utils::insert()`: each value is inserted before the element at the
+#' matching position of the original vector (`length(x) + 1` appends).
+#' @param x vector
+#' @param ats positions in `x`, one per value
+#' @param values values to insert
+#' @keywords internal
+#' @noRd
+insert_at <- function(x, ats, values) {
+  c(x, values)[order(c(seq_along(x), ats - 0.5))]
+}
+
+#' @noRd
+#' @keywords internal
+rep_letters <- function(i, type = c("a", "A")) {
+  # https://stackoverflow.com/a/25881167/4513316
+  if (any(i < 1)) {
+    return(character(0))
+  }
+  type <- match.arg(type)
+  if (type == "a") {
+    letts <- letters
+  } else {
+    letts <- LETTERS
+  }
+  base10toA <- function(n, A) {
+    stopifnot(n >= 0L)
+    N <- length(A)
+    j <- n %/% N
+    if (j == 0L) A[n + 1L] else paste0(Recall(j - 1L, A), A[n %% N + 1L])
+  }
+  vapply(i - 1L, base10toA, character(1L), letts)
+}
+
+# Correlation table layout and notes ----
+
+#' Flextable for the deprecated arguments of apa_cor()
+#' @param given names of the deprecated arguments that were given
+#' @param styling named list of the styling arguments that were given
+#' @keywords internal
+#' @noRd
+cor_deprecated_flextable <- function(d, given, output, note, styling, call = rlang::caller_env()) {
+  output <- rlang::arg_match0(output, c("flextable", "tibble"), arg_nm = "output", error_call = call)
+  cli::cli_warn(
+    c(
+      "{.fn apa_cor} now returns a table that is displayed automatically, and its note comes from {.fn apa_note}. These arguments are deprecated: {.arg {given}}.",
+      i = "Pass the table to {.fn apa_flextable} to style it, with {.code note = TRUE} for the note."
+    ),
+    call = call,
+    .frequency = "regularly",
+    .frequency_id = "apa7_cor_deprecated"
+  )
+  if (output == "tibble") {
+    return(d)
+  }
+  if (is.null(note) || (length(note) == 1 && is.na(note))) {
+    note <- TRUE
+  }
+  do.call(apa_flextable, c(list(d, note = note), styling))
+}
+
+#' Lay out an apa_cor() table
+#'
+#' The numbers of the variables are in a column of their own, under a
+#' "Variable" header that spans them and the names. The correlation columns
+#' (and their star columns) have equal widths, and the summary columns are
+#' centered.
+#' @param ft flextable made by apa_flextable()
+#' @param layout the `apa7_cor_layout` attribute set by apa_cor()
+#' @param table_width resolved table width (see resolve_table_width())
+#' @keywords internal
+#' @noRd
+cor_layout <- function(ft, layout, table_width, font_size) {
+  value <- name <- group <- width <- NULL
+  keys <- ft$col_keys
+  # A table changed after apa_cor() (e.g., with the numbers and names united
+  # in one column) keeps the layout of apa_flextable()
+  if (!all(c("apa7listcolumn", "Variable") %in% keys)) {
+    return(ft)
+  }
+  star_keys <- keys[endsWith(keys, "apa7starcolumn")]
+  r_keys <- keys[!is.na(suppressWarnings(as.integer(keys)))]
+  # Summary columns (e.g., M and SD) hold plain numbers padded with figure
+  # spaces to equal width, so centering them keeps the decimals aligned.
+  # apa_flextable() instead left-aligns padded columns with a left padding
+  # computed from the column width, which is off once the widths change
+  # below, and in HTML, where browsers size columns to their contents.
+  # Correlation columns without star columns are padded the same way.
+  summary_keys <- setdiff(
+    keys,
+    c("apa7listcolumn", "Variable", if (isTRUE(layout$starred)) r_keys, star_keys)
+  )
+  if (length(summary_keys) > 0) {
+    ft <- ft |>
+      flextable::align(j = summary_keys, align = "center", part = "body") |>
+      flextable::padding(
+        j = summary_keys,
+        padding.left = 3,
+        padding.right = 3,
+        part = "body"
+      )
+  }
+
+  ft <- ft |>
+    flextable::padding(j = "apa7listcolumn", padding.right = 0, padding.left = 0) |>
+    flextable::padding(j = "Variable", padding.left = 0) |>
+    flextable::align(align = "left", j = "Variable", part = "body") |>
+    flextable::align(align = "right", j = "apa7listcolumn") |>
+    flextable::set_header_labels(apa7listcolumn = "Variable") |>
+    flextable::merge_h_range(j1 = "apa7listcolumn", j2 = "Variable", part = "header") |>
+    flextable::autofit(add_w = 0, add_h = 0) |>
+    pretty_widths(table_width = table_width)
+
+  w <- ft$body$colwidths |>
+    tibble::enframe() |>
+    dplyr::mutate(
+      group = dplyr::case_when(
+        name %in% r_keys ~ "r",
+        name %in% star_keys ~ "apa7starcolumn",
+        TRUE ~ name
+      )
+    ) |>
+    dplyr::mutate(width = max(value, na.rm = TRUE), .by = group) |>
+    dplyr::pull(width)
+
+  # With table_width = 0, the widths that fit the contents are kept
+  if (table_width$inches > 0) {
+    # The number column is as wide as its labels need, and the other
+    # columns share the rest of the width in proportion to their widths,
+    # so the total is the requested width
+    number_width <- (.444 * font_size * layout$number_chars + 4) / 72
+    rest <- max(table_width$inches - number_width, 0)
+    w[-1] <- rest * w[-1] / sum(w[-1])
+    w[1] <- number_width
+  }
+  ft <- flextable::width(ft, width = w)
+  # Proportion of the container's width (autofit() and pretty_widths()
+  # reset it)
+  ft$properties$width <- table_width$proportion
+  ft
+}
+
+#' @keywords internal
+#' @noRd
+cor_note_sentences <- function(record) {
+  sentences <- record$sentences
+  if (isTRUE(record$show_significance)) {
+    sentences <- c(
+      sentences,
+      if (isTRUE(record$bolded)) {
+        paste0(
+          "Correlations significant at *p* \u2264 ",
+          record$cutoff,
+          " are **bolded**."
+        )
+      } else {
+        paste0(record$star_note, ".")
+      }
+    )
+  }
+  sentences
+}
+
+# Aligning padded columns ----
+
+#' Align padded columns on one side
+#'
+#' Columns padded by [align_chr()] line up only if every cell's text starts at
+#' the same position. In a centered cell, that requires the text on both sides
+#' of the alignment character to have equal widths, which is hard to achieve
+#' with superscripts and other glyphs of irregular width. Instead, body cells
+#' of padded columns are left-aligned, so only the left side's padding matters.
+#' A uniform left padding centers the widest cell under the header. An
+#' inaccurate width estimate shifts all rows equally, so it does not misalign
+#' them. A nearly equal right padding keeps the block centered where columns
+#' are sized to their contents (HTML).
+#' @param ft flextable
+#' @param d data used to make `ft`
+#' @keywords internal
+#' @noRd
+align_padded_columns <- function(
+  ft,
+  d,
+  font_family,
+  font_size,
+  horizontal_padding
+) {
+  # Spaces that align_chr and num_pad use for padding
+  pad_re <- "[\u2002-\u200a]|&numsp;"
+
+  keys <- intersect(ft$col_keys[-1], colnames(d))
+
+  # Leave value columns paired with star or list columns as apa_style sets them
+  star_keys <- ft$col_keys[grepl("apa7starcolumn$", ft$col_keys)]
+  list_keys <- ft$col_keys[grepl("apa7listcolumn$", ft$col_keys)]
+  paired <- c(
+    ft$col_keys[match(star_keys, ft$col_keys) - 1],
+    ft$col_keys[match(list_keys, ft$col_keys) + 1]
+  )
+  keys <- keys[!grepl("apa7(starcolumn|listcolumn)$|^apa7breakcolumn", keys)]
+  keys <- setdiff(keys, paired)
+
+  # Skip row-title rows, which span the table
+  rows <- seq_len(nrow(d))
+  if ("row_title" %in% colnames(d)) {
+    rows <- which(is.na(d$row_title))
+  }
+  if (length(rows) == 0) {
+    return(ft)
+  }
+
+  for (k in keys) {
+    v <- as.character(d[[k]])[rows]
+    if (!any(grepl(pad_re, v))) {
+      next
+    }
+    block_width <- max(md_text_width(v, font_family)) * font_size
+    col_width <- ft$body$colwidths[[match(k, ft$col_keys)]] * 72
+    padding_left <- max(horizontal_padding, (col_width - block_width) / 2)
+    # Browsers size HTML table columns to their cells, so a right padding is
+    # needed to balance the left one. It is smaller by the horizontal padding,
+    # so that an underestimated text width does not make cells wrap where
+    # the column width is fixed (e.g., Word).
+    padding_right <- max(horizontal_padding, padding_left - horizontal_padding)
+    ft <- ft |>
+      flextable::align(i = rows, j = k, align = "left", part = "body") |>
+      flextable::padding(
+        i = rows,
+        j = k,
+        padding.left = padding_left,
+        padding.right = padding_right,
+        part = "body"
+      )
+  }
+  ft
+}
+
+# Parameters of ordinal cumulative link models ----
+
+#' Parameters of ordinal cumulative link models
+#' @param link link function ("logit", "probit", ...)
+#' @keywords internal
+#' @noRd
+apa_parameters_ordinal <- function(
+  fit,
+  link,
+  predictor_parameters,
+  starred,
+  bolded,
+  column_formats,
+  t_with_df,
+  exponentiate,
+  thresholds,
+  ...
+) {
+
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(predictor_parameters) <- NULL
+
+  if (is.null(exponentiate)) {
+    exponentiate <- link == "logit"
+  }
+
+  d_b <- parameters::model_parameters(fit, ...) |>
+    tibble::as_tibble() |>
+    dplyr::mutate(Parameter = parameters::format_parameters(fit))
+
+  # Thresholds are "alpha" (polr) or "intercept" (clm)
+  is_threshold <- d_b$Component %in% c("alpha", "intercept")
+
+  # Wald tests of ordinal models are asymptotically normal
+  if ("t" %in% colnames(d_b)) {
+    d_b <- dplyr::rename(d_b, z = "t")
+    # Wald z intervals, consistent with the z test
+    if (all(c("CI", "CI_low", "CI_high", "SE") %in% colnames(d_b))) {
+      crit <- stats::qnorm((1 + d_b$CI) / 2)
+      d_b$CI_low <- d_b$Coefficient - crit * d_b$SE
+      d_b$CI_high <- d_b$Coefficient + crit * d_b$SE
+    }
+  }
+  d_b$p <- 2 * stats::pnorm(-abs(d_b$z))
+  d_b$df_error <- NULL
+
+  if (exponentiate) {
+    d_b <- add_exp_columns(d_b, predictor_parameters)
+    exp_columns <- intersect(
+      c("Exp_Coefficient", "Exp_CI_low", "Exp_CI_high"),
+      colnames(d_b)
+    )
+    d_b[is_threshold, exp_columns] <- NA
+    if (link == "logit") {
+      column_formats <- label_exp_columns(
+        column_formats,
+        c(header = "*OR*", latex = "$OR$", abbreviation = "cumulative odds ratio")
+      )
+    }
+  }
+
+  # Testing whether a threshold equals 0 is not meaningful
+  d_b$z[is_threshold] <- NA
+  d_b$p[is_threshold] <- NA
+
+  # Predictors first, then thresholds
+  d_b <- d_b[order(is_threshold), ]
+  if (!thresholds) {
+    d_b <- d_b[!sort(is_threshold), ]
+  }
+
+  format_apa_parameters(
+    d_b,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    note = list(
+      n = model_n_sentence(fit),
+      vcov = describe_vcov(list(...)$vcov),
+      thresholds = if (thresholds && any(is_threshold)) link
+    )
+  )
+}
+
+# Marking formatted labels ----
+
+#' Mark the first (label) column as already formatted
+#'
+#' Row labels such as "Subject: *SD* (Constant)" or headings such as
+#' "Zero-inflation model" are formatted when the table is made. Formatting them
+#' again in apa_flextable() would drop their punctuation and indentation.
+#' @keywords internal
+#' @noRd
+labels_formatted <- function(d) {
+  attr(d, "no_format_columns") <- union(
+    attr(d, "no_format_columns", exact = TRUE),
+    colnames(d)[1]
+  )
+  d
+}
+
+# Residual structures of nlme models ----
 
 #' Rows and note sentences for the residual structures of an lme model
 #'
@@ -2818,213 +3994,7 @@ format_apa_parameters <- function(
   as_apa7_tbl(d_b_new)
 }
 
-# Parameter tables of lists of models ----
-
-#' @export
-#' @rdname apa_parameters
-apa_parameters.list <- function(
-  fit,
-  predictor_parameters = NULL,
-  starred = "deltaR2",
-  bolded = NA,
-  column_formats = NULL,
-  t_with_df = TRUE,
-  performance_parameters = c("R2", "deltaR2"),
-  performance_layout = c("rows", "columns"),
-  ...
-) {
-  # Prevent warnings
-  Model <- NULL
-  stop_multivariate_list(fit)
-  performance_layout <- match.arg(performance_layout)
-  performance_missing <- missing(performance_parameters)
-  starred_missing <- missing(starred)
-
-  # Mixed models also show the conditional R2 and its change by default
-  if (
-    missing(performance_parameters) &&
-      all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
-  ) {
-    performance_parameters <- c(
-      "R2",
-      "deltaR2",
-      "R2_conditional",
-      "deltaR2_conditional"
-    )
-  }
-
-  # GAMs: nested tests are not well defined for penalized smooths, so models
-  # are compared by R2 and AIC, without p-values or stars
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "gam")))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- c("R2", "deltaR2", "AIC")
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # Robust regressions fit with rlm: compared by the robust scale, without
-  # tests
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "rlm")))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- "Sigma_robust"
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # Quantile regression models: compared by R1 and AIC, without tests
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "rq")))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- c("R1", "AIC")
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # GEE models: compared by QIC (with Wald tests in the rows layout)
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "geeglm")))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- "QIC"
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-
-  # In rows, each kind of model has its own default statistics, with the test
-  # of the change starred (CONVENTIONS.md, TAB-7)
-  row_defaults <- if (performance_layout == "rows" && performance_missing) {
-    list_row_defaults(fit)
-  }
-  if (!is.null(row_defaults)) {
-    performance_parameters <- c(row_defaults$fit, row_defaults$extra)
-    if (starred_missing) {
-      starred <- NA
-    }
-  }
-
-  # List names label the models ("Model 1", ... if unnamed)
-  names(fit) <- model_names(fit)
-  model_tables <- purrr::map(
-    fit,
-    \(f1) {
-      args <- list(
-        f1,
-        column_formats = column_formats,
-        t_with_df = FALSE,
-        starred = starred,
-        bolded = bolded,
-        ...
-      )
-      # If NULL, use the default predictor_parameters of each model's method
-      if (!is.null(predictor_parameters)) {
-        args$predictor_parameters <- predictor_parameters
-      }
-      do.call(apa_parameters, args)
-    }
-  )
-  d_fit <- dplyr::bind_rows(model_tables, .id = "Model")
-
-  # Each model was aligned separately; re-align values across all models.
-  # Skip Model and the variable-name column that follows it.
-  value_columns <- setdiff(colnames(d_fit), colnames(d_fit)[1:2])
-  ci_value_columns <- value_columns[purrr::map_lgl(d_fit[value_columns], is_ci_md)]
-  d_fit <- d_fit |>
-    dplyr::mutate(
-      dplyr::across(dplyr::all_of(ci_value_columns), realign_ci),
-      dplyr::across(
-        dplyr::all_of(setdiff(value_columns, ci_value_columns)) &
-          dplyr::where(is.character),
-        align_chr
-      )
-    )
-
-  show_performance <- !(is.null(performance_parameters) ||
-    length(performance_parameters) == 0 ||
-    all(is.na(performance_parameters)))
-  note_formats <- column_formats
-  if (show_performance) {
-    comparison <- apa_performance_comparison(
-      fit,
-      metrics = performance_parameters,
-      starred = starred
-    )
-    note_formats <- attr(comparison, "column_formats", exact = TRUE) %||% column_formats
-    # The first model has no change to report (apa_performance_comparison()
-    # gives its R2 as its change, which is blank here only when starred)
-    change_columns <- grep("^&Delta;", colnames(comparison), value = TRUE)
-    if (length(change_columns) > 0 && nrow(comparison) > 0) {
-      comparison[1, change_columns] <- NA
-    }
-    if (performance_layout == "rows") {
-      # The labels of the parameters are formatted here, so that the labels
-      # of the statistics (e.g., "*R*^2^") are not formatted as variable names
-      if (is.null(attr(d_fit, "no_format_columns", exact = TRUE))) {
-        label_format <- (column_formats %||% the$column_formats)[[colnames(d_fit)[2]]]
-        if (!is.null(label_format)) {
-          labels <- d_fit[[2]]
-          filled <- !is.na(labels) & labels != ""
-          labels[filled] <- label_format@formatter(labels[filled])
-          d_fit[[2]] <- labels
-        }
-      }
-      tests <- NULL
-      if (!is.null(row_defaults$test)) {
-        tests <- test_rows(
-          change_tests(unname(fit), row_defaults$test),
-          names(fit),
-          row_defaults$test
-        )
-      }
-      extra_headers <- vapply(
-        row_defaults$extra,
-        \(m) {
-          f <- note_formats[[m]] %||% the$columns[[m]]
-          if (is.null(f)) m else f@header
-        },
-        character(1)
-      )
-      d_fit <- performance_rows(d_fit, comparison, tests = tests, after_tests = extra_headers) |>
-        flextable::as_grouped_data(groups = "Model") |>
-        dplyr::mutate(dplyr::across(.cols = dplyr::where(is.character), \(x) dplyr::replace_values(x, from = NA, to = "")))
-    } else {
-      d_fit <- d_fit |>
-        flextable::as_grouped_data(groups = "Model") |>
-        dplyr::left_join(
-          comparison,
-          by = dplyr::join_by(Model)
-        ) |>
-        dplyr::mutate(dplyr::across(.cols = dplyr::where(is.character), \(x) dplyr::replace_values(x, from = NA, to = "")))
-    }
-  }
-
-  # Labels of each model's table were formatted when it was made
-  if (
-    (show_performance && performance_layout == "rows") ||
-      any(purrr::map_lgl(model_tables, \(x) !is.null(attr(x, "no_format_columns", exact = TRUE))))
-  ) {
-    attr(d_fit, "no_format_columns") <- colnames(d_fit)[2]
-  }
-
-  record <- merge_parameters_note_records(
-    purrr::map(model_tables, \(x) attr(x, "apa_note", exact = TRUE)),
-    performance = if (show_performance) performance_parameters,
-    performance_starred = show_performance && any(starred %in% performance_parameters),
-    column_formats = note_formats
-  )
-  # The test rows are defined, and their stars explained
-  if (show_performance && performance_layout == "rows" && !is.null(row_defaults$test)) {
-    mixed <- all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
-    record$abbreviations <- combine_abbreviations(
-      record$abbreviations,
-      test_row_definition(row_defaults$test, mixed)
-    )
-    record$performance_starred <- TRUE
-  }
-  attr(d_fit, "apa_note") <- record
-  as_apa7_tbl(d_fit)
-}
+# Performance rows of lists of models ----
 
 #' Model comparison statistics as rows below each model's parameters
 #'
@@ -3074,94 +4044,7 @@ performance_rows <- function(d_fit, comparison, tests = NULL, after_tests = char
   d
 }
 
-# Performance tables ----
-
-#' format model performance metrics in APA style
-#'
-#' @param fit a fitted model of any class that [apa_parameters()] accepts
-#'   (except `aov`, `aovlist`, and `afex_aov`), or a named list of models
-#' @param metrics fit statistics to display, named as in
-#'   [performance::model_performance()] (e.g., `"R2"`, `"R2_adjusted"`,
-#'   `"AIC"`, `"BIC"`, `"RMSE"`, `"Sigma"`). The defaults depend on the
-#'   model: `R2` and `Sigma` for `lm`; `R2` (a pseudo-*R*^2^) and `AIC` for
-#'   `glm`, ordinal, multinomial, zero-inflated, and hurdle models;
-#'   `R2_marginal`, `R2_conditional`, and `ICC` for mixed models;
-#'   `R2_adjusted`, `Deviance_explained`, and `AIC` for generalized additive
-#'   models; and the fit indices listed under `apa_performance.lavaan()` for
-#'   `lavaan` models. For meta-analyses and lists, `NULL` (default) chooses
-#'   them.
-#' @param column_formats column_formats object to format columns. If NULL, the default column_formats is used.
-#'
-#' @references
-#' McFadden, D. (1974). Conditional logit analysis of qualitative choice
-#' behavior. In P. Zarembka (Ed.), *Frontiers in econometrics* (pp. 105--142).
-#' Academic Press.
-#'
-#' Nagelkerke, N. J. D. (1991). A note on a general definition of the
-#' coefficient of determination. *Biometrika, 78*(3), 691--692.
-#' \doi{10.1093/biomet/78.3.691}
-#'
-#' Nakagawa, S., & Schielzeth, H. (2013). A general and simple method for
-#' obtaining \eqn{R^2} from generalized linear mixed-effects models. *Methods
-#' in Ecology and Evolution, 4*(2), 133--142.
-#' \doi{10.1111/j.2041-210x.2012.00261.x}
-#'
-#' Satorra, A., & Bentler, P. M. (1994). Corrections to test statistics
-#' and standard errors in covariance structure analysis. In A. von Eye & C. C.
-#' Clogg (Eds.), *Latent variables analysis: Applications for developmental
-#' research* (pp. 399--419). Sage.
-#'
-#' Tjur, T. (2009). Coefficients of determination in logistic regression
-#' models---A new proposal: The coefficient of discrimination. *The American
-#' Statistician, 63*(4), 366--372. \doi{10.1198/tast.2009.08210}
-#'
-#' Yuan, K.-H., & Bentler, P. M. (2000). Three likelihood-based methods
-#' for mean and covariance structure analysis with nonnormal missing data.
-#' *Sociological Methodology, 30*(1), 165--200. \doi{10.1111/0081-1750.00078}
-#' @return `apa7_tbl` (tibble)
-#' @export
-#'
-#' @examples
-#' lm(mpg ~ cyl + wt, data = mtcars) |>
-#'    apa_performance() |>
-#'    apa_flextable()
-#' @order 1
-apa_performance <- function(
-  fit,
-  metrics = c("R2", "Sigma"),
-  column_formats = NULL
-) {
-  UseMethod("apa_performance")
-}
-
-#' @export
-#' @rdname apa_performance
-apa_performance.lm <- function(
-  fit,
-  metrics = c("R2", "Sigma"),
-  column_formats = NULL
-) {
-  if (any(metrics == "all")) {
-    metrics <- c("AIC", "AICc", "BIC", "R2", "R2_adjusted", "RMSE", "Sigma")
-  }
-
-  header <- name <- NULL
-
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
-
-  names(metrics) <- NULL
-
-  d <- muffle_backtick_warning(performance::model_performance(fit, metrics = "all")) |>
-    tibble::as_tibble()
-  # Multinomial models report McFadden's R2 as R2
-  if (inherits(fit, "multinom") && "R2" %in% colnames(d)) {
-    d <- dplyr::rename(d, R2_McFadden = "R2")
-  }
-
-  format_performance(d, metrics, column_formats)
-}
+# Formatting performance tables ----
 
 #' Format a one-row tibble of model performance metrics
 #' @param d tibble of metrics (e.g., from [performance::model_performance()])
@@ -3203,96 +4086,6 @@ format_performance <- function(d, metrics, column_formats) {
   d_new |>
     dplyr::select(dplyr::any_of(pr_selector)) |>
     as_apa7_tbl()
-}
-
-#' @details
-#' For `glm` objects, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family (e.g., Tjur's *R*^2^ for logistic regression and Nagelkerke's *R*^2^ for count models). The header names the pseudo-*R*^2^ that was used. Because the residual standard deviation is not meaningful for most GLMs, the default metrics are `R2` and `AIC`.
-#' @export
-#' @rdname apa_performance
-apa_performance.glm <- function(
-  fit,
-  metrics = c("R2", "AIC"),
-  column_formats = NULL
-) {
-  apa_performance.lm(fit, metrics = metrics, column_formats = column_formats)
-}
-
-#' @export
-#' @rdname apa_performance
-apa_performance.polr <- apa_performance.glm
-
-#' @export
-#' @rdname apa_performance
-apa_performance.clm <- apa_performance.glm
-
-#' @details
-#' For mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, and `nlme::lme`), the default metrics are the marginal *R*^2^ (variance explained by the fixed effects), the conditional *R*^2^ (fixed and random effects), and the intraclass correlation (ICC), as computed by [performance::model_performance()].
-#' @export
-#' @rdname apa_performance
-apa_performance.merMod <- function(
-  fit,
-  metrics = c("R2_marginal", "R2_conditional", "ICC"),
-  column_formats = NULL
-) {
-  apa_performance.lm(fit, metrics = metrics, column_formats = column_formats)
-}
-
-#' @export
-#' @rdname apa_performance
-apa_performance.glmmTMB <- apa_performance.merMod
-
-#' @export
-#' @rdname apa_performance
-apa_performance.lme <- apa_performance.merMod
-
-#' @details
-#' For a list of models, each model's metrics are displayed in a row, labeled in a `Model` column by the list's names (or "Model 1", "Model 2", ... for unnamed elements). If `metrics` is `NULL` (default), each model's default metrics are used.
-#' @export
-#' @rdname apa_performance
-#' @examples
-#' list(
-#'   `Cylinders` = lm(mpg ~ cyl, data = mtcars),
-#'   `Cylinders and weight` = lm(mpg ~ cyl + wt, data = mtcars)
-#' ) |>
-#'   apa_performance()
-apa_performance.list <- function(
-  fit,
-  metrics = NULL,
-  column_formats = NULL
-) {
-  Model <- NULL
-  names(fit) <- model_names(fit)
-  tables <- purrr::map(
-    fit,
-    \(f1) {
-      args <- list(f1, column_formats = column_formats)
-      if (!is.null(metrics)) {
-        args$metrics <- metrics
-      }
-      do.call(apa_performance, args)
-    }
-  )
-  records <- purrr::map(tables, \(x) attr(x, "apa_note", exact = TRUE))
-  d <- purrr::map(tables, tibble::as_tibble) |>
-    dplyr::bind_rows(.id = "Model")
-
-  # Each model was aligned separately; re-align values across models
-  value_columns <- setdiff(colnames(d), "Model")
-  ci_columns <- value_columns[purrr::map_lgl(d[value_columns], is_ci_md)]
-  d <- d |>
-    dplyr::mutate(
-      dplyr::across(dplyr::all_of(ci_columns), realign_ci),
-      dplyr::across(
-        dplyr::all_of(setdiff(value_columns, ci_columns)) & dplyr::where(is.character),
-        align_chr
-      )
-    )
-
-  # Fit-index tables of lavaan models keep their note
-  if (length(records) > 0 && all(purrr::map_lgl(records, \(r) identical(r$table, "fit")))) {
-    attr(d, "apa_note") <- merge_fit_note_records(records)
-  }
-  as_apa7_tbl(d)
 }
 
 #' Use a pseudo-R2 as the R2 column
@@ -3368,6 +4161,8 @@ use_pseudo_r2 <- function(data, column_formats) {
   list(data = data, column_formats = column_formats)
 }
 
+# Comparing lists of models ----
+
 #' Does a model have a fixed dispersion parameter?
 #'
 #' Nested models with fixed dispersion (binomial, Poisson, negative binomial,
@@ -3390,302 +4185,6 @@ has_fixed_dispersion <- function(fit) {
   family <- stats::family(fit)$family
   family %in% c("binomial", "poisson") ||
     startsWith(family, "Negative Binomial")
-}
-
-# Model comparison tables ----
-
-#' format model comparison metrics in APA style
-#'
-#' @param ... model fit objects, or a list of them. Models are labeled by the list's names (or the argument names), and "Model 1", "Model 2", ... for unnamed models.
-#' @param metrics performance metrics. If `NULL` (default), R2, deltaR2, F, and p for models with an estimated dispersion parameter (e.g., `lm`, Gaussian or quasi-family `glm`), and R2, deltaR2, Chi2, df, and p for GLMs with a fixed dispersion parameter (binomial, Poisson, negative binomial). Use "all" for all available metrics.
-#' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
-#' @details
-#' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
-#'
-#' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
-#'
-#' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^ and *AIC*, without tests.
-#'
-#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`).
-#'
-#' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
-#'
-#' Nested `lavaan` models (e.g., the configural, metric, and scalar models of a measurement invariance analysis) are compared each with the one before it, so they should be listed from the least to the most constrained. Each row shows the fit of the model (any of the metrics of [apa_performance.lavaan()]), followed, under a "Change from previous model" spanner, by the chi-square difference test from [lavaan::lavTestLRT()] (`"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`) and the changes in fit indices (`"deltaCFI"`, `"deltaTLI"`, `"deltaRMSEA"`, `"deltaSRMR"`), shown with three decimals. The default metrics are `"Chi2"`, `"Chi2_df"`, `"CFI"`, `"RMSEA"`, `"RMSEA_CI"`, `"SRMR"`, `"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`, `"deltaCFI"`, and `"deltaRMSEA"`. With a robust estimator (e.g., MLR or WLSMV), the difference test is scaled (e.g., the Satorra-Bentler scaled difference test), and the changes in fit indices are computed from their robust versions. [apa_note()] names the difference test. `starred` is ignored for `lavaan` models.
-#' @param column_formats column_formats object to format columns. If NULL, the default column_formats is used.
-#'
-#' @references
-#' Satorra, A. (2000). Scaled and adjusted restricted tests in
-#' multi-sample analysis of moment structures. In R. D. H. Heijmans, D. S. G.
-#' Pollock, & A. Satorra (Eds.), *Innovations in multivariate statistical
-#' analysis* (pp. 233--247). Kluwer Academic Publishers.
-#' \doi{10.1007/978-1-4615-4603-0_17}
-#'
-#' Satorra, A., & Bentler, P. M. (2001). A scaled difference chi-square
-#' test statistic for moment structure analysis. *Psychometrika, 66*(4),
-#' 507--514. \doi{10.1007/BF02296192}
-#'
-#' Satorra, A., & Bentler, P. M. (2010). Ensuring positiveness of the
-#' scaled difference chi-square test statistic. *Psychometrika, 75*(2),
-#' 243--248. \doi{10.1007/s11336-009-9135-y}
-#' @return `apa7_tbl` (tibble)
-#' @export
-#'
-#' @examples
-#' m1 <- lm(mpg ~ cyl, data = mtcars)
-#' m2 <- lm(mpg ~ cyl + wt, data = mtcars)
-#' apa_performance_comparison(list(Cylinders = m1, `Cylinders and weight` = m2)) |>
-#'    apa_flextable()
-#'
-#' # Measurement invariance across schools
-#' \donttest{
-#' if (requireNamespace("lavaan", quietly = TRUE)) {
-#'   model <- "visual =~ x1 + x2 + x3
-#'             textual =~ x4 + x5 + x6
-#'             speed =~ x7 + x8 + x9"
-#'   hs <- lavaan::HolzingerSwineford1939
-#'   apa_performance_comparison(
-#'     Configural = lavaan::cfa(model, data = hs, group = "school"),
-#'     Metric = lavaan::cfa(model, data = hs, group = "school",
-#'                          group.equal = "loadings"),
-#'     Scalar = lavaan::cfa(model, data = hs, group = "school",
-#'                          group.equal = c("loadings", "intercepts"))
-#'   )
-#' }
-#' }
-apa_performance_comparison <- function(
-  ...,
-  metrics = NULL,
-  starred = NA,
-  column_formats = NULL
-) {
-  R2 <- Model <- pstar <- df <- df_diff <- Name <- NULL
-
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
-
-  .dots <- rlang::list2(...)
-
-  # Models may be passed individually or as a single (unclassed) list
-  models <- .dots
-  if (length(.dots) == 1 && is.list(.dots[[1]]) && !is.object(.dots[[1]])) {
-    models <- .dots[[1]]
-  }
-  # Classes that would inherit methods that do not fit them
-  unsupported <- purrr::keep(models, is_unsupported_model)
-  if (length(unsupported) > 0) {
-    stop_unsupported(unsupported[[1]])
-  }
-  stop_multivariate_list(models)
-  if (length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lavaan")))) {
-    return(lavaan_performance_comparison(models, metrics, column_formats))
-  }
-  use_lrt <- all(purrr::map_lgl(models, has_fixed_dispersion))
-  # Nested tests are not well defined for GAMs with penalized smooths
-  is_gam <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gam")))
-  # Quantile regression models are compared by R1 and AIC, without tests
-  is_rq <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rq")))
-  # Mixed models have marginal and conditional R2
-  is_mixed <- all(purrr::map_lgl(models, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
-  conditional_r2 <- if (is_mixed) c("R2_conditional", "deltaR2_conditional")
-
-  if (is.null(metrics) && is_gam) {
-    metrics <- c("R2", "deltaR2", "AIC")
-  }
-  if (is_rq) {
-    if (is.null(metrics)) {
-      metrics <- c("R1", "AIC")
-    } else if (any(metrics == "all")) {
-      metrics <- c("R1", "AIC", "BIC")
-    }
-  }
-  # Robust regressions: lmrob models with robust Wald tests, and rlm models
-  # (whose F tests are not robust) without tests
-  is_lmrob <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lmrob")))
-  is_rlm <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rlm")))
-  if (is_lmrob) {
-    if (is.null(metrics)) {
-      metrics <- c("R2", "deltaR2", "Chi2", "df", "p")
-    } else if (any(metrics == "all")) {
-      metrics <- c("R2", "deltaR2", "R2_adjusted", "Sigma_robust", "Chi2", "df", "p")
-    }
-  }
-  if (is_rlm && (is.null(metrics) || any(metrics == "all"))) {
-    metrics <- "Sigma_robust"
-  }
-  # GEE models: QIC and Wald tests of the added terms (no likelihood)
-  is_gee <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "geeglm")))
-  if (is_gee) {
-    if (is.null(metrics)) {
-      metrics <- c("QIC", "Chi2", "df", "p")
-    } else if (any(metrics == "all")) {
-      metrics <- c("QIC", "QICu", "CIC", "Chi2", "df", "p")
-    }
-  }
-  if (is.null(metrics)) {
-    metrics <- if (use_lrt) {
-      c("R2", "deltaR2", conditional_r2, "Chi2", "df", "p")
-    } else {
-      c("R2", "deltaR2", "F", "p")
-    }
-  }
-
-  if (any(metrics == "all")) {
-    metrics <- c(
-      "R2",
-      "deltaR2",
-      conditional_r2,
-      "R2_adjusted",
-      "RMSE",
-      # Sigma is fixed at 1 when dispersion is fixed
-      if (!use_lrt) "Sigma",
-      "AIC",
-      "AICc",
-      "BIC",
-      if (use_lrt) "Chi2" else "F",
-      "df",
-      "p"
-    )
-  }
-
-  if (is_rq) {
-    cp <- dplyr::bind_rows(purrr::map(models, rq_performance))
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "rq", .before = 1)
-  } else if (is_gee) {
-    rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")
-    cp <- dplyr::bind_cols(
-      dplyr::bind_rows(purrr::map(models, gee_performance)),
-      gee_wald_tests(models)
-    )
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "geeglm", .before = 1)
-  } else if (is_rlm || is_lmrob) {
-    cp <- dplyr::bind_rows(purrr::map(models, robust_performance))
-    if (is_lmrob) {
-      cp <- dplyr::bind_cols(cp, lmrob_wald_tests(models))
-      cp$deltaR2 <- c(cp$R2_robust[1], diff(cp$R2_robust))
-      pr2 <- use_pseudo_r2(cp, column_formats)
-      cp <- pr2$data
-      column_formats <- pr2$column_formats
-    }
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
-  } else if (length(.dots[[1]]) > 1) {
-
-    cp <- muffle_backtick_warning(performance::compare_performance(..., metrics = "all")) |>
-      tibble::as_tibble()
-    # Multinomial models report McFadden's R2 as R2, and beta regression
-    # models report Ferrari and Cribari-Neto's pseudo-R2 as R2
-    if (all(purrr::map_lgl(models, \(m) inherits(m, "multinom"))) && "R2" %in% colnames(cp)) {
-      cp <- dplyr::rename(cp, R2_McFadden = "R2")
-    }
-    if (all(purrr::map_lgl(models, \(m) inherits(m, "betareg"))) && "R2" %in% colnames(cp)) {
-      cp <- dplyr::rename(cp, R2_pseudo = "R2")
-    }
-
-    pr2 <- use_pseudo_r2(cp, column_formats)
-    cp <- pr2$data
-    column_formats <- pr2$column_formats
-
-    # Likelihood ratio tests for fixed-dispersion GLMs, F tests otherwise
-    # (none for GAMs, whose nested tests are not well defined)
-    t_nested <- if (is_gam) {
-      tibble::tibble(Name = cp$Name, Model = cp$Model)
-    } else if (use_lrt) {
-      muffle_backtick_warning(performance::test_likelihoodratio(...))
-    } else {
-      muffle_backtick_warning(performance::test_wald(...))
-    }
-    t_nested <- tibble::as_tibble(t_nested) |>
-      dplyr::select(-dplyr::any_of("Criterion"))
-
-    if ("deltaR2" %in% metrics) {
-      cp <- cp |>
-        dplyr::mutate(deltaR2 = ifelse(is.na(dplyr::lag(R2)), R2, R2 - dplyr::lag(R2)))
-    }
-    if (
-      "deltaR2_conditional" %in% metrics &&
-        "R2_conditional" %in% colnames(cp)
-    ) {
-      r2c <- cp$R2_conditional
-      cp$deltaR2_conditional <- ifelse(
-        is.na(dplyr::lag(r2c)),
-        r2c,
-        r2c - dplyr::lag(r2c)
-      )
-    }
-    cp <- cp |>
-      dplyr::left_join(t_nested, by = dplyr::join_by(Name, Model))
-  } else {
-    cp <- muffle_backtick_warning(performance::performance(.dots[[1]], metrics = "all"))
-  }
-
-  # Survival models: the concordance index of each model
-  if (
-    "Concordance" %in% metrics &&
-      all(purrr::map_lgl(models, \(m) inherits(m, c("coxph", "survreg"))))
-  ) {
-    rlang::check_installed("survival", reason = "for the concordance of survival models.")
-    cp$Concordance <- purrr::map_dbl(models, \(m) unname(survival::concordance(m)$concordance))
-  }
-
-  starred <- starred[starred %in% colnames(cp)]
-  starred <- starred[!is.na(starred) & starred != ""]
-  if (length(starred) > 0) {
-    p_empty <- is.na(cp$p)
-    pstar <- p2stars(cp$p, superscript = TRUE)
-    pstar[is.na(pstar)] <- ""
-    # Each starred column is formatted, and then the stars are appended
-    for (s_col in starred) {
-      formatted <- if (is.null(column_formats[[s_col]])) {
-        as.character(cp[[s_col]])
-      } else {
-        column_formats[[s_col]]@formatter(cp[[s_col]])
-      }
-      cp[[s_col]] <- ifelse(is.na(formatted), pstar, paste0(formatted, pstar))
-    }
-    cp[p_empty, starred] <- NA
-    # Leave every change column blank where there is no test of the change
-    delta_columns <- intersect(c("deltaR2", "deltaR2_conditional"), colnames(cp))
-    if (any(starred %in% delta_columns)) {
-      cp[p_empty, delta_columns] <- NA
-    }
-  }
-
-  if ("Chi2" %in% colnames(cp) && all(c("df", "df_diff") %in% colnames(cp))) {
-    # Chi-square tests report only the df of the difference
-    cp$df <- align_chr(abs(cp$df_diff), accuracy = the$accuracy)
-    cp$df[is.na(cp$df_diff)] <- NA
-    cp$df_diff <- NULL
-  } else if (all(c("df", "df_diff") %in% colnames(cp))) {
-    cp <- cp |>
-      dplyr::mutate(
-        dplyr::across(c(df_diff, df), .fns = \(x) {
-          xx <- align_chr(abs(x), accuracy = the$accuracy)
-          xx[is.na(x)] <- NA
-          xx
-        })
-      ) |>
-      dplyr::mutate(df = paste0("(", df_diff, ", ", df, ")"))
-
-    cp$df[is.na(cp$df_diff)] <- NA
-    cp$df_diff <- NULL
-  }
-
-
-  # Use the names of a named list (or of named arguments) as model labels
-  model_labels <- model_names(models)
-  if (length(model_labels) != nrow(cp)) {
-    model_labels <- paste("Model", seq_len(nrow(cp))) # nocov
-  }
-
-  out <- cp |>
-    dplyr::select(Model = Name, dplyr::any_of(metrics)) |>
-    dplyr::mutate(Model = model_labels) |>
-    apa_format_columns(column_formats) |>
-    as_apa7_tbl()
-  # The column formats used (e.g., with the pseudo-R2 named), for the notes of
-  # apa_parameters() tables of lists of models
-  attr(out, "column_formats") <- column_formats
-  out
 }
 
 #' Labels for a list of models
@@ -3824,489 +4323,6 @@ model_names <- function(models) {
 #       ) |>
 #     gt::sub_missing(missing_text = "")
 # }
-
-# APA style for flextables ----
-
-#' Style `flextable::flextable` object according to APA style
-#'
-#' `apa_style()` applies the fonts, rules, spacing, and alignment of an APA-style
-#' table to a flextable and converts markdown in its cells. [apa_flextable()]
-#' calls it, so it is needed only for a flextable made some other way.
-#'
-#' @details
-#' With a few minor details omitted, `apa_style()` does roughly this:
-#'
-#' 1. Separates the headers into column spanners and deckered heads at
-#'    underscores, if `separate_headers = TRUE` and the header has one row.
-#' 2. Sets the font, font size, and text color of every cell.
-#' 3. Draws the three horizontal rules of an APA table: above the header, below
-#'    the header, and below the body.
-#' 4. Top-aligns the body cells, centers the header text, and aligns the
-#'    header cells vertically with `header_align_vertical`.
-#' 5. Adds space above and below each cell's text, (`line_spacing` - 1) times
-#'    2/3 of the font size, so that rows have the spacing of `line_spacing`
-#'    while text that wraps within a cell stays single-spaced. In Typst output,
-#'    the space is a little larger, because Typst measures lines differently
-#'    than Word does. The left and right padding is `horizontal_padding`.
-#' 6. Styles apa7's helper columns. Break columns (from [add_break_columns()])
-#'    are left empty. Star columns (from [add_star_column()] and
-#'    [separate_star_column()]) and list columns (from [add_list_column()]) have
-#'    no header and no padding on the side next to the column they belong to,
-#'    so that the two read as one column.
-#' 7. Sets the table's layout, alignment on the page, and width (`layout`,
-#'    `table_align`, and `table_width`). In Word, the table is kept on the same
-#'    page as the text that follows it.
-#' 8. Converts markdown in the header and the body with
-#'    [ftExtra::colformat_md()], except in the columns named in
-#'    `no_markdown_columns_header` and `no_markdown_columns` and in cells that
-#'    are already formatted.
-#' 9. If the first column is named `Variable` or `Predictor`, left-aligns it.
-#'
-#' @param x a [flextable::flextable()]
-#' @param font_family font family (e.g., `"Times New Roman"` or `"Arial"`). If
-#'   `NULL` (default), the font set with `apa7_defaults(font_family = )`
-#'   (Times New Roman unless changed).
-#' @param font_size font size, in points. If `NULL` (default), the size set
-#'   with `apa7_defaults(font_size = )` (12 unless changed).
-#' @param text_color color of the text: an R color name (e.g., `"black"`, the
-#'   default) or a hex code (e.g., `"#333333"`)
-#' @param border_color color of the rules, in the same forms as `text_color`
-#' @param border_width width of the rules, in points (default: 0.5)
-#' @param line_spacing spacing between lines of the header and body (e.g., 2
-#'   for double spacing or 1 for single spacing). If `NULL` (default), the
-#'   spacing set with `apa7_defaults(line_spacing = )` (2 unless changed). Table
-#'   notes are single-spaced.
-#' @param horizontal_padding space to the left and right of each cell's
-#'   contents, in points (default: 3)
-#' @param markdown if `TRUE` (default), text in the header and body is
-#'   converted from markdown (e.g., `*p*` becomes an italic *p*)
-#' @param markdown_header,markdown_body whether the header or the body is
-#'   converted from markdown (both default to `markdown`)
-#' @param table_align alignment of the table on the page: `"left"` (default),
-#'   `"center"`, or `"right"`
-#' @param header_align_vertical vertical alignment of header text when header
-#'   cells differ in height: `"top"` (default), `"middle"`, or `"bottom"`
-#' @param layout `"autofit"` (default) lets the column widths adjust to the
-#'   contents in Word; `"fixed"` keeps the widths as set (see
-#'   [flextable::set_table_properties()])
-#' @param table_width width of the table, in the same forms in every apa7
-#'   function: a proportion from 0 to 1 of the default width (the full width
-#'   of a portrait page unless changed with `apa7_defaults(table_width = )`),
-#'   `"page"` (or `"portrait"`) for the full width of a portrait page,
-#'   `"landscape"` for a landscape page, `"column"` for one column of a
-#'   two-column page, or a named number: a proportion of one of these widths
-#'   (e.g., `c(landscape = .8)`) or a width in `inches`, `cm`, or `mm` (e.g.,
-#'   `c(inches = 5)`). With 0, the columns are only as wide as their contents
-#'   need. If `NULL` (default), the width set by the code chunk's
-#'   `apa7-width` option in Quarto (e.g., `#| apa7-width: landscape`, or
-#'   `#| apa7-width: {landscape: .8}` for a named number) or `apa7.width`
-#'   option in R Markdown, or `"page"` for a chunk with apaquarto's
-#'   `apa-twocolumn: true`; otherwise, the `table_width` set with
-#'   [apa7_defaults()] (1 unless changed). The widths of the pages and the column are set with
-#'   the `page_width`, `landscape_width`, and `column_width` arguments of
-#'   [apa7_defaults()]. A number greater than 1 is read as inches, with a
-#'   warning to write it as `c(inches = )`.
-#' @param no_markdown_columns body columns whose text is shown as it is, not
-#'   converted from markdown (unquoted or quoted names, or tidyselect helpers)
-#' @param no_markdown_columns_header column headers that are not converted
-#'   from markdown. By default, the same columns as `no_markdown_columns`.
-#' @param separate_headers if `TRUE` (default) and the table has one header
-#'   row, column names with an underscore are split into a column spanner and
-#'   a header (e.g., `Model 1_B` becomes "B" under a "Model 1" spanner)
-#' @name apa_style
-#' @references
-#' American Psychological Association. (2020). *Publication manual of the
-#' American Psychological Association* (7th ed.). \doi{10.1037/0000165-000}
-#' @return flextable::flextable
-#' @export
-#'
-#' @examples
-#' d <- data.frame(x = 1:3, y = 4:6)
-#' flextable::flextable(d) |>
-#'   apa_style()
-apa_style <- function(
-  x,
-  font_family = NULL,
-  font_size = NULL,
-  text_color = "black",
-  border_color = "black",
-  border_width = 0.5,
-  line_spacing = NULL,
-  horizontal_padding = 3,
-  table_align = "left",
-  header_align_vertical = c("top", "middle", "bottom"),
-  layout = "autofit",
-  table_width = NULL,
-  markdown = TRUE,
-  markdown_header = markdown,
-  markdown_body = markdown,
-  no_markdown_columns = NULL,
-  no_markdown_columns_header = no_markdown_columns,
-  separate_headers = TRUE
-) {
-  table_width <- resolve_table_width(table_width)
-  if (is.null(line_spacing)) {
-    line_spacing <- the$line_spacing
-  }
-  if (is.null(font_size)) {
-    font_size <- the$font_size
-  }
-  header_align_vertical <- match.arg(header_align_vertical)
-
-  if (is.null(font_family)) {
-    font_family <- the$font_family
-  }
-
-  myborder <- list(
-    color = border_color,
-    width = border_width,
-    style = "solid"
-  )
-
-  pd <- (line_spacing - 1) * font_size * 2 / 3
-
-  # Typst sizes a line from cap height to baseline (about 0.66em) instead of
-  # ascender to descender (about 1.15em in Word), so add the difference.
-  if (isTRUE(knitr::pandoc_to("typst"))) {
-    pd <- pd + font_size * 0.245
-  }
-
-  break_keys <- x$col_keys[grepl("^apa7breakcolumn", x$col_keys)]
-  break_labels <- rep(" ", length(break_keys))
-  names(break_labels) <- break_keys
-
-  star_keys <- x$col_keys[grepl("apa7starcolumn$", x$col_keys)]
-  star_match <- x$col_keys %in% star_keys
-  r_match <- c(star_match[-1], star_match[1])
-  r_keys <- x$col_keys[r_match]
-
-  listcolumn_keys <- x$col_keys[grepl("apa7listcolumn$", x$col_keys)]
-  listcolumn_match <- x$col_keys %in% listcolumn_keys
-  l_match <- rev(c(rev(listcolumn_match)[-1], rev(listcolumn_match)[1]))
-  l_keys <- x$col_keys[l_match]
-  listcolumn_labels <- l_keys |> `names<-`(listcolumn_keys)
-
-  if (flextable::nrow_part(x, "header") == 1 && separate_headers) {
-    x <- flextable::separate_header(x, split = "[_]")
-  }
-
-  x <- x |>
-    flextable::font(part = "all", fontname = font_family) |>
-    flextable::color(color = text_color, part = "all") |>
-    flextable::border(
-      border.top = myborder,
-      border.bottom = myborder,
-      part = "header"
-    ) |>
-    flextable::hline_bottom(part = "body", border = myborder) |>
-    flextable::hline_bottom(part = "header", border = myborder) |>
-    flextable::fontsize(part = "all", size = font_size) |>
-    flextable::valign(part = "all", valign = "top") |>
-    flextable::align(part = "header", align = "center") |>
-    flextable::line_spacing(space = 1, part = "all") |>
-    flextable::padding(
-      padding.top = pd,
-      padding.bottom = pd,
-      padding.left = horizontal_padding,
-      padding.right = horizontal_padding,
-      part = "all"
-    ) |>
-    flextable::padding(
-      padding.top = 2,
-      padding.bottom = 0,
-      padding.left = horizontal_padding,
-      padding.right = horizontal_padding,
-      part = "footer"
-    ) |>
-    flextable::padding(j = star_keys, padding.left = 0, part = "body") |>
-    flextable::padding(j = r_keys, padding.right = 0, part = "body") |>
-    flextable::padding(j = r_keys, padding.right = 0, part = "header") |>
-    flextable::padding(j = listcolumn_keys, padding.right = 0, part = "body") |>
-    flextable::padding(
-      j = listcolumn_keys,
-      padding.right = 0,
-      part = "header"
-    ) |>
-    flextable::padding(j = l_keys, padding.left = 0, part = "body") |>
-    flextable::padding(j = l_keys, padding.left = 0, part = "header") |>
-    flextable::align(j = star_keys, align = "left") |>
-    flextable::align(j = listcolumn_keys, align = "right") |>
-    flextable::align(
-      j = r_keys,
-      align = "right",
-      part = "body"
-    ) |>
-    flextable::align(
-      j = r_keys,
-      align = "right",
-      part = "header"
-    ) |>
-    flextable::align(
-      j = l_keys,
-      align = "left",
-      part = "header"
-    ) |>
-    flextable::align(
-      j = l_keys,
-      align = "left",
-      part = "body"
-    )
-
-  if (length(break_labels) > 0) {
-    x <- flextable::void(x, j = break_keys, part = "body") |>
-      flextable::labelizor(
-        part = "header",
-        labels = break_labels
-      )
-  }
-
-  if (length(listcolumn_keys) > 0) {
-    x <- flextable::void(
-      x,
-      j = listcolumn_keys,
-      part = "header"
-    )
-  }
-
-  if (length(star_keys) > 0) {
-    x <- flextable::void(
-      x,
-      j = star_keys,
-      part = "header"
-    )
-  }
-
-  x <- flextable::set_table_properties(
-    x,
-    layout = layout,
-    align = table_align,
-    width = table_width$proportion,
-    opts_word = list(keep_with_next = TRUE)
-  )
-
-  if (markdown_header) {
-    # Make sure content is not already formatted
-    dt <- x$header$content$data
-    hh <- character(0)
-    md_keys <- x$col_keys[
-      !(x$col_keys %in%
-        unique(c(listcolumn_keys, break_keys, no_markdown_columns_header)))
-    ]
-    for (ch in md_keys) {
-      if (!(inherits(dt$header$content$data[[1, ch]], "chunk"))) {
-        hh <- c(hh, ch)
-      }
-    }
-    if (length(hh) > 0) {
-      x <- ftExtra::colformat_md(
-        x,
-        j = dplyr::all_of(!!hh),
-        part = "header"
-      )
-    }
-  }
-  if (markdown_body) {
-    dt <- x$body$content$data
-    hh <- character(0)
-    md_keys <- x$col_keys[
-      !(x$col_keys %in%
-        unique(c(listcolumn_keys, break_keys, no_markdown_columns)))
-    ]
-    for (ch in md_keys) {
-      if (!(inherits(dt$body$content$data[[1, ch]], "chunk"))) {
-        hh <- c(hh, ch)
-      }
-    }
-    if (length(hh) > 0) {
-      x <- ftExtra::colformat_md(
-        x,
-        j = dplyr::all_of(!!hh),
-        part = "body"
-      )
-    }
-  }
-  x <- flextable::valign(x, valign = header_align_vertical, part = "header")
-  if (x$col_keys[1] == "Variable" || x$col_keys[1] == "Predictor") {
-    x <- flextable::align(x, j = 1, align = "left", part = "body")
-  }
-  x
-}
-
-# Column widths ----
-
-#' Fit column widths to the contents and the table width
-#'
-#' `pretty_widths()` sets each column's width to fit its contents and then
-#' scales the widths so that the table has the width given by `table_width`.
-#'
-#' @details
-#' The widths are first measured with [flextable::dim_pretty()], and no column
-#' is narrower than `min_width`. If the table width is 0, these widths are kept.
-#' Otherwise, they are scaled up or down in proportion so that they add up to
-#' the table width, with two exceptions:
-#'
-#' * Break columns (from [add_break_columns()]) are kept at `min_width`.
-#' * List columns (from [add_list_column()]) keep their measured width, and the
-#'   column to the right of each one (the text of the list) gets the extra width
-#'   instead.
-#'
-#' The table's layout is then set to `"fixed"`, so that Word keeps the widths.
-#'
-#' If `table_width` is `NULL` (default), the width is taken from the code
-#' chunk's options or from [apa7_defaults()] (see the `table_width` argument).
-#' With the defaults, the table is as wide as the text on a portrait page.
-#'
-#' @param x flextable
-#' @inheritParams apa_flextable
-#' @param min_width minimum width of columns
-#' @param unit unit of the column widths: `in`, `cm`, or `mm`. A
-#'   `table_width` greater than 1 (without a name) is read in this unit.
-#' @return flextable::flextable
-#' @export
-#' @examples
-#' ft <- flextable::flextable(head(mtcars[, 1:4]))
-#' # Widths fitted to the contents
-#' pretty_widths(ft)
-#' # Widths stretched to a total of 4 inches
-#' pretty_widths(ft, table_width = c(inches = 4))
-pretty_widths <- function(
-  x,
-  min_width = 0.05,
-  unit = c("in", "cm", "mm"),
-  table_width = NULL
-) {
-  unit <- match.arg(unit, choices = c("in", "cm", "mm"))
-  width <- resolve_table_width(table_width, unit = unit)
-  # The total width in the requested unit (0 keeps the widths of the contents)
-  table_width <- width$inches * c(`in` = 1, cm = 2.54, mm = 25.4)[[unit]]
-  pwidth <- flextable::dim_pretty(x, unit = unit)$widths
-  pwidth[pwidth < min_width] <- min_width
-  if (table_width > 0) {
-    # Are there breaks and lists?
-    break_keys <- grepl("^apa7breakcolumn", x$col_keys)
-    listcolumn_keys <- x$col_keys[grepl("apa7listcolumn$", x$col_keys)]
-    if (length(listcolumn_keys) > 0) {
-      listcolumn_match <- match(listcolumn_keys, x$col_keys)
-      l_match <- listcolumn_match + 1
-      l_keys <- x$col_keys[l_match]
-      listcolumn_width_before <- pwidth[listcolumn_match]
-    }
-
-    nbreaks <- sum(break_keys)
-    pwidth[!break_keys] <- pwidth[!break_keys] /
-      sum(pwidth[!break_keys]) *
-      (table_width - nbreaks * min_width)
-    pwidth[break_keys] <- min_width
-
-    if (length(listcolumn_keys) > 0) {
-      # Give extra width to column right of list columns
-      listcolumn_width_after <- pwidth[listcolumn_match]
-      pwidth[listcolumn_match] <- listcolumn_width_before
-      pwidth[l_match] <- pwidth[l_match] +
-        listcolumn_width_after -
-        listcolumn_width_before
-    }
-  }
-  x_props <- x$properties
-  x_props$layout <- "fixed"
-  x_props$width <- width$proportion
-  rlang::inject(flextable::set_table_properties(x, !!!x_props)) |>
-    flextable::width(
-      width = pwidth,
-      unit = unit
-    )
-}
-
-# Pivoting with name-first column names ----
-
-#' A wrapper for tidyr::pivot_wider that creates column names as `name_variable` instead of `variable_name`
-#'
-#' `pivot_wider_name_first()` reshapes data from long to wide like
-#' [tidyr::pivot_wider()], but it puts the value of `names_from` first in the
-#' new column names (e.g., `Model 1_t` instead of `t_Model 1`). In
-#' [apa_flextable()], the `names_from` values then become column spanners.
-#'
-#' @details
-#' The new column names are made of `names_prefix`, the value of
-#' `names_from`, `names_sep`, and the name of the `values_from` column, in
-#' that order (e.g., `names_prefix = "Model "` gives `Model 1_t`). Only one
-#' `names_from` column is allowed.
-#'
-#' Unlike in [tidyr::pivot_wider()], `names_vary` defaults to `"slowest"`,
-#' which keeps the columns of each `names_from` value next to each other
-#' (e.g., `Model 1_t`, `Model 1_p`, `Model 2_t`, `Model 2_p`). Two settings
-#' keep [apa_flextable()] from making one spanner per `names_from` value:
-#' `names_vary = "fastest"`, which interleaves the columns (`Model 1_t`,
-#' `Model 2_t`, `Model 1_p`, `Model 2_p`), and a `names_sep` other than an
-#' underscore, which [apa_flextable()] does not split into header rows.
-#'
-#' @inheritParams tidyr::pivot_wider
-#' @param names_vary `"slowest"` (default) to keep the columns of each
-#'   `names_from` value together, or `"fastest"` to interleave them (see
-#'   [tidyr::pivot_wider()])
-#' @return data.frame
-#' @export
-#' @examples
-#' d <- data.frame(Model = 1:2, t = c(2.1, 0.8), p = c(.04, .45))
-#' pivot_wider_name_first(d, names_from = Model, values_from = c(t, p),
-#'                        names_prefix = "Model ")
-#' # For comparison:
-#' tidyr::pivot_wider(d, names_from = Model, values_from = c(t, p))
-pivot_wider_name_first <- function(
-  data,
-  ...,
-  id_cols = NULL,
-  id_expand = FALSE,
-  names_from = name,
-  names_prefix = "",
-  names_sep = "_",
-  names_sort = FALSE,
-  names_vary = "slowest",
-  names_expand = FALSE,
-  names_repair = "check_unique",
-  values_from = value,
-  values_fill = NULL,
-  values_fn = NULL,
-  unused_fn = NULL
-) {
-  name <- value <- NULL
-  nf <- tidyselect::eval_select(data = data, rlang::enquo(names_from)) |>
-    names()
-
-  if (length(nf) > 1) {
-    cli::cli_abort("Only one {.arg names_from} column is allowed.")
-  }
-  # Braces in the prefix and separator are literal text, not glue
-  glue_literal <- function(s) {
-    gsub("}", "}}", gsub("{", "{{", s, fixed = TRUE), fixed = TRUE)
-  }
-
-  tidyr::pivot_wider(
-    data = data,
-    ...,
-    id_cols = {{ id_cols }},
-    id_expand = id_expand,
-    names_from = {{ names_from }},
-    names_prefix = names_prefix,
-    names_sep = names_sep,
-    names_glue = paste0(
-      glue_literal(names_prefix),
-      "{",
-      nf,
-      "}",
-      glue_literal(names_sep),
-      "{.value}"
-    ),
-    names_sort = names_sort,
-    names_vary = names_vary,
-    names_expand = names_expand,
-    names_repair = names_repair,
-    values_from = {{ values_from }},
-    values_fill = values_fill,
-    values_fn = values_fn,
-    unused_fn = unused_fn
-  )
-}
 
 # Muffling insight warnings ----
 

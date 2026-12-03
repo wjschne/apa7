@@ -417,33 +417,6 @@ apa_anova.afex_aov <- function(
   as_apa7_tbl(d_new)
 }
 
-#' Type of sums of squares of an afex model
-#' @keywords internal
-#' @noRd
-afex_ss_type <- function(fit) {
-  type <- attr(fit, "type")
-  if (is.null(type)) {
-    return(NA_integer_) # nocov
-  }
-  anova_ss_type(type)
-}
-
-#' Within-subjects factors whose effects get a sphericity correction (those
-#' with more than two levels), formatted like the table's effect names
-#' @keywords internal
-#' @noRd
-afex_corrected_factors <- function(fit, formatter) {
-  within <- attr(fit, "within")
-  if (length(within) == 0) {
-    return(character(0))
-  }
-  factors <- names(within)[lengths(within) > 2]
-  if (length(factors) == 0) {
-    return(character(0))
-  }
-  formatter(factors)
-}
-
 # ANOVA tables of linear mixed models ----
 
 #' @details
@@ -510,6 +483,80 @@ apa_anova.merMod <- function(
     df_method = mixed_df_method(tab)
   )
 }
+
+# Models without an ANOVA method ----
+
+#' @export
+#' @rdname apa_anova
+apa_anova.default <- function(fit, ...) {
+  cli::cli_abort(c(
+    "{.fn apa_anova} does not support objects of class {.cls {class(fit)}}.",
+    i = "Supported objects are {.cls aov} and {.cls lm} models, repeated-measures {.cls aov} models, afex models, linear mixed models (lme4 and lmerTest), multivariate models ({.cls manova} and {.cls mlm}), and ANOVA tables from {.fn stats::anova}, {.fn car::Anova}, or lmerTest."
+  ))
+}
+
+# Parameter tables of aov models ----
+
+#' @details
+#' For `aov` models (including repeated-measures models with an `Error()` term) and `afex` models, `apa_parameters()` returns the ANOVA table from [apa_anova()]. `predictor_parameters` and `t_with_df` are ignored, and other arguments in `...` (e.g., `effect_size`, `type`) are passed to [apa_anova()]. To display regression coefficients instead, refit the model with [stats::lm()].
+#' @export
+#' @rdname apa_parameters
+apa_parameters.aov <- function(
+  fit,
+  predictor_parameters = NULL,
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...
+) {
+  apa_anova(
+    fit,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    ...
+  )
+}
+
+#' @export
+#' @rdname apa_parameters
+apa_parameters.aovlist <- apa_parameters.aov
+
+#' @export
+#' @rdname apa_parameters
+apa_parameters.afex_aov <- apa_parameters.aov
+
+# Sums of squares and sphericity corrections of afex models ----
+
+#' Type of sums of squares of an afex model
+#' @keywords internal
+#' @noRd
+afex_ss_type <- function(fit) {
+  type <- attr(fit, "type")
+  if (is.null(type)) {
+    return(NA_integer_) # nocov
+  }
+  anova_ss_type(type)
+}
+
+#' Within-subjects factors whose effects get a sphericity correction (those
+#' with more than two levels), formatted like the table's effect names
+#' @keywords internal
+#' @noRd
+afex_corrected_factors <- function(fit, formatter) {
+  within <- attr(fit, "within")
+  if (length(within) == 0) {
+    return(character(0))
+  }
+  factors <- names(within)[lengths(within) > 2]
+  if (length(factors) == 0) {
+    return(character(0))
+  }
+  formatter(factors)
+}
+
+# F tests of linear mixed models ----
 
 #' Columns of mixed-model ANOVA tables
 #' @keywords internal
@@ -650,17 +697,6 @@ apa_anova_mixed <- function(
   )
 
   as_apa7_tbl(d_new)
-}
-
-# Models without an ANOVA method ----
-
-#' @export
-#' @rdname apa_anova
-apa_anova.default <- function(fit, ...) {
-  cli::cli_abort(c(
-    "{.fn apa_anova} does not support objects of class {.cls {class(fit)}}.",
-    i = "Supported objects are {.cls aov} and {.cls lm} models, repeated-measures {.cls aov} models, afex models, linear mixed models (lme4 and lmerTest), multivariate models ({.cls manova} and {.cls mlm}), and ANOVA tables from {.fn stats::anova}, {.fn car::Anova}, or lmerTest."
-  ))
 }
 
 # Formatting ANOVA tables ----
@@ -869,38 +905,6 @@ add_stratum_rows <- function(d, labels) {
   out[is.na(out)] <- ""
   out
 }
-
-# Parameter tables of aov models ----
-
-#' @details
-#' For `aov` models (including repeated-measures models with an `Error()` term) and `afex` models, `apa_parameters()` returns the ANOVA table from [apa_anova()]. `predictor_parameters` and `t_with_df` are ignored, and other arguments in `...` (e.g., `effect_size`, `type`) are passed to [apa_anova()]. To display regression coefficients instead, refit the model with [stats::lm()].
-#' @export
-#' @rdname apa_parameters
-apa_parameters.aov <- function(
-  fit,
-  predictor_parameters = NULL,
-  starred = NA,
-  bolded = NA,
-  column_formats = NULL,
-  t_with_df = TRUE,
-  ...
-) {
-  apa_anova(
-    fit,
-    starred = starred,
-    bolded = bolded,
-    column_formats = column_formats,
-    ...
-  )
-}
-
-#' @export
-#' @rdname apa_parameters
-apa_parameters.aovlist <- apa_parameters.aov
-
-#' @export
-#' @rdname apa_parameters
-apa_parameters.afex_aov <- apa_parameters.aov
 
 # Effect size intervals ----
 

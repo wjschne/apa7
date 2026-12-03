@@ -135,6 +135,31 @@ apa_parameters.geeglm <- function(
     labels_formatted()
 }
 
+# GEE fit statistics and comparisons ----
+
+#' @details
+#' For generalized estimating equations (`geepack::geeglm`), the default
+#' metrics are `QIC` and `QICu` (Pan, 2001), from `geepack::QIC()`; `"all"`
+#' adds `CIC`. GEE models have no likelihood, so there is no *AIC* or
+#' likelihood-based *R*^2^.
+#' @export
+#' @rdname apa_performance
+apa_performance.geeglm <- function(
+  fit,
+  metrics = c("QIC", "QICu"),
+  column_formats = NULL
+) {
+  rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(metrics) <- NULL
+  if (any(metrics == "all")) {
+    metrics <- c("QIC", "QICu", "CIC")
+  }
+  format_performance(gee_performance(fit), metrics, column_formats)
+}
+
 # Working correlation labels ----
 
 #' "Working correlation (*&alpha;*)" or, for unstructured correlations,
@@ -217,30 +242,7 @@ gee_note_sentences <- function(fit, corr = NULL, alpha_in_note = FALSE) {
   )
 }
 
-# GEE fit statistics and comparisons ----
-
-#' @details
-#' For generalized estimating equations (`geepack::geeglm`), the default
-#' metrics are `QIC` and `QICu` (Pan, 2001), from `geepack::QIC()`; `"all"`
-#' adds `CIC`. GEE models have no likelihood, so there is no *AIC* or
-#' likelihood-based *R*^2^.
-#' @export
-#' @rdname apa_performance
-apa_performance.geeglm <- function(
-  fit,
-  metrics = c("QIC", "QICu"),
-  column_formats = NULL
-) {
-  rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
-  names(metrics) <- NULL
-  if (any(metrics == "all")) {
-    metrics <- c("QIC", "QICu", "CIC")
-  }
-  format_performance(gee_performance(fit), metrics, column_formats)
-}
+# QIC and Wald tests of GEE models ----
 
 #' QIC, QICu, and CIC of a GEE model
 #' @keywords internal

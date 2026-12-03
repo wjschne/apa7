@@ -112,29 +112,6 @@ apa_performance.coxph <- function(
   format_performance(d, metrics, column_formats)
 }
 
-# Cox model note sentences ----
-
-#' Note sentences for Cox models
-#' @keywords internal
-#' @noRd
-cox_note_sentences <- function(fit) {
-  c(
-    paste0(
-      "Estimates are from a Cox proportional hazards model ",
-      cite("coxRegressionModelsLifetables1972"),
-      "."
-    ),
-    n_sentence(fit$n, events_text(fit$nevent))
-  )
-}
-
-#' ", with 165 events" (or "1 event") for the sample-size sentence
-#' @keywords internal
-#' @noRd
-events_text <- function(events) {
-  paste0(", with ", format(events, big.mark = ","), if (events == 1) " event" else " events")
-}
-
 # Parametric survival model tables ----
 
 #' @details
@@ -261,6 +238,29 @@ apa_performance.survreg <- function(
     tibble::as_tibble()
   d$Concordance <- unname(survival::concordance(fit)$concordance)
   format_performance(d, metrics, column_formats)
+}
+
+# Cox model note sentences ----
+
+#' Note sentences for Cox models
+#' @keywords internal
+#' @noRd
+cox_note_sentences <- function(fit) {
+  c(
+    paste0(
+      "Estimates are from a Cox proportional hazards model ",
+      cite("coxRegressionModelsLifetables1972"),
+      "."
+    ),
+    n_sentence(fit$n, events_text(fit$nevent))
+  )
+}
+
+#' ", with 165 events" (or "1 event") for the sample-size sentence
+#' @keywords internal
+#' @noRd
+events_text <- function(events) {
+  paste0(", with ", format(events, big.mark = ","), if (events == 1) " event" else " events")
 }
 
 # Parametric survival model note sentences ----

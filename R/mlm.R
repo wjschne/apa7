@@ -110,6 +110,42 @@ apa_parameters.mlm <- function(
   labels_formatted(as_apa7_tbl(out))
 }
 
+# Fit statistics of each outcome ----
+
+#' @details
+#' For multivariate linear models (class `mlm`), each outcome gets a row
+#' (labeled in an Outcome column) with its *R*^2^, adjusted *R*^2^, and
+#' residual *SD* (`Sigma`), computed from [stats::summary.lm()] for each
+#' outcome. `"all"` adds the overall *F* test of each outcome's regression.
+#' @export
+#' @rdname apa_performance
+apa_performance.mlm <- function(
+  fit,
+  metrics = c("R2", "R2_adjusted", "Sigma"),
+  column_formats = NULL
+) {
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(metrics) <- NULL
+  if (any(metrics == "all")) {
+    metrics <- c("R2", "R2_adjusted", "Sigma", "F", "df", "df_error", "p")
+  }
+  d <- mlm_performance(fit)
+  if (!is.null(column_formats$df)) {
+    column_formats$df@header <- "*df*~1~"
+    column_formats$df@latex <- "$df_1$"
+  }
+  if (!is.null(column_formats$df_error)) {
+    column_formats$df_error@header <- "*df*~2~"
+    column_formats$df_error@latex <- "$df_2$"
+  }
+  out <- format_performance(d, metrics, column_formats)
+  outcome <- column_formats$Parameter@formatter(colnames(stats::residuals(fit)))
+  tibble::add_column(out, Outcome = outcome, .before = 1) |>
+    as_apa7_tbl()
+}
+
 # Standardized coefficients ----
 
 #' Standardized coefficients of each outcome, as
@@ -167,41 +203,7 @@ mlm_note_sentences <- function(outcomes, n) {
   )
 }
 
-# Fit statistics of each outcome ----
-
-#' @details
-#' For multivariate linear models (class `mlm`), each outcome gets a row
-#' (labeled in an Outcome column) with its *R*^2^, adjusted *R*^2^, and
-#' residual *SD* (`Sigma`), computed from [stats::summary.lm()] for each
-#' outcome. `"all"` adds the overall *F* test of each outcome's regression.
-#' @export
-#' @rdname apa_performance
-apa_performance.mlm <- function(
-  fit,
-  metrics = c("R2", "R2_adjusted", "Sigma"),
-  column_formats = NULL
-) {
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
-  names(metrics) <- NULL
-  if (any(metrics == "all")) {
-    metrics <- c("R2", "R2_adjusted", "Sigma", "F", "df", "df_error", "p")
-  }
-  d <- mlm_performance(fit)
-  if (!is.null(column_formats$df)) {
-    column_formats$df@header <- "*df*~1~"
-    column_formats$df@latex <- "$df_1$"
-  }
-  if (!is.null(column_formats$df_error)) {
-    column_formats$df_error@header <- "*df*~2~"
-    column_formats$df_error@latex <- "$df_2$"
-  }
-  out <- format_performance(d, metrics, column_formats)
-  outcome <- column_formats$Parameter@formatter(colnames(stats::residuals(fit)))
-  tibble::add_column(out, Outcome = outcome, .before = 1) |>
-    as_apa7_tbl()
-}
+# R-squared and F tests of each outcome ----
 
 #' Fit statistics of each outcome of a multivariate linear model
 #' @keywords internal

@@ -72,6 +72,37 @@ apa7_bib <- function() {
   system.file("apa7.bib", package = "apa7", mustWork = TRUE)
 }
 
+# Printing flextables whose notes cite references ----
+
+#' Print a flextable whose note cites references
+#'
+#' Prints the flextable, followed by a Pandoc metadata block that lists the
+#' references cited in its note under `nocite`, so that they are added to the
+#' document's reference list. Pandoc takes `nocite` from the last block that
+#' sets it, so each block lists all of the keys cited in the notes of the
+#' tables printed so far, along with the document's own `nocite`.
+#' @param x a flextable made by apa7 whose note cites references
+#' @param ... passed to [knitr::knit_print()]
+#' @returns the printed flextable, followed by the metadata block
+#' @keywords internal
+#' @noRd
+#' @exportS3Method knitr::knit_print
+knit_print.apa7_cited <- function(x, ...) {
+  keys <- attr(x, "apa7_citations", exact = TRUE)
+  attr(x, "apa7_citations") <- NULL
+  class(x) <- setdiff(class(x), "apa7_cited")
+  out <- knitr::knit_print(x, ...)
+  block <- nocite_block(keys)
+  if (is.null(block) || !is.character(out)) {
+    return(out)
+  }
+  knitr::asis_output(
+    paste0(out, block),
+    meta = attr(out, "knit_meta", exact = TRUE),
+    cacheable = attr(out, "knit_cacheable", exact = TRUE) %||% NA
+  )
+}
+
 # Reading BibTeX entries ----
 
 #' Entries of a BibTeX file
@@ -340,35 +371,6 @@ add_note_citations <- function(ft, text) {
   attr(ft, "apa7_citations") <- unique(c(attr(ft, "apa7_citations", exact = TRUE), keys))
   class(ft) <- unique(c("apa7_cited", class(ft)))
   ft
-}
-
-#' Print a flextable whose note cites references
-#'
-#' Prints the flextable, followed by a Pandoc metadata block that lists the
-#' references cited in its note under `nocite`, so that they are added to the
-#' document's reference list. Pandoc takes `nocite` from the last block that
-#' sets it, so each block lists all of the keys cited in the notes of the
-#' tables printed so far, along with the document's own `nocite`.
-#' @param x a flextable made by apa7 whose note cites references
-#' @param ... passed to [knitr::knit_print()]
-#' @returns the printed flextable, followed by the metadata block
-#' @keywords internal
-#' @noRd
-#' @exportS3Method knitr::knit_print
-knit_print.apa7_cited <- function(x, ...) {
-  keys <- attr(x, "apa7_citations", exact = TRUE)
-  attr(x, "apa7_citations") <- NULL
-  class(x) <- setdiff(class(x), "apa7_cited")
-  out <- knitr::knit_print(x, ...)
-  block <- nocite_block(keys)
-  if (is.null(block) || !is.character(out)) {
-    return(out)
-  }
-  knitr::asis_output(
-    paste0(out, block),
-    meta = attr(out, "knit_meta", exact = TRUE),
-    cacheable = attr(out, "knit_cacheable", exact = TRUE) %||% NA
-  )
 }
 
 #' A Pandoc metadata block with the citations of all table notes so far

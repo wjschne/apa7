@@ -368,7 +368,18 @@ document outline. A heading names what its functions do (e.g.,
 `# Note sentences ----`, `# Wald tests of lists of models ----`), not the
 kind of function (not `# Helpers ----`). Exported functions and methods
 come first, followed by the internal functions they use. A new function
-goes under the heading it belongs to, or under a new one.
+goes under the heading it belongs to, or under a new one. Each heading
+appears once in a file, so an exported function's helpers go under a
+heading of their own below the exported functions (e.g.,
+`# Residual structures of nlme models ----` below
+`# Parameter tables of nlme models ----`). Exceptions, because R runs
+top-level code in file order when the package is built: code that runs at
+build time stays below what it uses, in its original order. This applies to
+aliases (e.g., `apa_parameters.hurdle <- apa_parameters.zeroinfl`), S7
+methods (kept next to their class, so `as_tibble()` and the `str()` and
+`print()` methods are among the exported functions of `R/formatting.R`), and
+the package settings in `the`, which come after the functions and classes
+they call.
 
 ## NEWS
 
@@ -398,7 +409,11 @@ pattern recorded under ARG-2), 15 (*N* in a sentence of its own,
 recorded as NOTE-6; added to `rq`), and 18 (*N* added to the notes of
 `lm`, `glm`, ordinal, `multinom`, mixed, `gam`, and `pscl` models), and 20
 (`apa_cor()` keeps names as given, recorded as an exception under ARG-2).
+Resolved on 2026-12-02: 19 (CODE-4 order; 11 files in `R/` reordered, one
+commit each, listed in `.git-blame-ignore-revs`; the exceptions for code
+that runs at build time are recorded under CODE-4).
+
+No inconsistencies are open.
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 19 | CODE-4 | Headings were added to every file on 2026-11-30 without moving code, so some sections are split (e.g., p-values and stars in `R/formatting.R`), and many files put internal functions before later exported ones (e.g., `R/anova.R`, `R/lavaan.R`, `R/notes.R`, `R/tables.R`). | After 0.3.0, reorder each file in its own commit that changes nothing else: exported functions first, sections merged. |

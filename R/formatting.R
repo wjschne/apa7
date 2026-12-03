@@ -185,7 +185,7 @@ align_chr <- function(
   xx
 }
 
-# p-values ----
+# p-values and stars ----
 
 #' p-value in APA format
 #'
@@ -303,23 +303,6 @@ apa_p <- function(
   pv
 }
 
-# Renamed arguments ----
-
-#' Warn about a renamed argument
-#'
-#' @param old,new old and new argument names
-#' @param fn function name
-#' @noRd
-warn_renamed_arg <- function(old, new, fn) {
-  cli::cli_warn(
-    "The {.arg {old}} argument of {.fn {fn}} is deprecated. Use {.arg {new}} instead.",
-    .frequency = "regularly",
-    .frequency_id = paste0("apa7_", fn, "_", old)
-  )
-}
-
-# Star notes ----
-
 #' Make star notes for p-values
 #'
 #' @param alpha vector of alpha values (*p*-value thresholds), from largest to
@@ -361,6 +344,84 @@ apa_p_star_note <- function(
     ),
     collapse = ". "
   )
+}
+
+#' Convert p-values to stars
+#'
+#' @param p vector of numbers
+#' @param alpha vector of thresholds
+#' @param first_alpha_marginal if TRUE, the first alpha value is treated as marginal and gets a dagger instead of a star
+#' @param prefix usually backslashes to prevent markdown from interpreting asterisks as bullets or italics
+#' @param superscript make as superscript
+#' @param add_trailing_space if TRUE, adds a trailing space after the stars (default: FALSE)
+#'
+#' @return character vector
+#' @export
+#'
+#' @examples
+#' p2stars(c(.32, .02, .005),
+#'         alpha = c(.05, .01))
+p2stars <- function(
+  p,
+  alpha = c(0.05, .01, .001),
+  first_alpha_marginal = FALSE,
+  superscript = FALSE,
+  add_trailing_space = FALSE,
+  prefix = "\\"
+) {
+  pstars <- purrr::map_chr(p, \(pp) {
+    if (is.na(pp)) {
+      return("")
+    }
+    paste0(rep(paste0(prefix, "*"), sum((pp <= alpha) * 1L)), collapse = "")
+  })
+  if (first_alpha_marginal) {
+    # if the first value is marginal, we don't want to add a star
+    pstars[pstars == paste0(prefix, "*")] <- "\u2020"
+    # Remove initial star
+    if (prefix == "\\") {
+      pstars <- stringr::str_remove(pstars, "\\\\\\*")
+    } else {
+      pstars <- stringr::str_remove(pstars, paste0(prefix, "\\*"))
+    }
+  }
+  trailing_space <- ifelse(add_trailing_space, "\u2009", "")
+  if (superscript) {
+    pstars[nchar(pstars) > 0] <- paste0(
+      "^",
+      pstars[nchar(pstars) > 0],
+      trailing_space,
+      "^"
+    )
+  } else {
+    pstars[nchar(pstars) > 0] <- paste0(
+      pstars[nchar(pstars) > 0],
+      trailing_space
+    )
+  }
+  pstars
+}
+# p2stars(.10, alpha = c(.10, .05, .01, .001), first_alpha_marginal = FALSE)
+
+#' Prefix text with figure spaces to balance star text
+#'
+#' @param x character vector
+#' @param star star text
+#' @param superscript Place superscript text if `TRUE`
+#'
+#' @return character vector
+#' @export
+#'
+#' @examples
+#' # Starred values get one figure space per star on the left,
+#' # so that the numbers line up when the column is centered
+#' star_balance(c(".32", ".04\\^\\*\\^", ".005\\^\\*\\*\\^"))
+star_balance <- function(x, star = "\\*", superscript = TRUE) {
+  k <- stringr::str_count(x, star)
+  ss <- strrep(ifelse(superscript, "^", ""), (k > 0) * 1)
+  ss <- paste0(ss, strrep("&numsp;", k), ss, x)
+  ss[is.na(x)] <- NA
+  ss
 }
 
 # Wrapping and indenting text ----
@@ -544,6 +605,745 @@ num_pad <- function(
   }
 }
 
+# Scientific notation ----
+
+#' Scientific notation for markdown
+#'
+#' @param x numeric vector
+#' @param digits number of decimal places (of the mantissa, for numbers in scientific notation)
+#' @param lb,ub numbers at or below `lb` or at or above `ub` are written in scientific notation (e.g., 2.46 × 10^7^); numbers between them are written as usual
+#' @param align if `TRUE`, the numbers are aligned on the decimal point with [align_chr()]
+#'
+#' @returns A character vector
+#' @export
+#'
+#' @examples
+#' sci_md(c(.0045,1.44, 24567857.45))
+sci_md <- function(x, digits = 2, lb = 0.0095, ub = 99.5, align = FALSE) {
+  x_sci <- formatC(x, digits = digits, format = "e")
+  x_sci_left <- stringr::str_split_i(x_sci, pattern = "e", i = 1)
+  x_sci_right <- stringr::str_split_i(x_sci, pattern = "e", i = 2) |>
+    as.numeric() |>
+    signs::signs()
+
+  x_md <- formatC(x, digits = digits, format = "f")
+
+  out_range <- which(x >= ub | x <= lb)
+  x_sci_right[out_range] <- paste0("\u00D7", "10^", x_sci_right[out_range], "^")
+
+  # Values within the bounds use fixed notation, not the mantissa alone
+  in_range <- !is.na(x) & x > lb & x < ub
+  x_sci_md <- paste0(x_sci_left, x_sci_right)
+  x_sci_md[in_range] <- x_md[in_range]
+  x_sci_md[is.na(x)] <- NA
+
+  if (align) {
+    x_sci_md <- align_chr(x_sci_md)
+  }
+
+  x_sci_md
+}
+
+# Markdown tags ----
+
+#' Surrounds text with tags unless empty
+#'
+#' @param x character vector
+#' @param tag opening tag, e.g., `<span>` or `**`
+#' @param right_tag closing tag. By default, the opening tag with `<` replaced by `</` (e.g., `<span>` becomes `</span>`), so markdown tags such as `**` close with themselves.
+#'
+#' @return character vector
+#' @export
+#'
+#' @examples
+#' x <- c("hello", "", NA)
+#' tagger(x, "<span>")
+#' bold_md(x)
+#' italic_md(x)
+#' superscript_md(x)
+#' subscript_md(x)
+#' header_md("Level 1")
+#' header_md("Level 2", 2)
+tagger <- function(x, tag = "<span>", right_tag = gsub("^<", "</", tag)) {
+  y <- paste0(tag, x, right_tag)
+  y[is.na(x)] <- NA
+  y[!nzchar(x)] <- ""
+  y
+}
+
+#' @rdname tagger
+#' @export
+bold_md <- function(x) {
+  tagger(x, "**")
+}
+
+#' @rdname tagger
+#' @export
+italic_md <- function(x) {
+  tagger(x, "*")
+}
+
+#' @rdname tagger
+#' @export
+superscript_md <- function(x) {
+  tagger(x, "^")
+}
+
+#' @rdname tagger
+#' @export
+subscript_md <- function(x) {
+  tagger(x, "~")
+}
+
+#' @rdname tagger
+#' @param level heading level
+#' @export
+header_md <- function(x, level = 1) {
+  tagger(x, paste0(paste0(rep("#", level), collapse = ""), " "), right_tag = "")
+}
+
+# Spanner labels in headers ----
+
+#' Prepend column spanner labels to data column labels
+#'
+#' @param data data.frame or tibble
+#' @param label character of column spanner
+#' @param ... columns (i.e., one or more tidyselect functions and/or a vector of quoted or unquoted variable names)
+#' @param relocate relocate columns with same spanner label to be adjacent
+#'
+#' @return data.frame or tibble
+#' @export
+#'
+#' @examples
+#' d <- data.frame(y = 1:3, x1 = 2:4, x2 = 3:5)
+#'
+#' # Unquoted variable names
+#' column_spanner_label(d, "Label", c(x1, x2))
+#' # Character values (quoted variable names)
+#' column_spanner_label(d, "Label", c("x1", "x2"))
+#' # Tidyselect function (e.g., starts_with, ends_with, contains)
+#' column_spanner_label(d, "Label", dplyr::starts_with("x"))
+#' # Tidyselect range
+#' column_spanner_label(d, "Label", x1:x2)
+#' # Selected variables are relocated after the first selected variable
+#' column_spanner_label(d, "Label", c(x2, y))
+column_spanner_label <- function(data, label, ..., relocate = TRUE) {
+  cnames <- dplyr::select(data, ...) |> colnames()
+  if (length(cnames) > 0) {
+    if (relocate) {
+      data <- dplyr::relocate(
+        .data = data,
+        dplyr::any_of(cnames),
+        .after = cnames[1]
+      )
+    }
+    dplyr::rename_with(
+      .data = data,
+      .fn = \(x) paste0(label, "_", x),
+      .cols = dplyr::any_of(cnames)
+    )
+  } else {
+    data
+  }
+}
+
+# The column_format class ----
+#' Column format class
+#'
+#' This class is used to define the format of columns in tables, including the name, header, latex representation, a formatter function, and what the header abbreviates.
+#'
+#' @details
+#' A `column_format` is an S7 object. Its properties are read and changed with
+#' `@` (e.g., `R2@header`, or `R2@formatter <- my_function`). Formats are
+#' collected in a [column_formats()] object, in which each format is read,
+#' added, or replaced with `$` (e.g., `column_formats()$p`). The table
+#' functions use a format for every column with the same name as the format.
+#'
+#' @param name name of column
+#' @param header markdown representation of header name
+#' @param latex latex representation of header name
+#' @param formatter function that formats the column values. It should take a vector of values and return a character vector of formatted values.
+#' @param abbreviation what the header stands for, used by [apa_note()] to define the abbreviations in a table's note (e.g., `"standardized coefficient"` defines the `&beta;` header as `"&beta; = standardized coefficient"`). The term defined is the header, unless the string is named (e.g., `c(CI = "confidence interval")` defines "CI" for a header such as "95% CI"). Leave empty (the default) for symbols that need no definition, such as *M*, *SD*, *t*, and *p*.
+#' @export
+#' @return column_format object
+#' @examples
+#' R2 <- column_format(
+#'          "R2",
+#'          header = "*R*^2^",
+#'          latex = "$R^2$",
+#'          formatter = \(x, accuracy = .01, ...) {
+#'                        align_chr(x,
+#'                                  accuracy = accuracy,
+#'                                  trim_leading_zeros = TRUE,
+#'                                  ...)
+#'                        })
+#' R2
+#' R2@header
+#' R2@formatter(c(.123, .45))
+#'
+#' # Define an abbreviation in table notes
+#' SS <- column_formats()$Sum_Squares
+#' SS@abbreviation <- "sum of squares"
+column_format <- new_class(
+  "column_format",
+  properties = list(
+    name = class_character,
+    header = class_character,
+    latex = class_character,
+    formatter = class_function,
+    abbreviation = class_character
+  ),
+  validator = function(self) {
+    if (length(self@abbreviation) > 1) {
+      "@abbreviation must be a single string (or empty)"
+    }
+  }
+)
+
+as_tibble <- S7::new_external_generic(
+  package = "tibble",
+  name = "as_tibble",
+  dispatch_args = "x"
+)
+
+method(as_tibble, column_format) <- function(x, ...) {
+  tibble::tibble(
+    name = x@name,
+    header = x@header,
+    latex = ifelse(is.null(x@latex), NA, x@latex),
+    formatter = list(x@formatter),
+    abbreviation = abbreviation_text(x)
+  )
+}
+
+method(str, column_format) <- function(object, ...) {
+  cli::cli_h2(S7_class(object)@name)
+  print(tibble::as_tibble(object))
+  invisible(object)
+}
+
+# Sets of column formats ----
+#' Create a set of column formats
+#'
+#' Returns an S7 object that contains a list of `column_format` objects that can be used to format parameters in APA style.
+#'
+#' @details
+#' Each [column_format()] in the list is named by the column it formats.
+#' Formats are read, added, replaced, and removed with `$` (e.g.,
+#' `my_formats$beta`, `my_formats$Predictor <- column_format("Predictor")`, or
+#' `my_formats$beta <- NULL`), and the properties of a single format are read
+#' and changed with `@` (e.g., `my_formats$p@header`). The `get_` properties
+#' listed under Slots return the names, headers, formatters, and so on of all
+#' the formats at once (e.g., `my_formats@get_tibble`).
+#'
+#' Use the object with the `column_formats` argument of [apa_flextable()],
+#' [apa_format_columns()], and the table functions, or set it for every table
+#' with `apa7_defaults(column_formats = my_formats)`.
+#'
+#' @param .data list of `column_format` objects
+#' @param accuracy rounding accuracy of the formatters (e.g., `.01` for two decimals). If `NULL` (default), the `accuracy` set with [apa7_defaults()].
+#' @param labels named character vector of variable labels, named by the
+#'   variables (e.g., `c(parental_income = "Parental Income", n_siblings =
+#'   "Number of Siblings")`), as in [apa_descriptives()] and [apa_chisq()].
+#'   Reserved for a future version, in which these labels will be the
+#'   default `labels` of every table function. For now, they are stored in
+#'   the `labels` property, and no table function uses them; pass `labels`
+#'   to [apa_descriptives()] or [apa_chisq()] instead.
+#' @param variable_labels deprecated; use `labels`, with the variables as the
+#'   names and the labels as the values
+#' @param intercept_text,starred_columns deprecated, and never used. Set the
+#'   label of the intercept row for all tables with
+#'   `apa7_defaults(intercept_text = )`, and the columns that get stars with
+#'   the `starred` argument of each table function.
+#' @param custom_columns named list of [column_format()] objects that are added, or that replace the formats of the same name
+#' @slot get_column_names getter for column names
+#' @slot get_headers getter for column headers
+#' @slot get_latex getter for column latex headers
+#' @slot get_formatters getter for column formatters
+#' @slot get_header_rename getter for column names with headers as names
+#' @slot get_header_rename_latex getter for column names with latex headers as names
+#' @slot get_tibble getter for tibble with column names, headers, latex headers, and formatters
+#' @slot get_abbreviations getter for the abbreviations defined by the column formats, as a character vector of definitions named by the term defined
+#'
+#' @return column_formats
+#' @export
+#'
+#' @examples
+#' my_formats <- column_formats()
+#' my_formats$Coefficient@formatter <- \(x) round(x, 2)
+#' my_formats$Coefficient@formatter(2.214)
+column_formats <- new_class(
+  name = "column_formats",
+  parent = class_list,
+  properties = list(
+    accuracy = new_property(
+      name = "accuracy",
+      class = class_double,
+      setter = function(self, value) {
+        for (cf in S7_data(self)) {
+          if (!is.null(formals(cf@formatter)["accuracy"])) {
+            cff <- formals(cf@formatter)
+            cff$accuracy <- value
+            formals(cf@formatter) <- cff
+            self[[cf@name]] <- cf
+          }
+        }
+
+        self@accuracy <- value
+        self
+      }
+    ),
+    labels = class_character,
+    get_column_names = new_property(getter = \(self) {
+      names(S7_data(self))
+    }),
+    get_headers = new_property(getter = \(self) {
+      purrr::map_chr(S7_data(self), "header")
+    }),
+    get_latex = new_property(getter = \(self) {
+      purrr::map_chr(
+        S7_data(self),
+        \(ap) ifelse(is.null(ap@latex), ap@name, ap@latex)
+      )
+    }),
+    get_formatters = new_property(getter = \(self) {
+      purrr::map(S7_data(self), "formatter")
+    }),
+    get_header_rename = new_property(getter = \(self) {
+      v <- self@get_column_names
+      names(v) <- self@get_headers
+      v
+    }),
+    get_header_rename_latex = new_property(getter = \(self) {
+      v <- self@get_column_names
+      names(v) <- self@get_latex
+      v
+    }),
+    get_tibble = new_property(getter = \(self) {
+      tibble::tibble(
+        name = self@get_column_names,
+        header = self@get_headers,
+        latex = self@get_latex,
+        formatter = self@get_formatters
+      )
+    }),
+    get_abbreviations = new_property(getter = \(self) {
+      column_abbreviations(names(S7_data(self)), self)
+    })
+  ),
+  constructor = function(
+    .data = NULL,
+    accuracy = NULL,
+    labels = character(0),
+    custom_columns = NULL,
+    variable_labels,
+    intercept_text,
+    starred_columns
+  ) {
+    # Properties of apa7 0.2.0 that no function used
+    unused <- c("intercept_text", "starred_columns")[c(!missing(intercept_text), !missing(starred_columns))]
+    if (length(unused) > 0) {
+      cli::cli_warn(
+        c(
+          "{.arg {unused}} {cli::qty(unused)}{?is/are} deprecated and {?has/have} no effect.",
+          i = "Set the intercept label with {.code apa7_defaults(intercept_text = )}, and stars with the {.arg starred} argument of each table function."
+        ),
+        .frequency = "regularly",
+        .frequency_id = "apa7_column_formats_unused"
+      )
+    }
+    if (!missing(variable_labels)) {
+      warn_renamed_arg("variable_labels", "labels", "column_formats")
+      # variable_labels was named by the labels; labels is named by the
+      # variables
+      labels <- stats::setNames(names(variable_labels), unname(variable_labels))
+    }
+    if (is.null(.data)) {
+      .data <- the$columns
+    }
+    if (is.null(accuracy)) {
+      accuracy <- the$accuracy
+    }
+    for (cf in .data) {
+      if (!is.null(formals(cf@formatter)["accuracy"])) {
+        cff <- formals(cf@formatter)
+        cff$accuracy <- accuracy
+        formals(cf@formatter) <- cff
+        .data[[cf@name]] <- cf
+      }
+    }
+
+    if (!is.null(custom_columns)) {
+      if (is.null(names(custom_columns))) {
+        cli::cli_abort("{.arg custom_columns} must be a named list.")
+      }
+      .data[names(custom_columns)] <- custom_columns
+    }
+
+    S7::new_object(
+      .data,
+      accuracy = accuracy,
+      labels = labels
+    )
+  }
+)
+
+method(str, column_formats) <- function(object, ...) {
+  cat("<", S7_class(object)@name, ">\n", sep = "")
+  cat("\tColumns\n")
+  print(object@get_tibble)
+  cat("\tProperties\n")
+  pr <- prop_names(object)
+  pr <- pr[stringr::str_starts(pr, "get_", TRUE)]
+  cat(str(object = props(object, pr)))
+  invisible(object)
+}
+
+method(print, column_formats) <- function(x, ...) {
+  cli::cli_h2(S7_class(x)@name)
+  print(x@get_tibble)
+  invisible(x)
+}
+
+method(as_tibble, column_formats) <- function(x, ...) {
+  x@get_tibble
+}
+
+# Setting defaults ----
+
+#' Set defaults for apa7 package
+#'
+#' Sets options that apply to all apa7 tables. Settings that are not given
+#' are left as they are.
+#'
+#' Each setting except `column_formats`, `number_formatter`, and
+#' `trim_leading_zero` is stored as an R option (e.g.,
+#' `apa7_defaults(page_width = "a4")` sets `options(apa7.page_width = "a4")`),
+#' so it can also be set with [options()], including in an `.Rprofile` file
+#' that runs at the start of every R session, before apa7 is loaded:
+#'
+#' | Argument | Option | Default |
+#' |:---|:---|:---|
+#' | `accuracy` | `apa7.accuracy` | `.01` |
+#' | `font_family` | `apa7.font_family` | `"Times New Roman"` |
+#' | `font_size` | `apa7.font_size` | `12` |
+#' | `line_spacing` | `apa7.line_spacing` | `2` |
+#' | `intercept_text` | `apa7.intercept_text` | `"Constant"` |
+#' | `width_aware_padding` | `apa7.width_aware_padding` | `TRUE` |
+#' | `page_width` | `apa7.page_width` | `6.5` |
+#' | `landscape_width` | `apa7.landscape_width` | `NA` (from `page_width`) |
+#' | `column_width` | `apa7.column_width` | `NA` (from `page_width`) |
+#' | `table_width` | `apa7.table_width` | `1` |
+#' | `print` | `apa7.print` | `"auto"` |
+#' | `citations` | `apa7.citations` | `"auto"` |
+#'
+#' `column_formats`, `number_formatter`, and `trim_leading_zero` are objects
+#' that need apa7 to be loaded, so they are set only with `apa7_defaults()`
+#' and last for the R session.
+#'
+#' When `page_width` and `table_width` are not set, a Quarto or R Markdown
+#' document being rendered supplies them: its `papersize` sets the paper, and
+#' apaquarto's `documentmode` sets the margins (0.75 inches on each side in
+#' journal mode, `jou`, and 1.5 inches on the left in thesis mode). In
+#' journal mode, which sets the text in two columns, tables are as wide as a
+#' column by default. A setting made with `apa7_defaults()` or [options()]
+#' overrides the document.
+#'
+#' The default column formats follow `accuracy`: changing it (with
+#' `apa7_defaults()` or the `apa7.accuracy` option) changes the number of
+#' decimals in tables. Setting `column_formats` without `accuracy` makes the
+#' formats' own accuracy the `accuracy` setting.
+#'
+#' @param accuracy rounding accuracy of numbers in tables (default: .01, for
+#'   two decimals). Model tables such as [apa_parameters()] and [apa_anova()]
+#'   use it. Descriptive tables such as [apa_descriptives()], [apa_cor()], and
+#'   [apa_loadings()] have their own `digits` argument instead (`digits = 2`
+#'   is the same as `accuracy = .01`).
+#' @param font_family font family
+#' @param font_size font size of tables and their notes, in points (default: 12)
+#' @param line_spacing spacing between the lines of tables' headers and
+#'   bodies: 2 (default) for double spacing, 1.5, or 1 for single spacing.
+#'   APA style allows any of these in tables. Table notes are always
+#'   single-spaced.
+#' @param intercept_text label of the intercept row in regression tables (default: `"Constant"`)
+#' @param column_formats a [column_formats()] object: the headers, formatters, and note definitions of table columns
+#' @param number_formatter function that formats numbers that can exceed 1 in absolute value (e.g., coefficients, standard errors, and test statistics). It takes a numeric vector and `accuracy` and returns a character vector. By default, [align_chr()] with the `accuracy` setting.
+#' @param trim_leading_zero function that formats numbers that cannot exceed 1 in absolute value (e.g., correlations, standardized coefficients, and *R*^2^), which APA style writes without a leading zero. By default, [align_chr()] with `trim_leading_zeros = TRUE`. Note that this is a function, unlike the `TRUE`/`FALSE` `trim_leading_zeros` argument of [align_chr()].
+#' @param width_aware_padding if `TRUE` (default), [align_chr()] pads text to equal rendered width in `font_family` (when the font is installed). If `FALSE`, text is padded with one figure space per missing character.
+#' @param page_width width of the text area of a portrait page, which tables
+#'   fill with `table_width = "page"` (or `1`, by default): a number (in
+#'   inches) or the name of a paper size, whose width less APA's 1-inch
+#'   margins on each side is used (e.g., `"us-letter"` gives 6.5 inches, the
+#'   default, and `"a4"` gives 6.27 inches). If not set, the width comes
+#'   from the paper and margins of the document being rendered, if any (see
+#'   Details). Paper sizes are those of Typst's
+#'   `page` function (e.g., `"a4"`, `"a5"`, `"us-letter"`, `"us-legal"`,
+#'   `"jis-b5"`); see <https://typst.app/docs/reference/layout/page/#parameters-paper>.
+#' @param landscape_width width of the text area of a landscape page, in
+#'   inches, which tables fill with `table_width = "landscape"`. If `NA`
+#'   (default), the height of the paper named by `page_width` less 1-inch
+#'   margins (9 inches for `"us-letter"` and 9.69 inches for `"a4"`). When
+#'   `page_width` is a number, the paper is taken to have the proportions of
+#'   letter-size paper.
+#' @param column_width width of one column of a two-column page, in inches,
+#'   which tables fill with `table_width = "column"`. If `NA` (default),
+#'   the width of a column in apaquarto's two-column journal mode
+#'   (`documentmode: jou`): the paper width less 0.75-inch margins, less a
+#'   gutter of 4% between the columns, divided by 2 (3.36 inches for
+#'   `"us-letter"` and 3.25 inches for `"a4"`). When `page_width` is a
+#'   number, the paper is taken to be that number plus 1-inch margins.
+#' @param table_width default width of tables, in any of the forms that the
+#'   `table_width` argument of [apa_flextable()] takes: `1` (default) for the
+#'   full width of a portrait page, a proportion of it (e.g., `.8`),
+#'   `"page"`, `"landscape"`, `"column"`, or a named number (e.g.,
+#'   `c(column = 1)`). In a two-column document, `table_width = "column"`
+#'   makes tables as wide as a column, and a proportion given to a table
+#'   function is then a proportion of the column. If not set, tables in a
+#'   document in apaquarto's journal mode (`documentmode: jou`) are as wide as
+#'   a column.
+#' @param print how tables made by apa7 functions (see [apa7_tbl]) are
+#'   displayed: `"auto"` (default) as tables in Quarto and R Markdown
+#'   documents and as tibbles in the console, `"flextable"` as tables
+#'   everywhere, or `"tibble"` as tibbles everywhere
+#' @param citations how articles cited in table notes are written: `"auto"`
+#'   (default), `"keys"`, or `"text"`. See [apa7_write_bib()].
+#' @param reset if `TRUE`, reset all defaults (except as specified)
+#'
+#' @return the previous values of the settings that were changed (all of
+#'   them with `reset = TRUE`), invisibly, as a list that restores them when
+#'   passed back to `apa7_defaults()` (e.g., with [do.call()])
+#' @export
+#'
+#' @examples
+#' old <- apa7_defaults(accuracy = .001)
+#'
+#' # Tables as wide as the text on A4 paper with 1-inch margins
+#' apa7_defaults(page_width = "a4")
+#'
+#' # A two-column document: tables are as wide as a column unless a table
+#' # asks for another width (e.g., table_width = "page" in apa_flextable())
+#' apa7_defaults(table_width = "column")
+#'
+#' # Restore the earlier accuracy
+#' do.call(apa7_defaults, old)
+#'
+#' # Reset to package defaults
+#' apa7_defaults(reset = TRUE)
+apa7_defaults <- function(
+  accuracy = NULL,
+  font_family = NULL,
+  font_size = NULL,
+  line_spacing = NULL,
+  intercept_text = NULL,
+  column_formats = NULL,
+  number_formatter = NULL,
+  trim_leading_zero = NULL,
+  width_aware_padding = NULL,
+  page_width = NULL,
+  landscape_width = NULL,
+  column_width = NULL,
+  table_width = NULL,
+  print = NULL,
+  citations = NULL,
+  reset = FALSE
+) {
+  previous <- apa7_current_defaults()
+
+  # Check values before changing anything
+  if (!is.null(accuracy) && !(is.numeric(accuracy) && length(accuracy) == 1 && !is.na(accuracy) && accuracy > 0)) {
+    cli::cli_abort("{.arg accuracy} must be a single positive number (e.g., {.code .01}).")
+  }
+  if (!is.null(font_size) && !(is.numeric(font_size) && length(font_size) == 1 && !is.na(font_size) && font_size > 0)) {
+    cli::cli_abort("{.arg font_size} must be a single positive number (points).")
+  }
+  if (!is.null(line_spacing) && !(is.numeric(line_spacing) && length(line_spacing) == 1 && !is.na(line_spacing) && line_spacing >= 1)) {
+    cli::cli_abort("{.arg line_spacing} must be a single number of at least 1 (e.g., 1 for single spacing or 2 for double spacing).")
+  }
+  for (arg in c("font_family", "intercept_text")) {
+    value <- get(arg)
+    if (!is.null(value) && !(is.character(value) && length(value) == 1 && !is.na(value))) {
+      cli::cli_abort("{.arg {arg}} must be a single character string.")
+    }
+  }
+  if (!is.null(width_aware_padding) && !(isTRUE(width_aware_padding) || isFALSE(width_aware_padding))) {
+    cli::cli_abort("{.arg width_aware_padding} must be {.code TRUE} or {.code FALSE}.")
+  }
+  if (!is.null(page_width)) {
+    page_text_width(page_width)
+  }
+  for (arg in c("landscape_width", "column_width")) {
+    value <- get(arg)
+    if (!is.null(value) && !(length(value) == 1 && (is.na(value) || (is.numeric(value) && value > 0)))) {
+      cli::cli_abort("{.arg {arg}} must be a single positive number (inches), or {.code NA} to compute it from {.arg page_width}.")
+    }
+  }
+  if (!is.null(table_width)) {
+    resolve_table_width(table_width)
+  }
+  if (!is.null(print) && !(is.character(print) && length(print) == 1 && print %in% c("auto", "flextable", "tibble"))) {
+    cli::cli_abort("{.arg print} must be {.val auto}, {.val flextable}, or {.val tibble}.")
+  }
+  if (!is.null(citations)) {
+    citations_mode(citations)
+  }
+
+  if (reset) {
+    options(stats::setNames(
+      rep(list(NULL), length(apa7_option_settings)),
+      purrr::map_chr(apa7_option_settings, "option")
+    ))
+    the$column_formats <- column_formats()
+    the$number_formatter <- default_number_formatter
+    the$trim_leading_zero <- default_trim_leading_zero
+    the$pvalue_formatter <- default_pvalue_formatter
+  }
+
+  settings <- list(
+    accuracy = accuracy,
+    font_family = font_family,
+    font_size = font_size,
+    line_spacing = line_spacing,
+    intercept_text = intercept_text,
+    width_aware_padding = width_aware_padding,
+    page_width = page_width,
+    landscape_width = landscape_width,
+    column_width = column_width,
+    table_width = table_width,
+    print = print,
+    citations = citations
+  )
+  for (name in names(settings)) {
+    if (!is.null(settings[[name]])) {
+      options(stats::setNames(list(settings[[name]]), apa7_option_settings[[name]]$option))
+    }
+  }
+  if (!is.null(column_formats)) {
+    # The formats' accuracy becomes the accuracy setting, unless accuracy is
+    # also given (then the formats follow it)
+    if (is.null(accuracy) && length(column_formats@accuracy) == 1) {
+      options(apa7.accuracy = column_formats@accuracy)
+    }
+    the$column_formats <- column_formats
+  }
+  if (!is.null(number_formatter)) {
+    the$number_formatter <- number_formatter
+  }
+  if (!is.null(trim_leading_zero)) {
+    the$trim_leading_zero <- trim_leading_zero
+  }
+
+  given <- names(previous)[!vapply(
+    list(
+      accuracy = accuracy, font_family = font_family, font_size = font_size,
+      line_spacing = line_spacing, intercept_text = intercept_text,
+      column_formats = column_formats, number_formatter = number_formatter,
+      trim_leading_zero = trim_leading_zero, width_aware_padding = width_aware_padding,
+      page_width = page_width, landscape_width = landscape_width,
+      column_width = column_width, table_width = table_width,
+      print = print, citations = citations
+    )[names(previous)],
+    is.null,
+    logical(1)
+  )]
+  changed <- if (reset) names(previous) else given
+  invisible(previous[changed])
+}
+
+# Formatting columns ----
+
+#' Format data columns
+#'
+#' `apa_format_columns()` formats the columns of a data frame of results and
+#' renames their headers in APA style, using a set of [column_formats()].
+#' [apa_flextable()] calls it when `auto_format_columns = TRUE`.
+#'
+#' @details
+#' Each column is matched by name to a [column_format()] in `column_formats`
+#' (e.g., `p`, `SE`, `beta`, or `R2`). The values of a matched column are
+#' formatted by the format's formatter, and its name is replaced by the
+#' format's markdown header (e.g., `beta` becomes `*&beta;*`), or by its LaTeX
+#' header if `latex_headers = TRUE`. Columns without a format, and columns
+#' named in `no_format_columns`, are left as they are.
+#'
+#' If `format_separated_headers = TRUE` (default), a column name with a
+#' separator (`sep`, an underscore by default) is matched by its last part, so
+#' `Model 1_R2` is formatted like `R2` and becomes `Model 1_*R*^2^`. In
+#' [apa_flextable()], the part before the separator becomes a column spanner.
+#' Format names that contain an underscore themselves (e.g., `R2_adjusted`) are
+#' matched whole.
+#'
+#' A few columns are matched by a pattern or combined:
+#'
+#' * `CI`, `CI_low`, and `CI_high` (e.g., from [parameters::parameters()])
+#'   become a single column of intervals, with a header such as "95% CI" that
+#'   gives the confidence level stored in `CI`. Prefixed columns are combined
+#'   the same way for each column spanner (e.g., `Model 1_CI`,
+#'   `Model 1_CI_low`, and `Model 1_CI_high` become `Model 1_95% CI`). A `CI`
+#'   column without its bounds is left as it is.
+#' * If there are `t` and `df_error` columns, the degrees of freedom are moved
+#'   into the `t` header (e.g., *t*(28)), and `df_error` is dropped.
+#' * A column named like `t(28)` is formatted with the `t_df` format (and
+#'   gets the header *t*(28)), and one named like `90% CI` with the
+#'   `CI_percent` format.
+#'
+#' To see the default formats, run `column_formats()@get_tibble`. The article
+#' [Building Tables by Hand](https://wjschne.github.io/apa7/articles/summarize.html)
+#' shows how to change them.
+#'
+#' @param data data set (data.frame or tibble)
+#' @param column_formats `column_formats` object. If NULL, the current default formatter set with [apa7_defaults()] will be used.
+#' @param no_format_columns Column name or tidyselect function. selected columns are not formatted
+#' @param rename_headers if `TRUE`, rename headers with markdown or latex
+#' @param latex_headers if `TRUE`, rename headers with latex instead of markdown
+#' @param format_separated_headers if `TRUE`, format headers with separated names. For example, if the formatter formats column `R2` as `*R*^2^`, then `Model 1_R2` becomes `Model 1_*R*^2^`)
+#' @param sep separator for separated headers (default is "_")
+#' @param accuracy numeric (default: NULL, uses the current default accuracy set with [apa7_defaults()]). If not NULL, sets the accuracy for the formatter.
+#'
+#' @return tibble
+#' @export
+#'
+#' @examples
+#' lm(mpg ~ cyl + wt, data = mtcars) |>
+#'   parameters::parameters() |>
+#'   apa_format_columns() |>
+#'   apa_flextable()
+apa_format_columns <- function(
+  data,
+  column_formats = NULL,
+  no_format_columns = NULL,
+  rename_headers = TRUE,
+  latex_headers = FALSE,
+  format_separated_headers = TRUE,
+  sep = "_",
+  accuracy = NULL
+) {
+  format_columns(
+    data,
+    column_formats = column_formats,
+    no_format_columns = no_format_columns,
+    rename_headers = rename_headers,
+    latex_headers = latex_headers,
+    format_separated_headers = format_separated_headers,
+    sep = sep,
+    accuracy = accuracy
+  )$data
+}
+
+# Renamed arguments ----
+
+#' Warn about a renamed argument
+#'
+#' @param old,new old and new argument names
+#' @param fn function name
+#' @noRd
+warn_renamed_arg <- function(old, new, fn) {
+  cli::cli_warn(
+    "The {.arg {old}} argument of {.fn {fn}} is deprecated. Use {.arg {new}} instead.",
+    .frequency = "regularly",
+    .frequency_id = paste0("apa7_", fn, "_", old)
+  )
+}
+
 # Width-aware padding ----
 
 # Spaces used to fill padding, widest first
@@ -691,44 +1491,7 @@ space_fill <- function(deficit, font_family) {
   })
 }
 
-# Scientific notation and intervals ----
-
-#' Scientific notation for markdown
-#'
-#' @param x numeric vector
-#' @param digits number of decimal places (of the mantissa, for numbers in scientific notation)
-#' @param lb,ub numbers at or below `lb` or at or above `ub` are written in scientific notation (e.g., 2.46 × 10^7^); numbers between them are written as usual
-#' @param align if `TRUE`, the numbers are aligned on the decimal point with [align_chr()]
-#'
-#' @returns A character vector
-#' @export
-#'
-#' @examples
-#' sci_md(c(.0045,1.44, 24567857.45))
-sci_md <- function(x, digits = 2, lb = 0.0095, ub = 99.5, align = FALSE) {
-  x_sci <- formatC(x, digits = digits, format = "e")
-  x_sci_left <- stringr::str_split_i(x_sci, pattern = "e", i = 1)
-  x_sci_right <- stringr::str_split_i(x_sci, pattern = "e", i = 2) |>
-    as.numeric() |>
-    signs::signs()
-
-  x_md <- formatC(x, digits = digits, format = "f")
-
-  out_range <- which(x >= ub | x <= lb)
-  x_sci_right[out_range] <- paste0("\u00D7", "10^", x_sci_right[out_range], "^")
-
-  # Values within the bounds use fixed notation, not the mantissa alone
-  in_range <- !is.na(x) & x > lb & x < ub
-  x_sci_md <- paste0(x_sci_left, x_sci_right)
-  x_sci_md[in_range] <- x_md[in_range]
-  x_sci_md[is.na(x)] <- NA
-
-  if (align) {
-    x_sci_md <- align_chr(x_sci_md)
-  }
-
-  x_sci_md
-}
+# Confidence intervals ----
 
 #' Combine formatted interval bounds into "\[LL, UL\]"
 #'
@@ -769,189 +1532,7 @@ is_ci_md <- function(x) {
   is.character(x) && length(x) > 0 && all(grepl("^\\[.+, .+\\]$", x))
 }
 
-# Stars and markdown tags ----
-
-#' Convert p-values to stars
-#'
-#' @param p vector of numbers
-#' @param alpha vector of thresholds
-#' @param first_alpha_marginal if TRUE, the first alpha value is treated as marginal and gets a dagger instead of a star
-#' @param prefix usually backslashes to prevent markdown from interpreting asterisks as bullets or italics
-#' @param superscript make as superscript
-#' @param add_trailing_space if TRUE, adds a trailing space after the stars (default: FALSE)
-#'
-#' @return character vector
-#' @export
-#'
-#' @examples
-#' p2stars(c(.32, .02, .005),
-#'         alpha = c(.05, .01))
-p2stars <- function(
-  p,
-  alpha = c(0.05, .01, .001),
-  first_alpha_marginal = FALSE,
-  superscript = FALSE,
-  add_trailing_space = FALSE,
-  prefix = "\\"
-) {
-  pstars <- purrr::map_chr(p, \(pp) {
-    if (is.na(pp)) {
-      return("")
-    }
-    paste0(rep(paste0(prefix, "*"), sum((pp <= alpha) * 1L)), collapse = "")
-  })
-  if (first_alpha_marginal) {
-    # if the first value is marginal, we don't want to add a star
-    pstars[pstars == paste0(prefix, "*")] <- "\u2020"
-    # Remove initial star
-    if (prefix == "\\") {
-      pstars <- stringr::str_remove(pstars, "\\\\\\*")
-    } else {
-      pstars <- stringr::str_remove(pstars, paste0(prefix, "\\*"))
-    }
-  }
-  trailing_space <- ifelse(add_trailing_space, "\u2009", "")
-  if (superscript) {
-    pstars[nchar(pstars) > 0] <- paste0(
-      "^",
-      pstars[nchar(pstars) > 0],
-      trailing_space,
-      "^"
-    )
-  } else {
-    pstars[nchar(pstars) > 0] <- paste0(
-      pstars[nchar(pstars) > 0],
-      trailing_space
-    )
-  }
-  pstars
-}
-# p2stars(.10, alpha = c(.10, .05, .01, .001), first_alpha_marginal = FALSE)
-
-#' Surrounds text with tags unless empty
-#'
-#' @param x character vector
-#' @param tag opening tag, e.g., `<span>` or `**`
-#' @param right_tag closing tag. By default, the opening tag with `<` replaced by `</` (e.g., `<span>` becomes `</span>`), so markdown tags such as `**` close with themselves.
-#'
-#' @return character vector
-#' @export
-#'
-#' @examples
-#' x <- c("hello", "", NA)
-#' tagger(x, "<span>")
-#' bold_md(x)
-#' italic_md(x)
-#' superscript_md(x)
-#' subscript_md(x)
-#' header_md("Level 1")
-#' header_md("Level 2", 2)
-tagger <- function(x, tag = "<span>", right_tag = gsub("^<", "</", tag)) {
-  y <- paste0(tag, x, right_tag)
-  y[is.na(x)] <- NA
-  y[!nzchar(x)] <- ""
-  y
-}
-
-#' @rdname tagger
-#' @export
-bold_md <- function(x) {
-  tagger(x, "**")
-}
-
-#' @rdname tagger
-#' @export
-italic_md <- function(x) {
-  tagger(x, "*")
-}
-
-#' @rdname tagger
-#' @export
-superscript_md <- function(x) {
-  tagger(x, "^")
-}
-
-#' @rdname tagger
-#' @export
-subscript_md <- function(x) {
-  tagger(x, "~")
-}
-
-#' @rdname tagger
-#' @param level heading level
-#' @export
-header_md <- function(x, level = 1) {
-  tagger(x, paste0(paste0(rep("#", level), collapse = ""), " "), right_tag = "")
-}
-
-# The column_format class ----
-#' Column format class
-#'
-#' This class is used to define the format of columns in tables, including the name, header, latex representation, a formatter function, and what the header abbreviates.
-#'
-#' @details
-#' A `column_format` is an S7 object. Its properties are read and changed with
-#' `@` (e.g., `R2@header`, or `R2@formatter <- my_function`). Formats are
-#' collected in a [column_formats()] object, in which each format is read,
-#' added, or replaced with `$` (e.g., `column_formats()$p`). The table
-#' functions use a format for every column with the same name as the format.
-#'
-#' @param name name of column
-#' @param header markdown representation of header name
-#' @param latex latex representation of header name
-#' @param formatter function that formats the column values. It should take a vector of values and return a character vector of formatted values.
-#' @param abbreviation what the header stands for, used by [apa_note()] to define the abbreviations in a table's note (e.g., `"standardized coefficient"` defines the `&beta;` header as `"&beta; = standardized coefficient"`). The term defined is the header, unless the string is named (e.g., `c(CI = "confidence interval")` defines "CI" for a header such as "95% CI"). Leave empty (the default) for symbols that need no definition, such as *M*, *SD*, *t*, and *p*.
-#' @export
-#' @return column_format object
-#' @examples
-#' R2 <- column_format(
-#'          "R2",
-#'          header = "*R*^2^",
-#'          latex = "$R^2$",
-#'          formatter = \(x, accuracy = .01, ...) {
-#'                        align_chr(x,
-#'                                  accuracy = accuracy,
-#'                                  trim_leading_zeros = TRUE,
-#'                                  ...)
-#'                        })
-#' R2
-#' R2@header
-#' R2@formatter(c(.123, .45))
-#'
-#' # Define an abbreviation in table notes
-#' SS <- column_formats()$Sum_Squares
-#' SS@abbreviation <- "sum of squares"
-column_format <- new_class(
-  "column_format",
-  properties = list(
-    name = class_character,
-    header = class_character,
-    latex = class_character,
-    formatter = class_function,
-    abbreviation = class_character
-  ),
-  validator = function(self) {
-    if (length(self@abbreviation) > 1) {
-      "@abbreviation must be a single string (or empty)"
-    }
-  }
-)
-
-as_tibble <- S7::new_external_generic(
-  package = "tibble",
-  name = "as_tibble",
-  dispatch_args = "x"
-)
-
-method(as_tibble, column_format) <- function(x, ...) {
-  tibble::tibble(
-    name = x@name,
-    header = x@header,
-    latex = ifelse(is.null(x@latex), NA, x@latex),
-    formatter = list(x@formatter),
-    abbreviation = abbreviation_text(x)
-  )
-}
+# Abbreviations and variable names of column formats ----
 
 #' The abbreviation of a column format as "term = definition" (or NA)
 #' @keywords internal
@@ -959,12 +1540,6 @@ method(as_tibble, column_format) <- function(x, ...) {
 abbreviation_text <- function(x) {
   a <- column_abbreviations(x@name, stats::setNames(list(x), x@name))
   if (length(a) == 0) NA_character_ else paste0(names(a), " = ", a)
-}
-
-method(str, column_format) <- function(object, ...) {
-  cli::cli_h2(S7_class(object)@name)
-  print(tibble::as_tibble(object))
-  invisible(object)
 }
 
 #' @keywords internal
@@ -1142,6 +1717,26 @@ default_trim_leading_zero <- function(x, accuracy = the$accuracy, ...) {
 }
 the$trim_leading_zero <- default_trim_leading_zero
 the$variable_name_formatter <- variable_name_formatter
+
+the$summary_functions <- list(
+  IQR = IQR,
+  `Interquartile Range` = IQR,
+  Kurtosis = psych::kurtosi,
+  MAD = mad,
+  `Median Absolute Deviation` = mad,
+  M = mean,
+  Mean = mean,
+  Med = median,
+  Median = median,
+  n = function(x) sum(!is.na(x)),
+  N = function(x) sum(!is.na(x)),
+  Quantile = quantile,
+  Range = range,
+  SD = sd,
+  Skewness = psych::skew,
+  Var = var,
+  Variance = var
+)
 
 # Formats of each column ----
 the$columns <- list(
@@ -1864,434 +2459,9 @@ the$columns <- list(
   )
 )
 
-# Sets of column formats ----
-#' Create a set of column formats
-#'
-#' Returns an S7 object that contains a list of `column_format` objects that can be used to format parameters in APA style.
-#'
-#' @details
-#' Each [column_format()] in the list is named by the column it formats.
-#' Formats are read, added, replaced, and removed with `$` (e.g.,
-#' `my_formats$beta`, `my_formats$Predictor <- column_format("Predictor")`, or
-#' `my_formats$beta <- NULL`), and the properties of a single format are read
-#' and changed with `@` (e.g., `my_formats$p@header`). The `get_` properties
-#' listed under Slots return the names, headers, formatters, and so on of all
-#' the formats at once (e.g., `my_formats@get_tibble`).
-#'
-#' Use the object with the `column_formats` argument of [apa_flextable()],
-#' [apa_format_columns()], and the table functions, or set it for every table
-#' with `apa7_defaults(column_formats = my_formats)`.
-#'
-#' @param .data list of `column_format` objects
-#' @param accuracy rounding accuracy of the formatters (e.g., `.01` for two decimals). If `NULL` (default), the `accuracy` set with [apa7_defaults()].
-#' @param labels named character vector of variable labels, named by the
-#'   variables (e.g., `c(parental_income = "Parental Income", n_siblings =
-#'   "Number of Siblings")`), as in [apa_descriptives()] and [apa_chisq()].
-#'   Reserved for a future version, in which these labels will be the
-#'   default `labels` of every table function. For now, they are stored in
-#'   the `labels` property, and no table function uses them; pass `labels`
-#'   to [apa_descriptives()] or [apa_chisq()] instead.
-#' @param variable_labels deprecated; use `labels`, with the variables as the
-#'   names and the labels as the values
-#' @param intercept_text,starred_columns deprecated, and never used. Set the
-#'   label of the intercept row for all tables with
-#'   `apa7_defaults(intercept_text = )`, and the columns that get stars with
-#'   the `starred` argument of each table function.
-#' @param custom_columns named list of [column_format()] objects that are added, or that replace the formats of the same name
-#' @slot get_column_names getter for column names
-#' @slot get_headers getter for column headers
-#' @slot get_latex getter for column latex headers
-#' @slot get_formatters getter for column formatters
-#' @slot get_header_rename getter for column names with headers as names
-#' @slot get_header_rename_latex getter for column names with latex headers as names
-#' @slot get_tibble getter for tibble with column names, headers, latex headers, and formatters
-#' @slot get_abbreviations getter for the abbreviations defined by the column formats, as a character vector of definitions named by the term defined
-#'
-#' @return column_formats
-#' @export
-#'
-#' @examples
-#' my_formats <- column_formats()
-#' my_formats$Coefficient@formatter <- \(x) round(x, 2)
-#' my_formats$Coefficient@formatter(2.214)
-column_formats <- new_class(
-  name = "column_formats",
-  parent = class_list,
-  properties = list(
-    accuracy = new_property(
-      name = "accuracy",
-      class = class_double,
-      setter = function(self, value) {
-        for (cf in S7_data(self)) {
-          if (!is.null(formals(cf@formatter)["accuracy"])) {
-            cff <- formals(cf@formatter)
-            cff$accuracy <- value
-            formals(cf@formatter) <- cff
-            self[[cf@name]] <- cf
-          }
-        }
-
-        self@accuracy <- value
-        self
-      }
-    ),
-    labels = class_character,
-    get_column_names = new_property(getter = \(self) {
-      names(S7_data(self))
-    }),
-    get_headers = new_property(getter = \(self) {
-      purrr::map_chr(S7_data(self), "header")
-    }),
-    get_latex = new_property(getter = \(self) {
-      purrr::map_chr(
-        S7_data(self),
-        \(ap) ifelse(is.null(ap@latex), ap@name, ap@latex)
-      )
-    }),
-    get_formatters = new_property(getter = \(self) {
-      purrr::map(S7_data(self), "formatter")
-    }),
-    get_header_rename = new_property(getter = \(self) {
-      v <- self@get_column_names
-      names(v) <- self@get_headers
-      v
-    }),
-    get_header_rename_latex = new_property(getter = \(self) {
-      v <- self@get_column_names
-      names(v) <- self@get_latex
-      v
-    }),
-    get_tibble = new_property(getter = \(self) {
-      tibble::tibble(
-        name = self@get_column_names,
-        header = self@get_headers,
-        latex = self@get_latex,
-        formatter = self@get_formatters
-      )
-    }),
-    get_abbreviations = new_property(getter = \(self) {
-      column_abbreviations(names(S7_data(self)), self)
-    })
-  ),
-  constructor = function(
-    .data = NULL,
-    accuracy = NULL,
-    labels = character(0),
-    custom_columns = NULL,
-    variable_labels,
-    intercept_text,
-    starred_columns
-  ) {
-    # Properties of apa7 0.2.0 that no function used
-    unused <- c("intercept_text", "starred_columns")[c(!missing(intercept_text), !missing(starred_columns))]
-    if (length(unused) > 0) {
-      cli::cli_warn(
-        c(
-          "{.arg {unused}} {cli::qty(unused)}{?is/are} deprecated and {?has/have} no effect.",
-          i = "Set the intercept label with {.code apa7_defaults(intercept_text = )}, and stars with the {.arg starred} argument of each table function."
-        ),
-        .frequency = "regularly",
-        .frequency_id = "apa7_column_formats_unused"
-      )
-    }
-    if (!missing(variable_labels)) {
-      warn_renamed_arg("variable_labels", "labels", "column_formats")
-      # variable_labels was named by the labels; labels is named by the
-      # variables
-      labels <- stats::setNames(names(variable_labels), unname(variable_labels))
-    }
-    if (is.null(.data)) {
-      .data <- the$columns
-    }
-    if (is.null(accuracy)) {
-      accuracy <- the$accuracy
-    }
-    for (cf in .data) {
-      if (!is.null(formals(cf@formatter)["accuracy"])) {
-        cff <- formals(cf@formatter)
-        cff$accuracy <- accuracy
-        formals(cf@formatter) <- cff
-        .data[[cf@name]] <- cf
-      }
-    }
-
-    if (!is.null(custom_columns)) {
-      if (is.null(names(custom_columns))) {
-        cli::cli_abort("{.arg custom_columns} must be a named list.")
-      }
-      .data[names(custom_columns)] <- custom_columns
-    }
-
-    S7::new_object(
-      .data,
-      accuracy = accuracy,
-      labels = labels
-    )
-  }
-)
-
-method(str, column_formats) <- function(object, ...) {
-  cat("<", S7_class(object)@name, ">\n", sep = "")
-  cat("\tColumns\n")
-  print(object@get_tibble)
-  cat("\tProperties\n")
-  pr <- prop_names(object)
-  pr <- pr[stringr::str_starts(pr, "get_", TRUE)]
-  cat(str(object = props(object, pr)))
-  invisible(object)
-}
-
-method(print, column_formats) <- function(x, ...) {
-  cli::cli_h2(S7_class(x)@name)
-  print(x@get_tibble)
-  invisible(x)
-}
-
-method(as_tibble, column_formats) <- function(x, ...) {
-  x@get_tibble
-}
-
 the$column_formats <- column_formats()
 
-# Setting defaults ----
-
-#' Set defaults for apa7 package
-#'
-#' Sets options that apply to all apa7 tables. Settings that are not given
-#' are left as they are.
-#'
-#' Each setting except `column_formats`, `number_formatter`, and
-#' `trim_leading_zero` is stored as an R option (e.g.,
-#' `apa7_defaults(page_width = "a4")` sets `options(apa7.page_width = "a4")`),
-#' so it can also be set with [options()], including in an `.Rprofile` file
-#' that runs at the start of every R session, before apa7 is loaded:
-#'
-#' | Argument | Option | Default |
-#' |:---|:---|:---|
-#' | `accuracy` | `apa7.accuracy` | `.01` |
-#' | `font_family` | `apa7.font_family` | `"Times New Roman"` |
-#' | `font_size` | `apa7.font_size` | `12` |
-#' | `line_spacing` | `apa7.line_spacing` | `2` |
-#' | `intercept_text` | `apa7.intercept_text` | `"Constant"` |
-#' | `width_aware_padding` | `apa7.width_aware_padding` | `TRUE` |
-#' | `page_width` | `apa7.page_width` | `6.5` |
-#' | `landscape_width` | `apa7.landscape_width` | `NA` (from `page_width`) |
-#' | `column_width` | `apa7.column_width` | `NA` (from `page_width`) |
-#' | `table_width` | `apa7.table_width` | `1` |
-#' | `print` | `apa7.print` | `"auto"` |
-#' | `citations` | `apa7.citations` | `"auto"` |
-#'
-#' `column_formats`, `number_formatter`, and `trim_leading_zero` are objects
-#' that need apa7 to be loaded, so they are set only with `apa7_defaults()`
-#' and last for the R session.
-#'
-#' When `page_width` and `table_width` are not set, a Quarto or R Markdown
-#' document being rendered supplies them: its `papersize` sets the paper, and
-#' apaquarto's `documentmode` sets the margins (0.75 inches on each side in
-#' journal mode, `jou`, and 1.5 inches on the left in thesis mode). In
-#' journal mode, which sets the text in two columns, tables are as wide as a
-#' column by default. A setting made with `apa7_defaults()` or [options()]
-#' overrides the document.
-#'
-#' The default column formats follow `accuracy`: changing it (with
-#' `apa7_defaults()` or the `apa7.accuracy` option) changes the number of
-#' decimals in tables. Setting `column_formats` without `accuracy` makes the
-#' formats' own accuracy the `accuracy` setting.
-#'
-#' @param accuracy rounding accuracy of numbers in tables (default: .01, for
-#'   two decimals). Model tables such as [apa_parameters()] and [apa_anova()]
-#'   use it. Descriptive tables such as [apa_descriptives()], [apa_cor()], and
-#'   [apa_loadings()] have their own `digits` argument instead (`digits = 2`
-#'   is the same as `accuracy = .01`).
-#' @param font_family font family
-#' @param font_size font size of tables and their notes, in points (default: 12)
-#' @param line_spacing spacing between the lines of tables' headers and
-#'   bodies: 2 (default) for double spacing, 1.5, or 1 for single spacing.
-#'   APA style allows any of these in tables. Table notes are always
-#'   single-spaced.
-#' @param intercept_text label of the intercept row in regression tables (default: `"Constant"`)
-#' @param column_formats a [column_formats()] object: the headers, formatters, and note definitions of table columns
-#' @param number_formatter function that formats numbers that can exceed 1 in absolute value (e.g., coefficients, standard errors, and test statistics). It takes a numeric vector and `accuracy` and returns a character vector. By default, [align_chr()] with the `accuracy` setting.
-#' @param trim_leading_zero function that formats numbers that cannot exceed 1 in absolute value (e.g., correlations, standardized coefficients, and *R*^2^), which APA style writes without a leading zero. By default, [align_chr()] with `trim_leading_zeros = TRUE`. Note that this is a function, unlike the `TRUE`/`FALSE` `trim_leading_zeros` argument of [align_chr()].
-#' @param width_aware_padding if `TRUE` (default), [align_chr()] pads text to equal rendered width in `font_family` (when the font is installed). If `FALSE`, text is padded with one figure space per missing character.
-#' @param page_width width of the text area of a portrait page, which tables
-#'   fill with `table_width = "page"` (or `1`, by default): a number (in
-#'   inches) or the name of a paper size, whose width less APA's 1-inch
-#'   margins on each side is used (e.g., `"us-letter"` gives 6.5 inches, the
-#'   default, and `"a4"` gives 6.27 inches). If not set, the width comes
-#'   from the paper and margins of the document being rendered, if any (see
-#'   Details). Paper sizes are those of Typst's
-#'   `page` function (e.g., `"a4"`, `"a5"`, `"us-letter"`, `"us-legal"`,
-#'   `"jis-b5"`); see <https://typst.app/docs/reference/layout/page/#parameters-paper>.
-#' @param landscape_width width of the text area of a landscape page, in
-#'   inches, which tables fill with `table_width = "landscape"`. If `NA`
-#'   (default), the height of the paper named by `page_width` less 1-inch
-#'   margins (9 inches for `"us-letter"` and 9.69 inches for `"a4"`). When
-#'   `page_width` is a number, the paper is taken to have the proportions of
-#'   letter-size paper.
-#' @param column_width width of one column of a two-column page, in inches,
-#'   which tables fill with `table_width = "column"`. If `NA` (default),
-#'   the width of a column in apaquarto's two-column journal mode
-#'   (`documentmode: jou`): the paper width less 0.75-inch margins, less a
-#'   gutter of 4% between the columns, divided by 2 (3.36 inches for
-#'   `"us-letter"` and 3.25 inches for `"a4"`). When `page_width` is a
-#'   number, the paper is taken to be that number plus 1-inch margins.
-#' @param table_width default width of tables, in any of the forms that the
-#'   `table_width` argument of [apa_flextable()] takes: `1` (default) for the
-#'   full width of a portrait page, a proportion of it (e.g., `.8`),
-#'   `"page"`, `"landscape"`, `"column"`, or a named number (e.g.,
-#'   `c(column = 1)`). In a two-column document, `table_width = "column"`
-#'   makes tables as wide as a column, and a proportion given to a table
-#'   function is then a proportion of the column. If not set, tables in a
-#'   document in apaquarto's journal mode (`documentmode: jou`) are as wide as
-#'   a column.
-#' @param print how tables made by apa7 functions (see [apa7_tbl]) are
-#'   displayed: `"auto"` (default) as tables in Quarto and R Markdown
-#'   documents and as tibbles in the console, `"flextable"` as tables
-#'   everywhere, or `"tibble"` as tibbles everywhere
-#' @param citations how articles cited in table notes are written: `"auto"`
-#'   (default), `"keys"`, or `"text"`. See [apa7_write_bib()].
-#' @param reset if `TRUE`, reset all defaults (except as specified)
-#'
-#' @return the previous values of the settings that were changed (all of
-#'   them with `reset = TRUE`), invisibly, as a list that restores them when
-#'   passed back to `apa7_defaults()` (e.g., with [do.call()])
-#' @export
-#'
-#' @examples
-#' old <- apa7_defaults(accuracy = .001)
-#'
-#' # Tables as wide as the text on A4 paper with 1-inch margins
-#' apa7_defaults(page_width = "a4")
-#'
-#' # A two-column document: tables are as wide as a column unless a table
-#' # asks for another width (e.g., table_width = "page" in apa_flextable())
-#' apa7_defaults(table_width = "column")
-#'
-#' # Restore the earlier accuracy
-#' do.call(apa7_defaults, old)
-#'
-#' # Reset to package defaults
-#' apa7_defaults(reset = TRUE)
-apa7_defaults <- function(
-  accuracy = NULL,
-  font_family = NULL,
-  font_size = NULL,
-  line_spacing = NULL,
-  intercept_text = NULL,
-  column_formats = NULL,
-  number_formatter = NULL,
-  trim_leading_zero = NULL,
-  width_aware_padding = NULL,
-  page_width = NULL,
-  landscape_width = NULL,
-  column_width = NULL,
-  table_width = NULL,
-  print = NULL,
-  citations = NULL,
-  reset = FALSE
-) {
-  previous <- apa7_current_defaults()
-
-  # Check values before changing anything
-  if (!is.null(accuracy) && !(is.numeric(accuracy) && length(accuracy) == 1 && !is.na(accuracy) && accuracy > 0)) {
-    cli::cli_abort("{.arg accuracy} must be a single positive number (e.g., {.code .01}).")
-  }
-  if (!is.null(font_size) && !(is.numeric(font_size) && length(font_size) == 1 && !is.na(font_size) && font_size > 0)) {
-    cli::cli_abort("{.arg font_size} must be a single positive number (points).")
-  }
-  if (!is.null(line_spacing) && !(is.numeric(line_spacing) && length(line_spacing) == 1 && !is.na(line_spacing) && line_spacing >= 1)) {
-    cli::cli_abort("{.arg line_spacing} must be a single number of at least 1 (e.g., 1 for single spacing or 2 for double spacing).")
-  }
-  for (arg in c("font_family", "intercept_text")) {
-    value <- get(arg)
-    if (!is.null(value) && !(is.character(value) && length(value) == 1 && !is.na(value))) {
-      cli::cli_abort("{.arg {arg}} must be a single character string.")
-    }
-  }
-  if (!is.null(width_aware_padding) && !(isTRUE(width_aware_padding) || isFALSE(width_aware_padding))) {
-    cli::cli_abort("{.arg width_aware_padding} must be {.code TRUE} or {.code FALSE}.")
-  }
-  if (!is.null(page_width)) {
-    page_text_width(page_width)
-  }
-  for (arg in c("landscape_width", "column_width")) {
-    value <- get(arg)
-    if (!is.null(value) && !(length(value) == 1 && (is.na(value) || (is.numeric(value) && value > 0)))) {
-      cli::cli_abort("{.arg {arg}} must be a single positive number (inches), or {.code NA} to compute it from {.arg page_width}.")
-    }
-  }
-  if (!is.null(table_width)) {
-    resolve_table_width(table_width)
-  }
-  if (!is.null(print) && !(is.character(print) && length(print) == 1 && print %in% c("auto", "flextable", "tibble"))) {
-    cli::cli_abort("{.arg print} must be {.val auto}, {.val flextable}, or {.val tibble}.")
-  }
-  if (!is.null(citations)) {
-    citations_mode(citations)
-  }
-
-  if (reset) {
-    options(stats::setNames(
-      rep(list(NULL), length(apa7_option_settings)),
-      purrr::map_chr(apa7_option_settings, "option")
-    ))
-    the$column_formats <- column_formats()
-    the$number_formatter <- default_number_formatter
-    the$trim_leading_zero <- default_trim_leading_zero
-    the$pvalue_formatter <- default_pvalue_formatter
-  }
-
-  settings <- list(
-    accuracy = accuracy,
-    font_family = font_family,
-    font_size = font_size,
-    line_spacing = line_spacing,
-    intercept_text = intercept_text,
-    width_aware_padding = width_aware_padding,
-    page_width = page_width,
-    landscape_width = landscape_width,
-    column_width = column_width,
-    table_width = table_width,
-    print = print,
-    citations = citations
-  )
-  for (name in names(settings)) {
-    if (!is.null(settings[[name]])) {
-      options(stats::setNames(list(settings[[name]]), apa7_option_settings[[name]]$option))
-    }
-  }
-  if (!is.null(column_formats)) {
-    # The formats' accuracy becomes the accuracy setting, unless accuracy is
-    # also given (then the formats follow it)
-    if (is.null(accuracy) && length(column_formats@accuracy) == 1) {
-      options(apa7.accuracy = column_formats@accuracy)
-    }
-    the$column_formats <- column_formats
-  }
-  if (!is.null(number_formatter)) {
-    the$number_formatter <- number_formatter
-  }
-  if (!is.null(trim_leading_zero)) {
-    the$trim_leading_zero <- trim_leading_zero
-  }
-
-  given <- names(previous)[!vapply(
-    list(
-      accuracy = accuracy, font_family = font_family, font_size = font_size,
-      line_spacing = line_spacing, intercept_text = intercept_text,
-      column_formats = column_formats, number_formatter = number_formatter,
-      trim_leading_zero = trim_leading_zero, width_aware_padding = width_aware_padding,
-      page_width = page_width, landscape_width = landscape_width,
-      column_width = column_width, table_width = table_width,
-      print = print, citations = citations
-    )[names(previous)],
-    is.null,
-    logical(1)
-  )]
-  changed <- if (reset) names(previous) else given
-  invisible(previous[changed])
-}
+# Option settings ----
 
 #' Settings stored as R options
 #'
@@ -2391,85 +2561,7 @@ bind_option_settings <- function(env = the) {
   invisible(env)
 }
 
-# Formatting columns ----
-
-#' Format data columns
-#'
-#' `apa_format_columns()` formats the columns of a data frame of results and
-#' renames their headers in APA style, using a set of [column_formats()].
-#' [apa_flextable()] calls it when `auto_format_columns = TRUE`.
-#'
-#' @details
-#' Each column is matched by name to a [column_format()] in `column_formats`
-#' (e.g., `p`, `SE`, `beta`, or `R2`). The values of a matched column are
-#' formatted by the format's formatter, and its name is replaced by the
-#' format's markdown header (e.g., `beta` becomes `*&beta;*`), or by its LaTeX
-#' header if `latex_headers = TRUE`. Columns without a format, and columns
-#' named in `no_format_columns`, are left as they are.
-#'
-#' If `format_separated_headers = TRUE` (default), a column name with a
-#' separator (`sep`, an underscore by default) is matched by its last part, so
-#' `Model 1_R2` is formatted like `R2` and becomes `Model 1_*R*^2^`. In
-#' [apa_flextable()], the part before the separator becomes a column spanner.
-#' Format names that contain an underscore themselves (e.g., `R2_adjusted`) are
-#' matched whole.
-#'
-#' A few columns are matched by a pattern or combined:
-#'
-#' * `CI`, `CI_low`, and `CI_high` (e.g., from [parameters::parameters()])
-#'   become a single column of intervals, with a header such as "95% CI" that
-#'   gives the confidence level stored in `CI`. Prefixed columns are combined
-#'   the same way for each column spanner (e.g., `Model 1_CI`,
-#'   `Model 1_CI_low`, and `Model 1_CI_high` become `Model 1_95% CI`). A `CI`
-#'   column without its bounds is left as it is.
-#' * If there are `t` and `df_error` columns, the degrees of freedom are moved
-#'   into the `t` header (e.g., *t*(28)), and `df_error` is dropped.
-#' * A column named like `t(28)` is formatted with the `t_df` format (and
-#'   gets the header *t*(28)), and one named like `90% CI` with the
-#'   `CI_percent` format.
-#'
-#' To see the default formats, run `column_formats()@get_tibble`. The article
-#' [Building Tables by Hand](https://wjschne.github.io/apa7/articles/summarize.html)
-#' shows how to change them.
-#'
-#' @param data data set (data.frame or tibble)
-#' @param column_formats `column_formats` object. If NULL, the current default formatter set with [apa7_defaults()] will be used.
-#' @param no_format_columns Column name or tidyselect function. selected columns are not formatted
-#' @param rename_headers if `TRUE`, rename headers with markdown or latex
-#' @param latex_headers if `TRUE`, rename headers with latex instead of markdown
-#' @param format_separated_headers if `TRUE`, format headers with separated names. For example, if the formatter formats column `R2` as `*R*^2^`, then `Model 1_R2` becomes `Model 1_*R*^2^`)
-#' @param sep separator for separated headers (default is "_")
-#' @param accuracy numeric (default: NULL, uses the current default accuracy set with [apa7_defaults()]). If not NULL, sets the accuracy for the formatter.
-#'
-#' @return tibble
-#' @export
-#'
-#' @examples
-#' lm(mpg ~ cyl + wt, data = mtcars) |>
-#'   parameters::parameters() |>
-#'   apa_format_columns() |>
-#'   apa_flextable()
-apa_format_columns <- function(
-  data,
-  column_formats = NULL,
-  no_format_columns = NULL,
-  rename_headers = TRUE,
-  latex_headers = FALSE,
-  format_separated_headers = TRUE,
-  sep = "_",
-  accuracy = NULL
-) {
-  format_columns(
-    data,
-    column_formats = column_formats,
-    no_format_columns = no_format_columns,
-    rename_headers = rename_headers,
-    latex_headers = latex_headers,
-    format_separated_headers = format_separated_headers,
-    sep = sep,
-    accuracy = accuracy
-  )$data
-}
+# Formatting each column ----
 
 #' Format data columns, and say which column became which
 #'
@@ -2718,90 +2810,4 @@ format_columns <- function(
   names_now <- stats::setNames(old_names, old_names)
   names_now[unname(renamed)] <- names(renamed)
   list(data = data, names = names_now)
-}
-
-# Stars and spanner labels in headers ----
-
-#' Prefix text with figure spaces to balance star text
-#'
-#' @param x character vector
-#' @param star star text
-#' @param superscript Place superscript text if `TRUE`
-#'
-#' @return character vector
-#' @export
-#'
-#' @examples
-#' # Starred values get one figure space per star on the left,
-#' # so that the numbers line up when the column is centered
-#' star_balance(c(".32", ".04\\^\\*\\^", ".005\\^\\*\\*\\^"))
-star_balance <- function(x, star = "\\*", superscript = TRUE) {
-  k <- stringr::str_count(x, star)
-  ss <- strrep(ifelse(superscript, "^", ""), (k > 0) * 1)
-  ss <- paste0(ss, strrep("&numsp;", k), ss, x)
-  ss[is.na(x)] <- NA
-  ss
-}
-
-the$summary_functions <- list(
-  IQR = IQR,
-  `Interquartile Range` = IQR,
-  Kurtosis = psych::kurtosi,
-  MAD = mad,
-  `Median Absolute Deviation` = mad,
-  M = mean,
-  Mean = mean,
-  Med = median,
-  Median = median,
-  n = function(x) sum(!is.na(x)),
-  N = function(x) sum(!is.na(x)),
-  Quantile = quantile,
-  Range = range,
-  SD = sd,
-  Skewness = psych::skew,
-  Var = var,
-  Variance = var
-)
-
-#' Prepend column spanner labels to data column labels
-#'
-#' @param data data.frame or tibble
-#' @param label character of column spanner
-#' @param ... columns (i.e., one or more tidyselect functions and/or a vector of quoted or unquoted variable names)
-#' @param relocate relocate columns with same spanner label to be adjacent
-#'
-#' @return data.frame or tibble
-#' @export
-#'
-#' @examples
-#' d <- data.frame(y = 1:3, x1 = 2:4, x2 = 3:5)
-#'
-#' # Unquoted variable names
-#' column_spanner_label(d, "Label", c(x1, x2))
-#' # Character values (quoted variable names)
-#' column_spanner_label(d, "Label", c("x1", "x2"))
-#' # Tidyselect function (e.g., starts_with, ends_with, contains)
-#' column_spanner_label(d, "Label", dplyr::starts_with("x"))
-#' # Tidyselect range
-#' column_spanner_label(d, "Label", x1:x2)
-#' # Selected variables are relocated after the first selected variable
-#' column_spanner_label(d, "Label", c(x2, y))
-column_spanner_label <- function(data, label, ..., relocate = TRUE) {
-  cnames <- dplyr::select(data, ...) |> colnames()
-  if (length(cnames) > 0) {
-    if (relocate) {
-      data <- dplyr::relocate(
-        .data = data,
-        dplyr::any_of(cnames),
-        .after = cnames[1]
-      )
-    }
-    dplyr::rename_with(
-      .data = data,
-      .fn = \(x) paste0(label, "_", x),
-      .cols = dplyr::any_of(cnames)
-    )
-  } else {
-    data
-  }
 }

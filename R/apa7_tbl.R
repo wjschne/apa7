@@ -32,25 +32,6 @@
 #'   apa_flextable()
 NULL
 
-# The apa7_tbl class ----
-
-#' @keywords internal
-#' @noRd
-as_apa7_tbl <- function(x) {
-  class(x) <- unique(c("apa7_tbl", class(x)))
-  x
-}
-
-#' @keywords internal
-#' @noRd
-apa7_print_mode <- function() {
-  mode <- getOption("apa7.print", "auto")
-  if (!(is.character(mode) && length(mode) == 1 && mode %in% c("auto", "flextable", "tibble"))) {
-    mode <- "auto" # nocov
-  }
-  mode
-}
-
 # Printing apa7_tbl tables ----
 
 #' @rdname apa7_tbl
@@ -71,4 +52,23 @@ knit_print.apa7_tbl <- function(x, ...) {
     return(knitr::knit_print(x, ...))
   }
   knitr::knit_print(apa_flextable(x), ...)
+}
+
+# The apa7_tbl class ----
+
+#' @keywords internal
+#' @noRd
+as_apa7_tbl <- function(x) {
+  class(x) <- unique(c("apa7_tbl", class(x)))
+  x
+}
+
+#' @keywords internal
+#' @noRd
+apa7_print_mode <- function() {
+  mode <- getOption("apa7.print", "auto")
+  if (!(is.character(mode) && length(mode) == 1 && mode %in% c("auto", "flextable", "tibble"))) {
+    mode <- "auto" # nocov
+  }
+  mode
 }
