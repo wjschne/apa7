@@ -56,10 +56,15 @@
 #'   \eqn{\alpha}{alpha}, are bolded (e.g., `flag = .30`), and the note says
 #'   so. `TRUE` is the same as `.30`. This works like `flag` in
 #'   [apa_collinearity()].
-#' @param format_variable_names if `TRUE` (default), item and scale names are
-#'   lightly formatted: underscores become spaces, and the first letter is
-#'   capitalized (item codes such as "A1" stay intact). Set to `FALSE` to keep
-#'   names exactly as they are.
+#' @param format_variable_names if `TRUE` (default), code-like item and scale
+#'   names are formatted with the `Variable` column format (e.g.,
+#'   `self_esteem` becomes "Self esteem"), and item codes such as "A1" stay
+#'   intact. Set to `FALSE` to keep names exactly as they are.
+#' @param labels named character vector of labels for items and scales, named
+#'   by the item names or the names of `scales` (e.g., `c(A1 = "Am indifferent
+#'   to the feelings of others")`), used as written. They are added to the
+#'   default labels set with [apa7_defaults()] (`labels`), and replace them
+#'   for the names they name.
 #' @param digits number of decimal places (unaffected by
 #'   `apa7_defaults(accuracy = )`)
 #'
@@ -106,7 +111,8 @@ apa_reliability <- function(
   score = c("mean", "sum"),
   flag = NULL,
   format_variable_names = TRUE,
-  digits = 2
+  digits = 2,
+  labels = NULL
 ) {
   level <- match.arg(level)
   score <- match.arg(score)
@@ -152,10 +158,10 @@ apa_reliability <- function(
     )
   })
 
-  # Light formatting keeps item codes such as "A1" intact
-  label <- function(x) {
-    if (format_variable_names) lavaan_label(x) else x
-  }
+  # Items and scales are named by their labels (FMT-9) or formatted names
+  # (FMT-8), which keep item codes such as "A1" intact
+  labels <- resolve_labels(labels)
+  label <- function(x) display_names(x, labels, format_variable_names)
   num <- function(x) align_chr(x, accuracy = .1^digits)
   bounded <- function(x) {
     align_chr(x, accuracy = .1^digits, trim_leading_zeros = TRUE, format_integers = TRUE)

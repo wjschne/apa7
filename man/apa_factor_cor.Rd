@@ -4,7 +4,7 @@
 \alias{apa_factor_cor}
 \title{Factor correlation table}
 \usage{
-apa_factor_cor(fit, factor_names = NULL, digits = 2)
+apa_factor_cor(fit, factor_names = NULL, digits = 2, labels = NULL)
 }
 \arguments{
 \item{fit}{a \code{psych::fa}, \code{psych::principal}, \code{parameters::factor_analysis}, \code{parameters::principal_components}, or \code{lavaan} object}
@@ -13,6 +13,12 @@ apa_factor_cor(fit, factor_names = NULL, digits = 2)
 
 \item{digits}{number of decimal places (unaffected by
 \code{apa7_defaults(accuracy = )})}
+
+\item{labels}{named character vector of labels for the latent variables of
+\code{lavaan} models (e.g., \code{c(visual = "Visual ability")}), used as written.
+They are added to the default labels set with \code{\link[=apa7_defaults]{apa7_defaults()}}
+(\code{labels}), and replace them for the variables they name. \code{factor_names}
+takes precedence.}
 }
 \value{
 \code{apa7_tbl} (tibble)

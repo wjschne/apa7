@@ -15,6 +15,7 @@ apa_htest(
   method = c("pearson", "spearman", "kendall"),
   descriptives = TRUE,
   pair_labels = NULL,
+  labels = NULL,
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -87,6 +88,12 @@ variable of each pair, used as the headings above their descriptive
 statistics (e.g., \code{c("Pretest", "Posttest")}). If \code{NULL} (default), the
 headings are the variable names when there is one pair, and "First" and
 "Second" otherwise.}
+
+\item{labels}{named character vector of variable labels, named by the
+variables (e.g., \code{c(bdi = "Depression")}), used as written in the rows,
+headings, and note. They are added to the default labels set with
+\code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
+replace them for the variables they name. Not used for \code{htest} objects.}
 
 \item{starred}{columns to star with significant \emph{p}-values (e.g., \code{"t"})}
 

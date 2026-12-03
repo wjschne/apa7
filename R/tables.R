@@ -370,6 +370,11 @@ separate_star_column <- function(
 #'   ("Reading comp"), and names that are already written for display (e.g.,
 #'   "Reading comprehension") are kept. If `FALSE`, every name is shown as it
 #'   is.
+#' @param labels named character vector of variable labels, named by the
+#'   column names (e.g., `c(reading_comp = "Reading comprehension")`), used
+#'   as written. They are added to the default labels set with
+#'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
+#'   replace them for the variables they name.
 #' @param ... other arguments passed to [correlation::correlation()] (e.g.,
 #'   `robust = TRUE`, `winsorize = .2`, or `multilevel = TRUE`). Not used for
 #'   [correlation::correlation()] output.
@@ -456,6 +461,7 @@ apa_cor <- function(
   p_adjust = "none",
   partial = FALSE,
   format_variable_names = TRUE,
+  labels = NULL,
   ...,
   output,
   note,
@@ -514,12 +520,14 @@ apa_cor <- function(
   }
   v_names <- colnames(data)
   v_seq <- seq_len(ncol(data))
-  # Names shown in the table (code-like names reformatted, FMT-8)
-  v_display <- if (format_variable_names) {
-    column_formats$Variable@formatter(v_names)
-  } else {
-    v_names
-  }
+  # Names shown in the table: labels (FMT-9), or code-like names
+  # reformatted (FMT-8)
+  v_display <- display_names(
+    v_names,
+    labels = resolve_labels(labels, column_formats),
+    format = format_variable_names,
+    formatter = column_formats$Variable@formatter
+  )
 
   R <- apply(
     X = ct$r,

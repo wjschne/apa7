@@ -434,5 +434,6 @@ Open since 2026-12-03 (found while adding variable labels):
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 21 | FMT-8 | `apa_reliability()` and the `lavaan` tables format names with `lavaan_label()` (underscores to spaces, first letter capitalized) rather than the `Variable` formatter | Use `display_names()` (phase 2 of variable labels) |
-| 22 | FMT-9 | Only `apa_descriptives()` and `apa_chisq()` take `labels`, and they look labels up by hand without the defaults; no other table function uses labels yet | Add `labels` to every table function that shows variable names (phases 2 and 3) |
+| 21 | FMT-8 | The `lavaan` parameter tables (`apa_parameters()`, and fixed loadings in their notes) format names with `lavaan_label()` (underscores to spaces, first letter capitalized) rather than the `Variable` formatter. `apa_reliability()` and `apa_loadings()` were fixed on 2026-12-03 | Use `display_names()` (phase 3 of variable labels) |
+| 22 | FMT-9 | The model tables (`apa_parameters()`, `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()`, and the meta-analysis tables) do not take `labels` yet. The data tables (`apa_descriptives()`, `apa_chisq()`, `apa_cor()`, `apa_htest()`, `apa_reliability()`, `apa_loadings()`, `apa_factor_cor()`, and `apa_collinearity()`) were done on 2026-12-03 | Add `labels` in phase 3 |
+| 23 | ARG-2 | `apa_htest()` has no `format_variable_names`: it always formats names (with the `Parameter` format) | Add `format_variable_names = TRUE`, or record an exception |

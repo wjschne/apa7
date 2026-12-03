@@ -11,6 +11,7 @@ apa_collinearity(
   ci = 0.95,
   format_variable_names = TRUE,
   digits = 2,
+  labels = NULL,
   ...
 )
 }
@@ -41,6 +42,11 @@ becomes "Wt \eqn{\times}{x} Hp"). Set to \code{FALSE} to keep the names exactly 
 
 \item{digits}{number of decimal places (unaffected by
 \code{apa7_defaults(accuracy = )})}
+
+\item{labels}{named character vector of variable labels, named by the
+variables (e.g., \code{c(hp = "Horsepower")}), used as written. They are added
+to the default labels set with \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}), and replace
+them for the variables they name.}
 
 \item{...}{arguments passed to \code{\link[performance:check_collinearity]{performance::check_collinearity()}} (e.g.,
 \code{component})}

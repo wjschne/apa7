@@ -50,8 +50,10 @@ or \code{"none"}}
 \item{percent_digits}{number of decimal places of percentages}
 
 \item{labels}{named character vector of labels for \code{variable} and \code{by}
-(e.g., \code{c(smoke = "Smoking")}). Variables without a label are named by
-their formatted names.}
+(e.g., \code{c(smoke = "Smoking")}), used as written. They are added to the
+default labels set with \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}), and replace them for
+the variables they name. Variables without a label are named by their
+formatted names.}
 
 \item{format_variable_names}{format the names of variables that have no
 label with the \code{Variable} column format}

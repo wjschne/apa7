@@ -18,6 +18,7 @@ apa_cor(
   p_adjust = "none",
   partial = FALSE,
   format_variable_names = TRUE,
+  labels = NULL,
   ...,
   output,
   note,
@@ -83,6 +84,12 @@ output.}
 ("Reading comp"), and names that are already written for display (e.g.,
 "Reading comprehension") are kept. If \code{FALSE}, every name is shown as it
 is.}
+
+\item{labels}{named character vector of variable labels, named by the
+column names (e.g., \code{c(reading_comp = "Reading comprehension")}), used
+as written. They are added to the default labels set with
+\code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
+replace them for the variables they name.}
 
 \item{...}{other arguments passed to \code{\link[correlation:correlation]{correlation::correlation()}} (e.g.,
 \code{robust = TRUE}, \code{winsorize = .2}, or \code{multilevel = TRUE}). Not used for

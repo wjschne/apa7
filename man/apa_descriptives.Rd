@@ -41,8 +41,9 @@ vector sets it for particular variables (e.g., \code{c(income = "median_iqr")}),
 \item{categorical}{numeric variables to treat as categorical, selected
 like \code{variables}}
 
-\item{labels}{named character vector of variable labels (e.g., \code{c(age = "Age (years)")}). Variables without a label are named by their formatted
-names.}
+\item{labels}{named character vector of variable labels (e.g., \code{c(age = "Age (years)")}), used as written. They are added to the default labels
+set with \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}), and replace them for the variables
+they name. Variables without a label are named by their formatted names.}
 
 \item{test}{tests of the differences between groups (requires \code{by}):
 \code{"none"} (default) for no tests, or a column of \emph{p}-values with

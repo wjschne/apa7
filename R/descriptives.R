@@ -53,8 +53,9 @@
 #' @param categorical numeric variables to treat as categorical, selected
 #'   like `variables`
 #' @param labels named character vector of variable labels (e.g., `c(age =
-#'   "Age (years)")`). Variables without a label are named by their formatted
-#'   names.
+#'   "Age (years)")`), used as written. They are added to the default labels
+#'   set with [apa7_defaults()] (`labels`), and replace them for the variables
+#'   they name. Variables without a label are named by their formatted names.
 #' @param test tests of the differences between groups (requires `by`):
 #'   `"none"` (default) for no tests, or a column of *p*-values with
 #'   categorical variables tested by Fisher's exact test when an expected
@@ -183,12 +184,9 @@ apa_descriptives <- function(
     subsets[["Total"]] <- rep(TRUE, nrow(data))
   }
 
-  label_of <- function(v) {
-    if (!is.null(labels) && v %in% names(labels)) {
-      return(labels[[v]])
-    }
-    if (format_variable_names) the$column_formats$Variable@formatter(v) else v
-  }
+  # Labels of the call, merged over the default labels (FMT-9)
+  labels <- resolve_labels(labels)
+  label_of <- function(v) display_names(v, labels, format_variable_names)
   # Values inside combined cells such as "17.15 (3.83)" are not padded
   pct <- function(x) signs::signs(x, accuracy = .1^percent_digits)
   num <- function(x) signs::signs(x, accuracy = .1^digits)

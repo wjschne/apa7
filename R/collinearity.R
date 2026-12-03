@@ -51,6 +51,10 @@
 #'   as in [apa_parameters()] (e.g., "factor(cyl)" becomes "Cyl", and "wt:hp"
 #'   becomes "Wt \eqn{\times}{x} Hp"). Set to `FALSE` to keep the names exactly as
 #'   [performance::check_collinearity()] gives them.
+#' @param labels named character vector of variable labels, named by the
+#'   variables (e.g., `c(hp = "Horsepower")`), used as written. They are added
+#'   to the default labels set with [apa7_defaults()] (`labels`), and replace
+#'   them for the variables they name.
 #' @param digits number of decimal places (unaffected by
 #'   `apa7_defaults(accuracy = )`)
 #' @param ... arguments passed to [performance::check_collinearity()] (e.g.,
@@ -75,8 +79,10 @@ apa_collinearity <- function(
   ci = 0.95,
   format_variable_names = TRUE,
   digits = 2,
+  labels = NULL,
   ...
 ) {
+  labels <- resolve_labels(labels)
   allowed <- c("VIF", "VIF_CI", "SE_factor", "Tolerance", "Tolerance_CI")
   unknown <- setdiff(columns, allowed)
   if (length(columns) == 0 || length(unknown) > 0) {
@@ -117,10 +123,8 @@ apa_collinearity <- function(
     d_cc$Component <- "conditional"
   }
 
-  labels <- d_cc$Term
-  if (format_variable_names) {
-    labels <- collinearity_term_labels(labels)
-  }
+  # Terms are named by their variables' labels (FMT-9) or formatted names
+  term_labels <- collinearity_term_labels(d_cc$Term, labels, format_variable_names)
 
   num <- function(v) align_chr(v, accuracy = .1^digits)
   bounded <- function(v) {
@@ -134,7 +138,7 @@ apa_collinearity <- function(
   flagged <- if (is.null(flag)) rep(FALSE, nrow(d_cc)) else !is.na(vif_scaled) & vif_scaled >= flag
   vif[flagged] <- bold_padded(vif[flagged])
 
-  d <- tibble::tibble(Variable = labels)
+  d <- tibble::tibble(Variable = term_labels)
   headers <- c(
     VIF = "*VIF*",
     VIF_CI = paste0(ci_header, " for *VIF*"),
@@ -180,7 +184,7 @@ apa_collinearity <- function(
     columns = columns,
     ci = ci,
     flag = if (any(flagged)) flag,
-    generalized = unique(labels[term_df > 1]),
+    generalized = unique(term_labels[term_df > 1]),
     generalized_flag = !is.null(flag) && any(term_df > 1),
     interaction = interaction_inflated(d_cc$Term, vif_scaled, flag %||% 5)
   )
@@ -195,13 +199,19 @@ apa_collinearity <- function(
 #' writes interactions with a multiplication sign.
 #' @keywords internal
 #' @noRd
-collinearity_term_labels <- function(terms) {
+collinearity_term_labels <- function(terms, labels = NULL, format = TRUE) {
   formatter <- the$column_formats$Parameter@formatter
   purrr::map_chr(terms, \(term) {
     parts <- strsplit(term, ":", fixed = TRUE)[[1]]
+    if (!format) {
+      # Names as performance gives them, except variables with labels
+      has_label <- parts %in% names(labels)
+      parts[has_label] <- unname(labels[parts[has_label]])
+      return(paste(parts, collapse = ":"))
+    }
     parts <- sub("^(as\\.)?(factor|ordered)\\((.+)\\)$", "\\3", parts)
     parts <- sub("^I\\((.+)\\)$", "\\1", parts)
-    paste(formatter(parts), collapse = " \u00d7 ")
+    paste(display_names(parts, labels, formatter = formatter), collapse = " \u00d7 ")
   })
 }
 

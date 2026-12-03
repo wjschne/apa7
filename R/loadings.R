@@ -59,6 +59,11 @@
 #' @param complexity add a column with Hofmann's complexity index
 #' @param bold_max bold the largest displayed loading (in absolute value) in each row
 #' @param format_variable_names format the variable names with the `Variable` column format. Set to `FALSE` to keep item text exactly as it is.
+#' @param labels named character vector of labels for the items, and for the
+#'   latent variables of `lavaan` models, named by the variables (e.g.,
+#'   `c(x1 = "Visual perception")`), used as written. They are added to the
+#'   default labels set with [apa7_defaults()] (`labels`), and replace them
+#'   for the variables they name. `factor_names` takes precedence for factors.
 #' @param digits number of decimal places for loadings (unaffected by
 #'   `apa7_defaults(accuracy = )`)
 #'
@@ -102,17 +107,19 @@ apa_loadings <- function(
   complexity = FALSE,
   bold_max = FALSE,
   format_variable_names = TRUE,
-  digits = 2
+  digits = 2,
+  labels = NULL
 ) {
   parts <- fa_parts(fit)
   is_cfa <- identical(parts$method, "lavaan")
+  labels <- resolve_labels(labels)
   if (is_cfa && missing(min_loading)) {
     # Every loading estimated in a confirmatory model is shown
     min_loading <- NA
   }
   L <- parts$loadings
   factor_columns <- colnames(L)
-  new_names <- fa_factor_names(factor_columns, factor_names, is_cfa)
+  new_names <- fa_factor_names(factor_columns, factor_names, is_cfa, labels)
 
   ord <- seq_len(nrow(L))
   if (sort_loading) {
@@ -148,14 +155,8 @@ apa_loadings <- function(
 
   colnames(loadings_chr) <- factor_columns
 
-  variable <- rownames(L)
-  if (format_variable_names) {
-    variable <- if (is_cfa) {
-      lavaan_label(variable)
-    } else {
-      the$column_formats$Variable@formatter(variable)
-    }
-  }
+  # Items are named by their labels (FMT-9) or formatted names (FMT-8)
+  variable <- display_names(rownames(L), labels, format_variable_names)
 
   d <- tibble::tibble(Variable = variable) |>
     dplyr::bind_cols(tibble::as_tibble(loadings_chr))
@@ -241,6 +242,11 @@ apa_loadings <- function(
 #' @inheritParams apa_loadings
 #' @param digits number of decimal places (unaffected by
 #'   `apa7_defaults(accuracy = )`)
+#' @param labels named character vector of labels for the latent variables of
+#'   `lavaan` models (e.g., `c(visual = "Visual ability")`), used as written.
+#'   They are added to the default labels set with [apa7_defaults()]
+#'   (`labels`), and replace them for the variables they name. `factor_names`
+#'   takes precedence.
 #'
 #' @returns `apa7_tbl` (tibble)
 #' @export
@@ -253,7 +259,8 @@ apa_loadings <- function(
 apa_factor_cor <- function(
   fit,
   factor_names = NULL,
-  digits = 2
+  digits = 2,
+  labels = NULL
 ) {
   parts <- fa_parts(fit)
   factor_columns <- colnames(parts$loadings)
@@ -273,7 +280,8 @@ apa_factor_cor <- function(
   new_names <- fa_factor_names(
     factor_columns,
     factor_names,
-    identical(parts$method, "lavaan")
+    identical(parts$method, "lavaan"),
+    resolve_labels(labels)
   )
   Phi <- Phi[factor_columns, factor_columns, drop = FALSE]
 
@@ -401,8 +409,10 @@ bold_padded <- function(x) {
 
 #' @keywords internal
 #' @noRd
-fa_factor_names <- function(factor_columns, factor_names = NULL, lavaan = FALSE) {
-  defaults <- if (lavaan) lavaan_label(factor_columns) else factor_columns
+fa_factor_names <- function(factor_columns, factor_names = NULL, lavaan = FALSE, labels = NULL) {
+  # The latent variables of lavaan models are named like other variables
+  # (FMT-9); exploratory factors (e.g., PA1) keep their names
+  defaults <- if (lavaan) display_names(factor_columns, labels) else factor_columns
   if (is.null(factor_names)) {
     return(defaults)
   }

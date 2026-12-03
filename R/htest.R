@@ -65,6 +65,11 @@
 #'   statistics (e.g., `c("Pretest", "Posttest")`). If `NULL` (default), the
 #'   headings are the variable names when there is one pair, and "First" and
 #'   "Second" otherwise.
+#' @param labels named character vector of variable labels, named by the
+#'   variables (e.g., `c(bdi = "Depression")`), used as written in the rows,
+#'   headings, and note. They are added to the default labels set with
+#'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
+#'   replace them for the variables they name. Not used for `htest` objects.
 #' @param starred columns to star with significant *p*-values (e.g., `"t"`)
 #' @param bolded columns to bold, if significant
 #' @param column_formats column_formats object to format columns. If NULL, the
@@ -163,6 +168,7 @@ apa_htest <- function(
   method = c("pearson", "spearman", "kendall"),
   descriptives = TRUE,
   pair_labels = NULL,
+  labels = NULL,
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -236,7 +242,11 @@ apa_htest <- function(
 
   # Two-group tests share the groups of the grouping variable, and paired
   # tests label the first and second variable of each pair
-  name_formatter <- column_formats$Parameter@formatter
+  # Variables are named by their labels (FMT-9) or formatted names
+  labels <- resolve_labels(labels, column_formats)
+  name_formatter <- \(v) {
+    display_names(v, labels, formatter = column_formats$Parameter@formatter)
+  }
   groups <- NULL
   if (paired) {
     groups <- htest_pair_labels(pair_labels, outcomes, name_formatter)

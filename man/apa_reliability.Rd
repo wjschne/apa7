@@ -15,7 +15,8 @@ apa_reliability(
   score = c("mean", "sum"),
   flag = NULL,
   format_variable_names = TRUE,
-  digits = 2
+  digits = 2,
+  labels = NULL
 )
 }
 \arguments{
@@ -51,13 +52,18 @@ it, and \eqn{\alpha}{alpha}-if-deleted values above the scale's
 so. \code{TRUE} is the same as \code{.30}. This works like \code{flag} in
 \code{\link[=apa_collinearity]{apa_collinearity()}}.}
 
-\item{format_variable_names}{if \code{TRUE} (default), item and scale names are
-lightly formatted: underscores become spaces, and the first letter is
-capitalized (item codes such as "A1" stay intact). Set to \code{FALSE} to keep
-names exactly as they are.}
+\item{format_variable_names}{if \code{TRUE} (default), code-like item and scale
+names are formatted with the \code{Variable} column format (e.g.,
+\code{self_esteem} becomes "Self esteem"), and item codes such as "A1" stay
+intact. Set to \code{FALSE} to keep names exactly as they are.}
 
 \item{digits}{number of decimal places (unaffected by
 \code{apa7_defaults(accuracy = )})}
+
+\item{labels}{named character vector of labels for items and scales, named
+by the item names or the names of \code{scales} (e.g., \code{c(A1 = "Am indifferent to the feelings of others")}), used as written. They are added to the
+default labels set with \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}), and replace them
+for the names they name.}
 }
 \value{
 \code{apa7_tbl} (tibble)

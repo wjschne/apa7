@@ -15,7 +15,8 @@ apa_loadings(
   complexity = FALSE,
   bold_max = FALSE,
   format_variable_names = TRUE,
-  digits = 2
+  digits = 2,
+  labels = NULL
 )
 }
 \arguments{
@@ -44,6 +45,12 @@ proportion). Not to be confused with the \code{variances} argument of
 
 \item{digits}{number of decimal places for loadings (unaffected by
 \code{apa7_defaults(accuracy = )})}
+
+\item{labels}{named character vector of labels for the items, and for the
+latent variables of \code{lavaan} models, named by the variables (e.g.,
+\code{c(x1 = "Visual perception")}), used as written. They are added to the
+default labels set with \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}), and replace them
+for the variables they name. \code{factor_names} takes precedence for factors.}
 }
 \value{
 \code{apa7_tbl} (tibble)

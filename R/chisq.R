@@ -50,8 +50,10 @@
 #'   or `"none"`
 #' @param percent_digits number of decimal places of percentages
 #' @param labels named character vector of labels for `variable` and `by`
-#'   (e.g., `c(smoke = "Smoking")`). Variables without a label are named by
-#'   their formatted names.
+#'   (e.g., `c(smoke = "Smoking")`), used as written. They are added to the
+#'   default labels set with [apa7_defaults()] (`labels`), and replace them for
+#'   the variables they name. Variables without a label are named by their
+#'   formatted names.
 #' @param format_variable_names format the names of variables that have no
 #'   label with the `Variable` column format
 #' @param ... deprecated arguments of earlier versions of `apa_chisq()`
@@ -126,12 +128,9 @@ apa_chisq <- function(
     cli::cli_abort("{.arg variable} and {.arg by} must be different columns.")
   }
 
-  label_of <- function(v) {
-    if (!is.null(labels) && v %in% names(labels)) {
-      return(labels[[v]])
-    }
-    if (format_variable_names) the$column_formats$Variable@formatter(v) else v
-  }
+  # Labels of the call, merged over the default labels (FMT-9)
+  labels <- resolve_labels(labels)
+  label_of <- function(v) display_names(v, labels, format_variable_names)
   levels_of <- function(x) {
     if (is.factor(x)) levels(droplevels(x)) else sort(unique(as.character(x[!is.na(x)])))
   }
