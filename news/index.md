@@ -111,6 +111,27 @@
   total *R*²). The note defines them and cites Imai et al. (2010). The
   Mediation article has an example.
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support generalized least squares models fit with
+  [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) (e.g., repeated
+  measures with correlated or unequal residual variances, without random
+  effects). Coefficients are tested with *t* tests using nlme’s degrees
+  of freedom. As in tables of
+  [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html) models, the
+  residual *SD* and the parameters of the residual structure (e.g., the
+  residual correlation and the *SD* ratios of groups) are shown under a
+  “Residual structure” heading below the fixed effects.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the estimation method, describes the correlation structure and
+  the variance function, and gives *N* and the number of groups.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  shows *AIC*, *BIC*, and the residual *SD*. Lists of models and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  use likelihood ratio tests, refitting models fit by REML by maximum
+  likelihood.
+
 ### Table notes and citations
 
 - The notes of

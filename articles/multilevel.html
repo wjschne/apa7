@@ -1579,13 +1579,110 @@
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
 <p>Variance functions (the <code>weights</code> argument, e.g., <code>nlme::varIdent(form = ~ 1 | Group)</code> for a separate residual <em>SD</em> in each group) are displayed the same way, with a row for each parameter and a sentence in the note.</p>
 </div>
+</section><section class="level2"><h3 id="correlated-residuals-without-random-effects">Correlated residuals without random effects<a class="anchor" aria-label="anchor" href="#correlated-residuals-without-random-effects"></a>
+</h3>
+<p>When the question is about the fixed effects alone, the dependence among a participant’s measurements can be modeled in the residuals instead of with random effects. Generalized least squares (<code><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">nlme::gls</a></code>) does this. Here, each participant’s residuals have a first-order autoregressive correlation, and the residual <em>SD</em> differs between the first and second halves of the study:</p>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d_sleep_gls</span> <span class="op">&lt;-</span> <span class="va">d_sleep</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Half <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">Days</span> <span class="op">&gt;</span> <span class="fl">3</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Days 0-3"</span>, <span class="st">"Days 4-7"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">sleep_gls</span> <span class="op">&lt;-</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">gls</a></span><span class="op">(</span></span>
+<span>  <span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span>,</span>
+<span>  correlation <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/corAR1.html" class="external-link">corAR1</a></span><span class="op">(</span>form <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">|</span> <span class="va">Participant</span><span class="op">)</span>,</span>
+<span>  weights <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/varIdent.html" class="external-link">varIdent</a></span><span class="op">(</span>form <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">|</span> <span class="va">Half</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">d_sleep_gls</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">sleep_gls</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-sleep-gls" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sleep-gls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 12</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Generalized Least Squares Model With Autoregressive Residuals</p>
+</div>
+</figcaption><div aria-describedby="tbl-sleep-gls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-785487a4{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:13.4pt;padding-right:10.4pt;line-height: 1.442;background-color:transparent;}.cl-cb60a090{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:12.7pt;padding-right:9.7pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-685acb71{width:3.446in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f002b9d1{width:0.893in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-76c117b3{width:0.624in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6664d840{width:0.779in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-76ef8766{width:0.759in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6a46bdad{width:3.446in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ae9d77e5{width:0.893in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e5ee7d1a{width:0.624in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2afeb7b0{width:0.779in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0072ae5e{width:0.759in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-22ff3d6d{width:3.446in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-81afc31b{width:0.893in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a614170e{width:0.624in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ba4951b5{width:0.779in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9806efb9{width:0.759in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ee170fda{width:3.446in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ba70c6c3{width:0.893in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-204eaa36{width:0.624in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4327b6e6{width:0.779in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-47ea2f07{width:0.759in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-685acb71"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-f002b9d1"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-76c117b3"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-6664d840"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">t</span><span class="cl-cbf2dfd9">(142)</span></p></th>
+<th class="cl-76ef8766"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6a46bdad"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Fixed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span></p></td>
+<td class="cl-ae9d77e5"><p class="cl-785487a4"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-e5ee7d1a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-2afeb7b0"><p class="cl-cb60a090"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0072ae5e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6a46bdad"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Constant</span></p></td>
+<td class="cl-ae9d77e5"><p class="cl-785487a4"><span class="cl-cbf2dfd9">268.56</span></p></td>
+<td class="cl-e5ee7d1a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">9.04</span></p></td>
+<td class="cl-2afeb7b0"><p class="cl-cb60a090"><span class="cl-cbf2dfd9">29.71</span></p></td>
+<td class="cl-0072ae5e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6a46bdad"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Days</span></p></td>
+<td class="cl-ae9d77e5"><p class="cl-785487a4"><span class="cl-cbf2dfd9"> 12.54</span></p></td>
+<td class="cl-e5ee7d1a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2.12</span></p></td>
+<td class="cl-2afeb7b0"><p class="cl-cb60a090"><span class="cl-cbf2dfd9"> 5.91</span></p></td>
+<td class="cl-0072ae5e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6a46bdad"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Residual</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">structure</span></p></td>
+<td class="cl-ae9d77e5"><p class="cl-785487a4"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-e5ee7d1a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-2afeb7b0"><p class="cl-cb60a090"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0072ae5e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6a46bdad"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Residual</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">SD</span></p></td>
+<td class="cl-ae9d77e5"><p class="cl-785487a4"><span class="cl-cbf2dfd9"> 40.32</span></p></td>
+<td class="cl-e5ee7d1a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-2afeb7b0"><p class="cl-cb60a090"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0072ae5e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6a46bdad"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Residual</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">autocorrelation</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">φ</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-ae9d77e5"><p class="cl-785487a4"><span class="cl-cbf2dfd9">   .79</span></p></td>
+<td class="cl-e5ee7d1a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-2afeb7b0"><p class="cl-cb60a090"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-0072ae5e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-22ff3d6d"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Residual</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">ratio:</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Days</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">4-7</span></p></td>
+<td class="cl-81afc31b"><p class="cl-785487a4"><span class="cl-cbf2dfd9">  1.47</span></p></td>
+<td class="cl-a614170e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-ba4951b5"><p class="cl-cb60a090"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9806efb9"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="5" class="cl-ee170fda"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Estimates</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">from</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">generalized</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">least</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">squares,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">fit</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">by</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">restricted</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">maximum</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">likelihood</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(REML).</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Residuals</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">within</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Participant</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">have</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">a</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">first-order</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">autoregressive</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(AR(1))</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">correlation</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">structure.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Each</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">level</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Half</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">has</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">its</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">own</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">residual</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">The</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">residual</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">is</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">that</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Days</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">0-3,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">and</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">others</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">shown</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">as</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">ratios</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">to</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">it.</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">N</span><span class="cl-cbf2dfd9"> = 144</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">observations</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(Participant:</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">18</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">groups).</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>As in the <code>lme</code> table above, the residual <em>SD</em>, the residual autocorrelation, and the <em>SD</em> ratio of the second half are shown under their own heading, and the note describes the structures. Nested <code>gls</code> models in a list, or in <code>apa_performance_comparison</code>, are compared with likelihood ratio tests after models fit by REML are refit by maximum likelihood.</p>
+</div>
 </section></section><section class="section level2"><h2 id="generalized-linear-mixed-models">Generalized Linear Mixed Models<a class="anchor" aria-label="anchor" href="#generalized-linear-mixed-models"></a>
 </h2>
 <p><code>glmer</code> models are displayed like <code>glm</code> models, with exponentiated coefficients (e.g., odds ratios) and <em>z</em> tests for the fixed effects.</p>
 <p>The <code>VerbAgg</code> data set from the lme4 package contains 316 people’s responses to 24 items describing verbally aggressive reactions to frustrating situations. Each item describes a behavior (cursing, scolding, or shouting) in a situation in which someone else is to blame or in which the respondent is to blame, and asks whether the respondent would <em>want</em> to react that way or would actually <em>do</em> so. Do people with higher trait anger endorse more verbally aggressive reactions, and are people less willing to say that they would act aggressively than that they would want to?</p>
 <p>Because every person responds to every item, people and items are crossed random effects.</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_va</span> <span class="op">&lt;-</span> <span class="va">VerbAgg</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    Response <span class="op">=</span> <span class="va">r2</span> <span class="op">==</span> <span class="st">"Y"</span>,</span>
@@ -1607,7 +1704,7 @@
 <span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">glmer_va</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-verbagg" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-verbagg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 12</p>
+<p>Table 13</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Logistic Mixed Model of Endorsing Verbally Aggressive Reactions</p>
@@ -1745,7 +1842,7 @@
 </h2>
 <p>The logistic model above counted “perhaps” as “no”, but people answered each <code>VerbAgg</code> item with one of three ordered responses: no, perhaps, or yes. Ordinal mixed models (cumulative link mixed models fit with <code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm</a></code>) keep all three:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clmm_va</span> <span class="op">&lt;-</span> <span class="fu">ordinal</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">clmm</a></span><span class="op">(</span></span>
 <span>  <span class="va">resp</span> <span class="op">~</span> <span class="va">Anger</span> <span class="op">+</span> <span class="va">Gender</span> <span class="op">+</span> <span class="va">Behavior</span> <span class="op">+</span> <span class="va">Mode</span> <span class="op">+</span> <span class="va">Situation</span> <span class="op">+</span></span>
 <span>    <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Person</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Item</span><span class="op">)</span>,</span>
@@ -1755,7 +1852,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-verbagg-ordinal" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-verbagg-ordinal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 13</p>
+<p>Table 14</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Ordinal Mixed Model of Responses to Verbally Aggressive Reactions</p>
@@ -1903,7 +2000,7 @@
 <p>Counts often vary more than a Poisson model allows (overdispersion) or have more zeros than it predicts. The <a href="https://glmmtmb.github.io/glmmTMB/" class="external-link">glmmTMB</a> package fits mixed models for such data, including negative binomial models and models with a separate zero-inflation part. <code>apa_parameters</code> displays them like <code>glmer</code> models.</p>
 <p>In this made-up daily-diary study, 120 adults who drink heavily recorded the number of alcoholic drinks they had each day for 2 weeks. Half of them had been assigned to a brief intervention and half to a control condition. Do people in the intervention drink less, and do they drink more on weekends?</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span></span>
 <span><span class="va">n_people</span> <span class="op">&lt;-</span> <span class="fl">120</span></span>
 <span><span class="va">people</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -1933,7 +2030,7 @@
 </h3>
 <p>A negative binomial model adds a dispersion parameter that lets the variance grow faster than the mean. People are a random effect, because each person reported on many days.</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tmb_nb</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
 <span>  <span class="va">Drinks</span> <span class="op">~</span> <span class="va">Condition</span> <span class="op">+</span> <span class="va">Day</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Person</span><span class="op">)</span>,</span>
 <span>  family <span class="op">=</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/glmmTMB/man/nbinom2.html" class="external-link">nbinom2</a></span>,</span>
@@ -1942,7 +2039,7 @@
 <span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">tmb_nb</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-drinks-nb" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-drinks-nb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 14</p>
+<p>Table 15</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Negative Binomial Mixed Model of Daily Drinks</p>
@@ -2032,7 +2129,7 @@
 </h3>
 <p>Another account of the many zeros is that some days are abstinent days, on which a person would not drink at all, while on the other days the number of drinks varies as usual. A zero-inflated model has two parts: a conditional model of the counts, and a logistic model of whether a zero is one of these excess zeros. Here a zero-inflated Poisson model lets the probability of an excess zero differ between the conditions:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tmb_zip</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
 <span>  <span class="va">Drinks</span> <span class="op">~</span> <span class="va">Condition</span> <span class="op">+</span> <span class="va">Day</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Person</span><span class="op">)</span>,</span>
 <span>  ziformula <span class="op">=</span> <span class="op">~</span> <span class="va">Condition</span>,</span>
@@ -2043,7 +2140,7 @@
 <span><span class="va">tbl_zip</span></span></code></pre></div>
 <div id="tbl-drinks-zip" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-drinks-zip-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 15</p>
+<p>Table 16</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Zero-Inflated Poisson Mixed Model of Daily Drinks</p>
@@ -2170,7 +2267,7 @@
 <p>Each part of the model has its own heading, with its fixed and random effects under subheadings. Only the conditional model’s coefficients are exponentiated, because the zero-inflation coefficients are log odds: the probability of an excess zero is about .28 in the control condition (the inverse logit of −0.95) and .56 in the intervention (the inverse logit of −0.95 + 1.18). People in the intervention had more abstinent days and somewhat fewer drinks on the other days. The table note says what the zero-inflation coefficients are:</p>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_zip</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "*N* = 1,680 observations (Person: 120 clusters). Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the conditional model). *IRR* = incidence rate ratio; *SD* = standard deviation."</code></pre>
@@ -2178,14 +2275,14 @@
 </div>
 <p>The two models explain the zeros differently, and their <em>AIC</em>s can be compared with <code>apa_performance</code>. Here the negative binomial model fits better:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>`Negative binomial` <span class="op">=</span> <span class="va">tmb_nb</span>, `Zero-inflated Poisson` <span class="op">=</span> <span class="va">tmb_zip</span><span class="op">)</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AIC"</span>, <span class="st">"BIC"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-drinks-aic" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-drinks-aic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 16</p>
+<p>Table 17</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Information Criteria of the Negative Binomial and Zero-Inflated Poisson Models</p>
@@ -2223,7 +2320,7 @@
 </h3>
 <p>With <code>dispformula</code>, the dispersion parameter itself is modeled, and the table has a “Dispersion model” part. For negative binomial models, a larger dispersion parameter means less overdispersion, so the negative coefficient here means that the counts of people in the intervention are more overdispersed: many of their days have no drinks, but some have many. As the note says, dispersion coefficients are on the log scale.</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
 <span>  <span class="va">Drinks</span> <span class="op">~</span> <span class="va">Condition</span> <span class="op">+</span> <span class="va">Day</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Person</span><span class="op">)</span>,</span>
 <span>  dispformula <span class="op">=</span> <span class="op">~</span> <span class="va">Condition</span>,</span>
@@ -2233,7 +2330,7 @@
 <span>  <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-drinks-disp" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-drinks-disp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 17</p>
+<p>Table 18</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Negative Binomial Mixed Model With Dispersion Depending on Condition</p>
@@ -2360,7 +2457,7 @@
 </h3>
 <p><code>apa_performance</code> reports the marginal and conditional <em>R</em><sup>2</sup> and the ICC of glmmTMB models, and nested models are compared with likelihood ratio tests, as for lme4 models:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tmb_nb0</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
 <span>  <span class="va">Drinks</span> <span class="op">~</span> <span class="va">Condition</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Person</span><span class="op">)</span>,</span>
 <span>  family <span class="op">=</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/glmmTMB/man/nbinom2.html" class="external-link">nbinom2</a></span>,</span>
@@ -2371,7 +2468,7 @@
 <span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-drinks-compare" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-drinks-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 18</p>
+<p>Table 19</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Comparison of Models of Daily Drinks With and Without Day of the Week</p>
@@ -2424,7 +2521,7 @@
 </h2>
 <p>Generalized estimating equations (GEE) model clustered or repeated observations without random effects <span class="citation" data-cites="liangLongitudinalDataAnalysis1986">(<a href="#ref-liangLongitudinalDataAnalysis1986" role="doc-biblioref">Liang &amp; Zeger, 1986</a>)</span>. The coefficients are population-average effects, and the standard errors are robust to misspecifying the correlation of observations within a cluster (the working correlation). In the <code>ohio</code> data set from the geepack package, 537 children were checked for wheezing at ages 7, 8, 9, and 10, and the data record whether their mothers smoked:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">geepack</span><span class="op">)</span></span>
 <span><span class="va">d_ohio</span> <span class="op">&lt;-</span> <span class="fu">geepack</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/geepack/man/ohio.html" class="external-link">ohio</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Age <span class="op">=</span> <span class="va">age</span> <span class="op">+</span> <span class="fl">9</span>, `Maternal Smoking` <span class="op">=</span> <span class="va">smoke</span><span class="op">)</span></span>
@@ -2446,7 +2543,7 @@
 <span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">gee_smoking</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-gee" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gee-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 19</p>
+<p>Table 20</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Generalized Estimating Equations Predicting Wheezing From Age and Maternal Smoking</p>
@@ -2509,7 +2606,7 @@
 <p>The table shows odds ratios with robust standard errors and Wald <em>z</em> tests, and the estimated working correlation (<em>α</em>) below the coefficients. Unstructured working correlations, which have a parameter for each pair of occasions, are left out unless <code>correlation_rows = TRUE</code>. The note names the link, the working correlation, the kind of standard errors, and the numbers of observations and clusters:</p>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">gee_smoking</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Estimates are from generalized estimating equations [@liangLongitudinalDataAnalysis1986] with a logit link and an exchangeable working correlation, fit with geepack [@halekohPackageGeepackGeneralized2006]. Standard errors are robust (sandwich) estimates. *N* = 2,148 observations in 537 clusters (4 per cluster). *OR* = odds ratio."</code></pre>
@@ -2517,11 +2614,11 @@
 </div>
 <p>GEE models have no likelihood, so they have no <em>AIC</em> or likelihood-based <em>R</em><sup>2</sup>. <code><a href="../reference/apa_performance.html">apa_performance()</a></code> gives QIC and QIC<sub>u</sub> instead <span class="citation" data-cites="panAkaikesInformationCriterion2001">(<a href="#ref-panAkaikesInformationCriterion2001" role="doc-biblioref">Pan, 2001</a>)</span>:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="va">gee_smoking</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-gee-performance" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gee-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 20</p>
+<p>Table 21</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Fit of the Generalized Estimating Equations Model</p>
@@ -2550,11 +2647,11 @@
 <p>A list of models shows each model’s QIC and a Wald test of the terms it adds to the previous model. The first model is tested against a model with only a constant:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Age <span class="op">=</span> <span class="va">gee_age</span>, `Age and smoking` <span class="op">=</span> <span class="va">gee_smoking</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-gee-list" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gee-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 21</p>
+<p>Table 22</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Generalized Estimating Equations Predicting Wheezing, Adding Maternal Smoking</p>

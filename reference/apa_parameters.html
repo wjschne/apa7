@@ -47,7 +47,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model parameters in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 12 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 13 more</small>
       <div class="d-none name"><code>apa_parameters.Rd</code></div>
     </div>
 
@@ -190,6 +190,18 @@
 <span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  correlation_rows <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'gls'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"t"</span>, <span class="st">"df_error"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -501,6 +513,7 @@
 <dd><p>a fitted model: <code>lm</code>, <code>glm</code> (including <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>), <code>aov</code>,
 <code>aovlist</code>, <code>afex_aov</code>, ordinal (<code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr</a></code>, <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm</a></code>), mixed
 (<code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer</a></code>, <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB</a></code>, <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code>), generalized
+least squares (<code><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">nlme::gls</a></code>), generalized
 additive (<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code>, <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam</a></code>), structural equation (<code>lavaan</code>),
 meta-analysis (<code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma</a></code>), multinomial (<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code>),
 zero-inflated and hurdle (<code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl</a></code>, <code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle</a></code>), beta
@@ -744,6 +757,16 @@ working correlation, the kind of standard errors, and the numbers of
 observations and clusters. Lists of models are compared with Wald tests
 of the terms added to the previous model (from geepack's <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>) and
 by QIC, because GEE models have no likelihood.</p>
+<p>For generalized least squares models fit with <code><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">nlme::gls()</a></code> (e.g., repeated
+measures with correlated or unequal residual variances, without random
+effects), coefficients are tested with <em>t</em> tests, as in linear regression.
+As in tables of <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code> models, the residual <em>SD</em> and the parameters of
+the residual structure (e.g., the residual correlation, <em>SD</em> ratios of
+groups, or the power of a variance function) are shown under a "Residual
+structure" heading below the fixed effects. <code><a href="apa_note.html">apa_note()</a></code> names the
+estimation method (REML or ML), describes the correlation structure (e.g.,
+compound symmetry or first-order autoregression within each subject) and
+the variance function, and gives <em>N</em> and the number of groups.</p>
 <p>For structural equation models and confirmatory factor analyses fit with <code>lavaan</code>, estimates come from <code><a href="https://rdrr.io/pkg/lavaan/man/standardizedSolution.html" class="external-link">lavaan::standardizedSolution()</a></code> (<code>standardize = TRUE</code>, default) or <code><a href="https://rdrr.io/pkg/lavaan/man/parameterEstimates.html" class="external-link">lavaan::parameterEstimates()</a></code> (<code>standardize = FALSE</code>). Each kind of parameter is introduced by a heading row: "Factor loadings" (e.g., Visual \(\rightarrow\) x1), "Regressions" (e.g., Speed \(\leftarrow\) Visual), "Correlations" (or "Covariances", if unstandardized; e.g., Visual \(\leftrightarrow\) Textual), and "Defined parameters" (e.g., indirect effects defined with <code>:=</code>), followed, if requested, by variances, intercepts, and thresholds. The default columns are the estimate, its standard error, and its <em>p</em>-value; <code>"z"</code>, <code>"CI"</code>, and (with <code>standardize = TRUE</code>) <code>"Coefficient"</code> for unstandardized estimates can be added to <code>predictor_parameters</code>. Unstandardized parameters fixed to set the scale of a factor (e.g., marker loadings fixed at 1) are not tested. Variable names are shown as written in the model, with the first letter capitalized and underscores replaced by spaces.</p>
 <p>For multiple-group models (e.g., <code>group = "school"</code>), the groups are shown side by side by default, with one row for each parameter and a column spanner for each group, so that the groups can be compared row by row. With <code>groups = "rows"</code>, each group has a heading row, with the kinds of parameters indented below it. A defined parameter that uses the labels of one group is shown with that group. One that combines groups (e.g., the difference between two groups' paths) is shown in the first group's columns, or under an "Across groups" heading. <code><a href="apa_note.html">apa_note()</a></code> gives the size of each group and names the parameters constrained to be equal across groups (<code>group.equal</code>), and any exceptions (<code>group.partial</code>). Standardized estimates of equal parameters can still differ across groups, because standardization uses each group's variances.</p>
 <p>For causal mediation analyses fit with <code><a href="https://rdrr.io/pkg/mediation/man/mediate.html" class="external-link">mediation::mediate()</a></code>, the table
@@ -1073,6 +1096,31 @@ in Medicine, 11</em>(14–15), 1871–1879. <a href="https://doi.org/10.1002/sim
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Age                             −0.11 0.04   <span style="color: #949494;">"</span>0.89<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −2.59<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> .01 <span style="color: #949494;">"</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Smoke                            0.27 0.18   <span style="color: #949494;">"</span>1.30<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>  1.49<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> .14 <span style="color: #949494;">"</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Working correlation (*&amp;alpha;*)  0.35 0.06   <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>     </span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"nlme"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="co"># Growth of children's jaws, with residuals correlated within each child</span></span></span>
+<span class="r-in"><span>  <span class="co"># and residual variances that differ by sex</span></span></span>
+<span class="r-in"><span>  <span class="va">fit_gls</span> <span class="op">&lt;-</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">gls</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">distance</span> <span class="op">~</span> <span class="va">age</span> <span class="op">*</span> <span class="va">Sex</span>,</span></span>
+<span class="r-in"><span>    data <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/nlme/man/Orthodont.html" class="external-link">Orthodont</a></span>,</span></span>
+<span class="r-in"><span>    correlation <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/corCompSymm.html" class="external-link">corCompSymm</a></span><span class="op">(</span>form <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    weights <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/varIdent.html" class="external-link">varIdent</a></span><span class="op">(</span>form <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">|</span> <span class="va">Sex</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_parameters</span><span class="op">(</span><span class="va">fit_gls</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 9 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable                     `*B*`   `*SE*` `*t*(104)` `*p*`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Fixed effects                <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>  Constant                    <span style="color: #949494;">"</span>16.34<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>1.17<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>14.00<span style="color: #949494;">"</span>    <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>  Age                         <span style="color: #949494;">"</span> 0.78<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.09<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> 9.05<span style="color: #949494;">"</span>    <span style="color: #949494;">"</span>&lt;.001<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>  Sex–Female                  <span style="color: #949494;">"</span> 1.03<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>1.43<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> 0.72<span style="color: #949494;">"</span>    <span style="color: #949494;">"</span> .47 <span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span>  Age × Sex–Female            <span style="color: #949494;">"</span>−0.30<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>0.11<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>−2.88<span style="color: #949494;">"</span>    <span style="color: #949494;">"</span> .005<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> Residual structure           <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span>  Residual *SD*               <span style="color: #949494;">"</span> 3.01<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span>  Residual correlation (*ρ*)  <span style="color: #949494;">"</span>  .73<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">9</span>  Residual *SD* ratio: Female <span style="color: #949494;">"</span> 0.58<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"lavaan"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>

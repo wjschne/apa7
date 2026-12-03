@@ -458,6 +458,53 @@ Variance functions (the `weights` argument, e.g.,
 each group) are displayed the same way, with a row for each parameter
 and a sentence in the note.
 
+### Correlated residuals without random effects
+
+When the question is about the fixed effects alone, the dependence among
+a participant’s measurements can be modeled in the residuals instead of
+with random effects. Generalized least squares
+([`nlme::gls`](https://rdrr.io/pkg/nlme/man/gls.html)) does this. Here,
+each participant’s residuals have a first-order autoregressive
+correlation, and the residual *SD* differs between the first and second
+halves of the study:
+
+``` r
+
+d_sleep_gls <- d_sleep |>
+  mutate(Half = factor(Days > 3, labels = c("Days 0-3", "Days 4-7")))
+
+sleep_gls <- nlme::gls(
+  Reaction ~ Days,
+  correlation = nlme::corAR1(form = ~ 1 | Participant),
+  weights = nlme::varIdent(form = ~ 1 | Half),
+  data = d_sleep_gls
+)
+apa_parameters(sleep_gls) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | B | SE | t(142) | p |
+|----|----|----|----|----|
+| Fixed effects |  |  |  |  |
+|  Constant | 268.56 | 9.04 | 29.71 | \<.001 |
+|  Days |  12.54 | 2.12 |  5.91 | \<.001 |
+| Residual structure |  |  |  |  |
+|  Residual SD |  40.32 |  |  |  |
+|  Residual autocorrelation (φ) |    .79 |  |  |  |
+|  Residual SD ratio: Days 4-7 |   1.47 |  |  |  |
+| Note. Estimates are from generalized least squares, fit by restricted maximum likelihood (REML). Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. Each level of Half has its own residual SD. The residual SD is that of Days 0-3, and the others are shown as ratios to it. N = 144 observations (Participant: 18 groups). |  |  |  |  |
+
+Table 12
+
+Generalized Least Squares Model With Autoregressive Residuals
+
+As in the `lme` table above, the residual *SD*, the residual
+autocorrelation, and the *SD* ratio of the second half are shown under
+their own heading, and the note describes the structures. Nested `gls`
+models in a list, or in `apa_performance_comparison`, are compared with
+likelihood ratio tests after models fit by REML are refit by maximum
+likelihood.
+
 ## Generalized Linear Mixed Models
 
 `glmer` models are displayed like `glm` models, with exponentiated
@@ -515,7 +562,7 @@ apa_parameters(glmer_va)
 |  Item               |       |      |      |        |        |
 |   Constant          |  0.34 |      |      |        |        |
 
-Table 12
+Table 13
 
 Logistic Mixed Model of Endorsing Verbally Aggressive Reactions
 
@@ -564,7 +611,7 @@ apa_parameters(clmm_va) |>
 |   Constant |  0.33 |  |  |  |  |
 | Note. Thresholds (cutpoints) are on the logit scale and are not tested. N = 7,584 observations (Person: 316 clusters; Item: 24 clusters). OR = cumulative odds ratio; SD = standard deviation. |  |  |  |  |  |
 
-Table 13
+Table 14
 
 Ordinal Mixed Model of Responses to Verbally Aggressive Reactions
 
@@ -652,7 +699,7 @@ apa_parameters(tmb_nb)
 |  Person                 |       |      |      |       |        |
 |   Constant              |  0.49 |      |      |       |        |
 
-Table 14
+Table 15
 
 Negative Binomial Mixed Model of Daily Drinks
 
@@ -701,7 +748,7 @@ tbl_zip
 |   Constant               | −0.95 | 0.09 |      | −10.54 | \<.001 |
 |   Condition–Intervention |  1.18 | 0.12 |      |   9.74 | \<.001 |
 
-Table 15
+Table 16
 
 Zero-Inflated Poisson Mixed Model of Daily Drinks
 
@@ -738,7 +785,7 @@ apa_performance(
 | Negative binomial     | 5,989.98 | 6,017.12 |
 | Zero-inflated Poisson | 6,300.71 | 6,333.27 |
 
-Table 16
+Table 17
 
 Information Criteria of the Negative Binomial and Zero-Inflated Poisson
 Models
@@ -778,7 +825,7 @@ glmmTMB::glmmTMB(
 |   Constant               |  0.05 | 0.09 |      |  0.55 |  .58   |
 |   Condition–Intervention | −1.16 | 0.13 |      | −9.13 | \<.001 |
 
-Table 17
+Table 18
 
 Negative Binomial Mixed Model With Dispersion Depending on Condition
 
@@ -805,7 +852,7 @@ apa_performance_comparison(
 | Condition | .09 | .09 | .24 | .24 |  |  |  |
 | Condition and day | .14 | .05 | .29 | .04 | 62.11 | 1 | \<.001 |
 
-Table 18
+Table 19
 
 Comparison of Models of Daily Drinks With and Without Day of the Week
 
@@ -850,7 +897,7 @@ apa_parameters(gee_smoking)
 | Maternal Smoking        |  0.27 | 0.18 | 1.30 |  1.49 | .14 |
 | Working correlation (α) |  0.35 | 0.06 |      |       |     |
 
-Table 19
+Table 20
 
 Generalized Estimating Equations Predicting Wheezing From Age and
 Maternal Smoking
@@ -885,7 +932,7 @@ apa_performance(gee_smoking)
 |----------|----------|
 | 1,829.48 | 1,825.89 |
 
-Table 20
+Table 21
 
 Fit of the Generalized Estimating Equations Model
 
@@ -914,7 +961,7 @@ apa_parameters(list(Age = gee_age, `Age and smoking` = gee_smoking))
 |                 | QIC                     | 1,829.48     |      |      |       |     |
 |                 | χ2(1)                   |     2.22     |      |      |       |     |
 
-Table 21
+Table 22
 
 Generalized Estimating Equations Predicting Wheezing, Adding Maternal
 Smoking

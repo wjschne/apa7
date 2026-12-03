@@ -142,6 +142,18 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'gls'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'lavaan'
 apa_parameters(
   fit,
@@ -454,7 +466,9 @@ apa_parameters(
   [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html),
   [`glmmTMB::glmmTMB`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html),
   [`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html)), generalized
-  additive ([`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html),
+  least squares ([`nlme::gls`](https://rdrr.io/pkg/nlme/man/gls.html)),
+  generalized additive
+  ([`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html),
   [`mgcv::bam`](https://rdrr.io/pkg/mgcv/man/bam.html)), structural
   equation (`lavaan`), meta-analysis
   ([`metafor::rma`](https://wviechtb.github.io/metafor/reference/rma.uni.html)),
@@ -847,6 +861,22 @@ and the numbers of observations and clusters. Lists of models are
 compared with Wald tests of the terms added to the previous model (from
 geepack's [`anova()`](https://rdrr.io/r/stats/anova.html)) and by QIC,
 because GEE models have no likelihood.
+
+For generalized least squares models fit with
+[`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) (e.g., repeated
+measures with correlated or unequal residual variances, without random
+effects), coefficients are tested with *t* tests, as in linear
+regression. As in tables of
+[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html) models, the
+residual *SD* and the parameters of the residual structure (e.g., the
+residual correlation, *SD* ratios of groups, or the power of a variance
+function) are shown under a "Residual structure" heading below the fixed
+effects.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the estimation method (REML or ML), describes the correlation
+structure (e.g., compound symmetry or first-order autoregression within
+each subject) and the variance function, and gives *N* and the number of
+groups.
 
 For structural equation models and confirmatory factor analyses fit with
 `lavaan`, estimates come from

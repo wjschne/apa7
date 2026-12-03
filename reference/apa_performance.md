@@ -36,6 +36,9 @@ apa_performance(
 # S3 method for class 'geeglm'
 apa_performance(fit, metrics = c("QIC", "QICu"), column_formats = NULL)
 
+# S3 method for class 'gls'
+apa_performance(fit, metrics = c("AIC", "BIC", "Sigma"), column_formats = NULL)
+
 # S3 method for class 'lavaan'
 apa_performance(
   fit,
@@ -188,6 +191,13 @@ default metrics are `QIC` and `QICu` (Pan, 2001), from
 [`geepack::QIC()`](https://rdrr.io/pkg/geepack/man/QIC.html); `"all"`
 adds `CIC`. GEE models have no likelihood, so there is no *AIC* or
 likelihood-based *R*^2^.
+
+For generalized least squares models fit with
+[`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html), the default
+metrics are *AIC*, *BIC*, and the residual standard deviation (`Sigma`).
+Nested models are compared with likelihood ratio tests, after models fit
+by REML are refit by maximum likelihood, since REML likelihoods cannot
+compare models with different fixed effects.
 
 For structural equation models and confirmatory factor analyses fit with
 `lavaan` (e.g.,
