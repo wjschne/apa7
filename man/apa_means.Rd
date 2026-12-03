@@ -13,7 +13,8 @@ apa_means(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  labels = NULL
 )
 
 apa_contrasts(
@@ -26,7 +27,8 @@ apa_contrasts(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  labels = NULL
 )
 
 apa_slopes(
@@ -38,7 +40,8 @@ apa_slopes(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  labels = NULL
 )
 }
 \arguments{
@@ -68,8 +71,15 @@ or \code{"Estimate"})}
 defaults are used. The estimate column is named \code{"Estimate"}.}
 
 \item{format_variable_names}{if \code{TRUE} (default), variable names are
-formatted (e.g., \code{"Sepal.Length"} becomes "Sepal Length"). Factor levels
+formatted (e.g., \code{"Sepal.Length"} becomes "Sepal length"). Factor levels
 are shown as they are.}
+
+\item{labels}{named character vector of variable labels, named by the
+variables (e.g., \code{c(negemot = "Negative emotions")}), used as written
+in the table, headings, and note, whether or not other names are
+formatted. They are added to the default labels set with
+\code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
+replace them for the variables they name.}
 
 \item{contrast}{variable whose levels (or values) are compared (e.g.,
 \code{contrast = cyl}), quoted or unquoted. Passed to

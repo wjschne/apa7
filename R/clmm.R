@@ -39,8 +39,10 @@ apa_parameters.clmm <- function(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }

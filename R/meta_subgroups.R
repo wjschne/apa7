@@ -34,6 +34,11 @@
 #'   subgroups
 #' @param transform if `TRUE` (default), estimates computed on a transformed
 #'   scale are shown on their original scale, as in [apa_parameters()]
+#' @param labels named character vector of variable labels, named by the
+#'   variables (e.g., `c(alloc = "Allocation")`); the subgroup variable is
+#'   named by its label, as written, in the header and note. They are added
+#'   to the default labels set with [apa7_defaults()] (`labels`), and replace
+#'   them for the variables they name.
 #'
 #' @returns `apa7_tbl` (tibble)
 #' @references Borenstein, M., Hedges, L. V., Higgins, J. P. T., & Rothstein,
@@ -57,8 +62,10 @@ apa_subgroups <- function(
   fit,
   subgroup,
   tau2 = c("separate", "common"),
-  transform = TRUE
+  transform = TRUE,
+  labels = NULL
 ) {
+  local_call_labels(labels)
   tau2 <- rlang::arg_match(tau2)
   if (!inherits(fit, "rma.uni")) {
     cli::cli_abort(

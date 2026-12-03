@@ -45,8 +45,10 @@ apa_parameters.gam <- function(
   t_with_df = TRUE,
   exponentiate = NULL,
   terms = c("all", "parametric", "smooth"),
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   terms <- rlang::arg_match(terms)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats

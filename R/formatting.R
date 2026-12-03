@@ -1573,6 +1573,9 @@ variable_name_formatter <- function(
   labels = NULL
 ) {
   missing_x <- is.na(x)
+  if (is.null(labels)) {
+    labels <- active_labels()
+  }
   labelled <- label_placeholders(x, labels)
   x <- labelled$x
 
@@ -1703,24 +1706,73 @@ label_placeholders <- function(x, labels) {
 #'
 #' @param labels named character vector of labels given to a table function,
 #'   or `NULL`
-#' @param column_formats [column_formats()] object whose `labels` property
-#'   holds the default labels, or `NULL` for the formats set with
-#'   [apa7_defaults()]
+#' @param column_formats [column_formats()] object given to the table
+#'   function, whose `labels` are added to the labels in effect, or `NULL`
 #' @param arg,call name of the argument and the calling function, for errors
-#' @returns named character vector: the default labels, with the call's
-#'   labels added or replacing them
+#' @returns named character vector: the labels in effect (the defaults, or
+#'   those of an enclosing table function), then those of `column_formats`,
+#'   then the call's labels, each added or replacing the earlier ones
 #' @keywords internal
 #' @noRd
 resolve_labels <- function(labels = NULL, column_formats = NULL, arg = "labels", call = rlang::caller_env()) {
   check_labels(labels, arg = arg, call = call)
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
-  out <- column_formats@labels
-  if (length(labels) > 0) {
-    out[names(labels)] <- labels
+  merge_labels(active_labels(), column_formats, labels)
+}
+
+#' Add labels up: later ones are added or replace earlier ones by variable
+#' @param base named character vector of labels
+#' @param column_formats [column_formats()] object whose labels come next, or
+#'   `NULL`
+#' @param labels named character vector of labels that come last, or `NULL`
+#' @keywords internal
+#' @noRd
+merge_labels <- function(base, column_formats = NULL, labels = NULL) {
+  out <- base
+  for (extra in list(if (!is.null(column_formats)) column_formats@labels, labels)) {
+    if (length(extra) > 0) {
+      out[names(extra)] <- extra
+    }
   }
   out
+}
+
+#' The labels in effect: those of the table function being run, or the
+#' default labels set with [apa7_defaults()] (FMT-9)
+#' @keywords internal
+#' @noRd
+active_labels <- function() {
+  the$call_labels %||% the$column_formats@labels
+}
+
+#' Use the labels of a table function's call until it returns (FMT-9)
+#'
+#' Model tables format names in many helpers, which read the labels in
+#' effect through `active_labels()` (the default of
+#' `variable_name_formatter(labels = )`). This sets them for the calling
+#' function: the labels in effect (or those of `column_formats`, if given),
+#' with the call's `labels` added or replacing them. They are restored when
+#' the calling function returns, so a list method passes its labels to the
+#' methods it calls.
+#' @param labels named character vector of labels given to the table
+#'   function, or `NULL`
+#' @param column_formats [column_formats()] object given to the table
+#'   function, or `NULL`
+#' @param env frame of the table function
+#' @keywords internal
+#' @noRd
+local_call_labels <- function(labels = NULL, column_formats = NULL, env = parent.frame()) {
+  check_labels(labels, call = env)
+  if (is.null(labels) && is.null(column_formats)) {
+    return(invisible(NULL))
+  }
+  old <- the$call_labels
+  the$call_labels <- merge_labels(active_labels(), column_formats, labels)
+  do.call(
+    base::on.exit,
+    list(substitute(the$call_labels <- old, list(old = old)), add = TRUE),
+    envir = env
+  )
+  invisible(NULL)
 }
 
 #' Check a named character vector of labels

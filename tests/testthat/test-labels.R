@@ -85,3 +85,75 @@ test_that("apa_collinearity() names terms by their variables' labels", {
   raw <- apa_collinearity(fit, labels = c(hp = "Horsepower"), format_variable_names = FALSE)
   expect_true("wt:Horsepower" %in% raw$Variable)
 })
+
+# Variable labels in model tables (FMT-9) ----
+
+d_lab <- mtcars
+d_lab$cyl <- factor(d_lab$cyl)
+d_lab$am <- factor(d_lab$am, labels = c("Automatic", "Manual"))
+lab <- c(cyl = "Cylinders", wt = "Weight", mpg = "Miles per gallon", am = "Transmission")
+
+test_that("apa_parameters() names terms by their variables' labels, not factor levels", {
+  fit <- lm(mpg ~ cyl + wt * am, data = d_lab)
+  expect_equal(
+    apa_parameters(fit, labels = lab)$Variable,
+    c("Constant", "Cylinders–6", "Cylinders–8", "Weight", "Transmission–Manual",
+      "Weight × Transmission–Manual")
+  )
+  # The call's labels last only for the call
+  expect_length(apa7:::active_labels(), 0)
+})
+
+test_that("default labels reach model tables, and the call's labels override them", {
+  local_labels(c(wt = "Weight", cyl = "Cylinders"))
+  fit <- lm(mpg ~ cyl + wt, data = d_lab)
+  expect_equal(apa_parameters(fit)$Variable, c("Constant", "Cylinders–6", "Cylinders–8", "Weight"))
+  expect_equal(
+    apa_parameters(fit, labels = c(wt = "Weight (1000 lbs)"))$Variable[4],
+    "Weight (1000 lbs)"
+  )
+  expect_equal(apa7:::active_labels(), c(wt = "Weight", cyl = "Cylinders"))
+})
+
+test_that("lists of models pass their labels to each model", {
+  models <- list(A = lm(mpg ~ wt, data = d_lab), B = lm(mpg ~ wt + cyl, data = d_lab))
+  v <- apa_parameters(models, labels = lab)$Variable
+  expect_true(all(c("Weight", "Cylinders–6") %in% v))
+  expect_false("Wt" %in% v)
+})
+
+test_that("apa_anova() names sources by their labels", {
+  fit <- lm(mpg ~ cyl + wt * am, data = d_lab)
+  expect_equal(
+    apa_anova(fit, labels = lab)$Source,
+    c("Cylinders", "Weight", "Transmission", "Weight × Transmission", "Error")
+  )
+})
+
+test_that("apa_means() uses labels in headings and notes, even without formatting", {
+  skip_if_not_installed("modelbased")
+  fit <- lm(mpg ~ cyl + wt + am, data = d_lab)
+  m <- apa_means(fit, by = am, labels = lab)
+  expect_equal(colnames(m)[1], "Transmission")
+  expect_match(apa_note(m), "estimated marginal means of Miles per gallon. Weight is held", fixed = TRUE)
+  expect_equal(colnames(apa_means(fit, by = am, labels = lab, format_variable_names = FALSE))[1], "Transmission")
+})
+
+test_that("multivariate models head each outcome with its label", {
+  fit <- lm(cbind(mpg, qsec) ~ wt, data = d_lab)
+  v <- trimws(apa_parameters(fit, labels = lab)$Variable, whitespace = "[\\h\\v]")
+  expect_equal(v[1:4], c("Miles per gallon", "Constant", "Weight", "Qsec"))
+})
+
+test_that("lavaan tables and notes name variables by their labels", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa("visual =~ x1 + x2 + x3", data = lavaan::HolzingerSwineford1939)
+  sem_lab <- c(visual = "Visual ability", x1 = "Visual perception")
+  tbl <- apa_parameters(fit, standardize = FALSE, labels = sem_lab)
+  expect_true(any(grepl("Visual ability → Visual perception", tbl$Parameter, fixed = TRUE)))
+  expect_match(apa_note(tbl), "the loading Visual ability → Visual perception was fixed at 1", fixed = TRUE)
+})
+
+test_that("invalid labels give a clear error in model tables", {
+  expect_error(apa_parameters(lm(mpg ~ wt, d_lab), labels = "Weight"), "named by the variables")
+})

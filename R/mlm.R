@@ -36,8 +36,10 @@ apa_parameters.mlm <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   outcomes = c("rows", "columns"),
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   outcomes <- match.arg(outcomes)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats

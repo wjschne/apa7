@@ -40,8 +40,10 @@ apa_parameters.zeroinfl <- function(
   t_with_df = TRUE,
   exponentiate = TRUE,
   component_headings = TRUE,
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }

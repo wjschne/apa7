@@ -15,6 +15,13 @@
 #' @param starred columns to star with significant *p*-values (e.g., `"F"`)
 #' @param bolded columns to bold, if significant
 #' @param column_formats column_formats object to format columns. If NULL, the default column_formats is used.
+#' @param labels named character vector of variable labels, named by the
+#'   variables (e.g., `c(ses = "Socioeconomic status")`). Each variable is
+#'   named by its label, as written, in the sources (e.g., an interaction of
+#'   `ses` with `grade` becomes "Socioeconomic status × Grade"), headings,
+#'   and note. Factor levels are not labeled. They are added to the default
+#'   labels set with [apa7_defaults()] (`labels`, or the `labels` of
+#'   `column_formats`), and replace them for the variables they name.
 #' @param ... further arguments passed to [parameters::model_parameters()]
 #'
 #' @details
@@ -87,6 +94,7 @@ apa_anova <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
+  labels = NULL,
   ...
 ) {
   UseMethod("apa_anova")
@@ -114,8 +122,10 @@ apa_anova.lm <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   if (inherits(fit, "glm")) {
     cli::cli_abort(c(
       "{.fn apa_anova} makes tables of {.emph F} tests for linear models.",
@@ -168,8 +178,10 @@ apa_anova.aovlist <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   if (anova_ss_type(type) != 1) {
     cli::cli_abort(c(
       "Repeated-measures {.cls aov} models use sequential (Type 1) sums of squares.",
@@ -214,8 +226,10 @@ apa_anova.anova <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   if ("RSS" %in% colnames(fit)) {
     cli::cli_abort(c(
       "This looks like a model comparison (e.g., {.code anova(m1, m2)}).",
@@ -303,8 +317,10 @@ apa_anova.afex_aov <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   # Prevent warnings
   Parameter <- NULL
 
@@ -447,8 +463,10 @@ apa_anova.merMod <- function(
   bolded = NA,
   column_formats = NULL,
   ddf = c("Kenward-Roger", "Satterthwaite"),
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   if (inherits(fit, "glmerMod")) {
     cli::cli_abort(c(
       "{.fn apa_anova} makes tables of {.emph F} tests for linear mixed models.",
@@ -508,8 +526,10 @@ apa_parameters.aov <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   apa_anova(
     fit,
     starred = starred,

@@ -270,9 +270,12 @@ FMT-8 (or shown as they are with `format_variable_names = FALSE`). In model
 terms, each variable name is replaced by its label, and factor levels are
 not (e.g., `ses [High]` with `c(ses = "Socioeconomic status")` gives
 "Socioeconomic status–High"). Notes name variables by the same display
-names. Use `resolve_labels()` and `display_names()` (or
-`variable_name_formatter(labels = )` for terms) rather than looking up
-labels by hand.
+names. Data tables use `resolve_labels()` and `display_names()`. Model
+tables call `local_call_labels(labels, column_formats)` first, which puts
+the call's labels in effect until the function returns;
+`variable_name_formatter()` reads the labels in effect
+(`active_labels()`), so every helper and note that formats names uses
+them. Never look up labels by hand.
 *Why:* a label set once should appear in every table and note.
 ## Table notes and citations
 
@@ -430,10 +433,12 @@ Resolved on 2026-12-02: 19 (CODE-4 order; 11 files in `R/` reordered, one
 commit each, listed in `.git-blame-ignore-revs`; the exceptions for code
 that runs at build time are recorded under CODE-4).
 
+Resolved on 2026-12-03: 21 (`apa_reliability()`, `apa_loadings()`, and the
+`lavaan` tables format names with the `Variable` formatter, FMT-8) and 22
+(every table function that shows variable names takes `labels`, FMT-9).
+
 Open since 2026-12-03 (found while adding variable labels):
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 21 | FMT-8 | The `lavaan` parameter tables (`apa_parameters()`, and fixed loadings in their notes) format names with `lavaan_label()` (underscores to spaces, first letter capitalized) rather than the `Variable` formatter. `apa_reliability()` and `apa_loadings()` were fixed on 2026-12-03 | Use `display_names()` (phase 3 of variable labels) |
-| 22 | FMT-9 | The model tables (`apa_parameters()`, `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()`, and the meta-analysis tables) do not take `labels` yet. The data tables (`apa_descriptives()`, `apa_chisq()`, `apa_cor()`, `apa_htest()`, `apa_reliability()`, `apa_loadings()`, `apa_factor_cor()`, and `apa_collinearity()`) were done on 2026-12-03 | Add `labels` in phase 3 |
 | 23 | ARG-2 | `apa_htest()` has no `format_variable_names`: it always formats names (with the `Parameter` format) | Add `format_variable_names = TRUE`, or record an exception |

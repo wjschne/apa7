@@ -1223,6 +1223,14 @@ apa_flextable <- function(
 #' @param bolded columns whose values are bolded when *p* \eqn{\le}{<=} .05
 #'   (e.g., `"Coefficient"`). `NULL` or `NA` (default) for none.
 #' @param column_formats [column_formats()] object to format columns. If `NULL` (default), the column formats set with [apa7_defaults()].
+#' @param labels named character vector of variable labels, named by the
+#'   variables (e.g., `c(ses = "Socioeconomic status")`). Each variable is
+#'   named by its label, as written, in the terms (e.g., `ses [High]` becomes
+#'   "Socioeconomic status–High", and an interaction with `grade` becomes
+#'   "Socioeconomic status × Grade"), headings, and note. Factor levels are
+#'   not labeled. They are added to the default labels set with
+#'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
+#'   replace them for the variables they name.
 #' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
 #' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, and `clm` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. `ci = .90` sets the confidence level.
 #' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Sigma_robust` for `rlm`, and `QIC` for generalized estimating equations.
@@ -1297,6 +1305,7 @@ apa_parameters <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  labels = NULL,
   ...
 ) {
   UseMethod("apa_parameters")
@@ -1320,8 +1329,10 @@ apa_parameters.lm <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   # Prevent warnings
   Parameter <- Std_Coefficient <- NULL
 
@@ -1385,8 +1396,10 @@ apa_parameters.glm <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   # Prevent warnings
   Parameter <- Std_Coefficient <- Coefficient <- NULL
 
@@ -1474,8 +1487,10 @@ apa_parameters.polr <- function(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   link <- if (fit$method == "logistic") "logit" else fit$method
   apa_parameters_ordinal(
     fit,
@@ -1509,8 +1524,10 @@ apa_parameters.clm <- function(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   apa_parameters_ordinal(
     fit,
     link = as.character(fit$link),
@@ -1562,8 +1579,10 @@ apa_parameters.merMod <- function(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -1682,8 +1701,10 @@ apa_parameters.glmmTMB <- function(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -1861,8 +1882,10 @@ apa_parameters.lme <- function(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   if (inherits(fit, "glmmPQL")) {
     cli::cli_abort(c(
       "{.fn apa_parameters} does not support {.cls glmmPQL} models.",
@@ -1946,8 +1969,10 @@ apa_parameters.list <- function(
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
   performance_layout = c("rows", "columns"),
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   # Prevent warnings
   Model <- NULL
   stop_multivariate_list(fit)

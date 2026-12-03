@@ -102,8 +102,14 @@
 #'   divided by to compute Cohen's *d*. If `NULL` (default), the model's
 #'   residual standard deviation is used (not for mixed models).
 #' @param format_variable_names if `TRUE` (default), variable names are
-#'   formatted (e.g., `"Sepal.Length"` becomes "Sepal Length"). Factor levels
+#'   formatted (e.g., `"Sepal.Length"` becomes "Sepal length"). Factor levels
 #'   are shown as they are.
+#' @param labels named character vector of variable labels, named by the
+#'   variables (e.g., `c(negemot = "Negative emotions")`), used as written
+#'   in the table, headings, and note, whether or not other names are
+#'   formatted. They are added to the default labels set with
+#'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
+#'   replace them for the variables they name.
 #'
 #' @references
 #' Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
@@ -153,8 +159,10 @@ apa_means <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats)
   x <- modelbased_call(fit, "estimate_means", list(by = rlang::enquo(by)), ...)
   modelbased_table(
     x,
@@ -178,8 +186,10 @@ apa_contrasts <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats)
   if (!is.null(effect_size) && !(isTRUE(effect_size) || isFALSE(effect_size))) {
     cli::cli_abort("{.arg effect_size} must be {.code NULL}, {.code TRUE}, or {.code FALSE}.")
   }
@@ -210,8 +220,10 @@ apa_slopes <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats)
   if (!is.null(johnson_neyman) && !(isTRUE(johnson_neyman) || isFALSE(johnson_neyman))) {
     cli::cli_abort("{.arg johnson_neyman} must be {.code NULL}, {.code TRUE}, or {.code FALSE}.")
   }
@@ -709,7 +721,12 @@ modelbased_table <- function(
     if (!is.null(original) && length(v) > 0) {
       v <- ifelse(v %in% names(original), unname(original[v]), v)
     }
-    if (format_variable_names) variable_name_formatter(v) else v
+    # Labels (FMT-9) apply whether or not other names are formatted
+    if (format_variable_names) {
+      variable_name_formatter(v)
+    } else {
+      display_names(v, active_labels(), format = FALSE)
+    }
   }
 
   coef_col <- intersect(

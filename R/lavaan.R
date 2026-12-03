@@ -137,8 +137,10 @@ apa_parameters.lavaan <- function(
   thresholds = FALSE,
   ci = 0.95,
   groups = c("columns", "rows"),
+  labels = NULL,
   ...
 ) {
+  local_call_labels(labels, column_formats)
   rlang::check_installed("lavaan", reason = "for lavaan models.")
   groups <- match.arg(groups)
   if (is.null(column_formats)) {
@@ -668,13 +670,16 @@ lavaan_boot_count <- function(fit, options) {
   sum(stats::complete.cases(draws))
 }
 
-#' Light formatting of lavaan variable names: underscores to spaces, first
-#' letter capitalized (e.g., "visual" to "Visual", "x1" to "X1")
+#' Display names of lavaan variables: their labels (FMT-9), or names
+#' formatted like other variable names (FMT-8; e.g., "visual" to "Visual",
+#' "x1" to "X1")
 #' @keywords internal
 #' @noRd
 lavaan_label <- function(x) {
-  x <- gsub("_", " ", x, fixed = TRUE)
-  paste0(toupper(substring(x, 1, 1)), substring(x, 2))
+  if (length(x) == 0) {
+    return(character(0))
+  }
+  variable_name_formatter(x)
 }
 
 # Parameter table notes ----

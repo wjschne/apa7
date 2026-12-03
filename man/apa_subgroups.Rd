@@ -4,7 +4,13 @@
 \alias{apa_subgroups}
 \title{Subgroup analysis table for a meta-analysis}
 \usage{
-apa_subgroups(fit, subgroup, tau2 = c("separate", "common"), transform = TRUE)
+apa_subgroups(
+  fit,
+  subgroup,
+  tau2 = c("separate", "common"),
+  transform = TRUE,
+  labels = NULL
+)
 }
 \arguments{
 \item{fit}{a meta-analysis without moderators fit with \code{metafor::rma()}}
@@ -20,6 +26,12 @@ subgroups}
 
 \item{transform}{if \code{TRUE} (default), estimates computed on a transformed
 scale are shown on their original scale, as in \code{\link[=apa_parameters]{apa_parameters()}}}
+
+\item{labels}{named character vector of variable labels, named by the
+variables (e.g., \code{c(alloc = "Allocation")}); the subgroup variable is
+named by its label, as written, in the header and note. They are added
+to the default labels set with \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}), and replace
+them for the variables they name.}
 }
 \value{
 \code{apa7_tbl} (tibble)

@@ -41,6 +41,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -53,6 +54,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  labels = NULL,
   ...
 )
 
@@ -63,6 +65,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -73,6 +76,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -83,6 +87,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -95,6 +100,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   component_headings = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -110,6 +116,7 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  labels = NULL,
   ...
 )
 
@@ -123,6 +130,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   terms = c("all", "parametric", "smooth"),
+  labels = NULL,
   ...
 )
 
@@ -136,6 +144,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   terms = c("all", "parametric", "smooth"),
+  labels = NULL,
   ...
 )
 
@@ -149,6 +158,7 @@ apa_parameters(
   exponentiate = NULL,
   ci = 0.95,
   correlation_rows = NULL,
+  labels = NULL,
   ...
 )
 
@@ -165,6 +175,7 @@ apa_parameters(
   thresholds = FALSE,
   ci = 0.95,
   groups = c("columns", "rows"),
+  labels = NULL,
   ...
 )
 
@@ -179,6 +190,7 @@ apa_parameters(
   studies = NULL,
   weights = TRUE,
   transform = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -191,6 +203,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   outcomes = c("rows", "columns"),
+  labels = NULL,
   ...
 )
 
@@ -203,6 +216,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   category_headings = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -215,6 +229,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   component_headings = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -227,6 +242,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   component_headings = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -239,6 +255,7 @@ apa_parameters(
   t_with_df = TRUE,
   se = c("nid", "iid", "ker", "boot"),
   ci = 0.95,
+  labels = NULL,
   ...
 )
 
@@ -252,6 +269,7 @@ apa_parameters(
   se = c("nid", "iid", "ker", "boot"),
   ci = 0.95,
   quantiles = c("columns", "rows"),
+  labels = NULL,
   ...
 )
 
@@ -262,6 +280,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -272,6 +291,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -283,6 +303,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -294,6 +315,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  labels = NULL,
   ...
 )
 
@@ -305,6 +327,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -317,6 +340,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -329,6 +353,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
+  labels = NULL,
   ...
 )
 
@@ -344,6 +369,7 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  labels = NULL,
   ...
 )
 
@@ -359,6 +385,7 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  labels = NULL,
   ...
 )
 
@@ -372,6 +399,7 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  labels = NULL,
   ...
 )
 
@@ -384,6 +412,7 @@ apa_parameters(
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
   performance_layout = c("rows", "columns"),
+  labels = NULL,
   ...
 )
 }
@@ -415,6 +444,15 @@ models, or a named list of models of the same kind (see
 \item{column_formats}{\code{\link[=column_formats]{column_formats()}} object to format columns. If \code{NULL} (default), the column formats set with \code{\link[=apa7_defaults]{apa7_defaults()}}.}
 
 \item{t_with_df}{if \code{TRUE} (default), the \emph{t} column header includes the degrees of freedom (e.g., \emph{t}(29)), and the \emph{df} column is dropped, when all rows have the same \emph{df}. If \code{FALSE}, \emph{t} and \emph{df} are separate columns.}
+
+\item{labels}{named character vector of variable labels, named by the
+variables (e.g., \code{c(ses = "Socioeconomic status")}). Each variable is
+named by its label, as written, in the terms (e.g., \code{ses [High]} becomes
+"Socioeconomic status–High", and an interaction with \code{grade} becomes
+"Socioeconomic status × Grade"), headings, and note. Factor levels are
+not labeled. They are added to the default labels set with
+\code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
+replace them for the variables they name.}
 
 \item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, and \code{clm} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. \code{ci = .90} sets the confidence level.}
 
