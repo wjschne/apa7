@@ -1205,6 +1205,7 @@ apa_flextable <- function(
 #' @param fit a fitted model: `lm`, `glm` (including `MASS::glm.nb`), `aov`,
 #'   `aovlist`, `afex_aov`, ordinal (`MASS::polr`, `ordinal::clm`), mixed
 #'   (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`), generalized
+#'   least squares (`nlme::gls`), generalized
 #'   additive (`mgcv::gam`, `mgcv::bam`), structural equation (`lavaan`),
 #'   meta-analysis (`metafor::rma`), multinomial (`nnet::multinom`),
 #'   zero-inflated and hurdle (`pscl::zeroinfl`, `pscl::hurdle`), beta
@@ -1998,6 +1999,11 @@ apa_parameters.list <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  # The tables of the models know that they are in a list (e.g., so that
+  # their notes leave out values that differ between models)
+  old_in_list <- the$in_model_list
+  the$in_model_list <- TRUE
+  on.exit(the$in_model_list <- old_in_list, add = TRUE)
   # Prevent warnings
   Model <- NULL
   stop_multivariate_list(fit)
@@ -2518,6 +2524,15 @@ apa_performance_comparison <- function(
   if (is_rlm && (is.null(metrics) || any(metrics == "all"))) {
     metrics <- "Sigma_robust"
   }
+  # Generalized least squares: AIC, BIC, and likelihood ratio tests
+  is_gls <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gls")))
+  if (is_gls) {
+    if (is.null(metrics)) {
+      metrics <- c("AIC", "BIC", "Chi2", "df", "p")
+    } else if (any(metrics == "all")) {
+      metrics <- c("AIC", "AICc", "BIC", "Sigma", "Chi2", "df", "p")
+    }
+  }
   # GEE models: QIC and Wald tests of the added terms (no likelihood)
   is_gee <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "geeglm")))
   if (is_gee) {
@@ -2594,6 +2609,10 @@ apa_performance_comparison <- function(
     # (none for GAMs, whose nested tests are not well defined)
     t_nested <- if (is_gam) {
       tibble::tibble(Name = cp$Name, Model = cp$Model)
+    } else if (is_gls) {
+      # From the log-likelihoods of ML refits (REML likelihoods cannot compare
+      # different fixed effects)
+      dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), gls_lr_tests(models))
     } else if (use_lrt) {
       muffle_backtick_warning(performance::test_likelihoodratio(...))
     } else {
@@ -4274,7 +4293,7 @@ has_fixed_dispersion <- function(fit) {
     return(FALSE)
   }
   # Nested mixed models are also compared with likelihood ratio tests
-  if (inherits(fit, c("polr", "clm", "multinom", "zeroinfl", "hurdle", "merMod", "glmmTMB", "lme", "clmm", "coxph", "survreg", "betareg"))) {
+  if (inherits(fit, c("polr", "clm", "multinom", "zeroinfl", "hurdle", "merMod", "glmmTMB", "lme", "gls", "clmm", "coxph", "survreg", "betareg"))) {
     return(TRUE)
   }
   if (!inherits(fit, "glm")) {

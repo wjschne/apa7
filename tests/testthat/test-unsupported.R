@@ -64,10 +64,10 @@ test_that("objects without a table method get a clear error", {
     apa_parameters(structure(list(), class = "notamodel")),
     "has no table for objects of class <notamodel>"
   )
-  skip_if_not_installed("nlme")
-  fit <- nlme::gls(mpg ~ wt, data = mtcars)
+  # Nonlinear least squares: parameters has a method, apa7 has none
+  fit <- stats::nls(mpg ~ a * exp(b * wt), data = mtcars, start = list(a = 40, b = -0.3))
   expect_error(apa_parameters(fit), "easystats packages support this model")
-  expect_error(apa_performance(fit), "performance::model_performance")
+  expect_error(apa_parameters(fit), "parameters::model_parameters", fixed = TRUE)
   # The basic table the error suggests works
   expect_s3_class(
     parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable(),

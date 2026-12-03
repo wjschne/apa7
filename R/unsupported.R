@@ -95,6 +95,7 @@ checked_model_classes <- list(
     geeglm = "geeglm",
     glm = c("glm", "negbin"),
     glmmTMB = "glmmTMB",
+    gls = "gls",
     lavaan = "lavaan",
     lm = "lm",
     lme = "lme",
@@ -118,6 +119,7 @@ checked_model_classes <- list(
     gam = c("gam", "bam"),
     geeglm = "geeglm",
     glm = c("glm", "negbin", "polr", "clm"),
+    gls = "gls",
     lavaan = "lavaan",
     lm = c("lm", "aov"),
     lmrob = "lmrob",
@@ -189,9 +191,16 @@ apa_performance.default <- function(fit, ...) stop_no_method(fit, "apa_performan
 #' @noRd
 stop_no_method <- function(fit, generic, call = rlang::caller_env()) {
   cls <- class(fit)[1]
-  supported <- isTRUE(tryCatch(
-    insight::is_model_supported(fit),
-    error = function(e) FALSE
+  # The easystats function that the fallback uses works for the model (this
+  # runs only when apa7 has no table, so trying it costs nothing otherwise)
+  easystats_fun <- switch(
+    generic,
+    apa_parameters = parameters::model_parameters,
+    apa_performance = performance::model_performance
+  )
+  supported <- !is.null(tryCatch(
+    suppressMessages(suppressWarnings(easystats_fun(fit))),
+    error = function(e) NULL
   ))
   fallback <- switch(
     generic,

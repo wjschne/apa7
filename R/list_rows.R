@@ -32,6 +32,10 @@ list_row_defaults <- function(models) {
   if (all_of_class("gam")) {
     return(list(fit = c("R2", "deltaR2"), test = NULL, extra = "AIC"))
   }
+  # Generalized least squares: likelihood ratio tests (refit by ML) and AIC
+  if (all_of_class("gls")) {
+    return(list(fit = character(0), test = "chisq", extra = "AIC"))
+  }
   if (all_of_class(c("merMod", "glmmTMB", "lme", "clmm"))) {
     return(list(fit = c("R2", "R2_conditional"), test = "chisq", extra = "AIC"))
   }
@@ -94,9 +98,15 @@ pairwise_tests <- function(models, test) {
         w <- gee_wald_tests(models)
         tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
       } else if (test == "chisq") {
-        t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
-          do.call(performance::test_likelihoodratio, unname(models))
-        )))
+        if (all(purrr::map_lgl(models, \(m) inherits(m, "gls")))) {
+          # From the log-likelihoods of ML refits (REML likelihoods cannot
+          # compare different fixed effects)
+          t <- gls_lr_tests(models)
+        } else {
+          t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
+            do.call(performance::test_likelihoodratio, unname(models))
+          )))
+        }
         tibble::tibble(statistic = t$Chi2, df1 = abs(t$df_diff), df2 = NA_real_, p = t$p)
       } else {
         t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
@@ -157,6 +167,9 @@ null_lrt <- function(null_fit, fit) {
   if (inherits(fit, "lme") && identical(fit$method, "REML")) {
     fit <- lme_refit(fit)
   }
+  if (inherits(fit, "gls") && identical(fit$method, "REML")) {
+    fit <- gls_refit(fit)
+  }
   ll1 <- stats::logLik(fit)
   ll0 <- stats::logLik(null_fit)
   chisq <- 2 * (as.numeric(ll1) - as.numeric(ll0))
@@ -216,6 +229,10 @@ stored_null_test <- function(fit, test) {
 #' @keywords internal
 #' @noRd
 null_model <- function(fit) {
+  if (inherits(fit, "gls")) {
+    # By maximum likelihood, with the same correlation and variance structures
+    return(gls_refit(fit, model = stats::update(stats::formula(fit), . ~ 1)))
+  }
   if (inherits(fit, "lme")) {
     # By maximum likelihood, because its fixed effects differ from the model's
     # (null_lrt() refits the model by maximum likelihood, too)

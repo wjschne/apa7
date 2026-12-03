@@ -200,7 +200,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `glmrob`
 - [ ] `glmRob`
 - [ ] `glmx`
-- [ ] `gls`
+- [x] `gls` (done 2026-12-03: coefficients, residual-structure rows and note as for `lme`, AIC/BIC, likelihood ratio tests of ML refits)
 - [ ] `gmnl`
 - [ ] `hglm`
 - [ ] `HLfit`

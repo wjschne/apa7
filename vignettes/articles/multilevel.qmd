@@ -218,6 +218,28 @@ apa_performance_comparison(
 
 Variance functions (the `weights` argument, e.g., `nlme::varIdent(form = ~ 1 | Group)` for a separate residual *SD* in each group) are displayed the same way, with a row for each parameter and a sentence in the note.
 
+## Correlated residuals without random effects
+
+When the question is about the fixed effects alone, the dependence among a participant's measurements can be modeled in the residuals instead of with random effects. Generalized least squares (`nlme::gls`) does this. Here, each participant's residuals have a first-order autoregressive correlation, and the residual *SD* differs between the first and second halves of the study:
+
+```{r}
+#| label: tbl-sleep-gls
+#| tbl-cap: "Generalized Least Squares Model With Autoregressive Residuals"
+d_sleep_gls <- d_sleep |>
+  mutate(Half = factor(Days > 3, labels = c("Days 0-3", "Days 4-7")))
+
+sleep_gls <- nlme::gls(
+  Reaction ~ Days,
+  correlation = nlme::corAR1(form = ~ 1 | Participant),
+  weights = nlme::varIdent(form = ~ 1 | Half),
+  data = d_sleep_gls
+)
+apa_parameters(sleep_gls) |>
+  apa_flextable(note = TRUE)
+```
+
+As in the `lme` table above, the residual *SD*, the residual autocorrelation, and the *SD* ratio of the second half are shown under their own heading, and the note describes the structures. Nested `gls` models in a list, or in `apa_performance_comparison`, are compared with likelihood ratio tests after models fit by REML are refit by maximum likelihood.
+
 # Generalized Linear Mixed Models
 
 `glmer` models are displayed like `glm` models, with exponentiated coefficients (e.g., odds ratios) and *z* tests for the fixed effects.
