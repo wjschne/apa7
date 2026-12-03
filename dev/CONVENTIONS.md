@@ -265,6 +265,10 @@ names the user wrote for display changed them ("1000 Lbs").
 from the `labels` argument of a table function, merged over the default
 labels set with `apa7_defaults(labels = )` (the `labels` property of
 `column_formats()`): the call's labels win for the variables they name.
+Variables that neither names are labeled by their `"label"` attribute
+(e.g., from haven), unless `apa7_defaults(label_attributes = FALSE)`; data
+tables pass their data to `resolve_labels(data = )`, and model tables pass
+the model to `local_call_labels(fit = )`.
 A label is never reformatted. Variables without a label are formatted by
 FMT-8 (or shown as they are with `format_variable_names = FALSE`). In model
 terms, each variable name is replaced by its label, and factor levels are

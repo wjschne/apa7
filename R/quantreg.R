@@ -63,7 +63,7 @@ apa_parameters.rq <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   rlang::check_installed("quantreg", reason = "for quantile regression tables.")
   se <- match.arg(se)
   if (is.null(column_formats)) {
@@ -97,7 +97,7 @@ apa_parameters.rqs <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   rlang::check_installed("quantreg", reason = "for quantile regression tables.")
   se <- match.arg(se)
   quantiles <- match.arg(quantiles)

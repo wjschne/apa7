@@ -171,3 +171,46 @@ test_that("notes formatted after the call still use the call's labels", {
   # apa_note() runs after apa_parameters() has returned
   expect_match(apa_note(tbl), "except Visual ability → Lozenges", fixed = TRUE)
 })
+
+# Label attributes, as in data imported from SPSS (FMT-9) ----
+
+d_attr <- mtcars[, c("mpg", "wt", "hp")]
+attr(d_attr$wt, "label") <- "Weight (1000 lbs)"
+attr(d_attr$hp, "label") <- "Gross horsepower"
+
+test_that("data tables use label attributes for variables no other label names", {
+  expect_equal(
+    sub(", .*$", "", apa_descriptives(d_attr)$Variable),
+    c("Mpg", "Weight (1000 lbs)", "Gross horsepower")
+  )
+  expect_equal(apa_cor(d_attr)$Variable, c("Mpg", "Weight (1000 lbs)", "Gross horsepower"))
+  # The call's labels and the default labels come before the attributes
+  local_labels(c(hp = "Horsepower"))
+  expect_equal(
+    apa_cor(d_attr, labels = c(wt = "Weight"))$Variable,
+    c("Mpg", "Weight", "Horsepower")
+  )
+})
+
+test_that("model tables use the label attributes of the model's data", {
+  fit <- lm(mpg ~ wt * hp, data = d_attr)
+  expect_equal(
+    apa_parameters(fit)$Variable,
+    c("Constant", "Weight (1000 lbs)", "Gross horsepower", "Weight (1000 lbs) × Gross horsepower")
+  )
+  expect_equal(
+    apa_anova(fit, labels = c(hp = "Horsepower"))$Source,
+    c("Weight (1000 lbs)", "Horsepower", "Weight (1000 lbs) × Horsepower", "Error")
+  )
+  # Nothing is left in effect after the call
+  expect_length(apa7:::active_labels(), 0)
+})
+
+test_that("apa7_defaults(label_attributes = FALSE) ignores label attributes", {
+  old <- apa7_defaults(label_attributes = FALSE)
+  withr::defer(do.call(apa7_defaults, old))
+  expect_true(old$label_attributes)
+  expect_equal(apa_cor(d_attr)$Variable, c("Mpg", "Wt", "Hp"))
+  expect_equal(apa_parameters(lm(mpg ~ wt, data = d_attr))$Variable, c("Constant", "Wt"))
+  expect_error(apa7_defaults(label_attributes = "yes"), "TRUE")
+})

@@ -21,6 +21,7 @@ apa7_defaults(
   print = NULL,
   citations = NULL,
   labels = NULL,
+  label_attributes = NULL,
   reset = FALSE
 )
 }
@@ -102,6 +103,12 @@ variables by their labels, as written, including in the terms of models
 argument of a table function adds to them and replaces them for the
 variables it names.}
 
+\item{label_attributes}{if \code{TRUE} (default), variables with a \code{"label"}
+attribute, as in data imported from SPSS, Stata, or SAS with haven, or
+labeled with the labelled package, are named by it, unless \code{labels} or
+the \code{labels} of a table function name them. If \code{FALSE}, the attribute is
+ignored.}
+
 \item{reset}{if \code{TRUE}, reset all defaults (except as specified)}
 }
 \value{
@@ -132,6 +139,7 @@ that runs at the start of every R session, before apa7 is loaded:\tabular{lll}{
    \code{table_width} \tab \code{apa7.table_width} \tab \code{1} \cr
    \code{print} \tab \code{apa7.print} \tab \code{"auto"} \cr
    \code{citations} \tab \code{apa7.citations} \tab \code{"auto"} \cr
+   \code{label_attributes} \tab \code{apa7.label_attributes} \tab \code{TRUE} \cr
 }
 
 

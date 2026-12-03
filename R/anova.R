@@ -125,7 +125,7 @@ apa_anova.lm <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   if (inherits(fit, "glm")) {
     cli::cli_abort(c(
       "{.fn apa_anova} makes tables of {.emph F} tests for linear models.",
@@ -181,7 +181,7 @@ apa_anova.aovlist <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   if (anova_ss_type(type) != 1) {
     cli::cli_abort(c(
       "Repeated-measures {.cls aov} models use sequential (Type 1) sums of squares.",
@@ -229,7 +229,7 @@ apa_anova.anova <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   if ("RSS" %in% colnames(fit)) {
     cli::cli_abort(c(
       "This looks like a model comparison (e.g., {.code anova(m1, m2)}).",
@@ -320,7 +320,7 @@ apa_anova.afex_aov <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   # Prevent warnings
   Parameter <- NULL
 
@@ -466,7 +466,7 @@ apa_anova.merMod <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   if (inherits(fit, "glmerMod")) {
     cli::cli_abort(c(
       "{.fn apa_anova} makes tables of {.emph F} tests for linear mixed models.",
@@ -529,7 +529,7 @@ apa_parameters.aov <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   apa_anova(
     fit,
     starred = starred,

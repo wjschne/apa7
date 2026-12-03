@@ -69,7 +69,7 @@ apa_parameters.geeglm <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   rlang::check_installed("geepack", reason = "for tables of generalized estimating equations.")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats

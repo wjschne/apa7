@@ -243,7 +243,7 @@ apa_htest <- function(
   # Two-group tests share the groups of the grouping variable, and paired
   # tests label the first and second variable of each pair
   # Variables are named by their labels (FMT-9) or formatted names
-  labels <- resolve_labels(labels, column_formats)
+  labels <- resolve_labels(labels, column_formats, data = data)
   name_formatter <- \(v) {
     display_names(v, labels, formatter = column_formats$Parameter@formatter)
   }

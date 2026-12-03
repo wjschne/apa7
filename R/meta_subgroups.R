@@ -65,7 +65,7 @@ apa_subgroups <- function(
   transform = TRUE,
   labels = NULL
 ) {
-  local_call_labels(labels)
+  local_call_labels(labels, fit = fit)
   tau2 <- rlang::arg_match(tau2)
   if (!inherits(fit, "rma.uni")) {
     cli::cli_abort(

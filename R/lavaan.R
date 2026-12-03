@@ -140,7 +140,7 @@ apa_parameters.lavaan <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   rlang::check_installed("lavaan", reason = "for lavaan models.")
   groups <- match.arg(groups)
   if (is.null(column_formats)) {

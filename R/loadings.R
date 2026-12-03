@@ -112,7 +112,7 @@ apa_loadings <- function(
 ) {
   parts <- fa_parts(fit)
   is_cfa <- identical(parts$method, "lavaan")
-  labels <- resolve_labels(labels)
+  labels <- resolve_labels(labels, data = model_data(fit))
   if (is_cfa && missing(min_loading)) {
     # Every loading estimated in a confirmatory model is shown
     min_loading <- NA
@@ -281,7 +281,7 @@ apa_factor_cor <- function(
     factor_columns,
     factor_names,
     identical(parts$method, "lavaan"),
-    resolve_labels(labels)
+    resolve_labels(labels, data = model_data(fit))
   )
   Phi <- Phi[factor_columns, factor_columns, drop = FALSE]
 

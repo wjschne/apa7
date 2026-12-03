@@ -1037,6 +1037,7 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #' | `table_width` | `apa7.table_width` | `1` |
 #' | `print` | `apa7.print` | `"auto"` |
 #' | `citations` | `apa7.citations` | `"auto"` |
+#' | `label_attributes` | `apa7.label_attributes` | `TRUE` |
 #'
 #' `column_formats`, `number_formatter`, `trim_leading_zero`, and `labels`
 #' are objects that need apa7 to be loaded, so they are set only with
@@ -1116,6 +1117,11 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #'   (e.g., `ses [High]` becomes "Socioeconomic status–High"). The `labels`
 #'   argument of a table function adds to them and replaces them for the
 #'   variables it names.
+#' @param label_attributes if `TRUE` (default), variables with a `"label"`
+#'   attribute, as in data imported from SPSS, Stata, or SAS with haven, or
+#'   labeled with the labelled package, are named by it, unless `labels` or
+#'   the `labels` of a table function name them. If `FALSE`, the attribute is
+#'   ignored.
 #' @param reset if `TRUE`, reset all defaults (except as specified)
 #'
 #' @return the previous values of the settings that were changed (all of
@@ -1158,6 +1164,7 @@ apa7_defaults <- function(
   print = NULL,
   citations = NULL,
   labels = NULL,
+  label_attributes = NULL,
   reset = FALSE
 ) {
   previous <- apa7_current_defaults()
@@ -1200,6 +1207,9 @@ apa7_defaults <- function(
     citations_mode(citations)
   }
   check_labels(labels)
+  if (!is.null(label_attributes) && !(isTRUE(label_attributes) || isFALSE(label_attributes))) {
+    cli::cli_abort("{.arg label_attributes} must be {.code TRUE} or {.code FALSE}.")
+  }
 
   if (reset) {
     options(stats::setNames(
@@ -1224,7 +1234,8 @@ apa7_defaults <- function(
     column_width = column_width,
     table_width = table_width,
     print = print,
-    citations = citations
+    citations = citations,
+    label_attributes = label_attributes
   )
   for (name in names(settings)) {
     if (!is.null(settings[[name]])) {
@@ -1257,7 +1268,8 @@ apa7_defaults <- function(
       trim_leading_zero = trim_leading_zero, width_aware_padding = width_aware_padding,
       page_width = page_width, landscape_width = landscape_width,
       column_width = column_width, table_width = table_width,
-      print = print, citations = citations, labels = labels
+      print = print, citations = citations, labels = labels,
+      label_attributes = label_attributes
     )[names(previous)],
     is.null,
     logical(1)
@@ -1718,9 +1730,60 @@ label_placeholders <- function(x, labels) {
 #'   then the call's labels, each added or replacing the earlier ones
 #' @keywords internal
 #' @noRd
-resolve_labels <- function(labels = NULL, column_formats = NULL, arg = "labels", call = rlang::caller_env()) {
+resolve_labels <- function(labels = NULL, column_formats = NULL, data = NULL, arg = "labels", call = rlang::caller_env()) {
   check_labels(labels, arg = arg, call = call)
-  merge_labels(active_labels(), column_formats, labels)
+  merge_labels(with_attribute_labels(active_labels(), data), column_formats, labels)
+}
+
+#' Labels of variables from their "label" attributes (FMT-9)
+#'
+#' Data imported with haven (e.g., from SPSS) or labeled with the labelled
+#' package keep each variable's label in a `"label"` attribute. Unless
+#' `apa7_defaults(label_attributes = FALSE)`, these are the labels of the
+#' variables that no other label names.
+#' @param data data frame, or `NULL`
+#' @returns named character vector of labels
+#' @keywords internal
+#' @noRd
+attribute_labels <- function(data) {
+  if (!isTRUE(getOption("apa7.label_attributes", TRUE)) || !is.data.frame(data) || ncol(data) == 0) {
+    return(character(0))
+  }
+  out <- vapply(data, \(x) {
+    label <- attr(x, "label", exact = TRUE)
+    if (is.character(label) && length(label) == 1 && !is.na(label) && nzchar(trimws(label))) {
+      label
+    } else {
+      NA_character_
+    }
+  }, character(1))
+  out[!is.na(out) & nzchar(names(out))]
+}
+
+#' Labels in effect, with those of the "label" attributes of `data` added for
+#' variables that they do not name
+#' @keywords internal
+#' @noRd
+with_attribute_labels <- function(base, data = NULL) {
+  attr_labels <- attribute_labels(data)
+  if (length(attr_labels) == 0) {
+    return(base)
+  }
+  attr_labels[names(base)] <- base
+  attr_labels
+}
+
+#' The data of a model, for its variables' "label" attributes
+#' @keywords internal
+#' @noRd
+model_data <- function(fit) {
+  if (!isTRUE(getOption("apa7.label_attributes", TRUE)) || is.null(fit) || is.list(fit) && !is.object(fit)) {
+    return(NULL)
+  }
+  tryCatch(
+    suppressWarnings(suppressMessages(insight::get_data(fit, verbose = FALSE))),
+    error = function(e) NULL
+  )
 }
 
 #' Add labels up: later ones are added or replace earlier ones by variable
@@ -1761,16 +1824,23 @@ active_labels <- function() {
 #'   function, or `NULL`
 #' @param column_formats [column_formats()] object given to the table
 #'   function, or `NULL`
+#' @param fit model whose data's `"label"` attributes label variables that
+#'   no other label names, or `NULL`
 #' @param env frame of the table function
 #' @keywords internal
 #' @noRd
-local_call_labels <- function(labels = NULL, column_formats = NULL, env = parent.frame()) {
+local_call_labels <- function(labels = NULL, column_formats = NULL, fit = NULL, env = parent.frame()) {
   check_labels(labels, call = env)
-  if (is.null(labels) && is.null(column_formats)) {
+  data <- model_data(fit)
+  if (is.null(labels) && is.null(column_formats) && length(attribute_labels(data)) == 0) {
     return(invisible(NULL))
   }
   old <- the$call_labels
-  the$call_labels <- merge_labels(active_labels(), column_formats, labels)
+  the$call_labels <- merge_labels(
+    with_attribute_labels(active_labels(), data),
+    column_formats,
+    labels
+  )
   do.call(
     base::on.exit,
     list(substitute(the$call_labels <- old, list(old = old)), add = TRUE),
@@ -2690,7 +2760,8 @@ apa7_option_settings <- list(
   column_width = list(option = "apa7.column_width", default = NA),
   table_width = list(option = "apa7.table_width", default = 1),
   print = list(option = "apa7.print", default = "auto"),
-  citations = list(option = "apa7.citations", default = "auto")
+  citations = list(option = "apa7.citations", default = "auto"),
+  label_attributes = list(option = "apa7.label_attributes", default = TRUE)
 )
 
 #' Current settings, as apa7_defaults() takes them
@@ -2706,7 +2777,8 @@ apa7_current_defaults <- function() {
       trim_leading_zero = the$trim_leading_zero
     ),
     options_now[c("width_aware_padding", "page_width", "landscape_width", "column_width", "table_width", "print", "citations")],
-    list(labels = the$column_formats@labels)
+    list(labels = the$column_formats@labels),
+    options_now["label_attributes"]
   )
 }
 

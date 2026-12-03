@@ -160,6 +160,8 @@ apa_cor(
 )
 ```
 
+Data imported from SPSS, Stata, or SAS with the haven package, or labeled with the labelled package, keep each variable's label in a `"label"` attribute. apa7 uses these labels for variables that the default labels and the `labels` argument do not name, so labels written in SPSS appear in the tables without further work. To ignore them, use `apa7_defaults(label_attributes = FALSE)`.
+
 `apa7_defaults(labels = character(0))` removes the default labels:
 
 ```{r}
@@ -241,6 +243,7 @@ Each of these settings is also an R option
 | table_width         | apa7.table_width         | 1                 |
 | print               | apa7.print               | "auto"            |
 | citations           | apa7.citations           | "auto"            |
+| label_attributes    | apa7.label_attributes    | TRUE              |
 
 For example, to set the default font family:
 

@@ -129,7 +129,7 @@ apa_chisq <- function(
   }
 
   # Labels of the call, merged over the default labels (FMT-9)
-  labels <- resolve_labels(labels)
+  labels <- resolve_labels(labels, data = data)
   label_of <- function(v) display_names(v, labels, format_variable_names)
   levels_of <- function(x) {
     if (is.factor(x)) levels(droplevels(x)) else sort(unique(as.character(x[!is.na(x)])))

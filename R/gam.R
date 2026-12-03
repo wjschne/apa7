@@ -48,7 +48,7 @@ apa_parameters.gam <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   terms <- rlang::arg_match(terms)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats

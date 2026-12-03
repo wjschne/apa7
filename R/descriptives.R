@@ -185,7 +185,7 @@ apa_descriptives <- function(
   }
 
   # Labels of the call, merged over the default labels (FMT-9)
-  labels <- resolve_labels(labels)
+  labels <- resolve_labels(labels, data = data)
   label_of <- function(v) display_names(v, labels, format_variable_names)
   # Values inside combined cells such as "17.15 (3.83)" are not padded
   pct <- function(x) signs::signs(x, accuracy = .1^percent_digits)

@@ -524,7 +524,7 @@ apa_cor <- function(
   # reformatted (FMT-8)
   v_display <- display_names(
     v_names,
-    labels = resolve_labels(labels, column_formats),
+    labels = resolve_labels(labels, column_formats, data = data),
     format = format_variable_names,
     formatter = column_formats$Variable@formatter
   )
@@ -1332,7 +1332,7 @@ apa_parameters.lm <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   # Prevent warnings
   Parameter <- Std_Coefficient <- NULL
 
@@ -1399,7 +1399,7 @@ apa_parameters.glm <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   # Prevent warnings
   Parameter <- Std_Coefficient <- Coefficient <- NULL
 
@@ -1490,7 +1490,7 @@ apa_parameters.polr <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   link <- if (fit$method == "logistic") "logit" else fit$method
   apa_parameters_ordinal(
     fit,
@@ -1527,7 +1527,7 @@ apa_parameters.clm <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   apa_parameters_ordinal(
     fit,
     link = as.character(fit$link),
@@ -1582,7 +1582,7 @@ apa_parameters.merMod <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -1704,7 +1704,7 @@ apa_parameters.glmmTMB <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -1885,7 +1885,7 @@ apa_parameters.lme <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   if (inherits(fit, "glmmPQL")) {
     cli::cli_abort(c(
       "{.fn apa_parameters} does not support {.cls glmmPQL} models.",
@@ -1972,7 +1972,7 @@ apa_parameters.list <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   # Prevent warnings
   Model <- NULL
   stop_multivariate_list(fit)

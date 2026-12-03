@@ -160,7 +160,7 @@ apa_reliability <- function(
 
   # Items and scales are named by their labels (FMT-9) or formatted names
   # (FMT-8), which keep item codes such as "A1" intact
-  labels <- resolve_labels(labels)
+  labels <- resolve_labels(labels, data = data)
   label <- function(x) display_names(x, labels, format_variable_names)
   num <- function(x) align_chr(x, accuracy = .1^digits)
   bounded <- function(x) {

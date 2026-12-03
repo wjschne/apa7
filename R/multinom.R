@@ -47,7 +47,7 @@ apa_parameters.multinom <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }

@@ -162,7 +162,7 @@ apa_means <- function(
   format_variable_names = TRUE,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   x <- modelbased_call(fit, "estimate_means", list(by = rlang::enquo(by)), ...)
   modelbased_table(
     x,
@@ -189,7 +189,7 @@ apa_contrasts <- function(
   format_variable_names = TRUE,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   if (!is.null(effect_size) && !(isTRUE(effect_size) || isFALSE(effect_size))) {
     cli::cli_abort("{.arg effect_size} must be {.code NULL}, {.code TRUE}, or {.code FALSE}.")
   }
@@ -223,7 +223,7 @@ apa_slopes <- function(
   format_variable_names = TRUE,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   if (!is.null(johnson_neyman) && !(isTRUE(johnson_neyman) || isFALSE(johnson_neyman))) {
     cli::cli_abort("{.arg johnson_neyman} must be {.code NULL}, {.code TRUE}, or {.code FALSE}.")
   }

@@ -39,7 +39,7 @@ apa_parameters.mlm <- function(
   ...,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats)
+  local_call_labels(labels, column_formats, fit)
   outcomes <- match.arg(outcomes)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
