@@ -43,7 +43,14 @@ test_that("standardized coefficients match those of each outcome's lm()", {
       stats::lm(stats::reformulate(c("group", "pretest.1"), y), data = d),
       method = "basic"
     )
-    expect_equal(std$Std_Coefficient[std$Response == y], expected$Std_Coefficient, label = y)
+    mine <- std[std$Response == y, ]
+    # The constant's beta is left blank (FMT-10); the others match
+    expect_true(is.na(mine$Std_Coefficient[mine$Parameter == "(Intercept)"]))
+    expect_equal(
+      mine$Std_Coefficient[mine$Parameter != "(Intercept)"],
+      expected$Std_Coefficient[expected$Parameter != "(Intercept)"],
+      label = y
+    )
   }
 })
 

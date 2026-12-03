@@ -65,6 +65,10 @@
 #'   statistics (e.g., `c("Pretest", "Posttest")`). If `NULL` (default), the
 #'   headings are the variable names when there is one pair, and "First" and
 #'   "Second" otherwise.
+#' @param format_variable_names if `TRUE` (default), code-like variable
+#'   names are formatted with the `Parameter` column format (e.g.,
+#'   `life_satisfaction` becomes "Life satisfaction"). Set to `FALSE` to show
+#'   names without labels exactly as they are.
 #' @param labels named character vector of variable labels, named by the
 #'   variables (e.g., `c(bdi = "Depression")`), used as written in the rows,
 #'   headings, and note. They are added to the default labels set with
@@ -168,6 +172,7 @@ apa_htest <- function(
   method = c("pearson", "spearman", "kendall"),
   descriptives = TRUE,
   pair_labels = NULL,
+  format_variable_names = TRUE,
   labels = NULL,
   starred = NA,
   bolded = NA,
@@ -245,7 +250,12 @@ apa_htest <- function(
   # Variables are named by their labels (FMT-9) or formatted names
   labels <- resolve_labels(labels, column_formats, data = data)
   name_formatter <- \(v) {
-    display_names(v, labels, formatter = column_formats$Parameter@formatter)
+    display_names(
+      v,
+      labels,
+      format = format_variable_names,
+      formatter = column_formats$Parameter@formatter
+    )
   }
   groups <- NULL
   if (paired) {

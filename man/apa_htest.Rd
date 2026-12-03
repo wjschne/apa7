@@ -15,6 +15,7 @@ apa_htest(
   method = c("pearson", "spearman", "kendall"),
   descriptives = TRUE,
   pair_labels = NULL,
+  format_variable_names = TRUE,
   labels = NULL,
   starred = NA,
   bolded = NA,
@@ -88,6 +89,11 @@ variable of each pair, used as the headings above their descriptive
 statistics (e.g., \code{c("Pretest", "Posttest")}). If \code{NULL} (default), the
 headings are the variable names when there is one pair, and "First" and
 "Second" otherwise.}
+
+\item{format_variable_names}{if \code{TRUE} (default), code-like variable
+names are formatted with the \code{Parameter} column format (e.g.,
+\code{life_satisfaction} becomes "Life satisfaction"). Set to \code{FALSE} to show
+names without labels exactly as they are.}
 
 \item{labels}{named character vector of variable labels, named by the
 variables (e.g., \code{c(bdi = "Depression")}), used as written in the rows,

@@ -261,6 +261,12 @@ from a capital first letter. Letters and digits stay together (`x1` becomes
 *Why:* stub entries in APA tables are in sentence case, and title-casing
 names the user wrote for display changed them ("1000 Lbs").
 
+**FMT-10: A statistic that is fixed by construction is left blank.** For
+example, the constant's standardized coefficient (*&beta;*) is 0 by
+definition (its column of the model matrix has an *SD* of 0), so its cell is
+empty (`NA`) in every table that shows *&beta;*, rather than ".00".
+*Why:* a value in a cell reads as an estimate.
+
 **FMT-9: A variable's label replaces its name, as written.** Labels come
 from the `labels` argument of a table function, merged over the default
 labels set with `apa7_defaults(labels = )` (the `labels` property of
@@ -443,8 +449,9 @@ Resolved on 2026-12-03: 21 (`apa_reliability()`, `apa_loadings()`, and the
 `lavaan` tables format names with the `Variable` formatter, FMT-8) and 22
 (every table function that shows variable names takes `labels`, FMT-9).
 
-Open since 2026-12-03 (found while adding variable labels):
+Resolved on 2026-12-03: 23 (`apa_htest()` gains `format_variable_names`).
+
+No inconsistencies are open.
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 23 | ARG-2 | `apa_htest()` has no `format_variable_names`: it always formats names (with the `Parameter` format) | Add `format_variable_names = TRUE`, or record an exception |

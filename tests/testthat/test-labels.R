@@ -214,3 +214,33 @@ test_that("apa7_defaults(label_attributes = FALSE) ignores label attributes", {
   expect_equal(apa_parameters(lm(mpg ~ wt, data = d_attr))$Variable, c("Constant", "Wt"))
   expect_error(apa7_defaults(label_attributes = "yes"), "TRUE")
 })
+
+# The constant's beta (FMT-10) and apa_htest() names ----
+
+test_that("the constant's beta is blank in linear, generalized linear, and list tables", {
+  fit <- lm(mpg ~ wt + hp, data = mtcars)
+  beta <- apa_parameters(fit)[["&beta;"]]
+  expect_equal(trimws(beta[1]), "")
+  expect_match(beta[2], ".63", fixed = TRUE)
+  glm_beta <- apa_parameters(
+    glm(mpg ~ wt, data = mtcars),
+    predictor_parameters = c("Parameter", "Coefficient", "Std_Coefficient")
+  )[["&beta;"]]
+  expect_equal(trimws(glm_beta[1]), "")
+  listed <- apa_parameters(list(lm(mpg ~ wt, data = mtcars), fit))
+  expect_equal(trimws(listed[["&beta;"]][listed$Variable == "Constant"]), c("", ""))
+})
+
+test_that("apa_htest() formats names unless format_variable_names = FALSE, and labels apply either way", {
+  d <- data.frame(
+    life_sat = c(5, 6, 7, 8, 9, 6, 4, 5),
+    self_esteem = c(3, 4, 5, 6, 5, 4, 3, 4),
+    group = rep(c("A", "B"), 4)
+  )
+  expect_equal(apa_htest(d, life_sat + self_esteem ~ group)$Variable, c("Life sat", "Self esteem"))
+  expect_equal(
+    apa_htest(d, life_sat + self_esteem ~ group, format_variable_names = FALSE,
+              labels = c(self_esteem = "Self-esteem"))$Variable,
+    c("life_sat", "Self-esteem")
+  )
+})

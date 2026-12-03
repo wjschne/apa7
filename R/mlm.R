@@ -163,6 +163,8 @@ mlm_std_coefficients <- function(fit) {
   y_sd <- apply(y, 2, stats::sd)
   b <- stats::coef(fit)
   std <- sweep(b * x_sd[rownames(b)], 2, y_sd[colnames(b)], "/")
+  # The constant's beta is 0 by construction, so it is left blank (FMT-10)
+  std[rownames(std) == "(Intercept)", ] <- NA
   tibble::tibble(
     Parameter = rep(rownames(b), times = ncol(b)),
     Response = rep(colnames(b), each = nrow(b)),

@@ -1347,6 +1347,10 @@ apa_parameters.lm <- function(
   if ("Std_Coefficient" %in% predictor_parameters) {
     d_std <- parameters::standardise_parameters(fit, method = "basic") |>
       tibble::as_tibble() |>
+      # The constant's beta is 0 by construction, so it is left blank (FMT-10)
+      dplyr::mutate(Std_Coefficient = dplyr::if_else(
+        Parameter == "(Intercept)", NA_real_, Std_Coefficient
+      )) |>
       dplyr::mutate(Parameter = parameters::format_parameters(fit)) |>
       dplyr::select(Parameter, Std_Coefficient)
 
@@ -1430,6 +1434,10 @@ apa_parameters.glm <- function(
   if ("Std_Coefficient" %in% predictor_parameters) {
     d_std <- parameters::standardise_parameters(fit, method = "basic") |>
       tibble::as_tibble() |>
+      # The constant's beta is 0 by construction, so it is left blank (FMT-10)
+      dplyr::mutate(Std_Coefficient = dplyr::if_else(
+        Parameter == "(Intercept)", NA_real_, Std_Coefficient
+      )) |>
       dplyr::mutate(Parameter = parameters::format_parameters(fit)) |>
       dplyr::select(Parameter, Std_Coefficient)
 
