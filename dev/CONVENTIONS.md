@@ -473,9 +473,10 @@ pattern recorded under ARG-2), 15 (*N* in a sentence of its own,
 recorded as NOTE-6; added to `rq`), and 18 (*N* added to the notes of
 `lm`, `glm`, ordinal, `multinom`, mixed, `gam`, and `pscl` models), and 20
 (`apa_cor()` kept names as given, an exception under ARG-2 that FMT-8 ended on 2026-12-02).
-Resolved on 2026-12-02: 19 (CODE-4 order; 11 files in `R/` reordered, one
-commit each, listed in `.git-blame-ignore-revs`; the exceptions for code
-that runs at build time are recorded under CODE-4).
+Resolved on 2026-12-02: 19 (CODE-4 order; 11 files in `R/` reordered in
+one commit that changes nothing else, 9cb473a, listed in
+`.git-blame-ignore-revs`; the exceptions for code that runs at build time
+are recorded under CODE-4).
 
 Resolved on 2026-12-03: 21 (`apa_reliability()`, `apa_loadings()`, and the
 `lavaan` tables format names with the `Variable` formatter, FMT-8) and 22

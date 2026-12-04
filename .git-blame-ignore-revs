@@ -1,0 +1,5 @@
+# Commits that only move code, ignored by `git blame` (GitHub reads this
+# file; locally, run `git config blame.ignoreRevsFile .git-blame-ignore-revs`).
+
+# Reorder files in R/ for CODE-4: exported functions first, sections merged
+9cb473adbd3d98913f155e65da7d71d2ca971176
