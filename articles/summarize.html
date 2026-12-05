@@ -815,7 +815,7 @@
 <p><code>pivot_wider_name_first</code> is like <code><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">tidyr::pivot_wider</a></code>, but it puts the names first (e.g., <code>High_M</code> rather than <code>M_High</code>), so the new columns get a spanner for each name. This makes tables of cell statistics in a factorial design easy to build. In the <code>Moore</code> data set in the carData package <span class="citation" data-cites="mooreRelationshipSourceStatus1971">(<a href="#ref-mooreRelationshipSourceStatus1971" role="doc-biblioref">Moore &amp; Krupat, 1971</a>)</span>, participants made judgments with a partner of low or high status, and the number of times they conformed to their partner’s judgments was recorded. Their authoritarianism was classified as low, medium, or high. Here are the mean, standard deviation, and size of each cell, with a row for each partner status and a spanner for each level of authoritarianism:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d_cells</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Moore.html" class="external-link">Moore</a></span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">d_cells</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://r-forge.r-project.org/projects/car/reference/Moore.html" class="external-link">Moore</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    `Partner Status` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">partner.status</span>,</span>
 <span>                              levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"high"</span><span class="op">)</span>,</span>
@@ -1609,6 +1609,11 @@
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\beta$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
+<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">BF</span></p></td>
+<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">BF~10~</span></p></td>
+<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$BF_{10}$</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">BIC</span></p></td>
 <td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*BIC*</span></p></td>
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$BIC$</span></p></td>
@@ -1779,6 +1784,11 @@
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$edf$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
+<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ELPD</span></p></td>
+<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ELPD</span></p></td>
+<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ELPD</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Epsilon2</span></p></td>
 <td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;epsilon;*^2^</span></p></td>
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\epsilon^2$</span></p></td>
@@ -1787,6 +1797,21 @@
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Epsilon2_partial</span></p></td>
 <td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;epsilon;*^2^~p~</span></p></td>
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\epsilon^2_p$</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ESS</span></p></td>
+<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*ESS*</span></p></td>
+<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$ESS$</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ESS_bulk</span></p></td>
+<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*ESS*~bulk~</span></p></td>
+<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$ESS_{bulk}$</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ESS_tail</span></p></td>
+<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*ESS*~tail~</span></p></td>
+<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$ESS_{tail}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">eta2</span></p></td>
@@ -1859,6 +1884,11 @@
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ICC</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
+<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">LOOIC</span></p></td>
+<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">LOOIC</span></p></td>
+<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">LOOIC</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">m</span></p></td>
 <td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*m*</span></p></td>
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$m$</span></p></td>
@@ -1882,6 +1912,11 @@
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Mean_Square</span></p></td>
 <td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*MS*</span></p></td>
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$MS$</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Median</span></p></td>
+<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*Mdn*</span></p></td>
+<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$Mdn$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">n</span></p></td>
@@ -1927,6 +1962,11 @@
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Parameter</span></p></td>
 <td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></td>
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">pd</span></p></td>
+<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*pd*</span></p></td>
+<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$pd$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">phi</span></p></td>
@@ -1989,6 +2029,11 @@
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$R^2_{\text{marginal}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
+<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Rhat</span></p></td>
+<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R̂*</span></p></td>
+<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\hat{R}$</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">rho</span></p></td>
 <td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;rho;</span></p></td>
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\rho$</span></p></td>
@@ -2002,6 +2047,11 @@
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">RMSEA</span></p></td>
 <td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">RMSEA</span></p></td>
 <td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">RMSEA</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ROPE_Percentage</span></p></td>
+<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">% in ROPE</span></p></td>
+<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">\% in ROPE</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Roy</span></p></td>

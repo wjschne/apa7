@@ -146,6 +146,26 @@
   use likelihood ratio tests, refitting models fit by REML by maximum
   likelihood.
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support Bayesian regression models fit with rstanarm (`stanreg`) and
+  brms (`brmsfit`). Coefficients are shown as posterior medians (*Mdn*)
+  with 95% equal-tailed credible intervals (CrI) and the probability of
+  direction (*pd*); the percentage in the region of practical
+  equivalence, *R̂*, and effective sample sizes can be added.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the model and package, the chains, iterations, and warmup, and
+  each coefficient’s prior, says whether the chains converged (with a
+  warning when they did not), and cites Goodrich et al. (2025) or
+  Bürkner (2017) and Makowski et al. (2019).
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  gives the Bayesian *R*², ELPD, and LOOIC, and lists of models are
+  compared by them, without tests. So far, only the fixed effects of
+  mixed models are shown. New column formats: `Median`, `pd`, `Rhat`,
+  `ESS`, `ESS_tail`, `ESS_bulk`, `ROPE_Percentage`, `BF`, `ELPD`, and
+  `LOOIC`.
+
 ### Table notes and citations
 
 - The notes of

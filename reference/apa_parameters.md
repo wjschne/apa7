@@ -66,6 +66,30 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'stanreg'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Median", "CI", "pd"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'brmsfit'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Median", "CI", "pd"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'betareg'
 apa_parameters(
   fit,
@@ -802,6 +826,23 @@ in `...` (e.g., `effect_size`, `type`) are passed to
 To display regression coefficients instead, refit the model with
 [`stats::lm()`](https://rdrr.io/r/stats/lm.html).
 
+For Bayesian regression models fit with `rstanarm` (`stanreg`) or `brms`
+(`brmsfit`), the table shows each coefficient's posterior median
+(*Mdn*), its 95% equal-tailed credible interval (CrI), and its
+probability of direction (*pd*, the proportion of the posterior with the
+median's sign; Makowski et al., 2019), computed by the parameters and
+bayestestR packages. Add `"ROPE_Percentage"` (the percentage of the
+posterior in the region of practical equivalence), `"Rhat"`,
+`"ESS_tail"`, or `"ESS_bulk"` to `predictor_parameters` to show them.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the model and package, the chains, iterations, and warmup, and the
+prior of each coefficient, says whether the chains converged (all
+\\\hat{R}\\ \\\le\\ 1.01 and tail effective sample sizes \\\ge\\ 400; a
+warning is given when they did not), and gives *N*. Coefficients of
+models with a link function (e.g., logistic regression) are on the link
+scale. Only the fixed effects of mixed models are shown so far, and the
+note says so.
+
 For beta regression models
 ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
 which model outcomes between 0 and 1 (e.g., proportions), the mean model
@@ -1133,6 +1174,19 @@ To ask for support of a model, open an issue at
 <https://github.com/wjschne/apa7/issues>.
 
 ## References
+
+Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models
+using Stan. *Journal of Statistical Software, 80*(1).
+[doi:10.18637/jss.v080.i01](https://doi.org/10.18637/jss.v080.i01)
+
+Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019).
+Indices of effect existence and significance in the Bayesian framework.
+*Frontiers in Psychology, 10*, 2767.
+[doi:10.3389/fpsyg.2019.02767](https://doi.org/10.3389/fpsyg.2019.02767)
+
+Goodrich, B., Gabry, J., Ali, I., & Brilleman, S. (2025). *rstanarm:
+Bayesian applied regression modeling via Stan* (Version 2.32.2)
+\[Computer software\]. <https://mc-stan.org/rstanarm/>
 
 Ferrari, S. L. P., & Cribari-Neto, F. (2004). Beta regression for
 modelling rates and proportions. *Journal of Applied Statistics, 31*(7),

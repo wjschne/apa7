@@ -47,7 +47,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model parameters in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 13 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, and 14 more</small>
       <div class="d-none name"><code>apa_parameters.Rd</code></div>
     </div>
 
@@ -110,6 +110,30 @@
 <span><span class="fu">apa_parameters</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  predictor_parameters <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'stanreg'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Median"</span>, <span class="st">"CI"</span>, <span class="st">"pd"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'brmsfit'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Median"</span>, <span class="st">"CI"</span>, <span class="st">"pd"</span><span class="op">)</span>,</span>
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -715,6 +739,21 @@ starred, and the note defines it. The defaults by kind of model are:</p><table c
 <code>performance_parameters</code> to choose the statistics yourself.</p>
 <p>For <code>glm</code> objects (including <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>), the test statistic is <em>z</em> for families with a fixed dispersion parameter (binomial, Poisson, negative binomial) and <em>t</em> for families with an estimated dispersion parameter (Gaussian, Gamma, inverse Gaussian, quasi families). Whichever statistic applies is displayed. The exponentiated coefficient column (<code>Exp_Coefficient</code>) is labeled <em>OR</em> for logit links, <em>IRR</em> for log links in count models (Poisson, quasi-Poisson, negative binomial), <em>RR</em> for log links in binomial models, and Exp(<em>B</em>) otherwise.</p>
 <p>For <code>aov</code> models (including repeated-measures models with an <code>Error()</code> term) and <code>afex</code> models, <code>apa_parameters()</code> returns the ANOVA table from <code><a href="apa_anova.html">apa_anova()</a></code>. <code>predictor_parameters</code> and <code>t_with_df</code> are ignored, and other arguments in <code>...</code> (e.g., <code>effect_size</code>, <code>type</code>) are passed to <code><a href="apa_anova.html">apa_anova()</a></code>. To display regression coefficients instead, refit the model with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>.</p>
+<p>For Bayesian regression models fit with <code>rstanarm</code> (<code>stanreg</code>) or <code>brms</code>
+(<code>brmsfit</code>), the table shows each coefficient's posterior median (<em>Mdn</em>),
+its 95% equal-tailed credible interval (CrI), and its probability of
+direction (<em>pd</em>, the proportion of the posterior with the median's sign;
+Makowski et al., 2019), computed by the parameters and bayestestR
+packages. Add <code>"ROPE_Percentage"</code> (the percentage of the posterior in the
+region of practical equivalence), <code>"Rhat"</code>, <code>"ESS_tail"</code>, or <code>"ESS_bulk"</code>
+to <code>predictor_parameters</code> to show them. <code><a href="apa_note.html">apa_note()</a></code> names the model and
+package, the chains, iterations, and warmup, and the prior of each
+coefficient, says whether the chains converged (all \(\hat{R}\)
+\(\le\) 1.01 and tail effective sample sizes \(\ge\) 400; a
+warning is given when they did not), and gives <em>N</em>. Coefficients of models
+with a link function (e.g., logistic regression) are on the link scale.
+Only the fixed effects of mixed models are shown so far, and the note
+says so.</p>
 <p>For beta regression models (<code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg</a></code>), which model outcomes
 between 0 and 1 (e.g., proportions), the mean model and the precision
 model (\(\phi\)) are each introduced by a heading row ("Mean model"
@@ -897,7 +936,16 @@ without an apa7 note (<code>parameters::model_parameters(fit) |&gt; apa_format_c
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Ferrari, S. L. P., &amp; Cribari-Neto, F. (2004). Beta regression for
+    <p>Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models
+using Stan. <em>Journal of Statistical Software, 80</em>(1).
+<a href="https://doi.org/10.18637/jss.v080.i01" class="external-link">doi:10.18637/jss.v080.i01</a></p>
+<p>Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., &amp; Lüdecke, D. (2019).
+Indices of effect existence and significance in the Bayesian framework.
+<em>Frontiers in Psychology, 10</em>, 2767. <a href="https://doi.org/10.3389/fpsyg.2019.02767" class="external-link">doi:10.3389/fpsyg.2019.02767</a></p>
+<p>Goodrich, B., Gabry, J., Ali, I., &amp; Brilleman, S. (2025). <em>rstanarm:
+Bayesian applied regression modeling via Stan</em> (Version 2.32.2)
+[Computer software]. <a href="https://mc-stan.org/rstanarm/" class="external-link">https://mc-stan.org/rstanarm/</a></p>
+<p>Ferrari, S. L. P., &amp; Cribari-Neto, F. (2004). Beta regression for
 modelling rates and proportions. <em>Journal of Applied Statistics, 31</em>(7),
 799–815. <a href="https://doi.org/10.1080/0266476042000214501" class="external-link">doi:10.1080/0266476042000214501</a></p>
 <p>Smithson, M., &amp; Verkuilen, J. (2006). A better lemon squeezer?
@@ -1017,6 +1065,25 @@ in Medicine, 11</em>(14–15), 1871–1879. <a href="https://doi.org/10.1002/sim
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant 18.87 7.44   1.56×10^8^   2.53 .01  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Wt       −8.08 3.07   3.09×10^−4^ −2.63 .008 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Hp        0.04 0.02   1.04         2.04 .04  </span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"rstanarm"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">fit_bayes</span> <span class="op">&lt;-</span> <span class="fu">rstanarm</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glm.html" class="external-link">stan_glm</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">hp</span>,</span></span>
+<span class="r-in"><span>    data <span class="op">=</span> <span class="va">mtcars</span>,</span></span>
+<span class="r-in"><span>    chains <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>    iter <span class="op">=</span> <span class="fl">1000</span>,</span></span>
+<span class="r-in"><span>    refresh <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>    seed <span class="op">=</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_parameters</span><span class="op">(</span><span class="va">fit_bayes</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `*Mdn*` `95% CrI`      `*pd*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant 37.24   [33.80, 40.43] 1.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Wt       −3.85   [−5.16, −2.43] 1.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Hp       −0.03   [−0.05, −0.01]  .998 </span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"betareg"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"ReadingSkills"</span>, package <span class="op">=</span> <span class="st">"betareg"</span><span class="op">)</span></span></span>
@@ -1217,7 +1284,7 @@ in Medicine, 11</em>(14–15), 1871–1879. <a href="https://doi.org/10.1002/sim
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"nnet"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"carData"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Womenlf.html" class="external-link">Womenlf</a></span></span></span>
+<span class="r-in"><span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://r-forge.r-project.org/projects/car/reference/Womenlf.html" class="external-link">Womenlf</a></span></span></span>
 <span class="r-in"><span>  <span class="va">d</span><span class="op">$</span><span class="va">partic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/relevel.html" class="external-link">relevel</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">partic</span>, ref <span class="op">=</span> <span class="st">"not.work"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">nnet</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">multinom</a></span><span class="op">(</span><span class="va">partic</span> <span class="op">~</span> <span class="va">hincome</span> <span class="op">+</span> <span class="va">children</span>, data <span class="op">=</span> <span class="va">d</span>, trace <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
@@ -1280,7 +1347,7 @@ in Medicine, 11</em>(14–15), 1871–1879. <a href="https://doi.org/10.1002/sim
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"carData"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="co"># Reported weight by measured weight; one measured weight is a data</span></span></span>
 <span class="r-in"><span>  <span class="co"># entry error (weight and height swapped)</span></span></span>
-<span class="r-in"><span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Davis.html" class="external-link">Davis</a></span></span></span>
+<span class="r-in"><span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://r-forge.r-project.org/projects/car/reference/Davis.html" class="external-link">Davis</a></span></span></span>
 <span class="r-in"><span>  <span class="fu">robustbase</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">lmrob</a></span><span class="op">(</span><span class="va">repwt</span> <span class="op">~</span> <span class="va">weight</span> <span class="op">*</span> <span class="va">sex</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
@@ -1298,7 +1365,7 @@ in Medicine, 11</em>(14–15), 1871–1879. <a href="https://doi.org/10.1002/sim
 <span class="r-in"><span>  <span class="co"># Time to rearrest after release from prison</span></span></span>
 <span class="r-in"><span>  <span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">week</span>, <span class="va">arrest</span><span class="op">)</span> <span class="op">~</span> <span class="va">fin</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">prio</span>,</span></span>
-<span class="r-in"><span>    data <span class="op">=</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Rossi.html" class="external-link">Rossi</a></span></span></span>
+<span class="r-in"><span>    data <span class="op">=</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://r-forge.r-project.org/projects/car/reference/Rossi.html" class="external-link">Rossi</a></span></span></span>
 <span class="r-in"><span>  <span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
@@ -1312,7 +1379,7 @@ in Medicine, 11</em>(14–15), 1871–1879. <a href="https://doi.org/10.1002/sim
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"MASS"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"carData"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="fu">MASS</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">polr</a></span><span class="op">(</span><span class="va">poverty</span> <span class="op">~</span> <span class="va">gender</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/WVS.html" class="external-link">WVS</a></span>, Hess <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">MASS</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">polr</a></span><span class="op">(</span><span class="va">poverty</span> <span class="op">~</span> <span class="va">gender</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://r-forge.r-project.org/projects/car/reference/WVS.html" class="external-link">WVS</a></span>, Hess <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 6</span></span>

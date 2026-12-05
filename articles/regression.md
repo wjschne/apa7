@@ -1128,6 +1128,49 @@ Fit of the Quantile Regressions of ACT Scores
 Lists of quantile regression models are compared by *R*¹ and *AIC*,
 without tests.
 
+## Bayesian Regression
+
+`apa_parameters` makes tables of Bayesian regression models fit with
+rstanarm or brms. Each coefficient’s posterior median is shown with its
+95% equal-tailed credible interval (CrI) and its probability of
+direction (*pd*), the proportion of the posterior that has the sign of
+the median:
+
+``` r
+
+fit_bayes <- rstanarm::stan_glm(
+  ACT ~ age + SATV + SATQ,
+  data = d,
+  chains = 2,
+  iter = 2000,
+  refresh = 0,
+  seed = 1
+)
+apa_parameters(fit_bayes) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | Mdn | 95% CrI | pd |
+|----|----|----|----|
+| Constant | 8.54 | \[6.73, 10.46\] | 1.000 |
+| Age | 0.07 | \[0.04,  0.10\] | 1.000 |
+| SATV | 0.01 | \[0.01,  0.02\] | 1.000 |
+| SATQ | 0.02 | \[0.01,  0.02\] | 1.000 |
+| Note. Estimates are posterior medians from a Bayesian linear regression fit with rstanarm ([Goodrich](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[et](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[al.,](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[2025](#ref-goodrichRstanarmBayesianApplied2025)), with 2 chains of 2,000 iterations (1,000 of them warmup). Priors: Constant ~ Normal(28.55, 12.08); Age ~ Normal(0.00, 1.27); SATV ~ Normal(0.00, 0.11); SATQ ~ Normal(0.00, 0.10). Credible intervals are equal-tailed, and pd is the probability that the coefficient has the sign of its median ([Makowski](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[et](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[al.,](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[2019](#ref-makowskiIndicesEffectExistence2019)). All R̂ ≤ 1.01 and all tail effective sample sizes ≥ 400. N = 687. Mdn = posterior median; CrI = credible interval; pd = probability of direction. |  |  |  |
+
+Table 29
+
+Bayesian Regression of ACT Scores
+
+The note names the model and the sampling, gives each coefficient’s
+prior, and says whether the chains converged (all *R̂* ≤ 1.01 and tail
+effective sample sizes ≥ 400); if they did not, `apa_parameters` warns.
+Add `"ROPE_Percentage"`, `"Rhat"`, or `"ESS_tail"` to
+`predictor_parameters` to show them. `apa_performance` gives the
+Bayesian *R*², the expected log pointwise predictive density (ELPD), and
+the leave-one-out information criterion (LOOIC), and lists of models are
+compared by these statistics.
+
 ## Collinearity
 
 `apa_collinearity` reports the variance inflation factor (*VIF*) and
@@ -1151,7 +1194,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 29
+Table 30
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -1178,7 +1221,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 30
+Table 31
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -1199,7 +1242,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 31
+Table 32
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -1304,7 +1347,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 32
+Table 33
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -1335,7 +1378,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 33
+Table 34
 
 Logistic Regression With a Generated Note
 
@@ -1464,6 +1507,10 @@ Fox, J., & Monette, G. (1992). Generalized collinearity diagnostics.
 *Journal of the American Statistical Association*, *87*(417), 178–183.
 <https://doi.org/10.1080/01621459.1992.10475190>
 
+Goodrich, B., Gabry, J., Ali, I., & Brilleman, S. (2025). *Rstanarm:
+Bayesian applied regression modeling via Stan* (Version 2.32.2)
+\[Computer software\]. <https://mc-stan.org/rstanarm/>
+
 Hendricks, W., & Koenker, R. (1992). Hierarchical spline models for
 conditional quantiles and the demand for electricity. *Journal of the
 American Statistical Association*, *87*(417), 58–68.
@@ -1471,6 +1518,11 @@ American Statistical Association*, *87*(417), 58–68.
 
 Koenker, R., & Bassett, G. (1978). Regression quantiles. *Econometrica*,
 *46*(1), 33–50. <https://doi.org/10.2307/1913643>
+
+Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019).
+Indices of Effect Existence and Significance in the Bayesian Framework.
+*Frontiers in Psychology*, *10*.
+<https://doi.org/10.3389/fpsyg.2019.02767>
 
 Revelle, W. (2026). *psych: Procedures for psychological, psychometric,
 and personality research* (Version 2.6.9) \[Computer software\].

@@ -9,6 +9,12 @@ Fit indices of lavaan models
 ``` r
 apa_performance(fit, metrics = c("R2", "Sigma"), column_formats = NULL)
 
+# S3 method for class 'stanreg'
+apa_performance(fit, metrics = c("R2", "ELPD", "LOOIC"), column_formats = NULL)
+
+# S3 method for class 'brmsfit'
+apa_performance(fit, metrics = c("R2", "ELPD", "LOOIC"), column_formats = NULL)
+
 # S3 method for class 'betareg'
 apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
 
@@ -160,6 +166,13 @@ apa_performance(fit, metrics = NULL, column_formats = NULL)
 `apa7_tbl` (tibble)
 
 ## Details
+
+For Bayesian regression models (`rstanarm` and `brms`), the default
+metrics are the Bayesian *R*^2^, the expected log pointwise predictive
+density (`ELPD`), and the leave-one-out information criterion (`LOOIC`),
+from
+[`performance::model_performance()`](https://easystats.github.io/performance/reference/model_performance.html).
+Lists of these models are compared by these statistics, without tests.
 
 For beta regression models
 ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),

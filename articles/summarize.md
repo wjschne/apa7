@@ -685,6 +685,7 @@ column_formats()@get_tibble |>
 | b | \*b\* | \$b\$ |
 | B | \*B\* | \$B\$ |
 | beta | &beta; | \$\beta\$ |
+| BF | BF~10~ | \$BF\_{10}\$ |
 | BIC | \*BIC\* | \$BIC\$ |
 | BIC_wt | \*BIC\* weight | \$BIC\$ weight |
 | BICc | \*BICc\* | \$BICc\$ |
@@ -719,8 +720,12 @@ column_formats()@get_tibble |>
 | df_diff | &Delta;\*df\* | \$\Delta df\$ |
 | df_error | \*df\* | \$df\$ |
 | edf | \*edf\* | \$edf\$ |
+| ELPD | ELPD | ELPD |
 | Epsilon2 | \*&epsilon;\*^2^ | \$\epsilon^2\$ |
 | Epsilon2_partial | \*&epsilon;\*^2^~p~ | \$\epsilon^2_p\$ |
+| ESS | \*ESS\* | \$ESS\$ |
+| ESS_bulk | \*ESS\*~bulk~ | \$ESS\_{bulk}\$ |
+| ESS_tail | \*ESS\*~tail~ | \$ESS\_{tail}\$ |
 | eta2 | \*&eta;\*^2^ | \$\eta^2\$ |
 | Eta2 | \*&eta;\*^2^ | \$\eta^2\$ |
 | Eta2_generalized | \*&eta;\*^2^~G~ | \$\eta^2_G\$ |
@@ -735,11 +740,13 @@ column_formats()@get_tibble |>
 | Hedges_g | Hedges' \*g\* | Hedges' \$g\$ |
 | Hotelling_Lawley | \*T\* | \$T\$ |
 | ICC | ICC | ICC |
+| LOOIC | LOOIC | LOOIC |
 | m | \*m\* | \$m\$ |
 | M | \*M\* | \$M\$ |
 | Mdn | \*Mdn\* | \$Mdn\$ |
 | Mean | \*Mean\* | \$Mean\$ |
 | Mean_Square | \*MS\* | \$MS\$ |
+| Median | \*Mdn\* | \$Mdn\$ |
 | n | \*n\* | \$n\$ |
 | N | \*N\* | \$N\$ |
 | NFI | NFI | NFI |
@@ -749,6 +756,7 @@ column_formats()@get_tibble |>
 | p | \*p\* | \$p\$ |
 | p_Chi2 | \*p\* | \$p\$ |
 | Parameter | Variable | Variable |
+| pd | \*pd\* | \$pd\$ |
 | phi | &phi; | \$\phi\$ |
 | Phi | &Phi; | \$\Phi\$ |
 | Pillai | \*V\* | \$V\$ |
@@ -761,9 +769,11 @@ column_formats()@get_tibble |>
 | R2_adjusted | adj\*R\*^2^ | \$\text{adj}R^2\$ |
 | R2_conditional | \*R\*^2^~conditional~ | \$R^2\_{\text{conditional}}\$ |
 | R2_marginal | \*R\*^2^~marginal~ | \$R^2\_{\text{marginal}}\$ |
+| Rhat | \*R̂\* | \$\hat{R}\$ |
 | rho | &rho; | \$\rho\$ |
 | RMSE | \*RMSE\* | \$RMSE\$ |
 | RMSEA | RMSEA | RMSEA |
+| ROPE_Percentage | % in ROPE | \\ in ROPE |
 | Roy | \*&Theta;\* | \$\Theta\$ |
 | s | \*s\* | \$s\$ |
 | SD | \*SD\* | \$SD\$ |
