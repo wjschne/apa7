@@ -231,9 +231,11 @@ apa_parameters.medsens <- function(
     `Residual *R*^2^ product` = bounded(rows$R2_residual),
     `Total *R*^2^ product` = bounded(rows$R2_total)
   )
+  # The note record (RET-2); apa_note() writes the sentences
   attr(d, "apa_note") <- list(
-    table = "sentences",
-    sentences = medsens_note_sentences(fit, any(is.na(rows$rho)))
+    table = "medsens",
+    rho_by = fit$rho.by,
+    any_missing = any(is.na(rows$rho))
   )
   attr(d, "no_format_columns") <- colnames(d)
   as_apa7_tbl(labels_formatted(d))
@@ -266,11 +268,11 @@ medsens_rows <- function(fit) {
   dplyr::bind_rows(rows)
 }
 
-#' Note sentences of a sensitivity table
+#' Note sentences of a sensitivity table, from its note record
 #' @keywords internal
 #' @noRd
-medsens_note_sentences <- function(fit, any_missing = FALSE) {
-  grid <- if (length(fit$rho.by) == 1) sub("^0", "", format(fit$rho.by)) else NULL
+medsens_note_sentences <- function(record) {
+  grid <- if (length(record$rho_by) == 1) sub("^0", "", format(record$rho_by)) else NULL
   c(
     paste0(
       "Values are those at which the effect would be 0 if an unmeasured variable confounded the mediator and the outcome ",
@@ -285,7 +287,7 @@ medsens_note_sentences <- function(fit, any_missing = FALSE) {
     if (!is.null(grid)) {
       paste0("The values were found on a grid of *&rho;* in steps of ", grid, ".")
     },
-    if (any_missing) {
+    if (isTRUE(record$any_missing)) {
       "An empty cell means that the effect does not reach 0 anywhere on the grid."
     }
   )

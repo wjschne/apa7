@@ -186,9 +186,9 @@ apa_note <- function(x, collapse = " ", citations = NULL) {
     modelbased = modelbased_note_sentences(record),
     parameters = parameters_note_sentences(record),
     htest = htest_note_sentences(record),
-    htest_stack = record$sentences,
+    htest_stack = htest_stack_note_sentences(record),
     clusters = clusters_note_sentences(record),
-    sentences = record$sentences,
+    medsens = medsens_note_sentences(record),
     fit = fit_note_sentences(record),
     sem = sem_note_sentences(record),
     cli::cli_abort("Unknown table type {.val {record$table}}.") # nocov

@@ -288,15 +288,9 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
     }
   }
 
-  # The note: each kind's sentences (repeats dropped), the definitions of the
-  # effect sizes, and the stars or bold
-  sentences <- unique(unlist(purrr::map(blocks, \(b) {
-    r <- b$record
-    r$abbreviations <- character(0)
-    r$starred <- FALSE
-    r$bolded <- FALSE
-    htest_note_sentences(r)
-  })))
+  # The note record (RET-2): each kind's record, which holds its formatted
+  # names (FMT-9), and the definitions of the effect sizes; apa_note() writes
+  # the sentences
   abbreviations <- unlist(purrr::map(blocks, \(b) b$record$abbreviations))
   abbreviations <- abbreviations[!startsWith(names(abbreviations), "CI")]
   abbreviations <- abbreviations[!duplicated(names(abbreviations))]
@@ -305,13 +299,33 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
   }
   attr(out, "apa_note") <- list(
     table = "htest_stack",
-    sentences = c(
-      sentences,
-      abbreviation_sentence(abbreviations),
-      probability_note_sentences(is_starred, is_bolded)
-    )
+    records = purrr::map(blocks, "record"),
+    abbreviations = abbreviations,
+    starred = is_starred,
+    bolded = is_bolded
   )
   # Every column is already formatted
   attr(out, "no_format_columns") <- colnames(out)
   as_apa7_tbl(labels_formatted(out))
+}
+
+#' Note sentences of a stacked table of hypothesis tests
+#'
+#' Each kind's sentences (repeats dropped), then the definitions of the
+#' effect sizes, and the stars or bold.
+#' @param record note record of a stacked table (`table = "htest_stack"`)
+#' @keywords internal
+#' @noRd
+htest_stack_note_sentences <- function(record) {
+  sentences <- unique(unlist(purrr::map(record$records, \(r) {
+    r$abbreviations <- character(0)
+    r$starred <- FALSE
+    r$bolded <- FALSE
+    htest_note_sentences(r)
+  })))
+  c(
+    sentences,
+    abbreviation_sentence(record$abbreviations),
+    probability_note_sentences(record$starred, record$bolded)
+  )
 }

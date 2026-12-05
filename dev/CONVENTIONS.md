@@ -318,8 +318,10 @@ the call's labels in effect until the function returns;
 `variable_name_formatter()` reads the labels in effect
 (`active_labels()`), so every helper and note that formats names uses
 them. Never look up labels by hand. Format names for notes when the table
-is made and store the formatted text in the `apa_note` attribute: by the
-time `apa_note()` runs, the call's labels are no longer in effect.
+is made and store the formatted names in the note record (RET-2), which
+`apa_note()` turns into sentences: by the time `apa_note()` runs, the
+call's labels are no longer in effect. A table that combines other tables
+(e.g., the stacked `apa_htest()` table) stores their records.
 *Why:* a label set once should appear in every table and note.
 ## Table notes and citations
 
@@ -484,8 +486,11 @@ Resolved on 2026-12-03: 21 (`apa_reliability()`, `apa_loadings()`, and the
 
 Resolved on 2026-12-03: 23 (`apa_htest()` gains `format_variable_names`).
 
-Open since 2026-12-05:
+Resolved on 2026-12-05: 24 (the stacked `apa_htest()` table stores the
+records of its kinds of tests, and the `medsens` table a record of its
+own; `apa_note()` writes their sentences).
+
+No inconsistencies are open.
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 24 | RET-2 | The stacked `apa_htest()` table (`htest_stack`) and the `medsens` table store finished note sentences (`table = "htest_stack"` and `"sentences"`) rather than a record that `apa_note()` turns into sentences. FMT-9 asks for names to be formatted when the table is made, which these tables do by writing whole sentences | Store records with the formatted names (as `apa_clusters()` does) and write the sentences in `apa_note()`, or record an exception for tables that combine the notes of other tables |
