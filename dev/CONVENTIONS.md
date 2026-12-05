@@ -484,7 +484,8 @@ Resolved on 2026-12-03: 21 (`apa_reliability()`, `apa_loadings()`, and the
 
 Resolved on 2026-12-03: 23 (`apa_htest()` gains `format_variable_names`).
 
-No inconsistencies are open.
+Open since 2026-12-05:
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
+| 24 | RET-2 | The stacked `apa_htest()` table (`htest_stack`) and the `medsens` table store finished note sentences (`table = "htest_stack"` and `"sentences"`) rather than a record that `apa_note()` turns into sentences. FMT-9 asks for names to be formatted when the table is made, which these tables do by writing whole sentences | Store records with the formatted names (as `apa_clusters()` does) and write the sentences in `apa_note()`, or record an exception for tables that combine the notes of other tables |

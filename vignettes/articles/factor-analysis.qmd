@@ -374,6 +374,32 @@ apa_loadings(fit_bfi,
   flextable::color(i = 25, j = "Extraversion", color = "firebrick")
 ```
 
+# Cluster Analysis
+
+Factor analysis groups variables; cluster analysis groups people. Here, the 2,800 participants in the `bfi` data are grouped by their scores on the Big Five, scored with `psych::scoreItems` (reverse-keyed items included). `parameters::cluster_analysis` standardizes the scores and finds three clusters with *k*-means clustering, and `apa_clusters` shows each cluster's mean on each trait:
+
+```{r}
+#| label: tbl-clusters
+#| tbl-cap: "Big Five Profiles of Three Clusters"
+big5_scores <- scoreItems(bfi.keys, bfi[1:25], min = 1, max = 6)$scores |>
+  as.data.frame() |>
+  select(
+    Agreeableness = agree,
+    Conscientiousness = conscientious,
+    Extraversion = extraversion,
+    Neuroticism = neuroticism,
+    Openness = openness
+  )
+
+set.seed(1)
+fit_clusters <- parameters::cluster_analysis(big5_scores, n = 3, method = "kmeans")
+
+apa_clusters(fit_clusters) |>
+  apa_flextable(note = TRUE)
+```
+
+The means are *z* scores. The largest cluster is above average on agreeableness, conscientiousness, and extraversion and well below average on neuroticism, a profile often called resilient. The others differ mainly in neuroticism and in agreeableness and conscientiousness. Names can be given with `cluster_names` (e.g., `cluster_names = c("Low agreeableness", "Resilient", "High neuroticism")`). The number of clusters is chosen before the analysis; `parameters::n_clusters` compares methods that suggest it.
+
 # References
 
 ::: {#refs}

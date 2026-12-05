@@ -22,6 +22,7 @@ reference:
       - apa_htest
       - apa_loadings
       - apa_n_factors
+      - apa_clusters
       - apa_means
       - apa_parameters
       - apa_performance

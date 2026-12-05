@@ -11,6 +11,7 @@
 
 ## New table functions
 
+* New `apa_clusters()` makes cluster profile tables from `parameters::cluster_analysis()` (or `parameters::model_parameters()` of a `kmeans()` model): each variable's mean in each cluster, with the cluster's size in its header and optional `cluster_names`. `apa_note()` says whether the means are *z* scores, names the method (*k*-means, hierarchical clustering with its linkage, or partitioning around medoids), and gives the variance the clusters account for (*R*^2^) and *N*. The factor analysis article has an example.
 * `apa_htest()` puts different kinds of tests in one table. Give it a list of formulas named by test (e.g., `apa_htest(d, list(t = mpg + wt ~ am, chisq = vs ~ am, cor = mpg ~ hp))`), or a list of `htest` objects of different kinds (e.g., from `t.test()` and `chisq.test()`), which before gave an error. Each test gets a row, in the order given, with the same columns for every test: the variable, the test (which names its statistic), the statistic, its *df*, *p*, the effect size (named in each row), its value, and its confidence interval. The numbers are those of the tables of one kind of test, `effect_size` applies to the tests it concerns, and `apa_note()` combines the sentences of each kind. Descriptive statistics are left out, since they differ by kind.
 
 ## New models

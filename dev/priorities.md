@@ -89,7 +89,7 @@ Roughly in order of how often they appear in APA-style papers. Models of other c
         8. Not included: `gee::gee` (give a clear error through `unsupported_reasons` if it reaches a wrong method), `geepack::geese` and `ordgee`, `glmtoolbox::glmgee`, and GEE with time-varying weights. `fixest` and `ivreg` stay for later.
       - Effort: about a day, once geepack is installed.
 - [x] Mediation (`mediation::mediate`): ACME, ADE, and total effect with CIs (beyond `lavaan`'s defined parameters). Done 2026-12-03: `apa_parameters.mediate()`, and a Mediation article that also shows the lavaan route; sensitivity analysis (`mediation::medsens()`) done 2026-12-03
-- [ ] Cluster analysis (`parameters::cluster_analysis()`)
+- [x] Cluster analysis (`parameters::cluster_analysis()`): done 2026-12-05, `apa_clusters()`
 - [ ] Bayesian models (`brms`, `rstanarm`) via `bayestestR` (on hold until the other major easystats analyses are supported)
 
 ## Models supported by parameters
@@ -459,7 +459,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [x] Estimated marginal means, contrasts, and simple slopes (post hoc tests, moderation) with `apa_means()`, `apa_contrasts()`, and `apa_slopes()`, from `modelbased::estimate_means()`, `estimate_contrasts()`, and `estimate_slopes()`: means with CIs, differences with adjusted *p*-values, heading rows for other `by` variables
   - [x] Cohen's *d* [CI] for contrasts (residual *SD* of `lm`/`aov` models, or `sd` for mixed models)
   - [x] Johnson–Neyman intervals in the `apa_slopes()` note (exact boundaries for a two-way interaction with a continuous moderator; identity-link models)
-  - [ ] Possible additions: joint and omnibus tests. Done 2026-12-03: Johnson–Neyman intervals for link-function models, on the link scale
+  - [ ] Possible additions: joint and omnibus tests. On hold (2026-12-05) until modelbased fixes its omnibus test: in modelbased 0.19.0, `estimate_contrasts(comparison = "omnibus")` gives the wrong degrees of freedom (e.g., *F*(3, 42) = 0.043 for a three-level factor in a one-factor `lm()`, where the ANOVA gives *F*(2, 42) = 0.065), apparently testing all pairwise differences as if independent. `comparison = "joint"` with `by` (simple-effects tests, one per level of `by`) gives correct *df*; when resumed, consider `joint_test = TRUE` in `apa_contrasts()` and `apa_means()` for those, and point to `apa_anova()` for omnibus tests without `by`. Done 2026-12-03: Johnson–Neyman intervals for link-function models, on the link scale
 - [x] Reliability and item analysis with `apa_reliability()`: item *M*, *SD*, *r*~it~, and α if deleted; scale mean, α [CI], *ω*~total~, and mean inter-item *r*. Computed with `psych`, which covers what `performance`'s `cronbachs_alpha()`, `item_reliability()`, `item_difficulty()`, `item_discrimination()`, `item_intercor()`, and `item_omega()` report and adds the CI of α.
 - [x] Generalized additive models (`mgcv::gam`, `mgcv::bam`): parametric and smooth terms under headings (*edf*, approximate *F* or *&chi;*^2^), adjusted *R*^2^ and deviance explained; lists compared by *R*^2^ and *AIC*
 - [x] Collinearity diagnostics with `apa_collinearity()`, from `performance::check_collinearity()`: *VIF* [CI] and tolerance for each predictor, generalized *VIF*s, headings for model parts, bolded large *VIF*s
