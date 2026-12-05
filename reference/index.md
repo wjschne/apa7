@@ -26,6 +26,8 @@ Convert objects to flextables
   : Factor loadings table
 - [`apa_n_factors()`](https://wjschne.github.io/apa7/reference/apa_n_factors.md)
   : Factor retention table
+- [`apa_clusters()`](https://wjschne.github.io/apa7/reference/apa_clusters.md)
+  : Cluster profile table
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   : format model parameters in APA style
 - [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)

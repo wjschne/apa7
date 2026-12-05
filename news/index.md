@@ -66,6 +66,20 @@
 
 ### New table functions
 
+- New
+  [`apa_clusters()`](https://wjschne.github.io/apa7/reference/apa_clusters.md)
+  makes cluster profile tables from
+  [`parameters::cluster_analysis()`](https://easystats.github.io/parameters/reference/cluster_analysis.html)
+  (or
+  [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html)
+  of a [`kmeans()`](https://rdrr.io/r/stats/kmeans.html) model): each
+  variable’s mean in each cluster, with the cluster’s size in its header
+  and optional `cluster_names`.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  says whether the means are *z* scores, names the method (*k*-means,
+  hierarchical clustering with its linkage, or partitioning around
+  medoids), and gives the variance the clusters account for (*R*²) and
+  *N*. The factor analysis article has an example.
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   puts different kinds of tests in one table. Give it a list of formulas
   named by test (e.g.,

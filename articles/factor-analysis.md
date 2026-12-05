@@ -980,6 +980,59 @@ Table 17
 
 Factor Loadings and Variance Explained
 
+## Cluster Analysis
+
+Factor analysis groups variables; cluster analysis groups people. Here,
+the 2,800 participants in the `bfi` data are grouped by their scores on
+the Big Five, scored with
+[`psych::scoreItems`](https://rdrr.io/pkg/psych/man/score.items.html)
+(reverse-keyed items included).
+[`parameters::cluster_analysis`](https://easystats.github.io/parameters/reference/cluster_analysis.html)
+standardizes the scores and finds three clusters with *k*-means
+clustering, and `apa_clusters` shows each cluster’s mean on each trait:
+
+``` r
+
+big5_scores <- scoreItems(bfi.keys, bfi[1:25], min = 1, max = 6)$scores |>
+  as.data.frame() |>
+  select(
+    Agreeableness = agree,
+    Conscientiousness = conscientious,
+    Extraversion = extraversion,
+    Neuroticism = neuroticism,
+    Openness = openness
+  )
+
+set.seed(1)
+fit_clusters <- parameters::cluster_analysis(big5_scores, n = 3, method = "kmeans")
+
+apa_clusters(fit_clusters) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | Cluster 1 (n = 930) | Cluster 2 (n = 1090) | Cluster 3 (n = 780) |
+|----|----|----|----|
+| Agreeableness | −0.87 |  0.53 |  0.30 |
+| Conscientiousness | −0.57 |  0.52 | −0.04 |
+| Extraversion | −0.88 |  0.58 |  0.24 |
+| Neuroticism |  0.24 | −0.83 |  0.87 |
+| Openness | −0.56 |  0.27 |  0.30 |
+| Note. Values are the means of each cluster on the standardized variables (z scores). Clusters were found by k-means clustering (k = 3). The clusters account for 33% of the total variance (R2 = .33). N = 2,800. |  |  |  |
+
+Table 18
+
+Big Five Profiles of Three Clusters
+
+The means are *z* scores. The largest cluster is above average on
+agreeableness, conscientiousness, and extraversion and well below
+average on neuroticism, a profile often called resilient. The others
+differ mainly in neuroticism and in agreeableness and conscientiousness.
+Names can be given with `cluster_names` (e.g.,
+`cluster_names = c("Low agreeableness", "Resilient", "High neuroticism")`).
+The number of clusters is chosen before the analysis;
+[`parameters::n_clusters`](https://easystats.github.io/parameters/reference/n_clusters.html)
+compares methods that suggest it.
+
 ## References
 
 Hofmann, R. J. (1978). Complexity and simplicity as objective indices

@@ -3050,7 +3050,7 @@
 <span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_bfi)</span></span>
 <span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>tbl_bfi</span>
 <span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="Principal axis factoring with oblimin rotation. Loadings are pattern coefficients. Loadings smaller than .30 in absolute value are omitted. The largest loading for each variable is in bold. *h*^2^ = communality. Because the factors are correlated, the variance they explain overlaps, and the cumulative proportion is approximate." data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note-written="da7923ed">
+<div id="tbl-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top" data-apa-note="Principal axis factoring with oblimin rotation. Loadings are pattern coefficients. Loadings smaller than .30 in absolute value are omitted. The largest loading for each variable is in bold. *h*^2^ = communality. Because the factors are correlated, the variance they explain overlaps, and the cumulative proportion is approximate." data-apa-note-written="da7923ed">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 15</p>
 </div>
@@ -3820,7 +3820,88 @@
 </figure>
 </div>
 </div>
-</section></section><section class="section level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</section></section><section class="section level2"><h2 id="cluster-analysis">Cluster Analysis<a class="anchor" aria-label="anchor" href="#cluster-analysis"></a>
+</h2>
+<p>Factor analysis groups variables; cluster analysis groups people. Here, the 2,800 participants in the <code>bfi</code> data are grouped by their scores on the Big Five, scored with <code><a href="https://rdrr.io/pkg/psych/man/score.items.html" class="external-link">psych::scoreItems</a></code> (reverse-keyed items included). <code><a href="https://easystats.github.io/parameters/reference/cluster_analysis.html" class="external-link">parameters::cluster_analysis</a></code> standardizes the scores and finds three clusters with <em>k</em>-means clustering, and <code>apa_clusters</code> shows each cluster’s mean on each trait:</p>
+<div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">big5_scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/psych/man/score.items.html" class="external-link">scoreItems</a></span><span class="op">(</span><span class="va">bfi.keys</span>, <span class="va">bfi</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">25</span><span class="op">]</span>, min <span class="op">=</span> <span class="fl">1</span>, max <span class="op">=</span> <span class="fl">6</span><span class="op">)</span><span class="op">$</span><span class="va">scores</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
+<span>    Agreeableness <span class="op">=</span> <span class="va">agree</span>,</span>
+<span>    Conscientiousness <span class="op">=</span> <span class="va">conscientious</span>,</span>
+<span>    Extraversion <span class="op">=</span> <span class="va">extraversion</span>,</span>
+<span>    Neuroticism <span class="op">=</span> <span class="va">neuroticism</span>,</span>
+<span>    Openness <span class="op">=</span> <span class="va">openness</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">fit_clusters</span> <span class="op">&lt;-</span> <span class="fu">parameters</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/parameters/reference/cluster_analysis.html" class="external-link">cluster_analysis</a></span><span class="op">(</span><span class="va">big5_scores</span>, n <span class="op">=</span> <span class="fl">3</span>, method <span class="op">=</span> <span class="st">"kmeans"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/apa_clusters.html">apa_clusters</a></span><span class="op">(</span><span class="va">fit_clusters</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-clusters" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-clusters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 18</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Big Five Profiles of Three Clusters</p>
+</div>
+</figcaption><div aria-describedby="tbl-clusters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-5a61238a{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:41.8pt;padding-right:38.8pt;line-height: 1.442;background-color:transparent;}.cl-7d3672f5{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:45.4pt;padding-right:42.4pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-cd2d69bc{width:1.638in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-377eb4cc{width:1.587in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-afcdf698{width:1.687in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2bcfeb36{width:1.638in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-247f798f{width:1.587in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e7b3f770{width:1.687in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9efd4fa5{width:1.638in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ec6eb9a3{width:1.587in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-eb2973a7{width:1.687in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-37cbdb76{width:1.638in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9bfaa08d{width:1.587in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-700d07f0{width:1.687in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-cd2d69bc"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-377eb4cc"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cluster</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">1</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">=</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">930)</span></p></th>
+<th class="cl-afcdf698"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cluster</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">2</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">=</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">1090)</span></p></th>
+<th class="cl-377eb4cc"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cluster</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">3</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">=</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">780)</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-2bcfeb36"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Agreeableness</span></p></td>
+<td class="cl-247f798f"><p class="cl-5a61238a"><span class="cl-cbf2dfd9">−0.87</span></p></td>
+<td class="cl-e7b3f770"><p class="cl-7d3672f5"><span class="cl-cbf2dfd9"> 0.53</span></p></td>
+<td class="cl-247f798f"><p class="cl-5a61238a"><span class="cl-cbf2dfd9"> 0.30</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-2bcfeb36"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Conscientiousness</span></p></td>
+<td class="cl-247f798f"><p class="cl-5a61238a"><span class="cl-cbf2dfd9">−0.57</span></p></td>
+<td class="cl-e7b3f770"><p class="cl-7d3672f5"><span class="cl-cbf2dfd9"> 0.52</span></p></td>
+<td class="cl-247f798f"><p class="cl-5a61238a"><span class="cl-cbf2dfd9">−0.04</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-2bcfeb36"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Extraversion</span></p></td>
+<td class="cl-247f798f"><p class="cl-5a61238a"><span class="cl-cbf2dfd9">−0.88</span></p></td>
+<td class="cl-e7b3f770"><p class="cl-7d3672f5"><span class="cl-cbf2dfd9"> 0.58</span></p></td>
+<td class="cl-247f798f"><p class="cl-5a61238a"><span class="cl-cbf2dfd9"> 0.24</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-2bcfeb36"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Neuroticism</span></p></td>
+<td class="cl-247f798f"><p class="cl-5a61238a"><span class="cl-cbf2dfd9"> 0.24</span></p></td>
+<td class="cl-e7b3f770"><p class="cl-7d3672f5"><span class="cl-cbf2dfd9">−0.83</span></p></td>
+<td class="cl-247f798f"><p class="cl-5a61238a"><span class="cl-cbf2dfd9"> 0.87</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-9efd4fa5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Openness</span></p></td>
+<td class="cl-ec6eb9a3"><p class="cl-5a61238a"><span class="cl-cbf2dfd9">−0.56</span></p></td>
+<td class="cl-eb2973a7"><p class="cl-7d3672f5"><span class="cl-cbf2dfd9"> 0.27</span></p></td>
+<td class="cl-ec6eb9a3"><p class="cl-5a61238a"><span class="cl-cbf2dfd9"> 0.30</span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="4" class="cl-37cbdb76"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Values</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">means</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">each</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">cluster</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">on</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">standardized</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">variables</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">z</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">scores).</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Clusters</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">were</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">found</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">by</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">k</span><span class="cl-cbf2dfd9">-means</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">clustering</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">k</span><span class="cl-cbf2dfd9"> = 3).</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">The</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">clusters</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">account</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">for</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">33%</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">total</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">variance</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-cbf2dfd9"> = .33).</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">N</span><span class="cl-cbf2dfd9"> = 2,800.</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>The means are <em>z</em> scores. The largest cluster is above average on agreeableness, conscientiousness, and extraversion and well below average on neuroticism, a profile often called resilient. The others differ mainly in neuroticism and in agreeableness and conscientiousness. Names can be given with <code>cluster_names</code> (e.g., <code>cluster_names = c("Low agreeableness", "Resilient", "High neuroticism")</code>). The number of clusters is chosen before the analysis; <code><a href="https://easystats.github.io/parameters/reference/n_clusters.html" class="external-link">parameters::n_clusters</a></code> compares methods that suggest it.</p>
+</div>
+</section><section class="section level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
 <div id="ref-hofmannComplexitySimplicityObjective1978" class="csl-entry" role="listitem">
