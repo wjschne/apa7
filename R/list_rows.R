@@ -20,6 +20,10 @@ list_row_defaults <- function(models) {
   all_of_class <- function(cls) {
     length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, cls)))
   }
+  # Bayesian models: compared by their fit, without tests
+  if (all_of_class(c("stanreg", "brmsfit"))) {
+    return(list(fit = "R2", test = NULL, extra = c("ELPD", "LOOIC")))
+  }
   if (all_of_class("rq")) {
     return(list(fit = "R1", test = NULL, extra = "AIC"))
   }

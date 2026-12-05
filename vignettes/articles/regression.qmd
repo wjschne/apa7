@@ -517,6 +517,29 @@ apa_performance(fit_quantiles)
 
 Lists of quantile regression models are compared by *R*^1^ and *AIC*, without tests.
 
+# Bayesian Regression
+
+`apa_parameters` makes tables of Bayesian regression models fit with rstanarm or brms. Each coefficient's posterior median is shown with its 95% equal-tailed credible interval (CrI) and its probability of direction (*pd*), the proportion of the posterior that has the sign of the median:
+
+```{r}
+#| label: tbl-bayes
+#| tbl-cap: "Bayesian Regression of ACT Scores"
+#| message: false
+#| warning: false
+fit_bayes <- rstanarm::stan_glm(
+  ACT ~ age + SATV + SATQ,
+  data = d,
+  chains = 2,
+  iter = 2000,
+  refresh = 0,
+  seed = 1
+)
+apa_parameters(fit_bayes) |>
+  apa_flextable(note = TRUE)
+```
+
+The note names the model and the sampling, gives each coefficient's prior, and says whether the chains converged (all *R̂* ≤ 1.01 and tail effective sample sizes ≥ 400); if they did not, `apa_parameters` warns. Add `"ROPE_Percentage"`, `"Rhat"`, or `"ESS_tail"` to `predictor_parameters` to show them. `apa_performance` gives the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and the leave-one-out information criterion (LOOIC), and lists of models are compared by these statistics.
+
 # Collinearity
 
 `apa_collinearity` reports the variance inflation factor (*VIF*) and tolerance of each predictor, as computed by `performance::check_collinearity`. In the third ACT model above, the two SAT scores are correlated, but not enough to inflate their standard errors much:

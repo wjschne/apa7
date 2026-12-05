@@ -14,6 +14,7 @@ ascorbic
 asis
 autofit
 Bassett
+bayestestR
 BCG
 Bdi
 Begg
@@ -41,8 +42,10 @@ Bollen's
 Borenstein
 Branscombe
 Braun
+brms
 bsicons
 bslib
+Bürkner
 Califf
 camelCase
 carData
@@ -67,6 +70,7 @@ Cov
 Cramer's
 Cramér's
 Cran
+CrI
 Cribari
 Cronbach's
 cyl
@@ -91,6 +95,7 @@ effectsize
 Egger
 Egger's
 Ellemers
+ELPD
 Erlbaum
 et
 Eurosceptic
@@ -160,8 +165,11 @@ lme
 lmer
 lmerTest
 lmerTest's
+LOOIC
 Lupas
+Lüdecke
 Machado
+Makowski
 marginaleffects
 Mazumdar
 Mazumdar's
@@ -225,6 +233,8 @@ Revelle
 RMSEA
 Rosati
 Rothstein
+rstanarm
+R̂
 Salih
 Satorra
 Satterthwaite
@@ -236,6 +246,7 @@ Schmitt
 SelfEsteem
 SentenceCompletion
 setosa
+Shachar
 shinyWidgets
 Sikov
 snakecase

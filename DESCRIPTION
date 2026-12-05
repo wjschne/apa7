@@ -45,6 +45,7 @@ Imports:
 Suggests: 
     afex,
     betareg,
+    brms,
     bsicons,
     bslib,
     car,
@@ -80,6 +81,7 @@ Suggests:
     rclipboard,
     readr,
     rmarkdown,
+    rstanarm,
     sandwich,
     shinyWidgets,
     spelling,

@@ -109,6 +109,8 @@ checked_model_classes <- list(
     rma = c("rma.uni", "rma.mv"),
     rq = "rq",
     rqs = "rqs",
+    stanreg = "stanreg",
+    brmsfit = "brmsfit",
     survreg = "survreg",
     zeroinfl = c("zeroinfl", "hurdle")
   ),
@@ -130,6 +132,8 @@ checked_model_classes <- list(
     rma = c("rma.uni", "rma.mv"),
     rq = "rq",
     rqs = "rqs",
+    stanreg = "stanreg",
+    brmsfit = "brmsfit",
     survreg = "survreg",
     zeroinfl = c("zeroinfl", "hurdle")
   ),

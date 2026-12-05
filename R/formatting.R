@@ -2069,6 +2069,13 @@ the$columns <- list(
     latex = "$\\beta$",
     formatter = the$trim_leading_zero
   ),
+  BF = column_format(
+    name = "BF",
+    header = "BF~10~",
+    latex = "$BF_{10}$",
+    formatter = the$number_formatter,
+    abbreviation = c(BF = "Bayes factor")
+  ),
   BIC = column_format(
     name = "BIC",
     header = "*BIC*",
@@ -2118,6 +2125,48 @@ the$columns <- list(
     header = "*&chi;*^2^",
     latex = "$\\chi^2$",
     formatter = the$number_formatter
+  ),
+  Median = column_format(
+    name = "Median",
+    header = "*Mdn*",
+    latex = "$Mdn$",
+    formatter = the$number_formatter,
+    abbreviation = "posterior median"
+  ),
+  LOOIC = column_format(
+    name = "LOOIC",
+    header = "LOOIC",
+    latex = "LOOIC",
+    formatter = the$number_formatter,
+    abbreviation = "leave-one-out information criterion"
+  ),
+  ESS_tail = column_format(
+    name = "ESS_tail",
+    header = "*ESS*~tail~",
+    latex = "$ESS_{tail}$",
+    formatter = \(x, ...) align_chr(round(x), accuracy = 1),
+    abbreviation = "tail effective sample size"
+  ),
+  ESS_bulk = column_format(
+    name = "ESS_bulk",
+    header = "*ESS*~bulk~",
+    latex = "$ESS_{bulk}$",
+    formatter = \(x, ...) align_chr(round(x), accuracy = 1),
+    abbreviation = "bulk effective sample size"
+  ),
+  ESS = column_format(
+    name = "ESS",
+    header = "*ESS*",
+    latex = "$ESS$",
+    formatter = \(x, ...) align_chr(round(x), accuracy = 1),
+    abbreviation = "effective sample size"
+  ),
+  ELPD = column_format(
+    name = "ELPD",
+    header = "ELPD",
+    latex = "ELPD",
+    formatter = the$number_formatter,
+    abbreviation = "expected log pointwise predictive density (leave-one-out)"
   ),
   p_Chi2 = column_format(
     name = "p_Chi2",
@@ -2455,12 +2504,33 @@ the$columns <- list(
     latex = "Variable",
     formatter = the$variable_name_formatter
   ),
+  pd = column_format(
+    name = "pd",
+    header = "*pd*",
+    latex = "$pd$",
+    formatter = \(x, ...) align_chr(x, accuracy = .001, trim_leading_zeros = TRUE, format_integers = TRUE),
+    abbreviation = "probability of direction"
+  ),
   Pillai = column_format(
     name = "Pillai",
     header = "*V*",
     latex = "$V$",
     formatter = the$number_formatter,
     abbreviation = paste0("Pillai's trace ", cite("pillaiNewTestCriteria1955"))
+  ),
+  ROPE_Percentage = column_format(
+    name = "ROPE_Percentage",
+    header = "% in ROPE",
+    latex = "\\% in ROPE",
+    formatter = \(x, ...) align_chr(100 * x, accuracy = .1, format_integers = TRUE),
+    abbreviation = c(ROPE = "region of practical equivalence")
+  ),
+  Rhat = column_format(
+    name = "Rhat",
+    header = "*R\u0302*",
+    latex = "$\\hat{R}$",
+    formatter = \(x, ...) align_chr(x, accuracy = .01, format_integers = TRUE),
+    abbreviation = "potential scale reduction factor"
   ),
   Wilks = column_format(
     name = "Wilks",

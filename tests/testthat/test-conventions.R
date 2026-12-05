@@ -161,6 +161,12 @@ test_that("DOC-5: every method cited in a note is in a help page's references", 
   keys <- keys[keys %in% sub("^@[a-z]+\\{([^,]+),.*$", "\\1", bib)]
   expect_gt(length(keys), 0)
   references <- paste(vapply(rd_db, rd_section, "", "\\references"), collapse = " ")
+  # Keys are written without accents (e.g., burkner for Buerkner with an umlaut)
+  references <- chartr(
+    "àáâäãåèéêëìíîïòóôöõùúûüýñç",
+    "aaaaaaeeeeiiiiooooouuuuync",
+    references
+  )
   for (k in keys) {
     # The key is the first author's surname, a title word, and the year
     surname <- sub("^([a-z]+).*$", "\\1", k)

@@ -2524,6 +2524,15 @@ apa_performance_comparison <- function(
   if (is_rlm && (is.null(metrics) || any(metrics == "all"))) {
     metrics <- "Sigma_robust"
   }
+  # Bayesian models: R2, ELPD, and LOOIC, without tests
+  is_bayes <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, c("stanreg", "brmsfit"))))
+  if (is_bayes) {
+    if (is.null(metrics)) {
+      metrics <- c("R2", "ELPD", "LOOIC")
+    } else if (any(metrics == "all")) {
+      metrics <- c("R2", "R2_adjusted", "ELPD", "LOOIC", "WAIC", "RMSE", "Sigma")
+    }
+  }
   # Generalized least squares: AIC, BIC, and likelihood ratio tests
   is_gls <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gls")))
   if (is_gls) {
@@ -2607,7 +2616,7 @@ apa_performance_comparison <- function(
 
     # Likelihood ratio tests for fixed-dispersion GLMs, F tests otherwise
     # (none for GAMs, whose nested tests are not well defined)
-    t_nested <- if (is_gam) {
+    t_nested <- if (is_gam || is_bayes) {
       tibble::tibble(Name = cp$Name, Model = cp$Model)
     } else if (is_gls) {
       # From the log-likelihoods of ML refits (REML likelihoods cannot compare

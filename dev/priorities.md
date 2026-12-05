@@ -90,7 +90,7 @@ Roughly in order of how often they appear in APA-style papers. Models of other c
       - Effort: about a day, once geepack is installed.
 - [x] Mediation (`mediation::mediate`): ACME, ADE, and total effect with CIs (beyond `lavaan`'s defined parameters). Done 2026-12-03: `apa_parameters.mediate()`, and a Mediation article that also shows the lavaan route; sensitivity analysis (`mediation::medsens()`) done 2026-12-03
 - [x] Cluster analysis (`parameters::cluster_analysis()`): done 2026-12-05, `apa_clusters()`
-- [ ] Bayesian models (`brms`, `rstanarm`) via `bayestestR` (on hold until the other major easystats analyses are supported)
+- [ ] Bayesian models (`brms`, `rstanarm`) via `bayestestR`. Stage 1 done 2026-12-05: `apa_parameters()` and `apa_performance()` for `stanreg` and `brmsfit` (posterior medians, ETI credible intervals, *pd*; note with sampling, priors, and convergence), lists and comparisons by *R*^2^, ELPD, and LOOIC. Next: mixed models (random effects), differences in ELPD (`loo::loo_compare()`) in comparisons, exponentiated coefficients for logit and log links, and `BayesFactor` objects. brms does not compile models on the development machine (rstan 2.32 with Rtools 4.5; try the cmdstanr backend), so its tests skip there
 
 ## Models supported by parameters
 
