@@ -28,7 +28,9 @@ apa_htest(
 object from \code{\link[stats:t.test]{stats::t.test()}}, \code{\link[stats:wilcox.test]{stats::wilcox.test()}}, \code{\link[stats:cor.test]{stats::cor.test()}},
 or \code{\link[stats:chisq.test]{stats::chisq.test()}}, or a list of such objects (named lists label
 the rows). Objects of different kinds give one table of different tests
-(see \strong{Different tests in one table}). See \strong{Test results}.}
+(see \strong{Different tests in one table}). See \strong{Test results}. Also
+Bayes factor tests from the BayesFactor package, or a list of them (see
+\strong{Bayes factors}).}
 
 \item{formula}{two-sided formula with outcome variables on the left and a
 grouping or predictor variable on the right. Several outcomes are joined
@@ -191,6 +193,27 @@ The rows are labeled by the list's names or, if unnamed, by the objects'
 data names (e.g., "mpg by am"). The table has no descriptive statistics.
 }
 
+\section{Bayes factors}{
+
+Results of \code{\link[BayesFactor:ttestBF]{BayesFactor::ttestBF()}} (independent groups, one sample, or
+paired), \code{\link[BayesFactor:correlationBF]{BayesFactor::correlationBF()}}, \code{\link[BayesFactor:proportionBF]{BayesFactor::proportionBF()}},
+and \code{\link[BayesFactor:contingencyTableBF]{BayesFactor::contingencyTableBF()}}, or a list of results of one of
+these kinds, give a table with a row for each test: the posterior median
+of the effect (the standardized effect size \eqn{\delta}{delta}, the
+correlation \eqn{\rho}{rho}, or the proportion), its equal-tailed credible
+interval (\code{ci}), and the Bayes factor of the alternative over the null
+hypothesis (BF~10~). Contingency tables show only the Bayes factor. The
+posterior is summarized from 10,000 draws, so set a seed (e.g.,
+\code{set.seed(1)}) for reproducible values. \code{\link[=apa_note]{apa_note()}} names the prior and
+its scale, and says when the alternative is one-sided (\code{nullInterval};
+the interval's Bayes factor is shown). Rows are labeled by the list's
+names, by the object's name, or "Test 1", "Test 2", and so on. Results that
+compare several models (e.g., \code{\link[BayesFactor:anovaBF]{BayesFactor::anovaBF()}} and
+\code{\link[BayesFactor:regressionBF]{BayesFactor::regressionBF()}}) give an error; for Bayesian regression and
+ANOVA tables, fit the model with rstanarm or brms and use
+\code{\link[=apa_parameters]{apa_parameters()}}.
+}
+
 \examples{
 # Welch's t tests with Cohen's d
 d <- mtcars
@@ -235,9 +258,34 @@ tbl_mixed <- apa_htest(d, list(
 ))
 tbl_mixed
 apa_note(tbl_mixed)
+
+# Bayes factors
+\donttest{
+if (requireNamespace("BayesFactor", quietly = TRUE)) {
+  set.seed(1)
+  apa_htest(list(
+    Weight = BayesFactor::correlationBF(d$mpg, d$wt),
+    Displacement = BayesFactor::correlationBF(d$mpg, d$disp)
+  ))
+}
+}
 }
 \references{
 Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 cumulative science: A practical primer for \emph{t}-tests and ANOVAs. \emph{Frontiers
 in Psychology, 4}, Article 863. \doi{10.3389/fpsyg.2013.00863}
+
+Ly, A., Verhagen, J., & Wagenmakers, E.-J. (2016). Harold Jeffreys's
+default Bayes factor hypothesis tests: Explanation, extension, and
+application in psychology. \emph{Journal of Mathematical Psychology, 72},
+19--32. \doi{10.1016/j.jmp.2015.06.004}
+
+Morey, R. D., & Rouder, J. N. (2026). \emph{BayesFactor: Computation of Bayes
+factors for common designs} (Version 0.9.12-4.8) [Computer software].
+\url{https://richarddmorey.github.io/BayesFactor/}
+
+Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., & Iverson, G.
+(2009). Bayesian \emph{t} tests for accepting and rejecting the null
+hypothesis. \emph{Psychonomic Bulletin & Review, 16}(2), 225--237.
+\doi{10.3758/PBR.16.2.225}
 }

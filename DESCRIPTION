@@ -19,6 +19,7 @@ BugReports: https://github.com/wjschne/apa7/issues
 Depends: 
     R (>= 4.1.0)
 Imports:
+    bayestestR,
     cli,
     correlation,
     dplyr,
@@ -44,6 +45,7 @@ Imports:
     tidyselect (>= 1.2.0)
 Suggests: 
     afex,
+    BayesFactor,
     betareg,
     brms,
     bsicons,
@@ -61,6 +63,7 @@ Suggests:
     lavaan,
     lme4,
     lmerTest,
+    loo,
     marginaleffects,
     MASS,
     mediation,

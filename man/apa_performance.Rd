@@ -161,8 +161,12 @@ Fit indices of lavaan models
 For Bayesian regression models (\code{rstanarm} and \code{brms}), the default
 metrics are the Bayesian \emph{R}^2^, the expected log pointwise predictive
 density (\code{ELPD}), and the leave-one-out information criterion (\code{LOOIC}),
-from \code{\link[performance:model_performance]{performance::model_performance()}}. Lists of these models are
-compared by these statistics, without tests.
+from \code{\link[performance:model_performance]{performance::model_performance()}}. \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}
+compares these models without tests, by the Bayesian \emph{R}^2^, ELPD, and
+each model's difference in ELPD from the best model (\code{ELPD_diff}, 0 for
+the best model) with its standard error (\code{ELPD_diff_SE}), from
+\code{\link[loo:loo_compare]{loo::loo_compare()}}. A warning is given when some observations have
+Pareto \emph{k} > 0.7, which makes the leave-one-out estimates unreliable.
 
 For beta regression models (\code{betareg::betareg}), \code{R2} is the pseudo-\emph{R}^2^
 of Ferrari and Cribari-Neto (2004): the squared correlation of the linear

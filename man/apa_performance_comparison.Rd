@@ -33,6 +33,8 @@ Robust regression models fit with \code{robustbase::lmrob} are compared with rob
 
 Cox proportional hazards models (\code{survival::coxph}) are compared with likelihood ratio tests, and \code{R2} is Nagelkerke's pseudo-\emph{R}^2^. So are beta regression models (\code{betareg::betareg}), with Ferrari and Cribari-Neto's pseudo-\emph{R}^2^. Quantile regression models (\code{quantreg::rq}) are compared by the Koenker-Machado \emph{R}^1^ and \emph{AIC}, without tests.
 
+Bayesian regression models (\code{rstanarm} and \code{brms}) are compared without tests, by the Bayesian \emph{R}^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (\code{ELPD_diff}, which is 0 for the best model) with its standard error (\code{ELPD_diff_SE}), from \code{\link[loo:loo_compare]{loo::loo_compare()}}.
+
 Parametric survival models (\code{survival::survreg}) are compared like Cox models. Generalized estimating equations (\code{geepack::geeglm}) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's \code{anova()}).
 
 Mixed models (\code{lme4::lmer}, \code{lme4::glmer}, \code{glmmTMB::glmmTMB}, \code{nlme::lme}, and \code{ordinal::clmm}) are compared with likelihood ratio tests. \code{R2} is the marginal \emph{R}^2^ (variance explained by the fixed effects), and by default the conditional \emph{R}^2^ (fixed and random effects) and its change (\code{R2_conditional}, \code{deltaR2_conditional}) are shown too, because adding random effects changes the conditional but not the marginal \emph{R}^2^.

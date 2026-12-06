@@ -538,7 +538,50 @@ apa_parameters(fit_bayes) |>
   apa_flextable(note = TRUE)
 ```
 
-The note names the model and the sampling, gives each coefficient's prior, and says whether the chains converged (all *R̂* ≤ 1.01 and tail effective sample sizes ≥ 400); if they did not, `apa_parameters` warns. Add `"ROPE_Percentage"`, `"Rhat"`, or `"ESS_tail"` to `predictor_parameters` to show them. `apa_performance` gives the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and the leave-one-out information criterion (LOOIC), and lists of models are compared by these statistics.
+The note names the model and the sampling, gives each coefficient's prior, and says whether the chains converged (all *R̂* ≤ 1.01 and tail effective sample sizes ≥ 400); if they did not, `apa_parameters` warns. Add `"ROPE_Percentage"`, `"Rhat"`, or `"ESS_tail"` to `predictor_parameters` to show them. `apa_performance` gives the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and the leave-one-out information criterion (LOOIC). With a logit or log link (e.g., Bayesian logistic regression), the exponentiated medians are shown too (e.g., *OR*).
+
+For Bayesian mixed models, the random effects are shown below the fixed effects as for lme4 models, each standard deviation and correlation with its posterior median and credible interval:
+
+```{r}
+#| label: tbl-bayes-mixed
+#| tbl-cap: "Bayesian Mixed Model of Reaction Times Over Days of Sleep Deprivation"
+#| message: false
+#| warning: false
+fit_bayes_slopes <- rstanarm::stan_glmer(
+  Reaction ~ Days + (Days | Subject),
+  data = lme4::sleepstudy,
+  chains = 2,
+  iter = 2000,
+  refresh = 0,
+  seed = 1
+)
+apa_parameters(fit_bayes_slopes) |>
+  apa_flextable(note = TRUE)
+```
+
+`apa_performance_comparison` compares Bayesian models without tests. Each model's difference in ELPD from the best model (&Delta;ELPD, 0 for the best model) is shown with its standard error, from `loo::loo_compare`. A difference several times its standard error favors the best model:
+
+```{r}
+#| label: tbl-bayes-comparison
+#| tbl-cap: "Comparison of Bayesian Mixed Models of Reaction Times"
+#| message: false
+#| warning: false
+fit_bayes_intercepts <- rstanarm::stan_glmer(
+  Reaction ~ Days + (1 | Subject),
+  data = lme4::sleepstudy,
+  chains = 2,
+  iter = 2000,
+  refresh = 0,
+  seed = 1
+)
+apa_performance_comparison(
+  list(
+    `Random intercepts` = fit_bayes_intercepts,
+    `Random intercepts and slopes` = fit_bayes_slopes
+  )
+) |>
+  apa_flextable()
+```
 
 # Collinearity
 

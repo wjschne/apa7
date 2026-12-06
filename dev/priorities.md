@@ -2,7 +2,7 @@
 
 Working checklist for apa7 development. Check items off (`- [x]`) as they are finished, and add new items under the right section. Keep finished items in place until the next release, then move them to the **Done** section (and to NEWS.md).
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-05
 
 ## Before the next CRAN release
 
@@ -90,11 +90,11 @@ Roughly in order of how often they appear in APA-style papers. Models of other c
       - Effort: about a day, once geepack is installed.
 - [x] Mediation (`mediation::mediate`): ACME, ADE, and total effect with CIs (beyond `lavaan`'s defined parameters). Done 2026-12-03: `apa_parameters.mediate()`, and a Mediation article that also shows the lavaan route; sensitivity analysis (`mediation::medsens()`) done 2026-12-03
 - [x] Cluster analysis (`parameters::cluster_analysis()`): done 2026-12-05, `apa_clusters()`
-- [ ] Bayesian models (`brms`, `rstanarm`) via `bayestestR`. Stage 1 done 2026-12-05: `apa_parameters()` and `apa_performance()` for `stanreg` and `brmsfit` (posterior medians, ETI credible intervals, *pd*; note with sampling, priors, and convergence), lists and comparisons by *R*^2^, ELPD, and LOOIC. Next: mixed models (random effects), differences in ELPD (`loo::loo_compare()`) in comparisons, exponentiated coefficients for logit and log links, and `BayesFactor` objects. brms does not compile models on the development machine (rstan 2.32 with Rtools 4.5; try the cmdstanr backend), so its tests skip there
+- [x] Bayesian models (`brms`, `rstanarm`) via `bayestestR`. Stage 1 done 2026-12-05: `apa_parameters()` and `apa_performance()` for `stanreg` and `brmsfit` (posterior medians, ETI credible intervals, *pd*; note with sampling, priors, and convergence). Stage 2 done 2026-12-05: random effects of mixed models (posterior medians and CrIs of SDs and correlations, from the draws), exponentiated coefficients for logit and log links, differences in ELPD from the best model (`loo::loo_compare()`) in comparisons, and BayesFactor tests in `apa_htest()`. brms tests use the cmdstanr backend when CmdStan is installed (rstan 2.32 cannot compile models on the development machine). Possible later additions: brms priors in the note (parameters reports no priors for brms models), distributional and multivariate brms models, and BayesFactor model comparisons (`anovaBF()`, `regressionBF()`)
 
 ## Models supported by parameters
 
-The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 31 that apa7 supports checked. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
+The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 40 that apa7 supports checked. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
 
 - [ ] `aareg`
 - [x] `afex_aov`: `apa_anova()`, `apa_parameters()`
@@ -116,7 +116,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `betamfx`
 - [ ] `betaor`
 - [x] `betareg`: `apa_parameters()`, `apa_performance()`
-- [ ] `BFBayesFactor`
+- [x] `BFBayesFactor`: `apa_htest()` (*t*, correlation, proportion, and contingency table tests)
 - [ ] `bfsl`
 - [ ] `BGGM`
 - [ ] `bife`
@@ -127,7 +127,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `blrm`
 - [ ] `bracl`
 - [ ] `brglm`
-- [ ] `brmsfit`: Bayesian; on hold
+- [x] `brmsfit`: `apa_parameters()`, `apa_performance()`
 - [ ] `brmultinom`
 - [ ] `btergm`
 - [ ] `censReg`
@@ -321,7 +321,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `speedlm`
 - [ ] `stanfit`
 - [ ] `stanmvreg`
-- [ ] `stanreg`: Bayesian; on hold
+- [x] `stanreg`: `apa_parameters()`, `apa_performance()`
 - [ ] `summary.lm`
 - [ ] `survfit`
 - [x] `survreg`: `apa_parameters()`, `apa_performance()`

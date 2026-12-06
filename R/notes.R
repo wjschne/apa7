@@ -1000,6 +1000,13 @@ model_cluster_sizes <- function(fit) {
     rev(fit$dims$ngrps[seq_len(fit$dims$Q)])
   } else if (inherits(fit, "clmm")) {
     fit$dims$nlev.gf
+  } else if (inherits(fit, "stanreg") && !is.null(fit$glmod)) {
+    vapply(fit$glmod$reTrms$flist, nlevels, integer(1))
+  } else if (inherits(fit, "brmsfit") && NROW(fit$ranef) > 0) {
+    # brms names nested clusters "outer:inner", and lme4 "inner:outer"
+    n <- unlist(brms::ngrps(fit))
+    names(n) <- purrr::map_chr(names(n), \(g) paste(rev(strsplit(g, ":", fixed = TRUE)[[1]]), collapse = ":"))
+    n
   }
   if (length(sizes) == 0) {
     return(NULL)

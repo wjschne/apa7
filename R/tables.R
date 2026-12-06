@@ -2417,6 +2417,8 @@ apa_performance.list <- function(
 #'
 #' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^ and *AIC*, without tests.
 #'
+#' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
+#'
 #' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`).
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
@@ -2524,13 +2526,14 @@ apa_performance_comparison <- function(
   if (is_rlm && (is.null(metrics) || any(metrics == "all"))) {
     metrics <- "Sigma_robust"
   }
-  # Bayesian models: R2, ELPD, and LOOIC, without tests
+  # Bayesian models: R2, ELPD, and the difference in ELPD from the best
+  # model, without tests
   is_bayes <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, c("stanreg", "brmsfit"))))
   if (is_bayes) {
     if (is.null(metrics)) {
-      metrics <- c("R2", "ELPD", "LOOIC")
+      metrics <- c("R2", "ELPD", "ELPD_diff", "ELPD_diff_SE")
     } else if (any(metrics == "all")) {
-      metrics <- c("R2", "R2_adjusted", "ELPD", "LOOIC", "WAIC", "RMSE", "Sigma")
+      metrics <- c("R2", "R2_adjusted", "ELPD", "ELPD_diff", "ELPD_diff_SE", "LOOIC", "WAIC", "RMSE", "Sigma")
     }
   }
   # Generalized least squares: AIC, BIC, and likelihood ratio tests
@@ -2647,6 +2650,9 @@ apa_performance_comparison <- function(
     }
     cp <- cp |>
       dplyr::left_join(t_nested, by = dplyr::join_by(Name, Model))
+    if (is_bayes && any(c("ELPD_diff", "ELPD_diff_SE") %in% metrics)) {
+      cp <- dplyr::bind_cols(cp, bayes_elpd_differences(models))
+    }
   } else {
     cp <- muffle_backtick_warning(performance::performance(.dots[[1]], metrics = "all"))
   }
@@ -3738,7 +3744,9 @@ mixed_effect_sections <- function(
 #'   (e.g., "Subject", then "Days"), and the heading above names the SD (or
 #'   variance). Correlations (or covariances) always name their statistic
 #'   (e.g., "*r* (Constant, Days)").
-#' @returns tibble with `Parameter` and `Coefficient` (formatted), and a
+#' @returns tibble with `Parameter` and `Coefficient` (formatted), with
+#'   `CI_low` and `CI_high` on the same scale when `d_r` has them (e.g.,
+#'   credible intervals of Bayesian models; covariances get none), and a
 #'   `kinds` attribute: the kinds of statistics in the rows (`"spread"` for
 #'   SDs or variances, `"association"` for correlations or covariances)
 #' @keywords internal
@@ -3778,6 +3786,19 @@ random_effect_rows <- function(d_r, formatter, accuracy, scale = "sd", symbols_i
     }
   }
 
+  # Interval limits on the same scale. Squaring keeps the limits of an SD's
+  # interval (SDs are positive), but a covariance's limits cannot be found
+  # from those of the correlation and SDs.
+  has_ci <- all(c("CI_low", "CI_high") %in% colnames(d_r))
+  if (has_ci) {
+    ci_low <- d_r$CI_low
+    ci_high <- d_r$CI_high
+    if (scale == "variance") {
+      ci_low <- ifelse(is_cor, NA_real_, ci_low^2)
+      ci_high <- ifelse(is_cor, NA_real_, ci_high^2)
+    }
+  }
+
   # Labels without the cluster: "Days", "*r* (Constant, Days)", "Residual"
   term_text <- purrr::map_chr(seq_len(nrow(d_r)), \(i) {
     if (is.na(type[i])) {
@@ -3807,6 +3828,10 @@ random_effect_rows <- function(d_r, formatter, accuracy, scale = "sd", symbols_i
   if (symbols_in_labels) {
     labels <- ifelse(is_residual, term_text, paste0(cluster, ": ", term_text))
     rows <- tibble::tibble(Parameter = labels, Coefficient = coef_chr)
+    if (has_ci) {
+      rows$CI_low <- ci_low
+      rows$CI_high <- ci_high
+    }
   } else {
     # A subheading for each cluster, in order of appearance, with its terms
     # indented below it. The residual (and any residual structure added
@@ -3814,15 +3839,24 @@ random_effect_rows <- function(d_r, formatter, accuracy, scale = "sd", symbols_i
     clusters <- unique(group[!is_residual])
     pieces <- purrr::map(clusters, \(g) {
       k <- which(group == g & !is_residual)
-      tibble::tibble(
+      piece <- tibble::tibble(
         Parameter = c(cluster[k[1]], paste0("\u2003", term_text[k])),
         Coefficient = c(NA_character_, coef_chr[k])
       )
+      if (has_ci) {
+        piece$CI_low <- c(NA_real_, ci_low[k])
+        piece$CI_high <- c(NA_real_, ci_high[k])
+      }
+      piece
     })
     residual_rows <- tibble::tibble(
       Parameter = term_text[is_residual],
       Coefficient = coef_chr[is_residual]
     )
+    if (has_ci) {
+      residual_rows$CI_low <- ci_low[is_residual]
+      residual_rows$CI_high <- ci_high[is_residual]
+    }
     rows <- dplyr::bind_rows(c(pieces, list(residual_rows)))
   }
   attr(rows, "kinds") <- c(if (any(!is_cor)) "spread", if (any(is_cor)) "association")
@@ -3942,7 +3976,7 @@ exp_coefficient_label <- function(fit) {
     return(c(header = "*OR*", latex = "$OR$", abbreviation = "odds ratio"))
   }
   if (fam$link == "log") {
-    if (grepl("poisson|negative binomial|nbinom|genpois|compois", family)) {
+    if (grepl("poisson|negative binomial|neg_?binomial|nbinom|genpois|compois", family)) {
       return(c(
         header = "*IRR*",
         latex = "$IRR$",

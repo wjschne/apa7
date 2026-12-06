@@ -2073,7 +2073,7 @@ the$columns <- list(
     name = "BF",
     header = "BF~10~",
     latex = "$BF_{10}$",
-    formatter = the$number_formatter,
+    formatter = the$sci_number_formatter,
     abbreviation = c(BF = "Bayes factor")
   ),
   BIC = column_format(
@@ -2167,6 +2167,20 @@ the$columns <- list(
     latex = "ELPD",
     formatter = the$number_formatter,
     abbreviation = "expected log pointwise predictive density (leave-one-out)"
+  ),
+  ELPD_diff = column_format(
+    name = "ELPD_diff",
+    header = "&Delta;ELPD",
+    latex = "$\\Delta$ELPD",
+    formatter = the$number_formatter,
+    abbreviation = "difference in ELPD from the best model"
+  ),
+  ELPD_diff_SE = column_format(
+    name = "ELPD_diff_SE",
+    header = "*SE*~&Delta;ELPD~",
+    latex = "$SE_{\\Delta \\text{ELPD}}$",
+    formatter = the$number_formatter,
+    abbreviation = "standard error of the difference in ELPD"
   ),
   p_Chi2 = column_format(
     name = "p_Chi2",
@@ -2989,7 +3003,10 @@ format_columns <- function(
     cf[[pci]] <- new_col
   }
 
-  # Treat underscores in column_format header names differently
+  # Treat underscores in column_format header names differently. Longer
+  # names go first, so that a name containing another (e.g., `ELPD_diff_SE`
+  # and `ELPD_diff`) is replaced whole.
+  format_names <- format_names[order(-nchar(format_names))]
   temp_fix_names <- stringr::str_replace_all(
     string = format_names,
     pattern = "_",

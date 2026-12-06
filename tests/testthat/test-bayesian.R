@@ -8,11 +8,27 @@ stan_fit <- function(name = "linear") {
       name,
       linear = rstanarm::stan_glm(mpg ~ wt + hp, data = mtcars, chains = 2, iter = 1000, refresh = 0, seed = 1),
       small = rstanarm::stan_glm(mpg ~ wt, data = mtcars, chains = 2, iter = 1000, refresh = 0, seed = 1),
-      logistic = rstanarm::stan_glm(am ~ wt, data = mtcars, family = stats::binomial, chains = 2, iter = 1000, refresh = 0, seed = 1)
+      logistic = rstanarm::stan_glm(am ~ wt, data = mtcars, family = stats::binomial, chains = 2, iter = 1000, refresh = 0, seed = 1),
+      # stan_lmer() calls stan_glmer() without the namespace
+      mixed = withr::with_package("rstanarm", rstanarm::stan_lmer(
+        Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy, chains = 2, iter = 1000, refresh = 0, seed = 1
+      )),
+      intercepts = withr::with_package("rstanarm", rstanarm::stan_lmer(
+        Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy, chains = 2, iter = 1000, refresh = 0, seed = 1
+      ))
     )))
   }
   bayes_cache[[name]]
 }
+
+# Numbers in table cells, with minus signs and padding
+cell_num <- function(x) as.numeric(gsub("[^0-9.eE+-]", "", sub(intToUtf8(0x2212), "-", x, fixed = TRUE)))
+# Labels without the indent (em spaces) of headings
+cell_label <- function(x) trimws(gsub(intToUtf8(0x2003), "", x, fixed = TRUE))
+# Empty cells
+cell_blank <- function(x) is.na(x) | trimws(x) == ""
+# Notes with ordinary spaces in place of non-breaking and figure spaces
+plain <- function(x) gsub(paste0("[", intToUtf8(c(0xA0, 0x2007, 0x2009, 0x202F)), "]"), " ", x)
 
 test_that("Bayesian tables show posterior medians, credible intervals, and pd", {
   skip_on_cran()
@@ -47,9 +63,77 @@ test_that("the Bayesian note gives the model, sampling, priors, convergence, and
   expect_match(note, "*N* = 32.", fixed = TRUE)
   expect_match(note, "CrI = credible interval", fixed = TRUE)
 
-  logistic_note <- apa_note(apa_parameters(stan_fit("logistic")))
+  logistic_note <- apa_note(apa_parameters(stan_fit("logistic"), exponentiate = FALSE))
   expect_match(logistic_note, "Bayesian logistic regression", fixed = TRUE)
   expect_match(logistic_note, "Coefficients are on the logit scale.", fixed = TRUE)
+})
+
+test_that("coefficients of logit and log links are exponentiated", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  fit <- stan_fit("logistic")
+  tbl <- apa_parameters(fit, predictor_parameters = c("Parameter", "Median", "CI", "Exp_Coefficient", "Exp_CI", "pd"))
+  expect_equal(colnames(tbl), c("Variable", "*Mdn*", "95% CrI", "*OR*", "95% CrI for *OR*", "*pd*"))
+  mp <- parameters::model_parameters(fit, centrality = "median", ci_method = "eti", test = "pd")
+  expect_equal(cell_num(tbl[["*OR*"]][2]), round(exp(mp$Median[2]), 2))
+  note <- plain(apa_note(tbl))
+  expect_match(note, "their exponentiated values are posterior medians too", fixed = TRUE)
+  expect_match(note, "*OR* = odds ratio", fixed = TRUE)
+  expect_true("*OR*" %in% colnames(apa_parameters(fit)))
+  expect_false("*OR*" %in% colnames(apa_parameters(fit, exponentiate = FALSE)))
+  # Linear models are not exponentiated
+  expect_false(any(grepl("Exp", colnames(apa_parameters(stan_fit())))))
+})
+
+test_that("Bayesian mixed models show random-effect SDs and correlations", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  fit <- stan_fit("mixed")
+  tbl <- apa_parameters(fit)
+  expect_equal(
+    cell_label(tbl$Variable),
+    c("Fixed effects", "Constant", "Days", "Random effects (*SD*)", "Subject", "Constant", "Days", "*r* (Constant, Days)", "Residual")
+  )
+  # The SD of the slopes is the median of the square root of their variance
+  draws <- as.data.frame(fit)
+  sd_days <- stats::median(sqrt(draws[["Sigma[Subject:Days,Days]"]]))
+  expect_equal(cell_num(tbl[["*Mdn*"]][7]), round(sd_days, 2))
+  # Correlations have no leading zero, in their intervals either
+  expect_match(tbl[["*Mdn*"]][8], "^[^0-9]*[.][0-9]{2}$")
+  expect_false(grepl("0.", tbl[["95% CrI"]][8], fixed = TRUE))
+  note <- plain(apa_note(tbl))
+  expect_match(note, "*N* = 180 observations (Subject: 18 clusters).", fixed = TRUE)
+  expect_match(note, "*SD* = standard deviation", fixed = TRUE)
+  expect_false(grepl("Only the fixed effects", note, fixed = TRUE))
+
+  fixed_only <- apa_parameters(fit, random = FALSE)
+  expect_equal(fixed_only$Variable, c("Constant", "Days"))
+  expect_match(apa_note(fixed_only), "Only the fixed effects are shown.", fixed = TRUE)
+
+  # Variances keep their intervals, but covariances have none
+  variances <- apa_parameters(fit, random_scale = "variance", effect_headings = FALSE)
+  covariance <- grep("*Cov*", variances$Variable, fixed = TRUE)
+  expect_length(covariance, 1)
+  expect_true(cell_blank(variances[["95% CrI"]][covariance]))
+  expect_false(cell_blank(variances[["95% CrI"]][grep("Subject: *Var* (Days)", variances$Variable, fixed = TRUE)]))
+})
+
+test_that("random-effect rows carry interval limits on the requested scale", {
+  d_r <- tibble::tibble(
+    Parameter = c("SD (Intercept)", "SD (x)", "Cor (Intercept~x)", "SD (Observations)"),
+    Group = c("g", "g", "g", "Residual"),
+    Coefficient = c(2, 3, 0.5, 1),
+    CI_low = c(1, 2, -0.2, 0.5),
+    CI_high = c(4, 5, 0.8, 2)
+  )
+  rows <- random_effect_rows(d_r, identity, 0.01, scale = "variance", symbols_in_labels = TRUE)
+  expect_equal(rows$CI_low, c(1, 4, NA, 0.25))
+  expect_equal(rows$CI_high, c(16, 25, NA, 4))
+  # A subheading for the cluster, without limits
+  rows_sd <- random_effect_rows(d_r, identity, 0.01)
+  expect_equal(rows_sd$CI_low, c(NA, 1, 2, -0.2, 0.5))
+  # Without limits (e.g., lme4 models), there are no interval columns
+  expect_false("CI_low" %in% colnames(random_effect_rows(d_r[, 1:3], identity, 0.01)))
 })
 
 test_that("chains that did not converge are flagged in the note, with a warning", {
@@ -63,11 +147,31 @@ test_that("Bayesian fit statistics and lists of models are compared without test
   skip_if_not_installed("rstanarm")
   perf <- apa_performance(stan_fit())
   expect_equal(colnames(perf), c("*R*^2^", "ELPD", "LOOIC"))
-  comparison <- apa_performance_comparison(stan_fit("small"), stan_fit())
-  expect_equal(colnames(comparison), c("Model", "*R*^2^", "ELPD", "LOOIC"))
+  comparison <- suppressWarnings(apa_performance_comparison(stan_fit("small"), stan_fit()))
+  expect_equal(colnames(comparison), c("Model", "*R*^2^", "ELPD", "&Delta;ELPD", "*SE*~&Delta;ELPD~"))
+  # Differences from the best model, whose own difference is 0 without an SE
+  compared <- as.data.frame(loo::loo_compare(list(loo::loo(stan_fit("small")), loo::loo(stan_fit()))))
+  expect_equal(sort(cell_num(comparison[["&Delta;ELPD"]])), sort(round(compared$elpd_diff, 2)))
+  best <- which(cell_num(comparison[["&Delta;ELPD"]]) == 0)
+  expect_true(cell_blank(comparison[["*SE*~&Delta;ELPD~"]][best]))
   listed <- apa_parameters(list(stan_fit("small"), stan_fit()))
   expect_true(all(c("ELPD", "LOOIC") %in% listed$Variable))
   expect_false(any(grepl("chi|\\*F\\*", listed$Variable)))
+})
+
+test_that("columns whose names contain another column's name get their own format", {
+  formatted <- apa_format_columns(tibble::tibble(ELPD_diff = -1.5, ELPD_diff_SE = 0.5))
+  expect_equal(colnames(formatted), c("&Delta;ELPD", "*SE*~&Delta;ELPD~"))
+})
+
+test_that("Bayesian mixed models are compared by differences in ELPD", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  comparison <- suppressWarnings(apa_performance_comparison(
+    list(Intercepts = stan_fit("intercepts"), Slopes = stan_fit("mixed"))
+  ))
+  expect_equal(comparison$Model, c("Intercepts", "Slopes"))
+  expect_true(all(c("&Delta;ELPD", "*SE*~&Delta;ELPD~") %in% colnames(comparison)))
 })
 
 test_that("brms models get the same table", {
@@ -83,15 +187,26 @@ test_that("brms models get the same table", {
       error = function(e) NULL
     ))
   backend <- if (has_cmdstan) "cmdstanr" else "rstan"
+  d <- transform(mtcars, cyl = factor(cyl), am = factor(am, labels = c("automatic", "manual")))
   fit <- tryCatch(
     suppressMessages(suppressWarnings(brms::brm(
-      mpg ~ wt + hp, data = mtcars, chains = 2, iter = 1000, refresh = 0, seed = 1, silent = 2,
+      mpg ~ wt + am + (1 | cyl), data = d, chains = 2, iter = 2000, refresh = 0, seed = 1, silent = 2,
       backend = backend
     ))),
     error = function(e) NULL
   )
   skip_if(is.null(fit), paste("brms could not compile a model with the", backend, "backend"))
-  tbl <- apa_parameters(fit)
+  # Three clusters give a poorly estimated SD, so convergence warnings are
+  # possible
+  tbl <- suppressWarnings(apa_parameters(fit))
   expect_equal(colnames(tbl), c("Variable", "*Mdn*", "95% CrI", "*pd*"))
-  expect_match(apa_note(tbl), "fit with brms (Bürkner, 2017)", fixed = TRUE)
+  label <- cell_label(tbl$Variable)
+  # Coefficients named as for rstanarm (not "b_Intercept"), and factor
+  # levels as for frequentist models
+  expect_equal(label[2:3], c("Constant", "Wt"))
+  expect_false(any(grepl("^B ", label)))
+  expect_true(all(c("Random effects (*SD*)", "Cyl", "Residual") %in% label))
+  note <- plain(suppressWarnings(apa_note(apa_parameters(fit))))
+  expect_match(note, "fit with brms (Bürkner, 2017)", fixed = TRUE)
+  expect_match(note, "*N* = 32 observations (Cyl: 3 clusters).", fixed = TRUE)
 })

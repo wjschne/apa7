@@ -99,22 +99,30 @@ apa_parameters(
 
 \method{apa_parameters}{stanreg}(
   fit,
-  predictor_parameters = c("Parameter", "Median", "CI", "pd"),
+  predictor_parameters = c("Parameter", "Median", "Exp_Coefficient", "CI", "pd"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  exponentiate = NULL,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
   ...,
   labels = NULL
 )
 
 \method{apa_parameters}{brmsfit}(
   fit,
-  predictor_parameters = c("Parameter", "Median", "CI", "pd"),
+  predictor_parameters = c("Parameter", "Median", "Exp_Coefficient", "CI", "pd"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  exponentiate = NULL,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
   ...,
   labels = NULL
 )
@@ -521,6 +529,12 @@ replace them for the variables they name.}
 
 \item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios). If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
 
+\item{random}{for mixed models, if \code{TRUE} (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.}
+
+\item{effect_headings}{for mixed models, if \code{TRUE} (default), the fixed and random effects are introduced by heading rows ("Fixed effects" and "Random effects"), with the effects indented below them. Headings are added only when random effects are displayed. The random-effects heading names the statistic of the \emph{SD} (or variance) rows (e.g., "Random effects (\emph{SD})"), and each cluster (grouping factor) gets a subheading with its terms indented below it; correlation (or covariance) rows name their own statistic (e.g., "\emph{r} (Constant, Days)"). Without headings, each random-effect label names its cluster and statistic (e.g., "Subject: \emph{SD} (Days)").}
+
+\item{random_scale}{for mixed models, \code{"sd"} (default) displays random effects as standard deviations (\emph{SD}) and correlations (\emph{r}), and \code{"variance"} displays them as variances (\emph{Var}) and covariances (\emph{Cov}).}
+
 \item{component_headings}{for models with two components, if \code{TRUE}
 (default), each component is introduced by a heading row, with its
 coefficients indented below it. If \code{FALSE}, there are no heading rows, and
@@ -530,12 +544,6 @@ the precision model of beta regression models (\code{betareg::betareg}), and
 and hurdle models (\code{pscl::zeroinfl}, \code{pscl::hurdle}).}
 
 \item{thresholds}{for ordinal models, if \code{TRUE} (default), threshold (cutpoint) rows are displayed below the predictors. For \code{lavaan} models, if \code{TRUE}, a section for the thresholds of ordinal indicators is added (\code{FALSE} by default).}
-
-\item{random}{for mixed models, if \code{TRUE} (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.}
-
-\item{effect_headings}{for mixed models, if \code{TRUE} (default), the fixed and random effects are introduced by heading rows ("Fixed effects" and "Random effects"), with the effects indented below them. Headings are added only when random effects are displayed. The random-effects heading names the statistic of the \emph{SD} (or variance) rows (e.g., "Random effects (\emph{SD})"), and each cluster (grouping factor) gets a subheading with its terms indented below it; correlation (or covariance) rows name their own statistic (e.g., "\emph{r} (Constant, Days)"). Without headings, each random-effect label names its cluster and statistic (e.g., "Subject: \emph{SD} (Days)").}
-
-\item{random_scale}{for mixed models, \code{"sd"} (default) displays random effects as standard deviations (\emph{SD}) and correlations (\emph{r}), and \code{"variance"} displays them as variances (\emph{Var}) and covariances (\emph{Cov}).}
 
 \item{terms}{for generalized additive models (\code{mgcv::gam}), which terms to
 show: \code{"all"} (default) for the parametric terms and the smooth terms
@@ -658,8 +666,19 @@ coefficient, says whether the chains converged (all \eqn{\hat{R}}{R-hat}
 \eqn{\le}{<=} 1.01 and tail effective sample sizes \eqn{\ge}{>=} 400; a
 warning is given when they did not), and gives \emph{N}. Coefficients of models
 with a link function (e.g., logistic regression) are on the link scale.
-Only the fixed effects of mixed models are shown so far, and the note
-says so.
+With a logit or log link, their exponentiated posterior medians are shown
+too (\code{exponentiate}), labeled as for \code{glm} models (e.g., \emph{OR}); add
+\code{"Exp_CI"} for their credible intervals. Since exponentiating is monotonic,
+these are the medians and limits of the exponentiated posterior.
+
+For Bayesian mixed models (e.g., \code{rstanarm::stan_lmer()}, or \code{brms} models
+with group-level terms), the random effects are shown below the fixed
+effects as for \code{lme4} models (\code{random}, \code{effect_headings}, and
+\code{random_scale}), with the posterior median and credible interval of each
+standard deviation and correlation (and of the residual standard deviation
+of linear models). With \code{random_scale = "variance"}, variances keep their
+intervals (squared limits), but covariances have none. The convergence
+check covers the random effects too, and \emph{N} gives the number of clusters.
 
 For beta regression models (\code{betareg::betareg}), which model outcomes
 between 0 and 1 (e.g., proportions), the mean model and the precision

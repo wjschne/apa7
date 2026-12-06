@@ -14,8 +14,19 @@
 #' \eqn{\le}{<=} 1.01 and tail effective sample sizes \eqn{\ge}{>=} 400; a
 #' warning is given when they did not), and gives *N*. Coefficients of models
 #' with a link function (e.g., logistic regression) are on the link scale.
-#' Only the fixed effects of mixed models are shown so far, and the note
-#' says so.
+#' With a logit or log link, their exponentiated posterior medians are shown
+#' too (`exponentiate`), labeled as for `glm` models (e.g., *OR*); add
+#' `"Exp_CI"` for their credible intervals. Since exponentiating is monotonic,
+#' these are the medians and limits of the exponentiated posterior.
+#'
+#' For Bayesian mixed models (e.g., `rstanarm::stan_lmer()`, or `brms` models
+#' with group-level terms), the random effects are shown below the fixed
+#' effects as for `lme4` models (`random`, `effect_headings`, and
+#' `random_scale`), with the posterior median and credible interval of each
+#' standard deviation and correlation (and of the residual standard deviation
+#' of linear models). With `random_scale = "variance"`, variances keep their
+#' intervals (squared limits), but covariances have none. The convergence
+#' check covers the random effects too, and *N* gives the number of clusters.
 #' @references
 #' Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models
 #' using Stan. *Journal of Statistical Software, 80*(1).
@@ -46,40 +57,84 @@
 #' }
 apa_parameters.stanreg <- function(
   fit,
-  predictor_parameters = c("Parameter", "Median", "CI", "pd"),
+  predictor_parameters = c("Parameter", "Median", "Exp_Coefficient", "CI", "pd"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  exponentiate = NULL,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
   ...,
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "stanreg")
-  bayes_parameters(fit, predictor_parameters, starred, bolded, column_formats, t_with_df, ...)
+  bayes_parameters(
+    fit,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    random = random,
+    effect_headings = effect_headings,
+    random_scale = match.arg(random_scale),
+    ...
+  )
 }
 
 #' @export
 #' @rdname apa_parameters
 apa_parameters.brmsfit <- function(
   fit,
-  predictor_parameters = c("Parameter", "Median", "CI", "pd"),
+  predictor_parameters = c("Parameter", "Median", "Exp_Coefficient", "CI", "pd"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  exponentiate = NULL,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
   ...,
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "brmsfit")
-  bayes_parameters(fit, predictor_parameters, starred, bolded, column_formats, t_with_df, ...)
+  bayes_parameters(
+    fit,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    random = random,
+    effect_headings = effect_headings,
+    random_scale = match.arg(random_scale),
+    ...
+  )
 }
 
 #' The table of a Bayesian regression model (stanreg or brmsfit)
 #' @keywords internal
 #' @noRd
-bayes_parameters <- function(fit, predictor_parameters, starred, bolded, column_formats, t_with_df, ...) {
+bayes_parameters <- function(
+  fit,
+  predictor_parameters,
+  starred,
+  bolded,
+  column_formats,
+  t_with_df,
+  exponentiate = NULL,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = "sd",
+  ...
+) {
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -96,20 +151,273 @@ bayes_parameters <- function(fit, predictor_parameters, starred, bolded, column_
     ...
   ))) |>
     tibble::as_tibble()
+  d_b$Parameter <- bayes_parameter_names(fit, d_b$Parameter)
+  ci <- if ("CI" %in% colnames(d_b)) d_b$CI[1] else 0.95
 
   # Intervals are credible intervals
   column_formats$CI@header <- "{round(ci * 100)}% CrI"
   column_formats$CI@latex <- "{round(ci * 100)}\\% CrI"
   column_formats$CI@abbreviation <- c(CrI = "credible interval")
 
-  format_apa_parameters(
+  # Exponentiated medians and interval limits are the medians and limits of
+  # the exponentiated posterior, because exp() is monotonic
+  link <- tryCatch(stats::family(fit)$link, error = function(e) NULL)
+  if (is.null(exponentiate)) {
+    exponentiate <- length(link) == 1 && link %in% c("logit", "log")
+  }
+  if (isTRUE(exponentiate)) {
+    d_b <- bayes_exp_columns(d_b, predictor_parameters)
+    column_formats <- label_exp_columns(column_formats, exp_coefficient_label(fit))
+    column_formats$Exp_CI@header <- sub("% CI for", "% CrI for", column_formats$Exp_CI@header, fixed = TRUE)
+    column_formats$Exp_CI@latex <- sub("% CI for", "% CrI for", column_formats$Exp_CI@latex, fixed = TRUE)
+    column_formats$Exp_CI@abbreviation <- c(CrI = "credible interval")
+  }
+
+  # Convergence of the fixed effects and, if shown, the random effects
+  convergence <- d_b
+
+  # Random-effect SDs and correlations from the posterior draws
+  is_mixed <- isTRUE(insight::is_mixed_model(fit))
+  random_abbreviations <- NULL
+  correlation_rows <- integer(0)
+  name_formatter <- column_formats$Parameter@formatter
+  if (is_mixed && random) {
+    d_r <- bayes_random_effects(fit, ci)
+    convergence <- dplyr::bind_rows(convergence, bayes_random_diagnostics(fit, d_r))
+    # Names are formatted here, because random-effect labels are built below
+    d_b$Parameter <- name_formatter(d_b$Parameter)
+    random_rows <- random_effect_rows(
+      d_r,
+      name_formatter,
+      column_formats@accuracy,
+      scale = random_scale,
+      symbols_in_labels = !effect_headings
+    )
+    kinds <- attr(random_rows, "kinds")
+    random_abbreviations <- random_effect_abbreviations(random_scale, kinds)
+    random_rows <- dplyr::rename(random_rows, Median = "Coefficient")
+    d_b$Median <- signs::signs(d_b$Median, accuracy = column_formats@accuracy)
+    d_b <- mixed_effect_sections(
+      d_b,
+      random_rows,
+      headings = effect_headings,
+      random_heading = random_effects_heading(random_scale, kinds)
+    )
+    # Correlations have no leading zero, in their intervals too
+    if (random_scale == "sd") {
+      symbol <- random_effect_symbols("sd")[["association"]]
+      correlation_rows <- which(grepl(symbol, d_b$Parameter, fixed = TRUE))
+    }
+    column_formats$Parameter@formatter <- \(x, ...) x
+  }
+
+  out <- format_apa_parameters(
     d_b,
     predictor_parameters = predictor_parameters,
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(model_sentences = bayes_note_sentences(fit, d_b))
+    note = list(
+      model_sentences = bayes_note_sentences(
+        fit,
+        d_b = convergence,
+        exponentiated = isTRUE(exponentiate) && "Exp_Coefficient" %in% predictor_parameters,
+        random_shown = is_mixed && random
+      ),
+      random_abbreviations = random_abbreviations
+    )
+  )
+  ci_header <- as.character(glue::glue(column_formats$CI@header, ci = ci))
+  if (length(correlation_rows) > 0 && ci_header %in% colnames(out)) {
+    trim <- \(x) signs::signs(x, accuracy = column_formats@accuracy, trim_leading_zeros = TRUE)
+    out[[ci_header]][correlation_rows] <- ci_md(
+      trim(d_b$CI_low[correlation_rows]),
+      trim(d_b$CI_high[correlation_rows]),
+      missing = is.na(d_b$CI_low[correlation_rows])
+    )
+  }
+  if (is_mixed && random) labels_formatted(out) else out
+}
+
+#' Names of the coefficients in the form parameters::format_parameters()
+#' gives for frequentist models (e.g., `cyl [6]` for a factor level)
+#'
+#' brms names coefficients "b_Intercept" and "b_cyl6".
+#' @keywords internal
+#' @noRd
+bayes_parameter_names <- function(fit, raw) {
+  if (!inherits(fit, "brmsfit")) {
+    formatted <- tryCatch(parameters::format_parameters(fit), error = function(e) NULL)
+    out <- unname(formatted[raw])
+    return(ifelse(is.na(out), raw, out))
+  }
+  out <- sub("^b_", "", raw)
+  out[out == "Intercept"] <- "(Intercept)"
+  # Factor levels, from the data
+  data <- tryCatch(insight::get_data(fit, verbose = FALSE), error = function(e) NULL)
+  for (v in colnames(data)) {
+    if (is.factor(data[[v]]) || is.character(data[[v]])) {
+      levels <- unique(as.character(data[[v]]))
+      # brms drops characters that Stan names cannot have
+      clean <- gsub("[^A-Za-z0-9_.]", "", levels)
+      k <- match(out, paste0(v, clean))
+      out[!is.na(k)] <- paste0(v, " [", levels[k[!is.na(k)]], "]")
+    }
+  }
+  out
+}
+
+#' Exponentiated posterior medians and credible limits
+#' @keywords internal
+#' @noRd
+bayes_exp_columns <- function(d_b, predictor_parameters) {
+  if ("Exp_Coefficient" %in% predictor_parameters) {
+    d_b$Exp_Coefficient <- exp(d_b$Median)
+  }
+  if ("Exp_CI" %in% predictor_parameters && all(c("CI_low", "CI_high") %in% colnames(d_b))) {
+    d_b$Exp_CI_low <- exp(d_b$CI_low)
+    d_b$Exp_CI_high <- exp(d_b$CI_high)
+  }
+  d_b
+}
+
+# Random effects ----
+
+#' Clusters (grouping factors) and terms of the random effects
+#'
+#' @returns list with, for each cluster (named as in the posterior draws),
+#'   `terms` (as in the draws) and `label` (the cluster's name in the lme4
+#'   form, "inner:outer")
+#' @keywords internal
+#' @noRd
+bayes_clusters <- function(fit) {
+  if (inherits(fit, "brmsfit")) {
+    re <- fit$ranef
+    groups <- unique(re$group)
+    stats::setNames(lapply(groups, \(g) list(
+      terms = re$coef[re$group == g],
+      # brms names nested clusters "outer:inner"
+      label = paste(rev(strsplit(g, ":", fixed = TRUE)[[1]]), collapse = ":")
+    )), groups)
+  } else {
+    cnms <- fit$glmod$reTrms$cnms
+    stats::setNames(lapply(names(cnms), \(g) list(terms = cnms[[g]], label = g)), names(cnms))
+  }
+}
+
+#' Posterior draws of random-effect SDs and correlations, and the residual SD
+#'
+#' @returns list of numeric vectors, each with attributes `label` (the
+#'   cluster, or "Residual"), `type` ("SD" or "Cor"), `terms`, and `variable`
+#'   (the name of the draws' column)
+#' @keywords internal
+#' @noRd
+bayes_random_draws <- function(fit) {
+  draws <- as.data.frame(fit)
+  is_brms <- inherits(fit, "brmsfit")
+  intercept <- \(x) ifelse(x %in% c("(Intercept)", "Intercept"), "Intercept", x)
+  entry <- function(x, label, type, terms, variable) {
+    structure(x, label = label, type = type, terms = terms, variable = variable)
+  }
+  clusters <- bayes_clusters(fit)
+  out <- list()
+  for (g in names(clusters)) {
+    terms <- clusters[[g]]$terms
+    label <- clusters[[g]]$label
+    pairs <- if (length(terms) > 1) utils::combn(seq_along(terms), 2, simplify = FALSE) else list()
+    if (is_brms) {
+      for (t in terms) {
+        v <- paste0("sd_", g, "__", t)
+        if (v %in% colnames(draws)) {
+          out[[length(out) + 1]] <- entry(draws[[v]], label, "SD", intercept(t), v)
+        }
+      }
+      for (ij in pairs) {
+        v <- paste0("cor_", g, "__", terms[ij[1]], "__", terms[ij[2]])
+        if (v %in% colnames(draws)) {
+          out[[length(out) + 1]] <- entry(draws[[v]], label, "Cor", intercept(terms[ij]), v)
+        }
+      }
+    } else {
+      # rstanarm keeps the covariance matrix of each cluster
+      sigma <- function(a, b) {
+        v <- c(paste0("Sigma[", g, ":", a, ",", b, "]"), paste0("Sigma[", g, ":", b, ",", a, "]"))
+        v <- v[v %in% colnames(draws)]
+        if (length(v) == 0) NULL else list(x = draws[[v[1]]], variable = v[1])
+      }
+      sds <- list()
+      for (t in terms) {
+        s <- sigma(t, t)
+        if (!is.null(s)) {
+          sds[[t]] <- sqrt(s$x)
+          out[[length(out) + 1]] <- entry(sds[[t]], label, "SD", intercept(t), s$variable)
+        }
+      }
+      for (ij in pairs) {
+        a <- terms[ij[1]]
+        b <- terms[ij[2]]
+        s <- sigma(b, a)
+        if (!is.null(s) && !is.null(sds[[a]]) && !is.null(sds[[b]])) {
+          out[[length(out) + 1]] <- entry(s$x / (sds[[a]] * sds[[b]]), label, "Cor", intercept(terms[ij]), s$variable)
+        }
+      }
+    }
+  }
+  # The residual SD of linear models
+  if (isTRUE(insight::model_info(fit, verbose = FALSE)$is_linear) && "sigma" %in% colnames(draws)) {
+    out[[length(out) + 1]] <- entry(draws[["sigma"]], "Residual", "SD", "Observations", "sigma")
+  }
+  out
+}
+
+#' Random-effect SDs and correlations in the form that
+#' parameters::model_parameters() gives them for lme4 models, with posterior
+#' medians and equal-tailed intervals
+#' @keywords internal
+#' @noRd
+bayes_random_effects <- function(fit, ci = 0.95) {
+  rows <- lapply(bayes_random_draws(fit), \(x) {
+    terms <- attr(x, "terms")
+    interval <- bayestestR::eti(as.numeric(x), ci = ci)
+    tibble::tibble(
+      Parameter = if (attr(x, "type") == "SD") {
+        paste0("SD (", terms, ")")
+      } else {
+        paste0("Cor (", paste(terms, collapse = "~"), ")")
+      },
+      Group = attr(x, "label"),
+      Coefficient = stats::median(as.numeric(x)),
+      CI_low = interval$CI_low,
+      CI_high = interval$CI_high,
+      .variable = attr(x, "variable")
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+#' R-hat and tail ESS of the random-effect parameters, named by cluster
+#' @keywords internal
+#' @noRd
+bayes_random_diagnostics <- function(fit, d_r) {
+  diagnostics <- tryCatch(
+    tibble::as_tibble(suppressWarnings(bayestestR::diagnostic_posterior(fit, effects = "all", component = "all"))),
+    error = function(e) NULL
+  )
+  if (is.null(diagnostics) || !all(c("Parameter", "Rhat") %in% colnames(diagnostics))) {
+    return(NULL) # nocov
+  }
+  k <- match(d_r$.variable, diagnostics$Parameter)
+  keep <- !is.na(k)
+  if (!any(keep)) {
+    return(NULL) # nocov
+  }
+  cluster <- purrr::map_chr(d_r$Group[keep], \(g) cluster_label(g, the$column_formats$Parameter@formatter))
+  tibble::tibble(
+    Parameter = ifelse(d_r$Group[keep] == "Residual", "the residual", paste0("the random effects of ", cluster)),
+    Rhat = diagnostics$Rhat[k[keep]],
+    ESS_tail = if ("ESS_tail" %in% colnames(diagnostics)) diagnostics$ESS_tail[k[keep]] else NA_real_,
+    .formatted = TRUE
   )
 }
 
@@ -149,10 +457,13 @@ bayes_model_kind <- function(fit) {
 
 #' Note sentences of a Bayesian regression table, written when the table is
 #' made (FMT-9)
-#' @param d_b the table's parameters, with Rhat, ESS, and priors
+#' @param d_b the table's parameters, with Rhat, ESS, and priors, and the
+#'   diagnostics of the random effects (marked `.formatted`)
+#' @param exponentiated whether exponentiated medians are shown
+#' @param random_shown whether the random effects are shown
 #' @keywords internal
 #' @noRd
-bayes_note_sentences <- function(fit, d_b) {
+bayes_note_sentences <- function(fit, d_b, exponentiated = FALSE, random_shown = FALSE) {
   pkg <- bayes_package(fit)
   algorithm <- tryCatch(insight::find_algorithm(fit), error = function(e) list())
   sampling <- if (length(algorithm$chains) == 1 && length(algorithm$iterations) == 1) {
@@ -172,8 +483,9 @@ bayes_note_sentences <- function(fit, d_b) {
     sampling, "."
   )
 
-  # Priors of the coefficients
-  prior <- bayes_prior_sentence(d_b)
+  # Priors of the coefficients (not of the random effects)
+  fixed <- if (".formatted" %in% colnames(d_b)) d_b[is.na(d_b$.formatted), ] else d_b
+  prior <- bayes_prior_sentence(fixed)
   if (!is.null(prior)) {
     sentences <- c(sentences, prior)
   }
@@ -181,7 +493,13 @@ bayes_note_sentences <- function(fit, d_b) {
   # Link scale
   link <- tryCatch(stats::family(fit)$link, error = function(e) NULL)
   if (length(link) == 1 && !identical(link, "identity")) {
-    sentences <- c(sentences, paste0("Coefficients are on the ", link_name(link), " scale."))
+    sentences <- c(sentences, paste0(
+      "Coefficients are on the ", link_name(link), " scale",
+      # exp() is monotonic, so the exponentiated median is the median of the
+      # exponentiated posterior
+      if (exponentiated) "; their exponentiated values are posterior medians too",
+      "."
+    ))
   }
 
   sentences <- c(
@@ -194,10 +512,10 @@ bayes_note_sentences <- function(fit, d_b) {
     bayes_convergence_sentence(d_b)
   )
 
-  if (isTRUE(insight::is_mixed_model(fit))) {
+  if (isTRUE(insight::is_mixed_model(fit)) && !random_shown) {
     sentences <- c(sentences, "Only the fixed effects are shown.")
   }
-  c(sentences, n_sentence(stats::nobs(fit)))
+  c(sentences, model_n_sentence(fit))
 }
 
 #' The priors of the coefficients as a sentence, or NULL
@@ -242,7 +560,11 @@ bayes_convergence_sentence <- function(d_b) {
       "."
     ))
   }
+  # The random effects are named by cluster already
   names <- the$column_formats$Parameter@formatter(d_b$Parameter)
+  if (".formatted" %in% colnames(d_b)) {
+    names[!is.na(d_b$.formatted)] <- d_b$Parameter[!is.na(d_b$.formatted)]
+  }
   problems <- unique(names[bad_rhat | bad_ess])
   cli::cli_warn(c(
     "The chains may not have converged: {.val {problems}} {cli::qty(length(problems))}ha{?s/ve} *R*-hat > 1.01 or a tail effective sample size < 400.",
@@ -260,8 +582,12 @@ bayes_convergence_sentence <- function(d_b) {
 #' For Bayesian regression models (`rstanarm` and `brms`), the default
 #' metrics are the Bayesian *R*^2^, the expected log pointwise predictive
 #' density (`ELPD`), and the leave-one-out information criterion (`LOOIC`),
-#' from [performance::model_performance()]. Lists of these models are
-#' compared by these statistics, without tests.
+#' from [performance::model_performance()]. [apa_performance_comparison()]
+#' compares these models without tests, by the Bayesian *R*^2^, ELPD, and
+#' each model's difference in ELPD from the best model (`ELPD_diff`, 0 for
+#' the best model) with its standard error (`ELPD_diff_SE`), from
+#' [loo::loo_compare()]. A warning is given when some observations have
+#' Pareto *k* > 0.7, which makes the leave-one-out estimates unreliable.
 #' @export
 #' @rdname apa_performance
 apa_performance.stanreg <- function(
@@ -286,4 +612,37 @@ apa_performance.brmsfit <- function(
   muffle_backtick_warning(suppressMessages(
     performance_table(fit, metrics = metrics, column_formats = column_formats)
   ))
+}
+
+#' Differences in ELPD from the best model, and their standard errors
+#'
+#' From [loo::loo_compare()]. The best model's difference is 0, and its
+#' standard error is left blank.
+#' @param models Bayesian models (stanreg or brmsfit), in the order of the
+#'   comparison table
+#' @returns tibble with `ELPD_diff` and `ELPD_diff_SE`, one row per model
+#' @keywords internal
+#' @noRd
+bayes_elpd_differences <- function(models) {
+  rlang::check_installed("loo", reason = "for differences in ELPD.")
+  # Pareto k diagnostics are summarized in one warning below
+  loos <- lapply(models, \(m) suppressWarnings(loo::loo(m)))
+  names(loos) <- paste0("model", seq_along(loos))
+  k <- unlist(lapply(loos, \(l) loo::pareto_k_values(l)))
+  if (any(k > 0.7, na.rm = TRUE)) {
+    cli::cli_warn(c(
+      "Some observations have Pareto {.var k} > 0.7, so the leave-one-out estimates of ELPD may be unreliable.",
+      i = "See {.help loo::loo} (e.g., {.arg k_threshold}, or {.fn loo::kfold})."
+    ))
+  }
+  compared <- as.data.frame(loo::loo_compare(loos))
+  # loo 2.10 and later keep the models' names in a column
+  ids <- if ("model" %in% colnames(compared)) compared$model else rownames(compared)
+  i <- match(names(loos), ids)
+  out <- tibble::tibble(
+    ELPD_diff = compared$elpd_diff[i],
+    ELPD_diff_SE = compared$se_diff[i]
+  )
+  out$ELPD_diff_SE[out$ELPD_diff == 0] <- NA_real_
+  out
 }
