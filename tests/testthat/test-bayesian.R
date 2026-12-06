@@ -73,13 +73,24 @@ test_that("Bayesian fit statistics and lists of models are compared without test
 test_that("brms models get the same table", {
   skip_on_cran()
   skip_if_not_installed("brms")
+  # The cmdstanr backend when CmdStan is installed, since rstan cannot compile
+  # models on some setups (e.g., when StanHeaders is newer than rstan).
+  # cmdstanr is not on CRAN, so it is looked up by name rather than declared.
+  cmdstanr_pkg <- "cmdstanr"
+  has_cmdstan <- requireNamespace(cmdstanr_pkg, quietly = TRUE) &&
+    !is.null(tryCatch(
+      getExportedValue(cmdstanr_pkg, "cmdstan_version")(error_on_NA = FALSE),
+      error = function(e) NULL
+    ))
+  backend <- if (has_cmdstan) "cmdstanr" else "rstan"
   fit <- tryCatch(
     suppressMessages(suppressWarnings(brms::brm(
-      mpg ~ wt + hp, data = mtcars, chains = 2, iter = 1000, refresh = 0, seed = 1, silent = 2
+      mpg ~ wt + hp, data = mtcars, chains = 2, iter = 1000, refresh = 0, seed = 1, silent = 2,
+      backend = backend
     ))),
     error = function(e) NULL
   )
-  skip_if(is.null(fit), "brms could not compile a model on this machine")
+  skip_if(is.null(fit), paste("brms could not compile a model with the", backend, "backend"))
   tbl <- apa_parameters(fit)
   expect_equal(colnames(tbl), c("Variable", "*Mdn*", "95% CrI", "*pd*"))
   expect_match(apa_note(tbl), "fit with brms (Bürkner, 2017)", fixed = TRUE)
