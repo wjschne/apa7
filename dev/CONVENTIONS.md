@@ -205,7 +205,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
 * *First model*: tested against a model with only a constant (and the random
   effects of mixed models), from what the model stores where it can (the
   overall *F* of `lm`, the deviances of `glm`, the tests stored by `coxph`
-  and `survreg`); otherwise by refitting that model to the same cases. A first
+  and `survreg`, the design-based Wald test of all the terms of `svyglm`);
+  otherwise by refitting that model to the same cases. A first
   model that already has only a constant has no test row.
 * *Also*: *AIC* where there is no change statistic, or no test.
 * The note defines the test (`test_row_definition()`) and explains the stars.

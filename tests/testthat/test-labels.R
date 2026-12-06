@@ -122,6 +122,19 @@ test_that("lists of models pass their labels to each model", {
   expect_false("Wt" %in% v)
 })
 
+test_that("labels that contain their variable's name are not labeled twice", {
+  models <- list(lm(mpg ~ wt, data = mtcars), lm(mpg ~ wt * hp, data = mtcars))
+  v <- trimws(apa_parameters(models, labels = c(hp = "Gross hp"))$Variable)
+  expect_true(all(c("Gross hp", "Wt × Gross hp") %in% v))
+  expect_false(any(grepl("Gross Gross", v, fixed = TRUE)))
+
+  local_labels(c(hp = "Gross hp", wt = "wt (1000 lbs)"))
+  tbl <- apa_parameters(lm(mpg ~ wt * hp, data = mtcars))
+  expected <- c("Constant", "wt (1000 lbs)", "Gross hp", "wt (1000 lbs) × Gross hp")
+  expect_equal(tbl$Variable, expected)
+  expect_equal(apa_flextable(tbl)$body$dataset[[1]], expected)
+})
+
 test_that("apa_anova() names sources by their labels", {
   fit <- lm(mpg ~ cyl + wt * am, data = d_lab)
   expect_equal(

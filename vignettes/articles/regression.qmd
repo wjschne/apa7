@@ -538,7 +538,7 @@ apa_parameters(fit_bayes) |>
   apa_flextable(note = TRUE)
 ```
 
-The note names the model and the sampling, gives each coefficient's prior, and says whether the chains converged (all *R̂* ≤ 1.01 and tail effective sample sizes ≥ 400); if they did not, `apa_parameters` warns. Add `"ROPE_Percentage"`, `"Rhat"`, or `"ESS_tail"` to `predictor_parameters` to show them. `apa_performance` gives the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and the leave-one-out information criterion (LOOIC). With a logit or log link (e.g., Bayesian logistic regression), the exponentiated medians are shown too (e.g., *OR*).
+The note names the model and the sampling, gives each coefficient's prior (for brms models too, where coefficients have flat priors by default), and says whether the chains converged (all *R̂* ≤ 1.01 and tail effective sample sizes ≥ 400); if they did not, `apa_parameters` warns. Add `"ROPE_Percentage"`, `"Rhat"`, or `"ESS_tail"` to `predictor_parameters` to show them. `apa_performance` gives the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and the leave-one-out information criterion (LOOIC). With a logit or log link (e.g., Bayesian logistic regression), the exponentiated medians are shown too (e.g., *OR*).
 
 For Bayesian mixed models, the random effects are shown below the fixed effects as for lme4 models, each standard deviation and correlation with its posterior median and credible interval:
 
@@ -581,6 +581,44 @@ apa_performance_comparison(
   )
 ) |>
   apa_flextable()
+```
+
+# Survey-Weighted Regression
+
+Data from complex surveys (e.g., national studies of students and schools such as ECLS, NAEP, and HSLS) come with strata, clusters, and sampling weights. Ordinary regression ignores the design and usually understates the standard errors. The survey package fits survey-weighted models (`survey::svyglm`) whose standard errors come from the design [@lumleyAnalysisComplexSurvey2004]. The `apistrat` data in the survey package are a stratified sample of 200 California schools, sampled separately from elementary, middle, and high schools. Does a school's Academic Performance Index (API) depend on the percentages of English language learners and of students eligible for subsidized meals?
+
+```{r}
+#| label: tbl-survey
+#| tbl-cap: "Survey-Weighted Regression of School Academic Performance"
+data(api, package = "survey")
+design_schools <- survey::svydesign(
+  id = ~1,
+  strata = ~stype,
+  weights = ~pw,
+  fpc = ~fpc,
+  data = apistrat
+)
+fit_survey <- survey::svyglm(api00 ~ ell + meals, design = design_schools)
+apa_parameters(
+  fit_survey,
+  labels = c(ell = "English learners (%)", meals = "Free or reduced-price meals (%)")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+The *t* tests use the design's degrees of freedom. The note describes the design (strata, primary sampling units, weights, and the finite population correction) and gives the sum of the weights, which here estimates the number of schools in the population. For designs with replicate weights (`survey::svrepdesign`), the note names the kind and number of replicates. With a logit or log link (e.g., `family = quasibinomial()`), the exponentiated coefficients are shown too.
+
+Survey-weighted models have no likelihood, so `apa_performance` gives the weighted *R*^2^ (Nagelkerke's pseudo-*R*^2^ for binomial and Poisson models) and the design-based *AIC*, and lists of models are compared with design-based Wald *F* tests of the terms each model adds:
+
+```{r}
+#| label: tbl-survey-list
+#| tbl-cap: "Hierarchical Survey-Weighted Regression of School Academic Performance"
+fit_survey_ell <- survey::svyglm(api00 ~ ell, design = design_schools)
+apa_parameters(
+  list(`Model 1` = fit_survey_ell, `Model 2` = fit_survey),
+  labels = c(ell = "English learners (%)", meals = "Free or reduced-price meals (%)")
+) |>
+  apa_flextable(note = TRUE)
 ```
 
 # Collinearity

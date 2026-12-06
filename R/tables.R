@@ -1212,7 +1212,8 @@ apa_flextable <- function(
 #'   (`betareg::betareg`), quantile (`quantreg::rq`), robust (`MASS::rlm`,
 #'   `robustbase::lmrob`), survival (`survival::coxph`, `survival::survreg`),
 #'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
-#'   (`geepack::geeglm`), or multivariate linear (`lm(cbind(y1, y2) ~ x)`)
+#'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`), or multivariate
+#'   linear (`lm(cbind(y1, y2) ~ x)`)
 #'   models, or a named list of models of the same kind (see
 #'   `performance_parameters`)
 #' @param predictor_parameters columns to display, in order, named as in
@@ -1253,6 +1254,7 @@ apa_flextable <- function(
 #' | `rlm` | robust residual scale | none | |
 #' | `rq` | *R*^1^ | none | *AIC* |
 #' | GEE (`geeglm`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
+#' | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} | design-based Wald *F* of the added terms | design-based *AIC* |
 #' | GAMs (`mgcv`) | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | none | *AIC* |
 #'
 #' Lists of different kinds of models get *R*^2^ and \eqn{\Delta R^2}{Delta R^2}. Give
@@ -2419,7 +2421,7 @@ apa_performance.list <- function(
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
-#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`).
+#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ (Nagelkerke's pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*, and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`).
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -2554,6 +2556,16 @@ apa_performance_comparison <- function(
       metrics <- c("QIC", "QICu", "CIC", "Chi2", "df", "p")
     }
   }
+  # Survey-weighted GLMs: design-based Wald F tests of the added terms (no
+  # likelihood)
+  is_svy <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "svyglm")))
+  if (is_svy) {
+    if (is.null(metrics)) {
+      metrics <- c("R2", "AIC", "F", "df", "p")
+    } else if (any(metrics == "all")) {
+      metrics <- c("R2", "deltaR2", "AIC", "F", "df", "p")
+    }
+  }
   if (is.null(metrics)) {
     metrics <- if (use_lrt) {
       c("R2", "deltaR2", conditional_r2, "Chi2", "df", "p")
@@ -2590,6 +2602,19 @@ apa_performance_comparison <- function(
       gee_wald_tests(models)
     )
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "geeglm", .before = 1)
+  } else if (is_svy) {
+    rlang::check_installed("survey", reason = "for comparisons of survey-weighted models.")
+    cp <- dplyr::bind_cols(
+      dplyr::bind_rows(purrr::map(models, svy_performance)),
+      svy_wald_tests(models)
+    )
+    pr2 <- use_pseudo_r2(cp, column_formats)
+    cp <- pr2$data
+    column_formats <- pr2$column_formats
+    if ("deltaR2" %in% metrics) {
+      cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
+    }
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "svyglm", .before = 1)
   } else if (is_rlm || is_lmrob) {
     cp <- dplyr::bind_rows(purrr::map(models, robust_performance))
     if (is_lmrob) {

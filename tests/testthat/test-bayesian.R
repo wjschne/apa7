@@ -204,9 +204,14 @@ test_that("brms models get the same table", {
   # Coefficients named as for rstanarm (not "b_Intercept"), and factor
   # levels as for frequentist models
   expect_equal(label[2:3], c("Constant", "Wt"))
+  expect_equal(label[4], cell_label(apa_parameters(lm(mpg ~ wt + am, data = d))$Variable[3]))
   expect_false(any(grepl("^B ", label)))
   expect_true(all(c("Random effects (*SD*)", "Cyl", "Residual") %in% label))
   note <- plain(suppressWarnings(apa_note(apa_parameters(fit))))
   expect_match(note, "fit with brms (Bürkner, 2017)", fixed = TRUE)
   expect_match(note, "*N* = 32 observations (Cyl: 3 clusters).", fixed = TRUE)
+  # brms priors (which parameters does not give), with flat priors for the
+  # coefficients by default
+  expect_match(note, "Priors: Constant ~ Student *t*(3, ", fixed = TRUE)
+  expect_match(note, "Wt ~ flat", fixed = TRUE)
 })

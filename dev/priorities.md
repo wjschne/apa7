@@ -2,7 +2,7 @@
 
 Working checklist for apa7 development. Check items off (`- [x]`) as they are finished, and add new items under the right section. Keep finished items in place until the next release, then move them to the **Done** section (and to NEWS.md).
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 ## Before the next CRAN release
 
@@ -90,11 +90,12 @@ Roughly in order of how often they appear in APA-style papers. Models of other c
       - Effort: about a day, once geepack is installed.
 - [x] Mediation (`mediation::mediate`): ACME, ADE, and total effect with CIs (beyond `lavaan`'s defined parameters). Done 2026-12-03: `apa_parameters.mediate()`, and a Mediation article that also shows the lavaan route; sensitivity analysis (`mediation::medsens()`) done 2026-12-03
 - [x] Cluster analysis (`parameters::cluster_analysis()`): done 2026-12-05, `apa_clusters()`
-- [x] Bayesian models (`brms`, `rstanarm`) via `bayestestR`. Stage 1 done 2026-12-05: `apa_parameters()` and `apa_performance()` for `stanreg` and `brmsfit` (posterior medians, ETI credible intervals, *pd*; note with sampling, priors, and convergence). Stage 2 done 2026-12-05: random effects of mixed models (posterior medians and CrIs of SDs and correlations, from the draws), exponentiated coefficients for logit and log links, differences in ELPD from the best model (`loo::loo_compare()`) in comparisons, and BayesFactor tests in `apa_htest()`. brms tests use the cmdstanr backend when CmdStan is installed (rstan 2.32 cannot compile models on the development machine). Possible later additions: brms priors in the note (parameters reports no priors for brms models), distributional and multivariate brms models, and BayesFactor model comparisons (`anovaBF()`, `regressionBF()`)
+- [x] Bayesian models (`brms`, `rstanarm`) via `bayestestR`. Stage 1 done 2026-12-05: `apa_parameters()` and `apa_performance()` for `stanreg` and `brmsfit` (posterior medians, ETI credible intervals, *pd*; note with sampling, priors, and convergence). Stage 2 done 2026-12-05: random effects of mixed models (posterior medians and CrIs of SDs and correlations, from the draws), exponentiated coefficients for logit and log links, differences in ELPD from the best model (`loo::loo_compare()`) in comparisons, and BayesFactor tests in `apa_htest()`. brms tests use the cmdstanr backend when CmdStan is installed (rstan 2.32 cannot compile models on the development machine). Extras done 2026-12-06: brms priors in the note (from `bayestestR::describe_prior()`, since parameters reports none for brms models) and a test of brms factor-level names. Possible later additions: distributional and multivariate brms models, and BayesFactor model comparisons (`anovaBF()`, `regressionBF()`)
+- [x] Survey-weighted GLMs (`survey::svyglm`). Done 2026-12-06: design-based *SE*s and *t* tests on the design *df*; a note describing the design (strata, PSUs, stages, weights, FPC) or its replicate weights, with *N* and the sum of weights; weighted *R*^2^ or Nagelkerke's pseudo-*R*^2^ (`survey::psrsq()`) and design-based *AIC*; comparisons by Wald *F* tests of added terms (`survey::regTermTest()`). Possible later additions: `svyolr`, `svycoxph`, and `svyglm` in `apa_anova()` (Wald tests of each term)
 
 ## Models supported by parameters
 
-The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 40 that apa7 supports checked. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
+The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 41 that apa7 supports checked. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
 
 - [ ] `aareg`
 - [x] `afex_aov`: `apa_anova()`, `apa_parameters()`
@@ -329,7 +330,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `svy_vglm`
 - [ ] `svychisq`
 - [ ] `svycoxph`
-- [ ] `svyglm`: gives an error (it would otherwise inherit the `glm` table, whose note does not describe the survey design); worth supporting
+- [x] `svyglm`: `apa_parameters()`, `apa_performance()`, `apa_performance_comparison()` (done 2026-12-06; also `svrepglm`)
 - [ ] `svyolr`
 - [ ] `svysurvreg`
 - [ ] `systemfit`

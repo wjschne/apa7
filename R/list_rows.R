@@ -56,6 +56,11 @@ list_row_defaults <- function(models) {
   if (all_of_class("geeglm")) {
     return(list(fit = "QIC", test = "gee", extra = character(0)))
   }
+  # Survey-weighted GLMs have no likelihood: design-based Wald F tests of the
+  # added terms
+  if (all_of_class("svyglm")) {
+    return(list(fit = c("R2", "deltaR2"), test = "svy", extra = "AIC"))
+  }
   if (all_of_class("glm")) {
     if (all(purrr::map_lgl(models, has_fixed_dispersion))) {
       return(list(fit = "R2", test = "chisq", extra = "AIC"))
@@ -75,7 +80,7 @@ list_row_defaults <- function(models) {
 #'
 #' Each model is tested against the one before it, and the first against a
 #' model with only a constant (and the random effects of mixed models).
-#' @param test `"F"`, `"chisq"`, `"wald"`, or `"gee"`
+#' @param test `"F"`, `"chisq"`, `"wald"`, `"gee"`, or `"svy"`
 #' @returns tibble with `statistic`, `df1`, `df2` (`NA` except for *F*), and
 #'   `p`, one row per model (`NA` where a test could not be computed)
 #' @keywords internal
@@ -101,6 +106,9 @@ pairwise_tests <- function(models, test) {
       } else if (test == "gee") {
         w <- gee_wald_tests(models)
         tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
+      } else if (test == "svy") {
+        w <- svy_wald_tests(models)
+        tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
       } else if (test == "chisq") {
         if (all(purrr::map_lgl(models, \(m) inherits(m, "gls")))) {
           # From the log-likelihoods of ML refits (REML likelihoods cannot
@@ -193,6 +201,17 @@ stored_null_test <- function(fit, test) {
   # GEE models have no likelihood or deviance test, so the null model is refit
   if (inherits(fit, "geeglm")) {
     return(NULL)
+  }
+  # Survey-weighted GLMs: the design-based Wald test of all the terms
+  if (inherits(fit, "svyglm")) {
+    terms <- attr(stats::terms(fit), "term.labels")
+    if (length(terms) == 0) {
+      return(NULL)
+    }
+    w <- survey::regTermTest(fit, stats::reformulate(terms), method = "Wald")
+    return(tibble::tibble(
+      statistic = as.numeric(w$Ftest), df1 = as.numeric(w$df), df2 = as.numeric(w$ddf), p = as.numeric(w$p)
+    ))
   }
   if (inherits(fit, c("coxph"))) {
     lt <- summary(fit)$logtest
@@ -296,7 +315,7 @@ test_rows <- function(tests, models, test) {
       }
     }, character(1))
   }
-  label <- if (test == "F") {
+  label <- if (test %in% c("F", "svy")) {
     paste0("*F*(", df_text(tests$df1), ", ", df_text(tests$df2), ")")
   } else {
     paste0("*&chi;*^2^(", df_text(tests$df1), ")")
@@ -323,9 +342,10 @@ test_row_definition <- function(test, mixed) {
     F = "test",
     chisq = "likelihood ratio test",
     wald = "robust Wald test",
-    gee = "Wald test"
+    gee = "Wald test",
+    svy = "design-based Wald test"
   )
-  symbol <- if (test == "F") "*F*" else "*&chi;*^2^"
+  symbol <- if (test %in% c("F", "svy")) "*F*" else "*&chi;*^2^"
   stats::setNames(
     paste0(kind, " of the change in fit from the previous model (", null_text, ")"),
     symbol

@@ -1,7 +1,7 @@
 # Classes that inherit an apa7 method that does not fit them give an error
 # instead of a table with wrong labels. The errors depend only on the class,
-# so objects with the class of a tobit model (AER) or a survey-weighted GLM
-# (survey) stand in for real ones, without those packages.
+# so objects with the class of a tobit model (AER) stand in for real ones,
+# without that package.
 
 test_that("conditional logistic regression models give an error", {
   skip_if_not_installed("survival")
@@ -24,12 +24,6 @@ test_that("tobit models give an error", {
   expect_error(apa_performance_comparison(fit, fit), "Tobit models")
 })
 
-test_that("survey-weighted GLMs give an error", {
-  fit <- structure(list(), class = c("svyglm", "glm", "lm"))
-  expect_error(apa_parameters(fit), "Survey-weighted")
-  expect_error(apa_performance(fit), "survey design")
-})
-
 # Checked classes and models without a method (TAB-9) ----
 
 test_that("every method's class is in the registry of checked classes", {
@@ -42,7 +36,7 @@ test_that("every method's class is in the registry of checked classes", {
       paste0("^S3method[(]", generic, ",(.+)[)]$"), "\\1",
       grep(paste0("^S3method[(]", generic, ","), ns, value = TRUE)
     )
-    methods <- setdiff(methods, c("list", "default", "clogit", "tobit", "svyglm"))
+    methods <- setdiff(methods, c("list", "default", "clogit", "tobit"))
     checked <- apa7:::checked_model_classes[[generic]]
     known <- union(names(checked), unlist(checked))
     expect_true(all(methods %in% known), label = paste(generic, toString(setdiff(methods, known))))

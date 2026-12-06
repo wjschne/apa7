@@ -1691,6 +1691,22 @@ label_placeholders <- function(x, labels) {
   if (length(labels) == 0 || length(x) == 0) {
     return(list(x = x, keys = character(0), labels = character(0)))
   }
+  # A label that contains a labeled name as a whole word (e.g., hp = "Gross
+  # hp") is kept as written, so that a name already labeled is not labeled
+  # again when the formatter runs twice
+  whole <- \(name) paste0(
+    "(?<![\\p{L}\\p{N}._])",
+    gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", name),
+    "(?![\\p{L}\\p{N}._])"
+  )
+  name_patterns <- vapply(names(labels), whole, "")
+  kept <- unique(unname(labels[vapply(labels, \(label) {
+    !label %in% names(labels) &&
+      any(vapply(name_patterns, grepl, NA, x = label, perl = TRUE))
+  }, NA)]))
+  if (length(kept) > 0) {
+    labels <- c(labels, stats::setNames(kept, kept))
+  }
   labels <- labels[order(-nchar(names(labels)))]
   keys <- paste0(
     "Apasevenlabel",
@@ -1698,11 +1714,7 @@ label_placeholders <- function(x, labels) {
     "z"
   )
   # A name is whole when no letter, digit, period, or underscore touches it
-  patterns <- paste0(
-    "(?<![\\p{L}\\p{N}._])",
-    gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", names(labels)),
-    "(?![\\p{L}\\p{N}._])"
-  )
+  patterns <- vapply(names(labels), whole, "", USE.NAMES = FALSE)
   x <- vapply(x, \(term) {
     if (is.na(term)) {
       return(term)

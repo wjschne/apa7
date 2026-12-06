@@ -2,7 +2,7 @@
 % Please edit documentation in R/tables.R, R/anova.R, R/bayesian.R,
 %   R/betareg.R, R/clmm.R, R/gam.R, R/gee.R, R/gls.R, R/lavaan.R,
 %   R/mediation.R, R/meta.R, R/mlm.R, R/multinom.R, R/pscl.R, R/quantreg.R,
-%   R/robust.R, R/survival.R
+%   R/robust.R, R/survey.R, R/survival.R
 \name{apa_parameters}
 \alias{apa_parameters}
 \alias{apa_parameters.glm}
@@ -29,6 +29,7 @@
 \alias{apa_parameters.rqs}
 \alias{apa_parameters.rlm}
 \alias{apa_parameters.lmrob}
+\alias{apa_parameters.svyglm}
 \alias{apa_parameters.coxph}
 \alias{apa_parameters.survreg}
 \alias{apa_parameters.lm}
@@ -365,6 +366,19 @@ apa_parameters(
   labels = NULL
 )
 
+\method{apa_parameters}{svyglm}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ...,
+  labels = NULL
+)
+
 \method{apa_parameters}{coxph}(
   fit,
   predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
@@ -497,7 +511,8 @@ zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
 (\code{betareg::betareg}), quantile (\code{quantreg::rq}), robust (\code{MASS::rlm},
 \code{robustbase::lmrob}), survival (\code{survival::coxph}, \code{survival::survreg}),
 ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
-(\code{geepack::geeglm}), or multivariate linear (\code{lm(cbind(y1, y2) ~ x)})
+(\code{geepack::geeglm}), survey-weighted (\code{survey::svyglm}), or multivariate
+linear (\code{lm(cbind(y1, y2) ~ x)})
 models, or a named list of models of the same kind (see
 \code{performance_parameters})}
 
@@ -642,6 +657,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{rlm} \tab robust residual scale \tab none \tab  \cr
    \code{rq} \tab \emph{R}^1^ \tab none \tab \emph{AIC} \cr
    GEE (\code{geeglm}) \tab QIC \tab Wald \eqn{\chi^2}{chi^2} of the added terms \tab  \cr
+   Survey-weighted GLMs (\code{svyglm}) \tab \emph{R}^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} \tab design-based Wald \emph{F} of the added terms \tab design-based \emph{AIC} \cr
    GAMs (\code{mgcv}) \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab none \tab \emph{AIC} \cr
 }
 
@@ -840,6 +856,22 @@ how the standard errors were computed, and gives \emph{N} and the number of
 cases whose weights are below .10, which have almost no influence on the
 estimates. For \code{rlm}, the \emph{p}-values are computed by the parameters
 package, because MASS gives none.
+
+For survey-weighted generalized linear models (\code{survey::svyglm}),
+coefficients are shown as for \code{glm} models, with exponentiated
+coefficients for logit and log links. Standard errors are design-based:
+Taylor series linearization estimates or, for designs with replicate
+weights (\code{survey::svrepdesign()} or \code{survey::as.svrepdesign()}), replicate
+estimates. Coefficients are tested with \emph{t} tests on the design's degrees of
+freedom. \code{\link[=apa_note]{apa_note()}} names the link, describes the design (strata, primary
+sampling units, stages, weights, and finite population correction) and how
+the standard errors were estimated, and gives the number of observations
+and the sum of their weights. Standardized coefficients are not available,
+because standardizing with unweighted standard deviations would not fit a
+weighted model. Lists of models are compared with design-based Wald \emph{F}
+tests of the terms each model adds to the previous one (from
+\code{survey::regTermTest()}), because survey-weighted models have no
+likelihood.
 
 For Cox proportional hazards models (\code{survival::coxph}), coefficients are
 log hazard ratios, tested with Wald \emph{z} tests, and their exponentiated
@@ -1068,6 +1100,21 @@ if (requireNamespace("robustbase", quietly = TRUE) &&
     apa_parameters()
 }
 }
+# Survey-weighted regression
+\donttest{
+if (requireNamespace("survey", quietly = TRUE)) {
+  data(api, package = "survey")
+  design <- survey::svydesign(
+    id = ~1,
+    strata = ~stype,
+    weights = ~pw,
+    fpc = ~fpc,
+    data = apistrat
+  )
+  survey::svyglm(api00 ~ ell + meals, design = design) |>
+    apa_parameters()
+}
+}
 \donttest{
 if (requireNamespace("survival", quietly = TRUE) &&
     requireNamespace("carData", quietly = TRUE)) {
@@ -1194,6 +1241,13 @@ Inference, 140}(7), 1852--1862. \doi{10.1016/j.jspi.2010.01.008}
 Yohai, V. J. (1987). High breakdown-point and high efficiency robust
 estimates for regression. \emph{The Annals of Statistics, 15}(2), 642--656.
 \doi{10.1214/aos/1176350366}
+
+Lumley, T. (2004). Analysis of complex survey samples. \emph{Journal of
+Statistical Software, 9}(8), 1--19. \doi{10.18637/jss.v009.i08}
+
+Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex
+survey data. \emph{Journal of Survey Statistics and Methodology, 3}(1), 1--18.
+\doi{10.1093/jssam/smu021}
 
 Cox, D. R. (1972). Regression models and life-tables. \emph{Journal of the Royal
 Statistical Society: Series B (Methodological), 34}(2), 187--202.

@@ -14,19 +14,11 @@ apa_parameters.tobit <- function(fit, ...) stop_unsupported(fit)
 
 #' @export
 #' @noRd
-apa_parameters.svyglm <- function(fit, ...) stop_unsupported(fit)
-
-#' @export
-#' @noRd
 apa_performance.clogit <- function(fit, ...) stop_unsupported(fit)
 
 #' @export
 #' @noRd
 apa_performance.tobit <- function(fit, ...) stop_unsupported(fit)
-
-#' @export
-#' @noRd
-apa_performance.svyglm <- function(fit, ...) stop_unsupported(fit)
 
 # Models that are not supported ----
 
@@ -41,10 +33,6 @@ unsupported_reasons <- list(
   tobit = c(
     "Tobit models ({.cls tobit}) are not supported yet.",
     i = "They inherit from parametric survival models, but their coefficients are effects on a censored outcome, not changes in log survival time."
-  ),
-  svyglm = c(
-    "Survey-weighted generalized linear models ({.cls svyglm}) are not supported yet.",
-    i = "Their standard errors and tests depend on the survey design, which the table and its note would not describe."
   )
 )
 
@@ -112,6 +100,7 @@ checked_model_classes <- list(
     stanreg = "stanreg",
     brmsfit = "brmsfit",
     survreg = "survreg",
+    svyglm = c("svyglm", "svrepglm"),
     zeroinfl = c("zeroinfl", "hurdle")
   ),
   apa_performance = list(
@@ -135,6 +124,7 @@ checked_model_classes <- list(
     stanreg = "stanreg",
     brmsfit = "brmsfit",
     survreg = "survreg",
+    svyglm = c("svyglm", "svrepglm"),
     zeroinfl = c("zeroinfl", "hurdle")
   ),
   apa_anova = list(

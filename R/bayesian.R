@@ -152,6 +152,10 @@ bayes_parameters <- function(
   ))) |>
     tibble::as_tibble()
   d_b$Parameter <- bayes_parameter_names(fit, d_b$Parameter)
+  # parameters gives the priors of rstanarm models but not of brms models
+  if (inherits(fit, "brmsfit") && !"Prior_Distribution" %in% colnames(d_b)) {
+    d_b <- bayes_brms_priors(fit, d_b)
+  }
   ci <- if ("CI" %in% colnames(d_b)) d_b$CI[1] else 0.95
 
   # Intervals are credible intervals
@@ -528,18 +532,71 @@ bayes_prior_sentence <- function(d_b) {
   }
   num <- function(x) trimws(signs::signs(x, accuracy = the$accuracy))
   name <- the$column_formats$Parameter@formatter(d_b$Parameter)
+  distribution <- prior_distribution_name(d_b$Prior_Distribution)
+  # Student t priors have degrees of freedom before the location and scale
+  df <- if ("Prior_df" %in% colnames(d_b)) d_b$Prior_df else rep(NA_real_, nrow(d_b))
+  df_text <- ifelse(is.na(df), "", paste0(trimws(format(df)), ", "))
   dist <- ifelse(
     is.na(d_b$Prior_Distribution),
     "flat",
     paste0(
-      tools::toTitleCase(as.character(d_b$Prior_Distribution)),
-      "(", num(d_b$Prior_Location), ", ", num(d_b$Prior_Scale), ")"
+      distribution,
+      "(", df_text, num(d_b$Prior_Location), ", ", num(d_b$Prior_Scale), ")"
     )
   )
-  dist[!is.na(d_b$Prior_Distribution) & is.na(d_b$Prior_Location)] <- tools::toTitleCase(
-    as.character(d_b$Prior_Distribution[!is.na(d_b$Prior_Distribution) & is.na(d_b$Prior_Location)])
-  )
+  without_location <- !is.na(d_b$Prior_Distribution) & is.na(d_b$Prior_Location)
+  dist[without_location] <- distribution[without_location]
   paste0("Priors: ", paste(paste0(name, " ~ ", dist), collapse = "; "), ".")
+}
+
+#' Names of prior distributions as they read in a note (e.g., "student_t"
+#' becomes "Student *t*")
+#' @keywords internal
+#' @noRd
+prior_distribution_name <- function(x) {
+  x <- as.character(x)
+  known <- c(
+    student_t = "Student *t*",
+    normal = "Normal",
+    cauchy = "Cauchy",
+    exponential = "Exponential",
+    uniform = "Uniform",
+    gamma = "Gamma",
+    beta = "Beta",
+    laplace = "Laplace",
+    double_exponential = "Laplace",
+    logistic = "Logistic",
+    lkj = "LKJ"
+  )
+  out <- unname(known[x])
+  other <- is.na(out) & !is.na(x)
+  out[other] <- tools::toTitleCase(gsub("_", " ", x[other], fixed = TRUE))
+  out
+}
+
+#' Add the priors of a brms model's coefficients (from
+#' bayestestR::describe_prior()) to its parameters. Flat priors (brms's
+#' default for coefficients) have no distribution (NA).
+#' @keywords internal
+#' @noRd
+bayes_brms_priors <- function(fit, d_b) {
+  priors <- tryCatch(
+    suppressMessages(bayestestR::describe_prior(fit)),
+    error = function(e) NULL
+  )
+  if (is.null(priors) || !"Prior_Distribution" %in% colnames(priors)) {
+    return(d_b)
+  }
+  priors <- tibble::as_tibble(priors)
+  priors <- priors[startsWith(priors$Parameter, "b_"), , drop = FALSE]
+  priors$Parameter <- bayes_parameter_names(fit, priors$Parameter)
+  flat <- priors$Prior_Distribution %in% "uniform" & is.na(priors$Prior_Location)
+  priors$Prior_Distribution[flat] <- NA
+  keep <- intersect(
+    c("Parameter", "Prior_Distribution", "Prior_Location", "Prior_Scale", "Prior_df"),
+    colnames(priors)
+  )
+  dplyr::left_join(d_b, priors[keep], by = "Parameter")
 }
 
 #' Whether the chains converged, as a sentence, with a warning if they did not
