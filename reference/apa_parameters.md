@@ -69,11 +69,15 @@ apa_parameters(
 # S3 method for class 'stanreg'
 apa_parameters(
   fit,
-  predictor_parameters = c("Parameter", "Median", "CI", "pd"),
+  predictor_parameters = c("Parameter", "Median", "Exp_Coefficient", "CI", "pd"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  exponentiate = NULL,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
   ...,
   labels = NULL
 )
@@ -81,11 +85,15 @@ apa_parameters(
 # S3 method for class 'brmsfit'
 apa_parameters(
   fit,
-  predictor_parameters = c("Parameter", "Median", "CI", "pd"),
+  predictor_parameters = c("Parameter", "Median", "Exp_Coefficient", "CI", "pd"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  exponentiate = NULL,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
   ...,
   labels = NULL
 )
@@ -588,26 +596,6 @@ apa_parameters(
   default to `TRUE` (hazard ratios). If `TRUE`, exponentiated
   coefficients are always added. If `FALSE`, they are never added.
 
-- component_headings:
-
-  for models with two components, if `TRUE` (default), each component is
-  introduced by a heading row, with its coefficients indented below it.
-  If `FALSE`, there are no heading rows, and the second component's
-  coefficients are labeled instead: "Precision: " for the precision
-  model of beta regression models
-  ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
-  and "Zero-inflation: " or "Zero hurdle: " for the zero model of
-  zero-inflated and hurdle models
-  ([`pscl::zeroinfl`](https://rdrr.io/pkg/pscl/man/zeroinfl.html),
-  [`pscl::hurdle`](https://rdrr.io/pkg/pscl/man/hurdle.html)).
-
-- thresholds:
-
-  for ordinal models, if `TRUE` (default), threshold (cutpoint) rows are
-  displayed below the predictors. For `lavaan` models, if `TRUE`, a
-  section for the thresholds of ordinal indicators is added (`FALSE` by
-  default).
-
 - random:
 
   for mixed models, if `TRUE` (default), random-effect standard
@@ -632,6 +620,26 @@ apa_parameters(
   for mixed models, `"sd"` (default) displays random effects as standard
   deviations (*SD*) and correlations (*r*), and `"variance"` displays
   them as variances (*Var*) and covariances (*Cov*).
+
+- component_headings:
+
+  for models with two components, if `TRUE` (default), each component is
+  introduced by a heading row, with its coefficients indented below it.
+  If `FALSE`, there are no heading rows, and the second component's
+  coefficients are labeled instead: "Precision: " for the precision
+  model of beta regression models
+  ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
+  and "Zero-inflation: " or "Zero hurdle: " for the zero model of
+  zero-inflated and hurdle models
+  ([`pscl::zeroinfl`](https://rdrr.io/pkg/pscl/man/zeroinfl.html),
+  [`pscl::hurdle`](https://rdrr.io/pkg/pscl/man/hurdle.html)).
+
+- thresholds:
+
+  for ordinal models, if `TRUE` (default), threshold (cutpoint) rows are
+  displayed below the predictors. For `lavaan` models, if `TRUE`, a
+  section for the thresholds of ordinal indicators is added (`FALSE` by
+  default).
 
 - terms:
 
@@ -840,8 +848,22 @@ prior of each coefficient, says whether the chains converged (all
 \\\hat{R}\\ \\\le\\ 1.01 and tail effective sample sizes \\\ge\\ 400; a
 warning is given when they did not), and gives *N*. Coefficients of
 models with a link function (e.g., logistic regression) are on the link
-scale. Only the fixed effects of mixed models are shown so far, and the
-note says so.
+scale. With a logit or log link, their exponentiated posterior medians
+are shown too (`exponentiate`), labeled as for `glm` models (e.g.,
+*OR*); add `"Exp_CI"` for their credible intervals. Since exponentiating
+is monotonic, these are the medians and limits of the exponentiated
+posterior.
+
+For Bayesian mixed models (e.g.,
+[`rstanarm::stan_lmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html),
+or `brms` models with group-level terms), the random effects are shown
+below the fixed effects as for `lme4` models (`random`,
+`effect_headings`, and `random_scale`), with the posterior median and
+credible interval of each standard deviation and correlation (and of the
+residual standard deviation of linear models). With
+`random_scale = "variance"`, variances keep their intervals (squared
+limits), but covariances have none. The convergence check covers the
+random effects too, and *N* gives the number of clusters.
 
 For beta regression models
 ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),

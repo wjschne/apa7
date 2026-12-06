@@ -72,6 +72,13 @@ with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression
 models ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)) are
 compared by the Koenker-Machado *R*^1^ and *AIC*, without tests.
 
+Bayesian regression models (`rstanarm` and `brms`) are compared without
+tests, by the Bayesian *R*^2^, the expected log pointwise predictive
+density (ELPD), and each model's difference in ELPD from the best model
+(`ELPD_diff`, which is 0 for the best model) with its standard error
+(`ELPD_diff_SE`), from
+[`loo::loo_compare()`](https://mc-stan.org/loo/reference/loo_compare.html).
+
 Parametric survival models
 ([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html))
 are compared like Cox models. Generalized estimating equations

@@ -172,7 +172,13 @@ metrics are the Bayesian *R*^2^, the expected log pointwise predictive
 density (`ELPD`), and the leave-one-out information criterion (`LOOIC`),
 from
 [`performance::model_performance()`](https://easystats.github.io/performance/reference/model_performance.html).
-Lists of these models are compared by these statistics, without tests.
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+compares these models without tests, by the Bayesian *R*^2^, ELPD, and
+each model's difference in ELPD from the best model (`ELPD_diff`, 0 for
+the best model) with its standard error (`ELPD_diff_SE`), from
+[`loo::loo_compare()`](https://mc-stan.org/loo/reference/loo_compare.html).
+A warning is given when some observations have Pareto *k* \> 0.7, which
+makes the leave-one-out estimates unreliable.
 
 For beta regression models
 ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),

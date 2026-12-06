@@ -43,7 +43,9 @@ apa_htest(
   [`stats::chisq.test()`](https://rdrr.io/r/stats/chisq.test.html), or a
   list of such objects (named lists label the rows). Objects of
   different kinds give one table of different tests (see **Different
-  tests in one table**). See **Test results**.
+  tests in one table**). See **Test results**. Also Bayes factor tests
+  from the BayesFactor package, or a list of them (see **Bayes
+  factors**).
 
 - formula:
 
@@ -243,12 +245,55 @@ objects keep:
 The rows are labeled by the list's names or, if unnamed, by the objects'
 data names (e.g., "mpg by am"). The table has no descriptive statistics.
 
+## Bayes factors
+
+Results of
+[`BayesFactor::ttestBF()`](https://rdrr.io/pkg/BayesFactor/man/ttestBF.html)
+(independent groups, one sample, or paired),
+[`BayesFactor::correlationBF()`](https://rdrr.io/pkg/BayesFactor/man/correlationBF.html),
+[`BayesFactor::proportionBF()`](https://rdrr.io/pkg/BayesFactor/man/proportionBF.html),
+and
+[`BayesFactor::contingencyTableBF()`](https://rdrr.io/pkg/BayesFactor/man/contingencyTableBF.html),
+or a list of results of one of these kinds, give a table with a row for
+each test: the posterior median of the effect (the standardized effect
+size \\\delta\\, the correlation \\\rho\\, or the proportion), its
+equal-tailed credible interval (`ci`), and the Bayes factor of the
+alternative over the null hypothesis (BF~10~). Contingency tables show
+only the Bayes factor. The posterior is summarized from 10,000 draws, so
+set a seed (e.g., `set.seed(1)`) for reproducible values.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the prior and its scale, and says when the alternative is
+one-sided (`nullInterval`; the interval's Bayes factor is shown). Rows
+are labeled by the list's names, by the object's name, or "Test 1",
+"Test 2", and so on. Results that compare several models (e.g.,
+[`BayesFactor::anovaBF()`](https://rdrr.io/pkg/BayesFactor/man/anovaBF.html)
+and
+[`BayesFactor::regressionBF()`](https://rdrr.io/pkg/BayesFactor/man/regressionBF.html))
+give an error; for Bayesian regression and ANOVA tables, fit the model
+with rstanarm or brms and use
+[`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md).
+
 ## References
 
 Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 cumulative science: A practical primer for *t*-tests and ANOVAs.
 *Frontiers in Psychology, 4*, Article 863.
 [doi:10.3389/fpsyg.2013.00863](https://doi.org/10.3389/fpsyg.2013.00863)
+
+Ly, A., Verhagen, J., & Wagenmakers, E.-J. (2016). Harold Jeffreys's
+default Bayes factor hypothesis tests: Explanation, extension, and
+application in psychology. *Journal of Mathematical Psychology, 72*,
+19–32.
+[doi:10.1016/j.jmp.2015.06.004](https://doi.org/10.1016/j.jmp.2015.06.004)
+
+Morey, R. D., & Rouder, J. N. (2026). *BayesFactor: Computation of Bayes
+factors for common designs* (Version 0.9.12-4.8) \[Computer software\].
+<https://richarddmorey.github.io/BayesFactor/>
+
+Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., & Iverson, G.
+(2009). Bayesian *t* tests for accepting and rejecting the null
+hypothesis. *Psychonomic Bulletin & Review, 16*(2), 225–237.
+[doi:10.3758/PBR.16.2.225](https://doi.org/10.3758/PBR.16.2.225)
 
 ## Examples
 
@@ -353,4 +398,20 @@ tbl_mixed
 #> 4 Mpg      Pearson's *r* ""        30     <.001 *r*            −.87 [ −.93,  −.…
 apa_note(tbl_mixed)
 #> [1] "Welch's *t* tests compare the groups of Am without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. Chi-square test of independence with Am. 2 × 2 tables use Yates's continuity correction. Pearson correlation with Wt. CI = confidence interval for the effect size."
+
+# Bayes factors
+# \donttest{
+if (requireNamespace("BayesFactor", quietly = TRUE)) {
+  set.seed(1)
+  apa_htest(list(
+    Weight = BayesFactor::correlationBF(d$mpg, d$wt),
+    Displacement = BayesFactor::correlationBF(d$mpg, d$disp)
+  ))
+}
+#> # A tibble: 2 × 4
+#>   Variable     `*&rho;*` `95% CrI`    `BF~10~`  
+#>   <chr>        <chr>     <chr>        <chr>     
+#> 1 Weight       −.82      [−.90, −.66] 1.33×10^7^
+#> 2 Displacement −.79      [−.89, −.62] 2.69×10^6^
+# }
 ```

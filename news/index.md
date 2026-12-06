@@ -158,13 +158,35 @@
   names the model and package, the chains, iterations, and warmup, and
   each coefficient’s prior, says whether the chains converged (with a
   warning when they did not), and cites Goodrich et al. (2025) or
-  Bürkner (2017) and Makowski et al. (2019).
+  Bürkner (2017) and Makowski et al. (2019). With a logit or log link,
+  the exponentiated medians are shown too (e.g., *OR* or *IRR*, with
+  `"Exp_CI"` for their credible intervals). Mixed models (e.g.,
+  [`rstanarm::stan_lmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html),
+  or brms models with group-level terms) show the random effects below
+  the fixed effects as for lme4 models, with the posterior median and
+  credible interval of each standard deviation and correlation, and *N*
+  gives the number of clusters.
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
-  gives the Bayesian *R*², ELPD, and LOOIC, and lists of models are
-  compared by them, without tests. So far, only the fixed effects of
-  mixed models are shown. New column formats: `Median`, `pd`, `Rhat`,
-  `ESS`, `ESS_tail`, `ESS_bulk`, `ROPE_Percentage`, `BF`, `ELPD`, and
-  `LOOIC`.
+  gives the Bayesian *R*², ELPD, and LOOIC, and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  compares models without tests, by the Bayesian *R*², ELPD, and each
+  model’s difference in ELPD from the best model with its standard error
+  (from
+  [`loo::loo_compare()`](https://mc-stan.org/loo/reference/loo_compare.html)).
+  New column formats: `Median`, `pd`, `Rhat`, `ESS`, `ESS_tail`,
+  `ESS_bulk`, `ROPE_Percentage`, `BF`, `ELPD`, `ELPD_diff`,
+  `ELPD_diff_SE`, and `LOOIC`.
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  makes tables of Bayes factor tests from the BayesFactor package:
+  [`BayesFactor::ttestBF()`](https://rdrr.io/pkg/BayesFactor/man/ttestBF.html),
+  `correlationBF()`, `proportionBF()`, and `contingencyTableBF()`
+  results, or a list of results of one kind. Each row shows the
+  posterior median of the effect (*δ*, *ρ*, or the proportion), its
+  equal-tailed credible interval, and BF₁₀.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the prior and its scale and cites Rouder et al. (2009) for *t*
+  tests, Ly et al. (2016) for correlations, and Morey and Rouder (2026).
 
 ### Table notes and citations
 

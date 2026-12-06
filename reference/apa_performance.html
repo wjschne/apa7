@@ -222,8 +222,12 @@ them.</p></dd>
     <p>For Bayesian regression models (<code>rstanarm</code> and <code>brms</code>), the default
 metrics are the Bayesian <em>R</em>^2^, the expected log pointwise predictive
 density (<code>ELPD</code>), and the leave-one-out information criterion (<code>LOOIC</code>),
-from <code><a href="https://easystats.github.io/performance/reference/model_performance.html" class="external-link">performance::model_performance()</a></code>. Lists of these models are
-compared by these statistics, without tests.</p>
+from <code><a href="https://easystats.github.io/performance/reference/model_performance.html" class="external-link">performance::model_performance()</a></code>. <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>
+compares these models without tests, by the Bayesian <em>R</em>^2^, ELPD, and
+each model's difference in ELPD from the best model (<code>ELPD_diff</code>, 0 for
+the best model) with its standard error (<code>ELPD_diff_SE</code>), from
+<code><a href="https://mc-stan.org/loo/reference/loo_compare.html" class="external-link">loo::loo_compare()</a></code>. A warning is given when some observations have
+Pareto <em>k</em> &gt; 0.7, which makes the leave-one-out estimates unreliable.</p>
 <p>For beta regression models (<code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg</a></code>), <code>R2</code> is the pseudo-<em>R</em>^2^
 of Ferrari and Cribari-Neto (2004): the squared correlation of the linear
 predictor and the link-transformed outcome. The default metrics are <code>R2</code>

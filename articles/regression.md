@@ -1168,8 +1168,78 @@ effective sample sizes ≥ 400); if they did not, `apa_parameters` warns.
 Add `"ROPE_Percentage"`, `"Rhat"`, or `"ESS_tail"` to
 `predictor_parameters` to show them. `apa_performance` gives the
 Bayesian *R*², the expected log pointwise predictive density (ELPD), and
-the leave-one-out information criterion (LOOIC), and lists of models are
-compared by these statistics.
+the leave-one-out information criterion (LOOIC). With a logit or log
+link (e.g., Bayesian logistic regression), the exponentiated medians are
+shown too (e.g., *OR*).
+
+For Bayesian mixed models, the random effects are shown below the fixed
+effects as for lme4 models, each standard deviation and correlation with
+its posterior median and credible interval:
+
+``` r
+
+fit_bayes_slopes <- rstanarm::stan_glmer(
+  Reaction ~ Days + (Days | Subject),
+  data = lme4::sleepstudy,
+  chains = 2,
+  iter = 2000,
+  refresh = 0,
+  seed = 1
+)
+apa_parameters(fit_bayes_slopes) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | Mdn | 95% CrI | pd |
+|----|----|----|----|
+| Fixed effects |  |  |  |
+|  Constant | 251.26 | \[237.92, 264.94\] | 1.000 |
+|  Days |  10.51 | \[  6.66,  14.09\] | 1.000 |
+| Random effects (SD) |  |  |  |
+|  Subject |  |  |  |
+|   Constant |  23.39 | \[ 12.75,  37.84\] |  |
+|   Days |   6.68 | \[  4.36,  10.57\] |  |
+|   r (Constant, Days) |    .12 | \[−.43, .70\] |  |
+|  Residual |  25.77 | \[ 23.08,  29.24\] |  |
+| Note. Estimates are posterior medians from a Bayesian linear regression fit with rstanarm ([Goodrich](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[et](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[al.,](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[2025](#ref-goodrichRstanarmBayesianApplied2025)), with 2 chains of 2,000 iterations (1,000 of them warmup). Priors: Constant ~ Normal(298.51, 140.82); Days ~ Normal(0.00, 48.89). Credible intervals are equal-tailed, and pd is the probability that the coefficient has the sign of its median ([Makowski](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[et](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[al.,](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[2019](#ref-makowskiIndicesEffectExistence2019)). All R̂ ≤ 1.01 and all tail effective sample sizes ≥ 400. N = 180 observations (Subject: 18 clusters). Mdn = posterior median; CrI = credible interval; pd = probability of direction; SD = standard deviation; r = correlation. |  |  |  |
+
+Table 30
+
+Bayesian Mixed Model of Reaction Times Over Days of Sleep Deprivation
+
+`apa_performance_comparison` compares Bayesian models without tests.
+Each model’s difference in ELPD from the best model (ΔELPD, 0 for the
+best model) is shown with its standard error, from
+[`loo::loo_compare`](https://mc-stan.org/loo/reference/loo_compare.html).
+A difference several times its standard error favors the best model:
+
+``` r
+
+fit_bayes_intercepts <- rstanarm::stan_glmer(
+  Reaction ~ Days + (1 | Subject),
+  data = lme4::sleepstudy,
+  chains = 2,
+  iter = 2000,
+  refresh = 0,
+  seed = 1
+)
+apa_performance_comparison(
+  list(
+    `Random intercepts` = fit_bayes_intercepts,
+    `Random intercepts and slopes` = fit_bayes_slopes
+  )
+) |>
+  apa_flextable()
+```
+
+| Model                        | R2  | ELPD    | ΔELPD  | SEΔELPD |
+|------------------------------|-----|---------|--------|---------|
+| Random intercepts            | .70 | −884.75 | −24.58 | 11.62   |
+| Random intercepts and slopes | .79 | −860.17 |   0.00 |         |
+
+Table 31
+
+Comparison of Bayesian Mixed Models of Reaction Times
 
 ## Collinearity
 
@@ -1194,7 +1264,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 30
+Table 32
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -1221,7 +1291,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 31
+Table 33
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -1242,7 +1312,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 32
+Table 34
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -1347,7 +1417,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 33
+Table 35
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -1378,7 +1448,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 34
+Table 36
 
 Logistic Regression With a Generated Note
 

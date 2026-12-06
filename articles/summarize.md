@@ -721,6 +721,8 @@ column_formats()@get_tibble |>
 | df_error | \*df\* | \$df\$ |
 | edf | \*edf\* | \$edf\$ |
 | ELPD | ELPD | ELPD |
+| ELPD_diff | &Delta;ELPD | \$\Delta\$ELPD |
+| ELPD_diff_SE | \*SE\*~&Delta;ELPD~ | \$SE\_{\Delta \text{ELPD}}\$ |
 | Epsilon2 | \*&epsilon;\*^2^ | \$\epsilon^2\$ |
 | Epsilon2_partial | \*&epsilon;\*^2^~p~ | \$\epsilon^2_p\$ |
 | ESS | \*ESS\* | \$ESS\$ |

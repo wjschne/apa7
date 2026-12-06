@@ -104,7 +104,9 @@ effect sizes are computed from the data with the effectsize package (e.g.,
 object from <code><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">stats::t.test()</a></code>, <code><a href="https://rdrr.io/r/stats/wilcox.test.html" class="external-link">stats::wilcox.test()</a></code>, <code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">stats::cor.test()</a></code>,
 or <code><a href="https://rdrr.io/r/stats/chisq.test.html" class="external-link">stats::chisq.test()</a></code>, or a list of such objects (named lists label
 the rows). Objects of different kinds give one table of different tests
-(see <strong>Different tests in one table</strong>). See <strong>Test results</strong>.</p></dd>
+(see <strong>Different tests in one table</strong>). See <strong>Test results</strong>. Also
+Bayes factor tests from the BayesFactor package, or a list of them (see
+<strong>Bayes factors</strong>).</p></dd>
 
 
 <dt id="arg-formula">formula<a class="anchor" aria-label="anchor" href="#arg-formula"></a></dt>
@@ -283,10 +285,43 @@ because the objects do not keep the sample sizes.</p></li>
 data names (e.g., "mpg by am"). The table has no descriptive statistics.</p>
     </div>
     <div class="section level2">
+    <h2 id="bayes-factors">Bayes factors<a class="anchor" aria-label="anchor" href="#bayes-factors"></a></h2>
+
+
+<p>Results of <code><a href="https://rdrr.io/pkg/BayesFactor/man/ttestBF.html" class="external-link">BayesFactor::ttestBF()</a></code> (independent groups, one sample, or
+paired), <code><a href="https://rdrr.io/pkg/BayesFactor/man/correlationBF.html" class="external-link">BayesFactor::correlationBF()</a></code>, <code><a href="https://rdrr.io/pkg/BayesFactor/man/proportionBF.html" class="external-link">BayesFactor::proportionBF()</a></code>,
+and <code><a href="https://rdrr.io/pkg/BayesFactor/man/contingencyTableBF.html" class="external-link">BayesFactor::contingencyTableBF()</a></code>, or a list of results of one of
+these kinds, give a table with a row for each test: the posterior median
+of the effect (the standardized effect size \(\delta\), the
+correlation \(\rho\), or the proportion), its equal-tailed credible
+interval (<code>ci</code>), and the Bayes factor of the alternative over the null
+hypothesis (BF~10~). Contingency tables show only the Bayes factor. The
+posterior is summarized from 10,000 draws, so set a seed (e.g.,
+<code>set.seed(1)</code>) for reproducible values. <code><a href="apa_note.html">apa_note()</a></code> names the prior and
+its scale, and says when the alternative is one-sided (<code>nullInterval</code>;
+the interval's Bayes factor is shown). Rows are labeled by the list's
+names, by the object's name, or "Test 1", "Test 2", and so on. Results that
+compare several models (e.g., <code><a href="https://rdrr.io/pkg/BayesFactor/man/anovaBF.html" class="external-link">BayesFactor::anovaBF()</a></code> and
+<code><a href="https://rdrr.io/pkg/BayesFactor/man/regressionBF.html" class="external-link">BayesFactor::regressionBF()</a></code>) give an error; for Bayesian regression and
+ANOVA tables, fit the model with rstanarm or brms and use
+<code><a href="apa_parameters.html">apa_parameters()</a></code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 cumulative science: A practical primer for <em>t</em>-tests and ANOVAs. <em>Frontiers
 in Psychology, 4</em>, Article 863. <a href="https://doi.org/10.3389/fpsyg.2013.00863" class="external-link">doi:10.3389/fpsyg.2013.00863</a></p>
+<p>Ly, A., Verhagen, J., &amp; Wagenmakers, E.-J. (2016). Harold Jeffreys's
+default Bayes factor hypothesis tests: Explanation, extension, and
+application in psychology. <em>Journal of Mathematical Psychology, 72</em>,
+19–32. <a href="https://doi.org/10.1016/j.jmp.2015.06.004" class="external-link">doi:10.1016/j.jmp.2015.06.004</a></p>
+<p>Morey, R. D., &amp; Rouder, J. N. (2026). <em>BayesFactor: Computation of Bayes
+factors for common designs</em> (Version 0.9.12-4.8) [Computer software].
+<a href="https://richarddmorey.github.io/BayesFactor/" class="external-link">https://richarddmorey.github.io/BayesFactor/</a></p>
+<p>Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., &amp; Iverson, G.
+(2009). Bayesian <em>t</em> tests for accepting and rejecting the null
+hypothesis. <em>Psychonomic Bulletin &amp; Review, 16</em>(2), 225–237.
+<a href="https://doi.org/10.3758/PBR.16.2.225" class="external-link">doi:10.3758/PBR.16.2.225</a></p>
     </div>
 
     <div class="section level2">
@@ -391,6 +426,22 @@ in Psychology, 4</em>, Article 863. <a href="https://doi.org/10.3389/fpsyg.2013.
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Mpg      Pearson's *r* <span style="color: #949494;">""</span>        30     &lt;.001 *r*            −.87 [ −.93,  −.…</span>
 <span class="r-in"><span><span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_mixed</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Welch's *t* tests compare the groups of Am without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. Chi-square test of independence with Am. 2 × 2 tables use Yates's continuity correction. Pearson correlation with Wt. CI = confidence interval for the effect size."</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Bayes factors</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"BayesFactor"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_htest</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    Weight <span class="op">=</span> <span class="fu">BayesFactor</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/BayesFactor/man/correlationBF.html" class="external-link">correlationBF</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">mpg</span>, <span class="va">d</span><span class="op">$</span><span class="va">wt</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    Displacement <span class="op">=</span> <span class="fu">BayesFactor</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/BayesFactor/man/correlationBF.html" class="external-link">correlationBF</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">mpg</span>, <span class="va">d</span><span class="op">$</span><span class="va">disp</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable     `*&amp;rho;*` `95% CrI`    `BF~10~`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Weight       −.82      [−.90, −.66] 1.33×10^7^</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Displacement −.79      [−.89, −.62] 2.69×10^6^</span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

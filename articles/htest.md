@@ -984,12 +984,61 @@ When the data are at hand, giving them to `apa_htest` is better: the
 effect sizes are then computed from the data rather than approximated
 from the test statistic, and the table has descriptive statistics.
 
+## Bayes Factors
+
+`apa_htest` also makes tables of Bayes factor tests from the BayesFactor
+package: `ttestBF`, `correlationBF`, `proportionBF`, and
+`contingencyTableBF`, or a list of results of one kind. Each row shows
+the posterior median of the effect (here, the correlation *ρ*), its
+equal-tailed credible interval, and the Bayes factor of the alternative
+over the null hypothesis (BF₁₀). The posterior is summarized from random
+draws, so set a seed for values that do not change from run to run:
+
+``` r
+
+set.seed(1)
+list(
+  Depression = BayesFactor::correlationBF(d_personality$Neuroticism, d_personality$Depression),
+  Anxiety = BayesFactor::correlationBF(d_personality$Neuroticism, d_personality$Anxiety),
+  Extraversion = BayesFactor::correlationBF(d_personality$Neuroticism, d_personality$Extraversion)
+) |>
+  apa_htest() |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | ρ | 95% CrI | BF10 |
+|----|----|----|----|
+| Depression | .46 | \[ .35, .55\] | 1.15×1011 |
+| Anxiety | .58 | \[ .49, .66\] | 1.53×1020 |
+| Extraversion | .03 | \[−.09, .16\] | 0.18       |
+| Note. Bayes factors (BF10) compare the alternative hypothesis with the null hypothesis (ρ = 0), computed with the BayesFactor package ([Morey](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[&](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[Rouder,](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[2026](#ref-moreyBayesFactorComputationBayes2026)), with a stretched beta prior on ρ with scale 0.33 ([Ly](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[et](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[al.,](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[2016](#ref-lyHaroldJeffreyssDefault2016)). Estimates are posterior medians with equal-tailed credible intervals. ρ = correlation (posterior median); CrI = credible interval; BF = Bayes factor. |  |  |  |
+
+Table 21
+
+Bayesian Correlations of Neuroticism With Depression, Anxiety, and
+Extraversion
+
+The note names the prior and its scale. For *t* tests, the effect is the
+standardized effect size *δ*, with a Cauchy prior ([Rouder et al.,
+2009](#ref-rouderBayesianTestsAccepting2009)); for correlations, a
+stretched beta prior ([Ly et al.,
+2016](#ref-lyHaroldJeffreyssDefault2016)).
+
 ## References
 
 Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 cumulative science: A practical primer for t-tests and ANOVAs.
 *Frontiers in Psychology*, *4*, Article 863.
 <https://doi.org/10.3389/fpsyg.2013.00863>
+
+Ly, A., Verhagen, J., & Wagenmakers, E.-J. (2016). Harold Jeffreys’s
+default Bayes factor hypothesis tests: Explanation, extension, and
+application in psychology. *Journal of Mathematical Psychology*, *72*,
+19–32. <https://doi.org/10.1016/j.jmp.2015.06.004>
+
+Morey, R. D., & Rouder, J. N. (2026). *BayesFactor: Computation of Bayes
+factors for common designs* (Versions 0.9.12-4.8) \[Computer software\].
+<https://richarddmorey.github.io/BayesFactor/>
 
 Rafaeli, E., & Revelle, W. (2006). A premature consensus: Are happiness
 and sadness truly opposite affects? *Motivation and Emotion*, *30*(1),
@@ -1003,6 +1052,11 @@ Comprehensive R Archive Network.
 Revelle, W. (2026). *psych: Procedures for psychological, psychometric,
 and personality research* (Version 2.6.9) \[Computer software\].
 Northwestern University. <https://CRAN.R-project.org/package=psych>
+
+Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., & Iverson, G.
+(2009). Bayesian *t* tests for accepting and rejecting the null
+hypothesis. *Psychonomic Bulletin & Review*, *16*(2), 225–237.
+<https://doi.org/10.3758/PBR.16.2.225>
 
 Venables, W. N., & Ripley, B. D. (2002). *Modern applied statistics with
 S* (4th ed.). Springer. <https://www.stats.ox.ac.uk/pub/MASS4/>
