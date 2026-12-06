@@ -47,7 +47,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model parameters in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, and 14 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, and 15 more</small>
       <div class="d-none name"><code>apa_parameters.Rd</code></div>
     </div>
 
@@ -406,6 +406,20 @@
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'svyglm'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"Exp_Coefficient"</span>, <span class="st">"t"</span>,</span>
+<span>    <span class="st">"df_error"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'coxph'</span></span>
 <span><span class="fu">apa_parameters</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -552,7 +566,8 @@ zero-inflated and hurdle (<code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.h
 (<code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg</a></code>), quantile (<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq</a></code>), robust (<code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code>,
 <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>), survival (<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code>, <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg</a></code>),
 ordinal mixed (<code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm</a></code>), generalized estimating equations
-(<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code>), or multivariate linear (<code>lm(cbind(y1, y2) ~ x)</code>)
+(<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code>), survey-weighted (<code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm</a></code>), or multivariate
+linear (<code>lm(cbind(y1, y2) ~ x)</code>)
 models, or a named list of models of the same kind (see
 <code>performance_parameters</code>)</p></dd>
 
@@ -743,7 +758,7 @@ each quantile's estimates side by side under a column spanner (e.g.,
     <p>For lists of models in rows (the default layout), each model's statistics
 follow its parameters, and the first model is tested against a model with
 only a constant (and the random effects of mixed models). The test row is
-starred, and the note defines it. The defaults by kind of model are:</p><table class="table table"><tr><td>Models</td><td>Fit</td><td>Test of the change</td><td>Also</td></tr><tr><td><code>lm</code>; <code>glm</code> with an estimated dispersion</td><td><em>R</em>^2^ and \(\Delta R^2\)</td><td><em>F</em></td><td></td></tr><tr><td><code>glm</code> with a fixed dispersion (e.g., binomial, Poisson)</td><td>pseudo-<em>R</em>^2^</td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>polr</code>, <code>clm</code>, <code>multinom</code>, <code>betareg</code></td><td>pseudo-<em>R</em>^2^</td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>zeroinfl</code>, <code>hurdle</code></td><td></td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td>Mixed models (<code>lme4</code>, <code>glmmTMB</code>, <code>nlme</code>, <code>clmm</code>)</td><td>marginal and conditional <em>R</em>^2^</td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>coxph</code>, <code>survreg</code></td><td>Nagelkerke's <em>R</em>^2^ and <em>C</em></td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>lmrob</code></td><td>robust <em>R</em>^2^ and its change</td><td>robust Wald \(\chi^2\)</td><td></td></tr><tr><td><code>rlm</code></td><td>robust residual scale</td><td>none</td><td></td></tr><tr><td><code>rq</code></td><td><em>R</em>^1^</td><td>none</td><td><em>AIC</em></td></tr><tr><td>GEE (<code>geeglm</code>)</td><td>QIC</td><td>Wald \(\chi^2\) of the added terms</td><td></td></tr><tr><td>GAMs (<code>mgcv</code>)</td><td><em>R</em>^2^ and \(\Delta R^2\)</td><td>none</td><td><em>AIC</em></td></tr></table><p>Lists of different kinds of models get <em>R</em>^2^ and \(\Delta R^2\). Give
+starred, and the note defines it. The defaults by kind of model are:</p><table class="table table"><tr><td>Models</td><td>Fit</td><td>Test of the change</td><td>Also</td></tr><tr><td><code>lm</code>; <code>glm</code> with an estimated dispersion</td><td><em>R</em>^2^ and \(\Delta R^2\)</td><td><em>F</em></td><td></td></tr><tr><td><code>glm</code> with a fixed dispersion (e.g., binomial, Poisson)</td><td>pseudo-<em>R</em>^2^</td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>polr</code>, <code>clm</code>, <code>multinom</code>, <code>betareg</code></td><td>pseudo-<em>R</em>^2^</td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>zeroinfl</code>, <code>hurdle</code></td><td></td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td>Mixed models (<code>lme4</code>, <code>glmmTMB</code>, <code>nlme</code>, <code>clmm</code>)</td><td>marginal and conditional <em>R</em>^2^</td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>coxph</code>, <code>survreg</code></td><td>Nagelkerke's <em>R</em>^2^ and <em>C</em></td><td>likelihood ratio \(\chi^2\)</td><td><em>AIC</em></td></tr><tr><td><code>lmrob</code></td><td>robust <em>R</em>^2^ and its change</td><td>robust Wald \(\chi^2\)</td><td></td></tr><tr><td><code>rlm</code></td><td>robust residual scale</td><td>none</td><td></td></tr><tr><td><code>rq</code></td><td><em>R</em>^1^</td><td>none</td><td><em>AIC</em></td></tr><tr><td>GEE (<code>geeglm</code>)</td><td>QIC</td><td>Wald \(\chi^2\) of the added terms</td><td></td></tr><tr><td>Survey-weighted GLMs (<code>svyglm</code>)</td><td><em>R</em>^2^ (Nagelkerke's for binomial and Poisson models) and \(\Delta R^2\)</td><td>design-based Wald <em>F</em> of the added terms</td><td>design-based <em>AIC</em></td></tr><tr><td>GAMs (<code>mgcv</code>)</td><td><em>R</em>^2^ and \(\Delta R^2\)</td><td>none</td><td><em>AIC</em></td></tr></table><p>Lists of different kinds of models get <em>R</em>^2^ and \(\Delta R^2\). Give
 <code>performance_parameters</code> to choose the statistics yourself.</p>
 <p>For <code>glm</code> objects (including <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>), the test statistic is <em>z</em> for families with a fixed dispersion parameter (binomial, Poisson, negative binomial) and <em>t</em> for families with an estimated dispersion parameter (Gaussian, Gamma, inverse Gaussian, quasi families). Whichever statistic applies is displayed. The exponentiated coefficient column (<code>Exp_Coefficient</code>) is labeled <em>OR</em> for logit links, <em>IRR</em> for log links in count models (Poisson, quasi-Poisson, negative binomial), <em>RR</em> for log links in binomial models, and Exp(<em>B</em>) otherwise.</p>
 <p>For <code>aov</code> models (including repeated-measures models with an <code>Error()</code> term) and <code>afex</code> models, <code>apa_parameters()</code> returns the ANOVA table from <code><a href="apa_anova.html">apa_anova()</a></code>. <code>predictor_parameters</code> and <code>t_with_df</code> are ignored, and other arguments in <code>...</code> (e.g., <code>effect_size</code>, <code>type</code>) are passed to <code><a href="apa_anova.html">apa_anova()</a></code>. To display regression coefficients instead, refit the model with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>.</p>
@@ -917,6 +932,21 @@ how the standard errors were computed, and gives <em>N</em> and the number of
 cases whose weights are below .10, which have almost no influence on the
 estimates. For <code>rlm</code>, the <em>p</em>-values are computed by the parameters
 package, because MASS gives none.</p>
+<p>For survey-weighted generalized linear models (<code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm</a></code>),
+coefficients are shown as for <code>glm</code> models, with exponentiated
+coefficients for logit and log links. Standard errors are design-based:
+Taylor series linearization estimates or, for designs with replicate
+weights (<code><a href="https://rdrr.io/pkg/survey/man/svrepdesign.html" class="external-link">survey::svrepdesign()</a></code> or <code><a href="https://rdrr.io/pkg/survey/man/as.svrepdesign.html" class="external-link">survey::as.svrepdesign()</a></code>), replicate
+estimates. Coefficients are tested with <em>t</em> tests on the design's degrees of
+freedom. <code><a href="apa_note.html">apa_note()</a></code> names the link, describes the design (strata, primary
+sampling units, stages, weights, and finite population correction) and how
+the standard errors were estimated, and gives the number of observations
+and the sum of their weights. Standardized coefficients are not available,
+because standardizing with unweighted standard deviations would not fit a
+weighted model. Lists of models are compared with design-based Wald <em>F</em>
+tests of the terms each model adds to the previous one (from
+<code><a href="https://rdrr.io/pkg/survey/man/regTermTest.html" class="external-link">survey::regTermTest()</a></code>), because survey-weighted models have no
+likelihood.</p>
 <p>For Cox proportional hazards models (<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code>), coefficients are
 log hazard ratios, tested with Wald <em>z</em> tests, and their exponentiated
 values (shown by default) are hazard ratios, labeled <em>HR</em>. A hazard ratio
@@ -1012,6 +1042,11 @@ Inference, 140</em>(7), 1852–1862. <a href="https://doi.org/10.1016/j.jspi.201
 <p>Yohai, V. J. (1987). High breakdown-point and high efficiency robust
 estimates for regression. <em>The Annals of Statistics, 15</em>(2), 642–656.
 <a href="https://doi.org/10.1214/aos/1176350366" class="external-link">doi:10.1214/aos/1176350366</a></p>
+<p>Lumley, T. (2004). Analysis of complex survey samples. <em>Journal of
+Statistical Software, 9</em>(8), 1–19. <a href="https://doi.org/10.18637/jss.v009.i08" class="external-link">doi:10.18637/jss.v009.i08</a></p>
+<p>Lumley, T., &amp; Scott, A. (2015). AIC and BIC for modeling with complex
+survey data. <em>Journal of Survey Statistics and Methodology, 3</em>(1), 1–18.
+<a href="https://doi.org/10.1093/jssam/smu021" class="external-link">doi:10.1093/jssam/smu021</a></p>
 <p>Cox, D. R. (1972). Regression models and life-tables. <em>Journal of the Royal
 Statistical Society: Series B (Methodological), 34</em>(2), 187–202.
 <a href="https://doi.org/10.1111/j.2517-6161.1972.tb00899.x" class="external-link">doi:10.1111/j.2517-6161.1972.tb00899.x</a></p>
@@ -1376,6 +1411,27 @@ in Medicine, 11</em>(14–15), 1871–1879. <a href="https://doi.org/10.1002/sim
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Weight          0.95 0.03   35.66      &lt;.001</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Sex–M           3.03 2.13    1.43       .16 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Weight × Sex–M −0.02 0.03   −0.59       .56 </span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># Survey-weighted regression</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"survey"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">api</span>, package <span class="op">=</span> <span class="st">"survey"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">design</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">svydesign</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    id <span class="op">=</span> <span class="op">~</span><span class="fl">1</span>,</span></span>
+<span class="r-in"><span>    strata <span class="op">=</span> <span class="op">~</span><span class="va">stype</span>,</span></span>
+<span class="r-in"><span>    weights <span class="op">=</span> <span class="op">~</span><span class="va">pw</span>,</span></span>
+<span class="r-in"><span>    fpc <span class="op">=</span> <span class="op">~</span><span class="va">fpc</span>,</span></span>
+<span class="r-in"><span>    data <span class="op">=</span> <span class="va">apistrat</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm</a></span><span class="op">(</span><span class="va">api00</span> <span class="op">~</span> <span class="va">ell</span> <span class="op">+</span> <span class="va">meals</span>, design <span class="op">=</span> <span class="va">design</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `*B*`  `*SE*` `*t*(195)` `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant 823.86 8.76    94.05     &lt;.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Ell       −0.51 0.39    −1.30      .19 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Meals     −3.11 0.28   −11.28     &lt;.001</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"survival"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>

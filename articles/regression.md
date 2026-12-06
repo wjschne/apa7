@@ -1163,7 +1163,8 @@ Table 29
 Bayesian Regression of ACT Scores
 
 The note names the model and the sampling, gives each coefficient’s
-prior, and says whether the chains converged (all *R̂* ≤ 1.01 and tail
+prior (for brms models too, where coefficients have flat priors by
+default), and says whether the chains converged (all *R̂* ≤ 1.01 and tail
 effective sample sizes ≥ 400); if they did not, `apa_parameters` warns.
 Add `"ROPE_Percentage"`, `"Rhat"`, or `"ESS_tail"` to
 `predictor_parameters` to show them. `apa_performance` gives the
@@ -1241,6 +1242,96 @@ Table 31
 
 Comparison of Bayesian Mixed Models of Reaction Times
 
+## Survey-Weighted Regression
+
+Data from complex surveys (e.g., national studies of students and
+schools such as ECLS, NAEP, and HSLS) come with strata, clusters, and
+sampling weights. Ordinary regression ignores the design and usually
+understates the standard errors. The survey package fits survey-weighted
+models ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html))
+whose standard errors come from the design ([Lumley,
+2004](#ref-lumleyAnalysisComplexSurvey2004)). The `apistrat` data in the
+survey package are a stratified sample of 200 California schools,
+sampled separately from elementary, middle, and high schools. Does a
+school’s Academic Performance Index (API) depend on the percentages of
+English language learners and of students eligible for subsidized meals?
+
+``` r
+
+data(api, package = "survey")
+design_schools <- survey::svydesign(
+  id = ~1,
+  strata = ~stype,
+  weights = ~pw,
+  fpc = ~fpc,
+  data = apistrat
+)
+fit_survey <- survey::svyglm(api00 ~ ell + meals, design = design_schools)
+apa_parameters(
+  fit_survey,
+  labels = c(ell = "English learners (%)", meals = "Free or reduced-price meals (%)")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | B | SE | t(195) | p |
+|----|----|----|----|----|
+| Constant | 823.86 | 8.76 |  94.05 | \<.001 |
+| English learners (%) |  −0.51 | 0.39 |  −1.30 |  .19  |
+| Free or reduced-price meals (%) |  −3.11 | 0.28 | −11.28 | \<.001 |
+| Note. Estimates are from a survey-weighted linear regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. Standard errors are design-based (Taylor series linearization) estimates, and t tests use the design’s degrees of freedom. N = 200 (sum of weights = 6,194). |  |  |  |  |
+
+Table 32
+
+Survey-Weighted Regression of School Academic Performance
+
+The *t* tests use the design’s degrees of freedom. The note describes
+the design (strata, primary sampling units, weights, and the finite
+population correction) and gives the sum of the weights, which here
+estimates the number of schools in the population. For designs with
+replicate weights
+([`survey::svrepdesign`](https://rdrr.io/pkg/survey/man/svrepdesign.html)),
+the note names the kind and number of replicates. With a logit or log
+link (e.g., `family = quasibinomial()`), the exponentiated coefficients
+are shown too.
+
+Survey-weighted models have no likelihood, so `apa_performance` gives
+the weighted *R*² (Nagelkerke’s pseudo-*R*² for binomial and Poisson
+models) and the design-based *AIC*, and lists of models are compared
+with design-based Wald *F* tests of the terms each model adds:
+
+``` r
+
+fit_survey_ell <- survey::svyglm(api00 ~ ell, design = design_schools)
+apa_parameters(
+  list(`Model 1` = fit_survey_ell, `Model 2` = fit_survey),
+  labels = c(ell = "English learners (%)", meals = "Free or reduced-price meals (%)")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Model | Variable | B | SE | t | df | p |
+|----|----|----|----|----|----|----|
+| Model 1 |  |  |  |  |  |  |
+|  | Constant |   747.54     | 9.94 |  75.18 | 196 | \<.001 |
+|  | English learners (%) |    −3.73     | 0.32 | −11.73 | 196 | \<.001 |
+|  | R2 |      .41     |  |  |  |  |
+|  | F(1, 196) |   137.51\*\*\* |  |  |  |  |
+|  | AIC | 2,389.57     |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |
+|  | Constant |   823.86     | 8.76 |  94.05 | 195 | \<.001 |
+|  | English learners (%) |    −0.51     | 0.39 |  −1.30 | 195 |  .19  |
+|  | Free or reduced-price meals (%) |    −3.11     | 0.28 | −11.28 | 195 | \<.001 |
+|  | R2 |      .66     |  |  |  |  |
+|  | ΔR2 |      .25     |  |  |  |  |
+|  | F(1, 195) |   127.24\*\*\* |  |  |  |  |
+|  | AIC | 2,282.87     |  |  |  |  |
+| Note. Estimates are from a survey-weighted linear regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. Standard errors are design-based (Taylor series linearization) estimates, and t tests use the design’s degrees of freedom. N = 200 (sum of weights = 6,194). ΔR2 = change in R2; AIC = Akaike information criterion; F = design-based Wald test of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
+
+Table 33
+
+Hierarchical Survey-Weighted Regression of School Academic Performance
+
 ## Collinearity
 
 `apa_collinearity` reports the variance inflation factor (*VIF*) and
@@ -1264,7 +1355,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 32
+Table 34
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -1291,7 +1382,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 33
+Table 35
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -1312,7 +1403,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 34
+Table 36
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -1417,7 +1508,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 35
+Table 37
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -1448,7 +1539,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 36
+Table 38
 
 Logistic Regression With a Generated Note
 
@@ -1588,6 +1679,10 @@ American Statistical Association*, *87*(417), 58–68.
 
 Koenker, R., & Bassett, G. (1978). Regression quantiles. *Econometrica*,
 *46*(1), 33–50. <https://doi.org/10.2307/1913643>
+
+Lumley, T. (2004). Analysis of complex survey samples. *Journal of
+Statistical Software*, *9*(8), 1–19.
+<https://doi.org/10.18637/jss.v009.i08>
 
 Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019).
 Indices of Effect Existence and Significance in the Bayesian Framework.

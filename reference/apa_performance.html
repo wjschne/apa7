@@ -49,7 +49,7 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model performance metrics in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 12 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 13 more</small>
       <div class="d-none name"><code>apa_performance.Rd</code></div>
     </div>
 
@@ -135,6 +135,9 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span></span>
 <span><span class="co"># S3 method for class 'rlm'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="st">"Sigma_robust"</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'svyglm'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'coxph'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
@@ -306,6 +309,13 @@ the robust residual scale. For models fit with <code><a href="https://rdrr.io/pk
 <em>R</em>^2^, the default metric is the robust residual scale. Nested <code>lmrob</code>
 models are compared with robust Wald tests in
 <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>, and <code>rlm</code> models without tests.</p>
+<p>For survey-weighted generalized linear models (<code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm</a></code>), <code>R2</code> is
+the weighted <em>R</em>^2^ (1 minus the ratio of the residual to the null
+deviance) for linear models and Nagelkerke's pseudo-<em>R</em>^2^ from
+<code><a href="https://rdrr.io/pkg/survey/man/psrsq.html" class="external-link">survey::psrsq()</a></code> for binomial and Poisson models. <code>AIC</code> is the
+design-based <em>AIC</em> of Lumley and Scott (2015), from <code><a href="https://rdrr.io/pkg/survey/man/anova.svyglm.html" class="external-link">survey::AIC.svyglm()</a></code>.
+Survey-weighted models have no likelihood, so there is no <em>BIC</em> or
+likelihood-based <em>AICc</em>.</p>
 <p>For Cox proportional hazards models (<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code>), <code>R2</code> is
 Nagelkerke's pseudo-<em>R</em>^2^ and <code>Concordance</code> is the concordance index
 (Harrell's <em>C</em>): the proportion of pairs of cases in which the case with

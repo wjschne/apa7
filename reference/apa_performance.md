@@ -83,6 +83,9 @@ apa_performance(fit, metrics = c("R2", "Sigma_robust"), column_formats = NULL)
 # S3 method for class 'rlm'
 apa_performance(fit, metrics = "Sigma_robust", column_formats = NULL)
 
+# S3 method for class 'svyglm'
+apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+
 # S3 method for class 'coxph'
 apa_performance(
   fit,
@@ -298,6 +301,17 @@ For robust regression models fit with
 models are compared with robust Wald tests in
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
 and `rlm` models without tests.
+
+For survey-weighted generalized linear models
+([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)), `R2`
+is the weighted *R*^2^ (1 minus the ratio of the residual to the null
+deviance) for linear models and Nagelkerke's pseudo-*R*^2^ from
+[`survey::psrsq()`](https://rdrr.io/pkg/survey/man/psrsq.html) for
+binomial and Poisson models. `AIC` is the design-based *AIC* of Lumley
+and Scott (2015), from
+[`survey::AIC.svyglm()`](https://rdrr.io/pkg/survey/man/anova.svyglm.html).
+Survey-weighted models have no likelihood, so there is no *BIC* or
+likelihood-based *AICc*.
 
 For Cox proportional hazards models
 ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)), `R2`

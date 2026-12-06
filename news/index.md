@@ -156,11 +156,13 @@
   equivalence, *R̂*, and effective sample sizes can be added.
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
   names the model and package, the chains, iterations, and warmup, and
-  each coefficient’s prior, says whether the chains converged (with a
-  warning when they did not), and cites Goodrich et al. (2025) or
-  Bürkner (2017) and Makowski et al. (2019). With a logit or log link,
-  the exponentiated medians are shown too (e.g., *OR* or *IRR*, with
-  `"Exp_CI"` for their credible intervals). Mixed models (e.g.,
+  each coefficient’s prior (for brms, from
+  [`bayestestR::describe_prior()`](https://easystats.github.io/bayestestR/reference/describe_prior.html),
+  with flat priors named as such), says whether the chains converged
+  (with a warning when they did not), and cites Goodrich et al. (2025)
+  or Bürkner (2017) and Makowski et al. (2019). With a logit or log
+  link, the exponentiated medians are shown too (e.g., *OR* or *IRR*,
+  with `"Exp_CI"` for their credible intervals). Mixed models (e.g.,
   [`rstanarm::stan_lmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html),
   or brms models with group-level terms) show the random effects below
   the fixed effects as for lme4 models, with the posterior median and
@@ -187,6 +189,29 @@
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
   names the prior and its scale and cites Rouder et al. (2009) for *t*
   tests, Ly et al. (2016) for correlations, and Morey and Rouder (2026).
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
+  and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  support survey-weighted generalized linear models
+  ([`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html)),
+  which gave an error before. Coefficients have design-based standard
+  errors (Taylor series linearization or replicate weights) and *t*
+  tests on the design’s degrees of freedom, with exponentiated
+  coefficients for logit and log links.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the model and the survey package (Lumley, 2004), describes the
+  design (strata, primary sampling units and stages, weights, and finite
+  population correction) or its replicate weights, and gives *N* and the
+  sum of the weights.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  gives the weighted *R*² (Nagelkerke’s pseudo-*R*² for binomial and
+  Poisson models) and the design-based *AIC* (Lumley & Scott, 2015).
+  Lists of models are compared with design-based Wald *F* tests of the
+  added terms
+  ([`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)),
+  because the models have no likelihood.
 
 ### Table notes and citations
 
@@ -294,6 +319,12 @@
   the same way in documents, and is printed as LaTeX in the console.
 - `matrix_display(include_names = FALSE)` works. Before, it always gave
   an error.
+- A label that contains its variable’s name as a word (e.g.,
+  `labels = c(hp = "Gross hp")`) is no longer applied twice. Before,
+  lists of models and
+  [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
+  with labels set by `apa7_defaults(labels = )` showed “Gross Gross hp”,
+  because the second pass labeled the “hp” in the label.
 - The documentation of
   [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)’s
   `"SE_factor"` column says that it is *GVIF*^(1/(2*df*)) for terms with
@@ -465,9 +496,10 @@ These change the output of code that worked with apa7 0.2.0.
   table. Conditional logistic
   ([`survival::clogit`](https://rdrr.io/pkg/survival/man/clogit.html)),
   tobit ([`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html)), and
-  survey-weighted (`survey::svyglm`) models, which would get Cox,
-  parametric survival, or GLM tables with the wrong labels and notes,
-  now give an error. See “New models” below.
+  survey-weighted
+  ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html))
+  models, which would get Cox, parametric survival, or GLM tables with
+  the wrong labels and notes, now give an error. See “New models” below.
 - Notes say *p* ≤ .05 (and ≤ .01 and ≤ .001) where they explain stars or
   bold, matching the values that are marked: a *p*-value equal to a
   threshold has always been starred or bolded, but star notes (from
@@ -1230,10 +1262,12 @@ These change the output of code that worked with apa7 0.2.0.
   ([`survival::clogit()`](https://rdrr.io/pkg/survival/man/clogit.html)),
   tobit models
   ([`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html)), and
-  survey-weighted GLMs (`survey::svyglm()`), which are not supported
-  yet. Before, they got the table of the class they inherit from (Cox
-  models, parametric survival models, and GLMs), with labels or notes
-  that do not fit them (e.g., hazard ratios for what are odds ratios).
+  survey-weighted GLMs
+  ([`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html)),
+  which are not supported yet. Before, they got the table of the class
+  they inherit from (Cox models, parametric survival models, and GLMs),
+  with labels or notes that do not fit them (e.g., hazard ratios for
+  what are odds ratios).
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   works for glmmTMB models without random effects (e.g., a beta
   regression with a dispersion formula). Before, it gave an error.

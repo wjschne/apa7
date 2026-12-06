@@ -85,6 +85,12 @@ are compared like Cox models. Generalized estimating equations
 ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)) have
 no likelihood, so they are compared by QIC and Wald tests of the added
 terms (from geepack's [`anova()`](https://rdrr.io/r/stats/anova.html)).
+Survey-weighted GLMs
+([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)) have no
+likelihood either, so they are compared by *R*^2^ (Nagelkerke's
+pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*,
+and design-based Wald *F* tests of the added terms (from
+[`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)).
 
 Mixed models ([`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
 [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html),

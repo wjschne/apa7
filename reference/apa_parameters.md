@@ -354,6 +354,20 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'svyglm'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'coxph'
 apa_parameters(
   fit,
@@ -519,7 +533,9 @@ apa_parameters(
   ordinal mixed
   ([`ordinal::clmm`](https://rdrr.io/pkg/ordinal/man/clmm.html)),
   generalized estimating equations
-  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)), or
+  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
+  survey-weighted
+  ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)), or
   multivariate linear (`lm(cbind(y1, y2) ~ x)`) models, or a named list
   of models of the same kind (see `performance_parameters`)
 
@@ -809,6 +825,7 @@ of model are:
 | `rlm` | robust residual scale | none |  |
 | `rq` | *R*^1^ | none | *AIC* |
 | GEE (`geeglm`) | QIC | Wald \\\chi^2\\ of the added terms |  |
+| Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \\\Delta R^2\\ | design-based Wald *F* of the added terms | design-based *AIC* |
 | GAMs (`mgcv`) | *R*^2^ and \\\Delta R^2\\ | none | *AIC* |
 
 Lists of different kinds of models get *R*^2^ and \\\Delta R^2\\. Give
@@ -1102,6 +1119,28 @@ bisquare weights), says how the standard errors were computed, and gives
 almost no influence on the estimates. For `rlm`, the *p*-values are
 computed by the parameters package, because MASS gives none.
 
+For survey-weighted generalized linear models
+([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)),
+coefficients are shown as for `glm` models, with exponentiated
+coefficients for logit and log links. Standard errors are design-based:
+Taylor series linearization estimates or, for designs with replicate
+weights
+([`survey::svrepdesign()`](https://rdrr.io/pkg/survey/man/svrepdesign.html)
+or
+[`survey::as.svrepdesign()`](https://rdrr.io/pkg/survey/man/as.svrepdesign.html)),
+replicate estimates. Coefficients are tested with *t* tests on the
+design's degrees of freedom.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the link, describes the design (strata, primary sampling units,
+stages, weights, and finite population correction) and how the standard
+errors were estimated, and gives the number of observations and the sum
+of their weights. Standardized coefficients are not available, because
+standardizing with unweighted standard deviations would not fit a
+weighted model. Lists of models are compared with design-based Wald *F*
+tests of the terms each model adds to the previous one (from
+[`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)),
+because survey-weighted models have no likelihood.
+
 For Cox proportional hazards models
 ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)),
 coefficients are log hazard ratios, tested with Wald *z* tests, and
@@ -1281,6 +1320,14 @@ Inference, 140*(7), 1852–1862.
 Yohai, V. J. (1987). High breakdown-point and high efficiency robust
 estimates for regression. *The Annals of Statistics, 15*(2), 642–656.
 [doi:10.1214/aos/1176350366](https://doi.org/10.1214/aos/1176350366)
+
+Lumley, T. (2004). Analysis of complex survey samples. *Journal of
+Statistical Software, 9*(8), 1–19.
+[doi:10.18637/jss.v009.i08](https://doi.org/10.18637/jss.v009.i08)
+
+Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex
+survey data. *Journal of Survey Statistics and Methodology, 3*(1), 1–18.
+[doi:10.1093/jssam/smu021](https://doi.org/10.1093/jssam/smu021)
 
 Cox, D. R. (1972). Regression models and life-tables. *Journal of the
 Royal Statistical Society: Series B (Methodological), 34*(2), 187–202.
