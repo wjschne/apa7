@@ -119,6 +119,46 @@ apa_parameters.brmsfit <- function(
   )
 }
 
+# Fit statistics ----
+
+#' @details
+#' For Bayesian regression models (`rstanarm` and `brms`), the default
+#' metrics are the Bayesian *R*^2^, the expected log pointwise predictive
+#' density (`ELPD`), and the leave-one-out information criterion (`LOOIC`),
+#' from [performance::model_performance()]. [apa_performance_comparison()]
+#' compares these models without tests, by the Bayesian *R*^2^, ELPD, and
+#' each model's difference in ELPD from the best model (`ELPD_diff`, 0 for
+#' the best model) with its standard error (`ELPD_diff_SE`), from
+#' [loo::loo_compare()]. A warning is given when some observations have
+#' Pareto *k* > 0.7, which makes the leave-one-out estimates unreliable.
+#' @export
+#' @rdname apa_performance
+apa_performance.stanreg <- function(
+  fit,
+  metrics = c("R2", "ELPD", "LOOIC"),
+  column_formats = NULL
+) {
+  check_model_class(fit, "apa_performance", "stanreg")
+  muffle_backtick_warning(suppressMessages(
+    performance_table(fit, metrics = metrics, column_formats = column_formats)
+  ))
+}
+
+#' @export
+#' @rdname apa_performance
+apa_performance.brmsfit <- function(
+  fit,
+  metrics = c("R2", "ELPD", "LOOIC"),
+  column_formats = NULL
+) {
+  check_model_class(fit, "apa_performance", "brmsfit")
+  muffle_backtick_warning(suppressMessages(
+    performance_table(fit, metrics = metrics, column_formats = column_formats)
+  ))
+}
+
+# Coefficients of Bayesian models ----
+
 #' The table of a Bayesian regression model (stanreg or brmsfit)
 #' @keywords internal
 #' @noRd
@@ -633,43 +673,7 @@ bayes_convergence_sentence <- function(d_b) {
   )
 }
 
-# Fit statistics ----
-
-#' @details
-#' For Bayesian regression models (`rstanarm` and `brms`), the default
-#' metrics are the Bayesian *R*^2^, the expected log pointwise predictive
-#' density (`ELPD`), and the leave-one-out information criterion (`LOOIC`),
-#' from [performance::model_performance()]. [apa_performance_comparison()]
-#' compares these models without tests, by the Bayesian *R*^2^, ELPD, and
-#' each model's difference in ELPD from the best model (`ELPD_diff`, 0 for
-#' the best model) with its standard error (`ELPD_diff_SE`), from
-#' [loo::loo_compare()]. A warning is given when some observations have
-#' Pareto *k* > 0.7, which makes the leave-one-out estimates unreliable.
-#' @export
-#' @rdname apa_performance
-apa_performance.stanreg <- function(
-  fit,
-  metrics = c("R2", "ELPD", "LOOIC"),
-  column_formats = NULL
-) {
-  check_model_class(fit, "apa_performance", "stanreg")
-  muffle_backtick_warning(suppressMessages(
-    performance_table(fit, metrics = metrics, column_formats = column_formats)
-  ))
-}
-
-#' @export
-#' @rdname apa_performance
-apa_performance.brmsfit <- function(
-  fit,
-  metrics = c("R2", "ELPD", "LOOIC"),
-  column_formats = NULL
-) {
-  check_model_class(fit, "apa_performance", "brmsfit")
-  muffle_backtick_warning(suppressMessages(
-    performance_table(fit, metrics = metrics, column_formats = column_formats)
-  ))
-}
+# Differences in ELPD between models ----
 
 #' Differences in ELPD from the best model, and their standard errors
 #'
