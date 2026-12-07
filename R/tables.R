@@ -2458,6 +2458,8 @@ apa_performance_comparison <- function(
   if (length(unsupported) > 0) {
     stop_unsupported(unsupported[[1]])
   }
+  # Classes without a fit-statistics table (e.g., ivreg) have unchecked tests
+  stop_no_comparison(models)
   stop_multivariate_list(models)
   if (length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lavaan")))) {
     return(lavaan_performance_comparison(models, metrics, column_formats))

@@ -215,3 +215,35 @@ stop_no_method <- function(fit, generic, call = rlang::caller_env()) {
     call = call
   )
 }
+
+#' Stop for a comparison of models that apa_performance() has no table for
+#'
+#' Without a fit-statistics table, the class's tests in
+#' apa_performance_comparison() have not been checked and may not be valid
+#' (e.g., *F* tests from changes in *R*^2^ for instrumental-variable models).
+#' @param models list of models
+#' @keywords internal
+#' @noRd
+stop_no_comparison <- function(models, call = rlang::caller_env()) {
+  has_method <- function(fit) {
+    # S4 models (e.g., lmerMod) dispatch on their superclasses too (merMod)
+    classes <- .class2(fit)
+    any(vapply(
+      setdiff(classes, "default"),
+      \(cl) !is.null(utils::getS3method("apa_performance", cl, optional = TRUE)),
+      NA
+    ))
+  }
+  without <- purrr::detect(models, \(m) !has_method(m))
+  if (is.null(without)) {
+    return(invisible(NULL))
+  }
+  cli::cli_abort(
+    c(
+      "{.fn apa_performance_comparison} cannot compare models of class {.cls {class(without)[1]}}.",
+      i = "{.fn apa_performance} has no table for them, so their fit statistics and tests have not been checked.",
+      i = "To ask for support, open an issue at {.url https://github.com/wjschne/apa7/issues}."
+    ),
+    call = call
+  )
+}

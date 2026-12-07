@@ -43,6 +43,7 @@
 * `matrix_display()` returns an object of class `apa7_latex` rather than `latex`, a class that other packages use too. When `Hmisc` was loaded (e.g., by the `mediation` package), printing the result gave the error "$ operator is invalid for atomic vectors", and apa7's `knit_print()` method would have displayed `Hmisc`'s own `latex` objects. The result is displayed the same way in documents, and is printed as LaTeX in the console.
 * `matrix_display(include_names = FALSE)` works. Before, it always gave an error.
 * A label that contains its variable's name as a word (e.g., `labels = c(hp = "Gross hp")`) is no longer applied twice. Before, lists of models and `apa_flextable()` with labels set by `apa7_defaults(labels = )` showed "Gross Gross hp", because the second pass labeled the "hp" in the label.
+* `apa_performance_comparison()` gives an error for models that `apa_performance()` has no table for (e.g., instrumental-variable models from `ivreg::ivreg()` or `AER::ivreg()`, and `nls` models). Before, it compared them as if they were linear models: for IV models, it gave *F* tests from changes in *R*^2^, which are not valid for them (`anova()` gives the Wald *F*).
 * The documentation of `apa_collinearity()`'s `"SE_factor"` column says that it is *GVIF*^1/(2*df*)^ for terms with more than 1 *df*, not &radic;*VIF* (as the column's header already did).
 
 # apa7 0.3.0
