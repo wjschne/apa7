@@ -1,0 +1,430 @@
+# Instrumental-variable regression tables (ivreg) ----
+
+#' @details
+#' For instrumental-variable regressions fit by two-stage least squares
+#' (`ivreg::ivreg()`, or the older `AER::ivreg()`), the table has the
+#' layout of `lm` tables without standardized coefficients, which the usual
+#' formula does not give for instrumental-variable estimates. [apa_note()]
+#' names the instrumented (endogenous) predictors and their instruments.
+#' Robust standard errors can be requested with `vcov` (e.g., `vcov =
+#' "HC1"`), which is passed to [parameters::model_parameters()].
+#' [apa_performance()] gives the tests of the instruments, and lists of models
+#' are compared with Wald *F* tests of the coefficients each model adds to
+#' the previous one, not with changes in *R*^2^, which are not valid for
+#' instrumental-variable models.
+#' @references
+#' Fox, J., Kleiber, C., & Zeileis, A. (2026). *ivreg: Instrumental-variables
+#' regression by '2SLS', '2SM', or '2SMM', with diagnostics* (R package
+#' version 0.6-8). \doi{10.32614/CRAN.package.ivreg}
+#'
+#' Stock, J. H., & Yogo, M. (2005). Testing for weak instruments in linear
+#' IV regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
+#' and inference for econometric models* (pp. 80--108). Cambridge University
+#' Press. \doi{10.1017/CBO9780511614491.006}
+#' @export
+#' @rdname apa_parameters
+#' @examples
+#' # Instrumental-variable regression: the return to schooling, with
+#' # education instrumented by growing up near a four-year college
+#' if (requireNamespace("ivreg", quietly = TRUE)) {
+#'   data("SchoolingReturns", package = "ivreg")
+#'   ivreg::ivreg(
+#'     log(wage) ~ education + experience + ethnicity + south |
+#'       nearcollege + experience + ethnicity + south,
+#'     data = SchoolingReturns
+#'   ) |>
+#'     apa_parameters()
+#' }
+apa_parameters.ivreg <- function(
+  fit,
+  predictor_parameters = c(
+    "Parameter",
+    "Coefficient",
+    "SE",
+    "t",
+    "df_error",
+    "p"
+  ),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "ivreg")
+  names(predictor_parameters) <- NULL
+  stop_iv_standardized(predictor_parameters)
+
+  d_b <- parameters::model_parameters(fit, ...) |>
+    tibble::as_tibble() |>
+    dplyr::mutate(Parameter = parameters::format_parameters(fit))
+
+  format_apa_parameters(
+    d_b,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    # N comes last (NOTE-6)
+    note = list(model_sentences = c(
+      iv_note_sentences(fit),
+      describe_vcov(list(...)$vcov),
+      model_n_sentence(fit)
+    ))
+  )
+}
+
+# Tests of the instruments ----
+
+#' @details
+#' For instrumental-variable models (`ivreg::ivreg()`, `AER::ivreg()`, and
+#' `fixest::feols()` with an instrument part), the table has a row for each
+#' test of the instruments, with its statistic, *df*, and *p*: the
+#' first-stage *F* test of the excluded instruments for each instrumented
+#' predictor (`"Weak_instruments"`; small values mean weak instruments, Stock
+#' & Yogo, 2005), the Wu--Hausman test of whether the instrumented predictors
+#' are endogenous (`"Wu_Hausman"`), and, when there are more instruments than
+#' instrumented predictors, Sargan's test of the overidentifying restrictions
+#' (`"Sargan"`). *R*^2^ is not reported, because it does not measure the fit
+#' of an instrumental-variable model (it can even be negative).
+#' @export
+#' @rdname apa_performance
+apa_performance.ivreg <- function(
+  fit,
+  metrics = c("Weak_instruments", "Wu_Hausman", "Sargan"),
+  column_formats = NULL
+) {
+  check_model_class(fit, "apa_performance", "ivreg")
+  iv_tests_table(iv_tests(fit), metrics)
+}
+
+#' The tests of the instruments of an IV model
+#'
+#' @returns tibble with `test` ("Weak_instruments", "Wu_Hausman", or
+#'   "Sargan"), `term` (the instrumented predictor of a weak-instruments
+#'   test, as the model names it), `statistic`, `df1`, `df2` (`NA` for
+#'   Sargan's chi-squared), and `p`, without tests that could not be computed
+#' @keywords internal
+#' @noRd
+iv_tests <- function(fit) {
+  empty <- tibble::tibble(
+    test = character(0), term = character(0), statistic = numeric(0),
+    df1 = numeric(0), df2 = numeric(0), p = numeric(0)
+  )
+  if (inherits(fit, "fixest")) {
+    return(fixest_iv_tests(fit, empty))
+  }
+  diagnostics <- function(m) {
+    tryCatch(
+      suppressWarnings(summary(m, diagnostics = TRUE)$diagnostics),
+      error = function(e) NULL
+    )
+  }
+  d <- diagnostics(fit)
+  # AER::ivreg() objects do not store their instrumented predictors, which
+  # the ivreg package's summary() needs when ivreg was loaded after AER: the
+  # model is refit with ivreg::ivreg(), which supersedes AER::ivreg()
+  if (is.null(d) && is.null(fit$endogenous) && requireNamespace("ivreg", quietly = TRUE)) {
+    refit <- iv_refit_ivreg(fit)
+    if (!is.null(refit)) {
+      d <- diagnostics(refit)
+    }
+  }
+  if (is.null(d)) {
+    return(empty)
+  }
+  rn <- rownames(d)
+  weak <- startsWith(rn, "Weak instruments")
+  term <- ifelse(
+    weak & grepl("(", rn, fixed = TRUE),
+    sub("^Weak instruments \\((.*)\\)$", "\\1", rn),
+    NA_character_
+  )
+  # One instrumented predictor: its name is not in the row name
+  endogenous <- iv_model_endogenous(fit)
+  if (sum(weak) == 1 && length(endogenous) == 1) {
+    term[weak] <- endogenous
+  }
+  # Readable names of model-matrix columns (e.g., poly() terms)
+  term[weak & !is.na(term)] <- pretty_parameter_names(fit, term[weak & !is.na(term)])
+  out <- tibble::tibble(
+    test = ifelse(weak, "Weak_instruments", ifelse(rn == "Sargan", "Sargan", "Wu_Hausman")),
+    term = term,
+    statistic = unname(d[, "statistic"]),
+    df1 = unname(d[, "df1"]),
+    df2 = unname(d[, "df2"]),
+    p = unname(d[, "p-value"])
+  )
+  out[!is.na(out$statistic) & !is.na(out$df1) & out$df1 > 0, , drop = FALSE]
+}
+
+#' Refit an AER::ivreg() model with ivreg::ivreg(), or NULL
+#' @keywords internal
+#' @noRd
+iv_refit_ivreg <- function(fit) {
+  call <- fit$call
+  if (!is.call(call)) {
+    return(NULL)
+  }
+  call[[1]] <- quote(ivreg::ivreg)
+  env <- environment(stats::formula(fit)) %||% parent.frame()
+  tryCatch(eval(call, env), error = function(e) NULL)
+}
+
+#' The instrumented predictors of an ivreg model, as columns of its model
+#' matrix
+#' @keywords internal
+#' @noRd
+iv_model_endogenous <- function(fit) {
+  if (!is.null(fit$endogenous)) {
+    return(names(fit$endogenous))
+  }
+  # AER::ivreg() does not store them: the columns of the model matrix that
+  # are not among the instruments
+  x <- tryCatch(colnames(stats::model.matrix(fit, component = "regressors")), error = function(e) NULL)
+  z <- tryCatch(colnames(stats::model.matrix(fit, component = "instruments")), error = function(e) NULL)
+  setdiff(x, z)
+}
+
+#' The table of the tests of the instruments (TAB-8: one row per test, with
+#' shared columns)
+#' @param tests output of iv_tests()
+#' @param metrics tests to show
+#' @keywords internal
+#' @noRd
+iv_tests_table <- function(tests, metrics) {
+  names(metrics) <- NULL
+  if (any(metrics == "all")) {
+    metrics <- c("Weak_instruments", "Wu_Hausman", "Sargan")
+  }
+  tests <- tests[tests$test %in% metrics, , drop = FALSE]
+  tests <- tests[order(match(tests$test, metrics)), , drop = FALSE]
+  if (nrow(tests) == 0) {
+    cli::cli_warn("The tests of the instruments could not be computed for this model.")
+    out <- tibble::tibble(Test = character(0), Statistic = character(0), `*df*` = character(0), `*p*` = character(0))
+    attr(out, "apa_note") <- list(table = "iv_tests", tests = character(0))
+    return(as_apa7_tbl(out))
+  }
+  df_text <- function(x) {
+    ifelse(
+      is.na(x),
+      NA_character_,
+      ifelse(abs(x - round(x)) < 1e-8, formatC(round(x), format = "d", big.mark = ","), sprintf("%.2f", x))
+    )
+  }
+  weak <- tests$test == "Weak_instruments"
+  names_shown <- rep(NA_character_, nrow(tests))
+  if (any(weak)) {
+    names_shown[weak] <- the$column_formats$Variable@formatter(
+      sub("^fit_", "", tests$term[weak])
+    )
+  }
+  test_label <- c(Weak_instruments = "Weak instruments", Wu_Hausman = "Wu\u2013Hausman", Sargan = "Sargan")
+  label <- unname(test_label[tests$test])
+  # Each instrumented predictor's first-stage test is named for it
+  several <- sum(weak) > 1 || any(!is.na(names_shown[weak]))
+  label[weak & several & !is.na(names_shown)] <- paste0(
+    "Weak instruments: ", names_shown[weak & several & !is.na(names_shown)]
+  )
+  symbol <- ifelse(tests$test == "Sargan", "*&chi;*^2^", "*F*")
+  df <- ifelse(
+    is.na(tests$df2),
+    df_text(tests$df1),
+    paste0(df_text(tests$df1), ", ", df_text(tests$df2))
+  )
+  out <- tibble::tibble(
+    Test = paste0(label, " (", symbol, ")"),
+    Statistic = align_chr(tests$statistic, accuracy = the$accuracy),
+    `*df*` = df,
+    `*p*` = the$pvalue_formatter(tests$p)
+  )
+  # The note record (RET-2); apa_note() writes the sentences
+  attr(out, "apa_note") <- list(table = "iv_tests", tests = unique(tests$test))
+  attr(out, "no_format_columns") <- colnames(out)
+  as_apa7_tbl(labels_formatted(out))
+}
+
+#' Note sentences of a table of the tests of the instruments
+#' @keywords internal
+#' @noRd
+iv_tests_note_sentences <- function(record) {
+  definitions <- c(
+    Weak_instruments = paste0(
+      "Weak instruments = first-stage *F* test of the excluded instruments for each instrumented predictor, whose small values mean weak instruments ",
+      cite("stockTestingWeakInstruments2005")
+    ),
+    Wu_Hausman = "Wu\u2013Hausman = test of whether the instrumented predictors are endogenous (if they are not, ordinary least squares estimates are consistent and more precise)",
+    Sargan = "Sargan = test of the overidentifying restrictions (whether the instruments are uncorrelated with the errors)"
+  )
+  shown <- definitions[intersect(names(definitions), record$tests)]
+  if (length(shown) == 0) {
+    return(character(0))
+  }
+  paste0(paste(shown, collapse = "; "), ".")
+}
+
+# Wald tests of lists of IV and fixed-effects models ----
+
+#' Wald F tests of the coefficients each model adds to the previous one (the
+#' first row is empty), from each model's own covariance matrix
+#'
+#' For fixest models, from `fixest::wald()`, which uses the model's standard
+#' errors and degrees of freedom. A pair of models that is not nested (the
+#' later model does not have all the coefficients of the earlier one, or the
+#' fixest models have different fixed effects) gets no test.
+#' @returns tibble with `F`, `df_diff`, `df`, and `p`, one row per model
+#' @keywords internal
+#' @noRd
+coef_wald_tests <- function(models) {
+  rows <- purrr::map(seq_along(models), \(i) {
+    empty <- tibble::tibble(F = NA_real_, df_diff = NA_real_, df = NA_real_, p = NA_real_)
+    if (i == 1) {
+      return(empty)
+    }
+    m0 <- models[[i - 1]]
+    m1 <- models[[i]]
+    b0 <- names(stats::coef(m0))
+    b1 <- names(stats::coef(m1))
+    added <- setdiff(b1, b0)
+    if (length(added) == 0 || !all(b0 %in% b1)) {
+      return(empty)
+    }
+    if (inherits(m1, "fixest")) {
+      if (!identical(m0$fixef_vars, m1$fixef_vars)) {
+        return(empty)
+      }
+      return(fixest_wald(m1, added) %||% empty)
+    }
+    coef_wald(m1, added, df2 = m1$df.residual)
+  })
+  dplyr::bind_rows(rows)
+}
+
+#' Wald F test that some coefficients of a model are all 0, from its
+#' covariance matrix
+#' @keywords internal
+#' @noRd
+coef_wald <- function(fit, coefs, df2) {
+  b <- stats::coef(fit)[coefs]
+  v <- stats::vcov(fit)[coefs, coefs, drop = FALSE]
+  w <- tryCatch(drop(t(b) %*% solve(v, b)), error = function(e) NA_real_)
+  q <- length(coefs)
+  f <- w / q
+  tibble::tibble(
+    F = f,
+    df_diff = q,
+    df = df2,
+    p = stats::pf(f, q, df2, lower.tail = FALSE)
+  )
+}
+
+# Note sentences ----
+
+#' Note sentences of an IV model: how it was estimated (and with which
+#' package), and which predictors were instrumented by which instruments
+#' @keywords internal
+#' @noRd
+iv_note_sentences <- function(fit) {
+  method <- switch(
+    fit$method %||% "OLS",
+    M = "robust two-stage regression with M-estimation",
+    MM = "robust two-stage regression with MM-estimation",
+    "two-stage least squares regression"
+  )
+  # AER::ivreg() objects have no method; only the ivreg package is cited
+  package <- if (!is.null(fit$method)) {
+    paste0(", fit with the ivreg package ", cite("foxIvregInstrumentalVariablesRegression2026"))
+  } else {
+    ""
+  }
+  c(
+    paste0("Estimates are from ", method, package, "."),
+    iv_instrument_sentence(iv_variables(fit))
+  )
+}
+
+#' The instrumented predictors and the excluded instruments of an IV model,
+#' as variable names
+#' @returns list of `endogenous` and `instruments`
+#' @keywords internal
+#' @noRd
+iv_variables <- function(fit) {
+  if (inherits(fit, "fixest")) {
+    iv <- fit$fml_all$iv
+    if (is.null(iv)) {
+      return(list(endogenous = character(0), instruments = character(0)))
+    }
+    return(list(
+      endogenous = all.vars(iv[[2]]),
+      instruments = all.vars(iv[[3]])
+    ))
+  }
+  v <- insight::find_variables(fit)
+  list(
+    endogenous = setdiff(v$conditional, v$instruments),
+    instruments = setdiff(v$instruments, v$conditional)
+  )
+}
+
+#' "Education was instrumented by college proximity."
+#' @keywords internal
+#' @noRd
+iv_instrument_sentence <- function(vars) {
+  if (length(vars$endogenous) == 0 || length(vars$instruments) == 0) {
+    return(NULL)
+  }
+  endogenous <- display_names(vars$endogenous, active_labels())
+  instruments <- display_names(vars$instruments, active_labels())
+  paste0(
+    and_list(endogenous),
+    if (length(endogenous) == 1) " was" else " were",
+    " instrumented by ",
+    and_list(instruments),
+    "."
+  )
+}
+
+#' Stop for standardized coefficients of IV and fixed-effects models
+#' @keywords internal
+#' @noRd
+stop_iv_standardized <- function(predictor_parameters, call = rlang::caller_env()) {
+  if ("Std_Coefficient" %in% predictor_parameters) {
+    cli::cli_abort(
+      c(
+        "Standardized coefficients ({.val Std_Coefficient}) are not available for instrumental-variable and fixed-effects models.",
+        i = "Standardizing with the usual formula does not fit their estimates."
+      ),
+      call = call
+    )
+  }
+}
+
+# Fit statistics of lists of IV and fixed-effects models ----
+
+#' Default fit statistics of lists of ivreg or fixest models (without the
+#' tests)
+#' @keywords internal
+#' @noRd
+econ_default_metrics <- function(models) {
+  if (all(purrr::map_lgl(models, \(m) inherits(m, "fixest")))) {
+    return(fixest_default_metrics(models))
+  }
+  "Sigma"
+}
+
+#' Fit statistics of an ivreg or fixest model, for comparisons
+#' @keywords internal
+#' @noRd
+econ_performance <- function(fit) {
+  if (inherits(fit, "fixest")) {
+    out <- fixest_performance(fit)
+    if (is.null(out$Sigma) && !is.null(fit$sigma2)) {
+      out$Sigma <- sqrt(fit$sigma2)
+    }
+    return(out)
+  }
+  tibble::tibble(Sigma = fit$sigma %||% NA_real_)
+}

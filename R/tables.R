@@ -1212,8 +1212,9 @@ apa_flextable <- function(
 #'   (`betareg::betareg`), quantile (`quantreg::rq`), robust (`MASS::rlm`,
 #'   `robustbase::lmrob`), survival (`survival::coxph`, `survival::survreg`),
 #'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
-#'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`), or multivariate
-#'   linear (`lm(cbind(y1, y2) ~ x)`)
+#'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`),
+#'   instrumental-variable (`ivreg::ivreg`), fixed-effects (`fixest::feols`,
+#'   `fixest::feglm`), or multivariate linear (`lm(cbind(y1, y2) ~ x)`)
 #'   models, or a named list of models of the same kind (see
 #'   `performance_parameters`)
 #' @param predictor_parameters columns to display, in order, named as in
@@ -1255,6 +1256,9 @@ apa_flextable <- function(
 #' | `rq` | *R*^1^ | none | *AIC* |
 #' | GEE (`geeglm`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
 #' | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} | design-based Wald *F* of the added terms | design-based *AIC* |
+#' | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients | |
+#' | Linear fixed-effects models (`fixest::feols`) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) | |
+#' | Fixed-effects GLMs (`fixest::feglm`, `fixest::fepois`) | McFadden's pseudo-*R*^2^ | Wald *F* of the added coefficients | *AIC* |
 #' | GAMs (`mgcv`) | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | none | *AIC* |
 #'
 #' Lists of different kinds of models get *R*^2^ and \eqn{\Delta R^2}{Delta R^2}. Give
@@ -2055,6 +2059,20 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
+  # Instrumental-variable and fixed-effects models: compared without changes
+  # in R2, which are not valid for IV models (with Wald tests in the rows
+  # layout)
+  if (
+    all(purrr::map_lgl(fit, \(m) inherits(m, "ivreg"))) ||
+      all(purrr::map_lgl(fit, \(m) inherits(m, "fixest")))
+  ) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- econ_default_metrics(fit)
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
   # GEE models: compared by QIC (with Wald tests in the rows layout)
   if (all(purrr::map_lgl(fit, \(m) inherits(m, "geeglm")))) {
     if (missing(performance_parameters)) {
@@ -2191,7 +2209,11 @@ apa_parameters.list <- function(
     mixed <- all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
     record$abbreviations <- combine_abbreviations(
       record$abbreviations,
-      test_row_definition(row_defaults$test, mixed)
+      test_row_definition(
+        row_defaults$test,
+        mixed,
+        fixed_effects = all(purrr::map_lgl(fit, \(m) inherits(m, "fixest") && length(m$fixef_vars) > 0))
+      )
     )
     record$performance_starred <- TRUE
   }
@@ -2388,7 +2410,7 @@ apa_performance.list <- function(
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
-#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ (Nagelkerke's pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*, and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`).
+#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ (Nagelkerke's pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*, and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -2525,6 +2547,19 @@ apa_performance_comparison <- function(
       metrics <- c("QIC", "QICu", "CIC", "Chi2", "df", "p")
     }
   }
+  # Instrumental-variable and fixed-effects models: Wald F tests of the added
+  # coefficients, from each model's covariance matrix
+  is_econ <- length(models) > 0 && (
+    all(purrr::map_lgl(models, \(m) inherits(m, "ivreg"))) ||
+      all(purrr::map_lgl(models, \(m) inherits(m, "fixest")))
+  )
+  if (is_econ) {
+    if (is.null(metrics)) {
+      metrics <- c(econ_default_metrics(models), "F", "df", "p")
+    } else if (any(metrics == "all")) {
+      metrics <- c(econ_default_metrics(models), "AIC", "BIC", "F", "df", "p")
+    }
+  }
   # Survey-weighted GLMs: design-based Wald F tests of the added terms (no
   # likelihood)
   is_svy <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "svyglm")))
@@ -2571,6 +2606,15 @@ apa_performance_comparison <- function(
       gee_wald_tests(models)
     )
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "geeglm", .before = 1)
+  } else if (is_econ) {
+    cp <- dplyr::bind_cols(
+      dplyr::bind_rows(purrr::map(models, econ_performance)),
+      coef_wald_tests(models)
+    )
+    pr2 <- use_pseudo_r2(cp, column_formats)
+    cp <- pr2$data
+    column_formats <- pr2$column_formats
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
   } else if (is_svy) {
     rlang::check_installed("survey", reason = "for comparisons of survey-weighted models.")
     cp <- dplyr::bind_cols(
@@ -3998,8 +4042,7 @@ label_exp_columns <- function(column_formats, label) {
 
 #' @keywords internal
 #' @noRd
-exp_coefficient_label <- function(fit) {
-  fam <- stats::family(fit)
+exp_coefficient_label <- function(fit, fam = stats::family(fit)) {
   family <- tolower(fam$family)
   if (fam$link == "logit") {
     return(c(header = "*OR*", latex = "$OR$", abbreviation = "odds ratio"))

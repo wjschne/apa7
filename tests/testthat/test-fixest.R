@@ -1,0 +1,119 @@
+# Fixed-effects regression (fixest) ----
+
+plain_note <- function(x) gsub(paste0("[", intToUtf8(c(0xA0, 0x2007, 0x2009, 0x202F)), "]"), " ", x)
+fx_num <- function(x) as.numeric(gsub("[^0-9.eE+-]", "", sub(intToUtf8(0x2212), "-", x, fixed = TRUE)))
+
+star_data <- function() {
+  data("STAR", package = "AER", envir = environment())
+  STAR[!is.na(STAR$readk) & !is.na(STAR$stark) & !is.na(STAR$experiencek), ]
+}
+
+test_that("fixest tables name the fixed effects and the clustering in the note", {
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("AER")
+  d <- star_data()
+  fit <- fixest::feols(readk ~ stark + experiencek | schoolidk, data = d, cluster = ~schoolidk)
+  tbl <- apa_parameters(fit, labels = c(schoolidk = "school", stark = "Class type"))
+  expect_equal(colnames(tbl), c("Variable", "*B*", "*SE*", "*t*(78)", "*p*"))
+  expect_equal(fx_num(tbl[["*SE*"]]), round(as.numeric(fixest::se(fit)), 2))
+  # No row for the absorbed fixed effects (and no constant)
+  expect_equal(nrow(tbl), 3)
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package", fixed = TRUE)
+  expect_match(note, "Standard errors are clustered by school (79 clusters).", fixed = TRUE)
+  expect_match(note, "\\*N\\* = 5,769\\.$")
+
+  # Ordinary standard errors: no sentence; vcov passed on: robust
+  iid <- fixest::feols(readk ~ stark + experiencek | schoolidk, data = d)
+  expect_no_match(apa_note(apa_parameters(iid)), "Standard errors", fixed = TRUE)
+  hetero <- apa_parameters(iid, vcov = "hetero")
+  expect_match(apa_note(hetero), "Standard errors are heteroskedasticity-robust.", fixed = TRUE)
+  expect_equal(fx_num(hetero[["*SE*"]]), round(as.numeric(fixest::se(iid, vcov = "hetero")), 2))
+  expect_error(apa_parameters(iid, predictor_parameters = c("Parameter", "Std_Coefficient")), "not available")
+})
+
+test_that("apa_performance() of fixest models gives R2 and the within R2", {
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("AER")
+  d <- star_data()
+  fit <- fixest::feols(readk ~ stark + experiencek | schoolidk, data = d)
+  perf <- apa_performance(fit)
+  expect_equal(colnames(perf), c("*R*^2^", "*R*^2^~within~", "&sigma;~*e*~"))
+  expect_equal(fx_num(perf[["*R*^2^~within~"]]), round(unname(fixest::fitstat(fit, "wr2", simplify = TRUE)), 2))
+  expect_true(all(c("*AIC*", "*BIC*") %in% colnames(apa_performance(fit, metrics = "all"))))
+  no_fe <- fixest::feols(readk ~ stark, data = d)
+  expect_equal(colnames(apa_performance(no_fe)), c("*R*^2^", "&sigma;~*e*~"))
+})
+
+test_that("fixest GLMs are exponentiated and report dropped groups", {
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("AER")
+  d <- star_data()
+  fp <- suppressMessages(fixest::fepois(I(readk > 440) ~ stark + experiencek | schoolidk, data = d))
+  tbl <- apa_parameters(fp)
+  expect_true(all(c("*IRR*", "*z*") %in% colnames(tbl)))
+  expect_false("*df*" %in% colnames(tbl))
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "Estimates are from a Poisson regression with fixed effects for Schoolidk (78 levels)", fixed = TRUE)
+  expect_match(note, "The observations in 1 level of Schoolidk were dropped", fixed = TRUE)
+  expect_match(note, "*N* = 5,717.", fixed = TRUE)
+
+  fl <- suppressMessages(fixest::feglm(I(readk > 440) ~ stark | schoolidk, data = d, family = "logit"))
+  expect_true("*OR*" %in% colnames(apa_parameters(fl)))
+  perf <- apa_performance(fl)
+  expect_equal(colnames(perf), c("*R*^2^~McFadden~", "*AIC*"))
+  expect_equal(fx_num(perf[[1]]), round(unname(fixest::fitstat(fl, "pr2", simplify = TRUE)), 2))
+})
+
+test_that("fixest IV models are described and tested like ivreg models", {
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("ivreg")
+  data("SchoolingReturns", package = "ivreg", envir = environment())
+  fiv <- fixest::feols(
+    log(wage) ~ experience + ethnicity + smsa + south | education ~ nearcollege,
+    data = SchoolingReturns
+  )
+  iv <- ivreg::ivreg(
+    log(wage) ~ education + experience + ethnicity + smsa + south |
+      nearcollege + experience + ethnicity + smsa + south,
+    data = SchoolingReturns
+  )
+  tbl <- apa_parameters(fiv)
+  # fixest names the instrumented predictor "fit_education"
+  expect_true("Education" %in% tbl$Variable)
+  expect_equal(fx_num(tbl[["*B*"]]), fx_num(apa_parameters(iv)[["*B*"]]))
+  note <- apa_note(tbl)
+  expect_match(note, "Estimates are from a two-stage least squares regression, fit with the fixest package", fixed = TRUE)
+  expect_match(note, "Education was instrumented by Nearcollege.", fixed = TRUE)
+  perf <- apa_performance(fiv)
+  expect_equal(perf, apa_performance(iv), ignore_attr = TRUE)
+})
+
+test_that("fixest models are compared with Wald F tests from fixest::wald()", {
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("AER")
+  d <- star_data()
+  f0 <- fixest::feols(readk ~ stark | schoolidk, data = d, cluster = ~schoolidk)
+  f1 <- fixest::feols(readk ~ stark + experiencek | schoolidk, data = d, cluster = ~schoolidk)
+  cmp <- apa_performance_comparison(f0, f1)
+  w <- fixest::wald(f1, keep = "^experiencek$", print = FALSE)
+  expect_equal(fx_num(cmp[["*F*"]][2]), round(w$stat, 2))
+  expect_equal(cmp[["*df*"]][2], "(1, 78)")
+
+  tbl <- apa_parameters(list(f0, f1))
+  labels <- trimws(tbl$Variable)
+  expect_true(all(c("*R*^2^", "*R*^2^~within~", "*F*(2, 78)", "*F*(1, 78)") %in% labels))
+  w0 <- fixest::wald(f0, print = FALSE)
+  expect_equal(fx_num(tbl[[3]][labels == "*F*(2, 78)"]), round(w0$stat, 2))
+  expect_match(
+    plain_note(apa_note(tbl)),
+    "for the first model, from a model with only the fixed effects",
+    fixed = TRUE
+  )
+
+  # Different fixed effects: no test
+  f2 <- fixest::feols(readk ~ stark + experiencek | schoolidk + gender, data = d)
+  f1_iid <- fixest::feols(readk ~ stark | schoolidk, data = d)
+  cmp2 <- apa_performance_comparison(f1_iid, f2)
+  expect_true(is.na(cmp2[["*F*"]][2]) || trimws(cmp2[["*F*"]][2]) == "")
+})

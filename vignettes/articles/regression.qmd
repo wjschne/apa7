@@ -621,6 +621,93 @@ apa_parameters(
   apa_flextable(note = TRUE)
 ```
 
+# Instrumental Variables and Fixed Effects
+
+When a predictor is correlated with unmeasured causes of the outcome, ordinary regression gives biased estimates of its effect. Two common remedies in education research are instrumental variables and fixed effects.
+
+## Instrumental Variables
+
+An instrument changes the predictor but affects the outcome only through it. @cardUsingGeographicVariation1995 used growing up near a four-year college as an instrument for years of education, to estimate the return to schooling for young men in the 1976 wave of the National Longitudinal Survey of Young Men. The `SchoolingReturns` data in the ivreg package are his data. Two-stage least squares regression (`ivreg::ivreg`) puts the predictors before the `|` and the instruments after it (the exogenous predictors are their own instruments):
+
+```{r}
+#| label: tbl-iv
+#| tbl-cap: "Two-Stage Least Squares Regression of Log Wages on Education"
+data("SchoolingReturns", package = "ivreg")
+labels_iv <- c(
+  education = "Education (years)",
+  experience = "Experience (years)",
+  smsa = "Metropolitan area",
+  south = "South",
+  # Named only in the note, in the middle of a sentence
+  nearcollege = "living near a four-year college"
+)
+fit_iv <- ivreg::ivreg(
+  log(wage) ~ education + experience + smsa + south |
+    nearcollege + experience + smsa + south,
+  data = SchoolingReturns
+)
+apa_parameters(fit_iv, labels = labels_iv) |>
+  apa_flextable(note = TRUE)
+```
+
+The note names the instrumented predictor and its instrument. Robust standard errors can be requested with `vcov` (e.g., `vcov = "HC1"`). *R*^2^ does not measure the fit of an instrumental-variable model, so `apa_performance` gives the tests of the instruments instead: the first-stage *F* test of the instrument (a small *F* means a weak instrument, whose estimates are unreliable), the Wu–Hausman test of whether education is endogenous (if it is not, ordinary regression would do), and, when there are more instruments than instrumented predictors, Sargan's test of the overidentifying restrictions.
+
+```{r}
+#| label: tbl-iv-tests
+#| tbl-cap: "Tests of the Instrument"
+apa_performance(fit_iv) |>
+  apa_flextable(note = TRUE)
+```
+
+Lists of instrumental-variable models are compared with Wald *F* tests of the coefficients each model adds, rather than with changes in *R*^2^.
+
+## Fixed Effects
+
+Fixed effects remove everything that differs between groups (e.g., schools) and stays the same within them. In the Tennessee class-size experiment (Project STAR), students and teachers were randomly assigned to small classes, regular classes, or regular classes with a teacher's aide within each school. The `STAR` data in the AER package have the kindergarten reading scores. With school fixed effects (`fixest::feols`, with the fixed effects after the `|`), class types are compared within schools, as they were assigned. Students in the same school are not independent, so the standard errors are clustered by school:
+
+```{r}
+#| label: tbl-fixest
+#| tbl-cap: "Fixed-Effects Regression of Kindergarten Reading Scores on Class Type"
+data("STAR", package = "AER")
+labels_star <- c(
+  stark = "Class type",
+  experiencek = "Teacher experience (years)",
+  schoolidk = "school"
+)
+fit_fe <- fixest::feols(
+  readk ~ stark + experiencek | schoolidk,
+  data = STAR,
+  cluster = ~schoolidk
+)
+apa_parameters(fit_fe, labels = labels_star) |>
+  apa_flextable(note = TRUE)
+```
+
+The fixed effects have no rows. The note names them with their numbers of levels and says how the standard errors were computed. `apa_performance` gives *R*^2^ and the within *R*^2^, the variance within schools explained by the predictors. Lists of models with the same fixed effects are compared with Wald *F* tests from `fixest::wald()`, and the first model is tested against a model with only the fixed effects:
+
+```{r}
+#| label: tbl-fixest-list
+#| tbl-cap: "Hierarchical Fixed-Effects Regression of Kindergarten Reading Scores"
+star_complete <- STAR[!is.na(STAR$experiencek), ]
+fit_fe_class <- fixest::feols(
+  readk ~ stark | schoolidk,
+  data = star_complete,
+  cluster = ~schoolidk
+)
+fit_fe_teacher <- fixest::feols(
+  readk ~ stark + experiencek | schoolidk,
+  data = star_complete,
+  cluster = ~schoolidk
+)
+apa_parameters(
+  list(`Model 1` = fit_fe_class, `Model 2` = fit_fe_teacher),
+  labels = labels_star
+) |>
+  apa_flextable(note = TRUE)
+```
+
+Generalized linear models with fixed effects (`fixest::feglm` and `fixest::fepois`) get exponentiated coefficients (*OR* or *IRR*), and models with an instrument part (`y ~ x | fe | endogenous ~ instruments`) are described and tested like `ivreg` models.
+
 # Collinearity
 
 `apa_collinearity` reports the variance inflation factor (*VIF*) and tolerance of each predictor, as computed by `performance::check_collinearity`. In the third ACT model above, the two SAT scores are correlated, but not enough to inflate their standard errors much:

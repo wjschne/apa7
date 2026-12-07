@@ -44,6 +44,7 @@ Imports:
     tidyr,
     tidyselect (>= 1.2.0)
 Suggests: 
+    AER,
     afex,
     BayesFactor,
     betareg,
@@ -53,12 +54,14 @@ Suggests:
     car,
     carData,
     conflicted,
+    fixest,
     forcats,
     fresh,
     geepack,
     ggbeeswarm,
     ggplot2,
     glmmTMB,
+    ivreg,
     jsonlite,
     lavaan,
     lme4,
@@ -99,7 +102,7 @@ Suggests:
 VignetteBuilder: 
     knitr,
     quarto
-Config/Needs/website: AER, curl, gfonts, psychTools, quarto, viridis, wjschne/ggdiagram
+Config/Needs/website: curl, gfonts, psychTools, quarto, viridis, wjschne/ggdiagram
 Config/testthat/edition: 3
 Encoding: UTF-8
 Language: en-US

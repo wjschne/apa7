@@ -56,6 +56,20 @@ list_row_defaults <- function(models) {
   if (all_of_class("geeglm")) {
     return(list(fit = "QIC", test = "gee", extra = character(0)))
   }
+  # Instrumental-variable and fixed-effects models: Wald F tests of the added
+  # coefficients. IV models have no valid R2, so their residual SD is shown;
+  # linear fixed-effects models show R2 and the within R2, and GLMs a
+  # pseudo-R2 and AIC
+  if (all_of_class("ivreg") || all_of_class("fixest")) {
+    fit <- if (all_of_class("fixest")) fixest_default_metrics(models) else "Sigma"
+    if (identical(fit, c("R2", "AIC"))) {
+      return(list(fit = "R2", test = "coef_wald", extra = "AIC"))
+    }
+    if (!identical(fit, "Sigma")) {
+      fit <- setdiff(fit, "Sigma")
+    }
+    return(list(fit = fit, test = "coef_wald", extra = character(0)))
+  }
   # Survey-weighted GLMs have no likelihood: design-based Wald F tests of the
   # added terms
   if (all_of_class("svyglm")) {
@@ -80,7 +94,7 @@ list_row_defaults <- function(models) {
 #'
 #' Each model is tested against the one before it, and the first against a
 #' model with only a constant (and the random effects of mixed models).
-#' @param test `"F"`, `"chisq"`, `"wald"`, `"gee"`, or `"svy"`
+#' @param test `"F"`, `"chisq"`, `"wald"`, `"gee"`, `"svy"`, or `"coef_wald"`
 #' @returns tibble with `statistic`, `df1`, `df2` (`NA` except for *F*), and
 #'   `p`, one row per model (`NA` where a test could not be computed)
 #' @keywords internal
@@ -108,6 +122,9 @@ pairwise_tests <- function(models, test) {
         tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
       } else if (test == "svy") {
         w <- svy_wald_tests(models)
+        tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
+      } else if (test == "coef_wald") {
+        w <- coef_wald_tests(models)
         tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
       } else if (test == "chisq") {
         if (all(purrr::map_lgl(models, \(m) inherits(m, "gls")))) {
@@ -213,6 +230,23 @@ stored_null_test <- function(fit, test) {
       statistic = as.numeric(w$Ftest), df1 = as.numeric(w$df), df2 = as.numeric(w$ddf), p = as.numeric(w$p)
     ))
   }
+  # Instrumental-variable models: the Wald test of all the coefficients
+  # (stored by ivreg; from fixest::wald() for fixest models, whose null model
+  # has only the fixed effects)
+  if (inherits(fit, "ivreg")) {
+    w <- summary(fit)$waldtest
+    if (is.null(w)) {
+      return(NULL)
+    }
+    return(tibble::tibble(statistic = unname(w[1]), df1 = unname(w[3]), df2 = unname(w[4]), p = unname(w[2])))
+  }
+  if (inherits(fit, "fixest")) {
+    w <- fixest_wald(fit)
+    if (is.null(w)) {
+      return(NULL)
+    }
+    return(tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p))
+  }
   if (inherits(fit, c("coxph"))) {
     lt <- summary(fit)$logtest
     return(tibble::tibble(statistic = unname(lt[["test"]]), df1 = unname(lt[["df"]]), df2 = NA_real_, p = unname(lt[["pvalue"]])))
@@ -315,7 +349,7 @@ test_rows <- function(tests, models, test) {
       }
     }, character(1))
   }
-  label <- if (test %in% c("F", "svy")) {
+  label <- if (test %in% c("F", "svy", "coef_wald")) {
     paste0("*F*(", df_text(tests$df1), ", ", df_text(tests$df2), ")")
   } else {
     paste0("*&chi;*^2^(", df_text(tests$df1), ")")
@@ -332,9 +366,11 @@ test_rows <- function(tests, models, test) {
 #' Note definition of the test rows
 #' @keywords internal
 #' @noRd
-test_row_definition <- function(test, mixed) {
+test_row_definition <- function(test, mixed, fixed_effects = FALSE) {
   null_text <- if (mixed) {
     "for the first model, from a model with only a constant and the random effects"
+  } else if (fixed_effects) {
+    "for the first model, from a model with only the fixed effects"
   } else {
     "for the first model, from a model with only a constant"
   }
@@ -343,9 +379,10 @@ test_row_definition <- function(test, mixed) {
     chisq = "likelihood ratio test",
     wald = "robust Wald test",
     gee = "Wald test",
-    svy = "design-based Wald test"
+    svy = "design-based Wald test",
+    coef_wald = "Wald test"
   )
-  symbol <- if (test %in% c("F", "svy")) "*F*" else "*&chi;*^2^"
+  symbol <- if (test %in% c("F", "svy", "coef_wald")) "*F*" else "*&chi;*^2^"
   stats::setNames(
     paste0(kind, " of the change in fit from the previous model (", null_text, ")"),
     symbol

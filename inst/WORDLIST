@@ -23,6 +23,7 @@ Belenky
 Belsen
 Benjamini
 Bentler
+Bergé
 betareg
 betareg's
 bfi
@@ -109,6 +110,7 @@ Fabiano
 Feldt
 Feldt's
 Feser
+fixest
 Flextable
 flextable
 flextable's
@@ -129,6 +131,7 @@ gtsummary
 GVIF
 Halekoh
 Hartung
+Hausman
 Heijmans
 heteroskedasticity
 Hirose
@@ -148,12 +151,14 @@ intraclass
 IQs
 IRR
 Iverson
+ivreg
 JAMA
 Jeffreys's
 Jusko
 kableExtra
 Keele
 Kenward
+Kleiber
 Kluwer
 knitr
 Koenker
@@ -180,6 +185,7 @@ Makowski
 marginaleffects
 Mazumdar
 Mazumdar's
+McDermott
 Mdn
 Ment
 metadat
@@ -208,6 +214,8 @@ nonsignificant
 oblimin
 Olejnik
 ORCID
+overidentified
+overidentifying
 Pandoc
 Pandoc's
 PargraphComprehension
@@ -246,6 +254,8 @@ Rouder
 rstanarm
 R̂
 Salih
+Sargan
+Sargan's
 Satorra
 Satterthwaite
 Satterthwaite's
@@ -259,6 +269,8 @@ setosa
 Shachar
 shinyWidgets
 Sikov
+SLS
+SMM
 snakecase
 Speckman
 Speeded
@@ -310,9 +322,11 @@ Woodruff
 Yamamoto
 yaml
 Yan
+Yogo
 Yohai
 Zarembka
 Zeger
+Zeileis
 Zotero
 Zotero's
 α

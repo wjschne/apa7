@@ -163,7 +163,7 @@ apa_note <- function(x, collapse = " ", citations = NULL) {
   if (is.null(record)) {
     cli::cli_abort(c(
       "{.arg x} has no table note information.",
-      i = "{.fn apa_note} works with tables made by {.fn apa_anova}, {.fn apa_htest}, {.fn apa_parameters}, {.fn apa_loadings}, {.fn apa_factor_cor}, {.fn apa_n_factors}, {.fn apa_clusters}, {.fn apa_reliability}, {.fn apa_collinearity}, {.fn apa_publication_bias}, {.fn apa_subgroups}, {.fn apa_descriptives}, {.fn apa_chisq}, {.fn apa_cor}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, and {.fn apa_performance} (for lavaan and metafor models).",
+      i = "{.fn apa_note} works with tables made by {.fn apa_anova}, {.fn apa_htest}, {.fn apa_parameters}, {.fn apa_loadings}, {.fn apa_factor_cor}, {.fn apa_n_factors}, {.fn apa_clusters}, {.fn apa_reliability}, {.fn apa_collinearity}, {.fn apa_publication_bias}, {.fn apa_subgroups}, {.fn apa_descriptives}, {.fn apa_chisq}, {.fn apa_cor}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, and {.fn apa_performance} (for lavaan, metafor, and instrumental-variable models).",
       i = "The information is stored in an attribute that some operations (e.g., {.fn dplyr::bind_rows} and joins) drop. Call {.fn apa_note} on the table before changing it."
     ))
   }
@@ -190,6 +190,7 @@ apa_note <- function(x, collapse = " ", citations = NULL) {
     clusters = clusters_note_sentences(record),
     medsens = medsens_note_sentences(record),
     fit = fit_note_sentences(record),
+    iv_tests = iv_tests_note_sentences(record),
     sem = sem_note_sentences(record),
     cli::cli_abort("Unknown table type {.val {record$table}}.") # nocov
   )

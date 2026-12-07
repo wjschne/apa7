@@ -195,24 +195,31 @@ information criterion.** For `apa_parameters()` lists in the rows layout
 * *Fit*: the model's fit, and its change where it is a proportion of
   variance (*R*^2^ and &Delta;*R*^2^ for linear models, Gaussian GLMs, robust
   regressions, and GAMs; a pseudo-*R*^2^ alone otherwise, because changes in
-  pseudo-*R*^2^ are not what the test examines).
+  pseudo-*R*^2^ are not what the test examines; the residual *SD* for
+  instrumental-variable models, which have no valid *R*^2^, and *R*^2^ with
+  the within *R*^2^ for linear `fixest` models).
 * *Test*: the test of the change from the previous model, one row per model,
   with its degrees of freedom in the label ("*F*(1, 29)", "*&chi;*^2^(2)").
   *F* for models with an estimated dispersion, likelihood ratio *&chi;*^2^ for
-  likelihood-based models, robust Wald *&chi;*^2^ for `lmrob`, and none where
-  nested tests are not valid (GAMs, `rq`, `rlm`). The stars go on this row,
+  likelihood-based models, robust Wald *&chi;*^2^ for `lmrob`, Wald *F* of
+  the added coefficients for instrumental-variable and `fixest` models, and
+  none where nested tests are not valid (GAMs, `rq`, `rlm`). The stars go on this row,
   not on &Delta;*R*^2^, and there is no *p* row.
 * *First model*: tested against a model with only a constant (and the random
   effects of mixed models), from what the model stores where it can (the
   overall *F* of `lm`, the deviances of `glm`, the tests stored by `coxph`
-  and `survreg`, the design-based Wald test of all the terms of `svyglm`);
+  and `survreg`, the design-based Wald test of all the terms of `svyglm`,
+  the Wald test stored by `ivreg`, and fixest's Wald test of all the
+  coefficients, whose null model has only the fixed effects, as the note
+  says);
   otherwise by refitting that model to the same cases. A first
   model that already has only a constant has no test row.
 * *Also*: *AIC* where there is no change statistic, or no test.
 * The note defines the test (`test_row_definition()`) and explains the stars.
 * The columns layout keeps the defaults of apa7 0.2.0 (*R*^2^ and
   &Delta;*R*^2^), except for models without a valid *R*^2^ or nested tests
-  (GAMs, `rq`, `rlm`, and `geeglm`), which get their own fit statistics.
+  (GAMs, `rq`, `rlm`, `geeglm`, `ivreg`, and `fixest`), which get their own
+  fit statistics.
 
 A new model class gets an entry in `list_row_defaults()`, a stored null test
 in `stored_null_test()` if the model has one, a check that `null_model()`
@@ -491,7 +498,6 @@ Resolved on 2026-12-05: 24 (the stacked `apa_htest()` table stores the
 records of its kinds of tests, and the `medsens` table a record of its
 own; `apa_note()` writes their sentences).
 
-No inconsistencies are open.
-
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
+| 25 | FMT-9 | `apa_performance()` has no `labels` argument (its generic has no `...`), though two of its tables show variable names: the Outcome column of `mlm` models and the weak-instruments rows of IV models (`ivreg`, `fixest`). Default labels from `apa7_defaults(labels = )` apply; a call's labels cannot be given. Found 2026-12-06. | Add `labels = NULL` to the generic and every method, with `local_call_labels(labels, column_formats, fit)` first (as in the `apa_parameters()` methods). |

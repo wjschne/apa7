@@ -2677,6 +2677,20 @@ the$columns <- list(
     formatter = the$trim_leading_zero,
     abbreviation = "variance explained by fixed effects"
   ),
+  R2_within = column_format(
+    name = "R2_within",
+    header = "*R*^2^~within~",
+    latex = "$R^2_{\text{within}}$",
+    formatter = the$trim_leading_zero,
+    abbreviation = "variance within the fixed-effect groups explained by the predictors"
+  ),
+  R2_within_adjusted = column_format(
+    name = "R2_within_adjusted",
+    header = "adj*R*^2^~within~",
+    latex = "$\text{adj}R^2_{\text{within}}$",
+    formatter = the$trim_leading_zero,
+    abbreviation = "adjusted within *R*^2^"
+  ),
   Hedges_g = column_format(
     name = "Hedges_g",
     header = "Hedges' *g*",

@@ -70,13 +70,14 @@ test_that("objects without a table method get a clear error", {
 })
 
 test_that("models without a fit-statistics table are not compared", {
-  # Before, instrumental-variable models got F tests from changes in R2
+  # Before, such models (e.g., instrumental-variable models, before apa7
+  # had a table for them) got F tests from changes in R2
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + hp, data = mtcars)
-  class(m1) <- class(m2) <- "ivreg"
+  class(m1) <- class(m2) <- "notamodel"
   expect_error(
     apa_performance_comparison(m1, m2),
-    "cannot compare models of class <ivreg>"
+    "cannot compare models of class <notamodel>"
   )
   fit <- stats::nls(mpg ~ a * exp(b * wt), data = mtcars, start = list(a = 40, b = -0.3))
   expect_error(apa_performance_comparison(fit, fit), "cannot compare models of class <nls>")
