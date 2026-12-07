@@ -3,3 +3,9 @@
 
 # Reorder files in R/ for CODE-4: exported functions first, sections merged
 9cb473adbd3d98913f155e65da7d71d2ca971176
+
+# Reorder bayesian.R, mediation.R, tables.R, and unsupported.R for CODE-4
+0510b6302efd524dbc5c027fb5310f95250c08e4
+5669e2ca9145b4f28c298a1cb16eaf7cdb50d53f
+7fa6801a4ebb9b4b1a4ff262a18e3ab9f80e208d
+ff8a1e3836ceab58b8530b06390e3355bf0a04c8

@@ -22,7 +22,7 @@ Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, b
 
 ### 5. After CRAN
 
-- [x] Reorder each file in `R/` for CODE-4 (CONVENTIONS open inconsistency 19): exported functions first, split sections merged, one file per commit that changes nothing else. Keep aliases (e.g., `apa_parameters.hurdle`) and `the`/`column_format` in `R/formatting.R` below what they use, check that `devtools::document()` leaves `man/` unchanged, and list the commits in `.git-blame-ignore-revs`.
+- [x] Reorder each file in `R/` for CODE-4 (CONVENTIONS open inconsistency 19): exported functions first, split sections merged, one file per commit that changes nothing else. Keep aliases (e.g., `apa_parameters.hurdle`) and `the`/`column_format` in `R/formatting.R` below what they use, check that `devtools::document()` leaves `man/` unchanged, and list the commits in `.git-blame-ignore-revs`. Done 2026-12-02 (9cb473a). Recheck 2026-12-06: code added since then had four departures (`R/bayesian.R`, `R/mediation.R`, `R/tables.R`'s `performance_table()`, and `R/unsupported.R`'s default methods), moved in one commit per file.
 
 ### 6. Other analyses reported by easystats
 
