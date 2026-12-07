@@ -2280,39 +2280,6 @@ apa_performance.lm <- function(
   performance_table(fit, metrics = metrics, column_formats = column_formats)
 }
 
-#' The fit-index table of apa_performance.lm(), which other methods share
-#'
-#' Called by the methods directly (not through apa_performance()), so that
-#' only the method that R dispatched to checks the model's class (TAB-9).
-#' @keywords internal
-#' @noRd
-performance_table <- function(
-  fit,
-  metrics = c("R2", "Sigma"),
-  column_formats = NULL
-) {
-  if (any(metrics == "all")) {
-    metrics <- c("AIC", "AICc", "BIC", "R2", "R2_adjusted", "RMSE", "Sigma")
-  }
-
-  header <- name <- NULL
-
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
-
-  names(metrics) <- NULL
-
-  d <- muffle_backtick_warning(performance::model_performance(fit, metrics = "all")) |>
-    tibble::as_tibble()
-  # Multinomial models report McFadden's R2 as R2
-  if (inherits(fit, "multinom") && "R2" %in% colnames(d)) {
-    d <- dplyr::rename(d, R2_McFadden = "R2")
-  }
-
-  format_performance(d, metrics, column_formats)
-}
-
 #' @details
 #' For `glm` objects, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family (e.g., Tjur's *R*^2^ for logistic regression and Nagelkerke's *R*^2^ for count models). The header names the pseudo-*R*^2^ that was used. Because the residual standard deviation is not meaningful for most GLMs, the default metrics are `R2` and `AIC`.
 #' @export
@@ -3233,6 +3200,41 @@ pivot_wider_name_first <- function(
     values_fn = values_fn,
     unused_fn = unused_fn
   )
+}
+
+# Fit-index tables from the performance package ----
+
+#' The fit-index table of apa_performance.lm(), which other methods share
+#'
+#' Called by the methods directly (not through apa_performance()), so that
+#' only the method that R dispatched to checks the model's class (TAB-9).
+#' @keywords internal
+#' @noRd
+performance_table <- function(
+  fit,
+  metrics = c("R2", "Sigma"),
+  column_formats = NULL
+) {
+  if (any(metrics == "all")) {
+    metrics <- c("AIC", "AICc", "BIC", "R2", "R2_adjusted", "RMSE", "Sigma")
+  }
+
+  header <- name <- NULL
+
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+
+  names(metrics) <- NULL
+
+  d <- muffle_backtick_warning(performance::model_performance(fit, metrics = "all")) |>
+    tibble::as_tibble()
+  # Multinomial models report McFadden's R2 as R2
+  if (inherits(fit, "multinom") && "R2" %in% colnames(d)) {
+    d <- dplyr::rename(d, R2_McFadden = "R2")
+  }
+
+  format_performance(d, metrics, column_formats)
 }
 
 # Inserting values and repeating letters ----
