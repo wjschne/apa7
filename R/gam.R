@@ -152,8 +152,10 @@ apa_parameters.bam <- apa_parameters.gam
 apa_performance.gam <- function(
   fit,
   metrics = c("R2_adjusted", "Deviance_explained", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "gam")
   allowed <- c("R2_adjusted", "Deviance_explained", "n", "AIC", "BIC")
   if (any(metrics == "all")) {

@@ -87,6 +87,14 @@ test_that("multivariate performance has a row for each outcome", {
   all <- apa_performance(fit, metrics = "all")
   expect_true(all(c("*F*", "*df*~1~", "*df*~2~", "*p*") %in% colnames(all)))
   expect_equal(strip(all$`*F*`), sprintf("%.2f", c(s[[1]]$fstatistic[1], s[[2]]$fstatistic[1])))
+  # The call's labels name the outcomes (FMT-9), over the default labels
+  old <- apa7_defaults(labels = c(mpg = "Miles per gallon", qsec = "Quarter-mile time"))
+  withr::defer(do.call(apa7_defaults, old))
+  expect_equal(apa_performance(fit)$Outcome, c("Miles per gallon", "Quarter-mile time"))
+  expect_equal(
+    apa_performance(fit, labels = c(qsec = "Quarter mile (s)"))$Outcome,
+    c("Miles per gallon", "Quarter mile (s)")
+  )
 })
 
 test_that("lists of multivariate models give a clear error", {

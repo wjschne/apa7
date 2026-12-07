@@ -38,113 +38,214 @@
 \alias{apa_performance.list}
 \title{format model performance metrics in APA style}
 \usage{
-apa_performance(fit, metrics = c("R2", "Sigma"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "Sigma"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{stanreg}(fit, metrics = c("R2", "ELPD", "LOOIC"), column_formats = NULL)
+\method{apa_performance}{stanreg}(
+  fit,
+  metrics = c("R2", "ELPD", "LOOIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{brmsfit}(fit, metrics = c("R2", "ELPD", "LOOIC"), column_formats = NULL)
+\method{apa_performance}{brmsfit}(
+  fit,
+  metrics = c("R2", "ELPD", "LOOIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{betareg}(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+\method{apa_performance}{betareg}(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 \method{apa_performance}{clmm}(
   fit,
   metrics = c("R2_marginal", "R2_conditional", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
-\method{apa_performance}{fixest}(fit, metrics = NULL, column_formats = NULL)
+\method{apa_performance}{fixest}(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
 \method{apa_performance}{gam}(
   fit,
   metrics = c("R2_adjusted", "Deviance_explained", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 \method{apa_performance}{bam}(
   fit,
   metrics = c("R2_adjusted", "Deviance_explained", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
-\method{apa_performance}{geeglm}(fit, metrics = c("QIC", "QICu"), column_formats = NULL)
+\method{apa_performance}{geeglm}(
+  fit,
+  metrics = c("QIC", "QICu"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{gls}(fit, metrics = c("AIC", "BIC", "Sigma"), column_formats = NULL)
+\method{apa_performance}{gls}(
+  fit,
+  metrics = c("AIC", "BIC", "Sigma"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 \method{apa_performance}{ivreg}(
   fit,
   metrics = c("Weak_instruments", "Wu_Hausman", "Sargan"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 \method{apa_performance}{lavaan}(
   fit,
   metrics = c("Chi2", "Chi2_df", "p_Chi2", "CFI", "TLI", "RMSEA", "RMSEA_CI", "SRMR"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
-\method{apa_performance}{rma}(fit, metrics = NULL, column_formats = NULL)
+\method{apa_performance}{rma}(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
 \method{apa_performance}{mlm}(
   fit,
   metrics = c("R2", "R2_adjusted", "Sigma"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
-\method{apa_performance}{multinom}(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+\method{apa_performance}{multinom}(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{zeroinfl}(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+\method{apa_performance}{zeroinfl}(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{hurdle}(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+\method{apa_performance}{hurdle}(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{rq}(fit, metrics = c("R1", "AIC"), column_formats = NULL)
+\method{apa_performance}{rq}(
+  fit,
+  metrics = c("R1", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{rqs}(fit, metrics = c("R1", "AIC"), column_formats = NULL)
+\method{apa_performance}{rqs}(
+  fit,
+  metrics = c("R1", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{lmrob}(fit, metrics = c("R2", "Sigma_robust"), column_formats = NULL)
+\method{apa_performance}{lmrob}(
+  fit,
+  metrics = c("R2", "Sigma_robust"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{rlm}(fit, metrics = "Sigma_robust", column_formats = NULL)
+\method{apa_performance}{rlm}(
+  fit,
+  metrics = "Sigma_robust",
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{svyglm}(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+\method{apa_performance}{svyglm}(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 \method{apa_performance}{coxph}(
   fit,
   metrics = c("R2", "Concordance", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 \method{apa_performance}{survreg}(
   fit,
   metrics = c("R2", "Concordance", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
-\method{apa_performance}{lm}(fit, metrics = c("R2", "Sigma"), column_formats = NULL)
+\method{apa_performance}{lm}(
+  fit,
+  metrics = c("R2", "Sigma"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{glm}(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+\method{apa_performance}{glm}(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{polr}(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+\method{apa_performance}{polr}(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
-\method{apa_performance}{clm}(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+\method{apa_performance}{clm}(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 \method{apa_performance}{merMod}(
   fit,
   metrics = c("R2_marginal", "R2_conditional", "ICC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 \method{apa_performance}{glmmTMB}(
   fit,
   metrics = c("R2_marginal", "R2_conditional", "ICC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 \method{apa_performance}{lme}(
   fit,
   metrics = c("R2_marginal", "R2_conditional", "ICC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
-\method{apa_performance}{list}(fit, metrics = NULL, column_formats = NULL)
+\method{apa_performance}{list}(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 }
 \arguments{
 \item{fit}{a fitted model of any class that \code{\link[=apa_parameters]{apa_parameters()}} accepts
@@ -162,6 +263,14 @@ models; and the fit indices listed under \code{apa_performance.lavaan()} for
 them.}
 
 \item{column_formats}{column_formats object to format columns. If NULL, the default column_formats is used.}
+
+\item{labels}{named character vector of variable labels, named by the
+variables (e.g., \code{c(education = "Years of education")}), for the tables
+that name variables: the outcomes of multivariate linear models and the
+instrumented predictors in the tests of instrumental-variable models.
+They are added to the default labels set with \code{\link[=apa7_defaults]{apa7_defaults()}} (and the
+\code{labels} of \code{column_formats}), and replace them for the variables they
+name. For lists of models, they apply to every model.}
 }
 \value{
 \code{apa7_tbl} (tibble)

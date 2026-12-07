@@ -92,8 +92,10 @@ apa_parameters.lmrob <- apa_parameters.rlm
 apa_performance.lmrob <- function(
   fit,
   metrics = c("R2", "Sigma_robust"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "lmrob")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -110,8 +112,10 @@ apa_performance.lmrob <- function(
 apa_performance.rlm <- function(
   fit,
   metrics = "Sigma_robust",
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "rlm")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats

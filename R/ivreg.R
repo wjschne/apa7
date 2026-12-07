@@ -95,8 +95,10 @@ apa_parameters.ivreg <- function(
 apa_performance.ivreg <- function(
   fit,
   metrics = c("Weak_instruments", "Wu_Hausman", "Sargan"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "ivreg")
   iv_tests_table(iv_tests(fit), metrics)
 }

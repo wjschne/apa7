@@ -176,8 +176,10 @@ apa_parameters.rqs <- function(
 apa_performance.rq <- function(
   fit,
   metrics = c("R1", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "rq")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -194,8 +196,10 @@ apa_performance.rq <- function(
 apa_performance.rqs <- function(
   fit,
   metrics = c("R1", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "rqs")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats

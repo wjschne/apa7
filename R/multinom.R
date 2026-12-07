@@ -139,8 +139,10 @@ apa_parameters.multinom <- function(
 apa_performance.multinom <- function(
   fit,
   metrics = c("R2", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "multinom")
   performance_table(fit, metrics = metrics, column_formats = column_formats)
 }

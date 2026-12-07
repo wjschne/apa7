@@ -2238,6 +2238,13 @@ apa_parameters.list <- function(
 #'   `lavaan` models. For meta-analyses and lists, `NULL` (default) chooses
 #'   them.
 #' @param column_formats column_formats object to format columns. If NULL, the default column_formats is used.
+#' @param labels named character vector of variable labels, named by the
+#'   variables (e.g., `c(education = "Years of education")`), for the tables
+#'   that name variables: the outcomes of multivariate linear models and the
+#'   instrumented predictors in the tests of instrumental-variable models.
+#'   They are added to the default labels set with [apa7_defaults()] (and the
+#'   `labels` of `column_formats`), and replace them for the variables they
+#'   name. For lists of models, they apply to every model.
 #'
 #' @references
 #' McFadden, D. (1974). Conditional logit analysis of qualitative choice
@@ -2286,7 +2293,8 @@ apa_parameters.list <- function(
 apa_performance <- function(
   fit,
   metrics = c("R2", "Sigma"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
   UseMethod("apa_performance")
 }
@@ -2296,8 +2304,10 @@ apa_performance <- function(
 apa_performance.lm <- function(
   fit,
   metrics = c("R2", "Sigma"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "lm")
   performance_table(fit, metrics = metrics, column_formats = column_formats)
 }
@@ -2309,8 +2319,10 @@ apa_performance.lm <- function(
 apa_performance.glm <- function(
   fit,
   metrics = c("R2", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "glm")
   performance_table(fit, metrics = metrics, column_formats = column_formats)
 }
@@ -2330,8 +2342,10 @@ apa_performance.clm <- apa_performance.glm
 apa_performance.merMod <- function(
   fit,
   metrics = c("R2_marginal", "R2_conditional", "ICC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "merMod")
   performance_table(fit, metrics = metrics, column_formats = column_formats)
 }
@@ -2357,8 +2371,10 @@ apa_performance.lme <- apa_performance.merMod
 apa_performance.list <- function(
   fit,
   metrics = NULL,
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   Model <- NULL
   names(fit) <- model_names(fit)
   tables <- purrr::map(

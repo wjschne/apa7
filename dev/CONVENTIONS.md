@@ -58,7 +58,7 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Grouping variable | `by` | `NULL` |
 | Reformat code-like variable names for display (FMT-8) | `format_variable_names` | `TRUE` |
 | Flag values past a cutoff | `flag` | `NULL` (no flag) |
-| Labels of variables, named by the variables (FMT-9); after `...` in S3 generics and their methods, so that methods with extra arguments keep the generic's argument order | `labels` | `NULL` |
+| Labels of variables, named by the variables (FMT-9); after `...` in S3 generics and their methods, so that methods with extra arguments keep the generic's argument order (last in `apa_performance()`, whose generic has no `...`) | `labels` | `NULL` |
 | Model fit statistics to show | `metrics` | per model class |
 
 *Why:* 0.3.0 renamed `p_value`, `x`, `d`, and `variable_labels` because the
@@ -498,6 +498,11 @@ Resolved on 2026-12-05: 24 (the stacked `apa_htest()` table stores the
 records of its kinds of tests, and the `medsens` table a record of its
 own; `apa_note()` writes their sentences).
 
+Resolved on 2026-12-07: 25 (`apa_performance()` and its methods take
+`labels`, last because the generic has no `...`; they name the outcomes of
+`mlm` models and the instrumented predictors of IV models, FMT-9).
+
+No inconsistencies are open.
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 25 | FMT-9 | `apa_performance()` has no `labels` argument (its generic has no `...`), though two of its tables show variable names: the Outcome column of `mlm` models and the weak-instruments rows of IV models (`ivreg`, `fixest`). Default labels from `apa7_defaults(labels = )` apply; a call's labels cannot be given. Found 2026-12-06. | Add `labels = NULL` to the generic and every method, with `local_call_labels(labels, column_formats, fit)` first (as in the `apa_parameters()` methods). |

@@ -136,8 +136,10 @@ apa_parameters.brmsfit <- function(
 apa_performance.stanreg <- function(
   fit,
   metrics = c("R2", "ELPD", "LOOIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "stanreg")
   muffle_backtick_warning(suppressMessages(
     performance_table(fit, metrics = metrics, column_formats = column_formats)
@@ -149,8 +151,10 @@ apa_performance.stanreg <- function(
 apa_performance.brmsfit <- function(
   fit,
   metrics = c("R2", "ELPD", "LOOIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "brmsfit")
   muffle_backtick_warning(suppressMessages(
     performance_table(fit, metrics = metrics, column_formats = column_formats)

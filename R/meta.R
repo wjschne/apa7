@@ -200,8 +200,10 @@ apa_parameters.rma <- function(
 apa_performance.rma <- function(
   fit,
   metrics = NULL,
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "rma")
   meta_check_class(fit)
   int_only <- isTRUE(fit$int.only)

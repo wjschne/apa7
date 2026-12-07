@@ -150,8 +150,10 @@ apa_parameters.geeglm <- function(
 apa_performance.geeglm <- function(
   fit,
   metrics = c("QIC", "QICu"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "geeglm")
   rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")
   if (is.null(column_formats)) {

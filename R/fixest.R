@@ -116,8 +116,10 @@ apa_parameters.fixest <- function(
 apa_performance.fixest <- function(
   fit,
   metrics = NULL,
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "fixest")
   rlang::check_installed("fixest", reason = "for the fit of fixed-effects models.")
   if (fixest_is_iv(fit)) {

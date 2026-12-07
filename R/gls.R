@@ -97,8 +97,10 @@ apa_parameters.gls <- function(
 apa_performance.gls <- function(
   fit,
   metrics = c("AIC", "BIC", "Sigma"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "gls")
   performance_table(fit, metrics = metrics, column_formats = column_formats)
 }

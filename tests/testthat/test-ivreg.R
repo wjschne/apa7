@@ -56,6 +56,11 @@ test_that("apa_performance() of ivreg models gives the tests of the instruments"
   expect_equal(perf[["*df*"]][1], "1, 3,004")
   note <- plain_note(apa_note(perf))
   expect_match(note, "Weak instruments = first-stage *F* test", fixed = TRUE)
+  # The call's labels name the instrumented predictors (FMT-9)
+  labelled <- apa_performance(m$m2, labels = c(education = "Years of education"))
+  expect_equal(labelled$Test[1], "Weak instruments: Years of education (*F*)")
+  listed <- apa_performance(list(A = m$m1, B = m$m2), labels = c(education = "Years of education"))
+  expect_true(all(grepl("Years of education", listed$Test[startsWith(listed$Test, "Weak")], fixed = TRUE)))
   expect_no_match(note, "Sargan", fixed = TRUE)
 
   # Two instrumented predictors (one with two poly() terms): a weak-instrument
