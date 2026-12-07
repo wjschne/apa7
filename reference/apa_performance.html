@@ -49,7 +49,7 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model performance metrics in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 13 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 15 more</small>
       <div class="d-none name"><code>apa_performance.Rd</code></div>
     </div>
 
@@ -78,6 +78,9 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'fixest'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="cn">NULL</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'gam'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -97,6 +100,13 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span></span>
 <span><span class="co"># S3 method for class 'gls'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AIC"</span>, <span class="st">"BIC"</span>, <span class="st">"Sigma"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'ivreg'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Weak_instruments"</span>, <span class="st">"Wu_Hausman"</span>, <span class="st">"Sargan"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'lavaan'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
@@ -240,6 +250,14 @@ and <code>AIC</code>. Nested models are compared with likelihood ratio tests in
 marginal and conditional <em>R</em>^2^ (<code>R2_marginal</code> and <code>R2_conditional</code>) and
 <code>AIC</code>. Nested models are compared with likelihood ratio tests in
 <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>.</p>
+<p>For fixed-effects models fit with the fixest package, the default
+metrics (<code>metrics = NULL</code>) are <em>R</em>^2^, the within <em>R</em>^2^ (<code>R2_within</code>,
+the variance within the fixed-effect groups explained by the
+predictors), and the residual <em>SD</em> for linear models, and McFadden's
+pseudo-<em>R</em>^2^ and <em>AIC</em> for generalized linear models, from
+<code><a href="https://lrberge.github.io/fixest/reference/fitstat.html" class="external-link">fixest::fitstat()</a></code>. <code>"all"</code> adds the adjusted values, <em>RMSE</em>, <em>AIC</em>, and
+<em>BIC</em>. Models with an instrument part get the tests of the instruments, as
+<code>ivreg</code> models do.</p>
 <p>For generalized additive models (<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code> and <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam</a></code>), the
 metrics are the adjusted <em>R</em>^2^ (<code>"R2_adjusted"</code>), the percentage of the
 deviance explained (<code>"Deviance_explained"</code>), the number of observations
@@ -254,6 +272,16 @@ metrics are <em>AIC</em>, <em>BIC</em>, and the residual standard deviation (<co
 Nested models are compared with likelihood ratio tests, after models fit
 by REML are refit by maximum likelihood, since REML likelihoods cannot
 compare models with different fixed effects.</p>
+<p>For instrumental-variable models (<code><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg::ivreg()</a></code>, <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code>, and
+<code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code> with an instrument part), the table has a row for each
+test of the instruments, with its statistic, <em>df</em>, and <em>p</em>: the
+first-stage <em>F</em> test of the excluded instruments for each instrumented
+predictor (<code>"Weak_instruments"</code>; small values mean weak instruments, Stock
+&amp; Yogo, 2005), the Wu–Hausman test of whether the instrumented predictors
+are endogenous (<code>"Wu_Hausman"</code>), and, when there are more instruments than
+instrumented predictors, Sargan's test of the overidentifying restrictions
+(<code>"Sargan"</code>). <em>R</em>^2^ is not reported, because it does not measure the fit
+of an instrumental-variable model (it can even be negative).</p>
 <p>For structural equation models and confirmatory factor analyses fit with
 <code>lavaan</code> (e.g., <code><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">lavaan::cfa()</a></code> or <code><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">lavaan::sem()</a></code>), the default metrics
 are the model \(\chi^2\) test (<code>"Chi2"</code>, <code>"Chi2_df"</code>, <code>"p_Chi2"</code>), the
@@ -303,7 +331,7 @@ at the same quantile. It is the quantile regression counterpart of
 Models with several quantiles get a row for each quantile. Lists of models
 are compared in <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> by <em>R</em>^1^ and <em>AIC</em>,
 without tests.</p>
-<p>For robust regression models fit with <code><a href="https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html" class="external-link">robustbase::lmrob</a></code>, <code>R2</code> is the
+<p>For robust regression models fit with <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>, <code>R2</code> is the
 robust <em>R</em>^2^ of Renaud and Victoria-Feser (2010), and <code>Sigma_robust</code> is
 the robust residual scale. For models fit with <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code>, which have no
 <em>R</em>^2^, the default metric is the robust residual scale. Nested <code>lmrob</code>

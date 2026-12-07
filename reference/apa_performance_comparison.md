@@ -56,9 +56,9 @@ selects for the model family, and the header names it (e.g.,
 *R*^2^~Tjur~).
 
 Robust regression models fit with
-[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html)
-are compared with robust Wald tests
-([`robustbase::anova.lmrob()`](https://R-forge.R-project.org/R/?group_id=59/reference/anova.lmrob.html)),
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html) are
+compared with robust Wald tests
+([`robustbase::anova.lmrob()`](https://rdrr.io/pkg/robustbase/man/anova.lmrob.html)),
 and `R2` is the robust *R*^2^; models fit with
 [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) are compared by the
 robust residual scale, without tests.
@@ -91,6 +91,17 @@ likelihood either, so they are compared by *R*^2^ (Nagelkerke's
 pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*,
 and design-based Wald *F* tests of the added terms (from
 [`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)).
+Instrumental-variable models
+([`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
+and `fixest` models with instruments) are compared by their residual
+*SD* and Wald *F* tests of the coefficients each model adds, from its
+covariance matrix (changes in *R*^2^ are not valid for them), and
+fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^
+(McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from
+[`fixest::wald()`](https://lrberge.github.io/fixest/reference/wald.html),
+when they have the same fixed effects. Models of a class that
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+has no table for give an error.
 
 Mixed models ([`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
 [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html),

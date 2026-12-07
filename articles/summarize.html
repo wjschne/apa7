@@ -815,7 +815,7 @@
 <p><code>pivot_wider_name_first</code> is like <code><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">tidyr::pivot_wider</a></code>, but it puts the names first (e.g., <code>High_M</code> rather than <code>M_High</code>), so the new columns get a spanner for each name. This makes tables of cell statistics in a factorial design easy to build. In the <code>Moore</code> data set in the carData package <span class="citation" data-cites="mooreRelationshipSourceStatus1971">(<a href="#ref-mooreRelationshipSourceStatus1971" role="doc-biblioref">Moore &amp; Krupat, 1971</a>)</span>, participants made judgments with a partner of low or high status, and the number of times they conformed to their partner’s judgments was recorded. Their authoritarianism was classified as low, medium, or high. Here are the mean, standard deviation, and size of each cell, with a row for each partner status and a spanner for each level of authoritarianism:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d_cells</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://r-forge.r-project.org/projects/car/reference/Moore.html" class="external-link">Moore</a></span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">d_cells</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Moore.html" class="external-link">Moore</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    `Partner Status` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">partner.status</span>,</span>
 <span>                              levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"high"</span><span class="op">)</span>,</span>
@@ -1560,608 +1560,618 @@
 </figcaption><div aria-describedby="tbl-formattibble-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <div class="tabwid tabwid_left">
-<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-410b8760{width:2.067in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4492cdf6{width:3.423in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3a2dfcfc{width:3.509in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-109c5034{width:2.067in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-94936a98{width:3.423in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dbdf66f1{width:3.509in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a391abe9{width:2.067in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9c3d766f{width:3.423in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b0639bcd{width:3.509in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-eaf14ab8{width:1.884in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8cffe100{width:3.12in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5680c0ae{width:3.996in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-29067b8b{width:1.884in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bffb2393{width:3.12in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d0ffdd6a{width:3.996in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-34359757{width:1.884in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-08201831{width:3.12in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-677815a8{width:3.996in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
 <table data-quarto-disable-processing="true" class="table cl-d8bad469">
 <thead><tr style="overflow-wrap:break-word;">
-<th class="cl-410b8760"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">name</span></p></th>
-<th class="cl-4492cdf6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">header</span></p></th>
-<th class="cl-3a2dfcfc"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">latex</span></p></th>
+<th class="cl-eaf14ab8"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">name</span></p></th>
+<th class="cl-8cffe100"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">header</span></p></th>
+<th class="cl-5680c0ae"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">latex</span></p></th>
 </tr></thead>
 <tbody>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">AIC</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*AIC*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$AIC$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">AIC</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*AIC*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$AIC$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">AIC_wt</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*AIC* weight</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$AIC$ weight</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">AIC_wt</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*AIC* weight</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$AIC$ weight</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">AICc</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*AICc*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$AICc$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">AICc</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*AICc*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$AICc$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">AICc_wt</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*AICc* weight</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$AICc$ weight</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">AICc_wt</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*AICc* weight</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$AICc$ weight</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">alpha</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;alpha;</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\alpha$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">alpha</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;alpha;</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\alpha$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">b</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*b*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$b$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">b</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*b*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$b$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">B</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*B*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$B$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">B</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*B*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$B$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">beta</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;beta;</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\beta$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">beta</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;beta;</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\beta$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">BF</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">BF~10~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$BF_{10}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">BF</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">BF~10~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$BF_{10}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">BIC</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*BIC*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$BIC$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">BIC</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*BIC*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$BIC$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">BIC_wt</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*BIC* weight</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$BIC$ weight</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">BIC_wt</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*BIC* weight</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$BIC$ weight</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">BICc</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*BICc*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$BICc$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">BICc</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*BICc*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$BICc$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CFI</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">CFI</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">CFI</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CFI</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">CFI</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">CFI</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Chi2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;chi;*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\chi^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Chi2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;chi;*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\chi^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Chi2 value</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;chi;*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\chi^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Chi2 value</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;chi;*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\chi^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Chi2_df</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*df*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$df$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Chi2_df</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*df*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$df$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">chisq</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;chi;*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\chi^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">chisq</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;chi;*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\chi^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Chisq</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;chi;*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\chi^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Chisq</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;chi;*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\chi^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CI</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{round(ci * 100)}% CI</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{round(ci * 100)}\% CI</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CI</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{round(ci * 100)}% CI</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{round(ci * 100)}\% CI</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CI_high</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">UL</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">UL</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CI_high</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">UL</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">UL</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CI_low</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">LL</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">LL</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CI_low</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">LL</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">LL</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CI_percent</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{p}% CI</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{p}\% CI</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CI_percent</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{p}% CI</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{p}\% CI</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CIC</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*CIC*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$CIC$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">CIC</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*CIC*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$CIC$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Coefficient</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*B*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$B$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Coefficient</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*B*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$B$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">cohens_d</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's *d*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's $d$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">cohens_d</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's *d*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's $d$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Cohens_d</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's *d*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's $d$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Cohens_d</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's *d*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's $d$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Cohens_w</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's *w*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's $w$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Cohens_w</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's *w*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen's $w$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Complexity</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Complexity</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Complexity</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Complexity</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Complexity</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Complexity</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Concordance</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*C*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$C$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Concordance</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*C*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$C$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Cramers_v</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cramér's *V*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cramér's $V$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Cramers_v</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cramér's *V*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cramér's $V$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">cronbach</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cronbach's &amp;alpha;</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cronbach's $\alpha$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">cronbach</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cronbach's &amp;alpha;</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cronbach's $\alpha$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">d_av</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*d*~av~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$d_{\text{av}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">d_av</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*d*~av~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$d_{\text{av}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">d_rm</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*d*~rm~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$d_{\text{rm}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">d_rm</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*d*~rm~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$d_{\text{rm}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">d_z</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*d*~z~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$d_{\text{z}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">d_z</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*d*~z~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$d_{\text{z}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">deltaAIC</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;*AIC*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta AIC$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">deltaAIC</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;*AIC*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta AIC$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">deltaBIC</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;*BIC*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta BIC$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">deltaBIC</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;*BIC*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta BIC$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">deltachi2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;&amp;chi;^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta \chi^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">deltachi2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;&amp;chi;^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta \chi^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">deltaR2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;*R*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta R^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">deltaR2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;*R*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta R^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">deltaR2_conditional</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;*R*^2^~conditional~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta R^2_{\text{conditional}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">deltaR2_conditional</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;*R*^2^~conditional~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta R^2_{\text{conditional}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">df</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*df*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$df$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">df</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*df*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$df$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">df_diff</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;*df*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta df$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">df_diff</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;*df*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta df$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">df_error</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*df*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$df$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">df_error</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*df*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$df$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">edf</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*edf*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$edf$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">edf</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*edf*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$edf$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ELPD</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ELPD</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ELPD</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ELPD</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ELPD</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ELPD</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ELPD_diff</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;ELPD</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta$ELPD</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ELPD_diff</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Delta;ELPD</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Delta$ELPD</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ELPD_diff_SE</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*SE*~&amp;Delta;ELPD~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$SE_{\Delta \text{ELPD}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ELPD_diff_SE</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*SE*~&amp;Delta;ELPD~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$SE_{\Delta \text{ELPD}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Epsilon2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;epsilon;*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\epsilon^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Epsilon2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;epsilon;*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\epsilon^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Epsilon2_partial</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;epsilon;*^2^~p~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\epsilon^2_p$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Epsilon2_partial</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;epsilon;*^2^~p~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\epsilon^2_p$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ESS</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*ESS*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$ESS$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ESS</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*ESS*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$ESS$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ESS_bulk</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*ESS*~bulk~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$ESS_{bulk}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ESS_bulk</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*ESS*~bulk~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$ESS_{bulk}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ESS_tail</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*ESS*~tail~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$ESS_{tail}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ESS_tail</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*ESS*~tail~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$ESS_{tail}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">eta2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;eta;*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\eta^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">eta2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;eta;*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\eta^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Eta2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;eta;*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\eta^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Eta2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;eta;*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\eta^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Eta2_generalized</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;eta;*^2^~G~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\eta^2_G$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Eta2_generalized</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;eta;*^2^~G~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\eta^2_G$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Eta2_partial</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;eta;*^2^~p~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\eta^2_p$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Eta2_partial</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;eta;*^2^~p~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\eta^2_p$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Exp_CI</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{round(ci * 100)}% CI for Exp(*B*)</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{round(ci * 100)}\% CI for Exp($B$)</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Exp_CI</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{round(ci * 100)}% CI for Exp(*B*)</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">{round(ci * 100)}\% CI for Exp($B$)</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Exp_Coefficient</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Exp(*B*)</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Exp($B$)</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Exp_Coefficient</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Exp(*B*)</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Exp($B$)</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">F</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*F*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$F$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">F</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*F*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$F$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">g_av</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*g*~av~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$g_{\text{av}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">g_av</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*g*~av~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$g_{\text{av}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">g_rm</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*g*~rm~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$g_{\text{rm}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">g_rm</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*g*~rm~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$g_{\text{rm}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">g_z</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*g*~z~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$g_{\text{z}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">g_z</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*g*~z~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$g_{\text{z}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">h2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*h*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$h^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">h2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*h*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$h^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Hedges_g</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Hedges' *g*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Hedges' $g$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Hedges_g</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Hedges' *g*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Hedges' $g$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Hotelling_Lawley</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*T*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$T$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Hotelling_Lawley</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*T*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$T$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ICC</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ICC</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ICC</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ICC</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ICC</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">ICC</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">LOOIC</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">LOOIC</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">LOOIC</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">LOOIC</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">LOOIC</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">LOOIC</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">m</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*m*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$m$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">m</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*m*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$m$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">M</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*M*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$M$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">M</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*M*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$M$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Mdn</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*Mdn*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$Mdn$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Mdn</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*Mdn*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$Mdn$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Mean</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*Mean*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$Mean$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Mean</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*Mean*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$Mean$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Mean_Square</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*MS*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$MS$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Mean_Square</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*MS*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$MS$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Median</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*Mdn*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$Mdn$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Median</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*Mdn*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$Mdn$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">n</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*n*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$n$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">n</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*n*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$n$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">N</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*N*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$N$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">N</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*N*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$N$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">NFI</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">NFI</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">NFI</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">NFI</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">NFI</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">NFI</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">omega</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;omega;</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\omega$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">omega</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;omega;</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\omega$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Omega2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;omega;*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\omega^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Omega2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;omega;*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\omega^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Omega2_partial</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;omega;*^2^~p~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\omega^2_p$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Omega2_partial</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;omega;*^2^~p~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\omega^2_p$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">p</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*p*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$p$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">p</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*p*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$p$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">p_Chi2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*p*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$p$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">p_Chi2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*p*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$p$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Parameter</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Parameter</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">pd</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*pd*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$pd$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">pd</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*pd*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$pd$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">phi</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;phi;</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\phi$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">phi</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;phi;</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\phi$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Phi</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Phi;</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Phi$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Phi</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;Phi;</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Phi$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Pillai</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*V*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$V$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Pillai</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*V*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$V$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">QIC</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*QIC*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$QIC$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">QIC</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*QIC*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$QIC$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">QICu</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*QIC*~u~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$QIC_u$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">QICu</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*QIC*~u~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$QIC_u$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">r</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*r*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$r$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">r</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*r*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$r$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">r_rank_biserial</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*r*~rb~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$r_{\text{rb}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">r_rank_biserial</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*r*~rb~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$r_{\text{rb}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R1</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R*^1^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$R^1$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R1</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R*^1^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$R^1$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$R^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$R^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R2_adjusted</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">adj*R*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\text{adj}R^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R2_adjusted</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">adj*R*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\text{adj}R^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R2_conditional</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R*^2^~conditional~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$R^2_{\text{conditional}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R2_conditional</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R*^2^~conditional~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$R^2_{\text{conditional}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R2_marginal</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R*^2^~marginal~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$R^2_{\text{marginal}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R2_marginal</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R*^2^~marginal~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$R^2_{\text{marginal}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Rhat</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R̂*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\hat{R}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R2_within</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R*^2^~within~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$R^2_{</span> <span class="cl-cbf2dfd9">ext{within}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">rho</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;rho;</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\rho$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">R2_within_adjusted</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">adj*R*^2^~within~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$</span> <span class="cl-cbf2dfd9">ext{adj}R^2_{</span> <span class="cl-cbf2dfd9">ext{within}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">RMSE</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*RMSE*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$RMSE$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Rhat</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*R̂*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\hat{R}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">RMSEA</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">RMSEA</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">RMSEA</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">rho</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;rho;</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\rho$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ROPE_Percentage</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">% in ROPE</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">\% in ROPE</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">RMSE</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*RMSE*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$RMSE$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Roy</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;Theta;*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Theta$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">RMSEA</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">RMSEA</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">RMSEA</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">s</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*s*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$s$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">ROPE_Percentage</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">% in ROPE</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">\% in ROPE</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SD</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*SD*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$SD$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Roy</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;Theta;*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Theta$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SE</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*SE*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$SE$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">s</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*s*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$s$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SE_B</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*SE_B*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$SE~B$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SD</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*SD*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$SD$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sigma</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;sigma;~*e*~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\sigma_{e}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SE</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*SE*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$SE$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sigma_robust</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*s*~robust~</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$s_{\text{robust}}$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SE_B</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*SE_B*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$SE~B$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SRMR</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">SRMR</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">SRMR</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sigma</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;sigma;~*e*~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\sigma_{e}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Std_Coefficient</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;beta;</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\beta$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sigma_robust</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*s*~robust~</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$s_{\text{robust}}$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sum_Squares</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*SS*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$SS$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SRMR</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">SRMR</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">SRMR</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">t</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*t*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$t$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Std_Coefficient</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;beta;</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\beta$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">t_df</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*t*({df})</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$t$({df})</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sum_Squares</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*SS*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$SS$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">tau</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;tau;</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\tau$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">t</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*t*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$t$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">TLI</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">TLI</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">TLI</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">t_df</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*t*({df})</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$t$({df})</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">u2</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*u*^2^</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$u^2$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">tau</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&amp;tau;</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\tau$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">V</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*V*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$V$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">TLI</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">TLI</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">TLI</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Variable</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">u2</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*u*^2^</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$u^2$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">W</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*W*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$W$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">V</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*V*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$V$</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-109c5034"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Wilks</span></p></td>
-<td class="cl-94936a98"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;Lambda;*</span></p></td>
-<td class="cl-dbdf66f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Lambda$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Variable</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-a391abe9"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">z</span></p></td>
-<td class="cl-9c3d766f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*z*</span></p></td>
-<td class="cl-b0639bcd"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$z$</span></p></td>
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">W</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*W*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$W$</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-29067b8b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Wilks</span></p></td>
+<td class="cl-bffb2393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*&amp;Lambda;*</span></p></td>
+<td class="cl-d0ffdd6a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$\Lambda$</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-34359757"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">z</span></p></td>
+<td class="cl-08201831"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">*z*</span></p></td>
+<td class="cl-677815a8"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">$z$</span></p></td>
 </tr>
 </tbody>
 </table>

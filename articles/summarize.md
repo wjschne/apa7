@@ -771,6 +771,8 @@ column_formats()@get_tibble |>
 | R2_adjusted | adj\*R\*^2^ | \$\text{adj}R^2\$ |
 | R2_conditional | \*R\*^2^~conditional~ | \$R^2\_{\text{conditional}}\$ |
 | R2_marginal | \*R\*^2^~marginal~ | \$R^2\_{\text{marginal}}\$ |
+| R2_within | \*R\*^2^~within~ | \$R^2\_{ ext{within}}\$ |
+| R2_within_adjusted | adj\*R\*^2^~within~ | \$ ext{adj}R^2\_{ ext{within}}\$ |
 | Rhat | \*R̂\* | \$\hat{R}\$ |
 | rho | &rho; | \$\rho\$ |
 | RMSE | \*RMSE\* | \$RMSE\$ |

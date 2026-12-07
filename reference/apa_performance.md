@@ -25,6 +25,9 @@ apa_performance(
   column_formats = NULL
 )
 
+# S3 method for class 'fixest'
+apa_performance(fit, metrics = NULL, column_formats = NULL)
+
 # S3 method for class 'gam'
 apa_performance(
   fit,
@@ -44,6 +47,13 @@ apa_performance(fit, metrics = c("QIC", "QICu"), column_formats = NULL)
 
 # S3 method for class 'gls'
 apa_performance(fit, metrics = c("AIC", "BIC", "Sigma"), column_formats = NULL)
+
+# S3 method for class 'ivreg'
+apa_performance(
+  fit,
+  metrics = c("Weak_instruments", "Wu_Hausman", "Sargan"),
+  column_formats = NULL
+)
 
 # S3 method for class 'lavaan'
 apa_performance(
@@ -198,6 +208,16 @@ and `R2_conditional`) and `AIC`. Nested models are compared with
 likelihood ratio tests in
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
 
+For fixed-effects models fit with the fixest package, the default
+metrics (`metrics = NULL`) are *R*^2^, the within *R*^2^ (`R2_within`,
+the variance within the fixed-effect groups explained by the
+predictors), and the residual *SD* for linear models, and McFadden's
+pseudo-*R*^2^ and *AIC* for generalized linear models, from
+[`fixest::fitstat()`](https://lrberge.github.io/fixest/reference/fitstat.html).
+`"all"` adds the adjusted values, *RMSE*, *AIC*, and *BIC*. Models with
+an instrument part get the tests of the instruments, as `ivreg` models
+do.
+
 For generalized additive models
 ([`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html) and
 [`mgcv::bam`](https://rdrr.io/pkg/mgcv/man/bam.html)), the metrics are
@@ -220,6 +240,21 @@ metrics are *AIC*, *BIC*, and the residual standard deviation (`Sigma`).
 Nested models are compared with likelihood ratio tests, after models fit
 by REML are refit by maximum likelihood, since REML likelihoods cannot
 compare models with different fixed effects.
+
+For instrumental-variable models
+([`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
+[`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), and
+[`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html)
+with an instrument part), the table has a row for each test of the
+instruments, with its statistic, *df*, and *p*: the first-stage *F* test
+of the excluded instruments for each instrumented predictor
+(`"Weak_instruments"`; small values mean weak instruments, Stock & Yogo,
+2005), the Wu–Hausman test of whether the instrumented predictors are
+endogenous (`"Wu_Hausman"`), and, when there are more instruments than
+instrumented predictors, Sargan's test of the overidentifying
+restrictions (`"Sargan"`). *R*^2^ is not reported, because it does not
+measure the fit of an instrumental-variable model (it can even be
+negative).
 
 For structural equation models and confirmatory factor analyses fit with
 `lavaan` (e.g.,
@@ -293,7 +328,7 @@ quantile. Lists of models are compared in
 by *R*^1^ and *AIC*, without tests.
 
 For robust regression models fit with
-[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html),
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
 `R2` is the robust *R*^2^ of Renaud and Victoria-Feser (2010), and
 `Sigma_robust` is the robust residual scale. For models fit with
 [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html), which have no

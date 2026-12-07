@@ -987,7 +987,7 @@ error: her weight and height were swapped, so her measured weight is 166
 kg, though she reported 56 kg. Here, reported weight depends on measured
 weight and sex, fit by ordinary least squares (OLS) and by MM-estimation
 with
-[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html):
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html):
 
 ``` r
 
@@ -1332,6 +1332,212 @@ Table 33
 
 Hierarchical Survey-Weighted Regression of School Academic Performance
 
+## Instrumental Variables and Fixed Effects
+
+When a predictor is correlated with unmeasured causes of the outcome,
+ordinary regression gives biased estimates of its effect. Two common
+remedies in education research are instrumental variables and fixed
+effects.
+
+### Instrumental Variables
+
+An instrument changes the predictor but affects the outcome only through
+it. Card ([1995](#ref-cardUsingGeographicVariation1995)) used growing up
+near a four-year college as an instrument for years of education, to
+estimate the return to schooling for young men in the 1976 wave of the
+National Longitudinal Survey of Young Men. The `SchoolingReturns` data
+in the ivreg package are his data. Two-stage least squares regression
+([`ivreg::ivreg`](https://zeileis.github.io/ivreg/reference/ivreg.html))
+puts the predictors before the `|` and the instruments after it (the
+exogenous predictors are their own instruments):
+
+``` r
+
+data("SchoolingReturns", package = "ivreg")
+labels_iv <- c(
+  education = "Education (years)",
+  experience = "Experience (years)",
+  smsa = "Metropolitan area",
+  south = "South",
+  # Named only in the note, in the middle of a sentence
+  nearcollege = "living near a four-year college"
+)
+fit_iv <- ivreg::ivreg(
+  log(wage) ~ education + experience + smsa + south |
+    nearcollege + experience + smsa + south,
+  data = SchoolingReturns
+)
+```
+
+    Registered S3 method overwritten by 'car':
+      method           from
+      na.action.merMod lme4
+
+``` r
+
+apa_parameters(fit_iv, labels = labels_iv) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | B | SE | t(3,005) | p |
+|----|----|----|----|----|
+| Constant |  3.89 | 0.82 |  4.73 | \<.001 |
+| Education (years) |  0.13 | 0.05 |  2.76 |  .006 |
+| Experience (years) |  0.06 | 0.02 |  3.11 |  .002 |
+| Metropolitan area–Yes |  0.13 | 0.03 |  4.49 | \<.001 |
+| South–Yes | −0.14 | 0.03 | −4.19 | \<.001 |
+| Note. Estimates are from two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[et](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[al.,](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[2026](#ref-foxIvregInstrumentalVariablesRegression2026)). Education (years) was instrumented by living near a four-year college. N = 3,010. |  |  |  |  |
+
+Table 34
+
+Two-Stage Least Squares Regression of Log Wages on Education
+
+The note names the instrumented predictor and its instrument. Robust
+standard errors can be requested with `vcov` (e.g., `vcov = "HC1"`).
+*R*² does not measure the fit of an instrumental-variable model, so
+`apa_performance` gives the tests of the instruments instead: the
+first-stage *F* test of the instrument (a small *F* means a weak
+instrument, whose estimates are unreliable), the Wu–Hausman test of
+whether education is endogenous (if it is not, ordinary regression would
+do), and, when there are more instruments than instrumented predictors,
+Sargan’s test of the overidentifying restrictions.
+
+``` r
+
+apa_performance(fit_iv) |>
+  apa_flextable(note = TRUE)
+```
+
+| Test | Statistic | df | p |
+|----|----|----|----|
+| Weak instruments: Education (F) | 16.86 | 1, 3,005 | \<.001 |
+| Wu–Hausman (F) |  1.30 | 1, 3,004 |  .25  |
+| Note. Weak instruments = first-stage F test of the excluded instruments for each instrumented predictor, whose small values mean weak instruments ([Stock](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[&](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[Yogo,](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[2005](#ref-stockTestingWeakInstruments2005)); Wu–Hausman = test of whether the instrumented predictors are endogenous (if they are not, ordinary least squares estimates are consistent and more precise). |  |  |  |
+
+Table 35
+
+Tests of the Instrument
+
+Lists of instrumental-variable models are compared with Wald *F* tests
+of the coefficients each model adds, rather than with changes in *R*².
+
+### Fixed Effects
+
+Fixed effects remove everything that differs between groups (e.g.,
+schools) and stays the same within them. In the Tennessee class-size
+experiment (Project STAR), students and teachers were randomly assigned
+to small classes, regular classes, or regular classes with a teacher’s
+aide within each school. The `STAR` data in the AER package have the
+kindergarten reading scores. With school fixed effects
+([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html),
+with the fixed effects after the `|`), class types are compared within
+schools, as they were assigned. Students in the same school are not
+independent, so the standard errors are clustered by school:
+
+``` r
+
+data("STAR", package = "AER")
+labels_star <- c(
+  stark = "Class type",
+  experiencek = "Teacher experience (years)",
+  schoolidk = "school"
+)
+fit_fe <- fixest::feols(
+  readk ~ stark + experiencek | schoolidk,
+  data = STAR,
+  cluster = ~schoolidk
+)
+```
+
+    NOTE: 5,829 observations removed because of NA values (LHS: 5,809, RHS: 5,294, Fixed-effects: 5,273).
+
+``` r
+
+apa_parameters(fit_fe, labels = labels_star) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | B | SE | t(78) | p |
+|----|----|----|----|----|
+| Class type–Small | 6.54 | 1.69 | 3.86 | \<.001 |
+| Class type–Regular+aide | 0.79 | 1.42 | 0.56 |  .58  |
+| Teacher experience (years) | 0.32 | 0.14 | 2.31 |  .02  |
+| Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[et](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[al.,](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[2026](#ref-bergeFastUserfriendlyEconometrics2026)). Standard errors are clustered by school (79 clusters). N = 5,769. |  |  |  |  |
+
+Table 36
+
+Fixed-Effects Regression of Kindergarten Reading Scores on Class Type
+
+The fixed effects have no rows. The note names them with their numbers
+of levels and says how the standard errors were computed.
+`apa_performance` gives *R*² and the within *R*², the variance within
+schools explained by the predictors. Lists of models with the same fixed
+effects are compared with Wald *F* tests from
+[`fixest::wald()`](https://lrberge.github.io/fixest/reference/wald.html),
+and the first model is tested against a model with only the fixed
+effects:
+
+``` r
+
+star_complete <- STAR[!is.na(STAR$experiencek), ]
+fit_fe_class <- fixest::feols(
+  readk ~ stark | schoolidk,
+  data = star_complete,
+  cluster = ~schoolidk
+)
+```
+
+    NOTE: 535 observations removed because of NA values (LHS: 535).
+
+``` r
+
+fit_fe_teacher <- fixest::feols(
+  readk ~ stark + experiencek | schoolidk,
+  data = star_complete,
+  cluster = ~schoolidk
+)
+```
+
+    NOTE: 535 observations removed because of NA values (LHS: 535).
+
+``` r
+
+apa_parameters(
+  list(`Model 1` = fit_fe_class, `Model 2` = fit_fe_teacher),
+  labels = labels_star
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Model | Variable | B | SE | t | df | p |
+|----|----|----|----|----|----|----|
+| Model 1 |  |  |  |  |  |  |
+|  | Class type–Small | 6.56     | 1.70 | 3.86 | 78 | \<.001 |
+|  | Class type–Regular+aide | 1.10     | 1.45 | 0.76 | 78 |  .45  |
+|  | R2 |  .21     |  |  |  |  |
+|  | R2within |  .01     |  |  |  |  |
+|  | F(2, 78) | 8.30\*\*\* |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |
+|  | Class type–Small | 6.54     | 1.69 | 3.86 | 78 | \<.001 |
+|  | Class type–Regular+aide | 0.79     | 1.42 | 0.56 | 78 |  .58  |
+|  | Teacher experience (years) | 0.32     | 0.14 | 2.31 | 78 |  .02  |
+|  | R2 |  .21     |  |  |  |  |
+|  | R2within |  .01     |  |  |  |  |
+|  | F(1, 78) | 5.31\*   |  |  |  |  |
+| Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[et](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[al.,](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[2026](#ref-bergeFastUserfriendlyEconometrics2026)). Standard errors are clustered by school (79 clusters). N = 5,769. R2within = variance within the fixed-effect groups explained by the predictors; F = Wald test of the change in fit from the previous model (for the first model, from a model with only the fixed effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
+
+Table 37
+
+Hierarchical Fixed-Effects Regression of Kindergarten Reading Scores
+
+Generalized linear models with fixed effects
+([`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html)
+and
+[`fixest::fepois`](https://lrberge.github.io/fixest/reference/feglm.html))
+get exponentiated coefficients (*OR* or *IRR*), and models with an
+instrument part (`y ~ x | fe | endogenous ~ instruments`) are described
+and tested like `ivreg` models.
+
 ## Collinearity
 
 `apa_collinearity` reports the variance inflation factor (*VIF*) and
@@ -1355,7 +1561,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 34
+Table 38
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -1382,7 +1588,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 35
+Table 39
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -1403,7 +1609,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 36
+Table 40
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -1508,7 +1714,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 37
+Table 41
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -1539,7 +1745,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 38
+Table 42
 
 Logistic Regression With a Generated Note
 
@@ -1637,6 +1843,15 @@ To get the table with non-default settings, pass the output to
 
 ## References
 
+Bergé, L., Butts, K., & McDermott, G. (2026). *Fast and user-friendly
+econometrics estimations: The R package fixest*.
+<https://doi.org/10.48550/arXiv.2601.21749>
+
+Card, D. (1995). Using geographic variation in college proximity to
+estimate the return to schooling. In L. N. Christofides, E. K. Grant, &
+R. Swidinsky (Eds.), *Aspects of labour market behaviour: Essays in
+honour of John Vanderkamp* (pp. 201–222). University of Toronto Press.
+
 Cowles, M., & Davis, C. (1987). The subject matter of psychology:
 Volunteers. *British Journal of Social Psychology*, *26*(2), 97–102.
 <https://doi.org/10.1111/j.2044-8309.1987.tb00769.x>
@@ -1663,6 +1878,11 @@ modelling rates and proportions. *Journal of Applied Statistics*,
 Fox, J., & Andersen, R. (2006). Effect displays for multinomial and
 proportional-odds logit models. *Sociological Methodology*, *36*(1),
 225–255. <https://doi.org/10.1111/j.1467-9531.2006.00180.x>
+
+Fox, J., Kleiber, C., & Zeileis, A. (2026). *Ivreg:
+Instrumental-Variables Regression by ’2SLS’, ’2SM’, or ’2SMM’, with
+Diagnostics*. The R Foundation.
+<https://doi.org/10.32614/CRAN.package.ivreg>
 
 Fox, J., & Monette, G. (1992). Generalized collinearity diagnostics.
 *Journal of the American Statistical Association*, *87*(417), 178–183.
@@ -1701,6 +1921,12 @@ Smithson, M., & Verkuilen, J. (2006). A better lemon squeezer?
 Maximum-likelihood regression with beta-distributed dependent variables.
 *Psychological Methods*, *11*(1), 54–71.
 <https://doi.org/10.1037/1082-989X.11.1.54>
+
+Stock, J. H., & Yogo, M. (2005). Testing for Weak Instruments in Linear
+IV Regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
+and inference for econometric models: Essays in honor of Thomas
+Rothenberg* (pp. 80–108). Cambridge University Press.
+<https://doi.org/10.1017/CBO9780511614491.006>
 
 Venables, W. N., & Ripley, B. D. (2002). *Modern applied statistics with
 S* (4th ed.). Springer. <https://www.stats.ox.ac.uk/pub/MASS4/>

@@ -213,6 +213,32 @@
   ([`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)),
   because the models have no likelihood.
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
+  and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  support instrumental-variable regressions fit with
+  [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html)
+  (and the older
+  [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html)), and
+  fixed-effects models fit with fixest (`feols()`, `feglm()`, and
+  `fepois()`, with or without instruments). Tables have the layout of
+  `lm` tables (or of `glm` tables, with *OR* or *IRR*, for fixest GLMs),
+  without standardized coefficients. The note names the instrumented
+  predictors and their instruments, the absorbed fixed effects with
+  their numbers of levels, how the standard errors were computed (e.g.,
+  “clustered by school (79 clusters)”, from the model or from `vcov`),
+  and the fixed-effect groups that fixest dropped.
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  of IV models gives the tests of the instruments, one row per test: the
+  first-stage (weak instruments) *F* for each instrumented predictor,
+  the Wu–Hausman test, and Sargan’s test for overidentified models.
+  Linear fixed-effects models get *R*² and the within *R*². Lists of
+  models are compared with Wald *F* tests of the coefficients each model
+  adds, from each model’s covariance matrix
+  ([`fixest::wald()`](https://lrberge.github.io/fixest/reference/wald.html)
+  for fixest models), not with changes in *R*².
+
 ### Table notes and citations
 
 - The notes of
@@ -328,13 +354,10 @@
 - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   gives an error for models that
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
-  has no table for (e.g., instrumental-variable models from
-  `ivreg::ivreg()` or
-  [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), and `nls`
-  models). Before, it compared them as if they were linear models: for
-  IV models, it gave *F* tests from changes in *R*², which are not valid
-  for them ([`anova()`](https://rdrr.io/r/stats/anova.html) gives the
-  Wald *F*).
+  has no table for (e.g., `nls` models). Before, it compared them as if
+  they were linear models: for instrumental-variable models, which are
+  now supported, it gave *F* tests from changes in *R*², which are not
+  valid for them.
 - The documentation of
   [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)’s
   `"SE_factor"` column says that it is *GVIF*^(1/(2*df*)) for terms with
@@ -829,7 +852,7 @@ These change the output of code that worked with apa7 0.2.0.
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
   support robust regression models fit with
   [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) and
-  [`robustbase::lmrob()`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html).
+  [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html).
   The table has the layout of a linear regression without standardized
   coefficients, and
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)

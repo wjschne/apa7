@@ -129,6 +129,20 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'fixest'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t", "z",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'gam'
 apa_parameters(
   fit,
@@ -175,6 +189,18 @@ apa_parameters(
 )
 
 # S3 method for class 'gls'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'ivreg'
 apa_parameters(
   fit,
   predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
@@ -526,7 +552,7 @@ apa_parameters(
   ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
   quantile ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
   robust ([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html),
-  [`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html)),
+  [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
   survival
   ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html),
   [`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
@@ -535,9 +561,14 @@ apa_parameters(
   generalized estimating equations
   ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
   survey-weighted
-  ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)), or
-  multivariate linear (`lm(cbind(y1, y2) ~ x)`) models, or a named list
-  of models of the same kind (see `performance_parameters`)
+  ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)),
+  instrumental-variable
+  ([`ivreg::ivreg`](https://zeileis.github.io/ivreg/reference/ivreg.html)),
+  fixed-effects
+  ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html),
+  [`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html)),
+  or multivariate linear (`lm(cbind(y1, y2) ~ x)`) models, or a named
+  list of models of the same kind (see `performance_parameters`)
 
 - predictor_parameters:
 
@@ -826,6 +857,9 @@ of model are:
 | `rq` | *R*^1^ | none | *AIC* |
 | GEE (`geeglm`) | QIC | Wald \\\chi^2\\ of the added terms |  |
 | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \\\Delta R^2\\ | design-based Wald *F* of the added terms | design-based *AIC* |
+| Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients |  |
+| Linear fixed-effects models ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html)) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) |  |
+| Fixed-effects GLMs ([`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois`](https://lrberge.github.io/fixest/reference/feglm.html)) | McFadden's pseudo-*R*^2^ | Wald *F* of the added coefficients | *AIC* |
 | GAMs (`mgcv`) | *R*^2^ and \\\Delta R^2\\ | none | *AIC* |
 
 Lists of different kinds of models get *R*^2^ and \\\Delta R^2\\. Give
@@ -909,6 +943,25 @@ fit with the older
 [`ordinal::clmm2()`](https://rdrr.io/pkg/ordinal/man/clmmOld.html) are
 not supported.
 
+For fixed-effects regressions fit with the fixest package (`feols()`,
+`feglm()`, and `fepois()`), the table has the layout of `lm` tables, or
+of `glm` tables for generalized linear models (with exponentiated
+coefficients for logit and log links). The fixed effects are absorbed,
+so they have no rows;
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names them and their numbers of levels. The note says how the standard
+errors were computed (e.g., clustered by school), from the model or from
+`vcov` (e.g., `vcov = ~school`), which is passed to
+[`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html),
+and how many observations fixest dropped because their fixed-effect
+groups could not be estimated. Models with an instrument part
+(`y ~ x | fe | endogenous ~ instruments`) are two-stage least squares
+regressions, described as for `ivreg` models. Standardized coefficients
+are not available. Lists of models are compared with Wald *F* tests of
+the coefficients each model adds to the previous one (from
+[`fixest::wald()`](https://lrberge.github.io/fixest/reference/wald.html)),
+when they have the same fixed effects.
+
 For generalized additive models fit with
 [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or
 [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html), the table has
@@ -957,6 +1010,23 @@ names the estimation method (REML or ML), describes the correlation
 structure (e.g., compound symmetry or first-order autoregression within
 each subject) and the variance function, and gives *N* and the number of
 groups.
+
+For instrumental-variable regressions fit by two-stage least squares
+([`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
+or the older [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html)),
+the table has the layout of `lm` tables without standardized
+coefficients, which the usual formula does not give for
+instrumental-variable estimates.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the instrumented (endogenous) predictors and their instruments.
+Robust standard errors can be requested with `vcov` (e.g.,
+`vcov = "HC1"`), which is passed to
+[`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+gives the tests of the instruments, and lists of models are compared
+with Wald *F* tests of the coefficients each model adds to the previous
+one, not with changes in *R*^2^, which are not valid for
+instrumental-variable models.
 
 For structural equation models and confirmatory factor analyses fit with
 `lavaan`, estimates come from
@@ -1107,7 +1177,7 @@ quantiles show the estimates of each quantile side by side (see
 
 For robust regression models
 ([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) and
-[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html)),
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
 coefficients are tested with *t* tests, as in linear regression, but
 cases with large residuals get less weight. Standardized coefficients
 are not shown by default, because standardizing with the ordinary
@@ -1259,6 +1329,11 @@ Maximum-likelihood regression with beta-distributed dependent variables.
 *Psychological Methods, 11*(1), 54–71.
 [doi:10.1037/1082-989X.11.1.54](https://doi.org/10.1037/1082-989X.11.1.54)
 
+Bergé, L., Butts, K., & McDermott, G. (2026). *Fast and user-friendly
+econometrics estimations: The R package fixest* (arXiv:2601.21749).
+arXiv.
+[doi:10.48550/arXiv.2601.21749](https://doi.org/10.48550/arXiv.2601.21749)
+
 Halekoh, U., Højsgaard, S., & Yan, J. (2006). The R package geepack for
 generalized estimating equations. *Journal of Statistical Software,
 15*(2).
@@ -1271,6 +1346,17 @@ generalized linear models. *Biometrika, 73*(1), 13–22.
 Pan, W. (2001). Akaike's information criterion in generalized estimating
 equations. *Biometrics, 57*(1), 120–125.
 [doi:10.1111/j.0006-341X.2001.00120.x](https://doi.org/10.1111/j.0006-341X.2001.00120.x)
+
+Fox, J., Kleiber, C., & Zeileis, A. (2026). *ivreg:
+Instrumental-variables regression by '2SLS', '2SM', or '2SMM', with
+diagnostics* (R package version 0.6-8).
+[doi:10.32614/CRAN.package.ivreg](https://doi.org/10.32614/CRAN.package.ivreg)
+
+Stock, J. H., & Yogo, M. (2005). Testing for weak instruments in linear
+IV regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
+and inference for econometric models* (pp. 80–108). Cambridge University
+Press.
+[doi:10.1017/CBO9780511614491.006](https://doi.org/10.1017/CBO9780511614491.006)
 
 Imai, K., Keele, L., & Tingley, D. (2010). A general approach to causal
 mediation analysis. *Psychological Methods, 15*(4), 309–334.
