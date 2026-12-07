@@ -987,7 +987,7 @@ error: her weight and height were swapped, so her measured weight is 166
 kg, though she reported 56 kg. Here, reported weight depends on measured
 weight and sex, fit by ordinary least squares (OLS) and by MM-estimation
 with
-[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html):
+[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html):
 
 ``` r
 

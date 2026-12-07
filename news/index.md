@@ -325,6 +325,16 @@
   [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
   with labels set by `apa7_defaults(labels = )` showed “Gross Gross hp”,
   because the second pass labeled the “hp” in the label.
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  gives an error for models that
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  has no table for (e.g., instrumental-variable models from
+  `ivreg::ivreg()` or
+  [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), and `nls`
+  models). Before, it compared them as if they were linear models: for
+  IV models, it gave *F* tests from changes in *R*², which are not valid
+  for them ([`anova()`](https://rdrr.io/r/stats/anova.html) gives the
+  Wald *F*).
 - The documentation of
   [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)’s
   `"SE_factor"` column says that it is *GVIF*^(1/(2*df*)) for terms with
@@ -819,7 +829,7 @@ These change the output of code that worked with apa7 0.2.0.
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
   support robust regression models fit with
   [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) and
-  [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html).
+  [`robustbase::lmrob()`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html).
   The table has the layout of a linear regression without standardized
   coefficients, and
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)

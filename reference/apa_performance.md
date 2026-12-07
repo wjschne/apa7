@@ -293,7 +293,7 @@ quantile. Lists of models are compared in
 by *R*^1^ and *AIC*, without tests.
 
 For robust regression models fit with
-[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
+[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html),
 `R2` is the robust *R*^2^ of Renaud and Victoria-Feser (2010), and
 `Sigma_robust` is the robust residual scale. For models fit with
 [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html), which have no
