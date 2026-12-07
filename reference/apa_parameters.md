@@ -552,7 +552,7 @@ apa_parameters(
   ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
   quantile ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
   robust ([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html),
-  [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
+  [`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html)),
   survival
   ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html),
   [`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
@@ -1177,7 +1177,7 @@ quantiles show the estimates of each quantile side by side (see
 
 For robust regression models
 ([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) and
-[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
+[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html)),
 coefficients are tested with *t* tests, as in linear regression, but
 cases with large residuals get less weight. Standardized coefficients
 are not shown by default, because standardizing with the ordinary

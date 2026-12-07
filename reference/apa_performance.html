@@ -60,144 +60,245 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Sigma"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Sigma"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'stanreg'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"ELPD"</span>, <span class="st">"LOOIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"ELPD"</span>, <span class="st">"LOOIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'brmsfit'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"ELPD"</span>, <span class="st">"LOOIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"ELPD"</span>, <span class="st">"LOOIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'betareg'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'clmm'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2_marginal"</span>, <span class="st">"R2_conditional"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'fixest'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="cn">NULL</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="cn">NULL</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span>, labels <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'gam'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2_adjusted"</span>, <span class="st">"Deviance_explained"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'bam'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2_adjusted"</span>, <span class="st">"Deviance_explained"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'geeglm'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"QIC"</span>, <span class="st">"QICu"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"QIC"</span>, <span class="st">"QICu"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'gls'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AIC"</span>, <span class="st">"BIC"</span>, <span class="st">"Sigma"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AIC"</span>, <span class="st">"BIC"</span>, <span class="st">"Sigma"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'ivreg'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Weak_instruments"</span>, <span class="st">"Wu_Hausman"</span>, <span class="st">"Sargan"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'lavaan'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Chi2"</span>, <span class="st">"Chi2_df"</span>, <span class="st">"p_Chi2"</span>, <span class="st">"CFI"</span>, <span class="st">"TLI"</span>, <span class="st">"RMSEA"</span>, <span class="st">"RMSEA_CI"</span>, <span class="st">"SRMR"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'rma'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="cn">NULL</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="cn">NULL</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span>, labels <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'mlm'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"R2_adjusted"</span>, <span class="st">"Sigma"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'multinom'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'zeroinfl'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'hurdle'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'rq'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R1"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R1"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'rqs'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R1"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R1"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'lmrob'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Sigma_robust"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Sigma_robust"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'rlm'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="st">"Sigma_robust"</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="st">"Sigma_robust"</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'svyglm'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'coxph'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Concordance"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'survreg'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Concordance"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'lm'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Sigma"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Sigma"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'glm'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'polr'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'clm'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'merMod'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2_marginal"</span>, <span class="st">"R2_conditional"</span>, <span class="st">"ICC"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'glmmTMB'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2_marginal"</span>, <span class="st">"R2_conditional"</span>, <span class="st">"ICC"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'lme'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2_marginal"</span>, <span class="st">"R2_conditional"</span>, <span class="st">"ICC"</span><span class="op">)</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'list'</span></span>
-<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="cn">NULL</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="cn">NULL</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span>, labels <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -224,6 +325,16 @@ them.</p></dd>
 
 <dt id="arg-column-formats">column_formats<a class="anchor" aria-label="anchor" href="#arg-column-formats"></a></dt>
 <dd><p>column_formats object to format columns. If NULL, the default column_formats is used.</p></dd>
+
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p>named character vector of variable labels, named by the
+variables (e.g., <code>c(education = "Years of education")</code>), for the tables
+that name variables: the outcomes of multivariate linear models and the
+instrumented predictors in the tests of instrumental-variable models.
+They are added to the default labels set with <code><a href="apa7_defaults.html">apa7_defaults()</a></code> (and the
+<code>labels</code> of <code>column_formats</code>), and replace them for the variables they
+name. For lists of models, they apply to every model.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -331,7 +442,7 @@ at the same quantile. It is the quantile regression counterpart of
 Models with several quantiles get a row for each quantile. Lists of models
 are compared in <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> by <em>R</em>^1^ and <em>AIC</em>,
 without tests.</p>
-<p>For robust regression models fit with <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>, <code>R2</code> is the
+<p>For robust regression models fit with <code><a href="https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html" class="external-link">robustbase::lmrob</a></code>, <code>R2</code> is the
 robust <em>R</em>^2^ of Renaud and Victoria-Feser (2010), and <code>Sigma_robust</code> is
 the robust residual scale. For models fit with <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code>, which have no
 <em>R</em>^2^, the default metric is the robust residual scale. Nested <code>lmrob</code>

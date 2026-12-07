@@ -7,144 +7,245 @@ Fit indices of lavaan models
 ## Usage
 
 ``` r
-apa_performance(fit, metrics = c("R2", "Sigma"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "Sigma"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'stanreg'
-apa_performance(fit, metrics = c("R2", "ELPD", "LOOIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "ELPD", "LOOIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'brmsfit'
-apa_performance(fit, metrics = c("R2", "ELPD", "LOOIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "ELPD", "LOOIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'betareg'
-apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'clmm'
 apa_performance(
   fit,
   metrics = c("R2_marginal", "R2_conditional", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'fixest'
-apa_performance(fit, metrics = NULL, column_formats = NULL)
+apa_performance(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
 # S3 method for class 'gam'
 apa_performance(
   fit,
   metrics = c("R2_adjusted", "Deviance_explained", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'bam'
 apa_performance(
   fit,
   metrics = c("R2_adjusted", "Deviance_explained", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'geeglm'
-apa_performance(fit, metrics = c("QIC", "QICu"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("QIC", "QICu"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'gls'
-apa_performance(fit, metrics = c("AIC", "BIC", "Sigma"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("AIC", "BIC", "Sigma"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'ivreg'
 apa_performance(
   fit,
   metrics = c("Weak_instruments", "Wu_Hausman", "Sargan"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'lavaan'
 apa_performance(
   fit,
   metrics = c("Chi2", "Chi2_df", "p_Chi2", "CFI", "TLI", "RMSEA", "RMSEA_CI", "SRMR"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'rma'
-apa_performance(fit, metrics = NULL, column_formats = NULL)
+apa_performance(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
 # S3 method for class 'mlm'
 apa_performance(
   fit,
   metrics = c("R2", "R2_adjusted", "Sigma"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'multinom'
-apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'zeroinfl'
-apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'hurdle'
-apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'rq'
-apa_performance(fit, metrics = c("R1", "AIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R1", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'rqs'
-apa_performance(fit, metrics = c("R1", "AIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R1", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'lmrob'
-apa_performance(fit, metrics = c("R2", "Sigma_robust"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "Sigma_robust"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'rlm'
-apa_performance(fit, metrics = "Sigma_robust", column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = "Sigma_robust",
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'svyglm'
-apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'coxph'
 apa_performance(
   fit,
   metrics = c("R2", "Concordance", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'survreg'
 apa_performance(
   fit,
   metrics = c("R2", "Concordance", "AIC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'lm'
-apa_performance(fit, metrics = c("R2", "Sigma"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "Sigma"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'glm'
-apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'polr'
-apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'clm'
-apa_performance(fit, metrics = c("R2", "AIC"), column_formats = NULL)
+apa_performance(
+  fit,
+  metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 
 # S3 method for class 'merMod'
 apa_performance(
   fit,
   metrics = c("R2_marginal", "R2_conditional", "ICC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'glmmTMB'
 apa_performance(
   fit,
   metrics = c("R2_marginal", "R2_conditional", "ICC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'lme'
 apa_performance(
   fit,
   metrics = c("R2_marginal", "R2_conditional", "ICC"),
-  column_formats = NULL
+  column_formats = NULL,
+  labels = NULL
 )
 
 # S3 method for class 'list'
-apa_performance(fit, metrics = NULL, column_formats = NULL)
+apa_performance(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 ```
 
 ## Arguments
@@ -173,6 +274,17 @@ apa_performance(fit, metrics = NULL, column_formats = NULL)
 
   column_formats object to format columns. If NULL, the default
   column_formats is used.
+
+- labels:
+
+  named character vector of variable labels, named by the variables
+  (e.g., `c(education = "Years of education")`), for the tables that
+  name variables: the outcomes of multivariate linear models and the
+  instrumented predictors in the tests of instrumental-variable models.
+  They are added to the default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  (and the `labels` of `column_formats`), and replace them for the
+  variables they name. For lists of models, they apply to every model.
 
 ## Value
 
@@ -328,7 +440,7 @@ quantile. Lists of models are compared in
 by *R*^1^ and *AIC*, without tests.
 
 For robust regression models fit with
-[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
+[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html),
 `R2` is the robust *R*^2^ of Renaud and Victoria-Feser (2010), and
 `Sigma_robust` is the robust residual scale. For models fit with
 [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html), which have no

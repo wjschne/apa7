@@ -321,6 +321,10 @@
   them for the variables they name. Variables without a label are
   formatted as before (or shown as they are with
   `format_variable_names = FALSE`).
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  takes `labels` too, for the outcomes of multivariate linear models and
+  the instrumented predictors in the tests of instrumental-variable
+  models.
 
 ### Other improvements and bug fixes
 
@@ -852,7 +856,7 @@ These change the output of code that worked with apa7 0.2.0.
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
   support robust regression models fit with
   [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) and
-  [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html).
+  [`robustbase::lmrob()`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html).
   The table has the layout of a linear regression without standardized
   coefficients, and
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
