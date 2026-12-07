@@ -79,6 +79,54 @@ apa_parameters.mediate <- function(
   )
 }
 
+# Sensitivity analysis of causal mediation (mediation::medsens) ----
+
+#' @details
+#' For sensitivity analyses of causal mediation made with
+#' [mediation::medsens()], the table shows, for each effect that was
+#' analyzed (the indirect effect, the direct effect, or both), the values of
+#' the sensitivity parameters at which the effect would be 0 (Imai et al.,
+#' 2010): the correlation between the residuals of the mediator and outcome
+#' models (\eqn{\rho}{rho}), and the products of the proportions of the
+#' residual variance and of the total variance of the mediator and the
+#' outcome that an unmeasured confounder would have to explain. The larger
+#' these values, the more robust the effect is to unmeasured confounding.
+#' The values are found on the grid of \eqn{\rho}{rho} given to `medsens()`
+#' (`rho.by`). An empty cell means that the effect does not reach 0 anywhere
+#' on the grid.
+#' @export
+#' @rdname apa_parameters
+apa_parameters.medsens <- function(
+  fit,
+  predictor_parameters = NULL,
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+) {
+  check_model_class(fit, "apa_parameters", "medsens")
+  rows <- medsens_rows(fit)
+  bounded <- function(v) align_chr(v, trim_leading_zeros = TRUE, format_integers = TRUE)
+  d <- tibble::tibble(
+    Effect = rows$Effect,
+    `*&rho;*` = bounded(rows$rho),
+    `Residual *R*^2^ product` = bounded(rows$R2_residual),
+    `Total *R*^2^ product` = bounded(rows$R2_total)
+  )
+  # The note record (RET-2); apa_note() writes the sentences
+  attr(d, "apa_note") <- list(
+    table = "medsens",
+    rho_by = fit$rho.by,
+    any_missing = any(is.na(rows$rho))
+  )
+  attr(d, "no_format_columns") <- colnames(d)
+  as_apa7_tbl(labels_formatted(d))
+}
+
+# Effects and notes of mediation tables ----
+
 #' Do the indirect and direct effects of a mediate object differ between the
 #' treatment and control conditions?
 #' @keywords internal
@@ -195,51 +243,7 @@ mediate_note_sentences <- function(fit, conditions = "average") {
   c(sentences, n_sentence(fit$nobs))
 }
 
-# Sensitivity analysis of causal mediation (mediation::medsens) ----
-
-#' @details
-#' For sensitivity analyses of causal mediation made with
-#' [mediation::medsens()], the table shows, for each effect that was
-#' analyzed (the indirect effect, the direct effect, or both), the values of
-#' the sensitivity parameters at which the effect would be 0 (Imai et al.,
-#' 2010): the correlation between the residuals of the mediator and outcome
-#' models (\eqn{\rho}{rho}), and the products of the proportions of the
-#' residual variance and of the total variance of the mediator and the
-#' outcome that an unmeasured confounder would have to explain. The larger
-#' these values, the more robust the effect is to unmeasured confounding.
-#' The values are found on the grid of \eqn{\rho}{rho} given to `medsens()`
-#' (`rho.by`). An empty cell means that the effect does not reach 0 anywhere
-#' on the grid.
-#' @export
-#' @rdname apa_parameters
-apa_parameters.medsens <- function(
-  fit,
-  predictor_parameters = NULL,
-  starred = NA,
-  bolded = NA,
-  column_formats = NULL,
-  t_with_df = TRUE,
-  ...,
-  labels = NULL
-) {
-  check_model_class(fit, "apa_parameters", "medsens")
-  rows <- medsens_rows(fit)
-  bounded <- function(v) align_chr(v, trim_leading_zeros = TRUE, format_integers = TRUE)
-  d <- tibble::tibble(
-    Effect = rows$Effect,
-    `*&rho;*` = bounded(rows$rho),
-    `Residual *R*^2^ product` = bounded(rows$R2_residual),
-    `Total *R*^2^ product` = bounded(rows$R2_total)
-  )
-  # The note record (RET-2); apa_note() writes the sentences
-  attr(d, "apa_note") <- list(
-    table = "medsens",
-    rho_by = fit$rho.by,
-    any_missing = any(is.na(rows$rho))
-  )
-  attr(d, "no_format_columns") <- colnames(d)
-  as_apa7_tbl(labels_formatted(d))
-}
+# Rows of sensitivity tables ----
 
 #' Rows of a sensitivity table: the values at which each effect would be 0
 #' @keywords internal
