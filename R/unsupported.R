@@ -20,6 +20,16 @@ apa_performance.clogit <- function(fit, ...) stop_unsupported(fit)
 #' @noRd
 apa_performance.tobit <- function(fit, ...) stop_unsupported(fit)
 
+# Models without a table method ----
+
+#' @export
+#' @noRd
+apa_parameters.default <- function(fit, ...) stop_no_method(fit, "apa_parameters")
+
+#' @export
+#' @noRd
+apa_performance.default <- function(fit, ...) stop_no_method(fit, "apa_performance")
+
 # Models that are not supported ----
 
 #' Why a model class is not supported
@@ -165,15 +175,7 @@ check_model_class <- function(fit, generic, method) {
   invisible(FALSE)
 }
 
-# Models without a table method ----
-
-#' @export
-#' @noRd
-apa_parameters.default <- function(fit, ...) stop_no_method(fit, "apa_parameters")
-
-#' @export
-#' @noRd
-apa_performance.default <- function(fit, ...) stop_no_method(fit, "apa_performance")
+# Errors for objects without a table method ----
 
 #' Stop for an object that no table method handles
 #'
