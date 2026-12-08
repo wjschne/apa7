@@ -238,6 +238,11 @@
   adds, from each model’s covariance matrix
   ([`fixest::wald()`](https://lrberge.github.io/fixest/reference/wald.html)
   for fixest models), not with changes in *R*².
+  `apa_parameters(fit, stage = "first")` shows the first-stage
+  regressions of IV models: the regression of each instrumented
+  predictor on the instruments and the other predictors, under a heading
+  row for each (for fixest models, with the model’s fixed effects and
+  standard errors).
 
 ### Table notes and citations
 
@@ -856,7 +861,7 @@ These change the output of code that worked with apa7 0.2.0.
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
   support robust regression models fit with
   [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) and
-  [`robustbase::lmrob()`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html).
+  [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html).
   The table has the layout of a linear regression without standardized
   coefficients, and
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)

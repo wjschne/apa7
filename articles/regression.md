@@ -987,7 +987,7 @@ error: her weight and height were swapped, so her measured weight is 166
 kg, though she reported 56 kg. Here, reported weight depends on measured
 weight and sex, fit by ordinary least squares (OLS) and by MM-estimation
 with
-[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html):
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html):
 
 ``` r
 
@@ -1418,6 +1418,30 @@ Table 35
 
 Tests of the Instrument
 
+Many papers also show the first stage, the regression of the
+instrumented predictor on the instrument and the other predictors, from
+which readers can judge the strength of the instrument:
+
+``` r
+
+apa_parameters(fit_iv, stage = "first", labels = labels_iv) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | B | SE | t(3,005) | p |
+|----|----|----|----|----|
+| Education (years) |  |  |  |  |
+|  Constant | 16.60 | 0.12 | 136.29 | \<.001 |
+|  living near a four-year college–Yes |  0.35 | 0.08 |   4.11 | \<.001 |
+|  Experience (years) | −0.41 | 0.01 | −45.98 | \<.001 |
+|  Metropolitan area–Yes |  0.36 | 0.09 |   4.19 | \<.001 |
+|  South–Yes | −0.58 | 0.08 |  −7.61 | \<.001 |
+| Note. Estimates are from the first stage of a two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[et](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[al.,](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[2026](#ref-foxIvregInstrumentalVariablesRegression2026)): the regression of Education (years) on the excluded instrument (living near a four-year college) and the other predictors. N = 3,010. |  |  |  |  |
+
+Table 36
+
+First-Stage Regression of Education
+
 Lists of instrumental-variable models are compared with Wald *F* tests
 of the coefficients each model adds, rather than with changes in *R*².
 
@@ -1464,7 +1488,7 @@ apa_parameters(fit_fe, labels = labels_star) |>
 | Teacher experience (years) | 0.32 | 0.14 | 2.31 |  .02  |
 | Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[et](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[al.,](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[2026](#ref-bergeFastUserfriendlyEconometrics2026)). Standard errors are clustered by school (79 clusters). N = 5,769. |  |  |  |  |
 
-Table 36
+Table 37
 
 Fixed-Effects Regression of Kindergarten Reading Scores on Class Type
 
@@ -1526,7 +1550,7 @@ apa_parameters(
 |  | F(1, 78) | 5.31\*   |  |  |  |  |
 | Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[et](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[al.,](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[2026](#ref-bergeFastUserfriendlyEconometrics2026)). Standard errors are clustered by school (79 clusters). N = 5,769. R2within = variance within the fixed-effect groups explained by the predictors; F = Wald test of the change in fit from the previous model (for the first model, from a model with only the fixed effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 37
+Table 38
 
 Hierarchical Fixed-Effects Regression of Kindergarten Reading Scores
 
@@ -1561,7 +1585,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 38
+Table 39
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -1588,7 +1612,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 39
+Table 40
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -1609,7 +1633,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 40
+Table 41
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -1714,7 +1738,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 41
+Table 42
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -1745,7 +1769,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 42
+Table 43
 
 Logistic Regression With a Generated Note
 

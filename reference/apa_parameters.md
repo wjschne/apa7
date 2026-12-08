@@ -139,6 +139,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  stage = c("second", "first"),
   ...,
   labels = NULL
 )
@@ -208,6 +209,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  stage = c("second", "first"),
   ...,
   labels = NULL
 )
@@ -552,7 +554,7 @@ apa_parameters(
   ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
   quantile ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
   robust ([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html),
-  [`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html)),
+  [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
   survival
   ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html),
   [`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
@@ -687,6 +689,13 @@ apa_parameters(
   displayed below the predictors. For `lavaan` models, if `TRUE`, a
   section for the thresholds of ordinal indicators is added (`FALSE` by
   default).
+
+- stage:
+
+  for instrumental-variable models (`ivreg`, and `fixest` models with
+  instruments), which regressions to show: `"second"` (default), the
+  model's estimates, or `"first"`, the first-stage regression of each
+  instrumented predictor on the instruments and the other predictors.
 
 - terms:
 
@@ -1026,7 +1035,11 @@ Robust standard errors can be requested with `vcov` (e.g.,
 gives the tests of the instruments, and lists of models are compared
 with Wald *F* tests of the coefficients each model adds to the previous
 one, not with changes in *R*^2^, which are not valid for
-instrumental-variable models.
+instrumental-variable models. With `stage = "first"`, the table shows
+the first-stage regressions instead: the regression of each instrumented
+predictor on the instruments and the other predictors, under a heading
+row for each instrumented predictor (for `fixest` models, with the same
+fixed effects and standard errors as the model).
 
 For structural equation models and confirmatory factor analyses fit with
 `lavaan`, estimates come from
@@ -1177,7 +1190,7 @@ quantiles show the estimates of each quantile side by side (see
 
 For robust regression models
 ([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) and
-[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html)),
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
 coefficients are tested with *t* tests, as in linear regression, but
 cases with large residuals get less weight. Standardized coefficients
 are not shown by default, because standardizing with the ordinary

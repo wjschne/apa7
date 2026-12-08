@@ -56,9 +56,9 @@ selects for the model family, and the header names it (e.g.,
 *R*^2^~Tjur~).
 
 Robust regression models fit with
-[`robustbase::lmrob`](https://R-forge.R-project.org/R/?group_id=59/reference/lmrob.html)
-are compared with robust Wald tests
-([`robustbase::anova.lmrob()`](https://R-forge.R-project.org/R/?group_id=59/reference/anova.lmrob.html)),
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html) are
+compared with robust Wald tests
+([`robustbase::anova.lmrob()`](https://rdrr.io/pkg/robustbase/man/anova.lmrob.html)),
 and `R2` is the robust *R*^2^; models fit with
 [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) are compared by the
 robust residual scale, without tests.
