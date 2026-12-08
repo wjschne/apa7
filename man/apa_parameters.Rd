@@ -168,6 +168,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  stage = c("second", "first"),
   ...,
   labels = NULL
 )
@@ -232,6 +233,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  stage = c("second", "first"),
   ...,
   labels = NULL
 )
@@ -587,6 +589,12 @@ and hurdle models (\code{pscl::zeroinfl}, \code{pscl::hurdle}).}
 
 \item{thresholds}{for ordinal models, if \code{TRUE} (default), threshold (cutpoint) rows are displayed below the predictors. For \code{lavaan} models, if \code{TRUE}, a section for the thresholds of ordinal indicators is added (\code{FALSE} by default).}
 
+\item{stage}{for instrumental-variable models (\code{ivreg}, and \code{fixest}
+models with instruments), which regressions to show: \code{"second"}
+(default), the model's estimates, or \code{"first"}, the first-stage
+regression of each instrumented predictor on the instruments and the
+other predictors.}
+
 \item{terms}{for generalized additive models (\code{mgcv::gam}), which terms to
 show: \code{"all"} (default) for the parametric terms and the smooth terms
 under their own headings, \code{"parametric"}, or \code{"smooth"}}
@@ -808,7 +816,11 @@ Robust standard errors can be requested with \code{vcov} (e.g., \code{vcov = "HC
 \code{\link[=apa_performance]{apa_performance()}} gives the tests of the instruments, and lists of models
 are compared with Wald \emph{F} tests of the coefficients each model adds to
 the previous one, not with changes in \emph{R}^2^, which are not valid for
-instrumental-variable models.
+instrumental-variable models. With \code{stage = "first"}, the table shows the
+first-stage regressions instead: the regression of each instrumented
+predictor on the instruments and the other predictors, under a heading row
+for each instrumented predictor (for \code{fixest} models, with the same fixed
+effects and standard errors as the model).
 
 For structural equation models and confirmatory factor analyses fit with \code{lavaan}, estimates come from \code{\link[lavaan:standardizedSolution]{lavaan::standardizedSolution()}} (\code{standardize = TRUE}, default) or \code{\link[lavaan:parameterEstimates]{lavaan::parameterEstimates()}} (\code{standardize = FALSE}). Each kind of parameter is introduced by a heading row: "Factor loadings" (e.g., Visual \eqn{\rightarrow}{->} x1), "Regressions" (e.g., Speed \eqn{\leftarrow}{<-} Visual), "Correlations" (or "Covariances", if unstandardized; e.g., Visual \eqn{\leftrightarrow}{<->} Textual), and "Defined parameters" (e.g., indirect effects defined with \verb{:=}), followed, if requested, by variances, intercepts, and thresholds. The default columns are the estimate, its standard error, and its \emph{p}-value; \code{"z"}, \code{"CI"}, and (with \code{standardize = TRUE}) \code{"Coefficient"} for unstandardized estimates can be added to \code{predictor_parameters}. Unstandardized parameters fixed to set the scale of a factor (e.g., marker loadings fixed at 1) are not tested. Variable names are shown as written in the model, with the first letter capitalized and underscores replaced by spaces.
 

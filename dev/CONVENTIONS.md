@@ -86,6 +86,11 @@ groups), so readers compare them across a row, and `"rows"` when the fits
 are of different outcomes, whose coefficients are on different scales
 (`mlm`).
 
+`stage = c("second", "first")` chooses which regressions of an
+instrumental-variable model a table shows (`ivreg`, `fixest`). The
+first-stage regressions are of different outcomes (the instrumented
+predictors), so each goes under a heading row, as with `outcomes = "rows"`.
+
 `ci` is a formal argument wherever apa7 computes the intervals itself
 (`rq`, `geeglm`, lavaan, and the table functions). Methods whose
 intervals come from `parameters::model_parameters()` pass `ci` through

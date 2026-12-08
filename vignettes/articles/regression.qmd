@@ -659,6 +659,15 @@ apa_performance(fit_iv) |>
   apa_flextable(note = TRUE)
 ```
 
+Many papers also show the first stage, the regression of the instrumented predictor on the instrument and the other predictors, from which readers can judge the strength of the instrument:
+
+```{r}
+#| label: tbl-iv-first
+#| tbl-cap: "First-Stage Regression of Education"
+apa_parameters(fit_iv, stage = "first", labels = labels_iv) |>
+  apa_flextable(note = TRUE)
+```
+
 Lists of instrumental-variable models are compared with Wald *F* tests of the coefficients each model adds, rather than with changes in *R*^2^.
 
 ## Fixed Effects

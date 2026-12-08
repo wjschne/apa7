@@ -117,3 +117,25 @@ test_that("fixest models are compared with Wald F tests from fixest::wald()", {
   cmp2 <- apa_performance_comparison(f1_iid, f2)
   expect_true(is.na(cmp2[["*F*"]][2]) || trimws(cmp2[["*F*"]][2]) == "")
 })
+
+test_that("stage = 'first' shows fixest's first stage, with its fixed effects and standard errors", {
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("ivreg")
+  data("SchoolingReturns", package = "ivreg", envir = environment())
+  fiv <- fixest::feols(
+    log(wage) ~ experience | south | education ~ nearcollege,
+    data = SchoolingReturns,
+    vcov = "hetero"
+  )
+  tbl <- apa_parameters(fiv, stage = "first")
+  fs <- fiv$iv_first_stage$education
+  expect_equal(trimws(tbl$Variable, whitespace = "[\\h\\v]"), c("Education", "Nearcollege\u2013Yes", "Experience"))
+  expect_equal(fx_num(tbl[["*SE*"]][-1]), round(as.numeric(fixest::se(fs)), 2))
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "two-stage least squares regression with fixed effects for South (2 levels), fit with the fixest package", fixed = TRUE)
+  expect_match(note, "Standard errors are heteroskedasticity-robust.", fixed = TRUE)
+  expect_error(
+    apa_parameters(fixest::feols(log(wage) ~ education | south, data = SchoolingReturns), stage = "first"),
+    "only for models with instruments"
+  )
+})

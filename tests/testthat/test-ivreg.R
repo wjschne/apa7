@@ -129,3 +129,26 @@ test_that("ivreg and fixest models are in the registry of checked classes", {
   expect_no_warning(apa_parameters(m$m2))
   expect_no_warning(apa_performance(m$m2))
 })
+
+test_that("stage = 'first' shows each instrumented predictor's first-stage regression", {
+  skip_if_not_installed("ivreg")
+  m <- iv_models()
+  tbl <- apa_parameters(m$m2, stage = "first")
+  first <- lm(education ~ nearcollege + experience + ethnicity + smsa + south, data = m$data)
+  co <- summary(first)$coefficients
+  expect_equal(trimws(tbl$Variable[1]), "Education")
+  expect_equal(iv_num(tbl[["*B*"]][-1]), unname(round(co[, "Estimate"], 2)))
+  expect_equal(iv_num(tbl[["*SE*"]][-1]), unname(round(co[, "Std. Error"], 2)))
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "Estimates are from the first stage of a two-stage least squares regression, fit with the ivreg package", fixed = TRUE)
+  expect_match(note, "the regression of Education on the excluded instrument (Nearcollege) and the other predictors.", fixed = TRUE)
+  expect_match(note, "\\*N\\* = 3,010\\.$")
+  expect_match(apa_note(apa_parameters(m$m2, stage = "first", vcov = "HC1")), "(HC1)", fixed = TRUE)
+
+  # One block per instrumented column, labeled
+  card <- apa_parameters(m$card, stage = "first", labels = c(education = "Years of education"))
+  headings <- card$Variable[card[["*B*"]] == "" | is.na(card[["*B*"]])]
+  expect_equal(trimws(headings), c("Years of education", "Experience", "Experience^2^"))
+  expect_match(apa_note(card), "regressions of Years of education, Experience, and Experience^2^", fixed = TRUE)
+  expect_error(apa_parameters(m$m2, stage = "third"))
+})

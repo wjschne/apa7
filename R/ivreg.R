@@ -11,7 +11,16 @@
 #' [apa_performance()] gives the tests of the instruments, and lists of models
 #' are compared with Wald *F* tests of the coefficients each model adds to
 #' the previous one, not with changes in *R*^2^, which are not valid for
-#' instrumental-variable models.
+#' instrumental-variable models. With `stage = "first"`, the table shows the
+#' first-stage regressions instead: the regression of each instrumented
+#' predictor on the instruments and the other predictors, under a heading row
+#' for each instrumented predictor (for `fixest` models, with the same fixed
+#' effects and standard errors as the model).
+#' @param stage for instrumental-variable models (`ivreg`, and `fixest`
+#'   models with instruments), which regressions to show: `"second"`
+#'   (default), the model's estimates, or `"first"`, the first-stage
+#'   regression of each instrumented predictor on the instruments and the
+#'   other predictors.
 #' @references
 #' Fox, J., Kleiber, C., & Zeileis, A. (2026). *ivreg: Instrumental-variables
 #' regression by '2SLS', '2SM', or '2SMM', with diagnostics* (R package
@@ -49,13 +58,27 @@ apa_parameters.ivreg <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  stage = c("second", "first"),
   ...,
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "ivreg")
+  stage <- match.arg(stage)
   names(predictor_parameters) <- NULL
   stop_iv_standardized(predictor_parameters)
+  if (stage == "first") {
+    return(iv_first_stage_table(
+      fit,
+      iv_first_stage_models(fit),
+      predictor_parameters = predictor_parameters,
+      starred = starred,
+      bolded = bolded,
+      column_formats = column_formats,
+      t_with_df = t_with_df,
+      ...
+    ))
+  }
 
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
@@ -74,6 +97,126 @@ apa_parameters.ivreg <- function(
       describe_vcov(list(...)$vcov),
       model_n_sentence(fit)
     ))
+  )
+}
+
+# First-stage regressions ----
+
+#' The first-stage regressions of an IV model, one per instrumented
+#' predictor, named by its display name
+#'
+#' For ivreg models, each instrumented column of the model matrix is
+#' regressed with lm() on the instrument formula, in the model's data, so
+#' that the instruments are named as in other tables. fixest models store
+#' theirs.
+#' @returns named list of models
+#' @keywords internal
+#' @noRd
+iv_first_stage_models <- function(fit) {
+  if (inherits(fit, "fixest")) {
+    models <- fit$iv_first_stage
+    names(models) <- the$column_formats$Variable@formatter(names(models))
+    return(models)
+  }
+  endogenous <- iv_model_endogenous(fit)
+  instruments <- insight::find_formula(fit, verbose = FALSE)$instruments
+  data <- insight::get_data(fit, verbose = FALSE)
+  x <- stats::model.matrix(fit, component = "regressors")
+  if (length(endogenous) == 0 || is.null(instruments) || nrow(x) != nrow(data)) {
+    cli::cli_abort("The first-stage regressions of this model could not be found.")
+  }
+  formula <- stats::as.formula(
+    call("~", as.name(".apa7_first_stage"), instruments[[2]]),
+    env = environment(instruments)
+  )
+  w <- stats::weights(fit)
+  models <- purrr::map(endogenous, \(e) {
+    data$.apa7_first_stage <- x[, e]
+    if (is.null(w)) {
+      stats::lm(formula, data = data)
+    } else {
+      stats::lm(formula, data = data, weights = w)
+    }
+  })
+  names(models) <- the$column_formats$Variable@formatter(pretty_parameter_names(fit, endogenous))
+  models
+}
+
+#' The table of the first-stage regressions of an IV model: each
+#' instrumented predictor's coefficients under a heading row (as in the rows
+#' layout of mlm tables)
+#' @param models output of iv_first_stage_models()
+#' @param ... passed to parameters::model_parameters() (e.g., vcov)
+#' @keywords internal
+#' @noRd
+iv_first_stage_table <- function(
+  fit,
+  models,
+  predictor_parameters,
+  starred,
+  bolded,
+  column_formats,
+  t_with_df,
+  ...
+) {
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  name_formatter <- column_formats$Parameter@formatter
+  pieces <- purrr::imap(models, \(m, label) {
+    block <- parameters::model_parameters(m, ...) |>
+      tibble::as_tibble()
+    block$Parameter <- paste0("\u2003", name_formatter(pretty_parameter_names(m, block$Parameter)))
+    dplyr::bind_rows(tibble::tibble(Parameter = label), block)
+  })
+  # Names were formatted above
+  column_formats$Parameter@formatter <- \(x, ...) x
+  vcov <- list(...)$vcov
+  first <- models[[1]]
+  se <- if (inherits(first, "fixest")) fixest_se_sentence(first, vcov) else describe_vcov(vcov)
+  n <- if (inherits(first, "fixest")) n_sentence(first$nobs) else model_n_sentence(first)
+  format_apa_parameters(
+    dplyr::bind_rows(pieces),
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    # N comes last (NOTE-6)
+    note = list(model_sentences = c(iv_first_stage_sentence(fit, names(models)), se, n))
+  ) |>
+    labels_formatted()
+}
+
+#' "Estimates are from the first stage of a two-stage least squares
+#' regression, fit with ...: the regression of Education on the excluded
+#' instrument (Nearcollege) and the other predictors."
+#' @param endogenous display names of the instrumented predictors (or of
+#'   their columns in the model matrix)
+#' @keywords internal
+#' @noRd
+iv_first_stage_sentence <- function(fit, endogenous) {
+  vars <- iv_variables(fit)
+  instruments <- display_names(vars$instruments, active_labels())
+  several <- length(endogenous) > 1
+  package <- if (inherits(fit, "fixest")) {
+    paste0(", fit with the fixest package ", cite("bergeFastUserfriendlyEconometrics2026"))
+  } else if (!is.null(fit$method)) {
+    paste0(", fit with the ivreg package ", cite("foxIvregInstrumentalVariablesRegression2026"))
+  } else {
+    ""
+  }
+  paste0(
+    "Estimates are from the first stage of a two-stage least squares regression",
+    if (inherits(fit, "fixest")) fixest_fixef_text(fit),
+    package,
+    ": the ",
+    if (several) "regressions" else "regression",
+    " of ",
+    and_list(endogenous),
+    " on the excluded ",
+    if (length(instruments) > 1) "instruments" else "instrument",
+    " (", and_list(instruments), ") and the other predictors."
   )
 }
 

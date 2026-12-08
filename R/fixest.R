@@ -53,17 +53,37 @@ apa_parameters.fixest <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  stage = c("second", "first"),
   ...,
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "fixest")
   rlang::check_installed("fixest", reason = "for tables of fixed-effects models.")
+  stage <- match.arg(stage)
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
   names(predictor_parameters) <- NULL
   stop_iv_standardized(predictor_parameters)
+  if (stage == "first") {
+    if (!fixest_is_iv(fit)) {
+      cli::cli_abort(c(
+        "{.code stage = \"first\"} is only for models with instruments.",
+        i = "Instruments go after a second {.code |} in the formula (e.g., {.code y ~ x | fe | endogenous ~ instrument})."
+      ))
+    }
+    return(iv_first_stage_table(
+      fit,
+      iv_first_stage_models(fit),
+      predictor_parameters = predictor_parameters,
+      starred = starred,
+      bolded = bolded,
+      column_formats = column_formats,
+      t_with_df = t_with_df,
+      ...
+    ))
+  }
   fam <- fixest_family(fit)
   if (is.null(exponentiate)) {
     exponentiate <- !is.null(fam) && fam$link %in% c("logit", "log")
