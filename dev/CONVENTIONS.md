@@ -92,7 +92,7 @@ first-stage regressions are of different outcomes (the instrumented
 predictors), so each goes under a heading row, as with `outcomes = "rows"`.
 
 `ci` is a formal argument wherever apa7 computes the intervals itself
-(`rq`, `geeglm`, lavaan, and the table functions). Methods whose
+(`rq`, `geeglm`, `mira` and `mipo`, lavaan, and the table functions). Methods whose
 intervals come from `parameters::model_parameters()` pass `ci` through
 `...`, and the `ci` documentation says which models are which.
 

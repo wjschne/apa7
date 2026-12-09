@@ -1,0 +1,446 @@
+# Pooled regression tables after multiple imputation (mice) ----
+
+#' @details
+#' For regressions fit to each data set imputed with mice (a `mira` object,
+#' from `with(imp, lm(...))` or `with(imp, glm(...))`), coefficients are
+#' pooled across the imputed data sets with Rubin's rules (with
+#' `mice::pool()`). The table has the layout of `lm` or `glm` tables, with
+#' exponentiated coefficients for logit and log links. Each coefficient is
+#' tested with a *t* test on its own degrees of freedom, which are adjusted
+#' for small samples (Barnard & Rubin, 1999), so the *df* are shown in their
+#' own column. Confidence intervals (`"CI"`, `"Exp_CI"`) use the same *df*.
+#' Add `"FMI"` to `predictor_parameters` to show each coefficient's fraction
+#' of missing information. Standardized coefficients are not available.
+#' [apa_note()] gives the number of imputed data sets, the pooling rules, and
+#' *N*. A pooled object (`mipo`, from `mice::pool()`) gives the same table,
+#' but its note cannot name the link of `glm` analyses, so exponentiated
+#' coefficients are added only with `exponentiate = TRUE`. Only `lm` and
+#' `glm` analyses are supported. Lists of `mira` objects are compared with
+#' pooled Wald *F* tests of the terms each model adds to the previous one
+#' (`mice::D1()`; Li et al., 1991).
+#' @references
+#' Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
+#' multiple imputation. *Biometrika, 86*(4), 948--955.
+#' \doi{10.1093/biomet/86.4.948}
+#'
+#' Li, K. H., Raghunathan, T. E., & Rubin, D. B. (1991). Large-sample
+#' significance levels from multiply imputed data using moment-based
+#' statistics and an *F* reference distribution. *Journal of the American
+#' Statistical Association, 86*(416), 1065--1073.
+#' \doi{10.1080/01621459.1991.10475152}
+#'
+#' Rubin, D. B. (1987). *Multiple imputation for nonresponse in surveys*.
+#' Wiley. \doi{10.1002/9780470316696}
+#'
+#' van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate
+#' imputation by chained equations in R. *Journal of Statistical Software,
+#' 45*(3), 1--67. \doi{10.18637/jss.v045.i03}
+#' @export
+#' @rdname apa_parameters
+#' @examples
+#' # Regression pooled across data sets imputed with mice
+#' \donttest{
+#' if (requireNamespace("mice", quietly = TRUE)) {
+#'   imp <- mice::mice(mice::nhanes2, m = 5, seed = 1, printFlag = FALSE)
+#'   with(imp, lm(chl ~ age + bmi)) |>
+#'     apa_parameters()
+#' }
+#' }
+apa_parameters.mira <- function(
+  fit,
+  predictor_parameters = c(
+    "Parameter",
+    "Coefficient",
+    "SE",
+    "Exp_Coefficient",
+    "t",
+    "df_error",
+    "p"
+  ),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ci = 0.95,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "mira")
+  rlang::check_installed("mice", reason = "for tables of pooled models after multiple imputation.")
+  first <- mice_first_analysis(fit)
+  link <- stats::family(first)$link
+  if (is.null(exponentiate)) {
+    exponentiate <- link %in% c("logit", "log")
+  }
+  pooled <- mice::pool(fit)
+  mice_parameters_table(
+    pooled = pooled,
+    names = parameters::format_parameters(first),
+    exp_label = exp_coefficient_label(first),
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    model_sentences = mice_note_sentences(pooled, first = first, imputed = !is.null(fit$call1)),
+    ci = ci
+  )
+}
+
+#' @export
+#' @rdname apa_parameters
+apa_parameters.mipo <- function(
+  fit,
+  predictor_parameters = c(
+    "Parameter",
+    "Coefficient",
+    "SE",
+    "Exp_Coefficient",
+    "t",
+    "df_error",
+    "p"
+  ),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = FALSE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "mipo")
+  rlang::check_installed("mice", reason = "for tables of pooled models after multiple imputation.")
+  mice_parameters_table(
+    pooled = fit,
+    # format_parameters() finds the model by evaluating the pool() call, which
+    # can fail (then the raw names are used)
+    names = tryCatch(parameters::format_parameters(fit), error = function(e) NULL),
+    exp_label = NULL,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = isTRUE(exponentiate),
+    model_sentences = mice_note_sentences(fit),
+    ci = ci
+  )
+}
+
+#' The table of pooled coefficients of a mira or mipo object
+#' @param pooled the mipo object
+#' @param names formatted parameter names, named by the raw names (or NULL)
+#' @param ci confidence level
+#' @param exp_label label of the exponentiated coefficients (from
+#'   exp_coefficient_label()), or NULL for Exp(*B*)
+#' @keywords internal
+#' @noRd
+mice_parameters_table <- function(
+  pooled,
+  names,
+  exp_label,
+  predictor_parameters,
+  starred,
+  bolded,
+  column_formats,
+  t_with_df,
+  exponentiate,
+  model_sentences,
+  ci = 0.95
+) {
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(predictor_parameters) <- NULL
+  if ("Std_Coefficient" %in% predictor_parameters) {
+    cli::cli_abort(
+      c(
+        "Standardized coefficients ({.val Std_Coefficient}) are not available for pooled models.",
+        i = "{.pkg parameters} does not pool coefficients standardized within each imputed data set."
+      ),
+      call = rlang::caller_env()
+    )
+  }
+  d_b <- mice_pooled_estimates(pooled, ci = ci)
+  if (length(names) > 0) {
+    names(names) <- gsub("`", "", names(names), fixed = TRUE)
+  }
+  formatted <- if (length(names) > 0) unname(names[d_b$Parameter]) else NA_character_
+  d_b$Parameter <- ifelse(is.na(formatted), d_b$Parameter, formatted)
+
+  if (exponentiate) {
+    d_b <- add_exp_columns(d_b, predictor_parameters)
+    if (!is.null(exp_label)) {
+      column_formats <- label_exp_columns(column_formats, exp_label)
+    }
+  }
+
+  format_apa_parameters(
+    d_b,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    note = list(model_sentences = model_sentences)
+  )
+}
+
+#' Pooled estimates in the columns of parameters::model_parameters()
+#'
+#' From mice's own summary, because parameters drops terms whose names need
+#' backticks (e.g., `body mass`) from pooled models, and its `exponentiate`
+#' fails for them. Confidence intervals use each coefficient's pooled *df*, as
+#' mice's do.
+#' @param pooled mipo object
+#' @param ci confidence level
+#' @keywords internal
+#' @noRd
+mice_pooled_estimates <- function(pooled, ci = 0.95) {
+  s <- summary(pooled)
+  margin <- stats::qt(1 - (1 - ci) / 2, s$df) * s$std.error
+  tibble::tibble(
+    # Backticks of non-syntactic names are removed (as format_parameters()
+    # names them)
+    Parameter = gsub("`", "", as.character(s$term), fixed = TRUE),
+    Coefficient = s$estimate,
+    SE = s$std.error,
+    CI = ci,
+    CI_low = s$estimate - margin,
+    CI_high = s$estimate + margin,
+    t = s$statistic,
+    df_error = s$df,
+    p = s$p.value,
+    FMI = pooled$pooled$fmi
+  )
+}
+
+#' The first analysis of a mira object, after checking that every analysis
+#' is an lm or glm model
+#' @keywords internal
+#' @noRd
+mice_first_analysis <- function(fit, call = rlang::caller_env()) {
+  analyses <- fit$analyses
+  supported <- length(analyses) > 0 &&
+    all(purrr::map_lgl(analyses, \(m) class(m)[1] %in% c("lm", "glm")))
+  if (!supported) {
+    cls <- if (length(analyses) > 0) class(analyses[[1]])[1] else "none"
+    cli::cli_abort(
+      c(
+        "apa7 has tables of pooled models only for {.cls lm} and {.cls glm} analyses, not {.cls {cls}}.",
+        i = "For a basic table without an apa7 note: {.code parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable()}",
+        i = "To ask for support, open an issue at {.url https://github.com/wjschne/apa7/issues}."
+      ),
+      call = call
+    )
+  }
+  analyses[[1]]
+}
+
+# Pooled fit statistics after multiple imputation ----
+
+#' @details
+#' For regressions fit to data sets imputed with mice (`mira`), `R2` and
+#' `R2_adjusted` are pooled across the imputed data sets with
+#' `mice::pool.r.squared()` (Harel, 2009), which pools only `lm` analyses.
+#' mice pools no fit statistics for `glm` analyses, so they give an error;
+#' compare nested models with [apa_performance_comparison()] instead, which
+#' tests them with pooled Wald tests (`mice::D1()`).
+#' @references
+#' Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
+#' incomplete data sets using multiple imputation. *Journal of Applied
+#' Statistics, 36*(10), 1109--1118. \doi{10.1080/02664760802553000}
+#' @export
+#' @rdname apa_performance
+apa_performance.mira <- function(
+  fit,
+  metrics = c("R2", "R2_adjusted"),
+  column_formats = NULL,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_performance", "mira")
+  rlang::check_installed("mice", reason = "for the fit of pooled models after multiple imputation.")
+  first <- mice_first_analysis(fit)
+  if (inherits(first, "glm")) {
+    cli::cli_abort(c(
+      "mice pools no fit statistics for {.cls glm} analyses.",
+      i = "Compare nested models with pooled Wald tests ({.fn mice::D1}, mice's default): {.code apa_performance_comparison(fit0, fit1)}, or a list of models in {.fn apa_parameters}."
+    ))
+  }
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(metrics) <- NULL
+  if (any(metrics == "all")) {
+    metrics <- c("R2", "R2_adjusted")
+  }
+  column_formats <- mice_r2_formats(column_formats)
+  format_performance(mice_performance(fit), metrics, column_formats)
+}
+
+#' Are all the analyses of each mira object lm models (whose R2 mice pools)?
+#' @param models list of mira objects
+#' @keywords internal
+#' @noRd
+mice_lm_analyses <- function(models) {
+  all(purrr::map_lgl(models, \(m) all(purrr::map_lgl(m$analyses, \(a) class(a)[1] == "lm"))))
+}
+
+#' Pooled R2 and adjusted R2 of a mira object of lm analyses (NA for glm
+#' analyses)
+#' @keywords internal
+#' @noRd
+mice_performance <- function(fit) {
+  if (!mice_lm_analyses(list(fit))) {
+    return(tibble::tibble(R2 = NA_real_, R2_adjusted = NA_real_))
+  }
+  r2 <- function(adjusted) {
+    tryCatch(
+      unname(mice::pool.r.squared(fit, adjusted = adjusted)[1, "est"]),
+      error = function(e) NA_real_
+    )
+  }
+  tibble::tibble(R2 = r2(FALSE), R2_adjusted = r2(TRUE))
+}
+
+#' Define pooled R2 in the note (unless a definition was given)
+#' @keywords internal
+#' @noRd
+mice_r2_formats <- function(column_formats) {
+  definition <- paste0(
+    "proportion of variance explained, pooled across imputed data sets ",
+    cite("harelEstimationR2Adjusted2009")
+  )
+  for (cl in c("R2", "R2_adjusted")) {
+    if (!is.null(column_formats[[cl]]) && length(column_formats[[cl]]@abbreviation) == 0) {
+      column_formats[[cl]]@abbreviation <- paste0(
+        if (cl == "R2_adjusted") "adjusted ",
+        definition
+      )
+    }
+  }
+  column_formats
+}
+
+#' Pooled Wald F tests (mice::D1()) of the terms each model adds to the
+#' previous one (the first row is empty)
+#' @keywords internal
+#' @noRd
+mice_wald_tests <- function(models) {
+  rows <- purrr::map(seq_along(models), \(i) {
+    empty <- tibble::tibble(F = NA_real_, df_diff = NA_real_, df = NA_real_, p = NA_real_)
+    if (i == 1) {
+      return(empty)
+    }
+    tryCatch(mice_d1(models[[i]], models[[i - 1]]), error = function(e) empty)
+  })
+  dplyr::bind_rows(rows)
+}
+
+#' A pooled Wald F test of a model against a smaller one nested in it
+#' @keywords internal
+#' @noRd
+mice_d1 <- function(fit1, fit0) {
+  test <- mice::D1(fit1, fit0)$result
+  tibble::tibble(
+    F = unname(test[1, 1]),
+    df_diff = unname(test[1, 2]),
+    df = unname(test[1, 3]),
+    p = unname(test[1, 4])
+  )
+}
+
+#' A pooled Wald F test of a mira object against a model with only a constant,
+#' fit to the same imputed data sets
+#' @keywords internal
+#' @noRd
+mice_null_test <- function(fit) {
+  null_fit <- fit
+  null_fit$analyses <- purrr::map(fit$analyses, \(m) {
+    tryCatch(
+      stats::update(m, . ~ 1),
+      error = function(e) stats::update(m, . ~ 1, data = stats::model.frame(m))
+    )
+  })
+  w <- mice_d1(fit, null_fit)
+  tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
+}
+
+# Note sentences ----
+
+#' Note sentences of a pooled model
+#' @param pooled mipo object
+#' @param first the first analysis of a mira object (NULL for a mipo object)
+#' @param imputed whether the data are known to have been imputed with mice
+#' @keywords internal
+#' @noRd
+mice_note_sentences <- function(pooled, first = NULL, imputed = FALSE) {
+  m <- pooled$m
+  sets <- paste0(m, " imputed data set", if (m != 1) "s")
+  dfcom <- pooled$pooled$dfcom
+  small <- length(dfcom) > 0 && all(is.finite(dfcom))
+  df_text <- if (small) {
+    paste0(
+      ", with degrees of freedom adjusted for small samples ",
+      cite("barnardSmallsampleDegreesFreedom1999")
+    )
+  } else {
+    ""
+  }
+  mice_cite <- cite("vanbuurenMiceMultivariateImputation2011")
+  pooling <- if (imputed) {
+    paste0(
+      "Missing values were imputed with mice ",
+      mice_cite,
+      ", and estimates were pooled across ",
+      sets,
+      " with Rubin's rules ",
+      cite("rubinMultipleImputationNonresponse1987"),
+      df_text,
+      "."
+    )
+  } else {
+    paste0(
+      "Estimates were pooled across ",
+      sets,
+      " with Rubin's rules ",
+      cite("rubinMultipleImputationNonresponse1987"),
+      " in mice ",
+      mice_cite,
+      df_text,
+      "."
+    )
+  }
+  model <- NULL
+  if (inherits(first, "glm")) {
+    fam <- stats::family(first)
+    if (!(fam$family == "gaussian" && fam$link == "identity")) {
+      model <- paste0(
+        "Each imputed data set was analyzed with a generalized linear model with a ",
+        fam$family,
+        " family and a ",
+        link_name(fam$link),
+        " link."
+      )
+    }
+  }
+  c(pooling, model, mice_n_sentence(pooled))
+}
+
+#' The number of observations in each imputed data set, or NULL if it differs
+#' or is unknown
+#' @keywords internal
+#' @noRd
+mice_n_sentence <- function(pooled) {
+  n <- unique(pooled$glanced$nobs)
+  if (length(n) != 1 || is.na(n)) {
+    return(NULL)
+  }
+  n_sentence(n)
+}

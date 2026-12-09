@@ -48,6 +48,7 @@ Brilleman
 brms
 bsicons
 bslib
+Buuren
 Bürkner
 Califf
 camelCase
@@ -127,9 +128,11 @@ glmmTMB
 Gnagy
 Gohel
 Greiner
+Groothuis
 gtsummary
 GVIF
 Halekoh
+Harel
 Hartung
 Hausman
 Heijmans
@@ -190,6 +193,7 @@ Mdn
 Ment
 metadat
 metafor
+mice's
 midcorrelation
 misspecifying
 MLM
@@ -210,10 +214,12 @@ nlme's
 noncentral
 nonmissing
 nonnormal
+nonresponse
 nonsignificant
 oblimin
 Olejnik
 ORCID
+Oudshoorn
 overidentified
 overidentifying
 Pandoc
@@ -236,6 +242,7 @@ QIC
 quantile's
 quantreg's
 ragg
+Raghunathan
 rb
 rclipboard
 readr

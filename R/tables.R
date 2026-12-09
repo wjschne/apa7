@@ -1214,8 +1214,10 @@ apa_flextable <- function(
 #'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
 #'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`),
 #'   instrumental-variable (`ivreg::ivreg`), fixed-effects (`fixest::feols`,
-#'   `fixest::feglm`), or multivariate linear (`lm(cbind(y1, y2) ~ x)`)
-#'   models, or a named list of models of the same kind (see
+#'   `fixest::feglm`), pooled after multiple imputation (`mice`: `mira` and
+#'   `mipo` objects of `lm` and `glm` analyses), or multivariate linear
+#'   (`lm(cbind(y1, y2) ~ x)`) models, or a named list of models of the same
+#'   kind (see
 #'   `performance_parameters`)
 #' @param predictor_parameters columns to display, in order, named as in
 #'   [parameters::model_parameters()]: `"Parameter"`, `"Coefficient"`, `"SE"`,
@@ -1256,6 +1258,7 @@ apa_flextable <- function(
 #' | `rq` | *R*^1^ | none | *AIC* |
 #' | GEE (`geeglm`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
 #' | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} | design-based Wald *F* of the added terms | design-based *AIC* |
+#' | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \eqn{\Delta R^2}{Delta R^2} (`lm` analyses only) | pooled Wald *F* of the added terms (`mice::D1()`) | |
 #' | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients | |
 #' | Linear fixed-effects models (`fixest::feols`) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) | |
 #' | Fixed-effects GLMs (`fixest::feglm`, `fixest::fepois`) | McFadden's pseudo-*R*^2^ | Wald *F* of the added coefficients | *AIC* |
@@ -2134,6 +2137,11 @@ apa_parameters.list <- function(
   show_performance <- !(is.null(performance_parameters) ||
     length(performance_parameters) == 0 ||
     all(is.na(performance_parameters)))
+  # Rows of models without fit statistics may still have tests (e.g., pooled
+  # glm analyses after multiple imputation)
+  if (!show_performance && !is.null(row_defaults$test)) {
+    show_performance <- TRUE
+  }
   note_formats <- column_formats
   if (show_performance) {
     comparison <- apa_performance_comparison(
@@ -2426,7 +2434,7 @@ apa_performance.list <- function(
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
-#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ (Nagelkerke's pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*, and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
+#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ (Nagelkerke's pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*, and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`). Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()`. Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -2586,6 +2594,21 @@ apa_performance_comparison <- function(
       metrics <- c("R2", "deltaR2", "AIC", "F", "df", "p")
     }
   }
+  # Pooled models after multiple imputation: pooled Wald F tests (mice::D1())
+  # of the added terms, and pooled R2 for lm analyses
+  is_mice <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "mira")))
+  if (is_mice) {
+    rlang::check_installed("mice", reason = "for comparisons of pooled models after multiple imputation.")
+    purrr::walk(models, mice_first_analysis)
+    mice_lm <- mice_lm_analyses(models)
+    mice_fit <- if (mice_lm) c("R2", "deltaR2")
+    if (is.null(metrics)) {
+      metrics <- c(mice_fit, "F", "df", "p")
+    } else if (any(metrics == "all")) {
+      metrics <- c(mice_fit, if (mice_lm) "R2_adjusted", "F", "df", "p")
+    }
+    column_formats <- mice_r2_formats(column_formats)
+  }
   if (is.null(metrics)) {
     metrics <- if (use_lrt) {
       c("R2", "deltaR2", conditional_r2, "Chi2", "df", "p")
@@ -2644,6 +2667,15 @@ apa_performance_comparison <- function(
       cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
     }
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "svyglm", .before = 1)
+  } else if (is_mice) {
+    cp <- dplyr::bind_cols(
+      dplyr::bind_rows(purrr::map(models, mice_performance)),
+      mice_wald_tests(models)
+    )
+    if ("deltaR2" %in% metrics) {
+      cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
+    }
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "mira", .before = 1)
   } else if (is_rlm || is_lmrob) {
     cp <- dplyr::bind_rows(purrr::map(models, robust_performance))
     if (is_lmrob) {
@@ -4268,7 +4300,9 @@ performance_rows <- function(d_fit, comparison, tests = NULL, after_tests = char
     values <- values[!is.na(values) & trimws(values) != ""]
     rows <- tibble::tibble(
       Model = rep(model, length(values)),
-      label = names(values),
+      # (as.character() keeps the column when there are no statistics, e.g.,
+      # for models with only a test)
+      label = as.character(names(values)),
       value = unname(as.character(values))
     )
     # The test of the change goes after the fit statistics and before the

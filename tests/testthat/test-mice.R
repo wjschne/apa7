@@ -1,0 +1,136 @@
+# Pooled models after multiple imputation (mice package) ----
+
+plain_note <- function(x) gsub(paste0("[", intToUtf8(c(0xA0, 0x2007, 0x2009, 0x202F)), "]"), " ", x)
+mice_num <- function(x) {
+  x <- sub(intToUtf8(0x2212), "-", x, fixed = TRUE)
+  as.numeric(gsub("[^0-9.eE+-]", "", x))
+}
+
+mice_imputations <- function() {
+  mice::mice(mice::nhanes2, m = 5, seed = 1, printFlag = FALSE)
+}
+
+test_that("pooled linear models match mice's pooled estimates and df", {
+  skip_if_not_installed("mice")
+  imp <- mice_imputations()
+  fit <- with(imp, lm(chl ~ age + bmi))
+  tbl <- apa_parameters(fit)
+  expect_equal(colnames(tbl), c("Variable", "*B*", "*SE*", "*t*", "*df*", "*p*"))
+  expect_equal(tbl$Variable, c("Constant", "Age–40-59", "Age–60-99", "Bmi"))
+  s <- summary(mice::pool(fit))
+  expect_equal(mice_num(tbl[["*B*"]]), round(s$estimate, 2))
+  expect_equal(mice_num(tbl[["*SE*"]]), round(s$std.error, 2))
+  expect_equal(mice_num(tbl[["*df*"]]), round(s$df, 2))
+
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "Missing values were imputed with mice (van Buuren & Groothuis-Oudshoorn, 2011)", fixed = TRUE)
+  expect_match(note, "pooled across 5 imputed data sets with Rubin's rules (Rubin, 1987)", fixed = TRUE)
+  expect_match(note, "adjusted for small samples (Barnard & Rubin, 1999)", fixed = TRUE)
+  expect_match(note, "*N* = 25.", fixed = TRUE)
+  expect_no_match(note, "fraction of missing information", fixed = TRUE)
+})
+
+test_that("the fraction of missing information is an optional column", {
+  skip_if_not_installed("mice")
+  imp <- mice_imputations()
+  fit <- with(imp, lm(chl ~ age + bmi))
+  tbl <- apa_parameters(fit, predictor_parameters = c("Parameter", "Coefficient", "FMI"))
+  expect_equal(colnames(tbl), c("Variable", "*B*", "*FMI*"))
+  expect_equal(mice_num(tbl[["*FMI*"]]), round(mice::pool(fit)$pooled$fmi, 2))
+  expect_match(plain_note(apa_note(tbl)), "*FMI* = fraction of missing information", fixed = TRUE)
+})
+
+test_that("pooled logistic models show odds ratios and name the link", {
+  skip_if_not_installed("mice")
+  imp <- mice_imputations()
+  fit <- with(imp, glm(hyp ~ bmi + chl, family = binomial))
+  tbl <- apa_parameters(fit)
+  expect_true("*OR*" %in% colnames(tbl))
+  s <- summary(mice::pool(fit))
+  expect_equal(mice_num(tbl[["*OR*"]][-1]), round(exp(s$estimate[-1]), 2))
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "generalized linear model with a binomial family and a logit link", fixed = TRUE)
+  expect_match(note, "*OR* = odds ratio", fixed = TRUE)
+  expect_false("*OR*" %in% colnames(apa_parameters(fit, exponentiate = FALSE)))
+  ci <- apa_parameters(fit, predictor_parameters = c("Parameter", "Exp_Coefficient", "Exp_CI"), ci = .90)
+  expect_true("90% CI for *OR*" %in% colnames(ci))
+})
+
+test_that("pooled objects (mipo) give the same table", {
+  skip_if_not_installed("mice")
+  imp <- mice_imputations()
+  fit <- with(imp, lm(chl ~ age + bmi))
+  tbl <- apa_parameters(fit)
+  tbl_pooled <- apa_parameters(mice::pool(fit))
+  expect_equal(tbl_pooled[["*B*"]], tbl[["*B*"]])
+  expect_equal(tbl_pooled[["*df*"]], tbl[["*df*"]])
+  # (Factor levels are formatted only when parameters can find the pooled
+  # model by evaluating the pool() call)
+  expect_equal(length(tbl_pooled$Variable), length(tbl$Variable))
+  note <- plain_note(apa_note(tbl_pooled))
+  expect_match(note, "Estimates were pooled across 5 imputed data sets with Rubin's rules (Rubin, 1987) in mice", fixed = TRUE)
+  expect_match(note, "*N* = 25.", fixed = TRUE)
+})
+
+test_that("unsupported analyses and standardized coefficients give errors", {
+  skip_if_not_installed("mice")
+  imp <- mice_imputations()
+  fit <- with(imp, lm(chl ~ age + bmi))
+  expect_error(apa_parameters(fit, predictor_parameters = c("Parameter", "Std_Coefficient")), "not available")
+  fit_aov <- with(imp, aov(chl ~ age))
+  expect_error(apa_parameters(fit_aov), "only for")
+})
+
+test_that("pooled R2 matches mice::pool.r.squared(), and glm analyses give an error", {
+  skip_if_not_installed("mice")
+  imp <- mice_imputations()
+  fit <- with(imp, lm(chl ~ age + bmi))
+  perf <- apa_performance(fit)
+  expect_equal(ncol(perf), 2)
+  expect_equal(mice_num(perf[[1]]), round(mice::pool.r.squared(fit)[1, "est"], 2), ignore_attr = TRUE)
+  expect_equal(mice_num(perf[[2]]), round(mice::pool.r.squared(fit, adjusted = TRUE)[1, "est"], 2), ignore_attr = TRUE)
+  fit_glm <- with(imp, glm(hyp ~ bmi, family = binomial))
+  expect_error(apa_performance(fit_glm), "D1")
+})
+
+test_that("pooled models are compared with pooled Wald tests (D1)", {
+  skip_if_not_installed("mice")
+  imp <- mice_imputations()
+  f0 <- with(imp, lm(chl ~ age))
+  f1 <- with(imp, lm(chl ~ age + bmi))
+  d1 <- mice::D1(f1, f0)$result
+  cp <- apa_performance_comparison(f0, f1)
+  expect_equal(colnames(cp), c("Model", "*R*^2^", "&Delta;*R*^2^", "*F*", "*df*", "*p*"))
+  expect_equal(mice_num(cp[["*F*"]][2]), round(unname(d1[1, 1]), 2))
+  expect_match(cp[["*df*"]][2], "(1, 4)", fixed = TRUE)
+
+  # Lists in rows: model 1 is tested against a model with only a constant
+  tbl <- apa_parameters(list(f0, f1))
+  labels <- tbl[[2]]
+  expect_true(any(grepl("^\\*F\\*\\(2, 12\\.29\\)$", labels)))
+  expect_true("*F*(1, 4)" %in% labels)
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "*F* = pooled Wald test (Li et al., 1991) of the change in fit", fixed = TRUE)
+  expect_match(note, "pooled across imputed data sets (Harel, 2009)", fixed = TRUE)
+
+  # glm analyses: tests without fit statistics
+  g0 <- with(imp, glm(hyp ~ bmi, family = binomial))
+  g1 <- with(imp, glm(hyp ~ bmi + chl, family = binomial))
+  cp_glm <- apa_performance_comparison(g0, g1)
+  expect_equal(colnames(cp_glm), c("Model", "*F*", "*df*", "*p*"))
+  tbl_glm <- apa_parameters(list(g0, g1))
+  expect_true("*F*(1, 4)" %in% tbl_glm[[2]])
+  expect_false(any(grepl("R*^2^", tbl_glm[[2]], fixed = TRUE)))
+})
+
+test_that("terms with spaces are kept (parameters drops them from pooled models)", {
+  skip_if_not_installed("mice")
+  d <- mice::nhanes2
+  names(d)[names(d) == "bmi"] <- "body mass"
+  imp <- mice::mice(d, m = 3, seed = 1, printFlag = FALSE)
+  fit <- with(imp, lm(chl ~ age + `body mass`))
+  tbl <- apa_parameters(fit)
+  expect_equal(tbl$Variable, c("Constant", "Age–40-59", "Age–60-99", "Body mass"))
+  expect_equal(mice_num(tbl[["*B*"]])[4], round(summary(mice::pool(fit))$estimate[4], 2))
+  expect_equal(nrow(apa_parameters(list(with(imp, lm(chl ~ age)), fit))), 14)
+})

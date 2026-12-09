@@ -621,6 +621,37 @@ apa_parameters(
   apa_flextable(note = TRUE)
 ```
 
+# Missing Data and Multiple Imputation
+
+When data are missing, deleting incomplete cases wastes information and can bias the estimates. Multiple imputation fills in each missing value several times, analyzes each completed data set, and pools the results with Rubin's rules [@rubinMultipleImputationNonresponse1987]. The `nhanes2` data in the mice package [@vanbuurenMiceMultivariateImputation2011] have 25 adults' age group, body mass index, hypertension, and cholesterol, with 27 values missing. Here, each missing value is imputed 20 times, cholesterol is regressed on age group and body mass index in each completed data set (`with(imp, lm(...))`), and `apa_parameters` pools the coefficients:
+
+```{r}
+#| label: tbl-mice
+#| tbl-cap: "Regression of Cholesterol on Age and Body Mass Index, Pooled Across 20 Imputed Data Sets"
+imp_nhanes <- mice::mice(mice::nhanes2, m = 20, seed = 1, printFlag = FALSE)
+labels_nhanes <- c(age = "Age", bmi = "Body mass index", chl = "Cholesterol")
+fit_mice <- with(imp_nhanes, lm(chl ~ age + bmi))
+apa_parameters(fit_mice, labels = labels_nhanes) |>
+  apa_flextable(note = TRUE)
+```
+
+Each coefficient has its own degrees of freedom, which depend on how much the imputed data sets disagree about it and are adjusted for small samples [@barnardSmallsampleDegreesFreedom1999], so they have their own column. To show how much of each coefficient's uncertainty is due to the missing data, add `"FMI"` (the fraction of missing information) to `predictor_parameters`. Logistic regressions (`with(imp, glm(..., family = binomial))`) show odds ratios, as without imputation, and a pooled object from `mice::pool()` gives the same table.
+
+`apa_performance` gives *R*^2^ and adjusted *R*^2^ pooled across the imputed data sets [@harelEstimationR2Adjusted2009]. Lists of models are compared with pooled Wald *F* tests of the terms each model adds [@liLargesampleSignificanceLevels1991], from `mice::D1()`:
+
+```{r}
+#| label: tbl-mice-list
+#| tbl-cap: "Hierarchical Regression of Cholesterol, Pooled Across 20 Imputed Data Sets"
+fit_mice_age <- with(imp_nhanes, lm(chl ~ age))
+apa_parameters(
+  list(`Model 1` = fit_mice_age, `Model 2` = fit_mice),
+  labels = labels_nhanes
+) |>
+  apa_flextable(note = TRUE)
+```
+
+With so few cases and so many missing values, the pooled tests have few degrees of freedom. mice pools no fit statistics for logistic regressions, so lists of them show only the tests.
+
 # Instrumental Variables and Fixed Effects
 
 When a predictor is correlated with unmeasured causes of the outcome, ordinary regression gives biased estimates of its effect. Two common remedies in education research are instrumental variables and fixed effects.

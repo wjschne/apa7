@@ -2718,6 +2718,13 @@ the$columns <- list(
     formatter = the$number_formatter,
     abbreviation = "Hofmann's complexity index"
   ),
+  FMI = column_format(
+    name = "FMI",
+    header = "*FMI*",
+    latex = "$FMI$",
+    formatter = the$trim_leading_zero,
+    abbreviation = "fraction of missing information"
+  ),
   ICC = column_format(
     name = "ICC",
     header = "ICC",

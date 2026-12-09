@@ -73,6 +73,7 @@ Suggests:
     metadat,
     metafor,
     mgcv,
+    mice,
     modelbased,
     nFactors,
     nlme,

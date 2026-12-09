@@ -167,6 +167,13 @@ test_that("DOC-5: every method cited in a note is in a help page's references", 
     "aaaaaaeeeeiiiiooooouuuuync",
     references
   )
+  # Keys join surname particles (e.g., vanbuuren for van Buuren)
+  references <- gsub(
+    "(?i)\\b(van|von|de|der|den|du|la|le) (?=[A-Za-z])",
+    "\\1",
+    references,
+    perl = TRUE
+  )
   for (k in keys) {
     # The key is the first author's surname, a title word, and the year
     surname <- sub("^([a-z]+).*$", "\\1", k)

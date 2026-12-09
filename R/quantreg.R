@@ -8,9 +8,9 @@
 #'   `"boot"` for bootstrap estimates. (quantreg's own default for fewer than
 #'   1,000 cases, `"rank"`, gives confidence intervals without standard
 #'   errors.)
-#' @param ci for quantile regression (`quantreg::rq`), `lavaan`, and
-#'   generalized estimating equation (`geepack::geeglm`) models,
-#'   the confidence level of the intervals shown when `predictor_parameters`
+#' @param ci for quantile regression (`quantreg::rq`), `lavaan`,
+#'   generalized estimating equation (`geepack::geeglm`), and pooled
+#'   (`mice`: `mira` and `mipo`) models, the confidence level of the intervals shown when `predictor_parameters`
 #'   includes `"CI"` (default .95). For other models, pass `ci` in `...` to
 #'   [parameters::model_parameters()].
 #' @param quantiles for quantile regression models with several quantiles
