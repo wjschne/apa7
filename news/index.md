@@ -244,6 +244,35 @@
   row for each (for fixest models, with the model’s fixed effects and
   standard errors).
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
+  and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  support regressions pooled after multiple imputation with mice: `mira`
+  objects (from `with(imp, lm(...))` or `with(imp, glm(...))`) and
+  `mipo` objects (from
+  [`mice::pool()`](https://amices.org/mice/reference/pool.html)), which
+  gave an error before. Coefficients are pooled with Rubin’s rules, and
+  each is tested with a *t* test on its own small-sample degrees of
+  freedom (Barnard & Rubin, 1999), shown in a *df* column. Logistic and
+  log-link models show exponentiated coefficients (e.g., *OR*), and
+  `"FMI"` (a new column format) adds each coefficient’s fraction of
+  missing information.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  gives the number of imputed data sets, the pooling rules, the link of
+  `glm` analyses, and *N*, and cites Rubin (1987) and van Buuren and
+  Groothuis-Oudshoorn (2011).
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  gives *R*² and adjusted *R*² pooled with
+  [`mice::pool.r.squared()`](https://amices.org/mice/reference/pool.r.squared.html)
+  (Harel, 2009) for `lm` analyses; mice pools no fit statistics for
+  `glm` analyses, so they give an error that points to comparisons.
+  Lists of models and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  use pooled Wald *F* tests of the added terms
+  ([`mice::D1()`](https://amices.org/mice/reference/D1.html), mice’s
+  default; Li et al., 1991). Only `lm` and `glm` analyses are supported.
+
 ### Table notes and citations
 
 - The notes of

@@ -100,6 +100,14 @@ apa_performance(
 # S3 method for class 'rma'
 apa_performance(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
+# S3 method for class 'mira'
+apa_performance(
+  fit,
+  metrics = c("R2", "R2_adjusted"),
+  column_formats = NULL,
+  labels = NULL
+)
+
 # S3 method for class 'mlm'
 apa_performance(
   fit,
@@ -410,6 +418,16 @@ together, and `"I2_levels"` gives it for each level (Cheung, 2014). The
 defaults are `"k"`, `"QE"`, `"p_QE"`, `"sigma2"`, and `"I2"`, plus
 `"QM"` and `"p_QM"` for meta-regressions.
 
+For regressions fit to data sets imputed with mice (`mira`), `R2` and
+`R2_adjusted` are pooled across the imputed data sets with
+[`mice::pool.r.squared()`](https://amices.org/mice/reference/pool.r.squared.html)
+(Harel, 2009), which pools only `lm` analyses. mice pools no fit
+statistics for `glm` analyses, so they give an error; compare nested
+models with
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+instead, which tests them with pooled Wald tests
+([`mice::D1()`](https://amices.org/mice/reference/D1.html)).
+
 For multivariate linear models (class `mlm`), each outcome gets a row
 (labeled in an Outcome column) with its *R*^2^, adjusted *R*^2^, and
 residual *SD* (`Sigma`), computed from
@@ -541,6 +559,11 @@ Yuan, K.-H., & Bentler, P. M. (2000). Three likelihood-based methods for
 mean and covariance structure analysis with nonnormal missing data.
 *Sociological Methodology, 30*(1), 165–200.
 [doi:10.1111/0081-1750.00078](https://doi.org/10.1111/0081-1750.00078)
+
+Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
+incomplete data sets using multiple imputation. *Journal of Applied
+Statistics, 36*(10), 1109–1118.
+[doi:10.1080/02664760802553000](https://doi.org/10.1080/02664760802553000)
 
 ## Examples
 

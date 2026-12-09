@@ -273,6 +273,36 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'mira'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'mipo'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = FALSE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'mlm'
 apa_parameters(
   fit,
@@ -569,8 +599,10 @@ apa_parameters(
   fixed-effects
   ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html),
   [`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html)),
-  or multivariate linear (`lm(cbind(y1, y2) ~ x)`) models, or a named
-  list of models of the same kind (see `performance_parameters`)
+  pooled after multiple imputation (`mice`: `mira` and `mipo` objects of
+  `lm` and `glm` analyses), or multivariate linear
+  (`lm(cbind(y1, y2) ~ x)`) models, or a named list of models of the
+  same kind (see `performance_parameters`)
 
 - predictor_parameters:
 
@@ -708,11 +740,11 @@ apa_parameters(
 
   for quantile regression
   ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
-  `lavaan`, and generalized estimating equation
-  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html))
-  models, the confidence level of the intervals shown when
-  `predictor_parameters` includes `"CI"` (default .95). For other
-  models, pass `ci` in `...` to
+  `lavaan`, generalized estimating equation
+  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
+  and pooled (`mice`: `mira` and `mipo`) models, the confidence level of
+  the intervals shown when `predictor_parameters` includes `"CI"`
+  (default .95). For other models, pass `ci` in `...` to
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
 
 - correlation_rows:
@@ -866,6 +898,7 @@ of model are:
 | `rq` | *R*^1^ | none | *AIC* |
 | GEE (`geeglm`) | QIC | Wald \\\chi^2\\ of the added terms |  |
 | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \\\Delta R^2\\ | design-based Wald *F* of the added terms | design-based *AIC* |
+| Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \\\Delta R^2\\ (`lm` analyses only) | pooled Wald *F* of the added terms ([`mice::D1()`](https://amices.org/mice/reference/D1.html)) |  |
 | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients |  |
 | Linear fixed-effects models ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html)) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) |  |
 | Fixed-effects GLMs ([`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois`](https://lrberge.github.io/fixest/reference/feglm.html)) | McFadden's pseudo-*R*^2^ | Wald *F* of the added coefficients | *AIC* |
@@ -1135,6 +1168,28 @@ variance component (\\\sigma^2\\) and the multilevel \\I^2\\ (Cheung,
 2014). Random effects with an `~ inner | outer` structure (e.g.,
 correlated outcomes within studies) are not yet supported.
 
+For regressions fit to each data set imputed with mice (a `mira` object,
+from `with(imp, lm(...))` or `with(imp, glm(...))`), coefficients are
+pooled across the imputed data sets with Rubin's rules (with
+[`mice::pool()`](https://amices.org/mice/reference/pool.html)). The
+table has the layout of `lm` or `glm` tables, with exponentiated
+coefficients for logit and log links. Each coefficient is tested with a
+*t* test on its own degrees of freedom, which are adjusted for small
+samples (Barnard & Rubin, 1999), so the *df* are shown in their own
+column. Confidence intervals (`"CI"`, `"Exp_CI"`) use the same *df*. Add
+`"FMI"` to `predictor_parameters` to show each coefficient's fraction of
+missing information. Standardized coefficients are not available.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+gives the number of imputed data sets, the pooling rules, and *N*. A
+pooled object (`mipo`, from
+[`mice::pool()`](https://amices.org/mice/reference/pool.html)) gives the
+same table, but its note cannot name the link of `glm` analyses, so
+exponentiated coefficients are added only with `exponentiate = TRUE`.
+Only `lm` and `glm` analyses are supported. Lists of `mira` objects are
+compared with pooled Wald *F* tests of the terms each model adds to the
+previous one ([`mice::D1()`](https://amices.org/mice/reference/D1.html);
+Li et al., 1991).
+
 For multivariate linear models, fit with
 [`stats::lm()`](https://rdrr.io/r/stats/lm.html) and several outcomes
 (`lm(cbind(y1, y2) ~ x)`, class `mlm`), each outcome's coefficients are
@@ -1393,6 +1448,25 @@ Knapp, G., & Hartung, J. (2003). Improved tests for a random effects
 meta-regression with a single covariate. *Statistics in Medicine,
 22*(17), 2693–2710.
 [doi:10.1002/sim.1482](https://doi.org/10.1002/sim.1482)
+
+Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
+multiple imputation. *Biometrika, 86*(4), 948–955.
+[doi:10.1093/biomet/86.4.948](https://doi.org/10.1093/biomet/86.4.948)
+
+Li, K. H., Raghunathan, T. E., & Rubin, D. B. (1991). Large-sample
+significance levels from multiply imputed data using moment-based
+statistics and an *F* reference distribution. *Journal of the American
+Statistical Association, 86*(416), 1065–1073.
+[doi:10.1080/01621459.1991.10475152](https://doi.org/10.1080/01621459.1991.10475152)
+
+Rubin, D. B. (1987). *Multiple imputation for nonresponse in surveys*.
+Wiley.
+[doi:10.1002/9780470316696](https://doi.org/10.1002/9780470316696)
+
+van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate
+imputation by chained equations in R. *Journal of Statistical Software,
+45*(3), 1–67.
+[doi:10.18637/jss.v045.i03](https://doi.org/10.18637/jss.v045.i03)
 
 Hendricks, W., & Koenker, R. (1992). Hierarchical spline models for
 conditional quantiles and the demand for electricity. *Journal of the

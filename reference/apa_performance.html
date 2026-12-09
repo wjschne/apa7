@@ -49,7 +49,7 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model performance metrics in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 15 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 16 more</small>
       <div class="d-none name"><code>apa_performance.Rd</code></div>
     </div>
 
@@ -152,6 +152,14 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span></span>
 <span><span class="co"># S3 method for class 'rma'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, metrics <span class="op">=</span> <span class="cn">NULL</span>, column_formats <span class="op">=</span> <span class="cn">NULL</span>, labels <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'mira'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"R2_adjusted"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'mlm'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
@@ -425,6 +433,12 @@ their confidence intervals (<code>"sigma2_CI"</code>), with the level as a subsc
 <code>"I2_levels"</code> gives it for each level (Cheung, 2014). The defaults are
 <code>"k"</code>, <code>"QE"</code>, <code>"p_QE"</code>, <code>"sigma2"</code>, and <code>"I2"</code>, plus <code>"QM"</code> and <code>"p_QM"</code>
 for meta-regressions.</p>
+<p>For regressions fit to data sets imputed with mice (<code>mira</code>), <code>R2</code> and
+<code>R2_adjusted</code> are pooled across the imputed data sets with
+<code><a href="https://amices.org/mice/reference/pool.r.squared.html" class="external-link">mice::pool.r.squared()</a></code> (Harel, 2009), which pools only <code>lm</code> analyses.
+mice pools no fit statistics for <code>glm</code> analyses, so they give an error;
+compare nested models with <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> instead, which
+tests them with pooled Wald tests (<code><a href="https://amices.org/mice/reference/D1.html" class="external-link">mice::D1()</a></code>).</p>
 <p>For multivariate linear models (class <code>mlm</code>), each outcome gets a row
 (labeled in an Outcome column) with its <em>R</em>^2^, adjusted <em>R</em>^2^, and
 residual <em>SD</em> (<code>Sigma</code>), computed from <code><a href="https://rdrr.io/r/stats/summary.lm.html" class="external-link">stats::summary.lm()</a></code> for each
@@ -505,6 +519,9 @@ Statistician, 63</em>(4), 366–372. <a href="https://doi.org/10.1198/tast.2009.
 <p>Yuan, K.-H., &amp; Bentler, P. M. (2000). Three likelihood-based methods
 for mean and covariance structure analysis with nonnormal missing data.
 <em>Sociological Methodology, 30</em>(1), 165–200. <a href="https://doi.org/10.1111/0081-1750.00078" class="external-link">doi:10.1111/0081-1750.00078</a></p>
+<p>Harel, O. (2009). The estimation of <em>R</em>^2^ and adjusted <em>R</em>^2^ in
+incomplete data sets using multiple imputation. <em>Journal of Applied
+Statistics, 36</em>(10), 1109–1118. <a href="https://doi.org/10.1080/02664760802553000" class="external-link">doi:10.1080/02664760802553000</a></p>
     </div>
 
     <div class="section level2">

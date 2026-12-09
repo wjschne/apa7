@@ -735,6 +735,7 @@ column_formats()@get_tibble |>
 | Exp_CI | {round(ci \* 100)}% CI for Exp(\*B\*) | {round(ci \* 100)}\\ CI for Exp(\$B\$) |
 | Exp_Coefficient | Exp(\*B\*) | Exp(\$B\$) |
 | F | \*F\* | \$F\$ |
+| FMI | \*FMI\* | \$FMI\$ |
 | g_av | \*g\*~av~ | \$g\_{\text{av}}\$ |
 | g_rm | \*g\*~rm~ | \$g\_{\text{rm}}\$ |
 | g_z | \*g\*~z~ | \$g\_{\text{z}}\$ |
