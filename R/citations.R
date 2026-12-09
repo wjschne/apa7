@@ -139,9 +139,7 @@ bib_entries <- function(path) {
     authors <- field("author")
     last_names <- if (is.na(authors)) character(0) else {
       people <- trimws(strsplit(authors, "\\s+and\\s+")[[1]])
-      vapply(people, \(p) {
-        if (grepl(",", p, fixed = TRUE)) trimws(sub(",.*$", "", p)) else utils::tail(strsplit(p, "\\s+")[[1]], 1)
-      }, character(1), USE.NAMES = FALSE)
+      vapply(people, bib_last_name, character(1), USE.NAMES = FALSE)
     }
     year <- field("year")
     if (is.na(year)) {
@@ -155,6 +153,32 @@ bib_entries <- function(path) {
     entries[[key]] <- list(authors = last_names, year = year)
   }
   entries
+}
+
+#' The last name of one person in a BibTeX author field, with its particle
+#' (e.g., "van Buuren")
+#'
+#' Reads "Last, First", "First Last", and biblatex's extended name format
+#' ("family=Buuren, given=Stef, prefix=van, useprefix=true"), which Better
+#' BibTeX writes for names with particles.
+#' @param p one person, with braces removed
+#' @keywords internal
+#' @noRd
+bib_last_name <- function(p) {
+  if (grepl("(^|,)\\s*family\\s*=", p)) {
+    parts <- trimws(strsplit(p, ",", fixed = TRUE)[[1]])
+    value <- function(name) {
+      hit <- grep(paste0("^", name, "\\s*="), parts, value = TRUE)
+      if (length(hit) == 0) NA_character_ else trimws(sub("^[^=]*=", "", hit[1]))
+    }
+    family <- value("family")
+    prefix <- value("prefix")
+    return(if (is.na(prefix)) family else paste(prefix, family))
+  }
+  if (grepl(",", p, fixed = TRUE)) {
+    return(trimws(sub(",.*$", "", p)))
+  }
+  utils::tail(strsplit(p, "\\s+")[[1]], 1)
 }
 
 #' Entries of apa7's BibTeX file (read once per session)

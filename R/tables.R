@@ -2599,6 +2599,9 @@ apa_performance_comparison <- function(
   is_mice <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "mira")))
   if (is_mice) {
     rlang::check_installed("mice", reason = "for comparisons of pooled models after multiple imputation.")
+    # mice::D1() needs mitml; the tests are computed where errors give empty
+    # cells, so a missing package is reported here
+    rlang::check_installed("mitml", reason = "for pooled Wald tests (mice::D1()).")
     purrr::walk(models, mice_first_analysis)
     mice_lm <- mice_lm_analyses(models)
     mice_fit <- if (mice_lm) c("R2", "deltaR2")

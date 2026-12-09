@@ -95,6 +95,7 @@ test_that("pooled R2 matches mice::pool.r.squared(), and glm analyses give an er
 
 test_that("pooled models are compared with pooled Wald tests (D1)", {
   skip_if_not_installed("mice")
+  skip_if_not_installed("mitml")
   imp <- mice_imputations()
   f0 <- with(imp, lm(chl ~ age))
   f1 <- with(imp, lm(chl ~ age + bmi))
@@ -125,6 +126,7 @@ test_that("pooled models are compared with pooled Wald tests (D1)", {
 
 test_that("terms with spaces are kept (parameters drops them from pooled models)", {
   skip_if_not_installed("mice")
+  skip_if_not_installed("mitml")
   d <- mice::nhanes2
   names(d)[names(d) == "bmi"] <- "body mass"
   imp <- mice::mice(d, m = 3, seed = 1, printFlag = FALSE)

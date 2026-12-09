@@ -118,6 +118,14 @@ test_that("several keys are cited together, all as keys or all as text", {
   )
 })
 
+test_that("names with particles keep them, in either name format", {
+  expect_equal(apa7:::bib_last_name("family=Buuren, given=Stef, prefix=van, useprefix=true"), "van Buuren")
+  expect_equal(apa7:::bib_last_name("family=Groothuis-Oudshoorn, given=Karin"), "Groothuis-Oudshoorn")
+  expect_equal(apa7:::bib_last_name("van Buuren, Stef"), "van Buuren")
+  expect_equal(apa7:::bib_last_name("Donald B. Rubin"), "Rubin")
+  expect_equal(apa7:::bib_entries(apa7_bib())$vanbuurenMiceMultivariateImputation2011$authors, c("van Buuren", "Groothuis-Oudshoorn"))
+})
+
 test_that("republished works are cited with the original and published years", {
   dir <- withr::local_tempdir()
   bib <- file.path(dir, "refs.bib")

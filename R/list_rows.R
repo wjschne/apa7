@@ -79,6 +79,9 @@ list_row_defaults <- function(models) {
   # of the added terms, and pooled R2 for lm analyses (mice pools no fit
   # statistics for glm analyses)
   if (all_of_class("mira")) {
+    # mice::D1() needs mitml; errors in the tests give empty cells, so a
+    # missing package is reported here
+    rlang::check_installed("mitml", reason = "for pooled Wald tests (mice::D1()).")
     fit <- if (mice_lm_analyses(models)) c("R2", "deltaR2") else character(0)
     return(list(fit = fit, test = "mice", extra = character(0)))
   }
