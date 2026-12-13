@@ -514,7 +514,7 @@ apa_anova.merMod <- function(
 apa_anova.default <- function(fit, ...) {
   cli::cli_abort(c(
     "{.fn apa_anova} does not support objects of class {.cls {class(fit)}}.",
-    i = "Supported objects are {.cls aov} and {.cls lm} models, repeated-measures {.cls aov} models, afex models, linear mixed models (lme4 and lmerTest), multivariate models ({.cls manova} and {.cls mlm}), and ANOVA tables from {.fn stats::anova}, {.fn car::Anova}, or lmerTest."
+    i = "Supported objects are {.cls aov} and {.cls lm} models, repeated-measures {.cls aov} models, afex models, linear mixed models (lme4 and lmerTest), survey-weighted models ({.cls svyglm}), multivariate models ({.cls manova} and {.cls mlm}), and ANOVA tables from {.fn stats::anova}, {.fn car::Anova}, or lmerTest."
   ))
 }
 
@@ -610,7 +610,11 @@ mixed_df_method <- function(tab) {
   NA_character_
 }
 
-#' ANOVA table of a linear mixed model from an lmerTest ANOVA table
+#' ANOVA table of a linear mixed model from an lmerTest ANOVA table (or of
+#' another model with F tests on their own denominator degrees of freedom,
+#' in the same form)
+#' @param mixed whether the note describes the tests of a mixed model
+#' @param model_sentences sentences that begin the note, or NULL
 #' @keywords internal
 #' @noRd
 apa_anova_mixed <- function(
@@ -624,7 +628,9 @@ apa_anova_mixed <- function(
   bolded,
   column_formats,
   ss_type = NA,
-  df_method = NA
+  df_method = NA,
+  mixed = TRUE,
+  model_sentences = NULL
 ) {
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -717,9 +723,10 @@ apa_anova_mixed <- function(
     abbreviations = attr(d_new, "apa_note", exact = TRUE)$abbreviations,
     starred = anova_marked(starred, anova_parameters),
     bolded = anova_marked(bolded, anova_parameters),
-    mixed = TRUE,
+    mixed = mixed,
     df_method = df_method,
-    effect_size_header = if (is.na(es_col)) NULL else column_formats[[es_col]]@header
+    effect_size_header = if (is.na(es_col)) NULL else column_formats[[es_col]]@header,
+    model_sentences = model_sentences
   )
 
   as_apa7_tbl(d_new)

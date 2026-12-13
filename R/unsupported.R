@@ -152,7 +152,8 @@ checked_model_classes <- list(
     # glm models reach the lm method, which stops with its own error
     lm = c("lm", "aov", "glm", "negbin"),
     merMod = c("lmerMod", "lmerModLmerTest", "glmerMod"),
-    mlm = c("mlm", "manova")
+    mlm = c("mlm", "manova"),
+    svyglm = c("svyglm", "svrepglm")
   )
 )
 

@@ -621,6 +621,23 @@ apa_parameters(
   apa_flextable(note = TRUE)
 ```
 
+A coefficient table shows a separate row for each level of a factor. To test whether a factor matters as a whole (e.g., school type, with elementary, middle, and high schools), `apa_anova` gives a design-based Wald *F* test of each term, on the design's degrees of freedom:
+
+```{r}
+#| label: tbl-survey-anova
+#| tbl-cap: "Design-Based Tests of the Predictors of School Academic Performance"
+fit_survey_type <- survey::svyglm(api00 ~ ell + meals + stype, design = design_schools)
+apa_anova(
+  fit_survey_type,
+  labels = c(
+    ell = "English learners (%)",
+    meals = "Free or reduced-price meals (%)",
+    stype = "School type"
+  )
+) |>
+  apa_flextable(note = TRUE)
+```
+
 # Missing Data and Multiple Imputation
 
 When data are missing, deleting incomplete cases wastes information and can bias the estimates. Multiple imputation fills in each missing value several times, analyzes each completed data set, and pools the results with Rubin's rules [@rubinMultipleImputationNonresponse1987]. The `nhanes2` data in the mice package [@vanbuurenMiceMultivariateImputation2011] have 25 adults' age group, body mass index, hypertension, and cholesterol, with 27 values missing. Here, each missing value is imputed 20 times, cholesterol is regressed on age group and body mass index in each completed data set (`with(imp, lm(...))`), and `apa_parameters` pools the coefficients:

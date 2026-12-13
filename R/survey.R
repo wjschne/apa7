@@ -129,6 +129,107 @@ apa_performance.svyglm <- function(
   format_performance(svy_performance(fit), metrics, column_formats)
 }
 
+# Design-based tests of each term ----
+
+#' @details
+#' For survey-weighted generalized linear models (`survey::svyglm`), each
+#' term is tested with a design-based Wald *F* test, from [car::Anova()]
+#' with `test.statistic = "F"`, which uses the design-based covariance
+#' matrix of the coefficients and the design's degrees of freedom (the
+#' same tests as `survey::regTermTest()`). Factors with several levels get
+#' one test. Tests are Type II by default (each term adjusted for the terms
+#' that do not contain it), or Type III with `type = 3`. The table shows each
+#' term's degrees of freedom (*df*~effect~, *df*~error~), *F*, and *p*.
+#' Sums of squares and effect sizes are not defined for weighted
+#' design-based tests, so they are not shown. ANOVA tables from `anova()` or
+#' `car::Anova()` of an `lm` fit to the same data would ignore the design.
+#' @references
+#' Lumley, T. (2004). Analysis of complex survey samples. *Journal of
+#' Statistical Software, 9*(8), 1--19. \doi{10.18637/jss.v009.i08}
+#' @export
+#' @rdname apa_anova
+#' @examples
+#' # Design-based tests of each term of a survey-weighted regression
+#' if (requireNamespace("survey", quietly = TRUE) &&
+#'   requireNamespace("car", quietly = TRUE)) {
+#'   data(api, package = "survey")
+#'   design <- survey::svydesign(
+#'     id = ~1,
+#'     strata = ~stype,
+#'     weights = ~pw,
+#'     fpc = ~fpc,
+#'     data = apistrat
+#'   )
+#'   survey::svyglm(api00 ~ ell + meals + stype, design = design) |>
+#'     apa_anova()
+#' }
+apa_anova.svyglm <- function(
+  fit,
+  anova_parameters = mixed_anova_parameters,
+  effect_size = NULL,
+  partial = TRUE,
+  generalized = FALSE,
+  type = NULL,
+  ci = 0.95,
+  residual_label = "Error",
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_anova", "svyglm")
+  rlang::check_installed("survey", reason = "for tests of survey-weighted models.")
+  rlang::check_installed("car", reason = "for design-based tests of each term.")
+  if (!is.null(effect_size)) {
+    cli::cli_abort(c(
+      "Effect sizes are not available for survey-weighted models.",
+      i = "Their design-based tests have no sums of squares to compute them from."
+    ))
+  }
+  type <- if (is.null(type)) 2L else anova_ss_type(type)
+  if (!type %in% c(2L, 3L)) {
+    cli::cli_abort(c(
+      "Survey-weighted models are tested with Type II or Type III tests.",
+      i = "Use {.code type = 2} (default) or {.code type = 3}."
+    ))
+  }
+  # survey's methods refit the model from its call, which names svyglm()
+  # without the namespace
+  if (is.call(fit$call) && identical(fit$call[[1]], quote(svyglm))) {
+    fit$call[[1]] <- quote(survey::svyglm)
+  }
+  tab <- as.data.frame(car::Anova(fit, type = type, test.statistic = "F"))
+  residual <- rownames(tab) == "Residuals"
+  df_error <- if (any(residual)) tab$Df[residual][1] else fit$df.residual
+  tab <- tab[!residual & rownames(tab) != "(Intercept)", , drop = FALSE]
+  # In the form of an lmerTest ANOVA table, for apa_anova_mixed()
+  tab <- data.frame(
+    `Sum Sq` = NA_real_,
+    `Mean Sq` = NA_real_,
+    NumDF = tab$Df,
+    DenDF = df_error,
+    `F value` = tab$F,
+    `Pr(>F)` = tab[["Pr(>F)"]],
+    row.names = rownames(tab),
+    check.names = FALSE
+  )
+  apa_anova_mixed(
+    tab,
+    anova_parameters = anova_parameters,
+    effect_size = NULL,
+    partial = partial,
+    generalized = generalized,
+    ci = ci,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    mixed = FALSE,
+    model_sentences = svy_anova_sentences(fit, type)
+  )
+}
+
 #' R2 (or Nagelkerke's pseudo-R2) and design-based AIC of a survey-weighted
 #' GLM
 #' @keywords internal
@@ -211,6 +312,49 @@ svy_note_sentences <- function(fit) {
     ),
     svy_design_sentence(design),
     paste0(svy_se_text(design), ", and *t* tests use the design's degrees of freedom."),
+    svy_n_sentence(fit, design)
+  )
+}
+
+#' Note sentences of the design-based tests of each term of a
+#' survey-weighted GLM
+#' @param type 2 or 3
+#' @keywords internal
+#' @noRd
+svy_anova_sentences <- function(fit, type) {
+  fam <- stats::family(fit)
+  model <- if (fam$family == "gaussian" && fam$link == "identity") {
+    "a survey-weighted linear regression"
+  } else {
+    paste0(
+      "a survey-weighted generalized linear model with a ",
+      fam$family,
+      " family and a ",
+      link_name(fam$link),
+      " link"
+    )
+  }
+  design <- fit$survey.design
+  c(
+    paste0(
+      "*F* tests are design-based Wald tests of each term (Type ",
+      c("I", "II", "III")[type],
+      ") of ",
+      model,
+      ", fit with the survey package ",
+      cite("lumleyAnalysisComplexSurvey2004"),
+      "."
+    ),
+    svy_design_sentence(design),
+    paste0(
+      "The tests use the ",
+      if (inherits(design, "svyrep.design")) {
+        sub("^Standard errors are from ", "covariances of the coefficients from ", svy_se_text(design))
+      } else {
+        "design-based (Taylor series linearization) covariances of the coefficients"
+      },
+      " and the design's degrees of freedom."
+    ),
     svy_n_sentence(fit, design)
   )
 }
