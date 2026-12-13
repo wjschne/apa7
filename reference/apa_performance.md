@@ -172,6 +172,9 @@ apa_performance(
   labels = NULL
 )
 
+# S3 method for class 'svyolr'
+apa_performance(fit, metrics = "R2", column_formats = NULL, labels = NULL)
+
 # S3 method for class 'svyglm'
 apa_performance(
   fit,
@@ -466,6 +469,12 @@ For robust regression models fit with
 models are compared with robust Wald tests in
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
 and `rlm` models without tests.
+
+For survey-weighted ordinal regression models
+([`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html)), `R2`
+is McFadden's pseudo-*R*^2^, computed from the weighted deviances of the
+model and of a model with only the thresholds, refit to the same design.
+These models have no likelihood, so there is no *AIC* or *BIC*.
 
 For survey-weighted generalized linear models
 ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)), `R2`

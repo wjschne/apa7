@@ -193,6 +193,23 @@ apa_anova(
   ...,
   labels = NULL
 )
+
+# S3 method for class 'svyolr'
+apa_anova(
+  fit,
+  anova_parameters = mixed_anova_parameters,
+  effect_size = NULL,
+  partial = TRUE,
+  generalized = FALSE,
+  type = NULL,
+  ci = 0.95,
+  residual_label = "Error",
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  ...,
+  labels = NULL
+)
 ```
 
 ## Arguments

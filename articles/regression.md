@@ -1366,6 +1366,41 @@ Table 34
 
 Design-Based Tests of the Predictors of School Academic Performance
 
+Ordinal outcomes, such as rating-scale items or categories of a
+percentage, are fit with
+[`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html). The
+coefficients are shown with cumulative odds ratios and the thresholds,
+as for ordinal models without weights. Here, schools are grouped by the
+percentage of students eligible for subsidized meals:
+
+``` r
+
+design_schools <- update(
+  design_schools,
+  meals_group = cut(meals, c(0, 25, 50, 75, 100), include.lowest = TRUE)
+)
+fit_survey_ordinal <- survey::svyolr(meals_group ~ avg.ed + ell, design = design_schools)
+apa_parameters(
+  fit_survey_ordinal,
+  labels = c(avg.ed = "Parents' average education", ell = "English learners (%)")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | B | SE | OR | t(195) | p |
+|----|----|----|----|----|----|
+| Parents’ average education |  −3.27 | 0.51 | 0.04 | −6.46 | \<.001 |
+| English learners (%) |   0.04 | 0.01 | 1.04 |  3.33 |  .001 |
+| \[0,25\] \| (25,50\] | −10.26 | 1.71 |  |  |  |
+| (25,50\] \| (50,75\] |  −7.73 | 1.57 |  |  |  |
+| (50,75\] \| (75,100\] |  −5.32 | 1.45 |  |  |  |
+| Note. Estimates are from a survey-weighted ordinal (proportional odds) logistic regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). Thresholds (cutpoints) are on the logit scale and are not tested. The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. Standard errors are design-based (Taylor series linearization) estimates, and t tests use the design’s degrees of freedom. N = 200 (sum of weights = 6,194). OR = cumulative odds ratio. |  |  |  |  |  |
+
+Table 35
+
+Survey-Weighted Ordinal Regression of the Percentage of Students
+Eligible for Subsidized Meals
+
 ## Missing Data and Multiple Imputation
 
 When data are missing, deleting incomplete cases wastes information and
@@ -1391,13 +1426,13 @@ apa_parameters(fit_mice, labels = labels_nhanes) |>
 
 | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|
-| Constant |  4.18 | 68.53 | 0.06 |  9.61 | .95 |
-| Age–40-59 | 41.43 | 20.46 | 2.02 | 11.08 | .07 |
-| Age–60-99 | 65.63 | 22.92 | 2.86 |  9.97 | .02 |
-| Body mass index |  6.10 |  2.31 | 2.64 | 10.12 | .02 |
+| Constant | 21.82 | 64.21 | 0.34 | 12.30 | .74 |
+| Age–40-59 | 39.42 | 20.54 | 1.92 | 12.00 | .08 |
+| Age–60-99 | 54.51 | 23.64 | 2.31 | 10.14 | .04 |
+| Body mass index |  5.52 |  2.20 | 2.51 | 12.56 | .03 |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. |  |  |  |  |  |
 
-Table 35
+Table 36
 
 Regression of Cholesterol on Age and Body Mass Index, Pooled Across 20
 Imputed Data Sets
@@ -1433,22 +1468,22 @@ apa_parameters(
 | Model | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|----|
 | Model 1 |  |  |  |  |  |  |
-|  | Constant | 179.34    | 13.78 | 13.01 | 12.44 | \<.001 |
-|  | Age–40-59 |  20.64    | 21.65 |  0.95 | 13.99 |  .36  |
-|  | Age–60-99 |  40.21    | 23.10 |  1.74 | 13.49 |  .10  |
-|  | R2 |    .17    |  |  |  |  |
-|  | F(2, 17.78) |   1.67    |  |  |  |  |
+|  | Constant | 179.85    | 14.59 | 12.33 | 10.86 | \<.001 |
+|  | Age–40-59 |  21.81    | 21.82 |  1.00 | 13.71 |  .34  |
+|  | Age–60-99 |  32.60    | 24.23 |  1.35 | 12.00 |  .20  |
+|  | R2 |    .14    |  |  |  |  |
+|  | F(2, 16.98) |   1.13    |  |  |  |  |
 | Model 2 |  |  |  |  |  |  |
-|  | Constant |   4.18    | 68.53 |  0.06 |  9.61 |  .95  |
-|  | Age–40-59 |  41.43    | 20.46 |  2.02 | 11.08 |  .07  |
-|  | Age–60-99 |  65.63    | 22.92 |  2.86 |  9.97 |  .02  |
-|  | Body mass index |   6.10    |  2.31 |  2.64 | 10.12 |  .02  |
-|  | R2 |    .49    |  |  |  |  |
-|  | ΔR2 |    .32    |  |  |  |  |
-|  | F(1, 11.19) |   6.98\* |  |  |  |  |
+|  | Constant |  21.82    | 64.21 |  0.34 | 12.30 |  .74  |
+|  | Age–40-59 |  39.42    | 20.54 |  1.92 | 12.00 |  .08  |
+|  | Age–60-99 |  54.51    | 23.64 |  2.31 | 10.14 |  .04  |
+|  | Body mass index |   5.52    |  2.20 |  2.51 | 12.56 |  .03  |
+|  | R2 |    .42    |  |  |  |  |
+|  | ΔR2 |    .28    |  |  |  |  |
+|  | F(1, 14.20) |   6.29\* |  |  |  |  |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. R2 = proportion of variance explained, pooled across imputed data sets ([Harel,](#ref-harelEstimationR2Adjusted2009)[ ](#ref-harelEstimationR2Adjusted2009)[2009](#ref-harelEstimationR2Adjusted2009)); ΔR2 = change in R2; F = pooled Wald test ([Li](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[et](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[al.,](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[1991](#ref-liLargesampleSignificanceLevels1991)) of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 36
+Table 37
 
 Hierarchical Regression of Cholesterol, Pooled Across 20 Imputed Data
 Sets
@@ -1505,7 +1540,7 @@ apa_parameters(fit_iv, labels = labels_iv) |>
 | South–Yes | −0.14 | 0.03 | −4.19 | \<.001 |
 | Note. Estimates are from two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[et](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[al.,](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[2026](#ref-foxIvregInstrumentalVariablesRegression2026)). Education (years) was instrumented by living near a four-year college. N = 3,010. |  |  |  |  |
 
-Table 37
+Table 38
 
 Two-Stage Least Squares Regression of Log Wages on Education
 
@@ -1531,7 +1566,7 @@ apa_performance(fit_iv) |>
 | Wu–Hausman (F) |  1.30 | 1, 3,004 |  .25  |
 | Note. Weak instruments = first-stage F test of the excluded instruments for each instrumented predictor, whose small values mean weak instruments ([Stock](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[&](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[Yogo,](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[2005](#ref-stockTestingWeakInstruments2005)); Wu–Hausman = test of whether the instrumented predictors are endogenous (if they are not, ordinary least squares estimates are consistent and more precise). |  |  |  |
 
-Table 38
+Table 39
 
 Tests of the Instrument
 
@@ -1555,7 +1590,7 @@ apa_parameters(fit_iv, stage = "first", labels = labels_iv) |>
 |  South–Yes | −0.58 | 0.08 |  −7.61 | \<.001 |
 | Note. Estimates are from the first stage of a two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[et](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[al.,](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[2026](#ref-foxIvregInstrumentalVariablesRegression2026)): the regression of Education (years) on the excluded instrument (living near a four-year college) and the other predictors. N = 3,010. |  |  |  |  |
 
-Table 39
+Table 40
 
 First-Stage Regression of Education
 
@@ -1605,7 +1640,7 @@ apa_parameters(fit_fe, labels = labels_star) |>
 | Teacher experience (years) | 0.32 | 0.14 | 2.31 |  .02  |
 | Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[et](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[al.,](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[2026](#ref-bergeFastUserfriendlyEconometrics2026)). Standard errors are clustered by school (79 clusters). N = 5,769. |  |  |  |  |
 
-Table 40
+Table 41
 
 Fixed-Effects Regression of Kindergarten Reading Scores on Class Type
 
@@ -1667,7 +1702,7 @@ apa_parameters(
 |  | F(1, 78) | 5.31\*   |  |  |  |  |
 | Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[et](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[al.,](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[2026](#ref-bergeFastUserfriendlyEconometrics2026)). Standard errors are clustered by school (79 clusters). N = 5,769. R2within = variance within the fixed-effect groups explained by the predictors; F = Wald test of the change in fit from the previous model (for the first model, from a model with only the fixed effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 41
+Table 42
 
 Hierarchical Fixed-Effects Regression of Kindergarten Reading Scores
 
@@ -1702,7 +1737,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 42
+Table 43
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -1729,7 +1764,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 43
+Table 44
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -1750,7 +1785,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 44
+Table 45
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -1855,7 +1890,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 45
+Table 46
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -1886,7 +1921,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 46
+Table 47
 
 Logistic Regression With a Generated Note
 

@@ -426,6 +426,22 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'svyolr'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  thresholds = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'coxph'
 apa_parameters(
   fit,
@@ -593,7 +609,8 @@ apa_parameters(
   generalized estimating equations
   ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
   survey-weighted
-  ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)),
+  ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html),
+  [`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html)),
   instrumental-variable
   ([`ivreg::ivreg`](https://zeileis.github.io/ivreg/reference/ivreg.html)),
   fixed-effects
@@ -742,9 +759,11 @@ apa_parameters(
   ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
   `lavaan`, generalized estimating equation
   ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
-  and pooled (`mice`: `mira` and `mipo`) models, the confidence level of
-  the intervals shown when `predictor_parameters` includes `"CI"`
-  (default .95). For other models, pass `ci` in `...` to
+  survey-weighted ordinal
+  ([`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html)), and
+  pooled (`mice`: `mira` and `mipo`) models, the confidence level of the
+  intervals shown when `predictor_parameters` includes `"CI"` (default
+  .95). For other models, pass `ci` in `...` to
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
 
 - correlation_rows:
@@ -898,6 +917,7 @@ of model are:
 | `rq` | *R*^1^ | none | *AIC* |
 | GEE (`geeglm`) | QIC | Wald \\\chi^2\\ of the added terms |  |
 | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \\\Delta R^2\\ | design-based Wald *F* of the added terms | design-based *AIC* |
+| Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms |  |
 | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \\\Delta R^2\\ (`lm` analyses only) | pooled Wald *F* of the added terms ([`mice::D1()`](https://amices.org/mice/reference/D1.html)) |  |
 | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients |  |
 | Linear fixed-effects models ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html)) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) |  |
@@ -1278,6 +1298,22 @@ weighted model. Lists of models are compared with design-based Wald *F*
 tests of the terms each model adds to the previous one (from
 [`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)),
 because survey-weighted models have no likelihood.
+
+For survey-weighted ordinal regression models
+([`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html),
+cumulative link models such as proportional odds logistic regression),
+coefficients and thresholds are shown as for `polr` models, with
+cumulative odds ratios (*OR*) for a logit link and threshold rows that
+show only the estimate, its standard error, and its confidence interval.
+The estimates and their design-based standard errors come from
+`summary(fit)`, and coefficients are tested with *t* tests on the
+design's degrees of freedom (the `parameters` package does not compute
+these tests correctly for `svyolr` models).
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+describes the design as for `svyglm` models.
+[`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+tests each term, and lists of models are compared with design-based Wald
+*F* tests of the added terms.
 
 For Cox proportional hazards models
 ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)),

@@ -219,7 +219,15 @@
   several levels get one test. Before,
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
   gave these models the table of `lm` models (with a warning), whose
-  tests ignored the design.
+  tests ignored the design. Survey-weighted ordinal regressions
+  ([`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html)) are
+  supported too: coefficients with cumulative odds ratios and thresholds
+  as for `polr` models, *t* tests on the design’s degrees of freedom
+  (from [`summary()`](https://rdrr.io/r/base/summary.html), because
+  `parameters` computes them incorrectly for these models), McFadden’s
+  pseudo-*R*² from the weighted deviances, tests of each term in
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
+  and Wald *F* comparisons.
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
@@ -397,6 +405,12 @@
   [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
   with labels set by `apa7_defaults(labels = )` showed “Gross Gross hp”,
   because the second pass labeled the “hp” in the label.
+- Labels apply to variables whose names have periods or underscores
+  (e.g.,
+  `labels = c(avg.ed = "Parents' education", read_comp = "Reading")`) in
+  the terms of model tables. Before, these variables kept their
+  formatted names (“Avg ed”, “Read comp”), because parameters writes
+  such names with spaces in model terms.
 - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   gives an error for models that
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)

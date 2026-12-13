@@ -3627,11 +3627,96 @@
 </figure>
 </div>
 </div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>Ordinal outcomes, such as rating-scale items or categories of a percentage, are fit with <code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr</a></code>. The coefficients are shown with cumulative odds ratios and the thresholds, as for ordinal models without weights. Here, schools are grouped by the percentage of students eligible for subsidized meals:</p>
+</div>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">design_schools</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span></span>
+<span>  <span class="va">design_schools</span>,</span>
+<span>  meals_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">meals</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">25</span>, <span class="fl">50</span>, <span class="fl">75</span>, <span class="fl">100</span><span class="op">)</span>, include.lowest <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fit_survey_ordinal</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">svyolr</a></span><span class="op">(</span><span class="va">meals_group</span> <span class="op">~</span> <span class="va">avg.ed</span> <span class="op">+</span> <span class="va">ell</span>, design <span class="op">=</span> <span class="va">design_schools</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
+<span>  <span class="va">fit_survey_ordinal</span>,</span>
+<span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>avg.ed <span class="op">=</span> <span class="st">"Parents' average education"</span>, ell <span class="op">=</span> <span class="st">"English learners (%)"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-survey-ordinal" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-survey-ordinal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 35</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Survey-Weighted Ordinal Regression of the Percentage of Students Eligible for Subsidized Meals</p>
+</div>
+</figcaption><div aria-describedby="tbl-survey-ordinal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-2f069063{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 255, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-c6ac6ed3{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:12pt;padding-right:9pt;line-height: 1.442;background-color:transparent;}.cl-05e33909{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:11.5pt;padding-right:8.5pt;line-height: 1.442;background-color:transparent;}.cl-11e77258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:10.8pt;padding-right:7.8pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-5fa1eb82{width:2.987in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53edb8ce{width:0.853in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a9112f44{width:0.596in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bc1e62fb{width:0.744in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b95cb0e1{width:0.725in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f572259b{width:2.987in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bb6b974a{width:0.853in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6876537e{width:0.596in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7bf1eced{width:0.744in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9c452f00{width:0.725in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fccb404c{width:2.987in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7b7b92e5{width:0.853in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f43ebe61{width:0.596in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-136857e8{width:0.744in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9d634de9{width:0.725in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1cea14fc{width:2.987in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3d43d2ba{width:0.853in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0bfb2d45{width:0.596in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c012b7cd{width:0.744in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-70458fce{width:0.725in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-5fa1eb82"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-53edb8ce"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-a9112f44"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-a9112f44"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">OR</span></p></th>
+<th class="cl-bc1e62fb"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">t</span><span class="cl-cbf2dfd9">(195)</span></p></th>
+<th class="cl-b95cb0e1"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f572259b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Parents’</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">average</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">education</span></p></td>
+<td class="cl-bb6b974a"><p class="cl-c6ac6ed3"><span class="cl-cbf2dfd9"> −3.27</span></p></td>
+<td class="cl-6876537e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.51</span></p></td>
+<td class="cl-6876537e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.04</span></p></td>
+<td class="cl-7bf1eced"><p class="cl-05e33909"><span class="cl-cbf2dfd9">−6.46</span></p></td>
+<td class="cl-9c452f00"><p class="cl-11e77258"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f572259b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">English</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">learners</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(%)</span></p></td>
+<td class="cl-bb6b974a"><p class="cl-c6ac6ed3"><span class="cl-cbf2dfd9">  0.04</span></p></td>
+<td class="cl-6876537e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.01</span></p></td>
+<td class="cl-6876537e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.04</span></p></td>
+<td class="cl-7bf1eced"><p class="cl-05e33909"><span class="cl-cbf2dfd9"> 3.33</span></p></td>
+<td class="cl-9c452f00"><p class="cl-11e77258"><span class="cl-cbf2dfd9"> .001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f572259b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">[0,25]</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">|</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(25,50]</span></p></td>
+<td class="cl-bb6b974a"><p class="cl-c6ac6ed3"><span class="cl-cbf2dfd9">−10.26</span></p></td>
+<td class="cl-6876537e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.71</span></p></td>
+<td class="cl-6876537e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-7bf1eced"><p class="cl-05e33909"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9c452f00"><p class="cl-11e77258"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f572259b"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">(25,50]</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">|</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(50,75]</span></p></td>
+<td class="cl-bb6b974a"><p class="cl-c6ac6ed3"><span class="cl-cbf2dfd9"> −7.73</span></p></td>
+<td class="cl-6876537e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.57</span></p></td>
+<td class="cl-6876537e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-7bf1eced"><p class="cl-05e33909"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9c452f00"><p class="cl-11e77258"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-fccb404c"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">(50,75]</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">|</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(75,100]</span></p></td>
+<td class="cl-7b7b92e5"><p class="cl-c6ac6ed3"><span class="cl-cbf2dfd9"> −5.32</span></p></td>
+<td class="cl-f43ebe61"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.45</span></p></td>
+<td class="cl-f43ebe61"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-136857e8"><p class="cl-05e33909"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9d634de9"><p class="cl-11e77258"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="6" class="cl-1cea14fc"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Estimates</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">from</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">a</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">survey-weighted</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">ordinal</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(proportional</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">odds)</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">logistic</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">regression,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">fit</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">with</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">survey</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">package</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><a href="#ref-lumleyAnalysisComplexSurvey2004"><span class="cl-2f069063">Lumley,</span></a><a href="#ref-lumleyAnalysisComplexSurvey2004"><span class="cl-2f069063"> </span></a><a href="#ref-lumleyAnalysisComplexSurvey2004"><span class="cl-2f069063">2004</span></a><span class="cl-cbf2dfd9">)</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Thresholds</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(cutpoints)</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">on</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">logit</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">scale</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">and</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">not</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">tested.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">The</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">survey</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">design</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">had</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">3</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">strata,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">independently</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">sampled</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">units,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">sampling</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">weights,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">and</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">a</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">finite</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">population</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">correction.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Standard</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">errors</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">design-based</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(Taylor</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">series</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">linearization)</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">estimates,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">and</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">t</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">tests</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">use</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">design’s</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">degrees</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">freedom.</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">N</span><span class="cl-cbf2dfd9"> = 200</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(sum</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">weights = 6,194).</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">OR</span><span class="cl-cbf2dfd9"> = cumulative</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">odds</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">ratio.</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
 </section><section class="section level2"><h2 id="missing-data-and-multiple-imputation">Missing Data and Multiple Imputation<a class="anchor" aria-label="anchor" href="#missing-data-and-multiple-imputation"></a>
 </h2>
 <p>When data are missing, deleting incomplete cases wastes information and can bias the estimates. Multiple imputation fills in each missing value several times, analyzes each completed data set, and pools the results with Rubin’s rules <span class="citation" data-cites="rubinMultipleImputationNonresponse1987">(<a href="#ref-rubinMultipleImputationNonresponse1987" role="doc-biblioref">Rubin, 1987</a>)</span>. The <code>nhanes2</code> data in the mice package <span class="citation" data-cites="vanbuurenMiceMultivariateImputation2011">(<a href="#ref-vanbuurenMiceMultivariateImputation2011" role="doc-biblioref">van Buuren &amp; Groothuis-Oudshoorn, 2011</a>)</span> have 25 adults’ age group, body mass index, hypertension, and cholesterol, with 27 values missing. Here, each missing value is imputed 20 times, cholesterol is regressed on age group and body mass index in each completed data set (<code>with(imp, lm(...))</code>), and <code>apa_parameters</code> pools the coefficients:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">imp_nhanes</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="fu">mice</span><span class="fu">::</span><span class="va"><a href="https://amices.org/mice/reference/nhanes2.html" class="external-link">nhanes2</a></span>, m <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">labels_nhanes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>age <span class="op">=</span> <span class="st">"Age"</span>, bmi <span class="op">=</span> <span class="st">"Body mass index"</span>, chl <span class="op">=</span> <span class="st">"Cholesterol"</span><span class="op">)</span></span>
 <span><span class="va">fit_mice</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">imp_nhanes</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">chl</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">bmi</span><span class="op">)</span><span class="op">)</span></span>
@@ -3639,7 +3724,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-mice" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mice-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 35</p>
+<p>Table 36</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Regression of Cholesterol on Age and Body Mass Index, Pooled Across 20 Imputed Data Sets</p>
@@ -3647,7 +3732,7 @@
 </figcaption><div aria-describedby="tbl-mice-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <div class="tabwid tabwid_left">
-<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-2f069063{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 255, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-66eecee4{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:17.5pt;padding-right:14.5pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-942f4bee{width:2.424in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ca603588{width:0.913in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d0e3d852{width:0.75in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53a8ffbe{width:0.588in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9ca51e5a{width:2.424in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e9937a93{width:0.913in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fbd7425b{width:0.75in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-458cc13f{width:0.588in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-87afc0bd{width:2.424in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7f72c927{width:0.913in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-aca059aa{width:0.75in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ea9ff5a6{width:0.588in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ac3b1787{width:2.424in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53ad2ce1{width:0.913in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7b364c91{width:0.75in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-86bd2fbd{width:0.588in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-2f069063{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 255, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-66eecee4{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:17.5pt;padding-right:14.5pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-942f4bee{width:2.424in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ca603588{width:0.913in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d0e3d852{width:0.75in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53a8ffbe{width:0.588in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9ca51e5a{width:2.424in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e9937a93{width:0.913in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fbd7425b{width:0.75in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5226320b{width:0.913in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-458cc13f{width:0.588in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-87afc0bd{width:2.424in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7f72c927{width:0.913in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-aca059aa{width:0.75in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4b3a4ad9{width:0.913in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ea9ff5a6{width:0.588in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ac3b1787{width:2.424in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53ad2ce1{width:0.913in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7b364c91{width:0.75in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-86bd2fbd{width:0.588in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
 <table data-quarto-disable-processing="true" class="table cl-d8bad469">
 <thead><tr style="overflow-wrap:break-word;">
 <th class="cl-942f4bee"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
@@ -3660,35 +3745,35 @@
 <tbody>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-9ca51e5a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
-<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9"> 4.18</span></p></td>
-<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">68.53</span></p></td>
-<td class="cl-fbd7425b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.06</span></p></td>
-<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9"> 9.61</span></p></td>
-<td class="cl-458cc13f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.95</span></p></td>
+<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">21.82</span></p></td>
+<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">64.21</span></p></td>
+<td class="cl-fbd7425b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.34</span></p></td>
+<td class="cl-5226320b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">12.30</span></p></td>
+<td class="cl-458cc13f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.74</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-9ca51e5a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age–40-59</span></p></td>
-<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">41.43</span></p></td>
-<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">20.46</span></p></td>
-<td class="cl-fbd7425b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2.02</span></p></td>
-<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">11.08</span></p></td>
-<td class="cl-458cc13f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.07</span></p></td>
+<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">39.42</span></p></td>
+<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">20.54</span></p></td>
+<td class="cl-fbd7425b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.92</span></p></td>
+<td class="cl-5226320b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">12.00</span></p></td>
+<td class="cl-458cc13f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.08</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-9ca51e5a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age–60-99</span></p></td>
-<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">65.63</span></p></td>
-<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">22.92</span></p></td>
-<td class="cl-fbd7425b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2.86</span></p></td>
-<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9"> 9.97</span></p></td>
-<td class="cl-458cc13f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.02</span></p></td>
+<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">54.51</span></p></td>
+<td class="cl-e9937a93"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">23.64</span></p></td>
+<td class="cl-fbd7425b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2.31</span></p></td>
+<td class="cl-5226320b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">10.14</span></p></td>
+<td class="cl-458cc13f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.04</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-87afc0bd"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Body</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">mass</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">index</span></p></td>
-<td class="cl-7f72c927"><p class="cl-66eecee4"><span class="cl-cbf2dfd9"> 6.10</span></p></td>
-<td class="cl-7f72c927"><p class="cl-66eecee4"><span class="cl-cbf2dfd9"> 2.31</span></p></td>
-<td class="cl-aca059aa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2.64</span></p></td>
-<td class="cl-7f72c927"><p class="cl-66eecee4"><span class="cl-cbf2dfd9">10.12</span></p></td>
-<td class="cl-ea9ff5a6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.02</span></p></td>
+<td class="cl-7f72c927"><p class="cl-66eecee4"><span class="cl-cbf2dfd9"> 5.52</span></p></td>
+<td class="cl-7f72c927"><p class="cl-66eecee4"><span class="cl-cbf2dfd9"> 2.20</span></p></td>
+<td class="cl-aca059aa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2.51</span></p></td>
+<td class="cl-4b3a4ad9"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">12.56</span></p></td>
+<td class="cl-ea9ff5a6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.03</span></p></td>
 </tr>
 </tbody>
 <tfoot><tr style="overflow-wrap:break-word;"><td colspan="6" class="cl-ac3b1787"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Missing</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">values</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">were</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">imputed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">with</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">mice</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><a href="#ref-vanbuurenMiceMultivariateImputation2011"><span class="cl-2f069063">van</span></a><a href="#ref-vanbuurenMiceMultivariateImputation2011"><span class="cl-2f069063"> </span></a><a href="#ref-vanbuurenMiceMultivariateImputation2011"><span class="cl-2f069063">Buuren</span></a><a href="#ref-vanbuurenMiceMultivariateImputation2011"><span class="cl-2f069063"> </span></a><a href="#ref-vanbuurenMiceMultivariateImputation2011"><span class="cl-2f069063">&amp;</span></a><a href="#ref-vanbuurenMiceMultivariateImputation2011"><span class="cl-2f069063"> </span></a><a href="#ref-vanbuurenMiceMultivariateImputation2011"><span class="cl-2f069063">Groothuis-Oudshoorn,</span></a><a href="#ref-vanbuurenMiceMultivariateImputation2011"><span class="cl-2f069063"> </span></a><a href="#ref-vanbuurenMiceMultivariateImputation2011"><span class="cl-2f069063">2011</span></a><span class="cl-cbf2dfd9">)</span><span class="cl-cbf2dfd9">,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">and</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">estimates</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">were</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">pooled</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">across</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">20</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">imputed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">data</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">sets</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">with</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Rubin’s</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">rules</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><a href="#ref-rubinMultipleImputationNonresponse1987"><span class="cl-2f069063">Rubin,</span></a><a href="#ref-rubinMultipleImputationNonresponse1987"><span class="cl-2f069063"> </span></a><a href="#ref-rubinMultipleImputationNonresponse1987"><span class="cl-2f069063">1987</span></a><span class="cl-cbf2dfd9">)</span><span class="cl-cbf2dfd9">,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">with</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">degrees</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">freedom</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">adjusted</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">for</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">small</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">samples</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><a href="#ref-barnardSmallsampleDegreesFreedom1999"><span class="cl-2f069063">Barnard</span></a><a href="#ref-barnardSmallsampleDegreesFreedom1999"><span class="cl-2f069063"> </span></a><a href="#ref-barnardSmallsampleDegreesFreedom1999"><span class="cl-2f069063">&amp;</span></a><a href="#ref-barnardSmallsampleDegreesFreedom1999"><span class="cl-2f069063"> </span></a><a href="#ref-barnardSmallsampleDegreesFreedom1999"><span class="cl-2f069063">Rubin,</span></a><a href="#ref-barnardSmallsampleDegreesFreedom1999"><span class="cl-2f069063"> </span></a><a href="#ref-barnardSmallsampleDegreesFreedom1999"><span class="cl-2f069063">1999</span></a><span class="cl-cbf2dfd9">)</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">N</span><span class="cl-cbf2dfd9"> = 25.</span></p></td></tr></tfoot>
@@ -3704,7 +3789,7 @@
 </div>
 <p><code>apa_performance</code> gives <em>R</em><sup>2</sup> and adjusted <em>R</em><sup>2</sup> pooled across the imputed data sets <span class="citation" data-cites="harelEstimationR2Adjusted2009">(<a href="#ref-harelEstimationR2Adjusted2009" role="doc-biblioref">Harel, 2009</a>)</span>. Lists of models are compared with pooled Wald <em>F</em> tests of the terms each model adds <span class="citation" data-cites="liLargesampleSignificanceLevels1991">(<a href="#ref-liLargesampleSignificanceLevels1991" role="doc-biblioref">Li et al., 1991</a>)</span>, from <code><a href="https://amices.org/mice/reference/D1.html" class="external-link">mice::D1()</a></code>:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_mice_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">imp_nhanes</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">chl</span> <span class="op">~</span> <span class="va">age</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>`Model 1` <span class="op">=</span> <span class="va">fit_mice_age</span>, `Model 2` <span class="op">=</span> <span class="va">fit_mice</span><span class="op">)</span>,</span>
@@ -3713,7 +3798,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-mice-list" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mice-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 36</p>
+<p>Table 37</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Hierarchical Regression of Cholesterol, Pooled Across 20 Imputed Data Sets</p>
@@ -3721,7 +3806,7 @@
 </figcaption><div aria-describedby="tbl-mice-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <div class="tabwid tabwid_left">
-<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-2f069063{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 255, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-06914a12{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:11.5pt;padding-right:8.5pt;line-height: 1.442;background-color:transparent;}.cl-558ca388{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:9.8pt;padding-right:6.8pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-89602d90{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-25000270{width:1.852in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-973b4bc9{width:0.9in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-cf0eaec0{width:0.697in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-44a8a354{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-81664810{width:1.852in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d4ee3eee{width:0.9in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f40a4663{width:0.697in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-57cfd61a{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4e4156f1{width:1.852in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b3965e2e{width:0.9in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-94d061d2{width:0.697in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4d0199b7{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2846f770{width:1.852in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0d2e7117{width:0.9in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0c73cc7d{width:0.697in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-2f069063{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 255, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-06914a12{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:11.5pt;padding-right:8.5pt;line-height: 1.442;background-color:transparent;}.cl-558ca388{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:9.8pt;padding-right:6.8pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-89602d90{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-25000270{width:1.852in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-973b4bc9{width:0.9in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-cf0eaec0{width:0.697in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-44a8a354{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-81664810{width:1.852in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d4ee3eee{width:0.9in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f40a4663{width:0.697in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-30df4ac5{width:0.697in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-57cfd61a{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4e4156f1{width:1.852in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b3965e2e{width:0.9in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-94d061d2{width:0.697in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5ad06682{width:0.697in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4d0199b7{width:0.959in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2846f770{width:1.852in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0d2e7117{width:0.9in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0c73cc7d{width:0.697in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
 <table data-quarto-disable-processing="true" class="table cl-d8bad469">
 <thead><tr style="overflow-wrap:break-word;">
 <th class="cl-89602d90"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Model</span></p></th>
@@ -3739,52 +3824,52 @@
 <td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">179.34   </span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">13.78</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">13.01</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">12.44</span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">179.85   </span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">14.59</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">12.33</span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">10.86</span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age–40-59</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"> 20.64   </span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">21.65</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 0.95</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">13.99</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .36 </span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"> 21.81   </span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">21.82</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 1.00</span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">13.71</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .34 </span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age–60-99</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"> 40.21   </span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">23.10</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 1.74</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">13.49</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .10 </span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"> 32.60   </span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">24.23</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 1.35</span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">12.00</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .20 </span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">   .17   </span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">   .14   </span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-a9d4540c">F</span><span class="cl-cbf2dfd9">(2,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">17.78)</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">  1.67   </span></p></td>
+<td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-a9d4540c">F</span><span class="cl-cbf2dfd9">(2,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">16.98)</span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">  1.13   </span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
@@ -3793,70 +3878,70 @@
 <td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">  4.18   </span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">68.53</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 0.06</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 9.61</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .95 </span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"> 21.82   </span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">64.21</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 0.34</span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">12.30</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .74 </span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age–40-59</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"> 41.43   </span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">20.46</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 2.02</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">11.08</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .07 </span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"> 39.42   </span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">20.54</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 1.92</span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">12.00</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .08 </span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age–60-99</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"> 65.63   </span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">22.92</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 2.86</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 9.97</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .02 </span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9"> 54.51   </span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">23.64</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 2.31</span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">10.14</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .04 </span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Body</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">mass</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">index</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">  6.10   </span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 2.31</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 2.64</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9">10.12</span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .02 </span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">  5.52   </span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 2.20</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> 2.51</span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">12.56</span></p></td>
+<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"> .03 </span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">   .49   </span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">   .42   </span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-44a8a354"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-81664810"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Δ</span><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span></p></td>
-<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">   .32   </span></p></td>
+<td class="cl-d4ee3eee"><p class="cl-06914a12"><span class="cl-cbf2dfd9">   .28   </span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-30df4ac5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f40a4663"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-57cfd61a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-4e4156f1"><p class="cl-8d7f0425"><span class="cl-a9d4540c">F</span><span class="cl-cbf2dfd9">(1,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">11.19)</span></p></td>
-<td class="cl-b3965e2e"><p class="cl-06914a12"><span class="cl-cbf2dfd9">  6.98</span><span class="cl-fe4be2bd">*</span></p></td>
+<td class="cl-4e4156f1"><p class="cl-8d7f0425"><span class="cl-a9d4540c">F</span><span class="cl-cbf2dfd9">(1,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">14.20)</span></p></td>
+<td class="cl-b3965e2e"><p class="cl-06914a12"><span class="cl-cbf2dfd9">  6.29</span><span class="cl-fe4be2bd">*</span></p></td>
 <td class="cl-94d061d2"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-94d061d2"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
-<td class="cl-94d061d2"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-5ad06682"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-94d061d2"><p class="cl-558ca388"><span class="cl-cbf2dfd9"></span></p></td>
 </tr>
 </tbody>
@@ -3878,7 +3963,7 @@
 </h3>
 <p>An instrument changes the predictor but affects the outcome only through it. <span class="citation" data-cites="cardUsingGeographicVariation1995">Card (<a href="#ref-cardUsingGeographicVariation1995" role="doc-biblioref">1995</a>)</span> used growing up near a four-year college as an instrument for years of education, to estimate the return to schooling for young men in the 1976 wave of the National Longitudinal Survey of Young Men. The <code>SchoolingReturns</code> data in the ivreg package are his data. Two-stage least squares regression (<code><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg::ivreg</a></code>) puts the predictors before the <code>|</code> and the instruments after it (the exogenous predictors are their own instruments):</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"SchoolingReturns"</span>, package <span class="op">=</span> <span class="st">"ivreg"</span><span class="op">)</span></span>
 <span><span class="va">labels_iv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  education <span class="op">=</span> <span class="st">"Education (years)"</span>,</span>
@@ -3897,7 +3982,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-iv" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-iv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 37</p>
+<p>Table 38</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Two-Stage Least Squares Regression of Log Wages on Education</p>
@@ -3963,12 +4048,12 @@
 <p>The note names the instrumented predictor and its instrument. Robust standard errors can be requested with <code>vcov</code> (e.g., <code>vcov = "HC1"</code>). <em>R</em><sup>2</sup> does not measure the fit of an instrumental-variable model, so <code>apa_performance</code> gives the tests of the instruments instead: the first-stage <em>F</em> test of the instrument (a small <em>F</em> means a weak instrument, whose estimates are unreliable), the Wu–Hausman test of whether education is endogenous (if it is not, ordinary regression would do), and, when there are more instruments than instrumented predictors, Sargan’s test of the overidentifying restrictions.</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="va">fit_iv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-iv-tests" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-iv-tests-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 38</p>
+<p>Table 39</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Tests of the Instrument</p>
@@ -4010,12 +4095,12 @@
 <p>Many papers also show the first stage, the regression of the instrumented predictor on the instrument and the other predictors, from which readers can judge the strength of the instrument:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_iv</span>, stage <span class="op">=</span> <span class="st">"first"</span>, labels <span class="op">=</span> <span class="va">labels_iv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-iv-first" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-iv-first-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 39</p>
+<p>Table 40</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>First-Stage Regression of Education</p>
@@ -4091,7 +4176,7 @@
 </h3>
 <p>Fixed effects remove everything that differs between groups (e.g., schools) and stays the same within them. In the Tennessee class-size experiment (Project STAR), students and teachers were randomly assigned to small classes, regular classes, or regular classes with a teacher’s aide within each school. The <code>STAR</code> data in the AER package have the kindergarten reading scores. With school fixed effects (<code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols</a></code>, with the fixed effects after the <code>|</code>), class types are compared within schools, as they were assigned. Students in the same school are not independent, so the standard errors are clustered by school:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"STAR"</span>, package <span class="op">=</span> <span class="st">"AER"</span><span class="op">)</span></span>
 <span><span class="va">labels_star</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  stark <span class="op">=</span> <span class="st">"Class type"</span>,</span>
@@ -4106,12 +4191,12 @@
 <div class="cell-output cell-output-stderr">
 <pre><code>NOTE: 5,829 observations removed because of NA values (LHS: 5,809, RHS: 5,294, Fixed-effects: 5,273).</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_fe</span>, labels <span class="op">=</span> <span class="va">labels_star</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-fixest" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fixest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 40</p>
+<p>Table 41</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Fixed-Effects Regression of Kindergarten Reading Scores on Class Type</p>
@@ -4163,7 +4248,7 @@
 <p>The fixed effects have no rows. The note names them with their numbers of levels and says how the standard errors were computed. <code>apa_performance</code> gives <em>R</em><sup>2</sup> and the within <em>R</em><sup>2</sup>, the variance within schools explained by the predictors. Lists of models with the same fixed effects are compared with Wald <em>F</em> tests from <code><a href="https://lrberge.github.io/fixest/reference/wald.html" class="external-link">fixest::wald()</a></code>, and the first model is tested against a model with only the fixed effects:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">star_complete</span> <span class="op">&lt;-</span> <span class="va">STAR</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">STAR</span><span class="op">$</span><span class="va">experiencek</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">fit_fe_class</span> <span class="op">&lt;-</span> <span class="fu">fixest</span><span class="fu">::</span><span class="fu"><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols</a></span><span class="op">(</span></span>
 <span>  <span class="va">readk</span> <span class="op">~</span> <span class="va">stark</span> <span class="op">|</span> <span class="va">schoolidk</span>,</span>
@@ -4173,7 +4258,7 @@
 <div class="cell-output cell-output-stderr">
 <pre><code>NOTE: 535 observations removed because of NA values (LHS: 535).</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_fe_teacher</span> <span class="op">&lt;-</span> <span class="fu">fixest</span><span class="fu">::</span><span class="fu"><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols</a></span><span class="op">(</span></span>
 <span>  <span class="va">readk</span> <span class="op">~</span> <span class="va">stark</span> <span class="op">+</span> <span class="va">experiencek</span> <span class="op">|</span> <span class="va">schoolidk</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">star_complete</span>,</span>
@@ -4182,7 +4267,7 @@
 <div class="cell-output cell-output-stderr">
 <pre><code>NOTE: 535 observations removed because of NA values (LHS: 535).</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>`Model 1` <span class="op">=</span> <span class="va">fit_fe_class</span>, `Model 2` <span class="op">=</span> <span class="va">fit_fe_teacher</span><span class="op">)</span>,</span>
 <span>  labels <span class="op">=</span> <span class="va">labels_star</span></span>
@@ -4190,7 +4275,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-fixest-list" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fixest-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 41</p>
+<p>Table 42</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Hierarchical Fixed-Effects Regression of Kindergarten Reading Scores</p>
@@ -4343,12 +4428,12 @@
 </h2>
 <p><code>apa_collinearity</code> reports the variance inflation factor (<em>VIF</em>) and tolerance of each predictor, as computed by <code><a href="https://easystats.github.io/performance/reference/check_collinearity.html" class="external-link">performance::check_collinearity</a></code>. In the third ACT model above, the two SAT scores are correlated, but not enough to inflate their standard errors much:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_collinearity.html">apa_collinearity</a></span><span class="op">(</span><span class="va">lm3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-collinearity" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-collinearity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 42</p>
+<p>Table 43</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Collinearity Diagnostics of the Full Model of ACT Scores</p>
@@ -4408,13 +4493,13 @@
 <p>Education has more than 1 degree of freedom, so its <em>VIF</em> is the generalized <em>VIF</em>, and the note says so. Add <code>"SE_factor"</code> to <code>columns</code> for <em>VIF</em><sup>1/(2<em>df</em>)</sup>, which can be compared across terms with different degrees of freedom. To bold large <em>VIF</em>s, set <code>flag</code> to your cutoff (e.g., <code>flag = 5</code> or <code>flag = 10</code>). In models with interactions, the <em>VIF</em>s of the interaction and its components are high in part because product terms are correlated with their components, and the note explains that this does not affect the test of the interaction.</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">SATV</span> <span class="op">*</span> <span class="va">SATQ</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_collinearity.html">apa_collinearity</a></span><span class="op">(</span>flag <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-collinearity-interaction" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-collinearity-interaction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 43</p>
+<p>Table 44</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Collinearity Diagnostics With an Uncentered Interaction</p>
@@ -4462,13 +4547,13 @@
 <p>With centered predictors, these <em>VIF</em>s are small, and the note leaves this out.</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">SATV</span> <span class="op">*</span> <span class="va">SATQ</span>, data <span class="op">=</span> <span class="fu">datawizard</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/datawizard/reference/center.html" class="external-link">center</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_collinearity.html">apa_collinearity</a></span><span class="op">(</span>flag <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-collinearity-centered" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-collinearity-centered-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 44</p>
+<p>Table 45</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Collinearity Diagnostics With a Centered Interaction</p>
@@ -4516,7 +4601,7 @@
 </h2>
 <p>A regression table often needs a note that defines its symbols and explains its stars. <code>apa_parameters</code> records how each table was made, and <code>apa_note</code> turns that record into note text. For the hierarchical regression above, the note defines the standardized coefficient, the change in <em>R</em><sup>2</sup>, and the <em>F</em> tests, and it explains the stars:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_lm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">lm1</span>, <span class="va">lm2</span>, <span class="va">lm3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_lm</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -4525,7 +4610,7 @@
 </div>
 <p>The note changes with the table. With robust standard errors (<code>vcov</code>) and confidence intervals, it says which standard errors were used and defines CI:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
 <span>  <span class="va">lm3</span>,</span>
 <span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"CI"</span>, <span class="st">"t"</span>, <span class="st">"df_error"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
@@ -4538,7 +4623,7 @@
 </div>
 <p>For logistic regression, it defines the odds ratio. For count models, it defines the incidence rate ratio, and for ordinal models, it says that thresholds are not tested. For mixed models (<code>lme4</code>), it gives the method used to approximate the degrees of freedom of the <em>t</em> tests (Kenward–Roger by default).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">glm1</span>, starred <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -4547,16 +4632,16 @@
 </div>
 <p>The text is in markdown and does not start with “<em>Note</em>.” because apaquarto adds that. With <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>, use <code>apa_note</code> in the <code>apa-note</code> chunk option with <code>!expr</code>. Chunk options are evaluated before the chunk runs, so make the table in an earlier chunk (as <code>tbl_lm</code> was made above) and display it in the chunk with the note. Write it as <code><a href="../reference/apa_note.html">apa7::apa_note</a></code>, because in documents with cached chunks, chunk options can be evaluated before <code><a href="https://github.com/wjschne/apa7" class="external-link">library(apa7)</a></code> takes effect:</p>
 <div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb63"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-lm-note</span></span>
-<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
-<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Hierarchical Regression Predicting ACT Scores</span></span>
-<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_lm)</span></span>
-<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a>tbl_lm</span>
-<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-lm-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa7-width="landscape" data-apa-note-written="58cec7ca">
+<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-lm-note</span></span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Hierarchical Regression Predicting ACT Scores</span></span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_lm)</span></span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>tbl_lm</span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div id="tbl-lm-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="58cec7ca">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 45</p>
+<p>Table 46</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Hierarchical Regression Predicting ACT Scores</p>
@@ -4911,12 +4996,12 @@
 </div>
 <p>Without apaquarto (e.g., in a plain Quarto or R Markdown document, or a table saved to Word with <code><a href="https://davidgohel.github.io/flextable/reference/save_as_docx.html" class="external-link">flextable::save_as_docx</a></code>), <code>apa_flextable</code> can put the note below the table itself. With <code>note = TRUE</code>, it uses the note from <code>apa_note</code>; a character string is used as the note instead. The note is added after the column widths are set, so a long note does not stretch the table.</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb64"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">glm1</span>, starred <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-lm-flextable-note" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-flextable-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 46</p>
+<p>Table 47</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Logistic Regression With a Generated Note</p>
@@ -4981,7 +5066,7 @@
 </div>
 <p>The definitions come from the <code>abbreviation</code> slot of each column’s format, so any column with a definition is defined in the note. Symbols such as <em>SE</em> and <em>t</em> have no definition by default. To add one, or to reword a definition, change the slot in the <code>column_formats</code> passed to <code>apa_parameters</code> (or set it for every table with <code>apa7_defaults(column_formats = cf)</code>):</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb65"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/column_formats.html">column_formats</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">cf</span><span class="op">$</span><span class="va">SE</span><span class="op">@</span><span class="va">abbreviation</span> <span class="op">&lt;-</span> <span class="st">"standard error"</span></span>
 <span><span class="va">cf</span><span class="op">$</span><span class="va">Std_Coefficient</span><span class="op">@</span><span class="va">abbreviation</span> <span class="op">&lt;-</span> <span class="st">"standardized regression coefficient"</span></span>
@@ -4997,10 +5082,10 @@
 <p>Some notes cite the articles that describe a method: for example, the notes of meta-analysis tables cite the articles on trim and fill and the multilevel <em>I</em><sup>2</sup>, and the notes of <code>lavaan</code> model comparisons cite the article on the scaled <em>χ</em><sup>2</sup> difference test. In the console, and in documents without the references, the citations are written as text (e.g., “(Duval &amp; Tweedie, 2000)”), which you would add to the reference list by hand.</p>
 <p>To have the citations formatted and added to the reference list automatically, write the references that come with apa7 to the document’s folder in the setup chunk and list the file in the YAML header:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb67"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb68"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">apa7</span><span class="fu">::</span><span class="fu"><a href="../reference/apa7_write_bib.html">apa7_write_bib</a></span><span class="op">(</span><span class="st">"apa7.bib"</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="sourceCode" id="cb68"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bibliography</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">references.bib</span><span class="kw">,</span><span class="at"> apa7.bib</span><span class="kw">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb69"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bibliography</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">references.bib</span><span class="kw">,</span><span class="at"> apa7.bib</span><span class="kw">]</span></span></code></pre></div>
 <p>In a Quarto project, the bibliography can also be set for the whole project in <code>_quarto.yml</code> or for a folder in <code>_metadata.yml</code>, and apa7 finds it there.</p>
 <p>When the document is rendered, <code>apa_note</code> writes each citation whose reference is in the document’s bibliography as a Pandoc citation key (e.g., <code>[@duvalTrimFillSimple2000]</code>), which Pandoc (or <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>) turns into a citation such as “(Duval &amp; Tweedie, 2000)” and an entry in the reference list. This works for notes in the <code>apa-note</code> chunk option and from <code>apa_flextable(note = TRUE)</code>. The keys are those that the Better BibTeX extension for Zotero makes, so references exported from Zotero work, too.</p>
 <p>To choose the form yourself, use <code>apa_note(tbl, citations = "keys")</code> or <code>citations = "text"</code>, or set it for all notes with <code>options(apa7.citations = "keys")</code>. Text is the right choice for tables saved directly to Word (e.g., with <code><a href="https://davidgohel.github.io/flextable/reference/save_as_docx.html" class="external-link">flextable::save_as_docx</a></code>), because Pandoc never sees them.</p>
@@ -5016,7 +5101,7 @@
 <code>"tibble"</code>: tibble everywhere.</li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb69"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb70"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>apa7.print <span class="op">=</span> <span class="st">"flextable"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>To get the table with non-default settings, pass the output to <code>apa_flextable</code>, which always returns a flextable.</p>
