@@ -202,7 +202,7 @@ iv_first_stage_sentence <- function(fit, endogenous) {
   package <- if (inherits(fit, "fixest")) {
     paste0(", fit with the fixest package ", cite("bergeFastUserfriendlyEconometrics2026"))
   } else if (!is.null(fit$method)) {
-    paste0(", fit with the ivreg package ", cite("foxIvregInstrumentalVariablesRegression2026"))
+    paste0(", fit with the ivreg package ", cite("foxIvregInstrumentalvariablesRegression2026"))
   } else {
     ""
   }
@@ -481,7 +481,7 @@ iv_note_sentences <- function(fit) {
   )
   # AER::ivreg() objects have no method; only the ivreg package is cited
   package <- if (!is.null(fit$method)) {
-    paste0(", fit with the ivreg package ", cite("foxIvregInstrumentalVariablesRegression2026"))
+    paste0(", fit with the ivreg package ", cite("foxIvregInstrumentalvariablesRegression2026"))
   } else {
     ""
   }

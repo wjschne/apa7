@@ -703,8 +703,7 @@ labels_iv <- c(
   experience = "Experience (years)",
   smsa = "Metropolitan area",
   south = "South",
-  # Named only in the note, in the middle of a sentence
-  nearcollege = "living near a four-year college"
+  nearcollege = "College proximity"
 )
 fit_iv <- ivreg::ivreg(
   log(wage) ~ education + experience + smsa + south |
@@ -720,7 +719,7 @@ The note names the instrumented predictor and its instrument. Robust standard er
 ```{r}
 #| label: tbl-iv-tests
 #| tbl-cap: "Tests of the Instrument"
-apa_performance(fit_iv) |>
+apa_performance(fit_iv, labels = labels_iv) |>
   apa_flextable(note = TRUE)
 ```
 
@@ -736,6 +735,13 @@ apa_parameters(fit_iv, stage = "first", labels = labels_iv) |>
 Lists of instrumental-variable models are compared with Wald *F* tests of the coefficients each model adds, rather than with changes in *R*^2^.
 
 ## Fixed Effects
+
+```{r}
+#| label: fixest-notes
+#| include: false
+# fixest's messages about removed observations
+fixest::setFixest_notes(FALSE)
+```
 
 Fixed effects remove everything that differs between groups (e.g., schools) and stays the same within them. In the Tennessee class-size experiment (Project STAR), students and teachers were randomly assigned to small classes, regular classes, or regular classes with a teacher's aide within each school. The `STAR` data in the AER package have the kindergarten reading scores. With school fixed effects (`fixest::feols`, with the fixed effects after the `|`), class types are compared within schools, as they were assigned. Students in the same school are not independent, so the standard errors are clustered by school:
 
