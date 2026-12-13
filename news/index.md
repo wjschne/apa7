@@ -212,6 +212,14 @@
   added terms
   ([`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)),
   because the models have no likelihood.
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  tests each term with a design-based Wald *F* test (Type II by default,
+  or Type III), on the design’s degrees of freedom, from
+  [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html); factors with
+  several levels get one test. Before,
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  gave these models the table of `lm` models (with a warning), whose
+  tests ignored the design.
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),

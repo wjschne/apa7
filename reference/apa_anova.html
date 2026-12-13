@@ -47,7 +47,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Format ANOVA tables in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/manova.R" class="external-link"><code>R/manova.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/anova.R" class="external-link"><code>R/anova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/manova.R" class="external-link"><code>R/manova.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/survey.R" class="external-link"><code>R/survey.R</code></a></small>
       <div class="d-none name"><code>apa_anova.Rd</code></div>
     </div>
 
@@ -222,6 +222,23 @@
 <span>  univariate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'svyglm'</span></span>
+<span><span class="fu">apa_anova</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  anova_parameters <span class="op">=</span> <span class="va">mixed_anova_parameters</span>,</span>
+<span>  effect_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  partial <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  generalized <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  type <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  residual_label <span class="op">=</span> <span class="st">"Error"</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -326,6 +343,17 @@ Sums of squares are sequential (Type I) by default, as in
 same way. The intercept is not shown. With <code>univariate = TRUE</code>, the table
 instead shows the univariate ANOVA of each outcome, under a heading row
 for each outcome, as a follow-up to the multivariate tests.</p>
+<p>For survey-weighted generalized linear models (<code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm</a></code>), each
+term is tested with a design-based Wald <em>F</em> test, from <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>
+with <code>test.statistic = "F"</code>, which uses the design-based covariance
+matrix of the coefficients and the design's degrees of freedom (the
+same tests as <code><a href="https://rdrr.io/pkg/survey/man/regTermTest.html" class="external-link">survey::regTermTest()</a></code>). Factors with several levels get
+one test. Tests are Type II by default (each term adjusted for the terms
+that do not contain it), or Type III with <code>type = 3</code>. The table shows each
+term's degrees of freedom (<em>df</em>~effect~, <em>df</em>~error~), <em>F</em>, and <em>p</em>.
+Sums of squares and effect sizes are not defined for weighted
+design-based tests, so they are not shown. ANOVA tables from <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> or
+<code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code> of an <code>lm</code> fit to the same data would ignore the design.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -349,6 +377,8 @@ of variance components. <em>Biometrics Bulletin, 2</em>(6), 110–114.
 <a href="https://doi.org/10.1214/aoms/1177728599" class="external-link">doi:10.1214/aoms/1177728599</a></p>
 <p>Wilks, S. S. (1932). Certain generalizations in the analysis of variance.
 <em>Biometrika, 24</em>(3/4), 471–494. <a href="https://doi.org/10.1093/biomet/24.3-4.471" class="external-link">doi:10.1093/biomet/24.3-4.471</a></p>
+<p>Lumley, T. (2004). Analysis of complex survey samples. <em>Journal of
+Statistical Software, 9</em>(8), 1–19. <a href="https://doi.org/10.18637/jss.v009.i08" class="external-link">doi:10.18637/jss.v009.i08</a></p>
     </div>
 
     <div class="section level2">
@@ -449,6 +479,26 @@ of variance components. <em>Biometrics Bulletin, 2</em>(6), 110–114.
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> Post test 3 <span style="color: #949494;">""</span>         <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span>  Group      <span style="color: #949494;">"</span>  357.30<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> 2<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>178.65<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>4.48<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>.01<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span>.12<span style="color: #949494;">"</span>       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">9</span>  Error      <span style="color: #949494;">"</span>2,511.68<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>63<span style="color: #949494;">"</span>   <span style="color: #949494;">"</span> 39.87<span style="color: #949494;">"</span> <span style="color: #949494;">""</span>     <span style="color: #949494;">""</span>      <span style="color: #949494;">""</span>          </span>
+<span class="r-in"><span><span class="co"># Design-based tests of each term of a survey-weighted regression</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"survey"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"car"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">api</span>, package <span class="op">=</span> <span class="st">"survey"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">design</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">svydesign</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    id <span class="op">=</span> <span class="op">~</span><span class="fl">1</span>,</span></span>
+<span class="r-in"><span>    strata <span class="op">=</span> <span class="op">~</span><span class="va">stype</span>,</span></span>
+<span class="r-in"><span>    weights <span class="op">=</span> <span class="op">~</span><span class="va">pw</span>,</span></span>
+<span class="r-in"><span>    fpc <span class="op">=</span> <span class="op">~</span><span class="va">fpc</span>,</span></span>
+<span class="r-in"><span>    data <span class="op">=</span> <span class="va">apistrat</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm</a></span><span class="op">(</span><span class="va">api00</span> <span class="op">~</span> <span class="va">ell</span> <span class="op">+</span> <span class="va">meals</span> <span class="op">+</span> <span class="va">stype</span>, design <span class="op">=</span> <span class="va">design</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu">apa_anova</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Effect `*df*~effect~` `*df*~error~` `*F*`  `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Ell    1              193             2.66  .10 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Meals  1              193           207.51 &lt;.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Stype  2              193            79.99 &lt;.001</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

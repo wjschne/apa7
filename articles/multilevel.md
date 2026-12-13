@@ -686,6 +686,15 @@ tmb_nb <- glmmTMB::glmmTMB(
   family = glmmTMB::nbinom2,
   data = d_drinks
 )
+```
+
+    Warning in check_dep_version(dep_pkg = "TMB"): package version mismatch:
+    glmmTMB was built with TMB package version 1.9.25
+    Current TMB package version is 1.9.27
+    Please re-install glmmTMB from source or restore original 'TMB' package (see '?reinstalling' for more information)
+
+``` r
+
 apa_parameters(tmb_nb)
 ```
 

@@ -176,6 +176,23 @@ apa_anova(
   ...,
   labels = NULL
 )
+
+# S3 method for class 'svyglm'
+apa_anova(
+  fit,
+  anova_parameters = mixed_anova_parameters,
+  effect_size = NULL,
+  partial = TRUE,
+  generalized = FALSE,
+  type = NULL,
+  ci = 0.95,
+  residual_label = "Error",
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  ...,
+  labels = NULL
+)
 ```
 
 ## Arguments
@@ -364,6 +381,22 @@ not shown. With `univariate = TRUE`, the table instead shows the
 univariate ANOVA of each outcome, under a heading row for each outcome,
 as a follow-up to the multivariate tests.
 
+For survey-weighted generalized linear models
+([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)), each
+term is tested with a design-based Wald *F* test, from
+[`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) with
+`test.statistic = "F"`, which uses the design-based covariance matrix of
+the coefficients and the design's degrees of freedom (the same tests as
+[`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)).
+Factors with several levels get one test. Tests are Type II by default
+(each term adjusted for the terms that do not contain it), or Type III
+with `type = 3`. The table shows each term's degrees of freedom
+(*df*~effect~, *df*~error~), *F*, and *p*. Sums of squares and effect
+sizes are not defined for weighted design-based tests, so they are not
+shown. ANOVA tables from [`anova()`](https://rdrr.io/r/stats/anova.html)
+or [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) of an `lm`
+fit to the same data would ignore the design.
+
 ## References
 
 Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of
@@ -395,6 +428,10 @@ analysis. *The Annals of Mathematical Statistics, 26*(1), 117–121.
 Wilks, S. S. (1932). Certain generalizations in the analysis of
 variance. *Biometrika, 24*(3/4), 471–494.
 [doi:10.1093/biomet/24.3-4.471](https://doi.org/10.1093/biomet/24.3-4.471)
+
+Lumley, T. (2004). Analysis of complex survey samples. *Journal of
+Statistical Software, 9*(8), 1–19.
+[doi:10.18637/jss.v009.i08](https://doi.org/10.18637/jss.v009.i08)
 
 ## Examples
 
@@ -495,4 +532,24 @@ if (requireNamespace("carData", quietly = TRUE)) {
 #> 7 Post test 3 ""         ""     ""       ""     ""      ""          
 #> 8  Group      "  357.30" " 2"   "178.65" "4.48" ".01"   ".12"       
 #> 9  Error      "2,511.68" "63"   " 39.87" ""     ""      ""          
+# Design-based tests of each term of a survey-weighted regression
+if (requireNamespace("survey", quietly = TRUE) &&
+  requireNamespace("car", quietly = TRUE)) {
+  data(api, package = "survey")
+  design <- survey::svydesign(
+    id = ~1,
+    strata = ~stype,
+    weights = ~pw,
+    fpc = ~fpc,
+    data = apistrat
+  )
+  survey::svyglm(api00 ~ ell + meals + stype, design = design) |>
+    apa_anova()
+}
+#> # A tibble: 3 × 5
+#>   Effect `*df*~effect~` `*df*~error~` `*F*`  `*p*`
+#>   <chr>  <chr>          <chr>         <chr>  <chr>
+#> 1 Ell    1              193             2.66  .10 
+#> 2 Meals  1              193           207.51 <.001
+#> 3 Stype  2              193            79.99 <.001
 ```
