@@ -34,6 +34,7 @@
 \alias{apa_parameters.rlm}
 \alias{apa_parameters.lmrob}
 \alias{apa_parameters.svyglm}
+\alias{apa_parameters.svyolr}
 \alias{apa_parameters.coxph}
 \alias{apa_parameters.survreg}
 \alias{apa_parameters.lm}
@@ -437,6 +438,21 @@ apa_parameters(
   labels = NULL
 )
 
+\method{apa_parameters}{svyolr}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  thresholds = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
 \method{apa_parameters}{coxph}(
   fit,
   predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
@@ -569,7 +585,7 @@ zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
 (\code{betareg::betareg}), quantile (\code{quantreg::rq}), robust (\code{MASS::rlm},
 \code{robustbase::lmrob}), survival (\code{survival::coxph}, \code{survival::survreg}),
 ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
-(\code{geepack::geeglm}), survey-weighted (\code{survey::svyglm}),
+(\code{geepack::geeglm}), survey-weighted (\code{survey::svyglm}, \code{survey::svyolr}),
 instrumental-variable (\code{ivreg::ivreg}), fixed-effects (\code{fixest::feols},
 \code{fixest::feglm}), pooled after multiple imputation (\code{mice}: \code{mira} and
 \code{mipo} objects of \code{lm} and \code{glm} analyses), or multivariate linear
@@ -632,8 +648,8 @@ show: \code{"all"} (default) for the parametric terms and the smooth terms
 under their own headings, \code{"parametric"}, or \code{"smooth"}}
 
 \item{ci}{for quantile regression (\code{quantreg::rq}), \code{lavaan},
-generalized estimating equation (\code{geepack::geeglm}), and pooled
-(\code{mice}: \code{mira} and \code{mipo}) models, the confidence level of the intervals shown when \code{predictor_parameters}
+generalized estimating equation (\code{geepack::geeglm}), survey-weighted
+ordinal (\code{survey::svyolr}), and pooled (\code{mice}: \code{mira} and \code{mipo}) models, the confidence level of the intervals shown when \code{predictor_parameters}
 includes \code{"CI"} (default .95). For other models, pass \code{ci} in \code{...} to
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
 
@@ -725,6 +741,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{rq} \tab \emph{R}^1^ \tab none \tab \emph{AIC} \cr
    GEE (\code{geeglm}) \tab QIC \tab Wald \eqn{\chi^2}{chi^2} of the added terms \tab  \cr
    Survey-weighted GLMs (\code{svyglm}) \tab \emph{R}^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} \tab design-based Wald \emph{F} of the added terms \tab design-based \emph{AIC} \cr
+   Survey-weighted ordinal models (\code{svyolr}) \tab McFadden's pseudo-\emph{R}^2^ \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Pooled models after multiple imputation (\code{mira}) \tab pooled \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} (\code{lm} analyses only) \tab pooled Wald \emph{F} of the added terms (\code{mice::D1()}) \tab  \cr
    Instrumental-variable models (\code{ivreg}, and \code{fixest} models with instruments) \tab residual \emph{SD} \tab Wald \emph{F} of the added coefficients \tab  \cr
    Linear fixed-effects models (\code{fixest::feols}) \tab \emph{R}^2^ and the within \emph{R}^2^ \tab Wald \emph{F} of the added coefficients (the first model against a model with only the fixed effects) \tab  \cr
@@ -992,6 +1009,18 @@ weighted model. Lists of models are compared with design-based Wald \emph{F}
 tests of the terms each model adds to the previous one (from
 \code{survey::regTermTest()}), because survey-weighted models have no
 likelihood.
+
+For survey-weighted ordinal regression models (\code{survey::svyolr}, cumulative
+link models such as proportional odds logistic regression), coefficients
+and thresholds are shown as for \code{polr} models, with cumulative odds ratios
+(\emph{OR}) for a logit link and threshold rows that show only the estimate,
+its standard error, and its confidence interval. The estimates and their
+design-based standard errors come from \code{summary(fit)}, and coefficients
+are tested with \emph{t} tests on the design's degrees of freedom (the
+\code{parameters} package does not compute these tests correctly for \code{svyolr}
+models). \code{\link[=apa_note]{apa_note()}} describes the design as for \code{svyglm} models.
+\code{\link[=apa_anova]{apa_anova()}} tests each term, and lists of models are compared with
+design-based Wald \emph{F} tests of the added terms.
 
 For Cox proportional hazards models (\code{survival::coxph}), coefficients are
 log hazard ratios, tested with Wald \emph{z} tests, and their exponentiated

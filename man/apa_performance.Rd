@@ -26,6 +26,7 @@
 \alias{apa_performance.rqs}
 \alias{apa_performance.lmrob}
 \alias{apa_performance.rlm}
+\alias{apa_performance.svyolr}
 \alias{apa_performance.svyglm}
 \alias{apa_performance.coxph}
 \alias{apa_performance.survreg}
@@ -182,6 +183,8 @@ apa_performance(
   column_formats = NULL,
   labels = NULL
 )
+
+\method{apa_performance}{svyolr}(fit, metrics = "R2", column_formats = NULL, labels = NULL)
 
 \method{apa_performance}{svyglm}(
   fit,
@@ -416,6 +419,11 @@ the robust residual scale. For models fit with \code{MASS::rlm}, which have no
 \emph{R}^2^, the default metric is the robust residual scale. Nested \code{lmrob}
 models are compared with robust Wald tests in
 \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}, and \code{rlm} models without tests.
+
+For survey-weighted ordinal regression models (\code{survey::svyolr}), \code{R2} is
+McFadden's pseudo-\emph{R}^2^, computed from the weighted deviances of the
+model and of a model with only the thresholds, refit to the same design.
+These models have no likelihood, so there is no \emph{AIC} or \emph{BIC}.
 
 For survey-weighted generalized linear models (\code{survey::svyglm}), \code{R2} is
 the weighted \emph{R}^2^ (1 minus the ratio of the residual to the null

@@ -1691,6 +1691,15 @@ label_placeholders <- function(x, labels) {
   if (length(labels) == 0 || length(x) == 0) {
     return(list(x = x, keys = character(0), labels = character(0)))
   }
+  # parameters::format_parameters() writes the periods and underscores of
+  # variable names as spaces in model terms (e.g., "avg.ed" as "avg ed", and
+  # "read_comp [High]" as "read comp [High]"), so those forms are labeled too
+  spaced <- labels[grepl("[._]", names(labels))]
+  if (length(spaced) > 0) {
+    names(spaced) <- gsub("[._]", " ", names(spaced))
+    spaced <- spaced[!names(spaced) %in% names(labels) & !duplicated(names(spaced))]
+    labels <- c(labels, spaced)
+  }
   # A label that contains a labeled name as a whole word (e.g., hp = "Gross
   # hp") is kept as written, so that a name already labeled is not labeled
   # again when the formatter runs twice

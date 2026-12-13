@@ -72,6 +72,9 @@ list_row_defaults <- function(models) {
   }
   # Survey-weighted GLMs have no likelihood: design-based Wald F tests of the
   # added terms
+  if (all_of_class("svyolr")) {
+    return(list(fit = "R2", test = "svy", extra = character(0)))
+  }
   if (all_of_class("svyglm")) {
     return(list(fit = c("R2", "deltaR2"), test = "svy", extra = "AIC"))
   }
@@ -234,7 +237,7 @@ stored_null_test <- function(fit, test) {
     return(NULL)
   }
   # Survey-weighted GLMs: the design-based Wald test of all the terms
-  if (inherits(fit, "svyglm")) {
+  if (inherits(fit, c("svyglm", "svyolr"))) {
     terms <- attr(stats::terms(fit), "term.labels")
     if (length(terms) == 0) {
       return(NULL)

@@ -98,6 +98,141 @@ apa_parameters.svyglm <- function(
   )
 }
 
+# Survey-weighted ordinal regression tables ----
+
+#' @details
+#' For survey-weighted ordinal regression models (`survey::svyolr`, cumulative
+#' link models such as proportional odds logistic regression), coefficients
+#' and thresholds are shown as for `polr` models, with cumulative odds ratios
+#' (*OR*) for a logit link and threshold rows that show only the estimate,
+#' its standard error, and its confidence interval. The estimates and their
+#' design-based standard errors come from `summary(fit)`, and coefficients
+#' are tested with *t* tests on the design's degrees of freedom (the
+#' `parameters` package does not compute these tests correctly for `svyolr`
+#' models). [apa_note()] describes the design as for `svyglm` models.
+#' [apa_anova()] tests each term, and lists of models are compared with
+#' design-based Wald *F* tests of the added terms.
+#' @export
+#' @rdname apa_parameters
+apa_parameters.svyolr <- function(
+  fit,
+  predictor_parameters = c(
+    "Parameter",
+    "Coefficient",
+    "SE",
+    "Exp_Coefficient",
+    "t",
+    "df_error",
+    "p"
+  ),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  thresholds = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "svyolr")
+  rlang::check_installed("survey", reason = "for tables of survey-weighted models.")
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(predictor_parameters) <- NULL
+  if ("Std_Coefficient" %in% predictor_parameters) {
+    cli::cli_abort(c(
+      "Standardized coefficients ({.val Std_Coefficient}) are not available for survey-weighted models.",
+      i = "Standardizing with unweighted standard deviations would not fit a weighted model."
+    ))
+  }
+  link <- svyolr_link(fit)
+  if (is.null(exponentiate)) {
+    exponentiate <- link == "logit"
+  }
+
+  co <- summary(fit)$coefficients
+  df <- fit$df.residual
+  crit <- stats::qt((1 + ci) / 2, df)
+  is_threshold <- rownames(co) %in% names(fit$zeta)
+  d_b <- tibble::tibble(
+    Parameter = pretty_parameter_names(fit, rownames(co)),
+    Coefficient = unname(co[, "Value"]),
+    SE = unname(co[, "Std. Error"]),
+    CI = ci,
+    CI_low = unname(co[, "Value"] - crit * co[, "Std. Error"]),
+    CI_high = unname(co[, "Value"] + crit * co[, "Std. Error"]),
+    t = unname(co[, "t value"]),
+    df_error = df,
+    p = 2 * stats::pt(-abs(unname(co[, "t value"])), df)
+  )
+
+  if (exponentiate) {
+    d_b <- add_exp_columns(d_b, predictor_parameters)
+    exp_columns <- intersect(c("Exp_Coefficient", "Exp_CI_low", "Exp_CI_high"), colnames(d_b))
+    d_b[is_threshold, exp_columns] <- NA
+    if (link == "logit") {
+      column_formats <- label_exp_columns(
+        column_formats,
+        c(header = "*OR*", latex = "$OR$", abbreviation = "cumulative odds ratio")
+      )
+    }
+  }
+  # Testing whether a threshold equals 0 is not meaningful
+  d_b$t[is_threshold] <- NA
+  d_b$p[is_threshold] <- NA
+  d_b$df_error[is_threshold] <- NA
+
+  # Predictors first, then thresholds
+  d_b <- d_b[order(is_threshold), ]
+  if (!thresholds) {
+    d_b <- d_b[!sort(is_threshold), ]
+  }
+
+  format_apa_parameters(
+    d_b,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    # The thresholds sentence follows the sentence that names the model
+    note = list(model_sentences = append(
+      svy_note_sentences(fit),
+      if (thresholds && any(is_threshold)) threshold_sentence(link),
+      after = 1
+    ))
+  )
+}
+
+#' @details
+#' For survey-weighted ordinal regression models (`survey::svyolr`), `R2` is
+#' McFadden's pseudo-*R*^2^, computed from the weighted deviances of the
+#' model and of a model with only the thresholds, refit to the same design.
+#' These models have no likelihood, so there is no *AIC* or *BIC*.
+#' @export
+#' @rdname apa_performance
+apa_performance.svyolr <- function(
+  fit,
+  metrics = "R2",
+  column_formats = NULL,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_performance", "svyolr")
+  rlang::check_installed("survey", reason = "for the fit of survey-weighted models.")
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(metrics) <- NULL
+  if (any(metrics == "all")) {
+    metrics <- "R2"
+  }
+  format_performance(svy_performance(fit), metrics, column_formats)
+}
+
 # Survey-weighted GLM fit statistics ----
 
 #' @details
@@ -180,6 +315,7 @@ apa_anova.svyglm <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_anova", "svyglm")
+  df_residual <- fit$df.residual
   rlang::check_installed("survey", reason = "for tests of survey-weighted models.")
   rlang::check_installed("car", reason = "for design-based tests of each term.")
   if (!is.null(effect_size)) {
@@ -202,7 +338,7 @@ apa_anova.svyglm <- function(
   }
   tab <- as.data.frame(car::Anova(fit, type = type, test.statistic = "F"))
   residual <- rownames(tab) == "Residuals"
-  df_error <- if (any(residual)) tab$Df[residual][1] else fit$df.residual
+  df_error <- if (any(residual)) tab$Df[residual][1] else df_residual
   tab <- tab[!residual & rownames(tab) != "(Intercept)", , drop = FALSE]
   # In the form of an lmerTest ANOVA table, for apa_anova_mixed()
   tab <- data.frame(
@@ -230,11 +366,18 @@ apa_anova.svyglm <- function(
   )
 }
 
+#' @export
+#' @rdname apa_anova
+apa_anova.svyolr <- apa_anova.svyglm
+
 #' R2 (or Nagelkerke's pseudo-R2) and design-based AIC of a survey-weighted
 #' GLM
 #' @keywords internal
 #' @noRd
 svy_performance <- function(fit) {
+  if (inherits(fit, "svyolr")) {
+    return(tibble::tibble(R2_McFadden = svyolr_r2(fit)))
+  }
   # survey's AIC() refits the model from its call, which names svyglm()
   # without the namespace (survey may be loaded but not attached)
   if (is.call(fit$call) && identical(fit$call[[1]], quote(svyglm))) {
@@ -283,24 +426,49 @@ svy_wald_tests <- function(models) {
   dplyr::bind_rows(rows)
 }
 
+# Ordinal survey models ----
+
+#' The link of a svyolr model, named as for polr models
+#' @keywords internal
+#' @noRd
+svyolr_link <- function(fit) {
+  if (identical(fit$method, "logistic")) "logit" else fit$method
+}
+
+#' McFadden's pseudo-R2 of a svyolr model, from its weighted deviance and
+#' that of a model with only the thresholds, refit to the same design
+#' @keywords internal
+#' @noRd
+svyolr_r2 <- function(fit) {
+  null_formula <- stats::update(stats::formula(fit$terms), . ~ 1)
+  null_fit <- tryCatch(
+    suppressWarnings(survey::svyolr(null_formula, design = fit$survey.design, method = fit$method)),
+    error = function(e) NULL
+  )
+  if (is.null(null_fit)) {
+    return(NA_real_)
+  }
+  1 - fit$deviance / null_fit$deviance
+}
+
+#' The number of observations of a survey model (svyolr stores the sum of
+#' the weights as its n)
+#' @keywords internal
+#' @noRd
+svy_nobs <- function(fit) {
+  if (inherits(fit, "svyolr")) {
+    return(NROW(fit$fitted.values))
+  }
+  stats::nobs(fit)
+}
+
 # Note sentences ----
 
 #' Note sentences of a survey-weighted GLM
 #' @keywords internal
 #' @noRd
 svy_note_sentences <- function(fit) {
-  fam <- stats::family(fit)
-  model <- if (fam$family == "gaussian" && fam$link == "identity") {
-    "a survey-weighted linear regression"
-  } else {
-    paste0(
-      "a survey-weighted generalized linear model with a ",
-      fam$family,
-      " family and a ",
-      link_name(fam$link),
-      " link"
-    )
-  }
+  model <- svy_model_text(fit)
   design <- fit$survey.design
   c(
     paste0(
@@ -322,18 +490,7 @@ svy_note_sentences <- function(fit) {
 #' @keywords internal
 #' @noRd
 svy_anova_sentences <- function(fit, type) {
-  fam <- stats::family(fit)
-  model <- if (fam$family == "gaussian" && fam$link == "identity") {
-    "a survey-weighted linear regression"
-  } else {
-    paste0(
-      "a survey-weighted generalized linear model with a ",
-      fam$family,
-      " family and a ",
-      link_name(fam$link),
-      " link"
-    )
-  }
+  model <- svy_model_text(fit)
   design <- fit$survey.design
   c(
     paste0(
@@ -356,6 +513,31 @@ svy_anova_sentences <- function(fit, type) {
       " and the design's degrees of freedom."
     ),
     svy_n_sentence(fit, design)
+  )
+}
+
+#' The kind of survey model, as a noun phrase ("a survey-weighted linear
+#' regression")
+#' @keywords internal
+#' @noRd
+svy_model_text <- function(fit) {
+  if (inherits(fit, "svyolr")) {
+    link <- svyolr_link(fit)
+    if (link == "logit") {
+      return("a survey-weighted ordinal (proportional odds) logistic regression")
+    }
+    return(paste0("a survey-weighted ordinal regression with a ", link_name(link), " link"))
+  }
+  fam <- stats::family(fit)
+  if (fam$family == "gaussian" && fam$link == "identity") {
+    return("a survey-weighted linear regression")
+  }
+  paste0(
+    "a survey-weighted generalized linear model with a ",
+    fam$family,
+    " family and a ",
+    link_name(fam$link),
+    " link"
   )
 }
 
@@ -434,7 +616,7 @@ svy_se_text <- function(design) {
 #' @keywords internal
 #' @noRd
 svy_n_sentence <- function(fit, design) {
-  n <- stats::nobs(fit)
+  n <- svy_nobs(fit)
   w <- tryCatch(
     if (inherits(design, "svyrep.design")) {
       stats::weights(design, "sampling")

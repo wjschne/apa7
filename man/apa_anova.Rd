@@ -12,6 +12,7 @@
 \alias{apa_anova.manova}
 \alias{apa_anova.Anova.mlm}
 \alias{apa_anova.svyglm}
+\alias{apa_anova.svyolr}
 \title{Format ANOVA tables in APA style}
 \usage{
 apa_anova(
@@ -173,6 +174,22 @@ apa_anova(
 )
 
 \method{apa_anova}{svyglm}(
+  fit,
+  anova_parameters = mixed_anova_parameters,
+  effect_size = NULL,
+  partial = TRUE,
+  generalized = FALSE,
+  type = NULL,
+  ci = 0.95,
+  residual_label = "Error",
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  ...,
+  labels = NULL
+)
+
+\method{apa_anova}{svyolr}(
   fit,
   anova_parameters = mixed_anova_parameters,
   effect_size = NULL,

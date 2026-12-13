@@ -115,6 +115,7 @@ checked_model_classes <- list(
     brmsfit = "brmsfit",
     survreg = "survreg",
     svyglm = c("svyglm", "svrepglm"),
+    svyolr = "svyolr",
     zeroinfl = c("zeroinfl", "hurdle")
   ),
   apa_performance = list(
@@ -142,6 +143,7 @@ checked_model_classes <- list(
     brmsfit = "brmsfit",
     survreg = "survreg",
     svyglm = c("svyglm", "svrepglm"),
+    svyolr = "svyolr",
     zeroinfl = c("zeroinfl", "hurdle")
   ),
   apa_anova = list(
@@ -153,7 +155,7 @@ checked_model_classes <- list(
     lm = c("lm", "aov", "glm", "negbin"),
     merMod = c("lmerMod", "lmerModLmerTest", "glmerMod"),
     mlm = c("mlm", "manova"),
-    svyglm = c("svyglm", "svrepglm")
+    svyglm = c("svyglm", "svrepglm", "svyolr")
   )
 )
 

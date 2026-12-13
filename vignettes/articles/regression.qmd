@@ -638,6 +638,23 @@ apa_anova(
   apa_flextable(note = TRUE)
 ```
 
+Ordinal outcomes, such as rating-scale items or categories of a percentage, are fit with `survey::svyolr`. The coefficients are shown with cumulative odds ratios and the thresholds, as for ordinal models without weights. Here, schools are grouped by the percentage of students eligible for subsidized meals:
+
+```{r}
+#| label: tbl-survey-ordinal
+#| tbl-cap: "Survey-Weighted Ordinal Regression of the Percentage of Students Eligible for Subsidized Meals"
+design_schools <- update(
+  design_schools,
+  meals_group = cut(meals, c(0, 25, 50, 75, 100), include.lowest = TRUE)
+)
+fit_survey_ordinal <- survey::svyolr(meals_group ~ avg.ed + ell, design = design_schools)
+apa_parameters(
+  fit_survey_ordinal,
+  labels = c(avg.ed = "Parents' average education", ell = "English learners (%)")
+) |>
+  apa_flextable(note = TRUE)
+```
+
 # Missing Data and Multiple Imputation
 
 When data are missing, deleting incomplete cases wastes information and can bias the estimates. Multiple imputation fills in each missing value several times, analyzes each completed data set, and pools the results with Rubin's rules [@rubinMultipleImputationNonresponse1987]. The `nhanes2` data in the mice package [@vanbuurenMiceMultivariateImputation2011] have 25 adults' age group, body mass index, hypertension, and cholesterol, with 27 values missing. Here, each missing value is imputed 20 times, cholesterol is regressed on age group and body mass index in each completed data set (`with(imp, lm(...))`), and `apa_parameters` pools the coefficients:

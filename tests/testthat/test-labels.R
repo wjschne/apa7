@@ -257,3 +257,17 @@ test_that("apa_htest() formats names unless format_variable_names = FALSE, and l
     c("life_sat", "Self-esteem")
   )
 })
+
+test_that("labels apply to variables with periods or underscores in their names", {
+  # parameters writes them with spaces in model terms ("avg ed")
+  set.seed(1)
+  d <- data.frame(
+    y = rnorm(30), avg.ed = rnorm(30), read_comp = rnorm(30),
+    g.x = factor(rep(c("a", "b"), 15)), z = rnorm(30)
+  )
+  fit <- lm(y ~ avg.ed + read_comp + g.x + avg.ed:z, data = d)
+  v <- apa_parameters(fit, labels = c(avg.ed = "Parent education", read_comp = "Reading", g.x = "Group"))$Variable
+  expect_equal(v, c("Constant", "Parent education", "Reading", "Group\u2013B", "Parent education \u00D7 Z"))
+  # Without labels, the names are formatted as before
+  expect_equal(apa_parameters(lm(y ~ avg.ed + read_comp, data = d))$Variable, c("Constant", "Avg ed", "Read comp"))
+})

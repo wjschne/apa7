@@ -130,3 +130,63 @@ test_that("apa_anova() gives design-based Wald F tests of each term of survey-we
   expect_equal(trimws(tr$Effect[3]), "Ell \u00D7 Stype")
   expect_match(apa_note(tr), "covariances of the coefficients from 200 stratified jackknife (JKn) replicate weights", fixed = TRUE)
 })
+
+svy_olr_models <- function() {
+  d <- svy_designs()
+  design <- stats::update(d$strat, mealcat = cut(meals, c(0, 25, 50, 75, 100), include.lowest = TRUE))
+  list(
+    m1 = survey::svyolr(mealcat ~ avg.ed, design = design),
+    m2 = survey::svyolr(mealcat ~ avg.ed + mobility, design = design),
+    design = design
+  )
+}
+
+test_that("survey-weighted ordinal models have design-based t tests, odds ratios, and thresholds", {
+  skip_if_not_installed("survey")
+  m <- svy_olr_models()
+  tbl <- apa_parameters(m$m2)
+  expect_equal(colnames(tbl), c("Variable", "*B*", "*SE*", "*OR*", "*t*(195)", "*p*"))
+  co <- summary(m$m2)$coefficients
+  expect_equal(svy_num(tbl[["*B*"]]), unname(round(co[, "Value"], 2)))
+  # survey's own t values (parameters computes them incorrectly for svyolr)
+  expect_equal(svy_num(tbl[["*t*(195)"]][1:2]), unname(round(co[1:2, "t value"], 2)))
+  expect_equal(svy_num(tbl[["*p*"]][2]), round(2 * stats::pt(-abs(co[2, "t value"]), 195), 2))
+  # Thresholds: estimate and SE only
+  expect_true(all(tbl[["*OR*"]][3:5] == "" | is.na(tbl[["*OR*"]][3:5])))
+  expect_true(all(trimws(tbl[["*p*"]][3:5]) == "" | is.na(tbl[["*p*"]][3:5])))
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "Estimates are from a survey-weighted ordinal (proportional odds) logistic regression, fit with the survey package (Lumley, 2004). Thresholds (cutpoints) are on the logit scale", fixed = TRUE)
+  expect_match(note, "*N* = 200 (sum of weights = 6,194).", fixed = TRUE)
+  expect_match(note, "*OR* = cumulative odds ratio", fixed = TRUE)
+  expect_equal(nrow(apa_parameters(m$m2, thresholds = FALSE)), 2)
+  labelled <- apa_parameters(m$m2, labels = c(avg.ed = "Parents' education"))
+  expect_equal(labelled$Variable[1:2], c("Parents' education", "Mobility"))
+  probit <- survey::svyolr(mealcat ~ avg.ed, design = m$design, method = "probit")
+  expect_match(apa_note(apa_parameters(probit)), "ordinal regression with a probit link", fixed = TRUE)
+  expect_false("*OR*" %in% colnames(apa_parameters(probit)))
+  expect_no_warning(apa_parameters(m$m2))
+})
+
+test_that("survey-weighted ordinal models have McFadden's R2, term tests, and Wald comparisons", {
+  skip_if_not_installed("survey")
+  skip_if_not_installed("car")
+  m <- svy_olr_models()
+  perf <- apa_performance(m$m2)
+  expect_equal(colnames(perf), "*R*^2^~McFadden~")
+  null_fit <- survey::svyolr(mealcat ~ 1, design = m$design)
+  expect_equal(svy_num(perf[[1]]), round(1 - m$m2$deviance / null_fit$deviance, 2))
+
+  cmp <- apa_performance_comparison(m$m1, m$m2)
+  expect_false("*AIC*" %in% colnames(cmp))
+  rt <- survey::regTermTest(m$m2, ~mobility, method = "Wald")
+  expect_equal(svy_num(cmp[["*F*"]][2]), round(as.numeric(rt$Ftest), 2))
+
+  tbl <- apa_parameters(list(m$m1, m$m2))
+  labels <- trimws(tbl$Variable)
+  expect_true(all(c("*R*^2^~McFadden~", "*F*(1, 196)", "*F*(1, 195)") %in% labels))
+  expect_false(any(grepl("Delta", labels, fixed = TRUE)))
+
+  ta <- apa_anova(m$m2)
+  expect_equal(svy_num(ta[["*F*"]][2]), round(as.numeric(rt$Ftest), 2))
+  expect_match(apa_note(ta), "Wald tests of each term (Type II) of a survey-weighted ordinal", fixed = TRUE)
+})

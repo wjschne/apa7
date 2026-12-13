@@ -739,6 +739,18 @@ merge_parameters_note_records <- function(
   )
 }
 
+#' "Thresholds (cutpoints) are on the logit scale and are not tested."
+#' @param link link of an ordinal model, as link_name() takes it
+#' @keywords internal
+#' @noRd
+threshold_sentence <- function(link) {
+  paste0(
+    "Thresholds (cutpoints) are on the ",
+    link_name(link),
+    " scale and are not tested."
+  )
+}
+
 #' @keywords internal
 #' @noRd
 parameters_note_sentences <- function(record) {
@@ -777,14 +789,7 @@ parameters_note_sentences <- function(record) {
 
   # Ordinal thresholds
   if (length(record$thresholds) > 0) {
-    sentences <- c(
-      sentences,
-      paste0(
-        "Thresholds (cutpoints) are on the ",
-        link_name(record$thresholds[1]),
-        " scale and are not tested."
-      )
-    )
+    sentences <- c(sentences, threshold_sentence(record$thresholds[1]))
   }
 
   # Residual correlation structures and variance functions of nlme models

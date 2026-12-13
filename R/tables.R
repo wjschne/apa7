@@ -1212,7 +1212,7 @@ apa_flextable <- function(
 #'   (`betareg::betareg`), quantile (`quantreg::rq`), robust (`MASS::rlm`,
 #'   `robustbase::lmrob`), survival (`survival::coxph`, `survival::survreg`),
 #'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
-#'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`),
+#'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`, `survey::svyolr`),
 #'   instrumental-variable (`ivreg::ivreg`), fixed-effects (`fixest::feols`,
 #'   `fixest::feglm`), pooled after multiple imputation (`mice`: `mira` and
 #'   `mipo` objects of `lm` and `glm` analyses), or multivariate linear
@@ -1258,6 +1258,7 @@ apa_flextable <- function(
 #' | `rq` | *R*^1^ | none | *AIC* |
 #' | GEE (`geeglm`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
 #' | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} | design-based Wald *F* of the added terms | design-based *AIC* |
+#' | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms | |
 #' | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \eqn{\Delta R^2}{Delta R^2} (`lm` analyses only) | pooled Wald *F* of the added terms (`mice::D1()`) | |
 #' | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients | |
 #' | Linear fixed-effects models (`fixest::feols`) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) | |
@@ -2586,12 +2587,18 @@ apa_performance_comparison <- function(
   }
   # Survey-weighted GLMs: design-based Wald F tests of the added terms (no
   # likelihood)
-  is_svy <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "svyglm")))
+  is_svy <- length(models) > 0 && (
+    all(purrr::map_lgl(models, \(m) inherits(m, "svyglm"))) ||
+      all(purrr::map_lgl(models, \(m) inherits(m, "svyolr")))
+  )
   if (is_svy) {
+    # Ordinal survey models have no AIC, and changes in their pseudo-R2 are
+    # not what the tests examine
+    ordinal <- inherits(models[[1]], "svyolr")
     if (is.null(metrics)) {
-      metrics <- c("R2", "AIC", "F", "df", "p")
+      metrics <- c("R2", if (!ordinal) "AIC", "F", "df", "p")
     } else if (any(metrics == "all")) {
-      metrics <- c("R2", "deltaR2", "AIC", "F", "df", "p")
+      metrics <- c("R2", if (!ordinal) c("deltaR2", "AIC"), "F", "df", "p")
     }
   }
   # Pooled models after multiple imputation: pooled Wald F tests (mice::D1())
@@ -2669,7 +2676,7 @@ apa_performance_comparison <- function(
     if ("deltaR2" %in% metrics) {
       cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
     }
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "svyglm", .before = 1)
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
   } else if (is_mice) {
     cp <- dplyr::bind_cols(
       dplyr::bind_rows(purrr::map(models, mice_performance)),
