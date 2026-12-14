@@ -429,6 +429,19 @@ apa_anova(fit_mancova, type = 2, test = "Wilks")
 apa_parameters(fit_mancova)
 ```
 
+Lists of nested multivariate models are compared with multivariate tests of the added terms: the approximate *F* of Pillai's trace, from `anova()`. Here, the instructional method is added to a model with only the pretest:
+
+```{r}
+#| label: tbl-mancova-list
+#| tbl-cap: "Hierarchical Multivariate Regression of Reading Comprehension"
+fit_pretest <- lm(
+  cbind(`Error Detection`, `Comprehension Questions`, `Cloze Test`) ~ Pretest,
+  data = d_baumann
+)
+apa_parameters(list(`Model 1` = fit_pretest, `Model 2` = fit_mancova)) |> 
+  apa_flextable(note = TRUE)
+```
+
 `apa_performance()` gives each outcome's *R*^2^:
 
 ```{r}

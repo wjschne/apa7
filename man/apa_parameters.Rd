@@ -727,7 +727,7 @@ same kind of standard errors.}
 each quantile's estimates side by side under a column spanner (e.g.,
 "\eqn{\tau}{tau} = .25"), or \code{"rows"} to stack them under heading rows}
 
-\item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^), except for models without a valid \emph{R}^2^ or nested tests: \code{R2}, \code{deltaR2}, and \code{AIC} for GAMs, \code{R1} and \code{AIC} for quantile regressions, \code{Sigma_robust} for \code{rlm}, and \code{QIC} for generalized estimating equations.}
+\item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^), except for models without a valid \emph{R}^2^ or nested tests: \code{R2}, \code{deltaR2}, and \code{AIC} for GAMs, \code{R1} and \code{AIC} for quantile regressions, \code{Pillai} for multivariate regressions, \code{Sigma_robust} for \code{rlm}, and \code{QIC} for generalized estimating equations.}
 
 \item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"rows"} (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out; \code{"columns"} (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.}
 }
@@ -759,6 +759,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    Instrumental-variable models (\code{ivreg}, and \code{fixest} models with instruments) \tab residual \emph{SD} \tab Wald \emph{F} of the added coefficients \tab  \cr
    Linear fixed-effects models (\code{fixest::feols}) \tab \emph{R}^2^ and the within \emph{R}^2^ \tab Wald \emph{F} of the added coefficients (the first model against a model with only the fixed effects) \tab  \cr
    Fixed-effects GLMs (\code{fixest::feglm}, \code{fixest::fepois}) \tab McFadden's pseudo-\emph{R}^2^ \tab Wald \emph{F} of the added coefficients \tab \emph{AIC} \cr
+   Multivariate regressions (\code{mlm}) \tab  \tab approximate \emph{F} of Pillai's trace for the added terms (\code{\link[stats:anova.mlm]{stats::anova.mlm()}}) \tab  \cr
    GAMs (\code{mgcv}) \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab none \tab \emph{AIC} \cr
 }
 
@@ -975,7 +976,9 @@ by side, with \code{outcomes = "columns"}). The coefficients and their tests
 are those of a separate regression of each outcome on the same
 predictors, so they do not take the correlations among the outcomes into
 account. For multivariate tests of each predictor, use \code{\link[=apa_anova]{apa_anova()}}.
-Lists of multivariate models are not supported yet.
+Lists of nested multivariate models with the same outcomes are compared
+with multivariate tests of the added terms: the approximate \emph{F} of
+Pillai's trace, from \code{\link[stats:anova.mlm]{stats::anova.mlm()}}.
 
 For multinomial logistic regression models (\code{nnet::multinom}), each outcome
 category except the reference category (the first level of the response)

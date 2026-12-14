@@ -12,7 +12,9 @@
 #' are those of a separate regression of each outcome on the same
 #' predictors, so they do not take the correlations among the outcomes into
 #' account. For multivariate tests of each predictor, use [apa_anova()].
-#' Lists of multivariate models are not supported yet.
+#' Lists of nested multivariate models with the same outcomes are compared
+#' with multivariate tests of the added terms: the approximate *F* of
+#' Pillai's trace, from [stats::anova.mlm()].
 #' @export
 #' @rdname apa_parameters
 #' @examples
@@ -178,20 +180,55 @@ mlm_std_coefficients <- function(fit) {
 
 # Lists of multivariate models ----
 
-#' Stop for lists of multivariate models, which are not supported yet
+#' Stop for lists that mix multivariate models with other models
 #' @param models list of models
 #' @keywords internal
 #' @noRd
 stop_multivariate_list <- function(models, call = rlang::caller_env()) {
-  if (any(purrr::map_lgl(models, \(m) inherits(m, "mlm")))) {
+  is_mlm <- purrr::map_lgl(models, \(m) inherits(m, "mlm"))
+  if (any(is_mlm) && !all(is_mlm)) {
     cli::cli_abort(
       c(
-        "Lists of multivariate models ({.cls mlm}) are not supported yet.",
-        i = "Use {.fn apa_anova} for multivariate tests of each model's effects, and {.fn apa_parameters} for each model's coefficients."
+        "Lists that mix multivariate models ({.cls mlm}) with other models are not supported.",
+        i = "Multivariate models can be compared with each other, if they have the same outcomes."
       ),
       call = call
     )
   }
+}
+
+#' Multivariate tests of nested multivariate models, each against the one
+#' before it
+#'
+#' From [stats::anova.mlm()]: Pillai's trace of the added terms and its
+#' approximate *F* test. Pairs that cannot be tested (e.g., different
+#' outcomes or cases) are left empty.
+#' @returns tibble with `Pillai`, `F`, `df_diff`, `df`, and `p` (missing for
+#'   the first model)
+#' @keywords internal
+#' @noRd
+mlm_change_tests <- function(models) {
+  rows <- purrr::map(seq_along(models), \(i) {
+    empty <- tibble::tibble(Pillai = NA_real_, F = NA_real_, df_diff = NA_real_, df = NA_real_, p = NA_real_)
+    if (i == 1) {
+      return(empty)
+    }
+    a <- tryCatch(
+      as.data.frame(stats::anova(models[[i - 1]], models[[i]], test = "Pillai")),
+      error = function(e) NULL
+    )
+    if (is.null(a) || nrow(a) != 2 || is.na(a$Pillai[2])) {
+      return(empty)
+    }
+    tibble::tibble(
+      Pillai = a$Pillai[2],
+      F = a[["approx F"]][2],
+      df_diff = a[["num Df"]][2],
+      df = a[["den Df"]][2],
+      p = a[["Pr(>F)"]][2]
+    )
+  })
+  dplyr::bind_rows(rows)
 }
 
 # Note sentences ----

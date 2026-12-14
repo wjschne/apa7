@@ -79,7 +79,13 @@ apa_anova.mlm <- function(
   }
   test <- match.arg(test)
   if (type == 1) {
-    s <- stats::summary.manova(fit)
+    # summary.manova() refuses lm(cbind(...)) fits, which hold the same
+    # sequential sums of squares as manova() fits
+    maov <- fit
+    if (!inherits(maov, "maov")) {
+      class(maov) <- c("manova", "maov", "aov", class(maov))
+    }
+    s <- stats::summary.manova(maov)
     terms <- setdiff(names(s$SS), "Residuals")
     tests <- manova_tests(
       SSP = s$SS[terms],

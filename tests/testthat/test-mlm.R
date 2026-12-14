@@ -97,11 +97,42 @@ test_that("multivariate performance has a row for each outcome", {
   )
 })
 
-test_that("lists of multivariate models give a clear error", {
-  m1 <- lm(cbind(mpg, qsec) ~ wt, data = mtcars)
-  m2 <- mlm_fit()
-  expect_error(apa_parameters(list(m1, m2)), "not supported yet")
-  expect_error(apa_performance_comparison(m1, m2), "not supported yet")
+test_that("lists of multivariate models are compared with Pillai's trace", {
+  d <- carData::Baumann
+  null <- lm(cbind(post.test.1, post.test.2, post.test.3) ~ 1, data = d)
+  m1 <- lm(cbind(post.test.1, post.test.2, post.test.3) ~ pretest.1, data = d)
+  m2 <- lm(cbind(post.test.1, post.test.2, post.test.3) ~ pretest.1 + group, data = d)
+  first <- as.data.frame(anova(null, m1))[2, ]
+  second <- as.data.frame(anova(m1, m2))[2, ]
+
+  # Rows: a starred F row for each model, the first against a constant
+  tbl <- apa_parameters(list(m1, m2))
+  f_rows <- tbl[startsWith(tbl$Variable, "*F*("), ]
+  expect_equal(f_rows$Variable, c(
+    paste0("*F*(", first[["num Df"]], ", ", first[["den Df"]], ")"),
+    paste0("*F*(", second[["num Df"]], ", ", second[["den Df"]], ")")
+  ))
+  expect_equal(
+    as.numeric(regmatches(f_rows[["*B*"]], regexpr("[0-9]+[.][0-9]+", f_rows[["*B*"]]))),
+    round(c(first[["approx F"]], second[["approx F"]]), 2)
+  )
+  expect_match(apa_note(tbl), "approximate *F* of Pillai's trace (Pillai, 1955), a multivariate test of the change", fixed = TRUE)
+  # The outcomes' note is given once
+  expect_equal(lengths(regmatches(apa_note(tbl), gregexpr("separate regressions", apa_note(tbl)))), 1)
+
+  # Comparison: Pillai's trace with its approximate F test
+  comparison <- apa_performance_comparison(m1, m2)
+  expect_equal(colnames(comparison), c("Model", "*V*", "*F*", "*df*", "*p*"))
+  expect_equal(trimws(comparison$`*V*`[2]), sprintf("%.2f", second$Pillai))
+  expect_equal(comparison$`*df*`[2], "(6, 122)")
+
+  # Columns: Pillai's trace on each model's heading row
+  columns <- apa_parameters(list(m1, m2), performance_layout = "columns")
+  expect_true("*V*" %in% colnames(columns))
+
+  # Lists that mix multivariate and other models
+  expect_error(apa_parameters(list(m1, lm(post.test.1 ~ pretest.1, data = d))), "mix multivariate")
+  expect_error(apa_performance_comparison(m1, lm(post.test.1 ~ pretest.1, data = d)), "mix multivariate")
 })
 
 test_that("manova models still get the MANOVA table", {

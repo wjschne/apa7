@@ -24,6 +24,12 @@ list_row_defaults <- function(models) {
   if (all_of_class(c("stanreg", "brmsfit"))) {
     return(list(fit = "R2", test = NULL, extra = c("ELPD", "LOOIC")))
   }
+  # Multivariate models: the approximate F of Pillai's trace for the added
+  # terms (stats::anova.mlm()), with no fit statistic (each outcome has its
+  # own R2)
+  if (all_of_class("mlm")) {
+    return(list(fit = character(0), test = "mlm", extra = character(0)))
+  }
   # Quantile regressions: Wald F tests of the added coefficients
   # (quantreg::anova.rq())
   if (all_of_class("rq")) {
@@ -110,7 +116,7 @@ list_row_defaults <- function(models) {
 #' Each model is tested against the one before it, and the first against a
 #' model with only a constant (and the random effects of mixed models).
 #' @param test `"F"`, `"chisq"`, `"wald"`, `"gee"`, `"svy"`, `"coef_wald"`,
-#'   `"mice"`, or `"rq"`
+#'   `"mice"`, `"rq"`, or `"mlm"`
 #' @param se for quantile regressions, the kind of standard errors of the
 #'   tests (as in `apa_parameters.rq()`)
 #' @returns tibble with `statistic`, `df1`, `df2` (`NA` except for *F*), and
@@ -143,6 +149,9 @@ pairwise_tests <- function(models, test, se = "nid") {
         tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
       } else if (test == "mice") {
         w <- mice_wald_tests(models)
+        tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
+      } else if (test == "mlm") {
+        w <- mlm_change_tests(models)
         tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
       } else if (test == "rq") {
         w <- rq_wald_tests(models, se = se)
@@ -387,7 +396,7 @@ test_rows <- function(tests, models, test) {
       }
     }, character(1))
   }
-  label <- if (test %in% c("F", "svy", "coef_wald", "mice", "rq")) {
+  label <- if (test %in% c("F", "svy", "coef_wald", "mice", "rq", "mlm")) {
     paste0("*F*(", df_text(tests$df1), ", ", df_text(tests$df2), ")")
   } else {
     paste0("*&chi;*^2^(", df_text(tests$df1), ")")
@@ -420,9 +429,13 @@ test_row_definition <- function(test, mixed, fixed_effects = FALSE) {
     svy = "design-based Wald test",
     coef_wald = "Wald test",
     rq = "Wald test",
+    mlm = paste0(
+      "approximate *F* of Pillai's trace ", cite("pillaiNewTestCriteria1955"),
+      ", a multivariate test"
+    ),
     mice = paste0("pooled Wald test ", cite("liLargesampleSignificanceLevels1991"))
   )
-  symbol <- if (test %in% c("F", "svy", "coef_wald", "mice", "rq")) "*F*" else "*&chi;*^2^"
+  symbol <- if (test %in% c("F", "svy", "coef_wald", "mice", "rq", "mlm")) "*F*" else "*&chi;*^2^"
   stats::setNames(
     paste0(kind, " of the change in fit from the previous model (", null_text, ")"),
     symbol

@@ -1238,7 +1238,7 @@ apa_flextable <- function(
 #'   replace them for the variables they name.
 #' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
 #' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, and `clm` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. `ci = .90` sets the confidence level.
-#' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Sigma_robust` for `rlm`, and `QIC` for generalized estimating equations.
+#' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Pillai` for multivariate regressions, `Sigma_robust` for `rlm`, and `QIC` for generalized estimating equations.
 #' @details
 #' For lists of models in rows (the default layout), each model's statistics
 #' follow its parameters, and the first model is tested against a model with
@@ -1263,6 +1263,7 @@ apa_flextable <- function(
 #' | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients | |
 #' | Linear fixed-effects models (`fixest::feols`) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) | |
 #' | Fixed-effects GLMs (`fixest::feglm`, `fixest::fepois`) | McFadden's pseudo-*R*^2^ | Wald *F* of the added coefficients | *AIC* |
+#' | Multivariate regressions (`mlm`) | | approximate *F* of Pillai's trace for the added terms ([stats::anova.mlm()]) | |
 #' | GAMs (`mgcv`) | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | none | *AIC* |
 #'
 #' Lists of different kinds of models get *R*^2^ and \eqn{\Delta R^2}{Delta R^2}. Give
@@ -2079,6 +2080,16 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
+  # Multivariate models: compared by Pillai's trace of the added terms (with
+  # its approximate F test in the rows layout)
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, "mlm")))) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- "Pillai"
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
   # GEE models: compared by QIC (with Wald tests in the rows layout)
   if (all(purrr::map_lgl(fit, \(m) inherits(m, "geeglm")))) {
     if (missing(performance_parameters)) {
@@ -2433,7 +2444,7 @@ apa_performance.list <- function(
 #'
 #' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
 #'
-#' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^, *AIC*, and Wald *F* tests of the added coefficients ([quantreg::anova.rq()]); lists of models with several quantiles give an error.
+#' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Multivariate regressions (`lm(cbind(y1, y2) ~ x)`, class `mlm`) with the same outcomes are compared by Pillai's trace (*V*) of the added terms and its approximate *F* test ([stats::anova.mlm()]). Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^, *AIC*, and Wald *F* tests of the added coefficients ([quantreg::anova.rq()]); lists of models with several quantiles give an error.
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
@@ -2571,6 +2582,12 @@ apa_performance_comparison <- function(
       metrics <- c("AIC", "AICc", "BIC", "Sigma", "Chi2", "df", "p")
     }
   }
+  # Multivariate models: Pillai's trace of the added terms and its
+  # approximate F test
+  is_mlm <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "mlm")))
+  if (is_mlm && (is.null(metrics) || any(metrics == "all"))) {
+    metrics <- c("Pillai", "F", "df", "p")
+  }
   # GEE models: QIC and Wald tests of the added terms (no likelihood)
   is_gee <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "geeglm")))
   if (is_gee) {
@@ -2659,6 +2676,9 @@ apa_performance_comparison <- function(
       rq_wald_tests(models)
     )
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "rq", .before = 1)
+  } else if (is_mlm) {
+    cp <- mlm_change_tests(models)
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "mlm", .before = 1)
   } else if (is_gee) {
     rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")
     cp <- dplyr::bind_cols(

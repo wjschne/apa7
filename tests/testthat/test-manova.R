@@ -36,6 +36,13 @@ test_that("partial eta squared comes from the approximate F", {
   expect_equal(es$Eta2_partial, unname(s["group", "Pillai"] / 2))
 })
 
+test_that("multivariate linear models get sequential tests like manova()", {
+  d <- carData::Baumann
+  fit <- lm(cbind(post.test.1, post.test.2, post.test.3) ~ pretest.1 + group, data = d)
+  expected <- manova(cbind(post.test.1, post.test.2, post.test.3) ~ pretest.1 + group, data = d)
+  expect_equal(apa_anova(fit), apa_anova(expected), ignore_attr = TRUE)
+})
+
 test_that("multivariate linear models get Type II and III tests from car", {
   skip_if_not_installed("car")
   fit <- lm(cbind(post.test.1, post.test.2, post.test.3) ~ group + pretest.1, data = carData::Baumann)
