@@ -1519,8 +1519,7 @@ labels_iv <- c(
   experience = "Experience (years)",
   smsa = "Metropolitan area",
   south = "South",
-  # Named only in the note, in the middle of a sentence
-  nearcollege = "living near a four-year college"
+  nearcollege = "College proximity"
 )
 fit_iv <- ivreg::ivreg(
   log(wage) ~ education + experience + smsa + south |
@@ -1538,7 +1537,7 @@ apa_parameters(fit_iv, labels = labels_iv) |>
 | Experience (years) |  0.06 | 0.02 |  3.11 |  .002 |
 | Metropolitan area–Yes |  0.13 | 0.03 |  4.49 | \<.001 |
 | South–Yes | −0.14 | 0.03 | −4.19 | \<.001 |
-| Note. Estimates are from two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[et](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[al.,](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[2026](#ref-foxIvregInstrumentalVariablesRegression2026)). Education (years) was instrumented by living near a four-year college. N = 3,010. |  |  |  |  |
+| Note. Estimates are from two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[et](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[al.,](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[2026](#ref-foxIvregInstrumentalvariablesRegression2026)). Education (years) was instrumented by College proximity. N = 3,010. |  |  |  |  |
 
 Table 38
 
@@ -1556,13 +1555,13 @@ Sargan’s test of the overidentifying restrictions.
 
 ``` r
 
-apa_performance(fit_iv) |>
+apa_performance(fit_iv, labels = labels_iv) |>
   apa_flextable(note = TRUE)
 ```
 
 | Test | Statistic | df | p |
 |----|----|----|----|
-| Weak instruments: Education (F) | 16.86 | 1, 3,005 | \<.001 |
+| Weak instruments: Education (years) (F) | 16.86 | 1, 3,005 | \<.001 |
 | Wu–Hausman (F) |  1.30 | 1, 3,004 |  .25  |
 | Note. Weak instruments = first-stage F test of the excluded instruments for each instrumented predictor, whose small values mean weak instruments ([Stock](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[&](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[Yogo,](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[2005](#ref-stockTestingWeakInstruments2005)); Wu–Hausman = test of whether the instrumented predictors are endogenous (if they are not, ordinary least squares estimates are consistent and more precise). |  |  |  |
 
@@ -1584,11 +1583,11 @@ apa_parameters(fit_iv, stage = "first", labels = labels_iv) |>
 |----|----|----|----|----|
 | Education (years) |  |  |  |  |
 |  Constant | 16.60 | 0.12 | 136.29 | \<.001 |
-|  living near a four-year college–Yes |  0.35 | 0.08 |   4.11 | \<.001 |
+|  College proximity–Yes |  0.35 | 0.08 |   4.11 | \<.001 |
 |  Experience (years) | −0.41 | 0.01 | −45.98 | \<.001 |
 |  Metropolitan area–Yes |  0.36 | 0.09 |   4.19 | \<.001 |
 |  South–Yes | −0.58 | 0.08 |  −7.61 | \<.001 |
-| Note. Estimates are from the first stage of a two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[et](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[al.,](#ref-foxIvregInstrumentalVariablesRegression2026)[ ](#ref-foxIvregInstrumentalVariablesRegression2026)[2026](#ref-foxIvregInstrumentalVariablesRegression2026)): the regression of Education (years) on the excluded instrument (living near a four-year college) and the other predictors. N = 3,010. |  |  |  |  |
+| Note. Estimates are from the first stage of a two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[et](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[al.,](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[2026](#ref-foxIvregInstrumentalvariablesRegression2026)): the regression of Education (years) on the excluded instrument (College proximity) and the other predictors. N = 3,010. |  |  |  |  |
 
 Table 40
 
@@ -1623,12 +1622,6 @@ fit_fe <- fixest::feols(
   data = STAR,
   cluster = ~schoolidk
 )
-```
-
-    NOTE: 5,829 observations removed because of NA values (LHS: 5,809, RHS: 5,294, Fixed-effects: 5,273).
-
-``` r
-
 apa_parameters(fit_fe, labels = labels_star) |>
   apa_flextable(note = TRUE)
 ```
@@ -1661,23 +1654,11 @@ fit_fe_class <- fixest::feols(
   data = star_complete,
   cluster = ~schoolidk
 )
-```
-
-    NOTE: 535 observations removed because of NA values (LHS: 535).
-
-``` r
-
 fit_fe_teacher <- fixest::feols(
   readk ~ stark + experiencek | schoolidk,
   data = star_complete,
   cluster = ~schoolidk
 )
-```
-
-    NOTE: 535 observations removed because of NA values (LHS: 535).
-
-``` r
-
 apa_parameters(
   list(`Model 1` = fit_fe_class, `Model 2` = fit_fe_teacher),
   labels = labels_star
@@ -2059,20 +2040,20 @@ Fox, J., & Andersen, R. (2006). Effect displays for multinomial and
 proportional-odds logit models. *Sociological Methodology*, *36*(1),
 225–255. <https://doi.org/10.1111/j.1467-9531.2006.00180.x>
 
-Fox, J., Kleiber, C., & Zeileis, A. (2026). *Ivreg:
-Instrumental-Variables Regression by ’2SLS’, ’2SM’, or ’2SMM’, with
-Diagnostics*. The R Foundation.
+Fox, J., Kleiber, C., & Zeileis, A. (2026). *ivreg:
+Instrumental-variables regression by ’2SLS’, ’2SM’, or ’2SMM’, with
+diagnostics* (Version 0.6.8) \[Computer software\].
 <https://doi.org/10.32614/CRAN.package.ivreg>
 
 Fox, J., & Monette, G. (1992). Generalized collinearity diagnostics.
 *Journal of the American Statistical Association*, *87*(417), 178–183.
 <https://doi.org/10.1080/01621459.1992.10475190>
 
-Goodrich, B., Gabry, J., Ali, I., & Brilleman, S. (2025). *Rstanarm:
+Goodrich, B., Gabry, J., Ali, I., & Brilleman, S. (2025). *rstanarm:
 Bayesian applied regression modeling via Stan* (Version 2.32.2)
 \[Computer software\]. <https://mc-stan.org/rstanarm/>
 
-Harel, O. (2009). The estimation of R2 and adjusted R2 in incomplete
+Harel, O. (2009). The estimation of R² and adjusted R² in incomplete
 data sets using multiple imputation. *Journal of Applied Statistics*,
 *36*(10), 1109–1118. <https://doi.org/10.1080/02664760802553000>
 
@@ -2095,7 +2076,7 @@ Statistical Software*, *9*(8), 1–19.
 <https://doi.org/10.18637/jss.v009.i08>
 
 Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019).
-Indices of Effect Existence and Significance in the Bayesian Framework.
+Indices of effect existence and significance in the Bayesian framework.
 *Frontiers in Psychology*, *10*.
 <https://doi.org/10.3389/fpsyg.2019.02767>
 
@@ -2115,13 +2096,13 @@ Maximum-likelihood regression with beta-distributed dependent variables.
 *Psychological Methods*, *11*(1), 54–71.
 <https://doi.org/10.1037/1082-989X.11.1.54>
 
-Stock, J. H., & Yogo, M. (2005). Testing for Weak Instruments in Linear
-IV Regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
+Stock, J. H., & Yogo, M. (2005). Testing for weak instruments in linear
+IV regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
 and inference for econometric models: Essays in honor of Thomas
 Rothenberg* (pp. 80–108). Cambridge University Press.
 <https://doi.org/10.1017/CBO9780511614491.006>
 
-van Buuren, S., & Groothuis-Oudshoorn, K. (2011). Mice: Multivariate
+van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate
 imputation by chained equations in R. *Journal of Statistical Software*,
 *45*(3), 1–67. <https://doi.org/10.18637/jss.v045.i03>
 
@@ -2129,7 +2110,7 @@ Venables, W. N., & Ripley, B. D. (2002). *Modern applied statistics with
 S* (4th ed.). Springer. <https://www.stats.ox.ac.uk/pub/MASS4/>
 
 Wei, L. J. (1992). The accelerated failure time model: A useful
-alternative to the cox regression model in survival analysis.
+alternative to the Cox regression model in survival analysis.
 *Statistics in Medicine*, *11*(14–15), 1871–1879.
 <https://doi.org/10.1002/sim.4780111409>
 

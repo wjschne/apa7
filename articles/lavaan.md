@@ -295,28 +295,24 @@ model_3x <- "
 "
 fit_3x <- cfa(model_3x, data = d_cfa)
 
-apa_loadings(fit_3x, communality = TRUE) |>
-  # Recode variable names to test names
-  mutate(Variable = case_match(
-    Variable,
-    "V1" ~ "Visual Perception",
-    "V2" ~ "Cubes",
-    "V3" ~ "Lozenges",
-    "T1" ~ "Paragraph Comprehension",
-    "T2" ~ "Sentence Completion",
-    "T3" ~ "Word Meaning",
-    "S1" ~ "Speeded Addition",
-    "S2" ~ "Speeded Counting of Dots",
-    "S3" ~ "Speeded Discrimination"
-  )) |>
+# Test names for the variable names
+apa_loadings(
+  fit_3x,
+  communality = TRUE,
+  labels = c(
+    V1 = "Visual Perception",
+    V2 = "Cubes",
+    V3 = "Lozenges",
+    T1 = "Paragraph Comprehension",
+    T2 = "Sentence Completion",
+    T3 = "Word Meaning",
+    S1 = "Speeded Addition",
+    S2 = "Speeded Counting of Dots",
+    S3 = "Speeded Discrimination"
+  )
+) |>
   apa_flextable(note = TRUE)
 ```
-
-    Warning: There was 1 warning in `mutate()`.
-    ℹ In argument: `Variable = case_match(...)`.
-    Caused by warning:
-    ! `case_match()` was deprecated in dplyr 1.2.0.
-    ℹ Please use `recode_values()` instead.
 
 | Variable | Visual | Textual | Speed | h2 |
 |----|----|----|----|----|

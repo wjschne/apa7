@@ -130,7 +130,7 @@ selected column</p></dd>
 <span class="r-in"><span><span class="co"># Insert columns after all columns</span></span></span>
 <span class="r-in"><span><span class="co"># ending with "_mean" except the last instance</span></span></span>
 <span class="r-in"><span><span class="fu">add_break_columns</span><span class="op">(</span><span class="va">d</span>,</span></span>
-<span class="r-in"><span>                  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">ends_with</a></span><span class="op">(</span><span class="st">"_mean"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tidyselect/man/starts_with.html" class="external-link">ends_with</a></span><span class="op">(</span><span class="st">"_mean"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  omit_last <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   x_n x_mean apa7breakcolumn1 y_n y_mean apa7breakcolumn2 z_n z_mean</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   3      4               NA   5      6               NA   4      4</span>
