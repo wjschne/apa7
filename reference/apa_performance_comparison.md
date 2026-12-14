@@ -70,7 +70,10 @@ pseudo-*R*^2^. So are beta regression models
 ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
 with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression
 models ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)) are
-compared by the Koenker-Machado *R*^1^ and *AIC*, without tests.
+compared by the Koenker-Machado *R*^1^, *AIC*, and Wald *F* tests of the
+added coefficients
+([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html));
+lists of models with several quantiles give an error.
 
 Bayesian regression models (`rstanarm` and `brms`) are compared without
 tests, by the Bayesian *R*^2^, the expected log pointwise predictive

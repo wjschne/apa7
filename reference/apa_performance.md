@@ -462,9 +462,12 @@ in the sum of weighted absolute residuals from the model with only an
 intercept at the same quantile. It is the quantile regression
 counterpart of *R*^2^, and it is usually smaller. The default metrics
 are `R1` and `AIC`. Models with several quantiles get a row for each
-quantile. Lists of models are compared in
+quantile. Lists of nested models with the same quantile are compared in
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
-by *R*^1^ and *AIC*, without tests.
+by *R*^1^, *AIC*, and Wald *F* tests of the added coefficients
+([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html),
+with Hendricks-Koenker sandwich standard errors). Lists of models with
+several quantiles give an error: fit each quantile separately.
 
 For robust regression models fit with
 [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),

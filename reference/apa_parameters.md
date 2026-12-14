@@ -869,7 +869,8 @@ apa_parameters(
   assume independent and identically distributed errors, `"ker"` for
   Powell kernel estimates, or `"boot"` for bootstrap estimates.
   (quantreg's own default for fewer than 1,000 cases, `"rank"`, gives
-  confidence intervals without standard errors.)
+  confidence intervals without standard errors.) In lists of models, the
+  Wald tests of the change in fit use the same kind of standard errors.
 
 - quantiles:
 
@@ -927,7 +928,7 @@ of model are:
 | `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \\\chi^2\\ | *AIC* |
 | `lmrob` | robust *R*^2^ and its change | robust Wald \\\chi^2\\ |  |
 | `rlm` | robust residual scale | none |  |
-| `rq` | *R*^1^ | none | *AIC* |
+| `rq` | *R*^1^ | Wald *F* of the added coefficients ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html)) | *AIC* |
 | GEE (`geeglm`) | QIC | Wald \\\chi^2\\ of the added terms |  |
 | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \\\Delta R^2\\ | design-based Wald *F* of the added terms | design-based *AIC* |
 | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms |  |

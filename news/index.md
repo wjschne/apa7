@@ -4,6 +4,19 @@
 
 ### Changes that can affect existing tables
 
+- Lists of quantile regressions
+  ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)) are
+  compared with Wald *F* tests of the added coefficients
+  ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html),
+  with the table’s kind of standard errors): a starred *F* row for each
+  model in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  (the first model tested against a model with only a constant), and
+  *F*, *df*, and *p* columns in
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+  Before, they were compared by *R*¹ and *AIC* only. Lists of models
+  with several quantiles (`rqs`) give a clear error instead of an
+  internal one.
 - Variable names are formatted in sentence case, and names that are
   already written for display keep their case. Code-like names
   (snake_case, dot.case, camelCase, and PascalCase) are split into words
