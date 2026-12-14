@@ -1237,8 +1237,8 @@ apa_flextable <- function(
 #'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
 #'   replace them for the variables they name.
 #' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
-#' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, and `clm` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. `ci = .90` sets the confidence level.
-#' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Pillai` for multivariate regressions, `Sigma_robust` for `rlm`, and `QIC` for generalized estimating equations.
+#' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, `clm`, `stanreg`, and `brmsfit` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. `ci = .90` sets the confidence level.
+#' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Pillai` for multivariate regressions, `Sigma_robust` for `rlm`, `QIC` for generalized estimating equations, `AIC` for `gls`, `zeroinfl`, and `hurdle` models, `R2`, `ELPD`, and `LOOIC` for Bayesian models, `Concordance` for survey-weighted Cox models, and, for instrumental-variable and `fixest` models, the residual *SD* (IV models) or *R*^2^ and the within *R*^2^ (linear `fixest` models) or McFadden's pseudo-*R*^2^ and *AIC* (`fixest` GLMs).
 #' @details
 #' For lists of models in rows (the default layout), each model's statistics
 #' follow its parameters, and the first model is tested against a model with
@@ -1257,7 +1257,8 @@ apa_flextable <- function(
 #' | `rlm` | robust residual scale | none | |
 #' | `rq` | *R*^1^ | Wald *F* of the added coefficients ([quantreg::anova.rq()]) | *AIC* |
 #' | GEE (`geeglm`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
-#' | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} | design-based Wald *F* of the added terms | design-based *AIC* |
+#' | Survey-weighted Gaussian GLMs (`svyglm`) | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | design-based Wald *F* of the added terms | |
+#' | Other survey-weighted GLMs (e.g., binomial, Poisson) | Nagelkerke's pseudo-*R*^2^ | design-based Wald *F* of the added terms | |
 #' | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms | |
 #' | Survey-weighted Cox models (`svycoxph`) | *C* | design-based Wald *F* of the added terms | |
 #' | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \eqn{\Delta R^2}{Delta R^2} (`lm` analyses only) | pooled Wald *F* of the added terms (`mice::D1()`) | |
@@ -1266,6 +1267,8 @@ apa_flextable <- function(
 #' | Fixed-effects GLMs (`fixest::feglm`, `fixest::fepois`) | McFadden's pseudo-*R*^2^ | Wald *F* of the added coefficients | *AIC* |
 #' | Multivariate regressions (`mlm`) | | approximate *F* of Pillai's trace for the added terms ([stats::anova.mlm()]) | |
 #' | GAMs (`mgcv`) | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | none | *AIC* |
+#' | Generalized least squares (`gls`) | | likelihood ratio \eqn{\chi^2}{chi^2} (refit by ML) | *AIC* |
+#' | Bayesian models (`stanreg`, `brmsfit`) | Bayesian *R*^2^ | none | ELPD and LOOIC |
 #'
 #' Lists of different kinds of models get *R*^2^ and \eqn{\Delta R^2}{Delta R^2}. Give
 #' `performance_parameters` to choose the statistics yourself.
@@ -1396,7 +1399,7 @@ apa_parameters.lm <- function(
   )
 }
 
-#' @param exponentiate if `NULL` (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (`survival::survreg`), when the distribution models log time (time ratios). Cox models (`survival::coxph`) default to `TRUE` (hazard ratios). If `TRUE`, exponentiated coefficients are always added. If `FALSE`, they are never added.
+#' @param exponentiate if `NULL` (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (`survival::survreg`), when the distribution models log time (time ratios). Cox models (`survival::coxph`) default to `TRUE` (hazard ratios). Pooled estimates from `mice::pool()` (`mipo`) default to `FALSE`, because the link function of their analyses is not stored. If `TRUE`, exponentiated coefficients are always added. If `FALSE`, they are never added.
 #' @details
 #' For `glm` objects (including `MASS::glm.nb`), the test statistic is *z* for families with a fixed dispersion parameter (binomial, Poisson, negative binomial) and *t* for families with an estimated dispersion parameter (Gaussian, Gamma, inverse Gaussian, quasi families). Whichever statistic applies is displayed. The exponentiated coefficient column (`Exp_Coefficient`) is labeled *OR* for logit links, *IRR* for log links in count models (Poisson, quasi-Poisson, negative binomial), *RR* for log links in binomial models, and Exp(*B*) otherwise.
 #' @export apa_parameters.glm
@@ -2101,6 +2104,29 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
+  # Generalized least squares and zero-inflated and hurdle models: compared
+  # by AIC (with likelihood ratio tests in the rows layout)
+  if (
+    all(purrr::map_lgl(fit, \(m) inherits(m, "gls"))) ||
+      all(purrr::map_lgl(fit, \(m) inherits(m, c("zeroinfl", "hurdle"))))
+  ) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- "AIC"
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
+  # Bayesian models: compared by R2 and expected predictive accuracy, without
+  # tests
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, c("stanreg", "brmsfit"))))) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- c("R2", "ELPD", "LOOIC")
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
   # GEE models: compared by QIC (with Wald tests in the rows layout)
   if (all(purrr::map_lgl(fit, \(m) inherits(m, "geeglm")))) {
     if (missing(performance_parameters)) {
@@ -2448,7 +2474,7 @@ apa_performance.list <- function(
 #' format model comparison metrics in APA style
 #'
 #' @param ... model fit objects, or a list of them. Models are labeled by the list's names (or the argument names), and "Model 1", "Model 2", ... for unnamed models.
-#' @param metrics performance metrics. If `NULL` (default), R2, deltaR2, F, and p for models with an estimated dispersion parameter (e.g., `lm`, Gaussian or quasi-family `glm`), and R2, deltaR2, Chi2, df, and p for GLMs with a fixed dispersion parameter (binomial, Poisson, negative binomial). Use "all" for all available metrics.
+#' @param metrics performance metrics. If `NULL` (default), R2, deltaR2, F, and p for models with an estimated dispersion parameter (e.g., `lm`, Gaussian or quasi-family `glm`), and R2, deltaR2, Chi2, df, and p for GLMs with a fixed dispersion parameter (binomial, Poisson, negative binomial); the defaults of other kinds of models are given in Details. Use "all" for all available metrics.
 #' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
 #' @details
 #' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
@@ -2459,7 +2485,7 @@ apa_performance.list <- function(
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
-#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ (Nagelkerke's pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*, and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); survey-weighted Cox models (`survey::svycoxph`), by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()`. Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
+#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -2467,6 +2493,14 @@ apa_performance.list <- function(
 #' @param column_formats column_formats object to format columns. If NULL, the default column_formats is used.
 #'
 #' @references
+#' Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
+#' incomplete data sets using multiple imputation. *Journal of Applied
+#' Statistics, 36*(10), 1109--1118. \doi{10.1080/02664760802553000}
+#'
+#' Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex
+#' survey data. *Journal of Survey Statistics and Methodology, 3*(1), 1--18.
+#' \doi{10.1093/jssam/smu021}
+#'
 #' Satorra, A. (2000). Scaled and adjusted restricted tests in
 #' multi-sample analysis of moment structures. In R. D. H. Heijmans, D. S. G.
 #' Pollock, & A. Satorra (Eds.), *Innovations in multivariate statistical
@@ -2637,10 +2671,11 @@ apa_performance_comparison <- function(
     # Ordinal survey models have no AIC, and changes in their pseudo-R2 are
     # not what the tests examine
     ordinal <- inherits(models[[1]], "svyolr")
+    gaussian <- !ordinal && svy_gaussian(models)
     if (is.null(metrics)) {
-      metrics <- c("R2", if (!ordinal) "AIC", "F", "df", "p")
+      metrics <- c("R2", if (gaussian) "deltaR2", "F", "df", "p")
     } else if (any(metrics == "all")) {
-      metrics <- c("R2", if (!ordinal) c("deltaR2", "AIC"), "F", "df", "p")
+      metrics <- c("R2", if (gaussian) "deltaR2", if (!ordinal) "AIC", "F", "df", "p")
     }
   }
   # Pooled models after multiple imputation: pooled Wald F tests (mice::D1())

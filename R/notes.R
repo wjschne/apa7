@@ -117,8 +117,8 @@
 #' table that the table function returned.
 #'
 #' @param x a table made by an apa7 table function: [apa_anova()],
-#'   [apa_parameters()], [apa_performance()] (for `lavaan` and `metafor`
-#'   models), [apa_htest()], [apa_chisq()], [apa_cor()], [apa_descriptives()], [apa_means()],
+#'   [apa_parameters()], [apa_performance()] (for `lavaan`, `metafor`, and
+#'   instrumental-variable models), [apa_htest()], [apa_chisq()], [apa_cor()], [apa_descriptives()], [apa_means()],
 #'   [apa_contrasts()], [apa_slopes()], [apa_loadings()], [apa_factor_cor()],
 #'   [apa_n_factors()], [apa_clusters()], [apa_reliability()], [apa_collinearity()],
 #'   [apa_publication_bias()], or [apa_subgroups()]. Call `apa_note()` before
@@ -765,7 +765,11 @@ merge_n_sentences <- function(records, n, model_sentences) {
     return(list(n = combined, model_sentences = model_sentences))
   }
   model_sentences[at[1]] <- combined
-  list(n = NULL, model_sentences = model_sentences[-at[-1]])
+  # x[-integer(0)] would drop every sentence
+  if (length(at) > 1) {
+    model_sentences <- model_sentences[-at[-1]]
+  }
+  list(n = NULL, model_sentences = model_sentences)
 }
 
 #' "*N* = 2,963 (Gender: Male) and 2,803 (Gender: Female)."

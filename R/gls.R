@@ -10,7 +10,7 @@
 #' structure" heading below the fixed effects. [apa_note()] names the
 #' estimation method (REML or ML), describes the correlation structure (e.g.,
 #' compound symmetry or first-order autoregression within each subject) and
-#' the variance function, and gives *N* and the number of groups.
+#' the variance function, and gives *N* and the number of clusters.
 #' @export
 #' @rdname apa_parameters
 #' @examples
@@ -128,7 +128,7 @@ gls_note_sentences <- function(fit) {
   sentences
 }
 
-#' The N sentence of a gls table, with the number of groups of its
+#' The N sentence of a gls table, with the number of clusters of its
 #' correlation structure (NOTE-6)
 #' @keywords internal
 #' @noRd
@@ -140,7 +140,7 @@ gls_n_sentence <- function(fit) {
   if (length(n_groups) == 1) {
     n_sentence(stats::nobs(fit), paste0(
       " observations (", variable_name_formatter(groups), ": ",
-      format(n_groups, big.mark = ","), " groups)"
+      format(n_groups, big.mark = ","), " clusters)"
     ))
   } else {
     n_sentence(stats::nobs(fit))

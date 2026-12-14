@@ -97,3 +97,25 @@ test_that("sensitivity tables of one effect have one row, and missing values are
   expect_equal(trimws(empty[["*&rho;*"]]), "")
   expect_match(apa_note(empty), "does not reach 0 anywhere on the grid", fixed = TRUE)
 })
+
+test_that("sensitivity tables take their headers and definitions from column formats", {
+  med <- med_fits()
+  set.seed(1)
+  sens <- suppressMessages(mediation::medsens(med, rho.by = 0.1, sims = 20))
+  cf <- column_formats()
+  cf$rho_sensitivity@header <- "*r*~res~"
+  cf$rho_sensitivity@abbreviation <- c("*r*~res~" = "residual correlation")
+  tbl <- apa_parameters(sens, column_formats = cf)
+  expect_true("*r*~res~" %in% colnames(tbl))
+  expect_match(gsub("\\h", " ", apa_note(tbl), perl = TRUE), "*r*~res~ = residual correlation", fixed = TRUE)
+})
+
+test_that("the note names bias-corrected and accelerated bootstrap intervals", {
+  med <- med_fits(boot = TRUE)
+  med$boot.ci.type <- "bca"
+  expect_match(
+    apa_note(apa_parameters(med)),
+    "bias-corrected and accelerated bootstrap intervals (50 resamples)",
+    fixed = TRUE
+  )
+})

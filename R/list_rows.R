@@ -88,8 +88,10 @@ list_row_defaults <- function(models) {
   if (all_of_class("svyolr")) {
     return(list(fit = "R2", test = "svy", extra = character(0)))
   }
+  # Changes in R2 only for Gaussian models (a pseudo-R2 otherwise)
   if (all_of_class("svyglm")) {
-    return(list(fit = c("R2", "deltaR2"), test = "svy", extra = "AIC"))
+    fit <- if (svy_gaussian(models)) c("R2", "deltaR2") else "R2"
+    return(list(fit = fit, test = "svy", extra = character(0)))
   }
   # Pooled models after multiple imputation: pooled Wald F tests (mice::D1())
   # of the added terms, and pooled R2 for lm analyses (mice pools no fit

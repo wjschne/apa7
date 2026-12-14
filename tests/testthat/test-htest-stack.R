@@ -102,3 +102,14 @@ test_that("htest objects of different kinds give one stacked table", {
   expect_true(any(startsWith(colnames(apa_htest(tests[1])), "*t*")))
   expect_true(inherits(apa_flextable(tbl), "flextable"))
 })
+
+test_that("the stacked table's interval comes from its column format, and bold applies", {
+  cf <- column_formats()
+  cf$CI@header <- "{round(ci * 100)}% interval"
+  cf$CI@abbreviation <- c(interval = "compatibility interval")
+  tbl <- stack_formulas(column_formats = cf, ci = 0.9)
+  expect_true("90% interval" %in% colnames(tbl))
+  expect_match(gsub("\\h", " ", apa_note(tbl), perl = TRUE), "interval = compatibility interval", fixed = TRUE)
+  bold <- stack_formulas(bolded = "p")
+  expect_true(any(grepl("**", bold[["*p*"]], fixed = TRUE)))
+})

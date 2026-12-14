@@ -2195,6 +2195,13 @@ the$columns <- list(
     formatter = the$number_formatter,
     abbreviation = "posterior median"
   ),
+  WAIC = column_format(
+    name = "WAIC",
+    header = "WAIC",
+    latex = "WAIC",
+    formatter = the$number_formatter,
+    abbreviation = "widely applicable information criterion"
+  ),
   LOOIC = column_format(
     name = "LOOIC",
     header = "LOOIC",
@@ -2730,14 +2737,14 @@ the$columns <- list(
   R2_within = column_format(
     name = "R2_within",
     header = "*R*^2^~within~",
-    latex = "$R^2_{\text{within}}$",
+    latex = "$R^2_{\\text{within}}$",
     formatter = the$trim_leading_zero,
     abbreviation = "variance within the fixed-effect groups explained by the predictors"
   ),
   R2_within_adjusted = column_format(
     name = "R2_within_adjusted",
     header = "adj*R*^2^~within~",
-    latex = "$\text{adj}R^2_{\text{within}}$",
+    latex = "$\\text{adj}R^2_{\\text{within}}$",
     formatter = the$trim_leading_zero,
     abbreviation = "adjusted within *R*^2^"
   ),
@@ -2846,6 +2853,37 @@ the$columns <- list(
     latex = "$\\sigma_{e}$",
     formatter = the$number_formatter,
     abbreviation = "residual standard deviation"
+  ),
+  rho_sensitivity = column_format(
+    name = "rho_sensitivity",
+    header = "*&rho;*",
+    latex = "$\\rho$",
+    formatter = \(x, accuracy = NULL, ...) {
+      align_chr(x, accuracy = accuracy, trim_leading_zeros = TRUE, format_integers = TRUE)
+    },
+    abbreviation = "correlation between the residuals of the mediator and outcome models"
+  ),
+  R2_residual_product = column_format(
+    name = "R2_residual_product",
+    header = "Residual *R*^2^ product",
+    latex = "Residual $R^2$ product",
+    formatter = \(x, accuracy = NULL, ...) {
+      align_chr(x, accuracy = accuracy, trim_leading_zeros = TRUE, format_integers = TRUE)
+    },
+    abbreviation = c(
+      "residual *R*^2^ product" = "product of the proportions of the residual variance of the mediator and of the outcome that the confounder would explain"
+    )
+  ),
+  R2_total_product = column_format(
+    name = "R2_total_product",
+    header = "Total *R*^2^ product",
+    latex = "Total $R^2$ product",
+    formatter = \(x, accuracy = NULL, ...) {
+      align_chr(x, accuracy = accuracy, trim_leading_zeros = TRUE, format_integers = TRUE)
+    },
+    abbreviation = c(
+      "total *R*^2^ product" = "product of the proportions of their total variance"
+    )
   ),
   Sigma_robust = column_format(
     name = "Sigma_robust",

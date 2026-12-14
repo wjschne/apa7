@@ -210,7 +210,11 @@ apa_performance.fixest <- function(
   check_model_class(fit, "apa_performance", "fixest")
   rlang::check_installed("fixest", reason = "for the fit of fixed-effects models.")
   if (fixest_is_iv(fit)) {
-    return(iv_tests_table(iv_tests(fit), metrics %||% c("Weak_instruments", "Wu_Hausman", "Sargan")))
+    return(iv_tests_table(
+      iv_tests(fit),
+      metrics %||% c("Weak_instruments", "Wu_Hausman", "Sargan"),
+      column_formats
+    ))
   }
   if (is.null(column_formats)) {
     column_formats <- the$column_formats

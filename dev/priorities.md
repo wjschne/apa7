@@ -6,7 +6,7 @@ Last reviewed: 2026-12-06
 
 ## Before the next CRAN release
 
-- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Reviewed 2026-11-29: the clear departures were fixed (Pillai's *V* format, the `ci`, `exponentiate`, `fit`, and `performance_parameters` documentation, `match.arg()` for ARG-5, a `clmm` list test, and NEWS entries for changed output); rows 12–18 and 20 of the "Open inconsistencies" table were decided on 2026-11-30, and only 19 (CODE-4 file order) is left.
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Reviewed 2026-11-29: the clear departures were fixed (Pillai's *V* format, the `ci`, `exponentiate`, `fit`, and `performance_parameters` documentation, `match.arg()` for ARG-5, a `clmm` list test, and NEWS entries for changed output); rows 12–18 and 20 of the "Open inconsistencies" table were decided on 2026-11-30, and only 19 (CODE-4 file order) is left. Reviewed again 2026-12-14 for the work since 0.3.0: two bugs (a lost note sentence in combined *N* sentences, a tab in the LaTeX headers of the within *R*^2^), stars on Bayesian tables, the `svyglm` list defaults (TAB-7), columns-layout defaults, column formats (`medsens`, `WAIC`, the stacked `htest` CI, IV tests), references, help, NEWS, and missing tests were fixed; 26 (`apa_performance_comparison()` notes) was recorded as open for after the release.
 
 ## easystats tables
 

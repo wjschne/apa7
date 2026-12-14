@@ -152,3 +152,11 @@ test_that("stage = 'first' shows each instrumented predictor's first-stage regre
   expect_match(apa_note(card), "regressions of Years of education, Experience, and Experience^2^", fixed = TRUE)
   expect_error(apa_parameters(m$m2, stage = "third"))
 })
+
+test_that("the tests of the instruments use the table's column formats", {
+  skip_if_not_installed("ivreg")
+  m <- iv_models()
+  cf <- column_formats(accuracy = 0.001)
+  tbl <- apa_performance(m$m1, column_formats = cf)
+  expect_match(trimws(tbl$Statistic[1]), "\\.[0-9]{3}$")
+})

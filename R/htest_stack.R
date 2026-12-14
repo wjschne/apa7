@@ -242,14 +242,15 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
     )
   )
   ci_missing <- is.na(d$CI_low) | is.na(d$CI_high)
-  ci_header <- paste0(round(ci * 100), "% CI")
+  # The interval's header and definition come from its column format (TAB-5)
+  ci_header <- as.character(glue::glue(column_formats$CI@header, ci = ci))
 
   out <- tibble::tibble(
     Variable = d$Parameter,
     Test = d$Test,
     Statistic = align_chr(d$Statistic),
     `*df*` = align_chr(df_chr, format_numeric_character = FALSE),
-    `*p*` = the$pvalue_formatter(d$p),
+    `*p*` = column_formats$p@formatter(d$p),
     `Effect size` = d$Effect_size,
     Value = values(d$ES_value, d$bounded),
     CI = ci_md(values(d$CI_low, d$bounded), values(d$CI_high, d$bounded), missing = ci_missing)
@@ -295,7 +296,11 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
   abbreviations <- abbreviations[!startsWith(names(abbreviations), "CI")]
   abbreviations <- abbreviations[!duplicated(names(abbreviations))]
   if (!all(ci_missing)) {
-    abbreviations <- c(abbreviations, CI = "confidence interval for the effect size")
+    ci_abbreviation <- column_abbreviations("CI", column_formats)
+    if (identical(unname(ci_abbreviation), "confidence interval")) {
+      ci_abbreviation[[1]] <- "confidence interval for the effect size"
+    }
+    abbreviations <- c(abbreviations, ci_abbreviation)
   }
   attr(out, "apa_note") <- list(
     table = "htest_stack",

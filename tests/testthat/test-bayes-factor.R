@@ -80,3 +80,13 @@ test_that("BayesFactor results that compare several models, or of different kind
     "one kind"
   )
 })
+
+test_that("stars and bold give an error, because Bayes factor tables have no p-values", {
+  skip_if_not_installed("BayesFactor")
+  d <- transform(mtcars, am = factor(am))
+  set.seed(1)
+  bt <- BayesFactor::ttestBF(formula = mpg ~ am, data = d)
+  expect_error(apa_htest(bt, starred = "BF"), "apply to tables of Bayes factors")
+  expect_error(apa_htest(bt, bolded = "BF"), "bolded")
+  expect_true("90% CrI" %in% colnames(apa_htest(bt, ci = 0.9)))
+})

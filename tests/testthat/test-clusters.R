@@ -46,11 +46,22 @@ test_that("cluster names, labels, and kmeans models work, and bad input gives cl
   named <- apa_clusters(fit, cluster_names = c("A", "B", "C"), labels = c(N1 = "Get angry easily"))
   expect_match(colnames(named)[2], "^A \\(\\*n\\* = ")
   expect_true("Get angry easily" %in% named$Variable)
-  expect_error(apa_clusters(fit, cluster_names = c("A", "B")), "2 names")
+  expect_error(apa_clusters(fit, cluster_names = c("A", "B")), "length 2")
   expect_error(apa_clusters(d), "parameters::cluster_analysis")
 
   km <- stats::kmeans(scale(d), 3)
   from_kmeans <- apa_clusters(parameters::model_parameters(km))
   expect_equal(ncol(from_kmeans), 4)
   expect_match(apa_note(from_kmeans), "*k*-means clustering", fixed = TRUE)
+})
+
+test_that("digits and format_variable_names apply, and names must be character", {
+  d <- cluster_data()
+  names(d)[1] <- "agree_two"
+  set.seed(1)
+  fit <- parameters::cluster_analysis(d, n = 3, method = "kmeans")
+  expect_equal(apa_clusters(fit)$Variable[1], "Agree two")
+  expect_equal(apa_clusters(fit, format_variable_names = FALSE)$Variable[1], "agree_two")
+  expect_match(trimws(apa_clusters(fit, digits = 3)[[2]][1]), "\\.[0-9]{3}$")
+  expect_error(apa_clusters(fit, cluster_names = 1:3), "character vector of 3 names")
 })

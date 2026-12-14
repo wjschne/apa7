@@ -94,7 +94,9 @@ test_that("lists of survey-weighted models have design-based Wald tests in their
   m2 <- survey::svyglm(api00 ~ ell + meals + mobility, design = d$strat)
   tbl <- apa_parameters(list(m1, m2))
   labels <- trimws(tbl$Variable)
-  expect_true(all(c("*F*(1, 196)", "*F*(2, 194)", "*AIC*") %in% labels))
+  expect_true(all(c("*F*(1, 196)", "*F*(2, 194)", "&Delta;*R*^2^") %in% labels))
+  # A test of the change, so no AIC (TAB-7)
+  expect_false("*AIC*" %in% labels)
   test <- survey::regTermTest(m2, ~ meals + mobility, method = "Wald")
   f_value <- tbl[[3]][labels == "*F*(2, 194)"]
   expect_equal(svy_num(f_value), round(as.numeric(test$Ftest), 2))
@@ -262,4 +264,36 @@ test_that("lists of survey-weighted Cox models have design-based Wald tests", {
 
   columns <- apa_parameters(list(m1, m2), performance_layout = "columns")
   expect_true("*C*" %in% colnames(columns))
+})
+
+test_that("lists of non-Gaussian survey-weighted GLMs show a pseudo-R2 without its change", {
+  skip_if_not_installed("survey")
+  d <- svy_designs()
+  m1 <- survey::svyglm(sch.wide ~ ell, design = d$strat, family = quasibinomial())
+  m2 <- survey::svyglm(sch.wide ~ ell + meals, design = d$strat, family = quasibinomial())
+  expect_equal(
+    list_row_defaults(list(m1, m2)),
+    list(fit = "R2", test = "svy", extra = character(0))
+  )
+  labels <- trimws(apa_parameters(list(m1, m2))$Variable)
+  expect_false(any(grepl("Delta", labels)))
+  expect_true("*F*(1, 195)" %in% labels)
+  cmp <- apa_performance_comparison(list(m1, m2))
+  expect_false(any(grepl("Delta|AIC", colnames(cmp))))
+  # Gaussian models show the change in R2 in comparisons, and "all" adds AIC
+  g <- list(
+    survey::svyglm(api00 ~ ell, design = d$strat),
+    survey::svyglm(api00 ~ ell + meals, design = d$strat)
+  )
+  expect_true("&Delta;*R*^2^" %in% colnames(apa_performance_comparison(g)))
+  expect_true("*AIC*" %in% colnames(apa_performance_comparison(g, metrics = "all")))
+})
+
+test_that("survey-weighted ordinal models take ci", {
+  skip_if_not_installed("survey")
+  d <- svy_designs()
+  d$strat <- update(d$strat, mealcat = cut(meals, c(0, 25, 50, 100), include.lowest = TRUE))
+  fit <- survey::svyolr(mealcat ~ avg.ed + mobility, design = d$strat)
+  tbl <- apa_parameters(fit, predictor_parameters = c("Parameter", "Coefficient", "CI"), ci = 0.9)
+  expect_true("90% CI" %in% colnames(tbl))
 })

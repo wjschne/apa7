@@ -92,9 +92,18 @@ first-stage regressions are of different outcomes (the instrumented
 predictors), so each goes under a heading row, as with `outcomes = "rows"`.
 
 `ci` is a formal argument wherever apa7 computes the intervals itself
-(`rq`, `geeglm`, `mira` and `mipo`, lavaan, and the table functions). Methods whose
+(`rq`, `geeglm`, `svyolr`, `mira` and `mipo`, lavaan, and the table
+functions). Methods whose
 intervals come from `parameters::model_parameters()` pass `ci` through
 `...`, and the `ci` documentation says which models are which.
+
+Exceptions to the defaults: `apa_parameters.mipo()` has
+`exponentiate = FALSE`, not `NULL`, because a pooled object does not store
+the link function of its analyses (with `mira` objects, `NULL` works as
+elsewhere). `apa_anova()` of survey-weighted models has
+`effect_size = NULL` and its own `anova_parameters`, because sums of squares
+and effect sizes are not defined for design-based Wald tests, and
+`type = NULL` means Type II.
 
 **ARG-3: `digits` versus `accuracy`.**
 Table functions that round their own output take `digits` (a count of
@@ -201,21 +210,30 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   variance (*R*^2^ and &Delta;*R*^2^ for linear models, Gaussian GLMs, robust
   regressions, and GAMs; a pseudo-*R*^2^ alone otherwise, because changes in
   pseudo-*R*^2^ are not what the test examines; the residual *SD* for
-  instrumental-variable models, which have no valid *R*^2^, and *R*^2^ with
-  the within *R*^2^ for linear `fixest` models).
+  instrumental-variable models, which have no valid *R*^2^, *R*^2^ with
+  the within *R*^2^ for linear `fixest` models, and pooled *R*^2^ with its
+  change for `mira` models of `lm` analyses). Survey-weighted GLMs follow
+  the same rule: *R*^2^ and &Delta;*R*^2^ for Gaussian models, Nagelkerke's
+  pseudo-*R*^2^ alone otherwise. Bayesian models show the Bayesian *R*^2^.
 * *Test*: the test of the change from the previous model, one row per model,
   with its degrees of freedom in the label ("*F*(1, 29)", "*&chi;*^2^(2)").
   *F* for models with an estimated dispersion, likelihood ratio *&chi;*^2^ for
   likelihood-based models, robust Wald *&chi;*^2^ for `lmrob`, Wald *F* of
   the added coefficients for instrumental-variable and `fixest` models and
   (from `quantreg::anova.rq()`, with the table's `se`) for `rq` models, the
-  approximate *F* of Pillai's trace (from `anova.mlm()`) for `mlm` models, and
-  none where nested tests are not valid (GAMs, `rlm`). The stars go on this row,
+  approximate *F* of Pillai's trace (from `anova.mlm()`) for `mlm` models,
+  Wald *&chi;*^2^ of the added terms for `geeglm`, design-based Wald *F* of
+  the added terms for survey-weighted models (`svyglm`, `svyolr`,
+  `svycoxph`), the pooled Wald *F* (`mice::D1()`) for `mira` models,
+  likelihood ratio *&chi;*^2^ from models refit by ML for `gls`, and none
+  where nested tests are not valid (GAMs, `rlm`) or not used (Bayesian
+  models, compared by ELPD and LOOIC instead). The stars go on this row,
   not on &Delta;*R*^2^, and there is no *p* row.
 * *First model*: tested against a model with only a constant (and the random
   effects of mixed models), from what the model stores where it can (the
   overall *F* of `lm`, the deviances of `glm`, the tests stored by `coxph`
   and `survreg`, the design-based Wald test of all the terms of `svyglm`,
+  `svyolr`, and `svycoxph`, the pooled test of all the terms of `mira`,
   the Wald test stored by `ivreg`, and fixest's Wald test of all the
   coefficients, whose null model has only the fixed effects, as the note
   says);
@@ -224,9 +242,12 @@ information criterion.** For `apa_parameters()` lists in the rows layout
 * *Also*: *AIC* where there is no change statistic, or no test.
 * The note defines the test (`test_row_definition()`) and explains the stars.
 * The columns layout keeps the defaults of apa7 0.2.0 (*R*^2^ and
-  &Delta;*R*^2^), except for models without a valid *R*^2^ or nested tests
-  (GAMs, `rq`, `rlm`, `geeglm`, `ivreg`, and `fixest`), which get their own
-  fit statistics.
+  &Delta;*R*^2^), except for mixed models (which add the conditional
+  *R*^2^ and its change) and models without a valid *R*^2^ or nested tests,
+  which get their own fit statistics: GAMs, `rq`, `rlm`, `geeglm`, `ivreg`,
+  `fixest`, `mlm` (Pillai's *V*), `svycoxph` (concordance), `gls`,
+  `zeroinfl`, and `hurdle` (*AIC*), and Bayesian models (*R*^2^, ELPD, and
+  LOOIC).
 
 A new model class gets an entry in `list_row_defaults()`, a stored null test
 in `stored_null_test()` if the model has one, a check that `null_model()`
@@ -308,12 +329,6 @@ from a capital first letter. Letters and digits stay together (`x1` becomes
 *Why:* stub entries in APA tables are in sentence case, and title-casing
 names the user wrote for display changed them ("1000 Lbs").
 
-**FMT-10: A statistic that is fixed by construction is left blank.** For
-example, the constant's standardized coefficient (*&beta;*) is 0 by
-definition (its column of the model matrix has an *SD* of 0), so its cell is
-empty (`NA`) in every table that shows *&beta;*, rather than ".00".
-*Why:* a value in a cell reads as an estimate.
-
 **FMT-9: A variable's label replaces its name, as written.** Labels come
 from the `labels` argument of a table function, merged over the default
 labels set with `apa7_defaults(labels = )` (the `labels` property of
@@ -342,6 +357,13 @@ is made and store the formatted names in the note record (RET-2), which
 call's labels are no longer in effect. A table that combines other tables
 (e.g., the stacked `apa_htest()` table) stores their records.
 *Why:* a label set once should appear in every table and note.
+
+**FMT-10: A statistic that is fixed by construction is left blank.** For
+example, the constant's standardized coefficient (*&beta;*) is 0 by
+definition (its column of the model matrix has an *SD* of 0), so its cell is
+empty (`NA`) in every table that shows *&beta;*, rather than ".00".
+*Why:* a value in a cell reads as an estimate.
+
 ## Table notes and citations
 
 **NOTE-1: Notes are written from the record, in full sentences.** Each
@@ -517,7 +539,9 @@ Resolved on 2026-12-07: 25 (`apa_performance()` and its methods take
 `labels`, last because the generic has no `...`; they name the outcomes of
 `mlm` models and the instrumented predictors of IV models, FMT-9).
 
-No inconsistencies are open.
+Found in the release review of 2026-12-14, after the clear departures
+were fixed (see NEWS.md and the commit of that date):
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
+| 26 | RET-2, TAB-7 | `apa_performance_comparison()` stores no note record outside lavaan, so its tests (e.g., Pillai's *V*, the Wald tests of `rq`, survey, `mice`, and IV models) are not defined in a note, as they are in the rows of `apa_parameters()` lists. Predates 0.3.0. | Store a record with the test definitions from `test_row_definition()` and the stars; after the next release. |

@@ -243,6 +243,10 @@ apa_performance.svyolr <- function(
 #' design-based *AIC* of Lumley and Scott (2015), from `survey::AIC.svyglm()`.
 #' Survey-weighted models have no likelihood, so there is no *BIC* or
 #' likelihood-based *AICc*.
+#' @references
+#' Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex
+#' survey data. *Journal of Survey Statistics and Methodology, 3*(1), 1--18.
+#' \doi{10.1093/jssam/smu021}
 #' @export
 #' @rdname apa_performance
 apa_performance.svyglm <- function(
@@ -479,6 +483,7 @@ apa_performance.svycoxph <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "svycoxph")
+  rlang::check_installed("survey", reason = "for the fit of survey-weighted models.")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -586,6 +591,17 @@ svy_nobs <- function(fit) {
     return(NROW(fit$fitted.values))
   }
   stats::nobs(fit)
+}
+
+#' Whether every survey-weighted GLM in a list is Gaussian with an identity
+#' link (the models whose R2 is a proportion of variance)
+#' @keywords internal
+#' @noRd
+svy_gaussian <- function(models) {
+  all(purrr::map_lgl(models, \(m) {
+    family <- stats::family(m)
+    family$family == "gaussian" && family$link == "identity"
+  }))
 }
 
 # Note sentences ----

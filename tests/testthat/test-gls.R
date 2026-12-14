@@ -40,7 +40,7 @@ test_that("the note describes the estimation, correlations, variances, and group
   expect_match(note, "^Estimates are from generalized least squares, fit by restricted maximum likelihood \\(REML\\)")
   expect_match(note, "Residuals within Child have a compound-symmetric correlation structure.", fixed = TRUE)
   expect_match(note, "Each level of Sex has its own residual *SD*.", fixed = TRUE)
-  expect_match(note, "*N* = 108 observations (Child: 27 groups).", fixed = TRUE)
+  expect_match(note, "*N* = 108 observations (Child: 27 clusters).", fixed = TRUE)
 
   ar1 <- nlme::gls(
     distance ~ age,
@@ -83,4 +83,12 @@ test_that("apa_performance() gives AIC, BIC, and the residual SD of gls models",
   tbl <- apa_performance(gls_fit())
   expect_equal(colnames(tbl)[1:2], c("*AIC*", "*BIC*"))
   expect_equal(ncol(tbl), 3)
+})
+
+test_that("lists of gls models are compared by AIC in the columns layout", {
+  m1 <- nlme::gls(follicles ~ 1, nlme::Ovary)
+  m2 <- nlme::gls(follicles ~ sin(2 * pi * Time), nlme::Ovary)
+  tbl <- apa_parameters(list(m1, m2), performance_layout = "columns")
+  expect_true("*AIC*" %in% colnames(tbl))
+  expect_false(any(grepl("R\\*\\^2", colnames(tbl))))
 })

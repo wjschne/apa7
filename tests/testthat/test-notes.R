@@ -361,3 +361,21 @@ test_that("lists of models whose N differs give one N sentence", {
     "*N* = 228, with 165 events (A); 200, with 150 events (B); and 1,100, with 90 events (D)."
   )
 })
+
+test_that("a combined N sentence keeps the other model sentences", {
+  # One model gives N in its model sentences, the other in its n field
+  records <- list(
+    A = list(n = "*N* = 32.", model_sentences = "Model A."),
+    B = list(n = NULL, model_sentences = c("Model B.", "*N* = 20."))
+  )
+  merged <- merge_n_sentences(records, "*N* = 32.", c("Model A.", "Model B.", "*N* = 20."))
+  expect_null(merged$n)
+  expect_equal(merged$model_sentences, c("Model A.", "Model B.", "*N* = 32 (A) and 20 (B)."))
+})
+
+test_that("LaTeX headers have no control characters from single backslashes", {
+  cf <- the$column_formats
+  latex <- unlist(lapply(names(cf), \(n) tryCatch(cf[[n]]@latex, error = function(e) NULL)))
+  expect_gt(length(latex), 100)
+  expect_false(any(grepl("[\t\f\b\r\v\a]", latex)))
+})

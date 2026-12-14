@@ -179,6 +179,7 @@ bayes_parameters <- function(
   random_scale = "sd",
   ...
 ) {
+  stop_without_p_values(starred, bolded, "Bayesian models")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -328,6 +329,25 @@ bayes_exp_columns <- function(d_b, predictor_parameters) {
     d_b$Exp_CI_high <- exp(d_b$CI_high)
   }
   d_b
+}
+
+# Stars and bold need p-values, which Bayesian tables do not have
+stop_without_p_values <- function(starred, bolded, tables, call = rlang::caller_env(2)) {
+  used <- c(
+    starred = !all(is.na(starred)),
+    bolded = !all(is.na(bolded))
+  )
+  if (any(used)) {
+    arguments <- names(used)[used]
+    cli::cli_abort(
+      c(
+        "{.arg {arguments}} {cli::qty(length(arguments))}do{?es/} not apply to tables of {tables}.",
+        i = "Stars and bold mark {.emph p}-values, and these tables have none."
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
 }
 
 # Random effects ----
@@ -668,7 +688,7 @@ bayes_convergence_sentence <- function(d_b) {
   }
   problems <- unique(names[bad_rhat | bad_ess])
   cli::cli_warn(c(
-    "The chains may not have converged: {.val {problems}} {cli::qty(length(problems))}ha{?s/ve} *R*-hat > 1.01 or a tail effective sample size < 400.",
+    "The chains may not have converged: {.val {problems}} {cli::qty(length(problems))}ha{?s/ve} R-hat > 1.01 or a tail effective sample size < 400.",
     i = "Run more iterations before reporting the estimates."
   ))
   paste0(

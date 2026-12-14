@@ -112,7 +112,7 @@ apa_parameters.ivreg <- function(
 #' @returns named list of models
 #' @keywords internal
 #' @noRd
-iv_first_stage_models <- function(fit) {
+iv_first_stage_models <- function(fit, call = rlang::caller_env()) {
   if (inherits(fit, "fixest")) {
     models <- fit$iv_first_stage
     names(models) <- the$column_formats$Variable@formatter(names(models))
@@ -123,7 +123,7 @@ iv_first_stage_models <- function(fit) {
   data <- insight::get_data(fit, verbose = FALSE)
   x <- stats::model.matrix(fit, component = "regressors")
   if (length(endogenous) == 0 || is.null(instruments) || nrow(x) != nrow(data)) {
-    cli::cli_abort("The first-stage regressions of this model could not be found.")
+    cli::cli_abort("The first-stage regressions of this model could not be found.", call = call)
   }
   formula <- stats::as.formula(
     call("~", as.name(".apa7_first_stage"), instruments[[2]]),
@@ -233,6 +233,11 @@ iv_first_stage_sentence <- function(fit, endogenous) {
 #' instrumented predictors, Sargan's test of the overidentifying restrictions
 #' (`"Sargan"`). *R*^2^ is not reported, because it does not measure the fit
 #' of an instrumental-variable model (it can even be negative).
+#' @references
+#' Stock, J. H., & Yogo, M. (2005). Testing for weak instruments in linear
+#' IV regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
+#' and inference for econometric models* (pp. 80--108). Cambridge University
+#' Press. \doi{10.1017/CBO9780511614491.006}
 #' @export
 #' @rdname apa_performance
 apa_performance.ivreg <- function(
@@ -243,7 +248,7 @@ apa_performance.ivreg <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "ivreg")
-  iv_tests_table(iv_tests(fit), metrics)
+  iv_tests_table(iv_tests(fit), metrics, column_formats)
 }
 
 #' The tests of the instruments of an IV model
@@ -340,7 +345,10 @@ iv_model_endogenous <- function(fit) {
 #' @param metrics tests to show
 #' @keywords internal
 #' @noRd
-iv_tests_table <- function(tests, metrics) {
+iv_tests_table <- function(tests, metrics, column_formats = NULL) {
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
   names(metrics) <- NULL
   if (any(metrics == "all")) {
     metrics <- c("Weak_instruments", "Wu_Hausman", "Sargan")
@@ -363,7 +371,7 @@ iv_tests_table <- function(tests, metrics) {
   weak <- tests$test == "Weak_instruments"
   names_shown <- rep(NA_character_, nrow(tests))
   if (any(weak)) {
-    names_shown[weak] <- the$column_formats$Variable@formatter(
+    names_shown[weak] <- column_formats$Variable@formatter(
       sub("^fit_", "", tests$term[weak])
     )
   }
@@ -382,9 +390,9 @@ iv_tests_table <- function(tests, metrics) {
   )
   out <- tibble::tibble(
     Test = paste0(label, " (", symbol, ")"),
-    Statistic = align_chr(tests$statistic, accuracy = the$accuracy),
+    Statistic = align_chr(tests$statistic, accuracy = column_formats@accuracy),
     `*df*` = df,
-    `*p*` = the$pvalue_formatter(tests$p)
+    `*p*` = column_formats$p@formatter(tests$p, accuracy = column_formats@accuracy)
   )
   # The note record (RET-2); apa_note() writes the sentences
   attr(out, "apa_note") <- list(table = "iv_tests", tests = unique(tests$test))

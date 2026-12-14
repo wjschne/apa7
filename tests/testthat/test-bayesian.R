@@ -157,6 +157,10 @@ test_that("Bayesian fit statistics and lists of models are compared without test
   listed <- apa_parameters(list(stan_fit("small"), stan_fit()))
   expect_true(all(c("ELPD", "LOOIC") %in% listed$Variable))
   expect_false(any(grepl("chi|\\*F\\*", listed$Variable)))
+  # In columns, the same statistics, without changes in R2 or stars
+  columns <- suppressWarnings(apa_parameters(list(stan_fit("small"), stan_fit()), performance_layout = "columns"))
+  expect_true(all(c("*R*^2^", "ELPD", "LOOIC") %in% colnames(columns)))
+  expect_false(any(grepl("Delta", colnames(columns))))
 })
 
 test_that("columns whose names contain another column's name get their own format", {
@@ -214,4 +218,11 @@ test_that("brms models get the same table", {
   # coefficients by default
   expect_match(note, "Priors: Constant ~ Student *t*(3, ", fixed = TRUE)
   expect_match(note, "Wt ~ flat", fixed = TRUE)
+})
+
+test_that("stars and bold give an error, because Bayesian tables have no p-values", {
+  expect_error(stop_without_p_values("Median", NA, "Bayesian models"), "starred")
+  expect_error(stop_without_p_values(NA, c("Median", "pd"), "Bayesian models"), "bolded")
+  expect_null(stop_without_p_values(NA, NA, "Bayesian models"))
+  expect_null(stop_without_p_values(NULL, NULL, "Bayesian models"))
 })

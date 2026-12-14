@@ -65,7 +65,7 @@ apa_clusters <- function(
   k <- nrow(d)
   if (!is.null(cluster_names) && (!is.character(cluster_names) || length(cluster_names) != k)) {
     cli::cli_abort(
-      "{.arg cluster_names} has {length(cluster_names)} name{?s}, but there {cli::qty(k)}{?is/are} {k} cluster{?s}."
+      "{.arg cluster_names} must be a character vector of {k} name{?s}, one for each cluster, not {.obj_type_friendly {cluster_names}} of length {length(cluster_names)}."
     )
   }
   names_shown <- cluster_names %||% paste("Cluster", d$Cluster)

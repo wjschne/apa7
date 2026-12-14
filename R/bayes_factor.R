@@ -49,6 +49,7 @@ bayes_factor_kind <- function(x) {
 #' @noRd
 bayes_factor_table <- function(data, data_label, ci = 0.95, starred = NA, bolded = NA, column_formats = NULL) {
   rlang::check_installed("BayesFactor", reason = "for tables of Bayes factor tests.")
+  stop_without_p_values(starred, bolded, "Bayes factors")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }

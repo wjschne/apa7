@@ -14,7 +14,7 @@ apa_performance_comparison(
 \arguments{
 \item{...}{model fit objects, or a list of them. Models are labeled by the list's names (or the argument names), and "Model 1", "Model 2", ... for unnamed models.}
 
-\item{metrics}{performance metrics. If \code{NULL} (default), R2, deltaR2, F, and p for models with an estimated dispersion parameter (e.g., \code{lm}, Gaussian or quasi-family \code{glm}), and R2, deltaR2, Chi2, df, and p for GLMs with a fixed dispersion parameter (binomial, Poisson, negative binomial). Use "all" for all available metrics.}
+\item{metrics}{performance metrics. If \code{NULL} (default), R2, deltaR2, F, and p for models with an estimated dispersion parameter (e.g., \code{lm}, Gaussian or quasi-family \code{glm}), and R2, deltaR2, Chi2, df, and p for GLMs with a fixed dispersion parameter (binomial, Poisson, negative binomial); the defaults of other kinds of models are given in Details. Use "all" for all available metrics.}
 
 \item{starred}{columns to which significance stars are added (e.g., \code{"Coefficient"} or \code{"p"}). \code{NULL} or \code{NA} for none.}
 
@@ -35,7 +35,7 @@ Cox proportional hazards models (\code{survival::coxph}) are compared with likel
 
 Bayesian regression models (\code{rstanarm} and \code{brms}) are compared without tests, by the Bayesian \emph{R}^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (\code{ELPD_diff}, which is 0 for the best model) with its standard error (\code{ELPD_diff_SE}), from \code{\link[loo:loo_compare]{loo::loo_compare()}}.
 
-Parametric survival models (\code{survival::survreg}) are compared like Cox models. Generalized estimating equations (\code{geepack::geeglm}) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's \code{anova()}). Survey-weighted GLMs (\code{survey::svyglm}) have no likelihood either, so they are compared by \emph{R}^2^ (Nagelkerke's pseudo-\emph{R}^2^ for binomial and Poisson models), the design-based \emph{AIC}, and design-based Wald \emph{F} tests of the added terms (from \code{survey::regTermTest()}); survey-weighted Cox models (\code{survey::svycoxph}), by the concordance and the same tests. Pooled models after multiple imputation (\code{mice} \code{mira} objects) are compared by pooled Wald \emph{F} tests of the added terms (\code{mice::D1()}, mice's default) and, for \code{lm} analyses, by \emph{R}^2^ pooled with \code{mice::pool.r.squared()}. Instrumental-variable models (\code{ivreg::ivreg()}, and \code{fixest} models with instruments) are compared by their residual \emph{SD} and Wald \emph{F} tests of the coefficients each model adds, from its covariance matrix (changes in \emph{R}^2^ are not valid for them), and fixed-effects models (\code{fixest}) by \emph{R}^2^ and the within \emph{R}^2^ (McFadden's pseudo-\emph{R}^2^ and \emph{AIC} for GLMs) and Wald \emph{F} tests from \code{fixest::wald()}, when they have the same fixed effects. Models of a class that \code{\link[=apa_performance]{apa_performance()}} has no table for give an error.
+Parametric survival models (\code{survival::survreg}) are compared like Cox models. Generalized estimating equations (\code{geepack::geeglm}) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's \code{anova()}). Survey-weighted GLMs (\code{survey::svyglm}) have no likelihood either, so they are compared by \emph{R}^2^ and its change (Nagelkerke's pseudo-\emph{R}^2^ alone for binomial and Poisson models) and design-based Wald \emph{F} tests of the added terms (from \code{survey::regTermTest()}); with \code{"all"}, the design-based \emph{AIC} (Lumley & Scott, 2015) is added; survey-weighted Cox models (\code{survey::svycoxph}) are compared by the concordance and the same tests. Pooled models after multiple imputation (\code{mice} \code{mira} objects) are compared by pooled Wald \emph{F} tests of the added terms (\code{mice::D1()}, mice's default) and, for \code{lm} analyses, by \emph{R}^2^ pooled with \code{mice::pool.r.squared()} (Harel, 2009). Instrumental-variable models (\code{ivreg::ivreg()}, and \code{fixest} models with instruments) are compared by their residual \emph{SD} and Wald \emph{F} tests of the coefficients each model adds, from its covariance matrix (changes in \emph{R}^2^ are not valid for them), and fixed-effects models (\code{fixest}) by \emph{R}^2^ and the within \emph{R}^2^ (McFadden's pseudo-\emph{R}^2^ and \emph{AIC} for GLMs) and Wald \emph{F} tests from \code{fixest::wald()}, when they have the same fixed effects. Models of a class that \code{\link[=apa_performance]{apa_performance()}} has no table for give an error.
 
 Mixed models (\code{lme4::lmer}, \code{lme4::glmer}, \code{glmmTMB::glmmTMB}, \code{nlme::lme}, and \code{ordinal::clmm}) are compared with likelihood ratio tests. \code{R2} is the marginal \emph{R}^2^ (variance explained by the fixed effects), and by default the conditional \emph{R}^2^ (fixed and random effects) and its change (\code{R2_conditional}, \code{deltaR2_conditional}) are shown too, because adding random effects changes the conditional but not the marginal \emph{R}^2^.
 
@@ -65,6 +65,14 @@ if (requireNamespace("lavaan", quietly = TRUE)) {
 }
 }
 \references{
+Harel, O. (2009). The estimation of \emph{R}^2^ and adjusted \emph{R}^2^ in
+incomplete data sets using multiple imputation. \emph{Journal of Applied
+Statistics, 36}(10), 1109--1118. \doi{10.1080/02664760802553000}
+
+Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex
+survey data. \emph{Journal of Survey Statistics and Methodology, 3}(1), 1--18.
+\doi{10.1093/jssam/smu021}
+
 Satorra, A. (2000). Scaled and adjusted restricted tests in
 multi-sample analysis of moment structures. In R. D. H. Heijmans, D. S. G.
 Pollock, & A. Satorra (Eds.), \emph{Innovations in multivariate statistical

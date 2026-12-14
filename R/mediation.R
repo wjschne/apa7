@@ -106,20 +106,28 @@ apa_parameters.medsens <- function(
   ...,
   labels = NULL
 ) {
+  local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "medsens")
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
   rows <- medsens_rows(fit)
-  bounded <- function(v) align_chr(v, trim_leading_zeros = TRUE, format_integers = TRUE)
-  d <- tibble::tibble(
-    Effect = rows$Effect,
-    `*&rho;*` = bounded(rows$rho),
-    `Residual *R*^2^ product` = bounded(rows$R2_residual),
-    `Total *R*^2^ product` = bounded(rows$R2_total)
+  values <- c(
+    rho_sensitivity = "rho",
+    R2_residual_product = "R2_residual",
+    R2_total_product = "R2_total"
   )
+  d <- tibble::tibble(Effect = rows$Effect)
+  for (name in names(values)) {
+    cf <- column_formats[[name]]
+    d[[cf@header]] <- cf@formatter(rows[[values[[name]]]])
+  }
   # The note record (RET-2); apa_note() writes the sentences
   attr(d, "apa_note") <- list(
     table = "medsens",
     rho_by = fit$rho.by,
-    any_missing = any(is.na(rows$rho))
+    any_missing = any(is.na(rows$rho)),
+    abbreviations = column_abbreviations(names(values), column_formats)
   )
   attr(d, "no_format_columns") <- colnames(d)
   as_apa7_tbl(labels_formatted(d))
@@ -283,11 +291,7 @@ medsens_note_sentences <- function(record) {
       cite("imaiGeneralApproachCausal2010"),
       "."
     ),
-    paste0(
-      "*&rho;* = correlation between the residuals of the mediator and outcome models; ",
-      "residual *R*^2^ product = product of the proportions of the residual variance of the mediator and of the outcome that the confounder would explain; ",
-      "total *R*^2^ product = product of the proportions of their total variance."
-    ),
+    abbreviation_sentence(record$abbreviations),
     if (!is.null(grid)) {
       paste0("The values were found on a grid of *&rho;* in steps of ", grid, ".")
     },

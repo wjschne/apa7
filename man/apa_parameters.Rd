@@ -633,7 +633,7 @@ kind (see
 
 \item{t_with_df}{if \code{TRUE} (default), the \emph{t} column header includes the degrees of freedom (e.g., \emph{t}(29)), and the \emph{df} column is dropped, when all rows have the same \emph{df}. If \code{FALSE}, \emph{t} and \emph{df} are separate columns.}
 
-\item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, and \code{clm} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. \code{ci = .90} sets the confidence level.}
+\item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, \code{clm}, \code{stanreg}, and \code{brmsfit} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. \code{ci = .90} sets the confidence level.}
 
 \item{labels}{named character vector of variable labels, named by the
 variables (e.g., \code{c(ses = "Socioeconomic status")}). Each variable is
@@ -644,7 +644,7 @@ not labeled. They are added to the default labels set with
 \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
 replace them for the variables they name.}
 
-\item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios). If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
+\item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios). Pooled estimates from \code{mice::pool()} (\code{mipo}) default to \code{FALSE}, because the link function of their analyses is not stored. If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
 
 \item{random}{for mixed models, if \code{TRUE} (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.}
 
@@ -675,8 +675,9 @@ under their own headings, \code{"parametric"}, or \code{"smooth"}}
 \item{ci}{for quantile regression (\code{quantreg::rq}), \code{lavaan},
 generalized estimating equation (\code{geepack::geeglm}), survey-weighted
 ordinal (\code{survey::svyolr}), and pooled (\code{mice}: \code{mira} and \code{mipo}) models, the confidence level of the intervals shown when \code{predictor_parameters}
-includes \code{"CI"} (default .95). For other models, pass \code{ci} in \code{...} to
-\code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
+includes \code{"CI"} (default .95). For \code{mediation} objects, the level is set
+by \code{conf.level} in \code{mediation::mediate()}. For other models, pass \code{ci} in
+\code{...} to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
 
 \item{correlation_rows}{for generalized estimating equations
 (\code{geepack::geeglm}), whether the estimated parameters of the working
@@ -740,7 +741,7 @@ same kind of standard errors.}
 each quantile's estimates side by side under a column spanner (e.g.,
 "\eqn{\tau}{tau} = .25"), or \code{"rows"} to stack them under heading rows}
 
-\item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^), except for models without a valid \emph{R}^2^ or nested tests: \code{R2}, \code{deltaR2}, and \code{AIC} for GAMs, \code{R1} and \code{AIC} for quantile regressions, \code{Pillai} for multivariate regressions, \code{Sigma_robust} for \code{rlm}, and \code{QIC} for generalized estimating equations.}
+\item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^), except for models without a valid \emph{R}^2^ or nested tests: \code{R2}, \code{deltaR2}, and \code{AIC} for GAMs, \code{R1} and \code{AIC} for quantile regressions, \code{Pillai} for multivariate regressions, \code{Sigma_robust} for \code{rlm}, \code{QIC} for generalized estimating equations, \code{AIC} for \code{gls}, \code{zeroinfl}, and \code{hurdle} models, \code{R2}, \code{ELPD}, and \code{LOOIC} for Bayesian models, \code{Concordance} for survey-weighted Cox models, and, for instrumental-variable and \code{fixest} models, the residual \emph{SD} (IV models) or \emph{R}^2^ and the within \emph{R}^2^ (linear \code{fixest} models) or McFadden's pseudo-\emph{R}^2^ and \emph{AIC} (\code{fixest} GLMs).}
 
 \item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"rows"} (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out; \code{"columns"} (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.}
 }
@@ -766,7 +767,8 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{rlm} \tab robust residual scale \tab none \tab  \cr
    \code{rq} \tab \emph{R}^1^ \tab Wald \emph{F} of the added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}) \tab \emph{AIC} \cr
    GEE (\code{geeglm}) \tab QIC \tab Wald \eqn{\chi^2}{chi^2} of the added terms \tab  \cr
-   Survey-weighted GLMs (\code{svyglm}) \tab \emph{R}^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} \tab design-based Wald \emph{F} of the added terms \tab design-based \emph{AIC} \cr
+   Survey-weighted Gaussian GLMs (\code{svyglm}) \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab design-based Wald \emph{F} of the added terms \tab  \cr
+   Other survey-weighted GLMs (e.g., binomial, Poisson) \tab Nagelkerke's pseudo-\emph{R}^2^ \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Survey-weighted ordinal models (\code{svyolr}) \tab McFadden's pseudo-\emph{R}^2^ \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Survey-weighted Cox models (\code{svycoxph}) \tab \emph{C} \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Pooled models after multiple imputation (\code{mira}) \tab pooled \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} (\code{lm} analyses only) \tab pooled Wald \emph{F} of the added terms (\code{mice::D1()}) \tab  \cr
@@ -775,6 +777,8 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    Fixed-effects GLMs (\code{fixest::feglm}, \code{fixest::fepois}) \tab McFadden's pseudo-\emph{R}^2^ \tab Wald \emph{F} of the added coefficients \tab \emph{AIC} \cr
    Multivariate regressions (\code{mlm}) \tab  \tab approximate \emph{F} of Pillai's trace for the added terms (\code{\link[stats:anova.mlm]{stats::anova.mlm()}}) \tab  \cr
    GAMs (\code{mgcv}) \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab none \tab \emph{AIC} \cr
+   Generalized least squares (\code{gls}) \tab  \tab likelihood ratio \eqn{\chi^2}{chi^2} (refit by ML) \tab \emph{AIC} \cr
+   Bayesian models (\code{stanreg}, \code{brmsfit}) \tab Bayesian \emph{R}^2^ \tab none \tab ELPD and LOOIC \cr
 }
 
 
@@ -895,7 +899,7 @@ groups, or the power of a variance function) are shown under a "Residual
 structure" heading below the fixed effects. \code{\link[=apa_note]{apa_note()}} names the
 estimation method (REML or ML), describes the correlation structure (e.g.,
 compound symmetry or first-order autoregression within each subject) and
-the variance function, and gives \emph{N} and the number of groups.
+the variance function, and gives \emph{N} and the number of clusters.
 
 For instrumental-variable regressions fit by two-stage least squares
 (\code{ivreg::ivreg()}, or the older \code{AER::ivreg()}), the table has the
