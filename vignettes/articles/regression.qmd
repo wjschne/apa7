@@ -410,6 +410,40 @@ apa_parameters(fit_weibull) |>
 
 The coefficients are changes in log survival time, and the exponentiated coefficients are time ratios (*TR*). A time ratio above 1 means a longer time to the event, so the signs are the reverse of those of the Cox model: each year of age stretched the time to arrest by about 5%, and each prior conviction shrank it by about 7%. Log(scale) is the log of the Weibull scale parameter. Its test is a test of the exponential model, which has a scale of 1 (a constant hazard). `apa_performance` and `apa_performance_comparison` work as for Cox models.
 
+# Censored Outcomes (Tobit Models)
+
+An outcome is censored when values beyond a limit are recorded as the limit itself, as when a test is too hard for some students (a floor effect) or too easy for others (a ceiling effect). Ordinary regression underestimates effects on such outcomes, because the recorded values pile up at the limit. Tobit models [@tobinEstimationRelationshipsLimited1958], fit with `AER::tobit`, treat the recorded outcome as a censored version of a latent, uncensored outcome and estimate effects on the latent outcome. The `Affairs` data set in the AER package [@fairTheoryExtramaritalAffairs1978] has the number of extramarital affairs in the past year reported by 601 survey respondents, of whom 451 reported none. Here, the number of affairs, censored below at 0, depends on age, years married, religiousness, and self-rated happiness of the marriage (from 1, very unhappy, to 5, very happy):
+
+```{r}
+#| label: tbl-tobit
+#| tbl-cap: "Tobit Model of the Number of Extramarital Affairs"
+data("Affairs", package = "AER")
+d_affairs <- Affairs |>
+  rename(
+    Age = age,
+    `Years Married` = yearsmarried,
+    Religiousness = religiousness,
+    `Marriage Rating` = rating
+  )
+
+fit_tobit <- AER::tobit(
+  affairs ~ Age + `Years Married` + Religiousness + `Marriage Rating`,
+  data = d_affairs
+)
+
+apa_parameters(fit_tobit) |>
+  apa_flextable(note = TRUE)
+```
+
+The coefficients are effects on the latent outcome, not on the recorded number of affairs, and the note gives the number of censored observations. Set `left` and `right` in `AER::tobit` for other limits (e.g., `right = 40` for a 40-item test), and the note counts the observations censored at each. `apa_performance` shows Nagelkerke's *R*^2^, the residual *SD* of the latent outcome (*&sigma;*~*e*~), and *AIC*, and lists of Tobit models are compared with likelihood ratio tests. Tobit models fit with `censReg::censReg` or with `VGAM::vglm` and the `VGAM::tobit` family get the same tables, but compare models fit with `AER::tobit`:
+
+```{r}
+#| label: tbl-tobit-performance
+#| tbl-cap: "Fit of the Tobit Model of Extramarital Affairs"
+apa_performance(fit_tobit) |>
+  apa_flextable()
+```
+
 # Generalized Additive Models
 
 Generalized additive models (GAMs), fit with `mgcv::gam`, let a predictor's effect be a smooth curve instead of a straight line. The `Wong` data set in the carData package [@wongMathematicalModelsCognitive2001] has the performance IQ of 200 patients tested after they woke from a coma caused by a traumatic brain injury, with the number of days in the coma and the number of days between waking and testing. Some patients were tested more than once, so only each patient's first test is kept. Here, performance IQ depends on smooth functions of the length of the coma and the time since waking:

@@ -148,7 +148,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [x] `brmsfit`: `apa_parameters()`, `apa_performance()`
 - [ ] `brmultinom`
 - [ ] `btergm`
-- [ ] `censReg`
+- [x] `censReg`: `apa_parameters()`, `apa_performance()` (cross-sectional Tobit models; panel models give an error)
 - [ ] `cgam`
 - [ ] `cgamm`
 - [ ] `cglm`
@@ -352,11 +352,11 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `svysurvreg`
 - [ ] `systemfit`
 - [ ] `t1way`
-- [ ] `tobit`: AER; gives an error (it would otherwise inherit the `survreg` table, with time-ratio labels)
+- [x] `tobit`: AER; `apa_parameters()`, `apa_performance()` (done 2026-12-14, with `censReg` and `VGAM::vglm(family = tobit)`; lists of those two and panel `censReg` models give an error)
 - [ ] `trimcibt`
 - [ ] `truncreg`
 - [ ] `vgam`
-- [ ] `vglm`
+- [ ] `vglm`: only the `VGAM::tobit()` family so far; other families give an error
 - [ ] `wbgee`
 - [ ] `wblm`
 - [ ] `wbm`

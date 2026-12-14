@@ -90,3 +90,19 @@ test_that("parametric survival models get fit statistics and likelihood ratio te
   lrt <- stats::anova(smaller, weibull)
   expect_equal(strip(comparison$`*&chi;*^2^`[2]), sprintf("%.2f", lrt$Deviance[2]))
 })
+
+test_that("log-normal survreg models are compared by their log-likelihoods", {
+  skip_if_not_installed("survival")
+  d <- survival::lung[!is.na(survival::lung$ph.ecog), ]
+  m1 <- survival::survreg(survival::Surv(time, status) ~ age, data = d, dist = "lognormal")
+  m2 <- survival::survreg(
+    survival::Surv(time, status) ~ age + sex + ph.ecog,
+    data = d,
+    dist = "lognormal"
+  )
+  chisq <- sprintf("%.2f", 2 * (m2$loglik[2] - m1$loglik[2]))
+  comparison <- apa_performance_comparison(m1, m2)
+  expect_equal(gsub("^\\h+|\\h+$", "", comparison$`*&chi;*^2^`[2], perl = TRUE), chisq)
+  result <- apa_parameters(list(m1, m2))
+  expect_match(result$`*B*`[grepl("chi", result$Variable)][2], chisq, fixed = TRUE)
+})

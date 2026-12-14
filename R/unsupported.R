@@ -10,15 +10,7 @@ apa_parameters.clogit <- function(fit, ...) stop_unsupported(fit)
 
 #' @export
 #' @noRd
-apa_parameters.tobit <- function(fit, ...) stop_unsupported(fit)
-
-#' @export
-#' @noRd
 apa_performance.clogit <- function(fit, ...) stop_unsupported(fit)
-
-#' @export
-#' @noRd
-apa_performance.tobit <- function(fit, ...) stop_unsupported(fit)
 
 # Models without a table method ----
 
@@ -39,10 +31,6 @@ unsupported_reasons <- list(
   clogit = c(
     "Conditional logistic regression models ({.cls clogit}) are not supported yet.",
     i = "They inherit from Cox models, but their exponentiated coefficients are odds ratios, not hazard ratios."
-  ),
-  tobit = c(
-    "Tobit models ({.cls tobit}) are not supported yet.",
-    i = "They inherit from parametric survival models, but their coefficients are effects on a censored outcome, not changes in log survival time."
   )
 )
 
@@ -115,6 +103,9 @@ checked_model_classes <- list(
     stanreg = "stanreg",
     brmsfit = "brmsfit",
     survreg = "survreg",
+    tobit = "tobit",
+    censReg = "censReg",
+    vglm = "vglm",
     svyglm = c("svyglm", "svrepglm"),
     svyolr = "svyolr",
     svycoxph = c("svycoxph", "svrepcoxph"),
@@ -145,6 +136,9 @@ checked_model_classes <- list(
     stanreg = "stanreg",
     brmsfit = "brmsfit",
     survreg = "survreg",
+    tobit = "tobit",
+    censReg = "censReg",
+    vglm = "vglm",
     svyglm = c("svyglm", "svrepglm"),
     svyolr = "svyolr",
     svycoxph = c("svycoxph", "svrepcoxph"),

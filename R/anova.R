@@ -658,7 +658,7 @@ mixed_lrt_table <- function(
         paste0(" of ", format(samples, big.mark = ","), " samples")
       },
       " ",
-      cite("halekohKenwardRogerApproximation2014")
+      cite("halekohKenwardRogerApproximationParametric2014")
     )
   }
 

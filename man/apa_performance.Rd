@@ -2,7 +2,7 @@
 % Please edit documentation in R/tables.R, R/bayesian.R, R/betareg.R, R/clmm.R,
 %   R/fixest.R, R/gam.R, R/gee.R, R/gls.R, R/ivreg.R, R/lavaan.R, R/meta.R,
 %   R/mice.R, R/mlm.R, R/multinom.R, R/pscl.R, R/quantreg.R, R/robust.R,
-%   R/survey.R, R/survival.R
+%   R/survey.R, R/survival.R, R/tobit.R
 \name{apa_performance}
 \alias{apa_performance}
 \alias{apa_performance.stanreg}
@@ -40,6 +40,9 @@
 \alias{apa_performance.glmmTMB}
 \alias{apa_performance.lme}
 \alias{apa_performance.list}
+\alias{apa_performance.tobit}
+\alias{apa_performance.censReg}
+\alias{apa_performance.vglm}
 \title{format model performance metrics in APA style}
 \usage{
 apa_performance(
@@ -268,6 +271,27 @@ apa_performance(
 )
 
 \method{apa_performance}{list}(fit, metrics = NULL, column_formats = NULL, labels = NULL)
+
+\method{apa_performance}{tobit}(
+  fit,
+  metrics = c("R2", "Sigma", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
+
+\method{apa_performance}{censReg}(
+  fit,
+  metrics = c("R2", "Sigma", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
+
+\method{apa_performance}{vglm}(
+  fit,
+  metrics = c("R2", "Sigma", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 }
 \arguments{
 \item{fit}{a fitted model of any class that \code{\link[=apa_parameters]{apa_parameters()}} accepts
@@ -472,6 +496,16 @@ For \code{glm} objects, \code{R2} is the pseudo-\emph{R}^2^ that \code{\link[per
 For mixed models (\code{lme4::lmer}, \code{lme4::glmer}, \code{glmmTMB::glmmTMB}, and \code{nlme::lme}), the default metrics are the marginal \emph{R}^2^ (variance explained by the fixed effects), the conditional \emph{R}^2^ (fixed and random effects), and the intraclass correlation (ICC), as computed by \code{\link[performance:model_performance]{performance::model_performance()}}.
 
 For a list of models, each model's metrics are displayed in a row, labeled in a \code{Model} column by the list's names (or "Model 1", "Model 2", ... for unnamed elements). If \code{metrics} is \code{NULL} (default), each model's default metrics are used.
+
+For Tobit models (\code{AER::tobit()}, \code{censReg::censReg()}, and
+\code{VGAM::vglm()} with the \code{VGAM::tobit()} family), \code{R2} is Nagelkerke's
+pseudo-\emph{R}^2^ and \code{Sigma} is the residual standard deviation of the
+latent outcome (the model's scale). The default metrics are \code{R2},
+\code{Sigma}, and \code{AIC}. For \code{censReg} and \code{vglm} models, the \emph{R}^2^ compares
+the model with a refit that has only a constant, so the data must still
+exist where the model was fit (otherwise the \emph{R}^2^ is left out, with a
+warning). Lists of \code{AER::tobit()} models are
+compared with likelihood ratio tests in \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
 }
 \section{Other models}{
 

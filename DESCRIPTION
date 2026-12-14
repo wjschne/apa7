@@ -53,6 +53,7 @@ Suggests:
     bslib,
     car,
     carData,
+    censReg,
     conflicted,
     fixest,
     forcats,
@@ -98,6 +99,7 @@ Suggests:
     svglite,
     testthat (>= 3.0.0),
     tippy,
+    VGAM,
     toastui,
     withr,
     yaml

@@ -2,7 +2,7 @@
 % Please edit documentation in R/tables.R, R/anova.R, R/bayesian.R,
 %   R/betareg.R, R/clmm.R, R/fixest.R, R/gam.R, R/gee.R, R/gls.R, R/ivreg.R,
 %   R/lavaan.R, R/mediation.R, R/meta.R, R/mice.R, R/mlm.R, R/multinom.R,
-%   R/pscl.R, R/quantreg.R, R/robust.R, R/survey.R, R/survival.R
+%   R/pscl.R, R/quantreg.R, R/robust.R, R/survey.R, R/survival.R, R/tobit.R
 \name{apa_parameters}
 \alias{apa_parameters}
 \alias{apa_parameters.glm}
@@ -47,6 +47,9 @@
 \alias{apa_parameters.glmmTMB}
 \alias{apa_parameters.lme}
 \alias{apa_parameters.list}
+\alias{apa_parameters.tobit}
+\alias{apa_parameters.censReg}
+\alias{apa_parameters.vglm}
 \title{format model parameters in APA style}
 \usage{
 apa_parameters(
@@ -610,6 +613,39 @@ apa_parameters(
   ...,
   labels = NULL
 )
+
+\method{apa_parameters}{tobit}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
+\method{apa_parameters}{censReg}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
+\method{apa_parameters}{vglm}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
 }
 \arguments{
 \item{fit}{a fitted model: \code{lm}, \code{glm} (including \code{MASS::glm.nb}), \code{aov},
@@ -621,6 +657,8 @@ meta-analysis (\code{metafor::rma}), multinomial (\code{nnet::multinom}),
 zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
 (\code{betareg::betareg}), quantile (\code{quantreg::rq}), robust (\code{MASS::rlm},
 \code{robustbase::lmrob}), survival (\code{survival::coxph}, \code{survival::survreg}),
+Tobit (\code{AER::tobit}, \code{censReg::censReg}, \code{VGAM::vglm} with the
+\code{VGAM::tobit} family),
 ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
 (\code{geepack::geeglm}), survey-weighted (\code{survey::svyglm}, \code{survey::svyolr}, \code{survey::svycoxph}),
 instrumental-variable (\code{ivreg::ivreg}), fixed-effects (\code{fixest::feols},
@@ -775,6 +813,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{zeroinfl}, \code{hurdle} \tab  \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    Mixed models (\code{lme4}, \code{glmmTMB}, \code{nlme}, \code{clmm}) \tab marginal and conditional \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{coxph}, \code{survreg} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
+   \code{tobit} \tab Nagelkerke's \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr
    \code{rlm} \tab robust residual scale \tab none \tab  \cr
    \code{rq} \tab \emph{R}^1^ \tab Wald \emph{F} of the added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}) \tab \emph{AIC} \cr
@@ -1116,6 +1155,17 @@ For mixed models fit with \code{lme4} (\code{lmer} and \code{glmer}), fixed effe
 For mixed models fit with \code{glmmTMB::glmmTMB()}, fixed effects are tested with \emph{z} tests, and random effects are displayed as for \code{lme4} models. Coefficients of log and logit links are exponentiated by default (e.g., \emph{IRR} for Poisson and negative binomial models). When the model has a zero-inflation part (\code{ziformula}) or a dispersion part (\code{dispformula}), each part is introduced by a heading row ("Conditional model", "Zero-inflation model", or "Dispersion model"), and only the conditional model's coefficients are exponentiated. A dispersion parameter that is not modeled (i.e., without a \code{dispformula}) is not displayed.
 
 For linear mixed models fit with \code{nlme::lme()}, fixed effects are tested with \emph{t} tests whose degrees of freedom are computed by nlme from the grouping levels at which each effect varies, and random effects are displayed as for \code{lme4} models. Parameters of residual correlation structures (\code{correlation}, e.g., \code{nlme::corAR1()}) and variance functions (\code{weights}, e.g., \code{nlme::varIdent()}) are displayed below the residual \emph{SD}, and \code{\link[=apa_note]{apa_note()}} names the structures.
+
+For Tobit models (\code{AER::tobit()}, \code{censReg::censReg()}, and
+\code{VGAM::vglm()} with the \code{VGAM::tobit()} family), regressions of an
+outcome censored below, above, or both (e.g., a test with floor or
+ceiling effects), coefficients are effects on the latent, uncensored
+outcome, tested with Wald \emph{z} tests. They are not exponentiated, and the
+log of the residual standard deviation is left out. \code{\link[=apa_note]{apa_note()}} gives
+the number of observations and how many were censored at each limit.
+Panel (random-effects) models from \code{censReg::censReg()}, \code{vglm} models
+of the standard deviation, and lists of \code{censReg} and \code{vglm} models are
+not supported; fit the model with \code{AER::tobit()} to compare models.
 }
 \section{Other models}{
 
@@ -1561,4 +1611,7 @@ Harrell, F. E., Califf, R. M., Pryor, D. B., Lee, K. L., & Rosati, R. A.
 Wei, L. J. (1992). The accelerated failure time model: A useful
 alternative to the Cox regression model in survival analysis. \emph{Statistics
 in Medicine, 11}(14--15), 1871--1879. \doi{10.1002/sim.4780111409}
+
+Tobin, J. (1958). Estimation of relationships for limited dependent
+variables. \emph{Econometrica, 26}(1), 24--36. \doi{10.2307/1907382}
 }

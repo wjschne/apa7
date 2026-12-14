@@ -56,6 +56,10 @@ list_row_defaults <- function(models) {
   if (all_of_class("svycoxph")) {
     return(list(fit = "Concordance", test = "svy", extra = character(0)))
   }
+  # Tobit models (which inherit from survreg) have no concordance
+  if (all_of_class("tobit")) {
+    return(list(fit = "R2", test = "chisq", extra = "AIC"))
+  }
   if (all_of_class(c("coxph", "survreg"))) {
     return(list(fit = c("R2", "Concordance"), test = "chisq", extra = "AIC"))
   }
@@ -173,7 +177,10 @@ pairwise_tests <- function(models, test, se = "nid") {
           t <- gls_lr_tests(models)
         } else {
           t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
-            do.call(performance::test_likelihoodratio, unname(models))
+            do.call(
+              performance::test_likelihoodratio,
+              c(unname(models), lrt_estimator(models))
+            )
           )))
         }
         tibble::tibble(statistic = t$Chi2, df1 = abs(t$df_diff), df2 = NA_real_, p = t$p)
@@ -467,4 +474,19 @@ lme_refit <- function(fit, fixed = NULL) {
     cl$fixed <- fixed
   }
   eval(cl, environment(stats::formula(fit)))
+}
+
+#' The estimator argument of performance::test_likelihoodratio() for a list
+#' of models
+#'
+#' performance treats parametric survival models with a normal distribution
+#' (e.g., Tobit models) as linear models and compares them by their residual
+#' sums of squares ("OLS"), not by their log-likelihoods.
+#' @keywords internal
+#' @noRd
+lrt_estimator <- function(models) {
+  if (length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "survreg")))) {
+    return(list(estimator = "ML"))
+  }
+  list()
 }

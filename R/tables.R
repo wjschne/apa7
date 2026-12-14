@@ -1211,6 +1211,8 @@ apa_flextable <- function(
 #'   zero-inflated and hurdle (`pscl::zeroinfl`, `pscl::hurdle`), beta
 #'   (`betareg::betareg`), quantile (`quantreg::rq`), robust (`MASS::rlm`,
 #'   `robustbase::lmrob`), survival (`survival::coxph`, `survival::survreg`),
+#'   Tobit (`AER::tobit`, `censReg::censReg`, `VGAM::vglm` with the
+#'   `VGAM::tobit` family),
 #'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
 #'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`, `survey::svyolr`, `survey::svycoxph`),
 #'   instrumental-variable (`ivreg::ivreg`), fixed-effects (`fixest::feols`,
@@ -1253,6 +1255,7 @@ apa_flextable <- function(
 #' | `zeroinfl`, `hurdle` | | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
+#' | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `lmrob` | robust *R*^2^ and its change | robust Wald \eqn{\chi^2}{chi^2} | |
 #' | `rlm` | robust residual scale | none | |
 #' | `rq` | *R*^1^ | Wald *F* of the added coefficients ([quantreg::anova.rq()]) | *AIC* |
@@ -2015,6 +2018,7 @@ apa_parameters.list <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   stop_rqs_list(fit)
+  stop_tobit_list(fit)
   # The tables of the models know that they are in a list (e.g., so that
   # their notes leave out values that differ between models)
   old_in_list <- the$in_model_list
@@ -2485,7 +2489,7 @@ apa_performance.list <- function(
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
-#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
+#' Parametric survival models (`survival::survreg`) are compared like Cox models, and Tobit models (`AER::tobit`) by Nagelkerke's *R*^2^ and likelihood ratio tests. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -2579,6 +2583,7 @@ apa_performance_comparison <- function(
   # Quantile regression models are compared by R1, AIC, and Wald tests;
   # lists of models with several quantiles give an error
   stop_rqs_list(models)
+  stop_tobit_list(models)
   is_rq <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rq")))
   # Mixed models have marginal and conditional R2
   is_mixed <- all(purrr::map_lgl(models, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
@@ -2805,7 +2810,11 @@ apa_performance_comparison <- function(
       # different fixed effects)
       dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), gls_lr_tests(models))
     } else if (use_lrt) {
-      muffle_backtick_warning(performance::test_likelihoodratio(...))
+      if (length(lrt_estimator(models)) > 0) {
+        muffle_backtick_warning(performance::test_likelihoodratio(..., estimator = "ML"))
+      } else {
+        muffle_backtick_warning(performance::test_likelihoodratio(...))
+      }
     } else {
       muffle_backtick_warning(performance::test_wald(...))
     }
