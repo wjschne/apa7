@@ -186,6 +186,14 @@ apa_performance(
   labels = NULL
 )
 
+# S3 method for class 'svycoxph'
+apa_performance(
+  fit,
+  metrics = "Concordance",
+  column_formats = NULL,
+  labels = NULL
+)
+
 # S3 method for class 'coxph'
 apa_performance(
   fit,
@@ -495,6 +503,12 @@ and Scott (2015), from
 [`survey::AIC.svyglm()`](https://rdrr.io/pkg/survey/man/anova.svyglm.html).
 Survey-weighted models have no likelihood, so there is no *BIC* or
 likelihood-based *AICc*.
+
+For survey-weighted Cox models
+([`survey::svycoxph`](https://rdrr.io/pkg/survey/man/svycoxph.html)),
+`Concordance` is the weighted concordance index (Harrell's *C*). These
+models have no likelihood, so there is no *AIC*, *BIC*, or
+likelihood-based *R*^2^.
 
 For Cox proportional hazards models
 ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)), `R2`

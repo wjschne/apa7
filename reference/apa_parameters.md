@@ -454,6 +454,19 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'svycoxph'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'coxph'
 apa_parameters(
   fit,
@@ -622,7 +635,8 @@ apa_parameters(
   ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
   survey-weighted
   ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html),
-  [`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html)),
+  [`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html),
+  [`survey::svycoxph`](https://rdrr.io/pkg/survey/man/svycoxph.html)),
   instrumental-variable
   ([`ivreg::ivreg`](https://zeileis.github.io/ivreg/reference/ivreg.html)),
   fixed-effects
@@ -933,6 +947,7 @@ of model are:
 | GEE (`geeglm`) | QIC | Wald \\\chi^2\\ of the added terms |  |
 | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \\\Delta R^2\\ | design-based Wald *F* of the added terms | design-based *AIC* |
 | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms |  |
+| Survey-weighted Cox models (`svycoxph`) | *C* | design-based Wald *F* of the added terms |  |
 | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \\\Delta R^2\\ (`lm` analyses only) | pooled Wald *F* of the added terms ([`mice::D1()`](https://amices.org/mice/reference/D1.html)) |  |
 | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients |  |
 | Linear fixed-effects models ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html)) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) |  |
@@ -1345,6 +1360,18 @@ describes the design as for `svyglm` models.
 [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
 tests each term, and lists of models are compared with design-based Wald
 *F* tests of the added terms.
+
+For survey-weighted Cox proportional hazards models
+([`survey::svycoxph`](https://rdrr.io/pkg/survey/man/svycoxph.html)),
+coefficients are shown as for `coxph` models: log hazard ratios with
+their exponentiated values, hazard ratios (*HR*), tested with *z* tests
+(as [`summary()`](https://rdrr.io/r/base/summary.html) of the model
+tests them). Standard errors are design-based, as for `svyglm` models,
+and [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+describes the design and gives the number of cases, the sum of their
+weights, and the number of events. Lists of models are compared by the
+concordance and design-based Wald *F* tests of the added terms (from
+[`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)).
 
 For Cox proportional hazards models
 ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)),

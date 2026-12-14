@@ -239,6 +239,14 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'svycoxph'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="st">"Concordance"</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'coxph'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -484,6 +492,9 @@ deviance) for linear models and Nagelkerke's pseudo-<em>R</em>^2^ from
 design-based <em>AIC</em> of Lumley and Scott (2015), from <code><a href="https://rdrr.io/pkg/survey/man/anova.svyglm.html" class="external-link">survey::AIC.svyglm()</a></code>.
 Survey-weighted models have no likelihood, so there is no <em>BIC</em> or
 likelihood-based <em>AICc</em>.</p>
+<p>For survey-weighted Cox models (<code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph</a></code>), <code>Concordance</code> is the
+weighted concordance index (Harrell's <em>C</em>). These models have no
+likelihood, so there is no <em>AIC</em>, <em>BIC</em>, or likelihood-based <em>R</em>^2^.</p>
 <p>For Cox proportional hazards models (<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code>), <code>R2</code> is
 Nagelkerke's pseudo-<em>R</em>^2^ and <code>Concordance</code> is the concordance index
 (Harrell's <em>C</em>): the proportion of pairs of cases in which the case with

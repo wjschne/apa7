@@ -98,9 +98,12 @@ Survey-weighted GLMs
 likelihood either, so they are compared by *R*^2^ (Nagelkerke's
 pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*,
 and design-based Wald *F* tests of the added terms (from
-[`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)).
-Pooled models after multiple imputation (`mice` `mira` objects) are
-compared by pooled Wald *F* tests of the added terms
+[`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html));
+survey-weighted Cox models
+([`survey::svycoxph`](https://rdrr.io/pkg/survey/man/svycoxph.html)), by
+the concordance and the same tests. Pooled models after multiple
+imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests
+of the added terms
 ([`mice::D1()`](https://amices.org/mice/reference/D1.html), mice's
 default) and, for `lm` analyses, by *R*^2^ pooled with
 [`mice::pool.r.squared()`](https://amices.org/mice/reference/pool.r.squared.html).

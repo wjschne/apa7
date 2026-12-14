@@ -248,7 +248,15 @@
   several levels get one test. Before,
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
   gave these models the table of `lm` models (with a warning), whose
-  tests ignored the design. Survey-weighted ordinal regressions
+  tests ignored the design. Survey-weighted Cox models
+  ([`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html),
+  which got the `coxph` table with a warning) have hazard ratios with
+  design-based standard errors and *z* tests, a note that describes the
+  design and gives *N*, the sum of the weights, and the number of
+  events, the weighted concordance in
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
+  and design-based Wald *F* tests in lists. Survey-weighted ordinal
+  regressions
   ([`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html)) are
   supported too: coefficients with cumulative odds ratios and thresholds
   as for `polr` models, *t* tests on the design’s degrees of freedom

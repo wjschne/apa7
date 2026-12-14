@@ -1439,6 +1439,13 @@ Table 36
 Survey-Weighted Ordinal Regression of the Percentage of Students
 Eligible for Subsidized Meals
 
+Survey-weighted Cox models
+([`survey::svycoxph`](https://rdrr.io/pkg/survey/man/svycoxph.html)) of
+the time to an event are shown as Cox models are, with hazard ratios,
+design-based standard errors, and a note that describes the design and
+gives the number of events. Lists of them are compared by the
+concordance (*C*) and design-based Wald *F* tests of the added terms.
+
 ## Missing Data and Multiple Imputation
 
 When data are missing, deleting incomplete cases wastes information and

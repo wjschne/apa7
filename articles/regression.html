@@ -3872,6 +3872,9 @@
 </figure>
 </div>
 </div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>Survey-weighted Cox models (<code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph</a></code>) of the time to an event are shown as Cox models are, with hazard ratios, design-based standard errors, and a note that describes the design and gives the number of events. Lists of them are compared by the concordance (<em>C</em>) and design-based Wald <em>F</em> tests of the added terms.</p>
+</div>
 </section><section class="section level2"><h2 id="missing-data-and-multiple-imputation">Missing Data and Multiple Imputation<a class="anchor" aria-label="anchor" href="#missing-data-and-multiple-imputation"></a>
 </h2>
 <p>When data are missing, deleting incomplete cases wastes information and can bias the estimates. Multiple imputation fills in each missing value several times, analyzes each completed data set, and pools the results with Rubin’s rules <span class="citation" data-cites="rubinMultipleImputationNonresponse1987">(<a href="#ref-rubinMultipleImputationNonresponse1987" role="doc-biblioref">Rubin, 1987</a>)</span>. The <code>nhanes2</code> data in the mice package <span class="citation" data-cites="vanbuurenMiceMultivariateImputation2011">(<a href="#ref-vanbuurenMiceMultivariateImputation2011" role="doc-biblioref">van Buuren &amp; Groothuis-Oudshoorn, 2011</a>)</span> have 25 adults’ age group, body mass index, hypertension, and cholesterol, with 27 values missing. Here, each missing value is imputed 20 times, cholesterol is regressed on age group and body mass index in each completed data set (<code>with(imp, lm(...))</code>), and <code>apa_parameters</code> pools the coefficients:</p>
@@ -4786,7 +4789,7 @@
 <span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_lm)</span></span>
 <span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>tbl_lm</span>
 <span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-lm-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="58cec7ca">
+<div id="tbl-lm-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa7-width="landscape" data-apa-note-written="58cec7ca">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 47</p>
 </div>
