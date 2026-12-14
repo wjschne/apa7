@@ -222,7 +222,9 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   with its degrees of freedom in the label ("*F*(1, 29)", "*&chi;*^2^(2)").
   *F* for models with an estimated dispersion, likelihood ratio *&chi;*^2^ for
   likelihood-based models, robust Wald *&chi;*^2^ for `lmrob`, Wald *F* of
-  the added coefficients for instrumental-variable and `fixest` models and
+  the added coefficients for instrumental-variable, `fixest`, and
+  `lm_robust` models (with the number of clusters minus 1 as the
+  denominator *df* when standard errors are clustered) and
   (from `quantreg::anova.rq()`, with the table's `se`) for `rq` models, the
   approximate *F* of Pillai's trace (from `anova.mlm()`) for `mlm` models,
   Wald *&chi;*^2^ of the added terms for `geeglm`, design-based Wald *F* of
@@ -237,7 +239,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   overall *F* of `lm`, the deviances of `glm`, the tests stored by `coxph`
   and `survreg`, the design-based Wald test of all the terms of `svyglm`,
   `svyolr`, and `svycoxph`, the pooled test of all the terms of `mira`,
-  the Wald test stored by `ivreg`, and fixest's Wald test of all the
+  the Wald test stored by `ivreg`, the robust *F* stored by `lm_robust`,
+  and fixest's Wald test of all the
   coefficients, whose null model has only the fixed effects, as the note
   says);
   otherwise by refitting that model to the same cases. A first

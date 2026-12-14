@@ -451,6 +451,14 @@ coef_wald_tests <- function(models) {
       }
       return(fixest_wald(m1, added) %||% empty)
     }
+    if (inherits(m1, "lm_robust")) {
+      if (!identical(m0$call$fixed_effects, m1$call$fixed_effects)) {
+        return(empty)
+      }
+      # Clustered standard errors: the number of clusters minus 1
+      df2 <- if (isTRUE(m1$clustered)) m1$nclusters - 1 else m1$df.residual
+      return(coef_wald(m1, added, df2 = df2))
+    }
     coef_wald(m1, added, df2 = m1$df.residual)
   })
   dplyr::bind_rows(rows)
@@ -562,6 +570,9 @@ stop_iv_standardized <- function(predictor_parameters, call = rlang::caller_env(
 #' @keywords internal
 #' @noRd
 econ_default_metrics <- function(models) {
+  if (all(purrr::map_lgl(models, \(m) inherits(m, "lm_robust")))) {
+    return(c("R2", "deltaR2"))
+  }
   if (all(purrr::map_lgl(models, \(m) inherits(m, "fixest")))) {
     return(fixest_default_metrics(models))
   }
@@ -572,6 +583,9 @@ econ_default_metrics <- function(models) {
 #' @keywords internal
 #' @noRd
 econ_performance <- function(fit) {
+  if (inherits(fit, "lm_robust")) {
+    return(lm_robust_performance(fit))
+  }
   if (inherits(fit, "fixest")) {
     out <- fixest_performance(fit)
     if (is.null(out$Sigma) && !is.null(fit$sigma2)) {

@@ -1210,7 +1210,8 @@ apa_flextable <- function(
 #'   meta-analysis (`metafor::rma`), multinomial (`nnet::multinom`),
 #'   zero-inflated and hurdle (`pscl::zeroinfl`, `pscl::hurdle`), beta
 #'   (`betareg::betareg`), quantile (`quantreg::rq`), robust (`MASS::rlm`,
-#'   `robustbase::lmrob`), survival (`survival::coxph`, `survival::survreg`),
+#'   `robustbase::lmrob`), linear with robust standard errors
+#'   (`estimatr::lm_robust`), survival (`survival::coxph`, `survival::survreg`),
 #'   Tobit (`AER::tobit`, `censReg::censReg`, `VGAM::vglm` with the
 #'   `VGAM::tobit` family),
 #'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
@@ -1257,6 +1258,7 @@ apa_flextable <- function(
 #' | `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `lmrob` | robust *R*^2^ and its change | robust Wald \eqn{\chi^2}{chi^2} | |
+#' | `lm_robust` | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | robust Wald *F* of the added coefficients | |
 #' | `rlm` | robust residual scale | none | |
 #' | `rq` | *R*^1^ | Wald *F* of the added coefficients ([quantreg::anova.rq()]) | *AIC* |
 #' | GEE (`geeglm`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
@@ -2489,7 +2491,7 @@ apa_performance.list <- function(
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
-#' Parametric survival models (`survival::survreg`) are compared like Cox models, and Tobit models (`AER::tobit`) by Nagelkerke's *R*^2^ and likelihood ratio tests. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
+#' Parametric survival models (`survival::survreg`) are compared like Cox models, and Tobit models (`AER::tobit`) by Nagelkerke's *R*^2^ and likelihood ratio tests. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009). Linear models with robust standard errors (`estimatr::lm_robust()`) are compared by *R*^2^ and its change and robust Wald *F* tests of the added coefficients, from each model's covariance matrix (with the number of clusters minus 1 as the denominator degrees of freedom when standard errors are clustered). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -2651,7 +2653,8 @@ apa_performance_comparison <- function(
   # coefficients, from each model's covariance matrix
   is_econ <- length(models) > 0 && (
     all(purrr::map_lgl(models, \(m) inherits(m, "ivreg"))) ||
-      all(purrr::map_lgl(models, \(m) inherits(m, "fixest")))
+      all(purrr::map_lgl(models, \(m) inherits(m, "fixest"))) ||
+      all(purrr::map_lgl(models, \(m) inherits(m, "lm_robust")))
   )
   if (is_econ) {
     if (is.null(metrics)) {
@@ -2751,6 +2754,9 @@ apa_performance_comparison <- function(
     pr2 <- use_pseudo_r2(cp, column_formats)
     cp <- pr2$data
     column_formats <- pr2$column_formats
+    if ("deltaR2" %in% metrics && "R2" %in% colnames(cp)) {
+      cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
+    }
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
   } else if (is_svy) {
     rlang::check_installed("survey", reason = "for comparisons of survey-weighted models.")

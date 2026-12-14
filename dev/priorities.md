@@ -232,7 +232,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [x] `lavaan`: `apa_parameters()`, `apa_performance()`, `apa_loadings()`, `apa_factor_cor()`
 - [ ] `lcmm`
 - [x] `lm`: `apa_parameters()`, `apa_performance()`, `apa_anova()`
-- [ ] `lm_robust`
+- [x] `lm_robust`: `apa_parameters()`, `apa_performance()`, lists and `apa_performance_comparison()` (done 2026-12-14)
 - [x] `lme`: `apa_parameters()`, `apa_performance()`
 - [x] `lmerMod`: through the `merMod` methods
 - [x] `lmerModLmerTest`: through the `merMod` methods; `apa_anova()`

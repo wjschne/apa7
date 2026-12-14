@@ -53,6 +53,7 @@ Suggests:
     bslib,
     car,
     carData,
+    estimatr,
     censReg,
     conflicted,
     fixest,

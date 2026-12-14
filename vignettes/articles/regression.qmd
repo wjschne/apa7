@@ -838,6 +838,32 @@ apa_parameters(
 
 Several estimations from one fixest call, such as `fixest::feols(readk ~ csw(stark, experiencek) | schoolidk, data = STAR)` for the two models above, or several outcomes (`c(readk, mathk) ~ stark`) or samples (`split = ~gender`), can be given to `apa_parameters` directly: they are shown as a list of models named for what differs, and only models that differ in their predictors are compared with tests. Generalized linear models with fixed effects (`fixest::feglm` and `fixest::fepois`) get exponentiated coefficients (*OR* or *IRR*), and models with an instrument part (`y ~ x | fe | endogenous ~ instruments`) are described and tested like `ivreg` models.
 
+## Robust and clustered standard errors
+
+`estimatr::lm_robust` fits linear models with robust standard errors: heteroskedasticity-consistent (HC2) by default, and cluster-robust (CR2) when `clusters` is given. CR2 standard errors, with Bell–McCaffrey degrees of freedom for each coefficient, work well even with few clusters [@pustejovskySmallsampleMethodsClusterrobust2018], which is why they are common in analyses of cluster-randomized trials. Here the Project STAR models are fit without fixed effects, with standard errors clustered by school:
+
+```{r}
+#| label: tbl-lm-robust
+#| tbl-cap: "Regression of Kindergarten Reading Scores on Class Type With Cluster-Robust Standard Errors"
+fit_robust_class <- estimatr::lm_robust(
+  readk ~ stark,
+  data = star_complete,
+  clusters = schoolidk
+)
+fit_robust_teacher <- estimatr::lm_robust(
+  readk ~ stark + experiencek,
+  data = star_complete,
+  clusters = schoolidk
+)
+apa_parameters(
+  list(`Model 1` = fit_robust_class, `Model 2` = fit_robust_teacher),
+  labels = labels_star
+) |>
+  apa_flextable(note = TRUE)
+```
+
+Each coefficient has its own degrees of freedom, so they are shown in a *df* column, and the note says how the standard errors were computed and names the clusters. The change in *R*^2^ is tested with a robust Wald *F* test of the added coefficients, with the number of clusters minus 1 as its denominator degrees of freedom. The type of standard errors is set when fitting the model (e.g., `se_type = "HC3"`, or `se_type = "stata"` for the CR1 standard errors of Stata), and the note follows it. Absorbed fixed effects (`fixed_effects = ~schoolidk`) and weights are named in the note, too.
+
 # Collinearity
 
 `apa_collinearity` reports the variance inflation factor (*VIF*) and tolerance of each predictor, as computed by `performance::check_collinearity`. In the third ACT model above, the two SAT scores are correlated, but not enough to inflate their standard errors much:

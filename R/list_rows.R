@@ -73,6 +73,11 @@ list_row_defaults <- function(models) {
   if (all_of_class("geeglm")) {
     return(list(fit = "QIC", test = "gee", extra = character(0)))
   }
+  # Linear models with robust standard errors (estimatr): R2 and its change,
+  # tested with robust Wald F tests of the added coefficients
+  if (all_of_class("lm_robust")) {
+    return(list(fit = c("R2", "deltaR2"), test = "coef_wald", extra = character(0)))
+  }
   # Instrumental-variable and fixed-effects models: Wald F tests of the added
   # coefficients. IV models have no valid R2, so their residual SD is shown;
   # linear fixed-effects models show R2 and the within R2, and GLMs a
@@ -294,6 +299,20 @@ stored_null_test <- function(fit, test) {
   # Instrumental-variable models: the Wald test of all the coefficients
   # (stored by ivreg; from fixest::wald() for fixest models, whose null model
   # has only the fixed effects)
+  # Linear models with robust standard errors: the robust Wald F of all the
+  # slopes, stored by estimatr (not for models with absorbed fixed effects)
+  if (inherits(fit, "lm_robust")) {
+    f <- fit$fstatistic
+    if (is.null(f)) {
+      return(NULL)
+    }
+    return(tibble::tibble(
+      statistic = unname(f[["value"]]),
+      df1 = unname(f[["numdf"]]),
+      df2 = unname(f[["dendf"]]),
+      p = stats::pf(f[["value"]], f[["numdf"]], f[["dendf"]], lower.tail = FALSE)
+    ))
+  }
   if (inherits(fit, "ivreg")) {
     w <- summary(fit)$waldtest
     if (is.null(w)) {
