@@ -9,3 +9,6 @@
 5669e2ca9145b4f28c298a1cb16eaf7cdb50d53f
 7fa6801a4ebb9b4b1a4ff262a18e3ab9f80e208d
 ff8a1e3836ceab58b8530b06390e3355bf0a04c8
+
+# Reorder ivreg, mice, survey, fixest, and clusters files (CODE-4)
+f780c21fef32b99870e16670548f766a75e080e6
