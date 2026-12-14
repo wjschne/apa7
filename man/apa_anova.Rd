@@ -7,6 +7,7 @@
 \alias{apa_anova.anova}
 \alias{apa_anova.afex_aov}
 \alias{apa_anova.merMod}
+\alias{apa_anova.mixed}
 \alias{apa_anova.default}
 \alias{apa_anova.mlm}
 \alias{apa_anova.manova}
@@ -117,6 +118,22 @@ apa_anova(
   labels = NULL
 )
 
+\method{apa_anova}{mixed}(
+  fit,
+  anova_parameters = c("Parameter", "df", "df_error", "F", "Chi2", "p", "Effect_Size"),
+  effect_size = NULL,
+  partial = TRUE,
+  generalized = FALSE,
+  type = NULL,
+  ci = 0.95,
+  residual_label = "Error",
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  ...,
+  labels = NULL
+)
+
 \method{apa_anova}{default}(fit, ...)
 
 \method{apa_anova}{mlm}(
@@ -206,7 +223,7 @@ apa_anova(
 )
 }
 \arguments{
-\item{fit}{an \code{aov} or \code{lm} model, a repeated-measures \code{aov} model with an \code{Error()} term (class \code{aovlist}), an \code{afex} model (class \code{afex_aov}), a linear mixed model from \code{lme4::lmer()} or \code{lmerTest::lmer()}, a multivariate model from \code{\link[stats:manova]{stats::manova()}} or from \code{\link[stats:lm]{stats::lm()}} with several outcomes (class \code{mlm}), a survey-weighted model from \code{survey::svyglm()} or \code{survey::svyolr()}, or an ANOVA table from \code{\link[stats:anova]{stats::anova()}}, \code{car::Anova()}, or lmerTest's \code{anova()}.}
+\item{fit}{an \code{aov} or \code{lm} model, a repeated-measures \code{aov} model with an \code{Error()} term (class \code{aovlist}), an \code{afex} model (class \code{afex_aov}, or \code{mixed} from \code{afex::mixed()}), a linear mixed model from \code{lme4::lmer()} or \code{lmerTest::lmer()}, a multivariate model from \code{\link[stats:manova]{stats::manova()}} or from \code{\link[stats:lm]{stats::lm()}} with several outcomes (class \code{mlm}), a survey-weighted model from \code{survey::svyglm()} or \code{survey::svyolr()}, or an ANOVA table from \code{\link[stats:anova]{stats::anova()}}, \code{car::Anova()}, or lmerTest's \code{anova()}.}
 
 \item{anova_parameters}{columns to display. \code{"Effect_Size"} stands for whichever effect size \code{effect_size}, \code{partial}, and \code{generalized} select, and \code{"CI"} adds its confidence interval as [\emph{LL}, \emph{UL}]. Columns not in the ANOVA table are silently dropped.}
 
@@ -216,7 +233,7 @@ apa_anova(
 
 \item{generalized}{if \code{TRUE}, generalized \eqn{\eta^2}{eta^2} (\eqn{\eta^2_G}{eta^2_G}) is displayed instead, which is comparable across between- and within-subjects designs. Only for \code{effect_size = "eta"}.}
 
-\item{type}{type of sums of squares for \code{aov} and \code{lm} models: \code{1} (sequential, default, as in \code{\link[stats:anova]{stats::anova()}}), \code{2}, or \code{3}. Types 2 and 3 are computed with \code{car::Anova()}. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., \code{contr.sum}) and covariates are centered. For linear mixed models, the type of hypothesis tests: \code{3} (default, as in lmerTest), \code{2}, or \code{1}. For survey-weighted models, \code{2} (default) or \code{3}. Ignored for ANOVA tables, which already have a type.}
+\item{type}{type of sums of squares for \code{aov} and \code{lm} models: \code{1} (sequential, default, as in \code{\link[stats:anova]{stats::anova()}}), \code{2}, or \code{3}. Types 2 and 3 are computed with \code{car::Anova()}. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., \code{contr.sum}) and covariates are centered. For linear mixed models, the type of hypothesis tests: \code{3} (default, as in lmerTest), \code{2}, or \code{1}. For survey-weighted models, \code{2} (default) or \code{3}. Ignored for ANOVA tables and \code{afex} models, which already have a type.}
 
 \item{ci}{confidence level for the effect size interval, shown if \code{anova_parameters} includes \code{"CI"}. Intervals are two-sided, so a 90\% interval excludes 0 when the \emph{F} test is significant at \eqn{\alpha}{alpha} = .05, and its lower bound is 0 otherwise. Intervals are not shown for generalized \eqn{\eta^2}{eta^2}, because those computed by \code{effectsize} can exclude the point estimate.}
 
@@ -262,6 +279,8 @@ Model comparisons (e.g., \code{anova(m1, m2)}) are not ANOVA source tables. Use 
 For \code{afex} models (\code{afex::aov_car()}, \code{afex::aov_ez()}, \code{afex::aov_4()}), each effect has its own error term, so the table shows each effect's degrees of freedom (\emph{df}~effect~, \emph{df}~error~), mean squared error (\emph{MSE}), \emph{F}, \emph{p}, and effect size, as in \code{afex}'s own \code{nice()} tables. Degrees of freedom and \emph{p}-values reflect the sphericity correction set in \code{afex} (Greenhouse-Geisser by default), and generalized \eqn{\eta^2}{eta^2} is the default effect size, as in \code{afex}.
 
 For linear mixed models fit with \code{lme4::lmer()} or \code{lmerTest::lmer()}, \emph{F} tests of the fixed effects come from the lmerTest package, which approximates the denominator degrees of freedom with Kenward-Roger's method (default, as in \code{\link[=apa_parameters]{apa_parameters()}}, which requires the pbkrtest package) or Satterthwaite's method (\code{ddf = "Satterthwaite"}). Tests are Type III by default, as in lmerTest, whose Type III tests do not depend on how factors are coded. The table shows each effect's degrees of freedom (\emph{df}~effect~, \emph{df}~error~), \emph{F}, and \emph{p}. Sums of squares and effect sizes have no agreed-upon definition in mixed models, so they are not shown by default. With \code{effect_size = "eta"} (or \code{"omega"} or \code{"epsilon"}), partial effect sizes are computed from \emph{F} and its degrees of freedom (e.g., \code{\link[effectsize:F_to_eta2]{effectsize::F_to_eta2()}}), which only approximates them. ANOVA tables made by lmerTest's \code{anova()} are displayed the same way. Generalized linear mixed models (\code{lme4::glmer()}) have no \emph{F} tests; use \code{\link[=apa_parameters]{apa_parameters()}} for them.
+
+For mixed models fit with \code{afex::mixed()}, the table shows afex's tests of the fixed effects, whose type and method are set when fitting the model (\code{type} is ignored). With \code{method = "S"} (default in afex), \code{"KR"}, or \code{"nested-KR"}, the table is the same as for \code{lmerTest} models: \emph{F} tests with Kenward-Roger or Satterthwaite denominator degrees of freedom, and optional partial effect sizes computed from \emph{F}. With \code{method = "LRT"} or \code{"PB"} (the methods available for generalized linear mixed models), the table shows each likelihood ratio test's \eqn{\chi^2}{chi-squared}, \emph{df}, and \emph{p}. With \code{"PB"}, \emph{p} comes from a parametric bootstrap, and the note gives the number of bootstrap samples. Effect sizes are not available for these tests. The default \code{anova_parameters} include \code{"F"} and \code{"Chi2"}, and the table keeps those its tests have. In tables of likelihood ratio tests, \code{"F"} stands for \code{"Chi2"}.
 
 For multivariate analyses of variance, from \code{\link[stats:manova]{stats::manova()}} or from
 \code{\link[stats:lm]{stats::lm()}} with several outcomes (\code{lm(cbind(y1, y2) ~ x)}), the table
@@ -328,6 +347,14 @@ if (requireNamespace("lme4", quietly = TRUE) &&
   )
   apa_anova(fit_lmer)
 }
+if (requireNamespace("afex", quietly = TRUE)) {
+  fit_mixed <- afex::mixed(
+    Reaction ~ Days + (Days | Subject),
+    data = lme4::sleepstudy,
+    progress = FALSE
+  )
+  apa_anova(fit_mixed)
+}
 # Multivariate analysis of variance
 if (requireNamespace("carData", quietly = TRUE)) {
   fit_manova <- manova(
@@ -357,6 +384,11 @@ if (requireNamespace("survey", quietly = TRUE) &&
 \references{
 Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of
 profile data. \emph{Psychometrika, 24}(2), 95--112. \doi{10.1007/BF02289823}
+
+Halekoh, U., & Højsgaard, S. (2014). A Kenward-Roger approximation and
+parametric bootstrap methods for tests in linear mixed models: The R package
+pbkrtest. \emph{Journal of Statistical Software, 59}(9), 1--32.
+\doi{10.18637/jss.v059.i09}
 
 Huynh, H., & Feldt, L. S. (1976). Estimation of the Box correction for
 degrees of freedom from sample data in randomized block and split-plot

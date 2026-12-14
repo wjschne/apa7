@@ -4,12 +4,12 @@
 #'
 #' Makes an analysis of variance source table with sums of squares, degrees of freedom, mean squares, *F* tests, *p*-values, and effect sizes. Values come from [parameters::model_parameters()], and effect sizes come from the `effectsize` package (e.g., [effectsize::eta_squared()]).
 #'
-#' @param fit an `aov` or `lm` model, a repeated-measures `aov` model with an `Error()` term (class `aovlist`), an `afex` model (class `afex_aov`), a linear mixed model from `lme4::lmer()` or `lmerTest::lmer()`, a multivariate model from [stats::manova()] or from [stats::lm()] with several outcomes (class `mlm`), a survey-weighted model from `survey::svyglm()` or `survey::svyolr()`, or an ANOVA table from [stats::anova()], `car::Anova()`, or lmerTest's `anova()`.
+#' @param fit an `aov` or `lm` model, a repeated-measures `aov` model with an `Error()` term (class `aovlist`), an `afex` model (class `afex_aov`, or `mixed` from `afex::mixed()`), a linear mixed model from `lme4::lmer()` or `lmerTest::lmer()`, a multivariate model from [stats::manova()] or from [stats::lm()] with several outcomes (class `mlm`), a survey-weighted model from `survey::svyglm()` or `survey::svyolr()`, or an ANOVA table from [stats::anova()], `car::Anova()`, or lmerTest's `anova()`.
 #' @param anova_parameters columns to display. `"Effect_Size"` stands for whichever effect size `effect_size`, `partial`, and `generalized` select, and `"CI"` adds its confidence interval as \[*LL*, *UL*\]. Columns not in the ANOVA table are silently dropped.
 #' @param effect_size effect size to display: `"eta"` (\eqn{\eta^2}{eta^2}, default), `"omega"` (\eqn{\omega^2}{omega^2}), or `"epsilon"` (\eqn{\epsilon^2}{epsilon^2}). If `NULL`, no effect size is computed.
 #' @param partial if `TRUE` (default), partial effect sizes (e.g., \eqn{\eta^2_p}{eta^2_p}) are displayed. For one-way designs, partial and non-partial effect sizes are the same.
 #' @param generalized if `TRUE`, generalized \eqn{\eta^2}{eta^2} (\eqn{\eta^2_G}{eta^2_G}) is displayed instead, which is comparable across between- and within-subjects designs. Only for `effect_size = "eta"`.
-#' @param type type of sums of squares for `aov` and `lm` models: `1` (sequential, default, as in [stats::anova()]), `2`, or `3`. Types 2 and 3 are computed with `car::Anova()`. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., `contr.sum`) and covariates are centered. For linear mixed models, the type of hypothesis tests: `3` (default, as in lmerTest), `2`, or `1`. For survey-weighted models, `2` (default) or `3`. Ignored for ANOVA tables, which already have a type.
+#' @param type type of sums of squares for `aov` and `lm` models: `1` (sequential, default, as in [stats::anova()]), `2`, or `3`. Types 2 and 3 are computed with `car::Anova()`. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., `contr.sum`) and covariates are centered. For linear mixed models, the type of hypothesis tests: `3` (default, as in lmerTest), `2`, or `1`. For survey-weighted models, `2` (default) or `3`. Ignored for ANOVA tables and `afex` models, which already have a type.
 #' @param ci confidence level for the effect size interval, shown if `anova_parameters` includes `"CI"`. Intervals are two-sided, so a 90% interval excludes 0 when the *F* test is significant at \eqn{\alpha}{alpha} = .05, and its lower bound is 0 otherwise. Intervals are not shown for generalized \eqn{\eta^2}{eta^2}, because those computed by `effectsize` can exclude the point estimate.
 #' @param residual_label label for residual (error) rows
 #' @param starred columns to star with significant *p*-values (e.g., `"F"`)
@@ -32,6 +32,11 @@
 #' @references
 #' Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of
 #' profile data. *Psychometrika, 24*(2), 95--112. \doi{10.1007/BF02289823}
+#'
+#' Halekoh, U., & Højsgaard, S. (2014). A Kenward-Roger approximation and
+#' parametric bootstrap methods for tests in linear mixed models: The R package
+#' pbkrtest. *Journal of Statistical Software, 59*(9), 1--32.
+#' \doi{10.18637/jss.v059.i09}
 #'
 #' Huynh, H., & Feldt, L. S. (1976). Estimation of the Box correction for
 #' degrees of freedom from sample data in randomized block and split-plot
@@ -507,6 +512,185 @@ apa_anova.merMod <- function(
   )
 }
 
+# ANOVA tables of afex mixed models ----
+
+#' @details
+#' For mixed models fit with `afex::mixed()`, the table shows afex's tests of the fixed effects, whose type and method are set when fitting the model (`type` is ignored). With `method = "S"` (default in afex), `"KR"`, or `"nested-KR"`, the table is the same as for `lmerTest` models: *F* tests with Kenward-Roger or Satterthwaite denominator degrees of freedom, and optional partial effect sizes computed from *F*. With `method = "LRT"` or `"PB"` (the methods available for generalized linear mixed models), the table shows each likelihood ratio test's \eqn{\chi^2}{chi-squared}, *df*, and *p*. With `"PB"`, *p* comes from a parametric bootstrap, and the note gives the number of bootstrap samples. Effect sizes are not available for these tests. The default `anova_parameters` include `"F"` and `"Chi2"`, and the table keeps those its tests have. In tables of likelihood ratio tests, `"F"` stands for `"Chi2"`.
+#' @export
+#' @rdname apa_anova
+#' @examples
+#' if (requireNamespace("afex", quietly = TRUE)) {
+#'   fit_mixed <- afex::mixed(
+#'     Reaction ~ Days + (Days | Subject),
+#'     data = lme4::sleepstudy,
+#'     progress = FALSE
+#'   )
+#'   apa_anova(fit_mixed)
+#' }
+apa_anova.mixed <- function(
+  fit,
+  anova_parameters = c(
+    "Parameter",
+    "df",
+    "df_error",
+    "F",
+    "Chi2",
+    "p",
+    "Effect_Size"
+  ),
+  effect_size = NULL,
+  partial = TRUE,
+  generalized = FALSE,
+  type = NULL,
+  ci = 0.95,
+  residual_label = "Error",
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_anova", "mixed")
+  if (!is.null(type)) {
+    cli::cli_warn(c(
+      "{.arg type} is ignored for afex models.",
+      i = "Set it when fitting the model (e.g., {.code afex::mixed(type = 2)})."
+    ))
+  }
+  tab <- fit$anova_table
+  method <- attr(fit, "method")
+  ss_type <- anova_ss_type(attr(fit, "type"))
+
+  if (method %in% c("KR", "nested-KR", "S")) {
+    tab_f <- data.frame(
+      NumDF = tab[["num Df"]],
+      DenDF = tab[["den Df"]],
+      `F value` = tab[["F"]],
+      `Pr(>F)` = tab[["Pr(>F)"]],
+      row.names = rownames(tab),
+      check.names = FALSE
+    )
+    return(apa_anova_mixed(
+      tab_f,
+      anova_parameters = setdiff(anova_parameters, "Chi2"),
+      effect_size = effect_size,
+      partial = partial,
+      generalized = generalized,
+      ci = ci,
+      starred = starred,
+      bolded = bolded,
+      column_formats = column_formats,
+      ss_type = ss_type,
+      df_method = if (method == "S") "satterthwaite" else "kenward"
+    ))
+  }
+
+  if (!is.null(effect_size)) {
+    cli::cli_abort(c(
+      "Effect sizes are computed from {.emph F} tests, which this model does not have.",
+      i = "Refit it with {.code afex::mixed(method = \"S\")} or {.code method = \"KR\"}, or set {.code effect_size = NULL}."
+    ))
+  }
+  mixed_lrt_table(
+    fit,
+    anova_parameters = setdiff(
+      unique(replace(anova_parameters, anova_parameters == "F", "Chi2")),
+      c("df_error", "Effect_Size", "CI")
+    ),
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    ss_type = ss_type,
+    bootstrap = identical(method, "PB")
+  )
+}
+
+#' ANOVA table of the likelihood ratio (or parametric bootstrap) tests of an
+#' afex mixed model
+#' @keywords internal
+#' @noRd
+mixed_lrt_table <- function(
+  fit,
+  anova_parameters,
+  starred,
+  bolded,
+  column_formats,
+  ss_type,
+  bootstrap = FALSE
+) {
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(anova_parameters) <- NULL
+  tab <- fit$anova_table
+  d <- tibble::tibble(
+    Parameter = gsub(":", " × ", rownames(tab), fixed = TRUE),
+    df = tab[["Chi Df"]],
+    Chi2 = tab[["Chisq"]],
+    p = if (bootstrap) tab[["Pr(>PB)"]] else tab[["Pr(>Chisq)"]]
+  )
+  if (column_formats$Parameter@header == "Variable") {
+    column_formats$Parameter@header <- "Effect"
+    column_formats$Parameter@latex <- "Effect"
+  }
+
+  d_new <- format_apa_parameters(
+    d,
+    predictor_parameters = anova_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = FALSE
+  )
+
+  test_sentence <- paste0(
+    "Fixed effects are tested with Type ",
+    c("I", "II", "III")[ss_type],
+    " likelihood ratio tests"
+  )
+  if (bootstrap) {
+    samples <- mixed_bootstrap_samples(fit)
+    test_sentence <- paste0(
+      test_sentence,
+      ", with *p*-values from parametric bootstraps",
+      if (!is.na(samples)) {
+        paste0(" of ", format(samples, big.mark = ","), " samples")
+      },
+      " ",
+      cite("halekohKenwardRogerApproximation2014")
+    )
+  }
+
+  attr(d_new, "apa_note") <- anova_note_record(
+    abbreviations = attr(d_new, "apa_note", exact = TRUE)$abbreviations,
+    starred = anova_marked(starred, anova_parameters),
+    bolded = anova_marked(bolded, anova_parameters),
+    model_sentences = paste0(test_sentence, ".")
+  )
+
+  as_apa7_tbl(d_new)
+}
+
+#' Number of parametric bootstrap samples of an afex mixed model (the
+#' smallest over its tests), or NA
+#' @keywords internal
+#' @noRd
+mixed_bootstrap_samples <- function(fit) {
+  samples <- vapply(
+    fit$tests,
+    function(test) {
+      n <- test$samples[["nsim"]]
+      if (is.null(n)) NA_real_ else as.numeric(n)
+    },
+    numeric(1)
+  )
+  if (length(samples) == 0 || all(is.na(samples))) {
+    return(NA_real_)
+  }
+  min(samples, na.rm = TRUE)
+}
+
 # Models without an ANOVA method ----
 
 #' @export
@@ -514,7 +698,7 @@ apa_anova.merMod <- function(
 apa_anova.default <- function(fit, ...) {
   cli::cli_abort(c(
     "{.fn apa_anova} does not support objects of class {.cls {class(fit)}}.",
-    i = "Supported objects are {.cls aov} and {.cls lm} models, repeated-measures {.cls aov} models, afex models, linear mixed models (lme4 and lmerTest), survey-weighted models ({.cls svyglm}), multivariate models ({.cls manova} and {.cls mlm}), and ANOVA tables from {.fn stats::anova}, {.fn car::Anova}, or lmerTest."
+    i = "Supported objects are {.cls aov} and {.cls lm} models, repeated-measures {.cls aov} models, afex models (including {.fn afex::mixed}), linear mixed models (lme4 and lmerTest), survey-weighted models ({.cls svyglm}), multivariate models ({.cls manova} and {.cls mlm}), and ANOVA tables from {.fn stats::anova}, {.fn car::Anova}, or lmerTest."
   ))
 }
 
@@ -552,6 +736,10 @@ apa_parameters.aovlist <- apa_parameters.aov
 #' @export
 #' @rdname apa_parameters
 apa_parameters.afex_aov <- apa_parameters.aov
+
+#' @export
+#' @rdname apa_parameters
+apa_parameters.mixed <- apa_parameters.aov
 
 # Sums of squares and sphericity corrections of afex models ----
 

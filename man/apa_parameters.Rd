@@ -9,6 +9,7 @@
 \alias{apa_parameters.aov}
 \alias{apa_parameters.aovlist}
 \alias{apa_parameters.afex_aov}
+\alias{apa_parameters.mixed}
 \alias{apa_parameters.stanreg}
 \alias{apa_parameters.brmsfit}
 \alias{apa_parameters.betareg}
@@ -95,6 +96,17 @@ apa_parameters(
 )
 
 \method{apa_parameters}{afex_aov}(
+  fit,
+  predictor_parameters = NULL,
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
+\method{apa_parameters}{mixed}(
   fit,
   predictor_parameters = NULL,
   starred = NA,
@@ -601,7 +613,7 @@ apa_parameters(
 }
 \arguments{
 \item{fit}{a fitted model: \code{lm}, \code{glm} (including \code{MASS::glm.nb}), \code{aov},
-\code{aovlist}, \code{afex_aov}, ordinal (\code{MASS::polr}, \code{ordinal::clm}), mixed
+\code{aovlist}, afex (\code{afex_aov}, \code{mixed}), ordinal (\code{MASS::polr}, \code{ordinal::clm}), mixed
 (\code{lme4::lmer}, \code{lme4::glmer}, \code{glmmTMB::glmmTMB}, \code{nlme::lme}), generalized
 least squares (\code{nlme::gls}), generalized
 additive (\code{mgcv::gam}, \code{mgcv::bam}), structural equation (\code{lavaan}),

@@ -103,7 +103,10 @@ the link function of its analyses (with `mira` objects, `NULL` works as
 elsewhere). `apa_anova()` of survey-weighted models has
 `effect_size = NULL` and its own `anova_parameters`, because sums of squares
 and effect sizes are not defined for design-based Wald tests, and
-`type = NULL` means Type II.
+`type = NULL` means Type II. `apa_anova()` of `afex::mixed()` models has its own
+`anova_parameters`, which include both `"F"` and `"Chi2"`, because the
+method set when fitting decides whether the tests are *F* or likelihood
+ratio tests (in likelihood ratio tables, `"F"` stands for `"Chi2"`).
 
 **ARG-3: `digits` versus `accuracy`.**
 Table functions that round their own output take `digits` (a count of

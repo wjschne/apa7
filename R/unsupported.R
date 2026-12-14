@@ -84,7 +84,7 @@ is_unsupported_model <- function(fit) {
 #' @noRd
 checked_model_classes <- list(
   apa_parameters = list(
-    aov = c("aov", "aovlist", "afex_aov", "manova"),
+    aov = c("aov", "aovlist", "afex_aov", "manova", "mixed"),
     betareg = "betareg",
     clm = "clm",
     clmm = "clmm",
@@ -157,6 +157,7 @@ checked_model_classes <- list(
     aovlist = "aovlist",
     # glm models reach the lm method, which stops with its own error
     lm = c("lm", "aov", "glm", "negbin"),
+    mixed = "mixed",
     merMod = c("lmerMod", "lmerModLmerTest", "glmerMod"),
     mlm = c("mlm", "manova"),
     svyglm = c("svyglm", "svrepglm", "svyolr")

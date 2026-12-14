@@ -271,7 +271,7 @@ apa_performance(
 }
 \arguments{
 \item{fit}{a fitted model of any class that \code{\link[=apa_parameters]{apa_parameters()}} accepts
-(except \code{aov}, \code{aovlist}, and \code{afex_aov}), or a named list of models}
+(except \code{aov}, \code{aovlist}, \code{afex_aov}, and \code{mixed}), or a named list of models}
 
 \item{metrics}{fit statistics to display, named as in
 \code{\link[performance:model_performance]{performance::model_performance()}} (e.g., \code{"R2"}, \code{"R2_adjusted"},

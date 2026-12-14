@@ -54,7 +54,7 @@ mean_ci <- function(x) {
 
 The `apa_anova` function makes APA-style analysis of variance (ANOVA) source tables. Like `apa_parameters`, it relies on the [easystats](https://easystats.github.io/easystats/) packages to do the computing: `parameters::model_parameters` gets the sums of squares, *F* tests, and *p*-values, and the effectsize package computes effect sizes and their confidence intervals. The workflow is the same as for regression tables:
 
-1. Fit a model with `aov`, `lm`, one of the `afex` functions (`aov_car`, `aov_ez`, or `aov_4`), or `lme4::lmer`.
+1. Fit a model with `aov`, `lm`, one of the `afex` functions (`aov_car`, `aov_ez`, `aov_4`, or `mixed`), or `lme4::lmer`.
 2. `apa_anova` converts the fit object into a tibble.
 3. In Quarto and R Markdown documents, the tibble is displayed as an APA-style table automatically. Pass it to `apa_flextable` to customize the table or save it.
 
@@ -66,6 +66,7 @@ The `apa_anova` function makes APA-style analysis of variance (ANOVA) source tab
 | Repeated-measures models with error strata | `aov(y ~ a * b + Error(id / b), data)` |
 | `afex` models | `afex::aov_ez("id", "y", data, between = "a", within = "b")` |
 | Linear mixed models | `lme4::lmer(y ~ a * b + (1 | id), data)`, `lmerTest::lmer(...)` |
+| afex mixed models | `afex::mixed(y ~ a * b + (1 | id), data)` |
 | ANOVA tables | `anova(fit)`, `car::Anova(fit, type = 2)`, `anova(lmerTest_fit)` |
 
 # Between-Subjects Designs
@@ -583,6 +584,41 @@ apa_anova(
 ```
 
 ANOVA tables made by lmerTest's `anova` function are displayed the same way, with the type of tests and the degrees-of-freedom method read from the table (e.g., `apa_anova(anova(lmerTest_fit, type = 2))`). Generalized linear mixed models (`lme4::glmer`) have no *F* tests. Use `apa_parameters` for them, as described in the [multilevel article](multilevel.html).
+
+## Mixed models fit with afex
+
+`afex::mixed` fits the same models and tests each effect with its own choice of method. `apa_anova` reads the type and method of the tests from the model, so set them when fitting it. With afex's default, Satterthwaite's approximation (`method = "S"`), or with Kenward–Roger's (`method = "KR"`), the table is the same as for lmerTest models:
+
+```{r}
+#| label: tbl-obk-mixed
+#| tbl-cap: "*F* Tests of Treatment and Phase in a Linear Mixed Model Fit With afex"
+#| message: false
+fit_obk_mixed <- mixed(
+  value ~ Treatment * Phase + (1 | id),
+  data = d_obk_trials,
+  progress = FALSE
+)
+apa_anova(fit_obk_mixed) |>
+  apa_flextable(note = TRUE)
+```
+
+With likelihood ratio tests (`method = "LRT"`), each effect is tested by comparing the model with a model without that effect, and the table shows *&chi;*^2^, its *df*, and *p*. Likelihood ratio tests and parametric bootstrap tests (`method = "PB"`, whose note gives the number of bootstrap samples) are also the methods afex offers for generalized linear mixed models (e.g., `family = binomial`):
+
+```{r}
+#| label: tbl-obk-mixed-lrt
+#| tbl-cap: "Likelihood Ratio Tests of Treatment and Phase in a Linear Mixed Model"
+#| message: false
+fit_obk_lrt <- mixed(
+  value ~ Treatment * Phase + (1 | id),
+  data = d_obk_trials,
+  method = "LRT",
+  progress = FALSE
+)
+apa_anova(fit_obk_lrt) |>
+  apa_flextable(note = TRUE)
+```
+
+Effect sizes computed from *F* are available only for *F* tests. For coefficients and fit statistics, fit the same model with `lme4::lmer` and use `apa_parameters` and `apa_performance`.
 
 # Customizing ANOVA Tables
 

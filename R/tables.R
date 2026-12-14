@@ -1203,7 +1203,7 @@ apa_flextable <- function(
 #' format model parameters in APA style
 #'
 #' @param fit a fitted model: `lm`, `glm` (including `MASS::glm.nb`), `aov`,
-#'   `aovlist`, `afex_aov`, ordinal (`MASS::polr`, `ordinal::clm`), mixed
+#'   `aovlist`, afex (`afex_aov`, `mixed`), ordinal (`MASS::polr`, `ordinal::clm`), mixed
 #'   (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`), generalized
 #'   least squares (`nlme::gls`), generalized
 #'   additive (`mgcv::gam`, `mgcv::bam`), structural equation (`lavaan`),
@@ -2285,7 +2285,7 @@ apa_parameters.list <- function(
 #' format model performance metrics in APA style
 #'
 #' @param fit a fitted model of any class that [apa_parameters()] accepts
-#'   (except `aov`, `aovlist`, and `afex_aov`), or a named list of models
+#'   (except `aov`, `aovlist`, `afex_aov`, and `mixed`), or a named list of models
 #' @param metrics fit statistics to display, named as in
 #'   [performance::model_performance()] (e.g., `"R2"`, `"R2_adjusted"`,
 #'   `"AIC"`, `"BIC"`, `"RMSE"`, `"Sigma"`). The defaults depend on the

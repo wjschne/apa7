@@ -272,7 +272,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `mhurdle`
 - [x] `mipo` (pooled models after multiple imputation; done 2026-12-08)
 - [x] `mira` (pooled models after multiple imputation; done 2026-12-08)
-- [ ] `mixed`: afex; `apa_anova()` handles the `afex_aov` objects of `afex::aov_car()`, not `afex::mixed()`
+- [x] `mixed`: afex; `apa_anova()`, `apa_parameters()` (done 2026-12-14: *F* tests with Satterthwaite or Kenward-Roger df, likelihood ratio and parametric bootstrap tests, including GLMMs)
 - [ ] `MixMod`
 - [ ] `mixor`
 - [ ] `mjoint`
