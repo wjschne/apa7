@@ -185,7 +185,7 @@ These change the output of code that worked with apa7 0.2.0.
 * The documentation of every argument was reviewed. Descriptions that contradicted the defaults were corrected (e.g., `trim_leading_zeros` and `add_plusses` in `align_chr()`, `inline` in `apa_p()`, `bracket` in `matrix_display()`, `type` in `add_list_column()`, and `right_tag` in `tagger()`), and units, accepted values, and defaults were added (e.g., `apa_flextable()` and `apa_style()` sizes are in points). `apa_note()` lists every table function whose notes it writes, and `apa_performance()` lists its default metrics for each kind of model.
 * The documentation of `table_width` in `apa_flextable()`, `apa_style()`, and `apa_chisq()` now says that it is a proportion of the container's width (from 0 to 1), not a width in pixels. A `table_width` that is not a valid width now gives a clear error instead of flextable's "width is > 1".
 
-# apa7 0.2.0 _2026-10-18_
+# apa7 0.2.0 _2026-11-21_
 
 * New `apa_anova()` makes APA-style ANOVA source tables for `aov` and `lm` models (Type 1 sums of squares, or Types 2 and 3 via `car::Anova()`), repeated-measures `aov` models with `Error()` strata, `afex` models, and tables from `stats::anova()` and `car::Anova()`. Effect sizes (partial, non-partial, or generalized *η*^2^, *ω*^2^, or *ε*^2^) and their two-sided confidence intervals come from `effectsize`.
 * New `apa_note()` writes the text of a table note. For `apa_parameters()` tables of regression models (including lists of models and `lme4` models), it says which robust standard errors were used, how mixed-model degrees of freedom were approximated, and that ordinal thresholds are not tested, and it defines the standardized coefficient, exponentiated coefficient (e.g., *OR*), confidence interval, and *R*^2^ change columns. For `apa_loadings()` and `apa_factor_cor()` tables, it gives the extraction method and rotation, says that oblique loadings are pattern coefficients, and explains omitted and bolded loadings and the *h*^2^, *u*^2^, and Complexity columns. For `apa_anova()` tables, it gives the type of sums of squares, which effects have sphericity-corrected degrees of freedom (`afex` models), what the effect size and *MSE* stand for, and what stars or bold values mean. With apaquarto, use it as `#| apa-note: !expr apa7::apa_note(tbl)`. Without apaquarto, `apa_flextable(note = TRUE)` places the note below the table.
@@ -206,18 +206,19 @@ These change the output of code that worked with apa7 0.2.0.
 
 * `make_apaquarto()` and `install_apaquarto()` now list missing packages separately and ask a short "Install them now?" question, so the prompt is readable in the console (e.g., R on macOS). New `ask` argument installs missing packages without asking when `FALSE`. If installation is declined, the function stops and prints the `install.packages()` command to run.
 
-# apa7 0.1.3 _2026-05-25_
+# apa7 0.1.3 _2026-05-26_
 
 * Used AI (Claude) and old-fashioned effort to generate a more complete set of unit tests, fix minor bugs, and make documentation more consistent.
 * User prompted to install any missing packages when running the `make_apaquarto` shiny app locally.
 
 # apa7 0.1.1 _2025-09-07_
 
+* Not released to CRAN; these changes reached CRAN in 0.1.3.
 * Fix `align_chr` so that setting `format_numeric_character = FALSE` works. 
 * `list_column` gains a `unite` parameter that joins list and text columns. 
 * `add_star_column` no longer add stars if the column value is missing.
 
-# apa7 0.1.0 _2025-08-19_
+# apa7 0.1.0 _2025-09-10_
 
 * Initial Cran Release
 

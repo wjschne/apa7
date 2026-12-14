@@ -594,14 +594,15 @@ Resolved on 2026-12-07: 25 (`apa_performance()` and its methods take
 `labels`, last because the generic has no `...`; they name the outcomes of
 `mlm` models and the instrumented predictors of IV models, FMT-9).
 
-Resolved on 2026-12-14: 27 (NEWS.md's heading for 0.3.0 had no date; it
-now has its CRAN date, 2026-12-01, NEWS-3).
+Resolved on 2026-12-14, when the versioning rules NEWS-3 and NEWS-4 were
+written: 27 (NEWS.md's heading for 0.3.0 had no date; it now has its CRAN
+date, 2026-12-01) and 28 (the headings of 0.2.0, 0.1.3, and 0.1.0 had
+dates other than their CRAN dates and now have those, and 0.1.1, which was
+never on CRAN, says so).
 
 Found in the release review of 2026-12-14, after the clear departures
-were fixed (see NEWS.md and the commit of that date), and (28) when the
-versioning rules NEWS-3 and NEWS-4 were written:
+were fixed (see NEWS.md and the commit of that date):
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 26 | RET-2, TAB-7 | `apa_performance_comparison()` stores no note record outside lavaan, so its tests (e.g., Pillai's *V*, the Wald tests of `rq`, survey, `mice`, and IV models) are not defined in a note, as they are in the rows of `apa_parameters()` lists. Predates 0.3.0. | Store a record with the test definitions from `test_row_definition()` and the stars; after the next release. |
-| 28 | NEWS-3 | The dates in NEWS.md's headings for 0.2.0 (2026-10-18), 0.1.3 (2026-05-25), and 0.1.0 (2025-08-19) are not their CRAN dates (2026-11-21, 2026-05-26, and 2025-09-10), and 0.1.1 (2025-09-07) was never on CRAN. | Either change them to the CRAN dates (and say that 0.1.1 was not released to CRAN), or keep them and say in NEWS-3 that the rule applies from 0.3.0 on. |
