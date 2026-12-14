@@ -326,7 +326,11 @@ A label is never reformatted. Variables without a label are formatted by
 FMT-8 (or shown as they are with `format_variable_names = FALSE`). In model
 terms, each variable name is replaced by its label, and factor levels are
 not (e.g., `ses [High]` with `c(ses = "Socioeconomic status")` gives
-"Socioeconomic status–High"). Notes name variables by the same display
+"Socioeconomic status–High"). Transformed predictors (`log()`, `log1p()`,
+`log2()`, `log10()`, `sqrt()`, and `exp()`) are the variable with the
+transform in parentheses: `log(hp)` with `c(hp = "Horsepower")` gives
+"Horsepower (log)", and a label named for the whole term
+(`c("log(hp)" = "Log horsepower")`) replaces it. Notes name variables by the same display
 names. Data tables use `resolve_labels()` and `display_names()`. Model
 tables call `local_call_labels(labels, column_formats)` first, which puts
 the call's labels in effect until the function returns;

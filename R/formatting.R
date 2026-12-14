@@ -1592,6 +1592,10 @@ variable_name_formatter <- function(
   if (is.null(labels)) {
     labels <- active_labels()
   }
+  # Labels of whole transformed terms (e.g., "log(hp)" for "hp [log]")
+  transformed <- transformed_term_labels(x, labels)
+  x <- transformed$x
+  labels <- transformed$labels
   labelled <- label_placeholders(x, labels)
   x <- labelled$x
 
@@ -1612,6 +1616,9 @@ variable_name_formatter <- function(
     `\\u2013` = "Apasevenendash ",
     # Ordinal thresholds (e.g., "Low|High")
     ` ?\\| ?` = " Apasevenpipe ",
+    # Transformed predictors (e.g., "hp [log]" for log(hp)) are not factor
+    # levels: "Hp (log)"
+    ` \\[(log|log1p|log2|log10|sqrt|exp)\\]` = " Apasevenlparen\\1Apasevenrparen",
     ` \\[([^]]+)\\]` = "Apasevenendash \\1",
     `\\&numsp;` = "Apasevennumsp",
     `\\&nbsp;` = "Apasevennbsp",
@@ -1621,6 +1628,8 @@ variable_name_formatter <- function(
 
   post_p2r <- c(
     ` ?Apasevenendash ?` = "\u2013",
+    `Apasevenlparen` = "(",
+    `Apasevenrparen` = ")",
     ` ?Apasevenpipe ?` = " | ",
     ` ?Apasevenvs ?` = " vs. ",
     ` Apasevendotspace` = ".\u2007",
@@ -1737,6 +1746,38 @@ label_placeholders <- function(x, labels) {
     paste(parts, collapse = "")
   }, "", USE.NAMES = FALSE)
   list(x = x, keys = keys, labels = unname(labels))
+}
+
+#' Labels given for whole transformed terms
+#'
+#' parameters names `log(hp)` "hp \\[log\\]". A label named `"log(hp)"`
+#' replaces that whole name, as written (FMT-9), through a placeholder
+#' variable name that is labeled in its place.
+#' @returns list of `x`, with labeled transformed terms replaced by
+#'   placeholders, and `labels`, with the placeholders' labels added
+#' @keywords internal
+#' @noRd
+transformed_term_labels <- function(x, labels) {
+  # Raw terms (e.g., "log(hp)" in ANOVA tables) as parameters names them
+  x <- gsub(
+    "(?<![[:alnum:]._])(log|log1p|log2|log10|sqrt|exp)[(]([^(),]+)[)]",
+    "\\2 [\\1]",
+    x,
+    perl = TRUE
+  )
+  pattern <- "^(log|log1p|log2|log10|sqrt|exp)[(](.+)[)]$"
+  terms <- names(labels)[grepl(pattern, names(labels))]
+  for (i in seq_along(terms)) {
+    term <- terms[i]
+    shown <- paste0(sub(pattern, "\\2", term), " [", sub(pattern, "\\1", term), "]")
+    key <- paste0("Apaseventerm", chartr("0123456789", "abcdefghij", i), "z")
+    hit <- !is.na(x) & grepl(shown, x, fixed = TRUE)
+    if (any(hit)) {
+      x[hit] <- gsub(shown, key, x[hit], fixed = TRUE)
+      labels[[key]] <- labels[[term]]
+    }
+  }
+  list(x = x, labels = labels)
 }
 
 #' Merge the labels of a call over the default labels (FMT-9)

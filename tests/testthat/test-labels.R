@@ -271,3 +271,26 @@ test_that("labels apply to variables with periods or underscores in their names"
   # Without labels, the names are formatted as before
   expect_equal(apa_parameters(lm(y ~ avg.ed + read_comp, data = d))$Variable, c("Constant", "Avg ed", "Read comp"))
 })
+
+test_that("transformed predictors are labeled as the variable with its transform", {
+  d <- mtcars
+  d$gear <- factor(d$gear)
+  fit <- lm(mpg ~ log(hp) + sqrt(disp) + log1p(cyl) + gear + log(hp):gear, data = d)
+  expect_equal(
+    apa_parameters(fit)$Variable,
+    c("Constant", "Hp (log)", "Disp (sqrt)", "Cyl (log1p)", "Gear\u20134", "Gear\u20135", "Hp (log) \u00D7 Gear\u20134", "Hp (log) \u00D7 Gear\u20135")
+  )
+  # A variable's label, or a label for the whole term
+  simple <- lm(mpg ~ log(hp), data = mtcars)
+  expect_equal(apa_parameters(simple, labels = c(hp = "Horsepower"))$Variable[2], "Horsepower (log)")
+  expect_equal(apa_parameters(simple, labels = c(`log(hp)` = "Log horsepower"))$Variable[2], "Log horsepower")
+  # ANOVA tables name the raw term
+  effects <- apa_anova(lm(mpg ~ log(hp) + sqrt(disp), data = mtcars))[[1]]
+  expect_equal(effects[1:2], c("Hp (log)", "Disp (sqrt)"))
+  expect_equal(
+    apa_anova(lm(mpg ~ log(hp), data = mtcars), labels = c(`log(hp)` = "Log horsepower"))[[1]][1],
+    "Log horsepower"
+  )
+  # Names that only end in a transform's name are not transforms
+  expect_equal(variable_name_formatter("catalog(x)"), "Catalog (x)")
+})
