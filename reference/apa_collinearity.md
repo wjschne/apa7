@@ -2,7 +2,7 @@
 
 Makes an APA-style table of the variance inflation factor (*VIF*) and
 tolerance of each predictor in a regression model, as computed by
-[`performance::check_collinearity()`](https://rdrr.io/pkg/performance/man/check_collinearity.html).
+[`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html).
 
 ## Usage
 
@@ -24,10 +24,10 @@ apa_collinearity(
 - fit:
 
   a regression model with at least two predictors (any model that
-  [`performance::check_collinearity()`](https://rdrr.io/pkg/performance/man/check_collinearity.html)
+  [`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html)
   accepts, e.g., `lm`, `glm`, `lme4`, `glmmTMB`, or `pscl` models), or
   the output of
-  [`performance::check_collinearity()`](https://rdrr.io/pkg/performance/man/check_collinearity.html)
+  [`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html)
 
 - columns:
 
@@ -52,7 +52,7 @@ apa_collinearity(
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   (e.g., "factor(cyl)" becomes "Cyl", and "wt:hp" becomes "Wt \\\times\\
   Hp"). Set to `FALSE` to keep the names exactly as
-  [`performance::check_collinearity()`](https://rdrr.io/pkg/performance/man/check_collinearity.html)
+  [`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html)
   gives them.
 
 - digits:
@@ -62,7 +62,7 @@ apa_collinearity(
 - ...:
 
   arguments passed to
-  [`performance::check_collinearity()`](https://rdrr.io/pkg/performance/man/check_collinearity.html)
+  [`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html)
   (e.g., `component`)
 
 - labels:
@@ -92,7 +92,7 @@ terms with different degrees of freedom. The note names these terms.
 `flag` compares \\GVIF^{1/df}\\ of these terms (the square of
 \\GVIF^{1/(2df)}\\, on the scale of the *VIF* of a 1-*df* term) with its
 cutoff, as
-[`performance::check_collinearity()`](https://rdrr.io/pkg/performance/man/check_collinearity.html)
+[`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html)
 does when it rates collinearity, so that a factor's *VIF* is not flagged
 only because it has several coefficients.
 

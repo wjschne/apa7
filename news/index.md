@@ -53,7 +53,7 @@
 - `apa_collinearity(flag = )` judges terms with more than 1 *df* (e.g.,
   factors with three or more levels) by *GVIF*^(1/*df*), which is on the
   scale of the *VIF* of a 1-*df* term, as
-  [`performance::check_collinearity()`](https://rdrr.io/pkg/performance/man/check_collinearity.html)
+  [`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html)
   does since performance 0.20.0. Before, it compared their raw
   generalized *VIF*s with the cutoff, so a factor could be bolded only
   because it has several coefficients (e.g., in
@@ -295,6 +295,10 @@
 
 ### Table notes and citations
 
+- The notes of lists of models whose *N* differs give one sentence with
+  each model’s *N* (e.g., “*N* = 2,963 (Gender: Male) and 2,803 (Gender:
+  Female).” or “*N* = 32 (Models 1 and 2) and 27 (Model 3).”). Before,
+  most such notes gave no *N*, and some gave one sentence per model.
 - The notes of
   [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   give Johnson–Neyman intervals for models with a link function, such as
@@ -737,7 +741,7 @@ These change the output of code that worked with apa7 0.2.0.
 - New
   [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)
   makes tables of collinearity diagnostics from
-  [`performance::check_collinearity()`](https://rdrr.io/pkg/performance/man/check_collinearity.html):
+  [`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html):
   the variance inflation factor (*VIF*) of each predictor with its
   confidence interval, and tolerance (or the standard-error inflation
   factor and the tolerance interval). Terms with more than 1 *df* get

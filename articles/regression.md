@@ -384,9 +384,9 @@ Logistic Regression With Significance Stars and Bold *p*-Values
 
 A list of `glm` models is displayed with a pseudo-*R*² (Tjur’s for
 logistic regression, as chosen by
-[`performance::r2`](https://rdrr.io/pkg/performance/man/r2.html)) and a
-likelihood ratio test of the change, because the binomial family has a
-fixed dispersion parameter.
+[`performance::r2`](https://easystats.github.io/performance/reference/r2.html))
+and a likelihood ratio test of the change, because the binomial family
+has a fixed dispersion parameter.
 
 ``` r
 
@@ -1705,7 +1705,7 @@ and tested like `ivreg` models.
 
 `apa_collinearity` reports the variance inflation factor (*VIF*) and
 tolerance of each predictor, as computed by
-[`performance::check_collinearity`](https://rdrr.io/pkg/performance/man/check_collinearity.html).
+[`performance::check_collinearity`](https://easystats.github.io/performance/reference/check_collinearity.html).
 In the third ACT model above, the two SAT scores are correlated, but not
 enough to inflate their standard errors much:
 

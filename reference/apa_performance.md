@@ -274,7 +274,7 @@ apa_performance(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 - metrics:
 
   fit statistics to display, named as in
-  [`performance::model_performance()`](https://rdrr.io/pkg/performance/man/model_performance.html)
+  [`performance::model_performance()`](https://easystats.github.io/performance/reference/model_performance.html)
   (e.g., `"R2"`, `"R2_adjusted"`, `"AIC"`, `"BIC"`, `"RMSE"`,
   `"Sigma"`). The defaults depend on the model: `R2` and `Sigma` for
   `lm`; `R2` (a pseudo-*R*^2^) and `AIC` for `glm`, ordinal,
@@ -310,7 +310,7 @@ For Bayesian regression models (`rstanarm` and `brms`), the default
 metrics are the Bayesian *R*^2^, the expected log pointwise predictive
 density (`ELPD`), and the leave-one-out information criterion (`LOOIC`),
 from
-[`performance::model_performance()`](https://rdrr.io/pkg/performance/man/model_performance.html).
+[`performance::model_performance()`](https://easystats.github.io/performance/reference/model_performance.html).
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
 compares these models without tests, by the Bayesian *R*^2^, ELPD, and
 each model's difference in ELPD from the best model (`ELPD_diff`, 0 for
@@ -452,7 +452,7 @@ For zero-inflated and hurdle models
 ([`pscl::zeroinfl`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) and
 [`pscl::hurdle`](https://rdrr.io/pkg/pscl/man/hurdle.html)), `R2` is
 computed by
-[`performance::r2_zeroinflated()`](https://rdrr.io/pkg/performance/man/r2_zeroinflated.html),
+[`performance::r2_zeroinflated()`](https://easystats.github.io/performance/reference/r2_zeroinflated.html),
 and the default metrics are `R2` and `AIC`.
 
 For quantile regression models
@@ -511,7 +511,7 @@ ratio tests in
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
 
 For `glm` objects, `R2` is the pseudo-*R*^2^ that
-[`performance::r2()`](https://rdrr.io/pkg/performance/man/r2.html)
+[`performance::r2()`](https://easystats.github.io/performance/reference/r2.html)
 selects for the model family (e.g., Tjur's *R*^2^ for logistic
 regression and Nagelkerke's *R*^2^ for count models). The header names
 the pseudo-*R*^2^ that was used. Because the residual standard deviation
@@ -525,7 +525,7 @@ For mixed models
 metrics are the marginal *R*^2^ (variance explained by the fixed
 effects), the conditional *R*^2^ (fixed and random effects), and the
 intraclass correlation (ICC), as computed by
-[`performance::model_performance()`](https://rdrr.io/pkg/performance/man/model_performance.html).
+[`performance::model_performance()`](https://easystats.github.io/performance/reference/model_performance.html).
 
 For a list of models, each model's metrics are displayed in a row,
 labeled in a `Model` column by the list's names (or "Model 1", "Model

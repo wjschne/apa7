@@ -1586,7 +1586,7 @@
 </div>
 <section class="level2"><h3 id="comparing-logistic-regression-models">Comparing logistic regression models<a class="anchor" aria-label="anchor" href="#comparing-logistic-regression-models"></a>
 </h3>
-<p>A list of <code>glm</code> models is displayed with a pseudo-<em>R</em><sup>2</sup> (Tjur’s for logistic regression, as chosen by <code><a href="https://rdrr.io/pkg/performance/man/r2.html" class="external-link">performance::r2</a></code>) and a likelihood ratio test of the change, because the binomial family has a fixed dispersion parameter.</p>
+<p>A list of <code>glm</code> models is displayed with a pseudo-<em>R</em><sup>2</sup> (Tjur’s for logistic regression, as chosen by <code><a href="https://easystats.github.io/performance/reference/r2.html" class="external-link">performance::r2</a></code>) and a likelihood ratio test of the change, because the binomial family has a fixed dispersion parameter.</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
 <div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glm0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">Volunteered</span> <span class="op">~</span> <span class="va">Extraversion</span>, data <span class="op">=</span> <span class="va">d_volunteer</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
@@ -4413,7 +4413,7 @@
 </div>
 </section></section><section class="section level2"><h2 id="collinearity">Collinearity<a class="anchor" aria-label="anchor" href="#collinearity"></a>
 </h2>
-<p><code>apa_collinearity</code> reports the variance inflation factor (<em>VIF</em>) and tolerance of each predictor, as computed by <code><a href="https://rdrr.io/pkg/performance/man/check_collinearity.html" class="external-link">performance::check_collinearity</a></code>. In the third ACT model above, the two SAT scores are correlated, but not enough to inflate their standard errors much:</p>
+<p><code>apa_collinearity</code> reports the variance inflation factor (<em>VIF</em>) and tolerance of each predictor, as computed by <code><a href="https://easystats.github.io/performance/reference/check_collinearity.html" class="external-link">performance::check_collinearity</a></code>. In the third ACT model above, the two SAT scores are correlated, but not enough to inflate their standard errors much:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
 <div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_collinearity.html">apa_collinearity</a></span><span class="op">(</span><span class="va">lm3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
