@@ -4,6 +4,18 @@
 
 ### Changes that can affect existing tables
 
+- Transformed predictors ([`log()`](https://rdrr.io/r/base/Log.html),
+  [`log1p()`](https://rdrr.io/r/base/Log.html),
+  [`log2()`](https://rdrr.io/r/base/Log.html),
+  [`log10()`](https://rdrr.io/r/base/Log.html),
+  [`sqrt()`](https://rdrr.io/r/base/MathFun.html), and
+  [`exp()`](https://rdrr.io/r/base/Log.html)) are labeled as the
+  variable with its transform in parentheses, e.g., “Horsepower (log)”
+  for `log(hp)` with `labels = c(hp = "Horsepower")`, in coefficient and
+  ANOVA tables. Before, they were formatted like factor levels
+  (“Hp–Log”) in coefficient tables and as “Log (hp)” in ANOVA tables. A
+  label named for the whole term (e.g.,
+  `labels = c("log(hp)" = "Log horsepower")`) now replaces it.
 - Lists of multivariate regressions (`lm(cbind(y1, y2) ~ x)`, class
   `mlm`) work in
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
