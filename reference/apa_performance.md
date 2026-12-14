@@ -46,6 +46,14 @@ apa_performance(
   labels = NULL
 )
 
+# S3 method for class 'lm_robust'
+apa_performance(
+  fit,
+  metrics = c("R2", "Sigma"),
+  column_formats = NULL,
+  labels = NULL
+)
+
 # S3 method for class 'fixest_multi'
 apa_performance(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
@@ -268,6 +276,30 @@ apa_performance(
 
 # S3 method for class 'list'
 apa_performance(fit, metrics = NULL, column_formats = NULL, labels = NULL)
+
+# S3 method for class 'tobit'
+apa_performance(
+  fit,
+  metrics = c("R2", "Sigma", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
+
+# S3 method for class 'censReg'
+apa_performance(
+  fit,
+  metrics = c("R2", "Sigma", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
+
+# S3 method for class 'vglm'
+apa_performance(
+  fit,
+  metrics = c("R2", "Sigma", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
 ```
 
 ## Arguments
@@ -276,8 +308,8 @@ apa_performance(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
   a fitted model of any class that
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-  accepts (except `aov`, `aovlist`, and `afex_aov`), or a named list of
-  models
+  accepts (except `aov`, `aovlist`, `afex_aov`, and `mixed`), or a named
+  list of models
 
 - metrics:
 
@@ -341,6 +373,12 @@ default metrics are the marginal and conditional *R*^2^ (`R2_marginal`
 and `R2_conditional`) and `AIC`. Nested models are compared with
 likelihood ratio tests in
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+
+For
+[`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+models, the default metrics are `R2` and `Sigma`, as for `lm` models,
+and `"all"` adds the adjusted *R*^2^ and the information criteria (from
+the least-squares likelihood).
 
 For `fixest_multi` objects, each model's fit statistics, in a row named
 for the outcome, sample, or right-hand side that differs.
@@ -548,6 +586,21 @@ For a list of models, each model's metrics are displayed in a row,
 labeled in a `Model` column by the list's names (or "Model 1", "Model
 2", ... for unnamed elements). If `metrics` is `NULL` (default), each
 model's default metrics are used.
+
+For Tobit models
+([`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html),
+[`censReg::censReg()`](https://rdrr.io/pkg/censReg/man/censReg.html),
+and [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) with the
+[`VGAM::tobit()`](https://rdrr.io/pkg/VGAM/man/tobit.html) family), `R2`
+is Nagelkerke's pseudo-*R*^2^ and `Sigma` is the residual standard
+deviation of the latent outcome (the model's scale). The default metrics
+are `R2`, `Sigma`, and `AIC`. For `censReg` and `vglm` models, the
+*R*^2^ compares the model with a refit that has only a constant, so the
+data must still exist where the model was fit (otherwise the *R*^2^ is
+left out, with a warning). Lists of
+[`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) models are
+compared with likelihood ratio tests in
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
 
 ## Other models
 

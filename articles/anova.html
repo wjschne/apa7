@@ -107,7 +107,7 @@
 </div>
 <p>The <code>apa_anova</code> function makes APA-style analysis of variance (ANOVA) source tables. Like <code>apa_parameters</code>, it relies on the <a href="https://easystats.github.io/easystats/" class="external-link">easystats</a> packages to do the computing: <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters</a></code> gets the sums of squares, <em>F</em> tests, and <em>p</em>-values, and the effectsize package computes effect sizes and their confidence intervals. The workflow is the same as for regression tables:</p>
 <ol type="1">
-<li>Fit a model with <code>aov</code>, <code>lm</code>, one of the <code>afex</code> functions (<code>aov_car</code>, <code>aov_ez</code>, or <code>aov_4</code>), or <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer</a></code>.</li>
+<li>Fit a model with <code>aov</code>, <code>lm</code>, one of the <code>afex</code> functions (<code>aov_car</code>, <code>aov_ez</code>, <code>aov_4</code>, or <code>mixed</code>), or <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer</a></code>.</li>
 <li>
 <code>apa_anova</code> converts the fit object into a tibble.</li>
 <li>In Quarto and R Markdown documents, the tibble is displayed as an APA-style table automatically. Pass it to <code>apa_flextable</code> to customize the table or save it.</li>
@@ -145,6 +145,10 @@
 </td>
 </tr>
 <tr class="odd">
+<td>afex mixed models</td>
+<td><code>afex::mixed(y ~ a * b + (1 | id), data)</code></td>
+</tr>
+<tr class="even">
 <td>ANOVA tables</td>
 <td>
 <code>anova(fit)</code>, <code>car::Anova(fit, type = 2)</code>, <code>anova(lmerTest_fit)</code>
@@ -2509,13 +2513,137 @@
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
 <p>ANOVA tables made by lmerTest’s <code>anova</code> function are displayed the same way, with the type of tests and the degrees-of-freedom method read from the table (e.g., <code>apa_anova(anova(lmerTest_fit, type = 2))</code>). Generalized linear mixed models (<code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer</a></code>) have no <em>F</em> tests. Use <code>apa_parameters</code> for them, as described in the <a href="multilevel.html">multilevel article</a>.</p>
 </div>
+</section><section class="level2"><h3 id="mixed-models-fit-with-afex">Mixed models fit with afex<a class="anchor" aria-label="anchor" href="#mixed-models-fit-with-afex"></a>
+</h3>
+<p><code><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">afex::mixed</a></code> fits the same models and tests each effect with its own choice of method. <code>apa_anova</code> reads the type and method of the tests from the model, so set them when fitting it. With afex’s default, Satterthwaite’s approximation (<code>method = "S"</code>), or with Kenward–Roger’s (<code>method = "KR"</code>), the table is the same as for lmerTest models:</p>
+<div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_obk_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">mixed</a></span><span class="op">(</span></span>
+<span>  <span class="va">value</span> <span class="op">~</span> <span class="va">Treatment</span> <span class="op">*</span> <span class="va">Phase</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">d_obk_trials</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_obk_mixed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-obk-mixed" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-obk-mixed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 26</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p><em>F</em> Tests of Treatment and Phase in a Linear Mixed Model Fit With afex</p>
+</div>
+</figcaption><div aria-describedby="tbl-obk-mixed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-c9730fb2{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:-0.84pt;}.cl-2f069063{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 255, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-cb6aba70{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:20.6pt;padding-right:17.6pt;line-height: 1.442;background-color:transparent;}.cl-0cf197d9{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:18.1pt;padding-right:15.1pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-fc8081ea{width:2.726in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8a37598e{width:0.828in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8bf1526c{width:1.092in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0dbb13b9{width:0.927in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b2254f19{width:2.726in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fbc68fd1{width:0.828in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ca7da752{width:1.092in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c6b6693b{width:0.927in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-38d0935a{width:2.726in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-07d6d6d1{width:0.828in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-64f94391{width:1.092in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8b5e5dfc{width:0.927in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-871756a6{width:2.726in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3f52d821{width:0.828in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dfaeaae3{width:1.092in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-cc2ef2de{width:0.927in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-fc8081ea"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Effect</span></p></th>
+<th class="cl-8a37598e"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">df</span><span class="cl-c9730fb2">effect</span></p></th>
+<th class="cl-8bf1526c"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">df</span><span class="cl-c9730fb2">error</span></p></th>
+<th class="cl-0dbb13b9"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">F</span></p></th>
+<th class="cl-0dbb13b9"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b2254f19"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Treatment</span></p></td>
+<td class="cl-fbc68fd1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2</span></p></td>
+<td class="cl-ca7da752"><p class="cl-cb6aba70"><span class="cl-cbf2dfd9"> 13.00</span></p></td>
+<td class="cl-c6b6693b"><p class="cl-0cf197d9"><span class="cl-cbf2dfd9"> 2.91</span></p></td>
+<td class="cl-c6b6693b"><p class="cl-0cf197d9"><span class="cl-cbf2dfd9"> .09 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b2254f19"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Phase</span></p></td>
+<td class="cl-fbc68fd1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2</span></p></td>
+<td class="cl-ca7da752"><p class="cl-cb6aba70"><span class="cl-cbf2dfd9">218.00</span></p></td>
+<td class="cl-c6b6693b"><p class="cl-0cf197d9"><span class="cl-cbf2dfd9">36.71</span></p></td>
+<td class="cl-c6b6693b"><p class="cl-0cf197d9"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-38d0935a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Treatment</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">×</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Phase</span></p></td>
+<td class="cl-07d6d6d1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">4</span></p></td>
+<td class="cl-64f94391"><p class="cl-cb6aba70"><span class="cl-cbf2dfd9">218.00</span></p></td>
+<td class="cl-8b5e5dfc"><p class="cl-0cf197d9"><span class="cl-cbf2dfd9">10.33</span></p></td>
+<td class="cl-8b5e5dfc"><p class="cl-0cf197d9"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="5" class="cl-871756a6"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">F</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">tests</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">fixed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Type</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">III.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Denominator</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">degrees</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">freedom</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Satterthwaite</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">approximations</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><a href="#ref-satterthwaiteApproximateDistributionEstimates1946"><span class="cl-2f069063">Satterthwaite,</span></a><a href="#ref-satterthwaiteApproximateDistributionEstimates1946"><span class="cl-2f069063"> </span></a><a href="#ref-satterthwaiteApproximateDistributionEstimates1946"><span class="cl-2f069063">1946</span></a><span class="cl-cbf2dfd9">)</span><span class="cl-cbf2dfd9">.</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>With likelihood ratio tests (<code>method = "LRT"</code>), each effect is tested by comparing the model with a model without that effect, and the table shows <em>χ</em><sup>2</sup>, its <em>df</em>, and <em>p</em>. Likelihood ratio tests and parametric bootstrap tests (<code>method = "PB"</code>, whose note gives the number of bootstrap samples) are also the methods afex offers for generalized linear mixed models (e.g., <code>family = binomial</code>):</p>
+</div>
+<div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_obk_lrt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">mixed</a></span><span class="op">(</span></span>
+<span>  <span class="va">value</span> <span class="op">~</span> <span class="va">Treatment</span> <span class="op">*</span> <span class="va">Phase</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">d_obk_trials</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"LRT"</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_obk_lrt</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-obk-mixed-lrt" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-obk-mixed-lrt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 27</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Likelihood Ratio Tests of Treatment and Phase in a Linear Mixed Model</p>
+</div>
+</figcaption><div aria-describedby="tbl-obk-mixed-lrt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-a6d84bec{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:27.8pt;padding-right:24.8pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-26743a45{width:3.523in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7b11eb79{width:0.58in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-10cc1cd4{width:1.198in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-19139183{width:3.523in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b46ab85{width:0.58in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ab7be99f{width:1.198in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e20df190{width:3.523in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-daa9c353{width:0.58in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ec853271{width:1.198in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f325f056{width:3.523in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6ac10f6a{width:0.58in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a1729bf5{width:1.198in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-26743a45"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Effect</span></p></th>
+<th class="cl-7b11eb79"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">df</span></p></th>
+<th class="cl-10cc1cd4"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">χ</span><span class="cl-fe4be2bd">2</span></p></th>
+<th class="cl-10cc1cd4"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-19139183"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Treatment</span></p></td>
+<td class="cl-1b46ab85"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2</span></p></td>
+<td class="cl-ab7be99f"><p class="cl-a6d84bec"><span class="cl-cbf2dfd9"> 5.93</span></p></td>
+<td class="cl-ab7be99f"><p class="cl-a6d84bec"><span class="cl-cbf2dfd9"> .05 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-19139183"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Phase</span></p></td>
+<td class="cl-1b46ab85"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2</span></p></td>
+<td class="cl-ab7be99f"><p class="cl-a6d84bec"><span class="cl-cbf2dfd9">65.02</span></p></td>
+<td class="cl-ab7be99f"><p class="cl-a6d84bec"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-e20df190"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Treatment</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">×</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Phase</span></p></td>
+<td class="cl-daa9c353"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">4</span></p></td>
+<td class="cl-ec853271"><p class="cl-a6d84bec"><span class="cl-cbf2dfd9">38.89</span></p></td>
+<td class="cl-ec853271"><p class="cl-a6d84bec"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="4" class="cl-f325f056"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Fixed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">tested</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">with</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Type</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">III</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">likelihood</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">ratio</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">tests.</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>Effect sizes computed from <em>F</em> are available only for <em>F</em> tests. For coefficients and fit statistics, fit the same model with <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer</a></code> and use <code>apa_parameters</code> and <code>apa_performance</code>.</p>
+</div>
 </section></section><section class="section level2"><h2 id="customizing-anova-tables">Customizing ANOVA Tables<a class="anchor" aria-label="anchor" href="#customizing-anova-tables"></a>
 </h2>
 <section class="level2"><h3 id="notes">Notes<a class="anchor" aria-label="anchor" href="#notes"></a>
 </h3>
 <p>The table does not say which type of sums of squares or which sphericity correction was used, so say so in a table note. <code>apa_anova</code> records how the table was made, and <code>apa_note</code> turns that record into note text:</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb41" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb43" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_moore</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_moore</span>, type <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_moore</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -2524,7 +2652,7 @@
 </div>
 <p>The note says which type of sums of squares was used and defines the effect size. For afex models, it also says which effects have sphericity-corrected degrees of freedom. afex corrects only effects that involve a within-subjects factor with more than two levels, so the note names those factors:</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb43" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb45" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_obk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_obk</span>, starred <span class="op">=</span> <span class="st">"F"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_obk</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -2534,15 +2662,15 @@
 <p>When stars or bold values are used, the note explains them, after the general notes as APA style requires. The text is in markdown, and it does not start with “<em>Note</em>.” because apaquarto adds that.</p>
 <p>With <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>, use <code>apa_note</code> in the <code>apa-note</code> chunk option with <code>!expr</code>. Chunk options are evaluated before the chunk runs, so make the table in an earlier chunk (as <code>tbl_obk</code> was made above) and display it in the chunk with the note. Write it as <code><a href="../reference/apa_note.html">apa7::apa_note</a></code>, because in documents with cached chunks, chunk options can be evaluated before <code><a href="https://github.com/wjschne/apa7" class="external-link">library(apa7)</a></code> takes effect:</p>
 <div class="cell FigureWithNote" data-apa-note="Type III sums of squares. Degrees of freedom and *p*-values for effects involving Phase are Greenhouse–Geisser corrected [@greenhouseMethodsAnalysisProfile1959]. *MSE* = mean square error; *η*^2^~G~ = generalized eta squared [@olejnikGeneralizedEtaOmega2003]. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-obk</span></span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Mixed ANOVA of Treatment and Phase</span></span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_obk)</span></span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>tbl_obk</span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-obk</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Mixed ANOVA of Treatment and Phase</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_obk)</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>tbl_obk</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <div id="tbl-obk" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa-note="Type III sums of squares. Degrees of freedom and *p*-values for effects involving Phase are Greenhouse–Geisser corrected [@greenhouseMethodsAnalysisProfile1959]. *MSE* = mean square error; *η*^2^~G~ = generalized eta squared [@olejnikGeneralizedEtaOmega2003]. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="083008e4">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-obk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 26</p>
+<p>Table 28</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Mixed ANOVA of Treatment and Phase</p>
@@ -2609,12 +2737,12 @@
 <p>Code-like variable names are split into words in sentence case (e.g., <code>reading_comp</code> would become Reading comp, and <code>correct</code> would become Correct), and names that are already written for display are kept. For better labels, rename the variables before fitting the model, as was done for the Moore data above. Because the output is a tibble, you can also change the labels afterward.</p>
 <p>Further formatting is available with <code>apa_flextable</code>.</p>
 <div class="cell FigureWithoutNote" data-apa7-width="landscape" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_adler</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-flextable" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-flextable-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 27</p>
+<p>Table 29</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Analysis of Variance of Success Ratings Formatted With <code>apa_flextable</code></p>
@@ -2717,6 +2845,9 @@ Olejnik, S., &amp; Algina, J. (2003). Generalized eta and omega squared statisti
 </div>
 <div id="ref-pillaiNewTestCriteria1955" class="csl-entry" role="listitem">
 Pillai, K. C. S. (1955). Some new test criteria in multivariate analysis. <em>The Annals of Mathematical Statistics</em>, <em>26</em>(1), 117–121. <a href="https://doi.org/10.1214/aoms/1177728599" class="external-link">https://doi.org/10.1214/aoms/1177728599</a>
+</div>
+<div id="ref-satterthwaiteApproximateDistributionEstimates1946" class="csl-entry" role="listitem">
+Satterthwaite, F. E. (1946). An approximate distribution of estimates of variance components. <em>Biometrics Bulletin</em>, <em>2</em>(6), 110–114. <a href="https://doi.org/10.2307/3002019" class="external-link">https://doi.org/10.2307/3002019</a>
 </div>
 <div id="ref-steigerTestEffectSize2004" class="csl-entry" role="listitem">
 Steiger, J. H. (2004). Beyond the <span><em>F</em></span> test: <span>Effect</span> size confidence intervals and tests of close fit in the analysis of variance and contrast analysis. <em>Psychological Methods</em>, <em>9</em>(2), 164–182. <a href="https://doi.org/10.1037/1082-989X.9.2.164" class="external-link">https://doi.org/10.1037/1082-989X.9.2.164</a>

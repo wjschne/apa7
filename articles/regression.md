@@ -893,6 +893,91 @@ the Weibull scale parameter. Its test is a test of the exponential
 model, which has a scale of 1 (a constant hazard). `apa_performance` and
 `apa_performance_comparison` work as for Cox models.
 
+## Censored Outcomes (Tobit Models)
+
+An outcome is censored when values beyond a limit are recorded as the
+limit itself, as when a test is too hard for some students (a floor
+effect) or too easy for others (a ceiling effect). Ordinary regression
+underestimates effects on such outcomes, because the recorded values
+pile up at the limit. Tobit models ([Tobin,
+1958](#ref-tobinEstimationRelationshipsLimited1958)), fit with
+[`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html), treat the
+recorded outcome as a censored version of a latent, uncensored outcome
+and estimate effects on the latent outcome. The `Affairs` data set in
+the AER package ([Fair, 1978](#ref-fairTheoryExtramaritalAffairs1978))
+has the number of extramarital affairs in the past year reported by 601
+survey respondents, of whom 451 reported none. Here, the number of
+affairs, censored below at 0, depends on age, years married,
+religiousness, and self-rated happiness of the marriage (from 1, very
+unhappy, to 5, very happy):
+
+``` r
+
+data("Affairs", package = "AER")
+d_affairs <- Affairs |>
+  rename(
+    Age = age,
+    `Years Married` = yearsmarried,
+    Religiousness = religiousness,
+    `Marriage Rating` = rating
+  )
+
+fit_tobit <- AER::tobit(
+  affairs ~ Age + `Years Married` + Religiousness + `Marriage Rating`,
+  data = d_affairs
+)
+
+apa_parameters(fit_tobit) |>
+  apa_flextable(note = TRUE)
+```
+
+    Warning: Looks like you are using syntactically invalid variable names, quoted in
+      backticks: `Marriage Rating`. This may result in unexpected behaviour.
+      Please rename your variables (e.g., `Marriage.Rating` instead of
+      `Marriage Rating`) and fit the model again.
+
+| Variable | B | SE | z | p |
+|----|----|----|----|----|
+| Constant |  9.08 | 2.66 |  3.42 | \<.001 |
+| Age | −0.16 | 0.08 | −2.06 |  .04  |
+| Years Married |  0.54 | 0.13 |  4.02 | \<.001 |
+| Religiousness | −1.72 | 0.40 | −4.26 | \<.001 |
+| Marriage Rating | −2.27 | 0.41 | −5.56 | \<.001 |
+| Note. Estimates are from a Tobit model ([Tobin,](#ref-tobinEstimationRelationshipsLimited1958)[ ](#ref-tobinEstimationRelationshipsLimited1958)[1958](#ref-tobinEstimationRelationshipsLimited1958)). Coefficients are effects on the latent, uncensored outcome. N = 601, of which 451 were left-censored at 0. |  |  |  |  |
+
+Table 24
+
+Tobit Model of the Number of Extramarital Affairs
+
+The coefficients are effects on the latent outcome, not on the recorded
+number of affairs, and the note gives the number of censored
+observations. Set `left` and `right` in
+[`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html) for other limits
+(e.g., `right = 40` for a 40-item test), and the note counts the
+observations censored at each. `apa_performance` shows Nagelkerke’s
+*R*², the residual *SD* of the latent outcome (*σ*_(*e*)), and *AIC*,
+and lists of Tobit models are compared with likelihood ratio tests.
+Tobit models fit with
+[`censReg::censReg`](https://rdrr.io/pkg/censReg/man/censReg.html) or
+with [`VGAM::vglm`](https://rdrr.io/pkg/VGAM/man/vglm.html) and the
+[`VGAM::tobit`](https://rdrr.io/pkg/VGAM/man/tobit.html) family get the
+same tables, but compare models fit with
+[`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html):
+
+``` r
+
+apa_performance(fit_tobit) |>
+  apa_flextable()
+```
+
+| R2Nagelkerke | σe   | AIC      |
+|--------------|------|----------|
+| .13          | 8.27 | 1,424.81 |
+
+Table 25
+
+Fit of the Tobit Model of Extramarital Affairs
+
 ## Generalized Additive Models
 
 Generalized additive models (GAMs), fit with
@@ -936,7 +1021,7 @@ apa_parameters(fit_gam) |>
 |  s(Recovery) |  |  |  | 1.00 | 1.27 |  .26  |
 | Note. Smoothing parameters were estimated by restricted maximum likelihood (REML). Smooth terms are tested with approximate F tests. N = 200. edf = effective degrees of freedom. |  |  |  |  |  |  |
 
-Table 24
+Table 26
 
 Generalized Additive Model of Performance IQ After a Coma
 
@@ -966,7 +1051,7 @@ apa_performance(fit_gam)
 |-------|------------------------|----------|
 | .08   | 9.8                    | 1,612.78 |
 
-Table 25
+Table 27
 
 Fit of the Generalized Additive Model
 
@@ -1021,7 +1106,7 @@ apa_parameters(list(OLS = fit_ols, Robust = fit_robust), performance_parameters 
 | Measured Weight × Sex–Male |  −0.02 | 0.03 |  |  −0.59 | 179 |  .56  |
 | Note. N = 183. Estimates are from a robust regression using MM-estimation with bisquare weights ([Yohai,](#ref-yohaiHighBreakdownpointHigh1987)[ ](#ref-yohaiHighBreakdownpointHigh1987)[1987](#ref-yohaiHighBreakdownpointHigh1987)). Standard errors are robust estimates. N = 183. Cases with weights below .10 (n = 5) had almost no influence on the estimates. β = standardized coefficient. |  |  |  |  |  |  |
 
-Table 26
+Table 28
 
 Ordinary and Robust Regressions of Reported Weight on Measured Weight
 and Sex
@@ -1088,7 +1173,7 @@ apa_parameters(fit_quantiles) |>
 | Gender–Female | −0.67 | 0.69 | −0.97 |  .33  |  | −1.40 | 0.54 | −2.57 |  .01  |  | −1.00 | 0.30 | −3.35 | \<.001 |
 | Note. Estimates are from quantile regressions ([Koenker](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[&](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[Bassett,](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[1978](#ref-koenkerRegressionQuantiles1978)) of ACT at τ = .25, .50, and .75. Standard errors are Hendricks–Koenker sandwich estimates ([Hendricks](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[&](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[Koenker,](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[1992](#ref-hendricksHierarchicalSplineModels1992)). N = 700. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 27
+Table 29
 
 Quantile Regressions of ACT Scores on Education and Gender
 
@@ -1121,7 +1206,7 @@ apa_performance(fit_quantiles)
 | .50      | .02 | 4,253.28 |
 | .75      | .00 | 4,204.82 |
 
-Table 28
+Table 30
 
 Fit of the Quantile Regressions of ACT Scores
 
@@ -1159,7 +1244,7 @@ list(
 |  | AIC | 4,253.28   |  |  |  |  |
 | Note. Estimates are from a quantile regression ([Koenker](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[&](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[Bassett,](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[1978](#ref-koenkerRegressionQuantiles1978)) of the median of ACT (τ = .50). Standard errors are Hendricks–Koenker sandwich estimates ([Hendricks](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[&](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[Koenker,](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[1992](#ref-hendricksHierarchicalSplineModels1992)). N = 700. R1 = Koenker–Machado goodness of fit ([Koenker](#ref-koenkerGoodnessFitRelated1999)[ ](#ref-koenkerGoodnessFitRelated1999)[&](#ref-koenkerGoodnessFitRelated1999)[ ](#ref-koenkerGoodnessFitRelated1999)[Machado,](#ref-koenkerGoodnessFitRelated1999)[ ](#ref-koenkerGoodnessFitRelated1999)[1999](#ref-koenkerGoodnessFitRelated1999)); AIC = Akaike information criterion; F = Wald test of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 29
+Table 31
 
 Median Regressions of ACT Scores
 
@@ -1196,7 +1281,7 @@ apa_parameters(fit_bayes) |>
 | SATQ | 0.02 | \[0.01,  0.02\] | 1.000 |
 | Note. Estimates are posterior medians from a Bayesian linear regression fit with rstanarm ([Goodrich](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[et](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[al.,](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[2025](#ref-goodrichRstanarmBayesianApplied2025)), with 2 chains of 2,000 iterations (1,000 of them warmup). Priors: Constant ~ Normal(28.55, 12.08); Age ~ Normal(0.00, 1.27); SATV ~ Normal(0.00, 0.11); SATQ ~ Normal(0.00, 0.10). Credible intervals are equal-tailed, and pd is the probability that the coefficient has the sign of its median ([Makowski](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[et](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[al.,](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[2019](#ref-makowskiIndicesEffectExistence2019)). All R̂ ≤ 1.01 and all tail effective sample sizes ≥ 400. N = 687. Mdn = posterior median; CrI = credible interval; pd = probability of direction. |  |  |  |
 
-Table 30
+Table 32
 
 Bayesian Regression of ACT Scores
 
@@ -1242,7 +1327,7 @@ apa_parameters(fit_bayes_slopes) |>
 |  Residual |  25.77 | \[ 23.08,  29.24\] |  |
 | Note. Estimates are posterior medians from a Bayesian linear regression fit with rstanarm ([Goodrich](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[et](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[al.,](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[2025](#ref-goodrichRstanarmBayesianApplied2025)), with 2 chains of 2,000 iterations (1,000 of them warmup). Priors: Constant ~ Normal(298.51, 140.82); Days ~ Normal(0.00, 48.89). Credible intervals are equal-tailed, and pd is the probability that the coefficient has the sign of its median ([Makowski](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[et](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[al.,](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[2019](#ref-makowskiIndicesEffectExistence2019)). All R̂ ≤ 1.01 and all tail effective sample sizes ≥ 400. N = 180 observations (Subject: 18 clusters). Mdn = posterior median; CrI = credible interval; pd = probability of direction; SD = standard deviation; r = correlation. |  |  |  |
 
-Table 31
+Table 33
 
 Bayesian Mixed Model of Reaction Times Over Days of Sleep Deprivation
 
@@ -1276,7 +1361,7 @@ apa_performance_comparison(
 | Random intercepts            | .70 | −884.75 | −24.58 | 11.62   |
 | Random intercepts and slopes | .79 | −860.17 |   0.00 |         |
 
-Table 32
+Table 34
 
 Comparison of Bayesian Mixed Models of Reaction Times
 
@@ -1319,7 +1404,7 @@ apa_parameters(
 | Free or reduced-price meals (%) |  −3.11 | 0.28 | −11.28 | \<.001 |
 | Note. Estimates are from a survey-weighted linear regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. Standard errors are design-based (Taylor series linearization) estimates, and t tests use the design’s degrees of freedom. N = 200 (sum of weights = 6,194). |  |  |  |  |
 
-Table 33
+Table 35
 
 Survey-Weighted Regression of School Academic Performance
 
@@ -1364,7 +1449,7 @@ apa_parameters(
 |  | F(1, 195) | 127.24\*\*\* |  |  |  |  |
 | Note. Estimates are from a survey-weighted linear regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. Standard errors are design-based (Taylor series linearization) estimates, and t tests use the design’s degrees of freedom. N = 200 (sum of weights = 6,194). ΔR2 = change in R2; F = design-based Wald test of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 34
+Table 36
 
 Hierarchical Survey-Weighted Regression of School Academic Performance
 
@@ -1387,10 +1472,6 @@ apa_anova(
   apa_flextable(note = TRUE)
 ```
 
-    Registered S3 method overwritten by 'car':
-      method           from
-      na.action.merMod lme4
-
 | Effect | dfeffect | dferror | F | p |
 |----|----|----|----|----|
 | English learners (%) | 1 | 193 |   2.66 |  .10  |
@@ -1398,7 +1479,7 @@ apa_anova(
 | School type | 2 | 193 |  79.99 | \<.001 |
 | Note. F tests are design-based Wald tests of each term (Type II) of a survey-weighted linear regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. The tests use the design-based (Taylor series linearization) covariances of the coefficients and the design’s degrees of freedom. N = 200 (sum of weights = 6,194). |  |  |  |  |
 
-Table 35
+Table 37
 
 Design-Based Tests of the Predictors of School Academic Performance
 
@@ -1432,7 +1513,7 @@ apa_parameters(
 | (50,75\] \| (75,100\] |  −5.32 | 1.45 |  |  |  |
 | Note. Estimates are from a survey-weighted ordinal (proportional odds) logistic regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). Thresholds (cutpoints) are on the logit scale and are not tested. The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. Standard errors are design-based (Taylor series linearization) estimates, and t tests use the design’s degrees of freedom. N = 200 (sum of weights = 6,194). OR = cumulative odds ratio. |  |  |  |  |  |
 
-Table 36
+Table 38
 
 Survey-Weighted Ordinal Regression of the Percentage of Students
 Eligible for Subsidized Meals
@@ -1475,7 +1556,7 @@ apa_parameters(fit_mice, labels = labels_nhanes) |>
 | Body mass index |  6.10 |  2.31 | 2.64 | 10.12 | .02 |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. |  |  |  |  |  |
 
-Table 37
+Table 39
 
 Regression of Cholesterol on Age and Body Mass Index, Pooled Across 20
 Imputed Data Sets
@@ -1527,7 +1608,7 @@ apa_parameters(
 |  | F(1, 11.19) |   6.98\* |  |  |  |  |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. R2 = proportion of variance explained, pooled across imputed data sets ([Harel,](#ref-harelEstimationR2Adjusted2009)[ ](#ref-harelEstimationR2Adjusted2009)[2009](#ref-harelEstimationR2Adjusted2009)); ΔR2 = change in R2; F = pooled Wald test ([Li](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[et](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[al.,](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[1991](#ref-liLargesampleSignificanceLevels1991)) of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 38
+Table 40
 
 Hierarchical Regression of Cholesterol, Pooled Across 20 Imputed Data
 Sets
@@ -1570,6 +1651,23 @@ fit_iv <- ivreg::ivreg(
     nearcollege + experience + smsa + south,
   data = SchoolingReturns
 )
+```
+
+    Registered S3 methods overwritten by 'ivreg':
+      method              from
+      anova.ivreg         AER
+      hatvalues.ivreg     AER
+      model.matrix.ivreg  AER
+      predict.ivreg       AER
+      print.ivreg         AER
+      print.summary.ivreg AER
+      summary.ivreg       AER
+      terms.ivreg         AER
+      update.ivreg        AER
+      vcov.ivreg          AER 
+
+``` r
+
 apa_parameters(fit_iv, labels = labels_iv) |>
   apa_flextable(note = TRUE)
 ```
@@ -1583,7 +1681,7 @@ apa_parameters(fit_iv, labels = labels_iv) |>
 | South–Yes | −0.14 | 0.03 | −4.19 | \<.001 |
 | Note. Estimates are from two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[et](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[al.,](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[2026](#ref-foxIvregInstrumentalvariablesRegression2026)). Education (years) was instrumented by College proximity. N = 3,010. |  |  |  |  |
 
-Table 39
+Table 41
 
 Two-Stage Least Squares Regression of Log Wages on Education
 
@@ -1609,7 +1707,7 @@ apa_performance(fit_iv, labels = labels_iv) |>
 | Wu–Hausman (F) |  1.30 | 1, 3,004 |  .25  |
 | Note. Weak instruments = first-stage F test of the excluded instruments for each instrumented predictor, whose small values mean weak instruments ([Stock](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[&](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[Yogo,](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[2005](#ref-stockTestingWeakInstruments2005)); Wu–Hausman = test of whether the instrumented predictors are endogenous (if they are not, ordinary least squares estimates are consistent and more precise). |  |  |  |
 
-Table 40
+Table 42
 
 Tests of the Instrument
 
@@ -1633,7 +1731,7 @@ apa_parameters(fit_iv, stage = "first", labels = labels_iv) |>
 |  South–Yes | −0.58 | 0.08 |  −7.61 | \<.001 |
 | Note. Estimates are from the first stage of a two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[et](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[al.,](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[2026](#ref-foxIvregInstrumentalvariablesRegression2026)): the regression of Education (years) on the excluded instrument (College proximity) and the other predictors. N = 3,010. |  |  |  |  |
 
-Table 41
+Table 43
 
 First-Stage Regression of Education
 
@@ -1677,7 +1775,7 @@ apa_parameters(fit_fe, labels = labels_star) |>
 | Teacher experience (years) | 0.32 | 0.14 | 2.31 |  .02  |
 | Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[et](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[al.,](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[2026](#ref-bergeFastUserfriendlyEconometrics2026)). Standard errors are clustered by school (79 clusters). N = 5,769. |  |  |  |  |
 
-Table 42
+Table 44
 
 Fixed-Effects Regression of Kindergarten Reading Scores on Class Type
 
@@ -1727,7 +1825,7 @@ apa_parameters(
 |  | F(1, 78) | 5.31\*   |  |  |  |  |
 | Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[et](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[al.,](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[2026](#ref-bergeFastUserfriendlyEconometrics2026)). Standard errors are clustered by school (79 clusters). N = 5,769. R2within = variance within the fixed-effect groups explained by the predictors; F = Wald test of the change in fit from the previous model (for the first model, from a model with only the fixed effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 43
+Table 45
 
 Hierarchical Fixed-Effects Regression of Kindergarten Reading Scores
 
@@ -1744,6 +1842,71 @@ and
 get exponentiated coefficients (*OR* or *IRR*), and models with an
 instrument part (`y ~ x | fe | endogenous ~ instruments`) are described
 and tested like `ivreg` models.
+
+### Robust and clustered standard errors
+
+[`estimatr::lm_robust`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+fits linear models with robust standard errors:
+heteroskedasticity-consistent (HC2) by default, and cluster-robust (CR2)
+when `clusters` is given. CR2 standard errors, with Bell–McCaffrey
+degrees of freedom for each coefficient, work well even with few
+clusters ([Pustejovsky & Tipton,
+2018](#ref-pustejovskySmallsampleMethodsClusterrobust2018)), which is
+why they are common in analyses of cluster-randomized trials. Here the
+Project STAR models are fit without fixed effects, with standard errors
+clustered by school:
+
+``` r
+
+fit_robust_class <- estimatr::lm_robust(
+  readk ~ stark,
+  data = star_complete,
+  clusters = schoolidk
+)
+fit_robust_teacher <- estimatr::lm_robust(
+  readk ~ stark + experiencek,
+  data = star_complete,
+  clusters = schoolidk
+)
+apa_parameters(
+  list(`Model 1` = fit_robust_class, `Model 2` = fit_robust_teacher),
+  labels = labels_star
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Model | Variable | B | SE | β | t | df | p |
+|----|----|----|----|----|----|----|----|
+| Model 1 |  |  |  |  |  |  |  |
+|  | Constant | 434.73     | 2.03 |  | 213.78 | 64.66 | \<.001 |
+|  | Class type–Small |   5.82     | 1.85 | .08 |   3.14 | 69.09 |  .003 |
+|  | Class type–Regular+aide |   0.75     | 1.55 | .01 |   0.48 | 69.49 |  .63  |
+|  | R2 |    .01     |  |  |  |  |  |
+|  | F(2, 78) |   5.62\*\*    |  |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |  |
+|  | Constant | 428.97     | 2.43 |  | 176.34 | 51.72 | \<.001 |
+|  | Class type–Small |   5.86     | 1.88 | .08 |   3.13 | 69.05 |  .003 |
+|  | Class type–Regular+aide |   0.28     | 1.59 | .00 |   0.18 | 69.52 |  .86  |
+|  | Teacher experience (years) |   0.64     | 0.18 | .12 |   3.50 | 47.07 |  .001 |
+|  | R2 |    .02     |  |  |  |  |  |
+|  | ΔR2 |    .01     |  |  |  |  |  |
+|  | F(1, 78) |  12.25\*\*\* |  |  |  |  |  |
+| Note. Standard errors are cluster-robust (CR2), clustered by school (79 clusters). t tests have Bell–McCaffrey degrees of freedom ([Pustejovsky](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[ ](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[&](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[ ](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[Tipton,](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[ ](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[2018](#ref-pustejovskySmallsampleMethodsClusterrobust2018)). N = 5,769. β = standardized coefficient; ΔR2 = change in R2; F = Wald test of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |
+
+Table 46
+
+Regression of Kindergarten Reading Scores on Class Type With
+Cluster-Robust Standard Errors
+
+Each coefficient has its own degrees of freedom, so they are shown in a
+*df* column, and the note says how the standard errors were computed and
+names the clusters. The change in *R*² is tested with a robust Wald *F*
+test of the added coefficients, with the number of clusters minus 1 as
+its denominator degrees of freedom. The type of standard errors is set
+when fitting the model (e.g., `se_type = "HC3"`, or `se_type = "stata"`
+for the CR1 standard errors of Stata), and the note follows it. Absorbed
+fixed effects (`fixed_effects = ~schoolidk`) and weights are named in
+the note, too.
 
 ## Collinearity
 
@@ -1768,7 +1931,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 44
+Table 47
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -1795,7 +1958,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 45
+Table 48
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -1816,7 +1979,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 46
+Table 49
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -1921,7 +2084,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 47
+Table 50
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -1952,7 +2115,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 48
+Table 51
 
 Logistic Regression With a Generated Note
 
@@ -2135,6 +2298,11 @@ Indices of effect existence and significance in the Bayesian framework.
 *Frontiers in Psychology*, *10*.
 <https://doi.org/10.3389/fpsyg.2019.02767>
 
+Pustejovsky, J. E., & Tipton, E. (2018). Small-sample methods for
+cluster-robust variance estimation and hypothesis testing in fixed
+effects models. *Journal of Business & Economic Statistics*, *36*(4),
+672–683. <https://doi.org/10.1080/07350015.2016.1247004>
+
 Revelle, W. (2026). *psych: Procedures for psychological, psychometric,
 and personality research* (Version 2.6.9) \[Computer software\].
 Northwestern University. <https://CRAN.R-project.org/package=psych>
@@ -2156,6 +2324,10 @@ IV regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
 and inference for econometric models: Essays in honor of Thomas
 Rothenberg* (pp. 80–108). Cambridge University Press.
 <https://doi.org/10.1017/CBO9780511614491.006>
+
+Tobin, J. (1958). Estimation of relationships for limited dependent
+variables. *Econometrica*, *26*(1), 24–36.
+<https://doi.org/10.2307/1907382>
 
 van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate
 imputation by chained equations in R. *Journal of Statistical Software*,

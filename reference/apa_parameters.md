@@ -66,6 +66,18 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'mixed'
+apa_parameters(
+  fit,
+  predictor_parameters = NULL,
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'stanreg'
 apa_parameters(
   fit,
@@ -125,6 +137,19 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'lm_robust'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Std_Coefficient", "t",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
   ...,
   labels = NULL
 )
@@ -596,6 +621,42 @@ apa_parameters(
   ...,
   labels = NULL
 )
+
+# S3 method for class 'tobit'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'censReg'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'vglm'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
 ```
 
 ## Arguments
@@ -604,7 +665,7 @@ apa_parameters(
 
   a fitted model: `lm`, `glm` (including
   [`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html)), `aov`,
-  `aovlist`, `afex_aov`, ordinal
+  `aovlist`, afex (`afex_aov`, `mixed`), ordinal
   ([`MASS::polr`](https://rdrr.io/pkg/MASS/man/polr.html),
   [`ordinal::clm`](https://rdrr.io/pkg/ordinal/man/clm.html)), mixed
   ([`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
@@ -629,6 +690,10 @@ apa_parameters(
   survival
   ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html),
   [`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
+  Tobit ([`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html),
+  [`censReg::censReg`](https://rdrr.io/pkg/censReg/man/censReg.html),
+  [`VGAM::vglm`](https://rdrr.io/pkg/VGAM/man/vglm.html) with the
+  [`VGAM::tobit`](https://rdrr.io/pkg/VGAM/man/tobit.html) family),
   ordinal mixed
   ([`ordinal::clmm`](https://rdrr.io/pkg/ordinal/man/clmm.html)),
   generalized estimating equations
@@ -951,6 +1016,7 @@ of model are:
 | `zeroinfl`, `hurdle` |  | likelihood ratio \\\chi^2\\ | *AIC* |
 | Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
 | `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \\\chi^2\\ | *AIC* |
+| `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
 | `lmrob` | robust *R*^2^ and its change | robust Wald \\\chi^2\\ |  |
 | `rlm` | robust residual scale | none |  |
 | `rq` | *R*^1^ | Wald *F* of the added coefficients ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html)) | *AIC* |
@@ -1048,6 +1114,23 @@ heading (see `random`, `effect_headings`, and `random_scale`). Models
 fit with the older
 [`ordinal::clmm2()`](https://rdrr.io/pkg/ordinal/man/clmmOld.html) are
 not supported.
+
+For linear models with robust standard errors fit with
+[`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html),
+the table shows the coefficients with the standard errors, degrees of
+freedom, and *p*-values that estimatr computed, and confidence intervals
+at the level of `ci` (`0.95` by default, passed in `...`). The type of
+standard errors is set when fitting the model (`se_type`), so `vcov` is
+ignored. With clustered standard errors of type CR2 (estimatr's default
+for clustered data), each coefficient's *t* test has its own
+Bell-McCaffrey degrees of freedom, so the *df* are shown in a column.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the type of standard errors, the clustering variable and its
+number of clusters, the absorbed fixed effects, and the weights. In
+lists of models, the change in *R*^2^ is tested with a robust Wald *F*
+test of the added coefficients, from each model's covariance matrix,
+with the number of clusters minus 1 as its denominator degrees of
+freedom when standard errors are clustered.
 
 For fixed-effects regressions fit with the fixest package (`feols()`,
 `feglm()`, and `fepois()`), the table has the layout of `lm` tables, or
@@ -1466,6 +1549,25 @@ displayed below the residual *SD*, and
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 names the structures.
 
+For Tobit models
+([`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html),
+[`censReg::censReg()`](https://rdrr.io/pkg/censReg/man/censReg.html),
+and [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) with the
+[`VGAM::tobit()`](https://rdrr.io/pkg/VGAM/man/tobit.html) family),
+regressions of an outcome censored below, above, or both (e.g., a test
+with floor or ceiling effects), coefficients are effects on the latent,
+uncensored outcome, tested with Wald *z* tests. They are not
+exponentiated, and the log of the residual standard deviation is left
+out.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+gives the number of observations and how many were censored at each
+limit. Panel (random-effects) models from
+[`censReg::censReg()`](https://rdrr.io/pkg/censReg/man/censReg.html),
+`vglm` models of the standard deviation, and lists of `censReg` and
+`vglm` models are not supported; fit the model with
+[`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) to compare
+models.
+
 ## Other models
 
 Each method was built and tested for particular kinds of models. A model
@@ -1503,6 +1605,12 @@ Smithson, M., & Verkuilen, J. (2006). A better lemon squeezer?
 Maximum-likelihood regression with beta-distributed dependent variables.
 *Psychological Methods, 11*(1), 54–71.
 [doi:10.1037/1082-989X.11.1.54](https://doi.org/10.1037/1082-989X.11.1.54)
+
+Pustejovsky, J. E., & Tipton, E. (2018). Small-sample methods for
+cluster-robust variance estimation and hypothesis testing in fixed
+effects models. *Journal of Business & Economic Statistics, 36*(4),
+672–683.
+[doi:10.1080/07350015.2016.1247004](https://doi.org/10.1080/07350015.2016.1247004)
 
 Bergé, L., Butts, K., & McDermott, G. (2026). *Fast and user-friendly
 econometrics estimations: The R package fixest* (arXiv:2601.21749).
@@ -1622,6 +1730,10 @@ Wei, L. J. (1992). The accelerated failure time model: A useful
 alternative to the Cox regression model in survival analysis.
 *Statistics in Medicine, 11*(14–15), 1871–1879.
 [doi:10.1002/sim.4780111409](https://doi.org/10.1002/sim.4780111409)
+
+Tobin, J. (1958). Estimation of relationships for limited dependent
+variables. *Econometrica, 26*(1), 24–36.
+[doi:10.2307/1907382](https://doi.org/10.2307/1907382)
 
 ## Examples
 

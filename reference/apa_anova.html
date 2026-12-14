@@ -164,6 +164,23 @@
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'mixed'</span></span>
+<span><span class="fu">apa_anova</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  anova_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"df"</span>, <span class="st">"df_error"</span>, <span class="st">"F"</span>, <span class="st">"Chi2"</span>, <span class="st">"p"</span>, <span class="st">"Effect_Size"</span><span class="op">)</span>,</span>
+<span>  effect_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  partial <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  generalized <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  type <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  residual_label <span class="op">=</span> <span class="st">"Error"</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># Default S3 method</span></span>
 <span><span class="fu">apa_anova</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
@@ -264,7 +281,7 @@
 
 
 <dl><dt id="arg-fit">fit<a class="anchor" aria-label="anchor" href="#arg-fit"></a></dt>
-<dd><p>an <code>aov</code> or <code>lm</code> model, a repeated-measures <code>aov</code> model with an <code>Error()</code> term (class <code>aovlist</code>), an <code>afex</code> model (class <code>afex_aov</code>), a linear mixed model from <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code> or <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code>, a multivariate model from <code><a href="https://rdrr.io/r/stats/manova.html" class="external-link">stats::manova()</a></code> or from <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code> with several outcomes (class <code>mlm</code>), a survey-weighted model from <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code> or <code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code>, or an ANOVA table from <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">stats::anova()</a></code>, <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>, or lmerTest's <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>.</p></dd>
+<dd><p>an <code>aov</code> or <code>lm</code> model, a repeated-measures <code>aov</code> model with an <code>Error()</code> term (class <code>aovlist</code>), an <code>afex</code> model (class <code>afex_aov</code>, or <code>mixed</code> from <code><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">afex::mixed()</a></code>), a linear mixed model from <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code> or <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code>, a multivariate model from <code><a href="https://rdrr.io/r/stats/manova.html" class="external-link">stats::manova()</a></code> or from <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code> with several outcomes (class <code>mlm</code>), a survey-weighted model from <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code> or <code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code>, or an ANOVA table from <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">stats::anova()</a></code>, <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>, or lmerTest's <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>.</p></dd>
 
 
 <dt id="arg-anova-parameters">anova_parameters<a class="anchor" aria-label="anchor" href="#arg-anova-parameters"></a></dt>
@@ -284,7 +301,7 @@
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
-<dd><p>type of sums of squares for <code>aov</code> and <code>lm</code> models: <code>1</code> (sequential, default, as in <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">stats::anova()</a></code>), <code>2</code>, or <code>3</code>. Types 2 and 3 are computed with <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., <code>contr.sum</code>) and covariates are centered. For linear mixed models, the type of hypothesis tests: <code>3</code> (default, as in lmerTest), <code>2</code>, or <code>1</code>. For survey-weighted models, <code>2</code> (default) or <code>3</code>. Ignored for ANOVA tables, which already have a type.</p></dd>
+<dd><p>type of sums of squares for <code>aov</code> and <code>lm</code> models: <code>1</code> (sequential, default, as in <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">stats::anova()</a></code>), <code>2</code>, or <code>3</code>. Types 2 and 3 are computed with <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., <code>contr.sum</code>) and covariates are centered. For linear mixed models, the type of hypothesis tests: <code>3</code> (default, as in lmerTest), <code>2</code>, or <code>1</code>. For survey-weighted models, <code>2</code> (default) or <code>3</code>. Ignored for ANOVA tables and <code>afex</code> models, which already have a type.</p></dd>
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
@@ -347,6 +364,7 @@ given with <code><a href="https://rdrr.io/r/base/cbind.html" class="external-lin
 <p>Model comparisons (e.g., <code>anova(m1, m2)</code>) are not ANOVA source tables. Use <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> for them.</p>
 <p>For <code>afex</code> models (<code><a href="https://rdrr.io/pkg/afex/man/aov_car.html" class="external-link">afex::aov_car()</a></code>, <code><a href="https://rdrr.io/pkg/afex/man/aov_car.html" class="external-link">afex::aov_ez()</a></code>, <code><a href="https://rdrr.io/pkg/afex/man/aov_car.html" class="external-link">afex::aov_4()</a></code>), each effect has its own error term, so the table shows each effect's degrees of freedom (<em>df</em>~effect~, <em>df</em>~error~), mean squared error (<em>MSE</em>), <em>F</em>, <em>p</em>, and effect size, as in <code>afex</code>'s own <code>nice()</code> tables. Degrees of freedom and <em>p</em>-values reflect the sphericity correction set in <code>afex</code> (Greenhouse-Geisser by default), and generalized \(\eta^2\) is the default effect size, as in <code>afex</code>.</p>
 <p>For linear mixed models fit with <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code> or <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code>, <em>F</em> tests of the fixed effects come from the lmerTest package, which approximates the denominator degrees of freedom with Kenward-Roger's method (default, as in <code><a href="apa_parameters.html">apa_parameters()</a></code>, which requires the pbkrtest package) or Satterthwaite's method (<code>ddf = "Satterthwaite"</code>). Tests are Type III by default, as in lmerTest, whose Type III tests do not depend on how factors are coded. The table shows each effect's degrees of freedom (<em>df</em>~effect~, <em>df</em>~error~), <em>F</em>, and <em>p</em>. Sums of squares and effect sizes have no agreed-upon definition in mixed models, so they are not shown by default. With <code>effect_size = "eta"</code> (or <code>"omega"</code> or <code>"epsilon"</code>), partial effect sizes are computed from <em>F</em> and its degrees of freedom (e.g., <code><a href="https://easystats.github.io/effectsize/reference/F_to_eta2.html" class="external-link">effectsize::F_to_eta2()</a></code>), which only approximates them. ANOVA tables made by lmerTest's <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> are displayed the same way. Generalized linear mixed models (<code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code>) have no <em>F</em> tests; use <code><a href="apa_parameters.html">apa_parameters()</a></code> for them.</p>
+<p>For mixed models fit with <code><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">afex::mixed()</a></code>, the table shows afex's tests of the fixed effects, whose type and method are set when fitting the model (<code>type</code> is ignored). With <code>method = "S"</code> (default in afex), <code>"KR"</code>, or <code>"nested-KR"</code>, the table is the same as for <code>lmerTest</code> models: <em>F</em> tests with Kenward-Roger or Satterthwaite denominator degrees of freedom, and optional partial effect sizes computed from <em>F</em>. With <code>method = "LRT"</code> or <code>"PB"</code> (the methods available for generalized linear mixed models), the table shows each likelihood ratio test's \(\chi^2\), <em>df</em>, and <em>p</em>. With <code>"PB"</code>, <em>p</em> comes from a parametric bootstrap, and the note gives the number of bootstrap samples. Effect sizes are not available for these tests. The default <code>anova_parameters</code> include <code>"F"</code> and <code>"Chi2"</code>, and the table keeps those its tests have. In tables of likelihood ratio tests, <code>"F"</code> stands for <code>"Chi2"</code>.</p>
 <p>For multivariate analyses of variance, from <code><a href="https://rdrr.io/r/stats/manova.html" class="external-link">stats::manova()</a></code> or from
 <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code> with several outcomes (<code>lm(cbind(y1, y2) ~ x)</code>), the table
 has a row for each effect with its multivariate test statistic (Pillai's
@@ -376,6 +394,10 @@ design-based tests, so they are not shown. ANOVA tables from <code><a href="http
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Greenhouse, S. W., &amp; Geisser, S. (1959). On methods in the analysis of
 profile data. <em>Psychometrika, 24</em>(2), 95–112. <a href="https://doi.org/10.1007/BF02289823" class="external-link">doi:10.1007/BF02289823</a></p>
+<p>Halekoh, U., &amp; Højsgaard, S. (2014). A Kenward-Roger approximation and
+parametric bootstrap methods for tests in linear mixed models: The R package
+pbkrtest. <em>Journal of Statistical Software, 59</em>(9), 1–32.
+<a href="https://doi.org/10.18637/jss.v059.i09" class="external-link">doi:10.18637/jss.v059.i09</a></p>
 <p>Huynh, H., &amp; Feldt, L. S. (1976). Estimation of the Box correction for
 degrees of freedom from sample data in randomized block and split-plot
 designs. <em>Journal of Educational Statistics, 1</em>(1), 69–82.
@@ -469,6 +491,21 @@ Statistical Software, 9</em>(8), 1–19. <a href="https://doi.org/10.18637/jss.v
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_anova</span><span class="op">(</span><span class="va">fit_lmer</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Effect `*df*~effect~` `*df*~error~` `*F*` `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Days   1              17.00         45.85 &lt;.001</span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"afex"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">fit_mixed</span> <span class="op">&lt;-</span> <span class="fu">afex</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">mixed</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="op">(</span><span class="va">Days</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    data <span class="op">=</span> <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span>,</span></span>
+<span class="r-in"><span>    progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_anova</span><span class="op">(</span><span class="va">fit_mixed</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Contrasts set to contr.sum for the following variables: Subject</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Numerical variables NOT centered on 0: Days</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> If in interactions, interpretation of lower order (e.g., main) effects difficult.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 5</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Effect `*df*~effect~` `*df*~error~` `*F*` `*p*`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>

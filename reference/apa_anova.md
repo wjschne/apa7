@@ -117,6 +117,23 @@ apa_anova(
   labels = NULL
 )
 
+# S3 method for class 'mixed'
+apa_anova(
+  fit,
+  anova_parameters = c("Parameter", "df", "df_error", "F", "Chi2", "p", "Effect_Size"),
+  effect_size = NULL,
+  partial = TRUE,
+  generalized = FALSE,
+  type = NULL,
+  ci = 0.95,
+  residual_label = "Error",
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  ...,
+  labels = NULL
+)
+
 # Default S3 method
 apa_anova(fit, ...)
 
@@ -217,8 +234,10 @@ apa_anova(
 - fit:
 
   an `aov` or `lm` model, a repeated-measures `aov` model with an
-  `Error()` term (class `aovlist`), an `afex` model (class `afex_aov`),
-  a linear mixed model from
+  `Error()` term (class `aovlist`), an `afex` model (class `afex_aov`,
+  or `mixed` from
+  [`afex::mixed()`](https://rdrr.io/pkg/afex/man/mixed.html)), a linear
+  mixed model from
   [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) or
   [`lmerTest::lmer()`](https://rdrr.io/pkg/lmerTest/man/lmer.html), a
   multivariate model from
@@ -268,7 +287,7 @@ apa_anova(
   `contr.sum`) and covariates are centered. For linear mixed models, the
   type of hypothesis tests: `3` (default, as in lmerTest), `2`, or `1`.
   For survey-weighted models, `2` (default) or `3`. Ignored for ANOVA
-  tables, which already have a type.
+  tables and `afex` models, which already have a type.
 
 - ci:
 
@@ -383,6 +402,22 @@ tests; use
 [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
 for them.
 
+For mixed models fit with
+[`afex::mixed()`](https://rdrr.io/pkg/afex/man/mixed.html), the table
+shows afex's tests of the fixed effects, whose type and method are set
+when fitting the model (`type` is ignored). With `method = "S"` (default
+in afex), `"KR"`, or `"nested-KR"`, the table is the same as for
+`lmerTest` models: *F* tests with Kenward-Roger or Satterthwaite
+denominator degrees of freedom, and optional partial effect sizes
+computed from *F*. With `method = "LRT"` or `"PB"` (the methods
+available for generalized linear mixed models), the table shows each
+likelihood ratio test's \\\chi^2\\, *df*, and *p*. With `"PB"`, *p*
+comes from a parametric bootstrap, and the note gives the number of
+bootstrap samples. Effect sizes are not available for these tests. The
+default `anova_parameters` include `"F"` and `"Chi2"`, and the table
+keeps those its tests have. In tables of likelihood ratio tests, `"F"`
+stands for `"Chi2"`.
+
 For multivariate analyses of variance, from
 [`stats::manova()`](https://rdrr.io/r/stats/manova.html) or from
 [`stats::lm()`](https://rdrr.io/r/stats/lm.html) with several outcomes
@@ -423,6 +458,11 @@ fit to the same data would ignore the design.
 Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of
 profile data. *Psychometrika, 24*(2), 95–112.
 [doi:10.1007/BF02289823](https://doi.org/10.1007/BF02289823)
+
+Halekoh, U., & Højsgaard, S. (2014). A Kenward-Roger approximation and
+parametric bootstrap methods for tests in linear mixed models: The R
+package pbkrtest. *Journal of Statistical Software, 59*(9), 1–32.
+[doi:10.18637/jss.v059.i09](https://doi.org/10.18637/jss.v059.i09)
 
 Huynh, H., & Feldt, L. S. (1976). Estimation of the Box correction for
 degrees of freedom from sample data in randomized block and split-plot
@@ -526,6 +566,21 @@ if (requireNamespace("lme4", quietly = TRUE) &&
   )
   apa_anova(fit_lmer)
 }
+#> # A tibble: 1 × 5
+#>   Effect `*df*~effect~` `*df*~error~` `*F*` `*p*`
+#>   <chr>  <chr>          <chr>         <chr> <chr>
+#> 1 Days   1              17.00         45.85 <.001
+if (requireNamespace("afex", quietly = TRUE)) {
+  fit_mixed <- afex::mixed(
+    Reaction ~ Days + (Days | Subject),
+    data = lme4::sleepstudy,
+    progress = FALSE
+  )
+  apa_anova(fit_mixed)
+}
+#> Contrasts set to contr.sum for the following variables: Subject
+#> Numerical variables NOT centered on 0: Days
+#> If in interactions, interpretation of lower order (e.g., main) effects difficult.
 #> # A tibble: 1 × 5
 #>   Effect `*df*~effect~` `*df*~error~` `*F*` `*p*`
 #>   <chr>  <chr>          <chr>         <chr> <chr>

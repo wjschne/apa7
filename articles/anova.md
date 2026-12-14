@@ -31,7 +31,7 @@ package computes effect sizes and their confidence intervals. The
 workflow is the same as for regression tables:
 
 1.  Fit a model with `aov`, `lm`, one of the `afex` functions
-    (`aov_car`, `aov_ez`, or `aov_4`), or
+    (`aov_car`, `aov_ez`, `aov_4`, or `mixed`), or
     [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html).
 2.  `apa_anova` converts the fit object into a tibble.
 3.  In Quarto and R Markdown documents, the tibble is displayed as an
@@ -46,6 +46,7 @@ workflow is the same as for regression tables:
 | Repeated-measures models with error strata | `aov(y ~ a * b + Error(id / b), data)` |
 | `afex` models | `afex::aov_ez("id", "y", data, between = "a", within = "b")` |
 | Linear mixed models | `lme4::lmer(y ~ a * b + (1 | id), data)`, `lmerTest::lmer(...)` |
+| afex mixed models | `afex::mixed(y ~ a * b + (1 | id), data)` |
 | ANOVA tables | `anova(fit)`, `car::Anova(fit, type = 2)`, `anova(lmerTest_fit)` |
 
 ## Between-Subjects Designs
@@ -1023,6 +1024,72 @@ Generalized linear mixed models
 tests. Use `apa_parameters` for them, as described in the [multilevel
 article](https://wjschne.github.io/apa7/articles/multilevel.md).
 
+### Mixed models fit with afex
+
+[`afex::mixed`](https://rdrr.io/pkg/afex/man/mixed.html) fits the same
+models and tests each effect with its own choice of method. `apa_anova`
+reads the type and method of the tests from the model, so set them when
+fitting it. With afex’s default, Satterthwaite’s approximation
+(`method = "S"`), or with Kenward–Roger’s (`method = "KR"`), the table
+is the same as for lmerTest models:
+
+``` r
+
+fit_obk_mixed <- mixed(
+  value ~ Treatment * Phase + (1 | id),
+  data = d_obk_trials,
+  progress = FALSE
+)
+apa_anova(fit_obk_mixed) |>
+  apa_flextable(note = TRUE)
+```
+
+| Effect | dfeffect | dferror | F | p |
+|----|----|----|----|----|
+| Treatment | 2 |  13.00 |  2.91 |  .09  |
+| Phase | 2 | 218.00 | 36.71 | \<.001 |
+| Treatment × Phase | 4 | 218.00 | 10.33 | \<.001 |
+| Note. F tests of fixed effects are Type III. Denominator degrees of freedom are Satterthwaite approximations ([Satterthwaite,](#ref-satterthwaiteApproximateDistributionEstimates1946)[ ](#ref-satterthwaiteApproximateDistributionEstimates1946)[1946](#ref-satterthwaiteApproximateDistributionEstimates1946)). |  |  |  |  |
+
+Table 26
+
+*F* Tests of Treatment and Phase in a Linear Mixed Model Fit With afex
+
+With likelihood ratio tests (`method = "LRT"`), each effect is tested by
+comparing the model with a model without that effect, and the table
+shows *χ*², its *df*, and *p*. Likelihood ratio tests and parametric
+bootstrap tests (`method = "PB"`, whose note gives the number of
+bootstrap samples) are also the methods afex offers for generalized
+linear mixed models (e.g., `family = binomial`):
+
+``` r
+
+fit_obk_lrt <- mixed(
+  value ~ Treatment * Phase + (1 | id),
+  data = d_obk_trials,
+  method = "LRT",
+  progress = FALSE
+)
+apa_anova(fit_obk_lrt) |>
+  apa_flextable(note = TRUE)
+```
+
+| Effect | df | χ2 | p |
+|----|----|----|----|
+| Treatment | 2 |  5.93 |  .05  |
+| Phase | 2 | 65.02 | \<.001 |
+| Treatment × Phase | 4 | 38.89 | \<.001 |
+| Note. Fixed effects are tested with Type III likelihood ratio tests. |  |  |  |
+
+Table 27
+
+Likelihood Ratio Tests of Treatment and Phase in a Linear Mixed Model
+
+Effect sizes computed from *F* are available only for *F* tests. For
+coefficients and fit statistics, fit the same model with
+[`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html) and use
+`apa_parameters` and `apa_performance`.
+
 ## Customizing ANOVA Tables
 
 ### Notes
@@ -1085,7 +1152,7 @@ tbl_obk
 | Phase             | 1.74     | 22.64   | 0.81 | 19.29\*\*\*  | \<.001 | .21 |
 | Treatment × Phase | 3.48     | 22.64   | 0.81 |  5.43\*\*    |  .004  | .13 |
 
-Table 26
+Table 28
 
 Mixed ANOVA of Treatment and Phase
 
@@ -1134,7 +1201,7 @@ apa_anova(fit_adler) |>
 | Instruction × Expected Ratings |  5,329.69 |   2 | 2,664.84 | 18.25 | \<.001 | .26 |
 | Error                          | 14,890.50 | 102 |   145.99 |       |        |     |
 
-Table 27
+Table 29
 
 Analysis of Variance of Success Ratings Formatted With `apa_flextable`
 
@@ -1198,6 +1265,10 @@ statistics: Measures of effect size for some common research designs.
 Pillai, K. C. S. (1955). Some new test criteria in multivariate
 analysis. *The Annals of Mathematical Statistics*, *26*(1), 117–121.
 <https://doi.org/10.1214/aoms/1177728599>
+
+Satterthwaite, F. E. (1946). An approximate distribution of estimates of
+variance components. *Biometrics Bulletin*, *2*(6), 110–114.
+<https://doi.org/10.2307/3002019>
 
 Steiger, J. H. (2004). Beyond the *F* test: Effect size confidence
 intervals and tests of close fit in the analysis of variance and

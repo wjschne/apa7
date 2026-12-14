@@ -2655,11 +2655,138 @@
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
 <p>The coefficients are changes in log survival time, and the exponentiated coefficients are time ratios (<em>TR</em>). A time ratio above 1 means a longer time to the event, so the signs are the reverse of those of the Cox model: each year of age stretched the time to arrest by about 5%, and each prior conviction shrank it by about 7%. Log(scale) is the log of the Weibull scale parameter. Its test is a test of the exponential model, which has a scale of 1 (a constant hazard). <code>apa_performance</code> and <code>apa_performance_comparison</code> work as for Cox models.</p>
 </div>
-</section></section><section class="section level2"><h2 id="generalized-additive-models">Generalized Additive Models<a class="anchor" aria-label="anchor" href="#generalized-additive-models"></a>
+</section></section><section class="section level2"><h2 id="censored-outcomes-tobit-models">Censored Outcomes (Tobit Models)<a class="anchor" aria-label="anchor" href="#censored-outcomes-tobit-models"></a>
+</h2>
+<p>An outcome is censored when values beyond a limit are recorded as the limit itself, as when a test is too hard for some students (a floor effect) or too easy for others (a ceiling effect). Ordinary regression underestimates effects on such outcomes, because the recorded values pile up at the limit. Tobit models <span class="citation" data-cites="tobinEstimationRelationshipsLimited1958">(<a href="#ref-tobinEstimationRelationshipsLimited1958" role="doc-biblioref">Tobin, 1958</a>)</span>, fit with <code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code>, treat the recorded outcome as a censored version of a latent, uncensored outcome and estimate effects on the latent outcome. The <code>Affairs</code> data set in the AER package <span class="citation" data-cites="fairTheoryExtramaritalAffairs1978">(<a href="#ref-fairTheoryExtramaritalAffairs1978" role="doc-biblioref">Fair, 1978</a>)</span> has the number of extramarital affairs in the past year reported by 601 survey respondents, of whom 451 reported none. Here, the number of affairs, censored below at 0, depends on age, years married, religiousness, and self-rated happiness of the marriage (from 1, very unhappy, to 5, very happy):</p>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"Affairs"</span>, package <span class="op">=</span> <span class="st">"AER"</span><span class="op">)</span></span>
+<span><span class="va">d_affairs</span> <span class="op">&lt;-</span> <span class="va">Affairs</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
+<span>    Age <span class="op">=</span> <span class="va">age</span>,</span>
+<span>    `Years Married` <span class="op">=</span> <span class="va">yearsmarried</span>,</span>
+<span>    Religiousness <span class="op">=</span> <span class="va">religiousness</span>,</span>
+<span>    `Marriage Rating` <span class="op">=</span> <span class="va">rating</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit_tobit</span> <span class="op">&lt;-</span> <span class="fu">AER</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">tobit</a></span><span class="op">(</span></span>
+<span>  <span class="va">affairs</span> <span class="op">~</span> <span class="va">Age</span> <span class="op">+</span> <span class="va">`Years Married`</span> <span class="op">+</span> <span class="va">Religiousness</span> <span class="op">+</span> <span class="va">`Marriage Rating`</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">d_affairs</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_tobit</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Looks like you are using syntactically invalid variable names, quoted in
+  backticks: `Marriage Rating`. This may result in unexpected behaviour.
+  Please rename your variables (e.g., `Marriage.Rating` instead of
+  `Marriage Rating`) and fit the model again.</code></pre>
+</div>
+<div id="tbl-tobit" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tobit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 24</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Tobit Model of the Number of Extramarital Affairs</p>
+</div>
+</figcaption><div aria-describedby="tbl-tobit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-2f069063{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 255, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-98639a1b{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:21.7pt;padding-right:18.7pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-d95336f7{width:2.572in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0a5eb87c{width:1.028in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d74814c1{width:0.845in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2d98f1d8{width:2.572in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f11788a2{width:1.028in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-de9e6a3f{width:0.845in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-97b39891{width:2.572in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-67e09d49{width:1.028in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e908fd88{width:0.845in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9d8c7e25{width:2.572in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-485db162{width:1.028in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5509679f{width:0.845in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-d95336f7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-0a5eb87c"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-d74814c1"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-0a5eb87c"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">z</span></p></th>
+<th class="cl-0a5eb87c"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-2d98f1d8"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9"> 9.08</span></p></td>
+<td class="cl-de9e6a3f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2.66</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9"> 3.42</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-2d98f1d8"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Age</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9">−0.16</span></p></td>
+<td class="cl-de9e6a3f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.08</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9">−2.06</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9"> .04 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-2d98f1d8"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Years</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Married</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9"> 0.54</span></p></td>
+<td class="cl-de9e6a3f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.13</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9"> 4.02</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-2d98f1d8"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Religiousness</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9">−1.72</span></p></td>
+<td class="cl-de9e6a3f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.40</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9">−4.26</span></p></td>
+<td class="cl-f11788a2"><p class="cl-98639a1b"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-97b39891"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Marriage</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Rating</span></p></td>
+<td class="cl-67e09d49"><p class="cl-98639a1b"><span class="cl-cbf2dfd9">−2.27</span></p></td>
+<td class="cl-e908fd88"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.41</span></p></td>
+<td class="cl-67e09d49"><p class="cl-98639a1b"><span class="cl-cbf2dfd9">−5.56</span></p></td>
+<td class="cl-67e09d49"><p class="cl-98639a1b"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="5" class="cl-9d8c7e25"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Estimates</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">from</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">a</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Tobit</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><a href="#ref-tobinEstimationRelationshipsLimited1958"><span class="cl-2f069063">Tobin,</span></a><a href="#ref-tobinEstimationRelationshipsLimited1958"><span class="cl-2f069063"> </span></a><a href="#ref-tobinEstimationRelationshipsLimited1958"><span class="cl-2f069063">1958</span></a><span class="cl-cbf2dfd9">)</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Coefficients</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">effects</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">on</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">latent,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">uncensored</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">outcome.</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">N</span><span class="cl-cbf2dfd9"> = 601,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">which</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">451</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">were</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">left-censored</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">at</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">0.</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>The coefficients are effects on the latent outcome, not on the recorded number of affairs, and the note gives the number of censored observations. Set <code>left</code> and <code>right</code> in <code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code> for other limits (e.g., <code>right = 40</code> for a 40-item test), and the note counts the observations censored at each. <code>apa_performance</code> shows Nagelkerke’s <em>R</em><sup>2</sup>, the residual <em>SD</em> of the latent outcome (<em>σ</em><sub><em>e</em></sub>), and <em>AIC</em>, and lists of Tobit models are compared with likelihood ratio tests. Tobit models fit with <code><a href="https://rdrr.io/pkg/censReg/man/censReg.html" class="external-link">censReg::censReg</a></code> or with <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm</a></code> and the <code><a href="https://rdrr.io/pkg/VGAM/man/tobit.html" class="external-link">VGAM::tobit</a></code> family get the same tables, but compare models fit with <code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code>:</p>
+</div>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="va">fit_tobit</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-tobit-performance" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tobit-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 25</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Fit of the Tobit Model of Extramarital Affairs</p>
+</div>
+</figcaption><div aria-describedby="tbl-tobit-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-c9730fb2{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:-0.84pt;}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-3b3c7dd8{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:-0.84pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-c2eaae04{width:2.363in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-027631b0{width:1.506in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3419cf79{width:2.631in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9a3d4ebb{width:2.363in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fb3b3b7f{width:1.506in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e3ee0dd2{width:2.631in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-c2eaae04"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-c9730fb2">Nagelkerke</span></p></th>
+<th class="cl-027631b0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">σ</span><span class="cl-3b3c7dd8">e</span></p></th>
+<th class="cl-3419cf79"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">AIC</span></p></th>
+</tr></thead>
+<tbody><tr style="overflow-wrap:break-word;">
+<td class="cl-9a3d4ebb"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">.13</span></p></td>
+<td class="cl-fb3b3b7f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">8.27</span></p></td>
+<td class="cl-e3ee0dd2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1,424.81</span></p></td>
+</tr></tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section><section class="section level2"><h2 id="generalized-additive-models">Generalized Additive Models<a class="anchor" aria-label="anchor" href="#generalized-additive-models"></a>
 </h2>
 <p>Generalized additive models (GAMs), fit with <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code>, let a predictor’s effect be a smooth curve instead of a straight line. The <code>Wong</code> data set in the carData package <span class="citation" data-cites="wongMathematicalModelsCognitive2001">(<a href="#ref-wongMathematicalModelsCognitive2001" role="doc-biblioref">Wong et al., 2001</a>)</span> has the performance IQ of 200 patients tested after they woke from a coma caused by a traumatic brain injury, with the number of days in the coma and the number of days between waking and testing. Some patients were tested more than once, so only each patient’s first test is kept. Here, performance IQ depends on smooth functions of the length of the coma and the time since waking:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_coma</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Wong.html" class="external-link">Wong</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">days</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -2679,7 +2806,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-gam" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gam-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 24</p>
+<p>Table 26</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Generalized Additive Model of Performance IQ After a Coma</p>
@@ -2758,11 +2885,11 @@
 </div>
 <p><code>apa_performance</code> gives the adjusted <em>R</em><sup>2</sup> and the percentage of the deviance explained:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="va">fit_gam</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-gam-performance" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gam-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 25</p>
+<p>Table 27</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Fit of the Generalized Additive Model</p>
@@ -2796,7 +2923,7 @@
 </h2>
 <p>A few unusual cases can pull an ordinary regression line toward them. Robust regression gives each case a weight from 0 to 1 that shrinks as its residual grows, so that cases far from the rest have little influence. The <code>Davis</code> data set in the carData package, from a study of body image <span class="citation" data-cites="davisBodyImageWeight1990">(<a href="#ref-davisBodyImageWeight1990" role="doc-biblioref">Davis, 1990</a>)</span>, has the measured and self-reported weights (in kilograms) of 183 men and women who exercise regularly. One woman’s measured weight is a data entry error: her weight and height were swapped, so her measured weight is 166 kg, though she reported 56 kg. Here, reported weight depends on measured weight and sex, fit by ordinary least squares (OLS) and by MM-estimation with <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_weight</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Davis.html" class="external-link">Davis</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    `Reported Weight` <span class="op">=</span> <span class="va">repwt</span>,</span>
@@ -2813,7 +2940,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>row_title_column <span class="op">=</span> <span class="va">Model</span>, note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-robust" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-robust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 26</p>
+<p>Table 28</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Ordinary and Robust Regressions of Reported Weight on Measured Weight and Sex</p>
@@ -2924,7 +3051,7 @@
 </h2>
 <p>Ordinary regression models the mean of the outcome. Quantile regression (<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq</a></code>) models a quantile instead, such as the median, which is less affected by outliers, or the lower and upper quartiles, which show whether predictors matter more for low or high scorers. Here, self-reported ACT scores in the <code>sat.act</code> data set <span class="citation" data-cites="revellePsychProceduresPsychological2026">(<a href="#ref-revellePsychProceduresPsychological2026" role="doc-biblioref">Revelle, 2026</a>)</span> depend on education (from 0, less than 12 years, to 5, a graduate degree) and gender, at the 25th, 50th, and 75th percentiles (<code>tau = c(.25, .5, .75)</code>):</p>
 <div class="cell FigureWithoutNote" data-apa7-width="landscape" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_act</span> <span class="op">&lt;-</span> <span class="va">sat.act</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    <span class="va">ACT</span>,</span>
@@ -2945,7 +3072,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-quantile" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-quantile-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 27</p>
+<p>Table 29</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Quantile Regressions of ACT Scores on Education and Gender</p>
@@ -3046,11 +3173,11 @@
 <p>Standard errors are Hendricks–Koenker sandwich estimates (<code>se = "nid"</code>), which allow the variability of the errors to differ across cases. Use <code>se = "iid"</code> for estimates that assume the same variability for every case, <code>se = "ker"</code> for Powell kernel estimates, or <code>se = "boot"</code> for bootstrap estimates. The note names the kind of standard errors.</p>
 <p><code>apa_performance</code> gives the Koenker–Machado <em>R</em><sup>1</sup> of each quantile, the quantile regression counterpart of <em>R</em><sup>2</sup> (usually smaller), and <em>AIC</em>:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="va">fit_quantiles</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-quantile-performance" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-quantile-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 28</p>
+<p>Table 30</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Fit of the Quantile Regressions of ACT Scores</p>
@@ -3093,7 +3220,7 @@
 <p>Lists of models of the same quantile are compared by <em>R</em><sup>1</sup>, <em>AIC</em>, and Wald <em>F</em> tests of the added coefficients (from <code><a href="https://rdrr.io/pkg/quantreg/man/anova.rq.html" class="external-link">quantreg::anova.rq()</a></code>, with the same kind of standard errors as the table). The first model is tested against a model with only a constant:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  `Model 1` <span class="op">=</span> <span class="fu">quantreg</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">rq</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">Education</span>, tau <span class="op">=</span> <span class="fl">.5</span>, data <span class="op">=</span> <span class="va">d_act</span><span class="op">)</span>,</span>
 <span>  `Model 2` <span class="op">=</span> <span class="fu">quantreg</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">rq</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">Education</span> <span class="op">+</span> <span class="va">Gender</span>, tau <span class="op">=</span> <span class="fl">.5</span>, data <span class="op">=</span> <span class="va">d_act</span><span class="op">)</span></span>
@@ -3103,7 +3230,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-quantile-list" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-quantile-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 29</p>
+<p>Table 31</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Median Regressions of ACT Scores</p>
@@ -3256,7 +3383,7 @@
 </h2>
 <p><code>apa_parameters</code> makes tables of Bayesian regression models fit with rstanarm or brms. Each coefficient’s posterior median is shown with its 95% equal-tailed credible interval (CrI) and its probability of direction (<em>pd</em>), the proportion of the posterior that has the sign of the median:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_bayes</span> <span class="op">&lt;-</span> <span class="fu">rstanarm</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glm.html" class="external-link">stan_glm</a></span><span class="op">(</span></span>
 <span>  <span class="va">ACT</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">SATV</span> <span class="op">+</span> <span class="va">SATQ</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">d</span>,</span>
@@ -3269,7 +3396,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-bayes" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bayes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 30</p>
+<p>Table 32</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Bayesian Regression of ACT Scores</p>
@@ -3324,7 +3451,7 @@
 </div>
 <p>For Bayesian mixed models, the random effects are shown below the fixed effects as for lme4 models, each standard deviation and correlation with its posterior median and credible interval:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_bayes_slopes</span> <span class="op">&lt;-</span> <span class="fu">rstanarm</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_glmer</a></span><span class="op">(</span></span>
 <span>  <span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="op">(</span><span class="va">Days</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>,</span>
 <span>  data <span class="op">=</span> <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span>,</span>
@@ -3337,7 +3464,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-bayes-mixed" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bayes-mixed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 31</p>
+<p>Table 33</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Bayesian Mixed Model of Reaction Times Over Days of Sleep Deprivation</p>
@@ -3421,7 +3548,7 @@
 <p><code>apa_performance_comparison</code> compares Bayesian models without tests. Each model’s difference in ELPD from the best model (ΔELPD, 0 for the best model) is shown with its standard error, from <code><a href="https://mc-stan.org/loo/reference/loo_compare.html" class="external-link">loo::loo_compare</a></code>. A difference several times its standard error favors the best model:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_bayes_intercepts</span> <span class="op">&lt;-</span> <span class="fu">rstanarm</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_glmer</a></span><span class="op">(</span></span>
 <span>  <span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>,</span>
 <span>  data <span class="op">=</span> <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span>,</span>
@@ -3439,7 +3566,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-bayes-comparison" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bayes-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 32</p>
+<p>Table 34</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Comparison of Bayesian Mixed Models of Reaction Times</p>
@@ -3483,7 +3610,7 @@
 </h2>
 <p>Data from complex surveys (e.g., national studies of students and schools such as ECLS, NAEP, and HSLS) come with strata, clusters, and sampling weights. Ordinary regression ignores the design and usually understates the standard errors. The survey package fits survey-weighted models (<code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm</a></code>) whose standard errors come from the design <span class="citation" data-cites="lumleyAnalysisComplexSurvey2004">(<a href="#ref-lumleyAnalysisComplexSurvey2004" role="doc-biblioref">Lumley, 2004</a>)</span>. The <code>apistrat</code> data in the survey package are a stratified sample of 200 California schools, sampled separately from elementary, middle, and high schools. Does a school’s Academic Performance Index (API) depend on the percentages of English language learners and of students eligible for subsidized meals?</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">api</span>, package <span class="op">=</span> <span class="st">"survey"</span><span class="op">)</span></span>
 <span><span class="va">design_schools</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">svydesign</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="op">~</span><span class="fl">1</span>,</span>
@@ -3500,7 +3627,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-survey" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-survey-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 33</p>
+<p>Table 35</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Survey-Weighted Regression of School Academic Performance</p>
@@ -3553,7 +3680,7 @@
 </div>
 <p>Survey-weighted models have no likelihood, so <code>apa_performance</code> gives the weighted <em>R</em><sup>2</sup> (Nagelkerke’s pseudo-<em>R</em><sup>2</sup> for binomial and Poisson models) and the design-based <em>AIC</em>, and lists of models are compared with design-based Wald <em>F</em> tests of the terms each model adds:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_survey_ell</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm</a></span><span class="op">(</span><span class="va">api00</span> <span class="op">~</span> <span class="va">ell</span>, design <span class="op">=</span> <span class="va">design_schools</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>`Model 1` <span class="op">=</span> <span class="va">fit_survey_ell</span>, `Model 2` <span class="op">=</span> <span class="va">fit_survey</span><span class="op">)</span>,</span>
@@ -3562,7 +3689,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-survey-list" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-survey-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 34</p>
+<p>Table 36</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Hierarchical Survey-Weighted Regression of School Academic Performance</p>
@@ -3703,7 +3830,7 @@
 <p>A coefficient table shows a separate row for each level of a factor. To test whether a factor matters as a whole (e.g., school type, with elementary, middle, and high schools), <code>apa_anova</code> gives a design-based Wald <em>F</em> test of each term, on the design’s degrees of freedom:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_survey_type</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm</a></span><span class="op">(</span><span class="va">api00</span> <span class="op">~</span> <span class="va">ell</span> <span class="op">+</span> <span class="va">meals</span> <span class="op">+</span> <span class="va">stype</span>, design <span class="op">=</span> <span class="va">design_schools</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit_survey_type</span>,</span>
@@ -3714,14 +3841,9 @@
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Registered S3 method overwritten by 'car':
-  method           from
-  na.action.merMod lme4</code></pre>
-</div>
 <div id="tbl-survey-anova" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-survey-anova-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 35</p>
+<p>Table 37</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Design-Based Tests of the Predictors of School Academic Performance</p>
@@ -3773,7 +3895,7 @@
 <p>Ordinal outcomes, such as rating-scale items or categories of a percentage, are fit with <code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr</a></code>. The coefficients are shown with cumulative odds ratios and the thresholds, as for ordinal models without weights. Here, schools are grouped by the percentage of students eligible for subsidized meals:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">design_schools</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span></span>
 <span>  <span class="va">design_schools</span>,</span>
 <span>  meals_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">meals</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">25</span>, <span class="fl">50</span>, <span class="fl">75</span>, <span class="fl">100</span><span class="op">)</span>, include.lowest <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -3786,7 +3908,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-survey-ordinal" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-survey-ordinal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 36</p>
+<p>Table 38</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Survey-Weighted Ordinal Regression of the Percentage of Students Eligible for Subsidized Meals</p>
@@ -3861,7 +3983,7 @@
 </h2>
 <p>When data are missing, deleting incomplete cases wastes information and can bias the estimates. Multiple imputation fills in each missing value several times, analyzes each completed data set, and pools the results with Rubin’s rules <span class="citation" data-cites="rubinMultipleImputationNonresponse1987">(<a href="#ref-rubinMultipleImputationNonresponse1987" role="doc-biblioref">Rubin, 1987</a>)</span>. The <code>nhanes2</code> data in the mice package <span class="citation" data-cites="vanbuurenMiceMultivariateImputation2011">(<a href="#ref-vanbuurenMiceMultivariateImputation2011" role="doc-biblioref">van Buuren &amp; Groothuis-Oudshoorn, 2011</a>)</span> have 25 adults’ age group, body mass index, hypertension, and cholesterol, with 27 values missing. Here, each missing value is imputed 20 times, cholesterol is regressed on age group and body mass index in each completed data set (<code>with(imp, lm(...))</code>), and <code>apa_parameters</code> pools the coefficients:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">imp_nhanes</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="fu">mice</span><span class="fu">::</span><span class="va"><a href="https://amices.org/mice/reference/nhanes2.html" class="external-link">nhanes2</a></span>, m <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">labels_nhanes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>age <span class="op">=</span> <span class="st">"Age"</span>, bmi <span class="op">=</span> <span class="st">"Body mass index"</span>, chl <span class="op">=</span> <span class="st">"Cholesterol"</span><span class="op">)</span></span>
 <span><span class="va">fit_mice</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">imp_nhanes</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">chl</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">bmi</span><span class="op">)</span><span class="op">)</span></span>
@@ -3869,7 +3991,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-mice" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mice-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 37</p>
+<p>Table 39</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Regression of Cholesterol on Age and Body Mass Index, Pooled Across 20 Imputed Data Sets</p>
@@ -3934,7 +4056,7 @@
 </div>
 <p><code>apa_performance</code> gives <em>R</em><sup>2</sup> and adjusted <em>R</em><sup>2</sup> pooled across the imputed data sets <span class="citation" data-cites="harelEstimationR2Adjusted2009">(<a href="#ref-harelEstimationR2Adjusted2009" role="doc-biblioref">Harel, 2009</a>)</span>. Lists of models are compared with pooled Wald <em>F</em> tests of the terms each model adds <span class="citation" data-cites="liLargesampleSignificanceLevels1991">(<a href="#ref-liLargesampleSignificanceLevels1991" role="doc-biblioref">Li et al., 1991</a>)</span>, from <code><a href="https://amices.org/mice/reference/D1.html" class="external-link">mice::D1()</a></code>:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_mice_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">imp_nhanes</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">chl</span> <span class="op">~</span> <span class="va">age</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>`Model 1` <span class="op">=</span> <span class="va">fit_mice_age</span>, `Model 2` <span class="op">=</span> <span class="va">fit_mice</span><span class="op">)</span>,</span>
@@ -3943,7 +4065,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-mice-list" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mice-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 38</p>
+<p>Table 40</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Hierarchical Regression of Cholesterol, Pooled Across 20 Imputed Data Sets</p>
@@ -4108,7 +4230,7 @@
 </h3>
 <p>An instrument changes the predictor but affects the outcome only through it. <span class="citation" data-cites="cardUsingGeographicVariation1995">Card (<a href="#ref-cardUsingGeographicVariation1995" role="doc-biblioref">1995</a>)</span> used growing up near a four-year college as an instrument for years of education, to estimate the return to schooling for young men in the 1976 wave of the National Longitudinal Survey of Young Men. The <code>SchoolingReturns</code> data in the ivreg package are his data. Two-stage least squares regression (<code><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg::ivreg</a></code>) puts the predictors before the <code>|</code> and the instruments after it (the exogenous predictors are their own instruments):</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"SchoolingReturns"</span>, package <span class="op">=</span> <span class="st">"ivreg"</span><span class="op">)</span></span>
 <span><span class="va">labels_iv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  education <span class="op">=</span> <span class="st">"Education (years)"</span>,</span>
@@ -4121,12 +4243,27 @@
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">wage</span><span class="op">)</span> <span class="op">~</span> <span class="va">education</span> <span class="op">+</span> <span class="va">experience</span> <span class="op">+</span> <span class="va">smsa</span> <span class="op">+</span> <span class="va">south</span> <span class="op">|</span></span>
 <span>    <span class="va">nearcollege</span> <span class="op">+</span> <span class="va">experience</span> <span class="op">+</span> <span class="va">smsa</span> <span class="op">+</span> <span class="va">south</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">SchoolingReturns</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_iv</span>, labels <span class="op">=</span> <span class="va">labels_iv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Registered S3 methods overwritten by 'ivreg':
+  method              from
+  anova.ivreg         AER
+  hatvalues.ivreg     AER
+  model.matrix.ivreg  AER
+  predict.ivreg       AER
+  print.ivreg         AER
+  print.summary.ivreg AER
+  summary.ivreg       AER
+  terms.ivreg         AER
+  update.ivreg        AER
+  vcov.ivreg          AER </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_iv</span>, labels <span class="op">=</span> <span class="va">labels_iv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-iv" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-iv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 39</p>
+<p>Table 41</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Two-Stage Least Squares Regression of Log Wages on Education</p>
@@ -4192,12 +4329,12 @@
 <p>The note names the instrumented predictor and its instrument. Robust standard errors can be requested with <code>vcov</code> (e.g., <code>vcov = "HC1"</code>). <em>R</em><sup>2</sup> does not measure the fit of an instrumental-variable model, so <code>apa_performance</code> gives the tests of the instruments instead: the first-stage <em>F</em> test of the instrument (a small <em>F</em> means a weak instrument, whose estimates are unreliable), the Wu–Hausman test of whether education is endogenous (if it is not, ordinary regression would do), and, when there are more instruments than instrumented predictors, Sargan’s test of the overidentifying restrictions.</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="va">fit_iv</span>, labels <span class="op">=</span> <span class="va">labels_iv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-iv-tests" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-iv-tests-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 40</p>
+<p>Table 42</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Tests of the Instrument</p>
@@ -4239,12 +4376,12 @@
 <p>Many papers also show the first stage, the regression of the instrumented predictor on the instrument and the other predictors, from which readers can judge the strength of the instrument:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_iv</span>, stage <span class="op">=</span> <span class="st">"first"</span>, labels <span class="op">=</span> <span class="va">labels_iv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-iv-first" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-iv-first-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 41</p>
+<p>Table 43</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>First-Stage Regression of Education</p>
@@ -4320,7 +4457,7 @@
 </h3>
 <p>Fixed effects remove everything that differs between groups (e.g., schools) and stays the same within them. In the Tennessee class-size experiment (Project STAR), students and teachers were randomly assigned to small classes, regular classes, or regular classes with a teacher’s aide within each school. The <code>STAR</code> data in the AER package have the kindergarten reading scores. With school fixed effects (<code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols</a></code>, with the fixed effects after the <code>|</code>), class types are compared within schools, as they were assigned. Students in the same school are not independent, so the standard errors are clustered by school:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"STAR"</span>, package <span class="op">=</span> <span class="st">"AER"</span><span class="op">)</span></span>
 <span><span class="va">labels_star</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  stark <span class="op">=</span> <span class="st">"Class type"</span>,</span>
@@ -4336,7 +4473,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-fixest" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fixest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 42</p>
+<p>Table 44</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Fixed-Effects Regression of Kindergarten Reading Scores on Class Type</p>
@@ -4388,7 +4525,7 @@
 <p>The fixed effects have no rows. The note names them with their numbers of levels and says how the standard errors were computed. <code>apa_performance</code> gives <em>R</em><sup>2</sup> and the within <em>R</em><sup>2</sup>, the variance within schools explained by the predictors. Lists of models with the same fixed effects are compared with Wald <em>F</em> tests from <code><a href="https://lrberge.github.io/fixest/reference/wald.html" class="external-link">fixest::wald()</a></code>, and the first model is tested against a model with only the fixed effects:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">star_complete</span> <span class="op">&lt;-</span> <span class="va">STAR</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">STAR</span><span class="op">$</span><span class="va">experiencek</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">fit_fe_class</span> <span class="op">&lt;-</span> <span class="fu">fixest</span><span class="fu">::</span><span class="fu"><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols</a></span><span class="op">(</span></span>
 <span>  <span class="va">readk</span> <span class="op">~</span> <span class="va">stark</span> <span class="op">|</span> <span class="va">schoolidk</span>,</span>
@@ -4407,7 +4544,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-fixest-list" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fixest-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 43</p>
+<p>Table 45</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Hierarchical Fixed-Effects Regression of Kindergarten Reading Scores</p>
@@ -4556,16 +4693,211 @@
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
 <p>Several estimations from one fixest call, such as <code>fixest::feols(readk ~ csw(stark, experiencek) | schoolidk, data = STAR)</code> for the two models above, or several outcomes (<code>c(readk, mathk) ~ stark</code>) or samples (<code>split = ~gender</code>), can be given to <code>apa_parameters</code> directly: they are shown as a list of models named for what differs, and only models that differ in their predictors are compared with tests. Generalized linear models with fixed effects (<code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::feglm</a></code> and <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::fepois</a></code>) get exponentiated coefficients (<em>OR</em> or <em>IRR</em>), and models with an instrument part (<code>y ~ x | fe | endogenous ~ instruments</code>) are described and tested like <code>ivreg</code> models.</p>
 </div>
+</section><section class="level2"><h3 id="robust-and-clustered-standard-errors">Robust and clustered standard errors<a class="anchor" aria-label="anchor" href="#robust-and-clustered-standard-errors"></a>
+</h3>
+<p><code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust</a></code> fits linear models with robust standard errors: heteroskedasticity-consistent (HC2) by default, and cluster-robust (CR2) when <code>clusters</code> is given. CR2 standard errors, with Bell–McCaffrey degrees of freedom for each coefficient, work well even with few clusters <span class="citation" data-cites="pustejovskySmallsampleMethodsClusterrobust2018">(<a href="#ref-pustejovskySmallsampleMethodsClusterrobust2018" role="doc-biblioref">Pustejovsky &amp; Tipton, 2018</a>)</span>, which is why they are common in analyses of cluster-randomized trials. Here the Project STAR models are fit without fixed effects, with standard errors clustered by school:</p>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb54"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_robust_class</span> <span class="op">&lt;-</span> <span class="fu">estimatr</span><span class="fu">::</span><span class="fu"><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">lm_robust</a></span><span class="op">(</span></span>
+<span>  <span class="va">readk</span> <span class="op">~</span> <span class="va">stark</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">star_complete</span>,</span>
+<span>  clusters <span class="op">=</span> <span class="va">schoolidk</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fit_robust_teacher</span> <span class="op">&lt;-</span> <span class="fu">estimatr</span><span class="fu">::</span><span class="fu"><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">lm_robust</a></span><span class="op">(</span></span>
+<span>  <span class="va">readk</span> <span class="op">~</span> <span class="va">stark</span> <span class="op">+</span> <span class="va">experiencek</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">star_complete</span>,</span>
+<span>  clusters <span class="op">=</span> <span class="va">schoolidk</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>`Model 1` <span class="op">=</span> <span class="va">fit_robust_class</span>, `Model 2` <span class="op">=</span> <span class="va">fit_robust_teacher</span><span class="op">)</span>,</span>
+<span>  labels <span class="op">=</span> <span class="va">labels_star</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-lm-robust" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-robust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 46</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Regression of Kindergarten Reading Scores on Class Type With Cluster-Robust Standard Errors</p>
+</div>
+</figcaption><div aria-describedby="tbl-lm-robust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-2f069063{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 255, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-bc23095f{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:5.2pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-398556ee{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:5pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-2e306425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:4.8pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-e6f80e2a{width:0.769in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-71211886{width:2.285in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6f0d6470{width:0.85in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-787b7d0b{width:0.46in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bc01fd93{width:0.36in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b1e8f25f{width:0.658in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a67c2134{width:0.559in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d9f9a880{width:0.769in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4ad18e25{width:2.285in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ddabf661{width:0.85in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-825b0f51{width:0.46in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fc595d93{width:0.36in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a5493311{width:0.658in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-522d5f01{width:0.559in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-09e55385{width:0.559in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7140984c{width:0.769in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a58001c9{width:2.285in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5c38fa95{width:0.85in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-32b5ed41{width:0.46in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-69b3e6fa{width:0.36in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1f8d3426{width:0.658in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-716d755f{width:0.559in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-abeb3978{width:0.559in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-116e3fd7{width:0.769in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4b988e8e{width:2.285in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-46ae560d{width:0.85in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-00ed37b1{width:0.46in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0d982aba{width:0.36in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-024783cd{width:0.658in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-76d55942{width:0.559in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-e6f80e2a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Model</span></p></th>
+<th class="cl-71211886"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-6f0d6470"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-787b7d0b"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-bc01fd93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">β</span></p></th>
+<th class="cl-b1e8f25f"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">t</span></p></th>
+<th class="cl-a67c2134"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">df</span></p></th>
+<th class="cl-a67c2134"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">1</span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">434.73    </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2.03</span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9">213.78</span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">64.66</span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Class</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">type–Small</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">  5.82    </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.85</span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.08</span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9">  3.14</span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">69.09</span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"> .003</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Class</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">type–Regular+aide</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">  0.75    </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.55</span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.01</span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9">  0.48</span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">69.49</span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"> .63 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">   .01    </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-a9d4540c">F</span><span class="cl-cbf2dfd9">(2,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">78)</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">  5.62</span><span class="cl-fe4be2bd">**</span><span class="cl-cbf2dfd9">   </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">2</span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">428.97    </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2.43</span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9">176.34</span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">51.72</span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Class</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">type–Small</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">  5.86    </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.88</span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.08</span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9">  3.13</span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">69.05</span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"> .003</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Class</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">type–Regular+aide</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">  0.28    </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.59</span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.00</span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9">  0.18</span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">69.52</span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"> .86 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Teacher</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">experience</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(years)</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">  0.64    </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.18</span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.12</span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9">  3.50</span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">47.07</span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"> .001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">   .02    </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9f9a880"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-4ad18e25"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Δ</span><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span></p></td>
+<td class="cl-ddabf661"><p class="cl-bc23095f"><span class="cl-cbf2dfd9">   .01    </span></p></td>
+<td class="cl-825b0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fc595d93"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a5493311"><p class="cl-398556ee"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-522d5f01"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-09e55385"><p class="cl-2e306425"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-7140984c"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a58001c9"><p class="cl-8d7f0425"><span class="cl-a9d4540c">F</span><span class="cl-cbf2dfd9">(1,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">78)</span></p></td>
+<td class="cl-5c38fa95"><p class="cl-bc23095f"><span class="cl-cbf2dfd9"> 12.25</span><span class="cl-fe4be2bd">***</span></p></td>
+<td class="cl-32b5ed41"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-69b3e6fa"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-1f8d3426"><p class="cl-398556ee"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-716d755f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-abeb3978"><p class="cl-2e306425"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="8" class="cl-116e3fd7"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Standard</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">errors</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">cluster-robust</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(CR2),</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">clustered</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">by</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">school</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(79</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">clusters).</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">t</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">tests</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">have</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Bell–McCaffrey</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">degrees</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">freedom</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><a href="#ref-pustejovskySmallsampleMethodsClusterrobust2018"><span class="cl-2f069063">Pustejovsky</span></a><a href="#ref-pustejovskySmallsampleMethodsClusterrobust2018"><span class="cl-2f069063"> </span></a><a href="#ref-pustejovskySmallsampleMethodsClusterrobust2018"><span class="cl-2f069063">&amp;</span></a><a href="#ref-pustejovskySmallsampleMethodsClusterrobust2018"><span class="cl-2f069063"> </span></a><a href="#ref-pustejovskySmallsampleMethodsClusterrobust2018"><span class="cl-2f069063">Tipton,</span></a><a href="#ref-pustejovskySmallsampleMethodsClusterrobust2018"><span class="cl-2f069063"> </span></a><a href="#ref-pustejovskySmallsampleMethodsClusterrobust2018"><span class="cl-2f069063">2018</span></a><span class="cl-cbf2dfd9">)</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">N</span><span class="cl-cbf2dfd9"> = 5,769.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">β = standardized</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">coefficient;</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Δ</span><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-cbf2dfd9"> = change</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">in</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span><span class="cl-cbf2dfd9">;</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">F</span><span class="cl-cbf2dfd9"> = Wald</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">test</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">change</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">in</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">fit</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">from</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">previous</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(for</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">first</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">model,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">from</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">a</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">with</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">only</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">a</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">constant).</span><span class="cl-cbf2dfd9"> </span><span class="cl-fe4be2bd">* </span><span class="cl-a9d4540c">p</span><span class="cl-cbf2dfd9"> ≤ .05.</span><span class="cl-cbf2dfd9"> </span><span class="cl-fe4be2bd">** </span><span class="cl-a9d4540c">p</span><span class="cl-cbf2dfd9"> ≤ .01.</span><span class="cl-cbf2dfd9"> </span><span class="cl-fe4be2bd">*** </span><span class="cl-a9d4540c">p</span><span class="cl-cbf2dfd9"> ≤ .001.</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>Each coefficient has its own degrees of freedom, so they are shown in a <em>df</em> column, and the note says how the standard errors were computed and names the clusters. The change in <em>R</em><sup>2</sup> is tested with a robust Wald <em>F</em> test of the added coefficients, with the number of clusters minus 1 as its denominator degrees of freedom. The type of standard errors is set when fitting the model (e.g., <code>se_type = "HC3"</code>, or <code>se_type = "stata"</code> for the CR1 standard errors of Stata), and the note follows it. Absorbed fixed effects (<code>fixed_effects = ~schoolidk</code>) and weights are named in the note, too.</p>
+</div>
 </section></section><section class="section level2"><h2 id="collinearity">Collinearity<a class="anchor" aria-label="anchor" href="#collinearity"></a>
 </h2>
 <p><code>apa_collinearity</code> reports the variance inflation factor (<em>VIF</em>) and tolerance of each predictor, as computed by <code><a href="https://easystats.github.io/performance/reference/check_collinearity.html" class="external-link">performance::check_collinearity</a></code>. In the third ACT model above, the two SAT scores are correlated, but not enough to inflate their standard errors much:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_collinearity.html">apa_collinearity</a></span><span class="op">(</span><span class="va">lm3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-collinearity" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-collinearity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 44</p>
+<p>Table 47</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Collinearity Diagnostics of the Full Model of ACT Scores</p>
@@ -4625,13 +4957,13 @@
 <p>Education has more than 1 degree of freedom, so its <em>VIF</em> is the generalized <em>VIF</em>, and the note says so. Add <code>"SE_factor"</code> to <code>columns</code> for <em>VIF</em><sup>1/(2<em>df</em>)</sup>, which can be compared across terms with different degrees of freedom. To bold large <em>VIF</em>s, set <code>flag</code> to your cutoff (e.g., <code>flag = 5</code> or <code>flag = 10</code>). In models with interactions, the <em>VIF</em>s of the interaction and its components are high in part because product terms are correlated with their components, and the note explains that this does not affect the test of the interaction.</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">SATV</span> <span class="op">*</span> <span class="va">SATQ</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_collinearity.html">apa_collinearity</a></span><span class="op">(</span>flag <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-collinearity-interaction" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-collinearity-interaction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 45</p>
+<p>Table 48</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Collinearity Diagnostics With an Uncentered Interaction</p>
@@ -4679,13 +5011,13 @@
 <p>With centered predictors, these <em>VIF</em>s are small, and the note leaves this out.</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">SATV</span> <span class="op">*</span> <span class="va">SATQ</span>, data <span class="op">=</span> <span class="fu">datawizard</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/datawizard/reference/center.html" class="external-link">center</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_collinearity.html">apa_collinearity</a></span><span class="op">(</span>flag <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-collinearity-centered" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-collinearity-centered-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 46</p>
+<p>Table 49</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Collinearity Diagnostics With a Centered Interaction</p>
@@ -4733,7 +5065,7 @@
 </h2>
 <p>A regression table often needs a note that defines its symbols and explains its stars. <code>apa_parameters</code> records how each table was made, and <code>apa_note</code> turns that record into note text. For the hierarchical regression above, the note defines the standardized coefficient, the change in <em>R</em><sup>2</sup>, and the <em>F</em> tests, and it explains the stars:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_lm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">lm1</span>, <span class="va">lm2</span>, <span class="va">lm3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_lm</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -4742,7 +5074,7 @@
 </div>
 <p>The note changes with the table. With robust standard errors (<code>vcov</code>) and confidence intervals, it says which standard errors were used and defines CI:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
 <span>  <span class="va">lm3</span>,</span>
 <span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"CI"</span>, <span class="st">"t"</span>, <span class="st">"df_error"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
@@ -4755,7 +5087,7 @@
 </div>
 <p>For logistic regression, it defines the odds ratio. For count models, it defines the incidence rate ratio, and for ordinal models, it says that thresholds are not tested. For mixed models (<code>lme4</code>), it gives the method used to approximate the degrees of freedom of the <em>t</em> tests (Kenward–Roger by default).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">glm1</span>, starred <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -4764,16 +5096,16 @@
 </div>
 <p>The text is in markdown and does not start with “<em>Note</em>.” because apaquarto adds that. With <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>, use <code>apa_note</code> in the <code>apa-note</code> chunk option with <code>!expr</code>. Chunk options are evaluated before the chunk runs, so make the table in an earlier chunk (as <code>tbl_lm</code> was made above) and display it in the chunk with the note. Write it as <code><a href="../reference/apa_note.html">apa7::apa_note</a></code>, because in documents with cached chunks, chunk options can be evaluated before <code><a href="https://github.com/wjschne/apa7" class="external-link">library(apa7)</a></code> takes effect:</p>
 <div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb59"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-lm-note</span></span>
-<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
-<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Hierarchical Regression Predicting ACT Scores</span></span>
-<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_lm)</span></span>
-<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>tbl_lm</span>
-<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-lm-note</span></span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Hierarchical Regression Predicting ACT Scores</span></span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_lm)</span></span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>tbl_lm</span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <div id="tbl-lm-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="58cec7ca">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 47</p>
+<p>Table 50</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Hierarchical Regression Predicting ACT Scores</p>
@@ -5128,12 +5460,12 @@
 </div>
 <p>Without apaquarto (e.g., in a plain Quarto or R Markdown document, or a table saved to Word with <code><a href="https://davidgohel.github.io/flextable/reference/save_as_docx.html" class="external-link">flextable::save_as_docx</a></code>), <code>apa_flextable</code> can put the note below the table itself. With <code>note = TRUE</code>, it uses the note from <code>apa_note</code>; a character string is used as the note instead. The note is added after the column widths are set, so a long note does not stretch the table.</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb60"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">glm1</span>, starred <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-lm-flextable-note" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-flextable-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 48</p>
+<p>Table 51</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Logistic Regression With a Generated Note</p>
@@ -5198,7 +5530,7 @@
 </div>
 <p>The definitions come from the <code>abbreviation</code> slot of each column’s format, so any column with a definition is defined in the note. Symbols such as <em>SE</em> and <em>t</em> have no definition by default. To add one, or to reword a definition, change the slot in the <code>column_formats</code> passed to <code>apa_parameters</code> (or set it for every table with <code>apa7_defaults(column_formats = cf)</code>):</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/column_formats.html">column_formats</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">cf</span><span class="op">$</span><span class="va">SE</span><span class="op">@</span><span class="va">abbreviation</span> <span class="op">&lt;-</span> <span class="st">"standard error"</span></span>
 <span><span class="va">cf</span><span class="op">$</span><span class="va">Std_Coefficient</span><span class="op">@</span><span class="va">abbreviation</span> <span class="op">&lt;-</span> <span class="st">"standardized regression coefficient"</span></span>
@@ -5214,10 +5546,10 @@
 <p>Some notes cite the articles that describe a method: for example, the notes of meta-analysis tables cite the articles on trim and fill and the multilevel <em>I</em><sup>2</sup>, and the notes of <code>lavaan</code> model comparisons cite the article on the scaled <em>χ</em><sup>2</sup> difference test. In the console, and in documents without the references, the citations are written as text (e.g., “(Duval &amp; Tweedie, 2000)”), which you would add to the reference list by hand.</p>
 <p>To have the citations formatted and added to the reference list automatically, write the references that come with apa7 to the document’s folder in the setup chunk and list the file in the YAML header:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb68"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">apa7</span><span class="fu">::</span><span class="fu"><a href="../reference/apa7_write_bib.html">apa7_write_bib</a></span><span class="op">(</span><span class="st">"apa7.bib"</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="sourceCode" id="cb64"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bibliography</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">references.bib</span><span class="kw">,</span><span class="at"> apa7.bib</span><span class="kw">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb69"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bibliography</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">references.bib</span><span class="kw">,</span><span class="at"> apa7.bib</span><span class="kw">]</span></span></code></pre></div>
 <p>In a Quarto project, the bibliography can also be set for the whole project in <code>_quarto.yml</code> or for a folder in <code>_metadata.yml</code>, and apa7 finds it there.</p>
 <p>When the document is rendered, <code>apa_note</code> writes each citation whose reference is in the document’s bibliography as a Pandoc citation key (e.g., <code>[@duvalTrimFillSimple2000]</code>), which Pandoc (or <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>) turns into a citation such as “(Duval &amp; Tweedie, 2000)” and an entry in the reference list. This works for notes in the <code>apa-note</code> chunk option and from <code>apa_flextable(note = TRUE)</code>. The keys are those that the Better BibTeX extension for Zotero makes, so references exported from Zotero work, too.</p>
 <p>To choose the form yourself, use <code>apa_note(tbl, citations = "keys")</code> or <code>citations = "text"</code>, or set it for all notes with <code>options(apa7.citations = "keys")</code>. Text is the right choice for tables saved directly to Word (e.g., with <code><a href="https://davidgohel.github.io/flextable/reference/save_as_docx.html" class="external-link">flextable::save_as_docx</a></code>), because Pandoc never sees them.</p>
@@ -5233,7 +5565,7 @@
 <code>"tibble"</code>: tibble everywhere.</li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb65"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb70"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>apa7.print <span class="op">=</span> <span class="st">"flextable"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>To get the table with non-default settings, pass the output to <code>apa_flextable</code>, which always returns a flextable.</p>
@@ -5300,6 +5632,9 @@ Lumley, T. (2004). Analysis of complex survey samples. <em>Journal of Statistica
 <div id="ref-makowskiIndicesEffectExistence2019" class="csl-entry" role="listitem">
 Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., &amp; Lüdecke, D. (2019). Indices of effect existence and significance in the <span>Bayesian</span> framework. <em>Frontiers in Psychology</em>, <em>10</em>. <a href="https://doi.org/10.3389/fpsyg.2019.02767" class="external-link">https://doi.org/10.3389/fpsyg.2019.02767</a>
 </div>
+<div id="ref-pustejovskySmallsampleMethodsClusterrobust2018" class="csl-entry" role="listitem">
+Pustejovsky, J. E., &amp; Tipton, E. (2018). Small-sample methods for cluster-robust variance estimation and hypothesis testing in fixed effects models. <em>Journal of Business &amp; Economic Statistics</em>, <em>36</em>(4), 672–683. <a href="https://doi.org/10.1080/07350015.2016.1247004" class="external-link">https://doi.org/10.1080/07350015.2016.1247004</a>
+</div>
 <div id="ref-revellePsychProceduresPsychological2026" class="csl-entry" role="listitem">
 Revelle, W. (2026). <em><span class="nocase">psych</span>: <span>Procedures</span> for psychological, psychometric, and personality research</em> (Version 2.6.9) [Computer software]. Northwestern University. <a href="https://CRAN.R-project.org/package=psych" class="external-link">https://CRAN.R-project.org/package=psych</a>
 </div>
@@ -5314,6 +5649,9 @@ Smithson, M., &amp; Verkuilen, J. (2006). A better lemon squeezer? <span>Maximum
 </div>
 <div id="ref-stockTestingWeakInstruments2005" class="csl-entry" role="listitem">
 Stock, J. H., &amp; Yogo, M. (2005). Testing for weak instruments in linear <span>IV</span> regression. In D. W. K. Andrews &amp; J. H. Stock (Eds.), <em>Identification and inference for econometric models: <span>Essays</span> in honor of <span>Thomas Rothenberg</span></em> (pp. 80–108). Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511614491.006" class="external-link">https://doi.org/10.1017/CBO9780511614491.006</a>
+</div>
+<div id="ref-tobinEstimationRelationshipsLimited1958" class="csl-entry" role="listitem">
+Tobin, J. (1958). Estimation of relationships for limited dependent variables. <em>Econometrica</em>, <em>26</em>(1), 24–36. <a href="https://doi.org/10.2307/1907382" class="external-link">https://doi.org/10.2307/1907382</a>
 </div>
 <div id="ref-vanbuurenMiceMultivariateImputation2011" class="csl-entry" role="listitem">
 van Buuren, S., &amp; Groothuis-Oudshoorn, K. (2011). <span class="nocase">mice</span>: <span>Multivariate</span> imputation by chained equations in <span>R</span>. <em>Journal of Statistical Software</em>, <em>45</em>(3), 1–67. <a href="https://doi.org/10.18637/jss.v045.i03" class="external-link">https://doi.org/10.18637/jss.v045.i03</a>

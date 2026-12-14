@@ -4,6 +4,14 @@
 
 ### Changes that can affect existing tables
 
+- Likelihood ratio tests that compare parametric survival models
+  ([`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html))
+  with a normal or log-normal distribution, in lists of models and in
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+  come from the models’ log-likelihoods. Before, performance compared
+  them as if they were linear models, by their residuals, which gave the
+  wrong *χ*² (Weibull and other models were not affected).
+
 - Transformed predictors ([`log()`](https://rdrr.io/r/base/Log.html),
   [`log1p()`](https://rdrr.io/r/base/Log.html),
   [`log2()`](https://rdrr.io/r/base/Log.html),
@@ -16,6 +24,7 @@
   (“Hp–Log”) in coefficient tables and as “Log (hp)” in ANOVA tables. A
   label named for the whole term (e.g.,
   `labels = c("log(hp)" = "Log horsepower")`) now replaces it.
+
 - Lists of quantile regressions
   ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)) are
   compared with Wald *F* tests of the added coefficients
@@ -33,6 +42,7 @@
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
   Lists of models with several quantiles (`rqs`) give a clear error
   instead of an internal one.
+
 - [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
   of survey-weighted GLMs and ordinal regressions
   ([`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html),
@@ -44,6 +54,7 @@
   gives design-based standard errors and a note that describes the
   design (see “New models”). Before, these models got the tables of `lm`
   and `coxph` models, with a warning, whose tests ignored the design.
+
 - Variable names are formatted in sentence case, and names that are
   already written for display keep their case. Code-like names
   (snake_case, dot.case, camelCase, and PascalCase) are split into words
@@ -63,12 +74,14 @@
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   and their notes). Use `format_variable_names = FALSE` or rename the
   variables to choose other labels.
+
 - [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
   gains `format_variable_names = TRUE`, as in the other table functions,
   so code-like column names are formatted (e.g., `reading_comp` becomes
   “Reading comp”). Column names that are already written for display are
   shown as before. Use `format_variable_names = FALSE` to show every
   name as it is.
+
 - [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
   (item and scale names),
   [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md)
@@ -81,15 +94,18 @@
   (now “Self esteem”) and `self.esteem` stayed “Self.esteem”. Item codes
   such as A1 and names written for display are unchanged. Use
   `format_variable_names = FALSE` or `labels` to choose the names.
+
 - The constant’s standardized coefficient (*β*) is left blank in
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   tables of linear, generalized linear, and multivariate models, and in
   lists of them. It is 0 by construction (its column of the model matrix
   has an *SD* of 0), and the “.00” shown before read as an estimate.
+
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   gains `format_variable_names = TRUE`, as in the other table functions.
   Use `format_variable_names = FALSE` to show variable names without
   labels exactly as they are. Before, names were always formatted.
+
 - `apa_collinearity(flag = )` judges terms with more than 1 *df* (e.g.,
   factors with three or more levels) by *GVIF*^(1/*df*), which is on the
   scale of the *VIF* of a 1-*df* term, as
@@ -138,6 +154,56 @@
   out, since they differ by kind.
 
 ### New models
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support linear models with robust standard errors fit with
+  [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html),
+  which gave an error before. The table shows estimatr’s standard
+  errors, degrees of freedom, and *p*-values: with clustered CR2
+  standard errors (estimatr’s default for clustered data), each
+  coefficient’s Bell–McCaffrey *df* is shown in a *df* column, and the
+  note cites Pustejovsky and Tipton (2018). The note names the type of
+  standard errors, the clustering variable and its number of clusters,
+  absorbed fixed effects, and weights. Lists of models and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  show *R*² and its change, tested with robust Wald *F* tests of the
+  added coefficients.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support Tobit models fit with
+  [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) (which gave
+  an error before),
+  [`censReg::censReg()`](https://rdrr.io/pkg/censReg/man/censReg.html),
+  and [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) with the
+  [`VGAM::tobit()`](https://rdrr.io/pkg/VGAM/man/tobit.html) family.
+  Coefficients are effects on the latent, uncensored outcome, tested
+  with Wald *z* tests, and the note cites Tobin (1958) and gives the
+  number of observations censored at each limit (e.g., “*N* = 601, of
+  which 451 were left-censored at 0”).
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  shows Nagelkerke’s *R*², the residual *SD* of the latent outcome, and
+  *AIC*, and lists of
+  [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) models are
+  compared with likelihood ratio tests. Panel `censReg` models, `vglm`
+  models of the standard deviation, and lists of `censReg` or `vglm`
+  models give an error.
+
+- [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  and
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  make ANOVA tables of mixed models fit with
+  [`afex::mixed()`](https://rdrr.io/pkg/afex/man/mixed.html), which gave
+  an error before. With *F* tests (`method = "S"` or `"KR"`), the table
+  and note are the same as for lmerTest models; with likelihood ratio
+  tests (`method = "LRT"`, including generalized linear mixed models),
+  the table shows *χ*², *df*, and *p*; and with parametric bootstrap
+  tests (`method = "PB"`), *p* comes from the bootstrap and the note
+  gives the number of samples and cites Halekoh and Højsgaard (2014).
+  The type of tests is read from the model.
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   supports causal mediation analyses fit with
@@ -499,7 +565,7 @@
   `"SE_factor"` column says that it is *GVIF*^(1/(2*df*)) for terms with
   more than 1 *df*, not √*VIF* (as the column’s header already did).
 
-## apa7 0.3.0
+## apa7 0.3.0 *2026-12-01*
 
 CRAN release: 2026-12-01
 
@@ -1489,7 +1555,7 @@ These change the output of code that worked with apa7 0.2.0.
   1), not a width in pixels. A `table_width` that is not a valid width
   now gives a clear error instead of flextable’s “width is \> 1”.
 
-## apa7 0.2.0 *2026-10-18*
+## apa7 0.2.0 *2026-11-21*
 
 CRAN release: 2026-11-21
 
@@ -1606,7 +1672,7 @@ CRAN release: 2026-11-21
   [`install.packages()`](https://rdrr.io/r/utils/install.packages.html)
   command to run.
 
-## apa7 0.1.3 *2026-05-25*
+## apa7 0.1.3 *2026-05-26*
 
 CRAN release: 2026-05-26
 
@@ -1618,13 +1684,14 @@ CRAN release: 2026-05-26
 
 ## apa7 0.1.1 *2025-09-07*
 
+- Not released to CRAN; these changes reached CRAN in 0.1.3.
 - Fix `align_chr` so that setting `format_numeric_character = FALSE`
   works.
 - `list_column` gains a `unite` parameter that joins list and text
   columns.
 - `add_star_column` no longer add stars if the column value is missing.
 
-## apa7 0.1.0 *2025-08-19*
+## apa7 0.1.0 *2025-09-10*
 
 CRAN release: 2025-09-10
 

@@ -90,7 +90,9 @@ density (ELPD), and each model's difference in ELPD from the best model
 
 Parametric survival models
 ([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html))
-are compared like Cox models. Generalized estimating equations
+are compared like Cox models, and Tobit models
+([`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html)) by Nagelkerke's
+*R*^2^ and likelihood ratio tests. Generalized estimating equations
 ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)) have
 no likelihood, so they are compared by QIC and Wald tests of the added
 terms (from geepack's [`anova()`](https://rdrr.io/r/stats/anova.html)).
