@@ -144,6 +144,18 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'fixest_multi'
+apa_parameters(
+  fit,
+  predictor_parameters = NULL,
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'gam'
 apa_parameters(
   fit,
@@ -615,11 +627,12 @@ apa_parameters(
   ([`ivreg::ivreg`](https://zeileis.github.io/ivreg/reference/ivreg.html)),
   fixed-effects
   ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html),
-  [`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html)),
-  pooled after multiple imputation (`mice`: `mira` and `mipo` objects of
-  `lm` and `glm` analyses), or multivariate linear
-  (`lm(cbind(y1, y2) ~ x)`) models, or a named list of models of the
-  same kind (see `performance_parameters`)
+  [`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html),
+  and several estimations at once, `fixest_multi`), pooled after
+  multiple imputation (`mice`: `mira` and `mipo` objects of `lm` and
+  `glm` analyses), or multivariate linear (`lm(cbind(y1, y2) ~ x)`)
+  models, or a named list of models of the same kind (see
+  `performance_parameters`)
 
 - predictor_parameters:
 
@@ -1023,6 +1036,18 @@ are not available. Lists of models are compared with Wald *F* tests of
 the coefficients each model adds to the previous one (from
 [`fixest::wald()`](https://lrberge.github.io/fixest/reference/wald.html)),
 when they have the same fixed effects.
+
+A `fixest_multi` object, from one fixest call with several outcomes
+(`feols(c(y1, y2) ~ x)`), samples (`split = ~group`), or right-hand
+sides (`csw()`, `sw()`), is shown as a list of models named for what
+differs: the outcome (e.g., "Reading"), the sample (e.g., "Gender:
+Male"), or "Model 1", "Model 2", and so on for right-hand sides. Models
+that differ in their right-hand sides are compared as other lists of
+fixest models, with Wald *F* tests of the coefficients each model adds.
+Models of different outcomes or samples are not nested, so they are
+shown with their fit statistics and without tests. Objects in which more
+than one of these differs give an error that shows how to select part of
+them (e.g., `fit[lhs = "reading"]`).
 
 For generalized additive models fit with
 [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or

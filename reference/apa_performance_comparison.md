@@ -46,12 +46,12 @@ apa_performance_comparison(
 ## Details
 
 Nested models are compared with *F* tests
-([`performance::test_wald()`](https://easystats.github.io/performance/reference/test_performance.html))
+([`performance::test_wald()`](https://rdrr.io/pkg/performance/man/test_performance.html))
 unless every model is a GLM with a fixed dispersion parameter, in which
 case likelihood ratio tests
-([`performance::test_likelihoodratio()`](https://easystats.github.io/performance/reference/test_performance.html))
+([`performance::test_likelihoodratio()`](https://rdrr.io/pkg/performance/man/test_performance.html))
 are used. For GLMs, `R2` is the pseudo-*R*^2^ that
-[`performance::r2()`](https://easystats.github.io/performance/reference/r2.html)
+[`performance::r2()`](https://rdrr.io/pkg/performance/man/r2.html)
 selects for the model family, and the header names it (e.g.,
 *R*^2^~Tjur~).
 

@@ -196,6 +196,18 @@
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'fixest_multi'</span></span>
+<span><span class="fu">apa_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  predictor_parameters <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'gam'</span></span>
 <span><span class="fu">apa_parameters</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -642,7 +654,7 @@ zero-inflated and hurdle (<code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.h
 ordinal mixed (<code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm</a></code>), generalized estimating equations
 (<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code>), survey-weighted (<code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm</a></code>, <code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr</a></code>),
 instrumental-variable (<code><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg::ivreg</a></code>), fixed-effects (<code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols</a></code>,
-<code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::feglm</a></code>), pooled after multiple imputation (<code>mice</code>: <code>mira</code> and
+<code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::feglm</a></code>, and several estimations at once, <code>fixest_multi</code>), pooled after multiple imputation (<code>mice</code>: <code>mira</code> and
 <code>mipo</code> objects of <code>lm</code> and <code>glm</code> analyses), or multivariate linear
 (<code>lm(cbind(y1, y2) ~ x)</code>) models, or a named list of models of the same
 kind (see
@@ -906,6 +918,17 @@ models. Standardized coefficients are not available. Lists of models
 are compared with Wald <em>F</em> tests of the coefficients each model adds to
 the previous one (from <code><a href="https://lrberge.github.io/fixest/reference/wald.html" class="external-link">fixest::wald()</a></code>), when they have the same fixed
 effects.</p>
+<p>A <code>fixest_multi</code> object, from one fixest call with several outcomes
+(<code>feols(c(y1, y2) ~ x)</code>), samples (<code>split = ~group</code>), or right-hand sides
+(<code>csw()</code>, <code>sw()</code>), is shown as a list of models named for what differs:
+the outcome (e.g., "Reading"), the sample (e.g., "Gender: Male"), or
+"Model 1", "Model 2", and so on for right-hand sides. Models that differ
+in their right-hand sides are compared as other lists of fixest models,
+with Wald <em>F</em> tests of the coefficients each model adds. Models of
+different outcomes or samples are not nested, so they are shown with
+their fit statistics and without tests. Objects in which more than one of
+these differs give an error that shows how to select part of them (e.g.,
+<code>fit[lhs = "reading"]</code>).</p>
 <p>For generalized additive models fit with <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> or <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam()</a></code>,
 the table has the parametric terms (coefficients, standard errors, and
 their <em>t</em> or <em>z</em> tests) and the smooth terms (effective degrees of freedom

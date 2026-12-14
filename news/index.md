@@ -53,7 +53,7 @@
 - `apa_collinearity(flag = )` judges terms with more than 1 *df* (e.g.,
   factors with three or more levels) by *GVIF*^(1/*df*), which is on the
   scale of the *VIF* of a 1-*df* term, as
-  [`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html)
+  [`performance::check_collinearity()`](https://rdrr.io/pkg/performance/man/check_collinearity.html)
   does since performance 0.20.0. Before, it compared their raw
   generalized *VIF*s with the cutoff, so a factor could be bolded only
   because it has several coefficients (e.g., in
@@ -253,7 +253,11 @@
   models are compared with Wald *F* tests of the coefficients each model
   adds, from each model’s covariance matrix
   ([`fixest::wald()`](https://lrberge.github.io/fixest/reference/wald.html)
-  for fixest models), not with changes in *R*².
+  for fixest models), not with changes in *R*². Several estimations from
+  one fixest call (`fixest_multi` objects, e.g., `feols(c(y1, y2) ~ x)`,
+  `split = ~group`, or `csw()`) are shown as a list of models named for
+  the outcome, sample, or right-hand side that differs; only models that
+  differ in their right-hand sides are compared with Wald tests.
   `apa_parameters(fit, stage = "first")` shows the first-stage
   regressions of IV models: the regression of each instrumented
   predictor on the instruments and the other predictors, under a heading
@@ -733,7 +737,7 @@ These change the output of code that worked with apa7 0.2.0.
 - New
   [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)
   makes tables of collinearity diagnostics from
-  [`performance::check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html):
+  [`performance::check_collinearity()`](https://rdrr.io/pkg/performance/man/check_collinearity.html):
   the variance inflation factor (*VIF*) of each predictor with its
   confidence interval, and tolerance (or the standard-error inflation
   factor and the tolerance interval). Terms with more than 1 *df* get
