@@ -29,7 +29,7 @@ For a new table function (or a new method of an existing one):
 - [ ] Lists of models: default rows in `list_row_defaults()`, model 1's test, and the table in the Details of `apa_parameters()` ([TAB-7](#tables))
 - [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
 - [ ] Tests, including note text and missing-package skips ([TEST](#tests))
-- [ ] NEWS entry under the right heading ([NEWS](#news))
+- [ ] NEWS entry under the right heading ([NEWS](#news-and-versions))
 
 ---
 
@@ -498,7 +498,7 @@ methods (kept next to their class, so `as_tibble()` and the `str()` and
 the package settings in `the`, which come after the functions and classes
 they call.
 
-## NEWS
+## NEWS and versions
 
 **NEWS-1:** Entries go under these headings, in this order: "Changes that
 can affect existing tables", "New table functions", "New models", "Table
@@ -506,6 +506,55 @@ notes and citations", "Settings", "Other improvements and bug fixes".
 
 **NEWS-2:** An entry says what changed, what happened before, and how to
 get the old behavior if it changed.
+
+**NEWS-3: The version lives in `DESCRIPTION`, and NEWS.md follows it.**
+Between releases the version ends in `.9000` (e.g., 0.3.0.9000), set with
+`usethis::use_dev_version()` right after a release, and NEWS.md's top
+heading is "apa7 (development version)". At release, set the version with
+`usethis::use_version()`, change the heading to the version and the date
+of the CRAN release (`# apa7 0.4.0 _2026-12-20_`), and tag the release
+commit with the version (e.g., `0.4.0`).
+
+**NEWS-4: The version says what an existing script will notice.** Compare
+the release with the one before it, and take the largest that applies:
+
+- **Major** (1.0.0 to 2.0.0): code that worked may now fail, or make a
+  different table without being asked to. Examples: a function, argument,
+  column format, or setting removed or renamed; an argument's meaning
+  changed; a default changed so that existing tables show different
+  columns, rows, labels, or values (e.g., which metrics a list of models
+  shows, how variable names are formatted); a model class that had a table
+  now giving an error; the structure of a returned `apa7_tbl` changed in a
+  way that code reading it would notice (e.g., its column names); the
+  oldest supported R, or a minimum version of a package in `Imports`,
+  raised.
+- **Minor** (0.3.0 to 0.4.0): code that worked still works and makes the
+  same tables, but new tables can be made. Examples: a new table function;
+  a new method or model class (including one that gave an error before); a
+  new argument, column format, or setting in `apa7_defaults()`; a new value
+  an argument accepts; a new article.
+- **Patch** (0.3.0 to 0.3.1): the same code makes the same table, or the
+  one its documentation already described. Bug fixes, error messages,
+  documentation, and speed. No new argument and no default changed.
+
+A fix that changes the numbers in existing tables (e.g., a corrected
+*&chi;*^2^ or degrees of freedom) is still a patch, because the table
+becomes what the documentation said it was; its NEWS entry goes under
+"Changes that can affect existing tables" (NEWS-1) so that users know to
+check tables they have already reported. A changed default is a breaking
+change even when the new default is better, because a script that did not
+set the argument makes a different table. A note that is reworded or gains
+a sentence (e.g., a citation or the sample size), with the table's values,
+columns, and rows unchanged, is a minor change, not a breaking one: notes
+are regenerated with each render, and no code reads their text.
+
+While the version is below 1.0.0, the first number stays 0, and a breaking
+change raises the minor version instead (0.2.0 to 0.3.0), as R packages
+commonly do; its NEWS entries still go under "Changes that can affect
+existing tables" and say how to get the old table (NEWS-2). The move to
+1.0.0 is the maintainer's call: it says that the names of functions,
+arguments, column formats, and settings are settled, so that later
+breaking changes are rare and raise the major version.
 
 ---
 
@@ -545,9 +594,14 @@ Resolved on 2026-12-07: 25 (`apa_performance()` and its methods take
 `labels`, last because the generic has no `...`; they name the outcomes of
 `mlm` models and the instrumented predictors of IV models, FMT-9).
 
+Resolved on 2026-12-14: 27 (NEWS.md's heading for 0.3.0 had no date; it
+now has its CRAN date, 2026-12-01, NEWS-3).
+
 Found in the release review of 2026-12-14, after the clear departures
-were fixed (see NEWS.md and the commit of that date):
+were fixed (see NEWS.md and the commit of that date), and (28) when the
+versioning rules NEWS-3 and NEWS-4 were written:
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 26 | RET-2, TAB-7 | `apa_performance_comparison()` stores no note record outside lavaan, so its tests (e.g., Pillai's *V*, the Wald tests of `rq`, survey, `mice`, and IV models) are not defined in a note, as they are in the rows of `apa_parameters()` lists. Predates 0.3.0. | Store a record with the test definitions from `test_row_definition()` and the stars; after the next release. |
+| 28 | NEWS-3 | The dates in NEWS.md's headings for 0.2.0 (2026-10-18), 0.1.3 (2026-05-25), and 0.1.0 (2025-08-19) are not their CRAN dates (2026-11-21, 2026-05-26, and 2025-09-10), and 0.1.1 (2025-09-07) was never on CRAN. | Either change them to the CRAN dates (and say that 0.1.1 was not released to CRAN), or keep them and say in NEWS-3 that the rule applies from 0.3.0 on. |

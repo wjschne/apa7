@@ -63,7 +63,7 @@
 * `apa_performance_comparison()` gives an error for models that `apa_performance()` has no table for (e.g., `nls` models). Before, it compared them as if they were linear models: for instrumental-variable models, which are now supported, it gave *F* tests from changes in *R*^2^, which are not valid for them.
 * The documentation of `apa_collinearity()`'s `"SE_factor"` column says that it is *GVIF*^1/(2*df*)^ for terms with more than 1 *df*, not &radic;*VIF* (as the column's header already did).
 
-# apa7 0.3.0
+# apa7 0.3.0 _2026-12-01_
 
 ## Changes that can affect existing tables
 
