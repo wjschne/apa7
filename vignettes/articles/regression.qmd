@@ -669,6 +669,8 @@ apa_parameters(
   apa_flextable(note = TRUE)
 ```
 
+Survey-weighted Cox models (`survey::svycoxph`) of the time to an event are shown as Cox models are, with hazard ratios, design-based standard errors, and a note that describes the design and gives the number of events. Lists of them are compared by the concordance (*C*) and design-based Wald *F* tests of the added terms.
+
 # Missing Data and Multiple Imputation
 
 When data are missing, deleting incomplete cases wastes information and can bias the estimates. Multiple imputation fills in each missing value several times, analyzes each completed data set, and pools the results with Rubin's rules [@rubinMultipleImputationNonresponse1987]. The `nhanes2` data in the mice package [@vanbuurenMiceMultivariateImputation2011] have 25 adults' age group, body mass index, hypertension, and cholesterol, with 27 values missing. Here, each missing value is imputed 20 times, cholesterol is regressed on age group and body mass index in each completed data set (`with(imp, lm(...))`), and `apa_parameters` pools the coefficients:

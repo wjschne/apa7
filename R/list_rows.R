@@ -51,6 +51,11 @@ list_row_defaults <- function(models) {
   if (all_of_class(c("merMod", "glmmTMB", "lme", "clmm"))) {
     return(list(fit = c("R2", "R2_conditional"), test = "chisq", extra = "AIC"))
   }
+  # Survey-weighted Cox models (which inherit from coxph) have no
+  # likelihood: the concordance and design-based Wald F tests
+  if (all_of_class("svycoxph")) {
+    return(list(fit = "Concordance", test = "svy", extra = character(0)))
+  }
   if (all_of_class(c("coxph", "survreg"))) {
     return(list(fit = c("R2", "Concordance"), test = "chisq", extra = "AIC"))
   }
@@ -262,7 +267,7 @@ stored_null_test <- function(fit, test) {
     return(NULL)
   }
   # Survey-weighted GLMs: the design-based Wald test of all the terms
-  if (inherits(fit, c("svyglm", "svyolr"))) {
+  if (inherits(fit, c("svyglm", "svyolr", "svycoxph"))) {
     terms <- attr(stats::terms(fit), "term.labels")
     if (length(terms) == 0) {
       return(NULL)

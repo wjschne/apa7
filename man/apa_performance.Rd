@@ -29,6 +29,7 @@
 \alias{apa_performance.rlm}
 \alias{apa_performance.svyolr}
 \alias{apa_performance.svyglm}
+\alias{apa_performance.svycoxph}
 \alias{apa_performance.coxph}
 \alias{apa_performance.survreg}
 \alias{apa_performance.lm}
@@ -192,6 +193,13 @@ apa_performance(
 \method{apa_performance}{svyglm}(
   fit,
   metrics = c("R2", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
+
+\method{apa_performance}{svycoxph}(
+  fit,
+  metrics = "Concordance",
   column_formats = NULL,
   labels = NULL
 )
@@ -441,6 +449,10 @@ deviance) for linear models and Nagelkerke's pseudo-\emph{R}^2^ from
 design-based \emph{AIC} of Lumley and Scott (2015), from \code{survey::AIC.svyglm()}.
 Survey-weighted models have no likelihood, so there is no \emph{BIC} or
 likelihood-based \emph{AICc}.
+
+For survey-weighted Cox models (\code{survey::svycoxph}), \code{Concordance} is the
+weighted concordance index (Harrell's \emph{C}). These models have no
+likelihood, so there is no \emph{AIC}, \emph{BIC}, or likelihood-based \emph{R}^2^.
 
 For Cox proportional hazards models (\code{survival::coxph}), \code{R2} is
 Nagelkerke's pseudo-\emph{R}^2^ and \code{Concordance} is the concordance index

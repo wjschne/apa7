@@ -117,6 +117,7 @@ checked_model_classes <- list(
     survreg = "survreg",
     svyglm = c("svyglm", "svrepglm"),
     svyolr = "svyolr",
+    svycoxph = c("svycoxph", "svrepcoxph"),
     zeroinfl = c("zeroinfl", "hurdle")
   ),
   apa_performance = list(
@@ -146,6 +147,7 @@ checked_model_classes <- list(
     survreg = "survreg",
     svyglm = c("svyglm", "svrepglm"),
     svyolr = "svyolr",
+    svycoxph = c("svycoxph", "svrepcoxph"),
     zeroinfl = c("zeroinfl", "hurdle")
   ),
   apa_anova = list(

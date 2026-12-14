@@ -36,6 +36,7 @@
 \alias{apa_parameters.lmrob}
 \alias{apa_parameters.svyglm}
 \alias{apa_parameters.svyolr}
+\alias{apa_parameters.svycoxph}
 \alias{apa_parameters.coxph}
 \alias{apa_parameters.survreg}
 \alias{apa_parameters.lm}
@@ -465,6 +466,18 @@ apa_parameters(
   labels = NULL
 )
 
+\method{apa_parameters}{svycoxph}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ...,
+  labels = NULL
+)
+
 \method{apa_parameters}{coxph}(
   fit,
   predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
@@ -597,7 +610,7 @@ zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
 (\code{betareg::betareg}), quantile (\code{quantreg::rq}), robust (\code{MASS::rlm},
 \code{robustbase::lmrob}), survival (\code{survival::coxph}, \code{survival::survreg}),
 ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
-(\code{geepack::geeglm}), survey-weighted (\code{survey::svyglm}, \code{survey::svyolr}),
+(\code{geepack::geeglm}), survey-weighted (\code{survey::svyglm}, \code{survey::svyolr}, \code{survey::svycoxph}),
 instrumental-variable (\code{ivreg::ivreg}), fixed-effects (\code{fixest::feols},
 \code{fixest::feglm}, and several estimations at once, \code{fixest_multi}), pooled after multiple imputation (\code{mice}: \code{mira} and
 \code{mipo} objects of \code{lm} and \code{glm} analyses), or multivariate linear
@@ -755,6 +768,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    GEE (\code{geeglm}) \tab QIC \tab Wald \eqn{\chi^2}{chi^2} of the added terms \tab  \cr
    Survey-weighted GLMs (\code{svyglm}) \tab \emph{R}^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} \tab design-based Wald \emph{F} of the added terms \tab design-based \emph{AIC} \cr
    Survey-weighted ordinal models (\code{svyolr}) \tab McFadden's pseudo-\emph{R}^2^ \tab design-based Wald \emph{F} of the added terms \tab  \cr
+   Survey-weighted Cox models (\code{svycoxph}) \tab \emph{C} \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Pooled models after multiple imputation (\code{mira}) \tab pooled \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} (\code{lm} analyses only) \tab pooled Wald \emph{F} of the added terms (\code{mice::D1()}) \tab  \cr
    Instrumental-variable models (\code{ivreg}, and \code{fixest} models with instruments) \tab residual \emph{SD} \tab Wald \emph{F} of the added coefficients \tab  \cr
    Linear fixed-effects models (\code{fixest::feols}) \tab \emph{R}^2^ and the within \emph{R}^2^ \tab Wald \emph{F} of the added coefficients (the first model against a model with only the fixed effects) \tab  \cr
@@ -1050,6 +1064,16 @@ models). \code{\link[=apa_note]{apa_note()}} describes the design as for \code{s
 \code{\link[=apa_anova]{apa_anova()}} tests each term, and lists of models are compared with
 design-based Wald \emph{F} tests of the added terms.
 
+For survey-weighted Cox proportional hazards models (\code{survey::svycoxph}),
+coefficients are shown as for \code{coxph} models: log hazard ratios with
+their exponentiated values, hazard ratios (\emph{HR}), tested with \emph{z} tests
+(as \code{summary()} of the model tests them). Standard errors are
+design-based, as for \code{svyglm} models, and \code{\link[=apa_note]{apa_note()}} describes the
+design and gives the number of cases, the sum of their weights, and the
+number of events. Lists of models are compared by the concordance and
+design-based Wald \emph{F} tests of the added terms (from
+\code{survey::regTermTest()}).
+
 For Cox proportional hazards models (\code{survival::coxph}), coefficients are
 log hazard ratios, tested with Wald \emph{z} tests, and their exponentiated
 values (shown by default) are hazard ratios, labeled \emph{HR}. A hazard ratio
@@ -1321,6 +1345,28 @@ if (requireNamespace("survey", quietly = TRUE)) {
     data = apistrat
   )
   survey::svyglm(api00 ~ ell + meals, design = design) |>
+    apa_parameters()
+}
+}
+# Survey-weighted Cox model
+\donttest{
+if (requireNamespace("survey", quietly = TRUE) &&
+    requireNamespace("survival", quietly = TRUE)) {
+  # Patients of a clinical trial, weighted by their probability of having
+  # been randomized (from the survey::svycoxph() examples)
+  d <- survival::pbc
+  d$randomized <- !is.na(d$trt) & d$trt > 0
+  d$prob <- fitted(glm(randomized ~ age * edema, data = d, family = binomial))
+  design <- survey::svydesign(
+    id = ~1,
+    prob = ~prob,
+    strata = ~edema,
+    data = subset(d, randomized)
+  )
+  survey::svycoxph(
+    survival::Surv(time, status > 0) ~ bili + protime + albumin,
+    design = design
+  ) |>
     apa_parameters()
 }
 }

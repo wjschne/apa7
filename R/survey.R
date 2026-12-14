@@ -370,11 +370,133 @@ apa_anova.svyglm <- function(
 #' @rdname apa_anova
 apa_anova.svyolr <- apa_anova.svyglm
 
+# Survey-weighted Cox model tables ----
+
+#' @details
+#' For survey-weighted Cox proportional hazards models (`survey::svycoxph`),
+#' coefficients are shown as for `coxph` models: log hazard ratios with
+#' their exponentiated values, hazard ratios (*HR*), tested with *z* tests
+#' (as `summary()` of the model tests them). Standard errors are
+#' design-based, as for `svyglm` models, and [apa_note()] describes the
+#' design and gives the number of cases, the sum of their weights, and the
+#' number of events. Lists of models are compared by the concordance and
+#' design-based Wald *F* tests of the added terms (from
+#' `survey::regTermTest()`).
+#' @export
+#' @rdname apa_parameters
+#' @examples
+#' # Survey-weighted Cox model
+#' \donttest{
+#' if (requireNamespace("survey", quietly = TRUE) &&
+#'     requireNamespace("survival", quietly = TRUE)) {
+#'   # Patients of a clinical trial, weighted by their probability of having
+#'   # been randomized (from the survey::svycoxph() examples)
+#'   d <- survival::pbc
+#'   d$randomized <- !is.na(d$trt) & d$trt > 0
+#'   d$prob <- fitted(glm(randomized ~ age * edema, data = d, family = binomial))
+#'   design <- survey::svydesign(
+#'     id = ~1,
+#'     prob = ~prob,
+#'     strata = ~edema,
+#'     data = subset(d, randomized)
+#'   )
+#'   survey::svycoxph(
+#'     survival::Surv(time, status > 0) ~ bili + protime + albumin,
+#'     design = design
+#'   ) |>
+#'     apa_parameters()
+#' }
+#' }
+apa_parameters.svycoxph <- function(
+  fit,
+  predictor_parameters = c(
+    "Parameter",
+    "Coefficient",
+    "SE",
+    "Exp_Coefficient",
+    "z",
+    "p"
+  ),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "svycoxph")
+  rlang::check_installed("survey", reason = "for tables of survey-weighted models.")
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(predictor_parameters) <- NULL
+  if ("Std_Coefficient" %in% predictor_parameters) {
+    cli::cli_abort(c(
+      "Standardized coefficients ({.val Std_Coefficient}) are not available for survey-weighted models.",
+      i = "Standardizing with unweighted standard deviations would not fit a weighted model."
+    ))
+  }
+
+  d_b <- parameters::model_parameters(fit, ...) |>
+    tibble::as_tibble()
+  d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
+  if (isTRUE(exponentiate)) {
+    d_b <- add_exp_columns(d_b, predictor_parameters)
+    column_formats <- label_exp_columns(
+      column_formats,
+      c(header = "*HR*", latex = "$HR$", abbreviation = "hazard ratio")
+    )
+  }
+  # z tests have infinite df, which should not be displayed
+  if ("df_error" %in% colnames(d_b) && all(is.infinite(d_b$df_error))) {
+    d_b$df_error <- NULL
+  }
+
+  format_apa_parameters(
+    d_b,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    note = list(model_sentences = svy_note_sentences(fit))
+  )
+}
+
+#' @details
+#' For survey-weighted Cox models (`survey::svycoxph`), `Concordance` is the
+#' weighted concordance index (Harrell's *C*). These models have no
+#' likelihood, so there is no *AIC*, *BIC*, or likelihood-based *R*^2^.
+#' @export
+#' @rdname apa_performance
+apa_performance.svycoxph <- function(
+  fit,
+  metrics = "Concordance",
+  column_formats = NULL,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_performance", "svycoxph")
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(metrics) <- NULL
+  if (any(metrics == "all")) {
+    metrics <- "Concordance"
+  }
+  format_performance(svy_performance(fit), metrics, column_formats)
+}
+
 #' R2 (or Nagelkerke's pseudo-R2) and design-based AIC of a survey-weighted
 #' GLM
 #' @keywords internal
 #' @noRd
 svy_performance <- function(fit) {
+  if (inherits(fit, "svycoxph")) {
+    return(tibble::tibble(Concordance = unname(fit$concordance[["concordance"]])))
+  }
   if (inherits(fit, "svyolr")) {
     return(tibble::tibble(R2_McFadden = svyolr_r2(fit)))
   }
@@ -456,6 +578,10 @@ svyolr_r2 <- function(fit) {
 #' @keywords internal
 #' @noRd
 svy_nobs <- function(fit) {
+  # Cox models: nobs() is the number of events
+  if (inherits(fit, "svycoxph")) {
+    return(fit$n)
+  }
   if (inherits(fit, "svyolr")) {
     return(NROW(fit$fitted.values))
   }
@@ -479,7 +605,11 @@ svy_note_sentences <- function(fit) {
       "."
     ),
     svy_design_sentence(design),
-    paste0(svy_se_text(design), ", and *t* tests use the design's degrees of freedom."),
+    if (inherits(fit, "svycoxph")) {
+      paste0(svy_se_text(design), ".")
+    } else {
+      paste0(svy_se_text(design), ", and *t* tests use the design's degrees of freedom.")
+    },
     svy_n_sentence(fit, design)
   )
 }
@@ -521,6 +651,12 @@ svy_anova_sentences <- function(fit, type) {
 #' @keywords internal
 #' @noRd
 svy_model_text <- function(fit) {
+  if (inherits(fit, "svycoxph")) {
+    return(paste0(
+      "a survey-weighted Cox proportional hazards model ",
+      cite("coxRegressionModelsLifetables1972")
+    ))
+  }
   if (inherits(fit, "svyolr")) {
     link <- svyolr_link(fit)
     if (link == "logit") {
@@ -625,11 +761,13 @@ svy_n_sentence <- function(fit, design) {
     },
     error = function(e) NULL
   )
+  # Cox models also give the number of events
+  events <- if (inherits(fit, "svycoxph")) events_text(fit$nevent) else ""
   if (length(w) != n) {
-    return(n_sentence(n))
+    return(n_sentence(n, events))
   }
   n_sentence(
     n,
-    paste0(" (sum of weights = ", format(round(sum(w)), big.mark = ",", trim = TRUE), ")")
+    paste0(" (sum of weights = ", format(round(sum(w)), big.mark = ",", trim = TRUE), ")", events)
   )
 }

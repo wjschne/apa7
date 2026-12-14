@@ -1212,7 +1212,7 @@ apa_flextable <- function(
 #'   (`betareg::betareg`), quantile (`quantreg::rq`), robust (`MASS::rlm`,
 #'   `robustbase::lmrob`), survival (`survival::coxph`, `survival::survreg`),
 #'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
-#'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`, `survey::svyolr`),
+#'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`, `survey::svyolr`, `survey::svycoxph`),
 #'   instrumental-variable (`ivreg::ivreg`), fixed-effects (`fixest::feols`,
 #'   `fixest::feglm`, and several estimations at once, `fixest_multi`), pooled after multiple imputation (`mice`: `mira` and
 #'   `mipo` objects of `lm` and `glm` analyses), or multivariate linear
@@ -1259,6 +1259,7 @@ apa_flextable <- function(
 #' | GEE (`geeglm`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
 #' | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} | design-based Wald *F* of the added terms | design-based *AIC* |
 #' | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms | |
+#' | Survey-weighted Cox models (`svycoxph`) | *C* | design-based Wald *F* of the added terms | |
 #' | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \eqn{\Delta R^2}{Delta R^2} (`lm` analyses only) | pooled Wald *F* of the added terms (`mice::D1()`) | |
 #' | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients | |
 #' | Linear fixed-effects models (`fixest::feols`) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) | |
@@ -2080,6 +2081,16 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
+  # Survey-weighted Cox models: compared by the concordance (with
+  # design-based Wald tests in the rows layout)
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, "svycoxph")))) {
+    if (missing(performance_parameters)) {
+      performance_parameters <- "Concordance"
+    }
+    if (missing(starred)) {
+      starred <- NA
+    }
+  }
   # Multivariate models: compared by Pillai's trace of the added terms (with
   # its approximate F test in the rows layout)
   if (all(purrr::map_lgl(fit, \(m) inherits(m, "mlm")))) {
@@ -2448,7 +2459,7 @@ apa_performance.list <- function(
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
-#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ (Nagelkerke's pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*, and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`). Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()`. Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
+#' Parametric survival models (`survival::survreg`) are compared like Cox models. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ (Nagelkerke's pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*, and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); survey-weighted Cox models (`survey::svycoxph`), by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()`. Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -2614,9 +2625,15 @@ apa_performance_comparison <- function(
   # likelihood)
   is_svy <- length(models) > 0 && (
     all(purrr::map_lgl(models, \(m) inherits(m, "svyglm"))) ||
-      all(purrr::map_lgl(models, \(m) inherits(m, "svyolr")))
+      all(purrr::map_lgl(models, \(m) inherits(m, "svyolr"))) ||
+      all(purrr::map_lgl(models, \(m) inherits(m, "svycoxph")))
   )
-  if (is_svy) {
+  if (is_svy && inherits(models[[1]], "svycoxph")) {
+    # Survey-weighted Cox models: the concordance (no likelihood or R2)
+    if (is.null(metrics) || any(metrics == "all")) {
+      metrics <- c("Concordance", "F", "df", "p")
+    }
+  } else if (is_svy) {
     # Ordinal survey models have no AIC, and changes in their pseudo-R2 are
     # not what the tests examine
     ordinal <- inherits(models[[1]], "svyolr")

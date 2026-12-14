@@ -190,3 +190,76 @@ test_that("survey-weighted ordinal models have McFadden's R2, term tests, and Wa
   expect_equal(svy_num(ta[["*F*"]][2]), round(as.numeric(rt$Ftest), 2))
   expect_match(apa_note(ta), "Wald tests of each term (Type II) of a survey-weighted ordinal", fixed = TRUE)
 })
+
+# Survey-weighted Cox models ----
+
+svy_pbc <- function() {
+  d <- survival::pbc
+  d$randomized <- !is.na(d$trt) & d$trt > 0
+  d$prob <- stats::fitted(stats::glm(randomized ~ age * edema, data = d, family = stats::binomial))
+  survey::svydesign(id = ~1, prob = ~prob, strata = ~edema, data = subset(d, randomized))
+}
+
+test_that("survey-weighted Cox models have hazard ratios and a design note", {
+  skip_if_not_installed("survey")
+  skip_if_not_installed("survival")
+  design <- svy_pbc()
+  fit <- survey::svycoxph(survival::Surv(time, status > 0) ~ bili + protime + albumin, design = design)
+  expect_no_warning(tbl <- apa_parameters(fit))
+  expect_equal(colnames(tbl), c("Variable", "*B*", "*SE*", "*HR*", "*z*", "*p*"))
+  # summary() of a svycoxph model prints its design
+  utils::capture.output(co <- summary(fit)$coefficients)
+  expect_equal(svy_num(tbl[["*SE*"]]), unname(round(co[, "robust se"], 2)))
+  expect_equal(svy_num(tbl[["*HR*"]]), unname(round(co[, "exp(coef)"], 2)))
+  expect_equal(svy_num(tbl[["*z*"]]), unname(round(co[, "z"], 2)))
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "Estimates are from a survey-weighted Cox proportional hazards model (Cox, 1972), fit with the survey package", fixed = TRUE)
+  expect_match(note, "The survey design had 3 strata, independently sampled units, and sampling weights.", fixed = TRUE)
+  expect_match(note, "Standard errors are design-based (Taylor series linearization) estimates.", fixed = TRUE)
+  expect_match(
+    note,
+    paste0("*N* = ", fit$n, " (sum of weights = ", format(round(sum(stats::weights(design))), big.mark = ","), "), with ", fit$nevent, " events."),
+    fixed = TRUE
+  )
+  expect_error(apa_parameters(fit, predictor_parameters = c("Parameter", "Std_Coefficient")), "not available")
+
+  # Replicate weights
+  rep_fit <- survey::svycoxph(
+    survival::Surv(time, status > 0) ~ bili + protime,
+    design = survey::as.svrepdesign(design, type = "JKn")
+  )
+  expect_no_warning(rep_tbl <- apa_parameters(rep_fit))
+  expect_match(plain_note(apa_note(rep_tbl)), "replicate weights.", fixed = TRUE)
+
+  # The weighted concordance; no likelihood-based statistics
+  perf <- apa_performance(fit)
+  expect_equal(colnames(perf), "*C*")
+  expect_equal(svy_num(perf[["*C*"]]), round(unname(fit$concordance[["concordance"]]), 2))
+})
+
+test_that("lists of survey-weighted Cox models have design-based Wald tests", {
+  skip_if_not_installed("survey")
+  skip_if_not_installed("survival")
+  design <- svy_pbc()
+  m1 <- survey::svycoxph(survival::Surv(time, status > 0) ~ bili + protime, design = design)
+  m2 <- survey::svycoxph(survival::Surv(time, status > 0) ~ bili + protime + albumin, design = design)
+  first <- survey::regTermTest(m1, ~ bili + protime, method = "Wald")
+  second <- survey::regTermTest(m2, ~albumin, method = "Wald")
+
+  tbl <- apa_parameters(list(m1, m2))
+  f_rows <- tbl[startsWith(tbl$Variable, "*F*("), ]
+  expect_equal(f_rows$Variable, c(
+    paste0("*F*(", first$df, ", ", first$ddf, ")"),
+    paste0("*F*(", second$df, ", ", second$ddf, ")")
+  ))
+  expect_equal(svy_num(sub("\\^.*$", "", f_rows[["*B*"]])), round(c(first$Ftest, second$Ftest), 2))
+  expect_true("*C*" %in% tbl$Variable)
+  expect_match(plain_note(apa_note(tbl)), "*F* = design-based Wald test of the change in fit", fixed = TRUE)
+
+  comparison <- apa_performance_comparison(m1, m2)
+  expect_equal(colnames(comparison), c("Model", "*C*", "*F*", "*df*", "*p*"))
+  expect_equal(svy_num(comparison$`*F*`[2]), round(as.numeric(second$Ftest), 2))
+
+  columns <- apa_parameters(list(m1, m2), performance_layout = "columns")
+  expect_true("*C*" %in% colnames(columns))
+})
