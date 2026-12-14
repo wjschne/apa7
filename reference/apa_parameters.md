@@ -891,8 +891,9 @@ apa_parameters(
   (and, for mixed models, `R2_conditional` and `deltaR2_conditional`,
   with `R2` the marginal *R*^2^), except for models without a valid
   *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and
-  `AIC` for quantile regressions, `Sigma_robust` for `rlm`, and `QIC`
-  for generalized estimating equations.
+  `AIC` for quantile regressions, `Pillai` for multivariate regressions,
+  `Sigma_robust` for `rlm`, and `QIC` for generalized estimating
+  equations.
 
 - performance_layout:
 
@@ -936,6 +937,7 @@ of model are:
 | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients |  |
 | Linear fixed-effects models ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html)) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) |  |
 | Fixed-effects GLMs ([`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois`](https://lrberge.github.io/fixest/reference/feglm.html)) | McFadden's pseudo-*R*^2^ | Wald *F* of the added coefficients | *AIC* |
+| Multivariate regressions (`mlm`) |  | approximate *F* of Pillai's trace for the added terms ([`stats::anova.mlm()`](https://rdrr.io/r/stats/anova.mlm.html)) |  |
 | GAMs (`mgcv`) | *R*^2^ and \\\Delta R^2\\ | none | *AIC* |
 
 Lists of different kinds of models get *R*^2^ and \\\Delta R^2\\. Give
@@ -1245,7 +1247,10 @@ tests are those of a separate regression of each outcome on the same
 predictors, so they do not take the correlations among the outcomes into
 account. For multivariate tests of each predictor, use
 [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md).
-Lists of multivariate models are not supported yet.
+Lists of nested multivariate models with the same outcomes are compared
+with multivariate tests of the added terms: the approximate *F* of
+Pillai's trace, from
+[`stats::anova.mlm()`](https://rdrr.io/r/stats/anova.mlm.html).
 
 For multinomial logistic regression models
 ([`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)), each

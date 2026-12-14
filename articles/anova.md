@@ -698,6 +698,57 @@ Table 17
 Regression of Each Reading Comprehension Measure on Instructional Method
 and Pretest Scores
 
+Lists of nested multivariate models are compared with multivariate tests
+of the added terms: the approximate *F* of Pillai’s trace, from
+[`anova()`](https://rdrr.io/r/stats/anova.html). Here, the instructional
+method is added to a model with only the pretest:
+
+``` r
+
+fit_pretest <- lm(
+  cbind(`Error Detection`, `Comprehension Questions`, `Cloze Test`) ~ Pretest,
+  data = d_baumann
+)
+apa_parameters(list(`Model 1` = fit_pretest, `Model 2` = fit_mancova)) |> 
+  apa_flextable(note = TRUE)
+```
+
+| Model | Variable | B | SE | β | t | df | p |
+|----|----|----|----|----|----|----|----|
+| Model 1 |  |  |  |  |  |  |  |
+|  | Error Detection |  |  |  |  |  |  |
+|  |  Constant |  1.85     | 1.19 |  |  1.56 | 64 |  .12  |
+|  |  Pretest |  0.64     | 0.12 |  .57 |  5.49 | 64 | \<.001 |
+|  | Comprehension Questions |  |  |  |  |  |  |
+|  |  Constant |  5.95     | 1.11 |  |  5.35 | 64 | \<.001 |
+|  |  Pretest |  0.08     | 0.11 |  .09 |  0.71 | 64 |  .48  |
+|  | Cloze Test |  |  |  |  |  |  |
+|  |  Constant | 44.82     | 2.81 |  | 15.94 | 64 | \<.001 |
+|  |  Pretest | −0.08     | 0.27 | −.04 | −0.30 | 64 |  .77  |
+|  | F(3, 62) | 16.17\*\*\* |  |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |  |
+|  | Error Detection |  |  |  |  |  |  |
+|  |  Constant | −0.60     | 1.18 |  | −0.50 | 62 |  .62  |
+|  |  Method–DRTA |  3.63     | 0.74 |  .51 |  4.93 | 62 | \<.001 |
+|  |  Method–Strategy |  2.04     | 0.74 |  .29 |  2.73 | 62 |  .008 |
+|  |  Pretest |  0.69     | 0.10 |  .62 |  6.83 | 62 | \<.001 |
+|  | Comprehension Questions |  |  |  |  |  |  |
+|  |  Constant |  3.94     | 1.15 |  |  3.44 | 62 |  .001 |
+|  |  Method–DRTA |  0.80     | 0.71 |  .14 |  1.12 | 62 |  .27  |
+|  |  Method–Strategy |  3.03     | 0.72 |  .55 |  4.19 | 62 | \<.001 |
+|  |  Pretest |  0.15     | 0.10 |  .17 |  1.55 | 62 |  .13  |
+|  | Cloze Test |  |  |  |  |  |  |
+|  |  Constant | 40.95     | 3.11 |  | 13.19 | 62 | \<.001 |
+|  |  Method–DRTA |  5.69     | 1.93 |  .41 |  2.95 | 62 |  .004 |
+|  |  Method–Strategy |  3.24     | 1.95 |  .23 |  1.66 | 62 |  .10  |
+|  |  Pretest |  0.01     | 0.27 |  .00 |  0.03 | 62 |  .97  |
+|  | F(6, 122) |  7.09\*\*\* |  |  |  |  |  |
+| Note. Coefficients are from separate regressions of Error Detection, Comprehension Questions, and Cloze Test on the same predictors, so their tests do not take the correlations among the outcomes into account. N = 66. β = standardized coefficient; F = approximate F of Pillai’s trace ([Pillai,](#ref-pillaiNewTestCriteria1955)[ ](#ref-pillaiNewTestCriteria1955)[1955](#ref-pillaiNewTestCriteria1955)), a multivariate test of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |
+
+Table 18
+
+Hierarchical Multivariate Regression of Reading Comprehension
+
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
 gives each outcome’s *R*²:
 
@@ -712,7 +763,7 @@ apa_performance(fit_mancova)
 | Comprehension Questions | .24 | .20   | 2.35 |
 | Cloze Test              | .12 | .08   | 6.36 |
 
-Table 18
+Table 19
 
 Fit of the Regression of Each Reading Comprehension Measure
 
@@ -740,7 +791,7 @@ apa_anova(fit_manova, univariate = TRUE)
 |  Method                 |   357.30 |  2  | 178.65 | 4.48 | .01    | .12 |
 |  Error                  | 2,511.68 | 63  |  39.87 |      |        |     |
 
-Table 19
+Table 20
 
 Univariate Analyses of Variance of Each Reading Comprehension Measure by
 Instructional Method
@@ -805,7 +856,7 @@ apa_anova(fit_obk_aov)
 |  Treatment × Phase | 15.40 |  4  |  3.85 |  5.43 |  .003  | .46 |
 |  Error             | 18.43 | 26  |  0.71 |       |        |     |
 
-Table 20
+Table 21
 
 Mixed Analysis of Variance of Treatment and Phase With Error Strata
 
@@ -840,7 +891,7 @@ apa_anova(fit_obk)
 | Phase             | 1.74     | 22.64   | 0.81 | 19.29 | \<.001 | .21 |
 | Treatment × Phase | 3.48     | 22.64   | 0.81 |  5.43 |  .004  | .13 |
 
-Table 21
+Table 22
 
 Mixed Analysis of Variance of Treatment and Phase Fit With afex
 
@@ -866,7 +917,7 @@ apa_anova(
 | Phase             | 1.74     | 22.64   | 19.29 | \<.001 | .60 | \[.37, .72\] |
 | Treatment × Phase | 3.48     | 22.64   |  5.43 |  .004  | .46 | \[.15, .61\] |
 
-Table 22
+Table 23
 
 Mixed Analysis of Variance of Treatment and Phase With Partial Eta
 Squared and 90% Confidence Intervals
@@ -902,7 +953,7 @@ apa_anova(fit_obk_lmer)
 | Phase             | 2        | 218.00  | 36.71 | \<.001 |
 | Treatment × Phase | 4        | 218.00  | 10.33 | \<.001 |
 
-Table 23
+Table 24
 
 *F* Tests of Treatment and Phase in a Linear Mixed Model
 
@@ -959,7 +1010,7 @@ apa_anova(
 | Treatment × Phase | 4 | 218.00 | 10.33 | \<.001 | .16 | \[.07, .24\] |
 | Note. F tests of fixed effects are Type III. Denominator degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). η2p is computed from F and its degrees of freedom, which only approximates it in mixed models. η2p = partial eta squared; CI = confidence interval. |  |  |  |  |  |  |
 
-Table 24
+Table 25
 
 *F* Tests of Treatment and Phase in a Linear Mixed Model With Partial
 Eta Squared
@@ -1034,7 +1085,7 @@ tbl_obk
 | Phase             | 1.74     | 22.64   | 0.81 | 19.29\*\*\*  | \<.001 | .21 |
 | Treatment × Phase | 3.48     | 22.64   | 0.81 |  5.43\*\*    |  .004  | .13 |
 
-Table 25
+Table 26
 
 Mixed ANOVA of Treatment and Phase
 
@@ -1083,7 +1134,7 @@ apa_anova(fit_adler) |>
 | Instruction × Expected Ratings |  5,329.69 |   2 | 2,664.84 | 18.25 | \<.001 | .26 |
 | Error                          | 14,890.50 | 102 |   145.99 |       |        |     |
 
-Table 26
+Table 27
 
 Analysis of Variance of Success Ratings Formatted With `apa_flextable`
 
@@ -1143,6 +1194,10 @@ Olejnik, S., & Algina, J. (2003). Generalized eta and omega squared
 statistics: Measures of effect size for some common research designs.
 *Psychological Methods*, *8*(4), 434–447.
 <https://doi.org/10.1037/1082-989X.8.4.434>
+
+Pillai, K. C. S. (1955). Some new test criteria in multivariate
+analysis. *The Annals of Mathematical Statistics*, *26*(1), 117–121.
+<https://doi.org/10.1214/aoms/1177728599>
 
 Steiger, J. H. (2004). Beyond the *F* test: Effect size confidence
 intervals and tests of close fit in the analysis of variance and

@@ -68,8 +68,13 @@ Cox proportional hazards models
 compared with likelihood ratio tests, and `R2` is Nagelkerke's
 pseudo-*R*^2^. So are beta regression models
 ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
-with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression
-models ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)) are
+with Ferrari and Cribari-Neto's pseudo-*R*^2^. Multivariate regressions
+(`lm(cbind(y1, y2) ~ x)`, class `mlm`) with the same outcomes are
+compared by Pillai's trace (*V*) of the added terms and its approximate
+*F* test
+([`stats::anova.mlm()`](https://rdrr.io/r/stats/anova.mlm.html)).
+Quantile regression models
+([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)) are
 compared by the Koenker-Machado *R*^1^, *AIC*, and Wald *F* tests of the
 added coefficients
 ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html));

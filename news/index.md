@@ -4,6 +4,22 @@
 
 ### Changes that can affect existing tables
 
+- Lists of multivariate regressions (`lm(cbind(y1, y2) ~ x)`, class
+  `mlm`) work in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+  which gave an error before. Each model is tested against the one
+  before it (the first against a model with only a constant) with the
+  approximate *F* of Pillai’s trace for the added terms, from
+  `anova.mlm()`: a starred *F* row in the rows layout, and *V*, *F*,
+  *df*, and *p* columns in comparisons. Lists that mix multivariate and
+  other models give a clear error.
+- [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  gives sequential (Type I) multivariate tests of
+  `lm(cbind(y1, y2) ~ x)` fits, as for
+  [`manova()`](https://rdrr.io/r/stats/manova.html) fits. Before, it
+  gave an error unless `type = 2` or `3` was given.
 - Lists of quantile regressions
   ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)) are
   compared with Wald *F* tests of the added coefficients
