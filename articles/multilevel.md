@@ -492,7 +492,7 @@ apa_parameters(sleep_gls) |>
 |  Residual SD |  40.32 |  |  |  |
 |  Residual autocorrelation (φ) |    .79 |  |  |  |
 |  Residual SD ratio: Days 4-7 |   1.47 |  |  |  |
-| Note. Estimates are from generalized least squares, fit by restricted maximum likelihood (REML). Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. Each level of Half has its own residual SD. The residual SD is that of Days 0-3, and the others are shown as ratios to it. N = 144 observations (Participant: 18 groups). |  |  |  |  |
+| Note. Estimates are from generalized least squares, fit by restricted maximum likelihood (REML). Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. Each level of Half has its own residual SD. The residual SD is that of Days 0-3, and the others are shown as ratios to it. N = 144 observations (Participant: 18 clusters). |  |  |  |  |
 
 Table 12
 
@@ -551,7 +551,7 @@ apa_parameters(glmer_va)
 | Fixed effects       |       |      |      |        |        |
 |  Constant           |  0.55 | 0.39 | 1.74 |   1.43 |  .15   |
 |  Anger              |  0.06 | 0.02 | 1.06 |   3.41 | \<.001 |
-|  Gender–Male        |  0.32 | 0.19 | 1.38 |   1.67 |  .10   |
+|  Gender–Male        |  0.32 | 0.19 | 1.38 |   1.67 |  .09   |
 |  Behavior–Scold     | −1.06 | 0.18 | 0.35 |  −5.73 | \<.001 |
 |  Behavior–Shout     | −2.10 | 0.19 | 0.12 | −11.20 | \<.001 |
 |  Mode–Do            | −0.71 | 0.15 | 0.49 |  −4.67 | \<.001 |

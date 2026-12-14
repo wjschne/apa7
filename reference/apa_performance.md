@@ -592,10 +592,20 @@ mean and covariance structure analysis with nonnormal missing data.
 *Sociological Methodology, 30*(1), 165–200.
 [doi:10.1111/0081-1750.00078](https://doi.org/10.1111/0081-1750.00078)
 
+Stock, J. H., & Yogo, M. (2005). Testing for weak instruments in linear
+IV regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
+and inference for econometric models* (pp. 80–108). Cambridge University
+Press.
+[doi:10.1017/CBO9780511614491.006](https://doi.org/10.1017/CBO9780511614491.006)
+
 Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
 incomplete data sets using multiple imputation. *Journal of Applied
 Statistics, 36*(10), 1109–1118.
 [doi:10.1080/02664760802553000](https://doi.org/10.1080/02664760802553000)
+
+Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex
+survey data. *Journal of Survey Statistics and Methodology, 3*(1), 1–18.
+[doi:10.1093/jssam/smu021](https://doi.org/10.1093/jssam/smu021)
 
 ## Examples
 

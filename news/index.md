@@ -16,22 +16,6 @@
   (“Hp–Log”) in coefficient tables and as “Log (hp)” in ANOVA tables. A
   label named for the whole term (e.g.,
   `labels = c("log(hp)" = "Log horsepower")`) now replaces it.
-- Lists of multivariate regressions (`lm(cbind(y1, y2) ~ x)`, class
-  `mlm`) work in
-  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-  and
-  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
-  which gave an error before. Each model is tested against the one
-  before it (the first against a model with only a constant) with the
-  approximate *F* of Pillai’s trace for the added terms, from
-  `anova.mlm()`: a starred *F* row in the rows layout, and *V*, *F*,
-  *df*, and *p* columns in comparisons. Lists that mix multivariate and
-  other models give a clear error.
-- [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
-  gives sequential (Type I) multivariate tests of
-  `lm(cbind(y1, y2) ~ x)` fits, as for
-  [`manova()`](https://rdrr.io/r/stats/manova.html) fits. Before, it
-  gave an error unless `type = 2` or `3` was given.
 - Lists of quantile regressions
   ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)) are
   compared with Wald *F* tests of the added coefficients
@@ -42,9 +26,24 @@
   (the first model tested against a model with only a constant), and
   *F*, *df*, and *p* columns in
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
-  Before, they were compared by *R*¹ and *AIC* only. Lists of models
-  with several quantiles (`rqs`) give a clear error instead of an
-  internal one.
+  Before, they were compared by *R*¹ and *AIC* only; to show only these,
+  use `performance_parameters = c("R1", "AIC")` in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  or `metrics = c("R1", "AIC")` in
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+  Lists of models with several quantiles (`rqs`) give a clear error
+  instead of an internal one.
+- [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  of survey-weighted GLMs and ordinal regressions
+  ([`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html),
+  [`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html))
+  tests each term with a design-based Wald *F* test, and
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  of survey-weighted Cox models
+  ([`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html))
+  gives design-based standard errors and a note that describes the
+  design (see “New models”). Before, these models got the tables of `lm`
+  and `coxph` models, with a warning, whose tests ignored the design.
 - Variable names are formatted in sentence case, and names that are
   already written for display keep their case. Code-like names
   (snake_case, dot.case, camelCase, and PascalCase) are split into words
@@ -163,8 +162,9 @@
   which the effect would be 0 if an unmeasured variable confounded the
   mediator and the outcome (the correlation between the residuals of the
   mediator and outcome models, *ρ*, and the products of residual and of
-  total *R*²). The note defines them and cites Imai et al. (2010). The
-  Mediation article has an example.
+  total *R*²). The note defines them and cites Imai et al. (2010). New
+  column formats: `rho_sensitivity`, `R2_residual_product`, and
+  `R2_total_product`. The Mediation article has an example.
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
@@ -180,7 +180,7 @@
   “Residual structure” heading below the fixed effects.
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
   names the estimation method, describes the correlation structure and
-  the variance function, and gives *N* and the number of groups.
+  the variance function, and gives *N* and the number of clusters.
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
   shows *AIC*, *BIC*, and the residual *SD*. Lists of models and
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
@@ -216,9 +216,11 @@
   model’s difference in ELPD from the best model with its standard error
   (from
   [`loo::loo_compare()`](https://mc-stan.org/loo/reference/loo_compare.html)).
-  New column formats: `Median`, `pd`, `Rhat`, `ESS`, `ESS_tail`,
-  `ESS_bulk`, `ROPE_Percentage`, `BF`, `ELPD`, `ELPD_diff`,
-  `ELPD_diff_SE`, and `LOOIC`.
+  Lists of models show the Bayesian *R*², ELPD, and LOOIC of each model,
+  without tests. Stars and bold (`starred`, `bolded`) give an error,
+  because these tables have no *p*-values. New column formats: `Median`,
+  `pd`, `Rhat`, `ESS`, `ESS_tail`, `ESS_bulk`, `ROPE_Percentage`, `BF`,
+  `ELPD`, `ELPD_diff`, `ELPD_diff_SE`, `LOOIC`, and `WAIC`.
 
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   makes tables of Bayes factor tests from the BayesFactor package:
@@ -252,7 +254,8 @@
   Lists of models are compared with design-based Wald *F* tests of the
   added terms
   ([`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html)),
-  because the models have no likelihood.
+  because the models have no likelihood, and by *R*² and its change
+  (Nagelkerke’s pseudo-*R*² alone for binomial and Poisson models).
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
   tests each term with a design-based Wald *F* test (Type II by default,
   or Type III), on the design’s degrees of freedom, from
@@ -435,6 +438,22 @@
 
 ### Other improvements and bug fixes
 
+- Lists of multivariate regressions (`lm(cbind(y1, y2) ~ x)`, class
+  `mlm`) work in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+  which gave an error before. Each model is tested against the one
+  before it (the first against a model with only a constant) with the
+  approximate *F* of Pillai’s trace for the added terms, from
+  `anova.mlm()`: a starred *F* row in the rows layout, and *V*, *F*,
+  *df*, and *p* columns in comparisons. Lists that mix multivariate and
+  other models give a clear error.
+- [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  gives sequential (Type I) multivariate tests of
+  `lm(cbind(y1, y2) ~ x)` fits, as for
+  [`manova()`](https://rdrr.io/r/stats/manova.html) fits. Before, it
+  gave an error unless `type = 2` or `3` was given.
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
   and

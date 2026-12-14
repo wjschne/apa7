@@ -26,8 +26,9 @@ apa_performance_comparison(
   performance metrics. If `NULL` (default), R2, deltaR2, F, and p for
   models with an estimated dispersion parameter (e.g., `lm`, Gaussian or
   quasi-family `glm`), and R2, deltaR2, Chi2, df, and p for GLMs with a
-  fixed dispersion parameter (binomial, Poisson, negative binomial). Use
-  "all" for all available metrics.
+  fixed dispersion parameter (binomial, Poisson, negative binomial); the
+  defaults of other kinds of models are given in Details. Use "all" for
+  all available metrics.
 
 - starred:
 
@@ -95,19 +96,20 @@ no likelihood, so they are compared by QIC and Wald tests of the added
 terms (from geepack's [`anova()`](https://rdrr.io/r/stats/anova.html)).
 Survey-weighted GLMs
 ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)) have no
-likelihood either, so they are compared by *R*^2^ (Nagelkerke's
-pseudo-*R*^2^ for binomial and Poisson models), the design-based *AIC*,
-and design-based Wald *F* tests of the added terms (from
+likelihood either, so they are compared by *R*^2^ and its change
+(Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and
+design-based Wald *F* tests of the added terms (from
 [`survey::regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html));
+with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added;
 survey-weighted Cox models
-([`survey::svycoxph`](https://rdrr.io/pkg/survey/man/svycoxph.html)), by
-the concordance and the same tests. Pooled models after multiple
-imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests
-of the added terms
+([`survey::svycoxph`](https://rdrr.io/pkg/survey/man/svycoxph.html)) are
+compared by the concordance and the same tests. Pooled models after
+multiple imputation (`mice` `mira` objects) are compared by pooled Wald
+*F* tests of the added terms
 ([`mice::D1()`](https://amices.org/mice/reference/D1.html), mice's
 default) and, for `lm` analyses, by *R*^2^ pooled with
-[`mice::pool.r.squared()`](https://amices.org/mice/reference/pool.r.squared.html).
-Instrumental-variable models
+[`mice::pool.r.squared()`](https://amices.org/mice/reference/pool.r.squared.html)
+(Harel, 2009). Instrumental-variable models
 ([`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
 and `fixest` models with instruments) are compared by their residual
 *SD* and Wald *F* tests of the coefficients each model adds, from its
@@ -150,6 +152,15 @@ changes in fit indices are computed from their robust versions.
 names the difference test. `starred` is ignored for `lavaan` models.
 
 ## References
+
+Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
+incomplete data sets using multiple imputation. *Journal of Applied
+Statistics, 36*(10), 1109–1118.
+[doi:10.1080/02664760802553000](https://doi.org/10.1080/02664760802553000)
+
+Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex
+survey data. *Journal of Survey Statistics and Methodology, 3*(1), 1–18.
+[doi:10.1093/jssam/smu021](https://doi.org/10.1093/jssam/smu021)
 
 Satorra, A. (2000). Scaled and adjusted restricted tests in multi-sample
 analysis of moment structures. In R. D. H. Heijmans, D. S. G. Pollock, &

@@ -224,7 +224,10 @@ apa_anova(
   multivariate model from
   [`stats::manova()`](https://rdrr.io/r/stats/manova.html) or from
   [`stats::lm()`](https://rdrr.io/r/stats/lm.html) with several outcomes
-  (class `mlm`), or an ANOVA table from
+  (class `mlm`), a survey-weighted model from
+  [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) or
+  [`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html), or
+  an ANOVA table from
   [`stats::anova()`](https://rdrr.io/r/stats/anova.html),
   [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html), or
   lmerTest's [`anova()`](https://rdrr.io/r/stats/anova.html).
@@ -264,7 +267,8 @@ apa_anova(
   are interpretable only when factors have sum-to-zero contrasts (e.g.,
   `contr.sum`) and covariates are centered. For linear mixed models, the
   type of hypothesis tests: `3` (default, as in lmerTest), `2`, or `1`.
-  Ignored for ANOVA tables, which already have a type.
+  For survey-weighted models, `2` (default) or `3`. Ignored for ANOVA
+  tables, which already have a type.
 
 - ci:
 

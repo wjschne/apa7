@@ -689,8 +689,8 @@ apa_parameters(
 
 - ...:
 
-  arguments passed to methods. For `lm`, `glm`, `polr`, and `clm`
-  models, further arguments are passed to
+  arguments passed to methods. For `lm`, `glm`, `polr`, `clm`,
+  `stanreg`, and `brmsfit` models, further arguments are passed to
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
   For example, `vcov = "HC3"` gives heteroskedasticity-consistent
   (robust) standard errors, and the test statistics, *p*-values, and
@@ -718,8 +718,11 @@ apa_parameters(
   ([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
   when the distribution models log time (time ratios). Cox models
   ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html))
-  default to `TRUE` (hazard ratios). If `TRUE`, exponentiated
-  coefficients are always added. If `FALSE`, they are never added.
+  default to `TRUE` (hazard ratios). Pooled estimates from
+  [`mice::pool()`](https://amices.org/mice/reference/pool.html) (`mipo`)
+  default to `FALSE`, because the link function of their analyses is not
+  stored. If `TRUE`, exponentiated coefficients are always added. If
+  `FALSE`, they are never added.
 
 - random:
 
@@ -790,7 +793,9 @@ apa_parameters(
   ([`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html)), and
   pooled (`mice`: `mira` and `mipo`) models, the confidence level of the
   intervals shown when `predictor_parameters` includes `"CI"` (default
-  .95). For other models, pass `ci` in `...` to
+  .95). For `mediation` objects, the level is set by `conf.level` in
+  [`mediation::mediate()`](https://rdrr.io/pkg/mediation/man/mediate.html).
+  For other models, pass `ci` in `...` to
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
 
 - correlation_rows:
@@ -906,8 +911,13 @@ apa_parameters(
   with `R2` the marginal *R*^2^), except for models without a valid
   *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and
   `AIC` for quantile regressions, `Pillai` for multivariate regressions,
-  `Sigma_robust` for `rlm`, and `QIC` for generalized estimating
-  equations.
+  `Sigma_robust` for `rlm`, `QIC` for generalized estimating equations,
+  `AIC` for `gls`, `zeroinfl`, and `hurdle` models, `R2`, `ELPD`, and
+  `LOOIC` for Bayesian models, `Concordance` for survey-weighted Cox
+  models, and, for instrumental-variable and `fixest` models, the
+  residual *SD* (IV models) or *R*^2^ and the within *R*^2^ (linear
+  `fixest` models) or McFadden's pseudo-*R*^2^ and *AIC* (`fixest`
+  GLMs).
 
 - performance_layout:
 
@@ -945,7 +955,8 @@ of model are:
 | `rlm` | robust residual scale | none |  |
 | `rq` | *R*^1^ | Wald *F* of the added coefficients ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html)) | *AIC* |
 | GEE (`geeglm`) | QIC | Wald \\\chi^2\\ of the added terms |  |
-| Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \\\Delta R^2\\ | design-based Wald *F* of the added terms | design-based *AIC* |
+| Survey-weighted Gaussian GLMs (`svyglm`) | *R*^2^ and \\\Delta R^2\\ | design-based Wald *F* of the added terms |  |
+| Other survey-weighted GLMs (e.g., binomial, Poisson) | Nagelkerke's pseudo-*R*^2^ | design-based Wald *F* of the added terms |  |
 | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms |  |
 | Survey-weighted Cox models (`svycoxph`) | *C* | design-based Wald *F* of the added terms |  |
 | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \\\Delta R^2\\ (`lm` analyses only) | pooled Wald *F* of the added terms ([`mice::D1()`](https://amices.org/mice/reference/D1.html)) |  |
@@ -954,6 +965,8 @@ of model are:
 | Fixed-effects GLMs ([`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois`](https://lrberge.github.io/fixest/reference/feglm.html)) | McFadden's pseudo-*R*^2^ | Wald *F* of the added coefficients | *AIC* |
 | Multivariate regressions (`mlm`) |  | approximate *F* of Pillai's trace for the added terms ([`stats::anova.mlm()`](https://rdrr.io/r/stats/anova.mlm.html)) |  |
 | GAMs (`mgcv`) | *R*^2^ and \\\Delta R^2\\ | none | *AIC* |
+| Generalized least squares (`gls`) |  | likelihood ratio \\\chi^2\\ (refit by ML) | *AIC* |
+| Bayesian models (`stanreg`, `brmsfit`) | Bayesian *R*^2^ | none | ELPD and LOOIC |
 
 Lists of different kinds of models get *R*^2^ and \\\Delta R^2\\. Give
 `performance_parameters` to choose the statistics yourself.
@@ -1114,7 +1127,7 @@ effects.
 names the estimation method (REML or ML), describes the correlation
 structure (e.g., compound symmetry or first-order autoregression within
 each subject) and the variance function, and gives *N* and the number of
-groups.
+clusters.
 
 For instrumental-variable regressions fit by two-stage least squares
 ([`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),

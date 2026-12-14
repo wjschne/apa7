@@ -772,10 +772,13 @@ column_formats()@get_tibble |>
 | R2_adjusted | adj\*R\*^2^ | \$\text{adj}R^2\$ |
 | R2_conditional | \*R\*^2^~conditional~ | \$R^2\_{\text{conditional}}\$ |
 | R2_marginal | \*R\*^2^~marginal~ | \$R^2\_{\text{marginal}}\$ |
-| R2_within | \*R\*^2^~within~ | \$R^2\_{ ext{within}}\$ |
-| R2_within_adjusted | adj\*R\*^2^~within~ | \$ ext{adj}R^2\_{ ext{within}}\$ |
+| R2_residual_product | Residual \*R\*^2^ product | Residual \$R^2\$ product |
+| R2_total_product | Total \*R\*^2^ product | Total \$R^2\$ product |
+| R2_within | \*R\*^2^~within~ | \$R^2\_{\text{within}}\$ |
+| R2_within_adjusted | adj\*R\*^2^~within~ | \$\text{adj}R^2\_{\text{within}}\$ |
 | Rhat | \*R̂\* | \$\hat{R}\$ |
 | rho | &rho; | \$\rho\$ |
+| rho_sensitivity | \*&rho;\* | \$\rho\$ |
 | RMSE | \*RMSE\* | \$RMSE\$ |
 | RMSEA | RMSEA | RMSEA |
 | ROPE_Percentage | % in ROPE | \\ in ROPE |
@@ -797,6 +800,7 @@ column_formats()@get_tibble |>
 | V | \*V\* | \$V\$ |
 | Variable | Variable | Variable |
 | W | \*W\* | \$W\$ |
+| WAIC | WAIC | WAIC |
 | Wilks | \*&Lambda;\* | \$\Lambda\$ |
 | z | \*z\* | \$z\$ |
 
