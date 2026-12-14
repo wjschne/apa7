@@ -234,6 +234,8 @@ apa_performance.fixest <- function(
   format_performance(fixest_performance(fit), metrics, column_formats)
 }
 
+# Fit statistics and Wald tests of fixed-effects models ----
+
 #' Default fit statistics of fixest models, alone or in lists
 #' @keywords internal
 #' @noRd
@@ -332,7 +334,7 @@ fixest_wald <- function(fit, coefs = NULL) {
   tibble::tibble(F = w$stat, df_diff = w$df1, df = w$df2, p = w$p)
 }
 
-# Note sentences of fixed-effects models ----
+# Kinds of fixest models ----
 
 #' The family of a fixest GLM (NULL for linear models)
 #' @keywords internal
@@ -349,6 +351,53 @@ fixest_family <- function(fit) {
   family <- if (is.character(fam)) fam[1] else if (identical(fit$method, "fenegbin")) "negative binomial" else "poisson"
   list(family = family, link = "log")
 }
+
+#' The models of a fixest_multi object, as a list named for what differs
+#' among them
+#'
+#' @returns named list of fixest models, with the attribute `varies`:
+#'   `"lhs"`, `"sample"`, or `"rhs"`
+#' @keywords internal
+#' @noRd
+fixest_multi_models <- function(fit, call = rlang::caller_env()) {
+  info <- as.data.frame(fixest::models(fit))
+  varying <- intersect(c("lhs", "sample", "rhs", "iv"), colnames(info))
+  varying <- varying[vapply(varying, \(v) length(unique(info[[v]])) > 1, NA)]
+  if (length(varying) > 1) {
+    cli::cli_abort(
+      c(
+        "{.cls fixest_multi} objects in which more than one of the outcome, the sample, and the right-hand side differ are not supported.",
+        i = "Select part of the object first, e.g., {.code fit[lhs = 1]} for the models of the first outcome, or {.code fit[sample = 1]} for those of the first sample."
+      ),
+      call = call
+    )
+  }
+  models <- unname(as.list(fit))
+  varies <- if (length(varying) == 0) "rhs" else varying
+  formatter <- the$column_formats$Variable@formatter
+  model_names <- switch(
+    varies,
+    lhs = formatter(info$lhs),
+    sample = ifelse(
+      info$sample == "Full sample",
+      "Full sample",
+      paste0(formatter(info$sample.var), ": ", formatter(info$sample))
+    ),
+    paste("Model", seq_along(models))
+  )
+  names(models) <- make.unique(model_names, sep = " ")
+  attr(models, "varies") <- varies
+  models
+}
+
+#' Is a fixest model an instrumental-variable model?
+#' @keywords internal
+#' @noRd
+fixest_is_iv <- function(fit) {
+  length(fit$iv_endo_names) > 0
+}
+
+# Note sentences of fixed-effects models ----
 
 #' Note sentences of a fixest model: the model, its fixed effects, the
 #' instruments, the standard errors, and N
@@ -474,49 +523,4 @@ fixest_removed_sentence <- function(fit) {
     if (sum(n) == 1) "it" else "they",
     " had only one observation."
   )
-}
-
-#' The models of a fixest_multi object, as a list named for what differs
-#' among them
-#'
-#' @returns named list of fixest models, with the attribute `varies`:
-#'   `"lhs"`, `"sample"`, or `"rhs"`
-#' @keywords internal
-#' @noRd
-fixest_multi_models <- function(fit, call = rlang::caller_env()) {
-  info <- as.data.frame(fixest::models(fit))
-  varying <- intersect(c("lhs", "sample", "rhs", "iv"), colnames(info))
-  varying <- varying[vapply(varying, \(v) length(unique(info[[v]])) > 1, NA)]
-  if (length(varying) > 1) {
-    cli::cli_abort(
-      c(
-        "{.cls fixest_multi} objects in which more than one of the outcome, the sample, and the right-hand side differ are not supported.",
-        i = "Select part of the object first, e.g., {.code fit[lhs = 1]} for the models of the first outcome, or {.code fit[sample = 1]} for those of the first sample."
-      ),
-      call = call
-    )
-  }
-  models <- unname(as.list(fit))
-  varies <- if (length(varying) == 0) "rhs" else varying
-  formatter <- the$column_formats$Variable@formatter
-  model_names <- switch(
-    varies,
-    lhs = formatter(info$lhs),
-    sample = ifelse(
-      info$sample == "Full sample",
-      "Full sample",
-      paste0(formatter(info$sample.var), ": ", formatter(info$sample))
-    ),
-    paste("Model", seq_along(models))
-  )
-  names(models) <- make.unique(model_names, sep = " ")
-  attr(models, "varies") <- varies
-  models
-}
-
-#' Is a fixest model an instrumental-variable model?
-#' @keywords internal
-#' @noRd
-fixest_is_iv <- function(fit) {
-  length(fit$iv_endo_names) > 0
 }

@@ -494,6 +494,8 @@ apa_performance.svycoxph <- function(
   format_performance(svy_performance(fit), metrics, column_formats)
 }
 
+# Fit statistics and Wald tests of lists of survey models ----
+
 #' R2 (or Nagelkerke's pseudo-R2) and design-based AIC of a survey-weighted
 #' GLM
 #' @keywords internal
@@ -553,7 +555,7 @@ svy_wald_tests <- function(models) {
   dplyr::bind_rows(rows)
 }
 
-# Ordinal survey models ----
+# Links, R2, and sample sizes of survey models ----
 
 #' The link of a svyolr model, named as for polr models
 #' @keywords internal

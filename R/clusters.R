@@ -85,6 +85,8 @@ apa_clusters <- function(
   as_apa7_tbl(labels_formatted(out))
 }
 
+# Note records and sentences of cluster tables ----
+
 #' What the note of a cluster profile table needs (RET-2)
 #' @keywords internal
 #' @noRd

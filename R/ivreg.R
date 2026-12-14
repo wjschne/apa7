@@ -100,6 +100,35 @@ apa_parameters.ivreg <- function(
   )
 }
 
+#' @details
+#' For instrumental-variable models (`ivreg::ivreg()`, `AER::ivreg()`, and
+#' `fixest::feols()` with an instrument part), the table has a row for each
+#' test of the instruments, with its statistic, *df*, and *p*: the
+#' first-stage *F* test of the excluded instruments for each instrumented
+#' predictor (`"Weak_instruments"`; small values mean weak instruments, Stock
+#' & Yogo, 2005), the Wu--Hausman test of whether the instrumented predictors
+#' are endogenous (`"Wu_Hausman"`), and, when there are more instruments than
+#' instrumented predictors, Sargan's test of the overidentifying restrictions
+#' (`"Sargan"`). *R*^2^ is not reported, because it does not measure the fit
+#' of an instrumental-variable model (it can even be negative).
+#' @references
+#' Stock, J. H., & Yogo, M. (2005). Testing for weak instruments in linear
+#' IV regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
+#' and inference for econometric models* (pp. 80--108). Cambridge University
+#' Press. \doi{10.1017/CBO9780511614491.006}
+#' @export
+#' @rdname apa_performance
+apa_performance.ivreg <- function(
+  fit,
+  metrics = c("Weak_instruments", "Wu_Hausman", "Sargan"),
+  column_formats = NULL,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_performance", "ivreg")
+  iv_tests_table(iv_tests(fit), metrics, column_formats)
+}
+
 # First-stage regressions ----
 
 #' The first-stage regressions of an IV model, one per instrumented
@@ -221,35 +250,6 @@ iv_first_stage_sentence <- function(fit, endogenous) {
 }
 
 # Tests of the instruments ----
-
-#' @details
-#' For instrumental-variable models (`ivreg::ivreg()`, `AER::ivreg()`, and
-#' `fixest::feols()` with an instrument part), the table has a row for each
-#' test of the instruments, with its statistic, *df*, and *p*: the
-#' first-stage *F* test of the excluded instruments for each instrumented
-#' predictor (`"Weak_instruments"`; small values mean weak instruments, Stock
-#' & Yogo, 2005), the Wu--Hausman test of whether the instrumented predictors
-#' are endogenous (`"Wu_Hausman"`), and, when there are more instruments than
-#' instrumented predictors, Sargan's test of the overidentifying restrictions
-#' (`"Sargan"`). *R*^2^ is not reported, because it does not measure the fit
-#' of an instrumental-variable model (it can even be negative).
-#' @references
-#' Stock, J. H., & Yogo, M. (2005). Testing for weak instruments in linear
-#' IV regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
-#' and inference for econometric models* (pp. 80--108). Cambridge University
-#' Press. \doi{10.1017/CBO9780511614491.006}
-#' @export
-#' @rdname apa_performance
-apa_performance.ivreg <- function(
-  fit,
-  metrics = c("Weak_instruments", "Wu_Hausman", "Sargan"),
-  column_formats = NULL,
-  labels = NULL
-) {
-  local_call_labels(labels, column_formats, fit)
-  check_model_class(fit, "apa_performance", "ivreg")
-  iv_tests_table(iv_tests(fit), metrics, column_formats)
-}
 
 #' The tests of the instruments of an IV model
 #'

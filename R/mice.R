@@ -132,6 +132,48 @@ apa_parameters.mipo <- function(
   )
 }
 
+#' @details
+#' For regressions fit to data sets imputed with mice (`mira`), `R2` and
+#' `R2_adjusted` are pooled across the imputed data sets with
+#' `mice::pool.r.squared()` (Harel, 2009), which pools only `lm` analyses.
+#' mice pools no fit statistics for `glm` analyses, so they give an error;
+#' compare nested models with [apa_performance_comparison()] instead, which
+#' tests them with pooled Wald tests (`mice::D1()`).
+#' @references
+#' Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
+#' incomplete data sets using multiple imputation. *Journal of Applied
+#' Statistics, 36*(10), 1109--1118. \doi{10.1080/02664760802553000}
+#' @export
+#' @rdname apa_performance
+apa_performance.mira <- function(
+  fit,
+  metrics = c("R2", "R2_adjusted"),
+  column_formats = NULL,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_performance", "mira")
+  rlang::check_installed("mice", reason = "for the fit of pooled models after multiple imputation.")
+  first <- mice_first_analysis(fit)
+  if (inherits(first, "glm")) {
+    cli::cli_abort(c(
+      "mice pools no fit statistics for {.cls glm} analyses.",
+      i = "Compare nested models with pooled Wald tests ({.fn mice::D1}, mice's default): {.code apa_performance_comparison(fit0, fit1)}, or a list of models in {.fn apa_parameters}."
+    ))
+  }
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(metrics) <- NULL
+  if (any(metrics == "all")) {
+    metrics <- c("R2", "R2_adjusted")
+  }
+  column_formats <- mice_r2_formats(column_formats)
+  format_performance(mice_performance(fit), metrics, column_formats)
+}
+
+# Pooled coefficients ----
+
 #' The table of pooled coefficients of a mira or mipo object
 #' @param pooled the mipo object
 #' @param names formatted parameter names, named by the raw names (or NULL)
@@ -242,47 +284,7 @@ mice_first_analysis <- function(fit, call = rlang::caller_env()) {
   analyses[[1]]
 }
 
-# Pooled fit statistics after multiple imputation ----
-
-#' @details
-#' For regressions fit to data sets imputed with mice (`mira`), `R2` and
-#' `R2_adjusted` are pooled across the imputed data sets with
-#' `mice::pool.r.squared()` (Harel, 2009), which pools only `lm` analyses.
-#' mice pools no fit statistics for `glm` analyses, so they give an error;
-#' compare nested models with [apa_performance_comparison()] instead, which
-#' tests them with pooled Wald tests (`mice::D1()`).
-#' @references
-#' Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
-#' incomplete data sets using multiple imputation. *Journal of Applied
-#' Statistics, 36*(10), 1109--1118. \doi{10.1080/02664760802553000}
-#' @export
-#' @rdname apa_performance
-apa_performance.mira <- function(
-  fit,
-  metrics = c("R2", "R2_adjusted"),
-  column_formats = NULL,
-  labels = NULL
-) {
-  local_call_labels(labels, column_formats, fit)
-  check_model_class(fit, "apa_performance", "mira")
-  rlang::check_installed("mice", reason = "for the fit of pooled models after multiple imputation.")
-  first <- mice_first_analysis(fit)
-  if (inherits(first, "glm")) {
-    cli::cli_abort(c(
-      "mice pools no fit statistics for {.cls glm} analyses.",
-      i = "Compare nested models with pooled Wald tests ({.fn mice::D1}, mice's default): {.code apa_performance_comparison(fit0, fit1)}, or a list of models in {.fn apa_parameters}."
-    ))
-  }
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
-  names(metrics) <- NULL
-  if (any(metrics == "all")) {
-    metrics <- c("R2", "R2_adjusted")
-  }
-  column_formats <- mice_r2_formats(column_formats)
-  format_performance(mice_performance(fit), metrics, column_formats)
-}
+# Pooled fit statistics and Wald tests after multiple imputation ----
 
 #' Are all the analyses of each mira object lm models (whose R2 mice pools)?
 #' @param models list of mira objects
