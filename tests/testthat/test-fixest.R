@@ -139,3 +139,43 @@ test_that("stage = 'first' shows fixest's first stage, with its fixed effects an
     "only for models with instruments"
   )
 })
+
+test_that("fixest_multi objects become lists of models named for what differs", {
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("AER")
+  d <- star_data()
+  d <- d[!is.na(d$mathk), ]
+  old <- fixest::getFixest_notes()
+  fixest::setFixest_notes(FALSE)
+  withr::defer(fixest::setFixest_notes(old))
+
+  # Outcomes: named by their labels, without tests
+  outcomes <- fixest::feols(c(readk, mathk) ~ stark | schoolidk, data = d)
+  tbl <- apa_parameters(outcomes, labels = c(readk = "Reading", mathk = "Mathematics"))
+  expect_equal(tbl$Model[tbl$Model != ""], c("Reading", "Mathematics"))
+  labels <- trimws(tbl$Variable)
+  expect_true(all(c("*R*^2^", "*R*^2^~within~") %in% labels))
+  expect_false(any(startsWith(labels, "*F*(")))
+  single <- apa_parameters(fixest::feols(mathk ~ stark | schoolidk, data = d))
+  expect_equal(fx_num(tbl[["*B*"]][tbl$Model == "" & grepl("Small", labels)])[2], fx_num(single[["*B*"]])[1])
+
+  # Samples
+  samples <- fixest::feols(readk ~ stark | schoolidk, data = d, split = ~gender)
+  st <- apa_parameters(samples)
+  expect_equal(st$Model[st$Model != ""], c("Gender: Male", "Gender: Female"))
+  expect_false(any(startsWith(trimws(st$Variable), "*F*(")))
+
+  # Right-hand sides: nested, with Wald tests as for a list of the same models
+  steps <- fixest::feols(readk ~ csw(stark, experiencek) | schoolidk, data = d, cluster = ~schoolidk)
+  m1 <- fixest::feols(readk ~ stark | schoolidk, data = d, cluster = ~schoolidk)
+  m2 <- fixest::feols(readk ~ stark + experiencek | schoolidk, data = d, cluster = ~schoolidk)
+  expect_equal(apa_parameters(steps), apa_parameters(list(m1, m2)), ignore_attr = TRUE)
+  expect_equal(apa_performance_comparison(steps), apa_performance_comparison(m1, m2), ignore_attr = TRUE)
+  expect_equal(apa_performance(steps)$Model, c("Model 1", "Model 2"))
+  expect_no_warning(apa_parameters(steps))
+
+  # More than one thing differs
+  both <- fixest::feols(c(readk, mathk) ~ csw(stark, experiencek) | schoolidk, data = d)
+  expect_error(apa_parameters(both), "Select part of the object first")
+  expect_equal(nrow(apa_parameters(both[lhs = 1])), nrow(apa_parameters(steps)))
+})

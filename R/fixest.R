@@ -120,6 +120,73 @@ apa_parameters.fixest <- function(
   )
 }
 
+# Several fixest estimations at once ----
+
+#' @details
+#' A `fixest_multi` object, from one fixest call with several outcomes
+#' (`feols(c(y1, y2) ~ x)`), samples (`split = ~group`), or right-hand sides
+#' (`csw()`, `sw()`), is shown as a list of models named for what differs:
+#' the outcome (e.g., "Reading"), the sample (e.g., "Gender: Male"), or
+#' "Model 1", "Model 2", and so on for right-hand sides. Models that differ
+#' in their right-hand sides are compared as other lists of fixest models,
+#' with Wald *F* tests of the coefficients each model adds. Models of
+#' different outcomes or samples are not nested, so they are shown with
+#' their fit statistics and without tests. Objects in which more than one of
+#' these differs give an error that shows how to select part of them (e.g.,
+#' `fit[lhs = "reading"]`).
+#' @export
+#' @rdname apa_parameters
+apa_parameters.fixest_multi <- function(
+  fit,
+  predictor_parameters = NULL,
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "fixest_multi")
+  rlang::check_installed("fixest", reason = "for tables of fixed-effects models.")
+  models <- fixest_multi_models(fit)
+  args <- list(
+    models,
+    predictor_parameters = predictor_parameters,
+    column_formats = column_formats,
+    ...
+  )
+  if (!missing(starred)) {
+    args$starred <- starred
+  }
+  if (!missing(bolded)) {
+    args$bolded <- bolded
+  }
+  # Models of different outcomes or samples are not nested: their fit
+  # statistics, without tests
+  if (!identical(attr(models, "varies"), "rhs") && is.null(list(...)$performance_parameters)) {
+    args$performance_parameters <- fixest_default_metrics(models)
+  }
+  do.call(apa_parameters, args)
+}
+
+#' @details
+#' For `fixest_multi` objects, each model's fit statistics, in a row named
+#' for the outcome, sample, or right-hand side that differs.
+#' @export
+#' @rdname apa_performance
+apa_performance.fixest_multi <- function(
+  fit,
+  metrics = NULL,
+  column_formats = NULL,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_performance", "fixest_multi")
+  rlang::check_installed("fixest", reason = "for the fit of fixed-effects models.")
+  apa_performance(fixest_multi_models(fit), metrics = metrics, column_formats = column_formats)
+}
+
 # Fixed-effects fit statistics ----
 
 #' @details
@@ -403,6 +470,44 @@ fixest_removed_sentence <- function(fit) {
     if (sum(n) == 1) "it" else "they",
     " had only one observation."
   )
+}
+
+#' The models of a fixest_multi object, as a list named for what differs
+#' among them
+#'
+#' @returns named list of fixest models, with the attribute `varies`:
+#'   `"lhs"`, `"sample"`, or `"rhs"`
+#' @keywords internal
+#' @noRd
+fixest_multi_models <- function(fit, call = rlang::caller_env()) {
+  info <- as.data.frame(fixest::models(fit))
+  varying <- intersect(c("lhs", "sample", "rhs", "iv"), colnames(info))
+  varying <- varying[vapply(varying, \(v) length(unique(info[[v]])) > 1, NA)]
+  if (length(varying) > 1) {
+    cli::cli_abort(
+      c(
+        "{.cls fixest_multi} objects in which more than one of the outcome, the sample, and the right-hand side differ are not supported.",
+        i = "Select part of the object first, e.g., {.code fit[lhs = 1]} for the models of the first outcome, or {.code fit[sample = 1]} for those of the first sample."
+      ),
+      call = call
+    )
+  }
+  models <- unname(as.list(fit))
+  varies <- if (length(varying) == 0) "rhs" else varying
+  formatter <- the$column_formats$Variable@formatter
+  model_names <- switch(
+    varies,
+    lhs = formatter(info$lhs),
+    sample = ifelse(
+      info$sample == "Full sample",
+      "Full sample",
+      paste0(formatter(info$sample.var), ": ", formatter(info$sample))
+    ),
+    paste("Model", seq_along(models))
+  )
+  names(models) <- make.unique(model_names, sep = " ")
+  attr(models, "varies") <- varies
+  models
 }
 
 #' Is a fixest model an instrumental-variable model?

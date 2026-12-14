@@ -786,7 +786,7 @@ apa_parameters(
   apa_flextable(note = TRUE)
 ```
 
-Generalized linear models with fixed effects (`fixest::feglm` and `fixest::fepois`) get exponentiated coefficients (*OR* or *IRR*), and models with an instrument part (`y ~ x | fe | endogenous ~ instruments`) are described and tested like `ivreg` models.
+Several estimations from one fixest call, such as `fixest::feols(readk ~ csw(stark, experiencek) | schoolidk, data = STAR)` for the two models above, or several outcomes (`c(readk, mathk) ~ stark`) or samples (`split = ~gender`), can be given to `apa_parameters` directly: they are shown as a list of models named for what differs, and only models that differ in their predictors are compared with tests. Generalized linear models with fixed effects (`fixest::feglm` and `fixest::fepois`) get exponentiated coefficients (*OR* or *IRR*), and models with an instrument part (`y ~ x | fe | endogenous ~ instruments`) are described and tested like `ivreg` models.
 
 # Collinearity
 

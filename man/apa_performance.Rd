@@ -9,6 +9,7 @@
 \alias{apa_performance.brmsfit}
 \alias{apa_performance.betareg}
 \alias{apa_performance.clmm}
+\alias{apa_performance.fixest_multi}
 \alias{apa_performance.fixest}
 \alias{apa_performance.gam}
 \alias{apa_performance.bam}
@@ -74,6 +75,8 @@ apa_performance(
   column_formats = NULL,
   labels = NULL
 )
+
+\method{apa_performance}{fixest_multi}(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
 \method{apa_performance}{fixest}(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
@@ -312,6 +315,9 @@ For ordinal mixed models (\code{ordinal::clmm}), the default metrics are the
 marginal and conditional \emph{R}^2^ (\code{R2_marginal} and \code{R2_conditional}) and
 \code{AIC}. Nested models are compared with likelihood ratio tests in
 \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
+
+For \code{fixest_multi} objects, each model's fit statistics, in a row named
+for the outcome, sample, or right-hand side that differs.
 
 For fixed-effects models fit with the fixest package, the default
 metrics (\code{metrics = NULL}) are \emph{R}^2^, the within \emph{R}^2^ (\code{R2_within},

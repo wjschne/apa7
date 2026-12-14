@@ -14,6 +14,7 @@
 \alias{apa_parameters.betareg}
 \alias{apa_parameters.clmm}
 \alias{apa_parameters.fixest}
+\alias{apa_parameters.fixest_multi}
 \alias{apa_parameters.gam}
 \alias{apa_parameters.bam}
 \alias{apa_parameters.geeglm}
@@ -172,6 +173,17 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   stage = c("second", "first"),
+  ...,
+  labels = NULL
+)
+
+\method{apa_parameters}{fixest_multi}(
+  fit,
+  predictor_parameters = NULL,
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
   ...,
   labels = NULL
 )
@@ -587,7 +599,7 @@ zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
 ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
 (\code{geepack::geeglm}), survey-weighted (\code{survey::svyglm}, \code{survey::svyolr}),
 instrumental-variable (\code{ivreg::ivreg}), fixed-effects (\code{fixest::feols},
-\code{fixest::feglm}), pooled after multiple imputation (\code{mice}: \code{mira} and
+\code{fixest::feglm}, and several estimations at once, \code{fixest_multi}), pooled after multiple imputation (\code{mice}: \code{mira} and
 \code{mipo} objects of \code{lm} and \code{glm} analyses), or multivariate linear
 (\code{lm(cbind(y1, y2) ~ x)}) models, or a named list of models of the same
 kind (see
@@ -820,6 +832,18 @@ models. Standardized coefficients are not available. Lists of models
 are compared with Wald \emph{F} tests of the coefficients each model adds to
 the previous one (from \code{fixest::wald()}), when they have the same fixed
 effects.
+
+A \code{fixest_multi} object, from one fixest call with several outcomes
+(\code{feols(c(y1, y2) ~ x)}), samples (\code{split = ~group}), or right-hand sides
+(\code{csw()}, \code{sw()}), is shown as a list of models named for what differs:
+the outcome (e.g., "Reading"), the sample (e.g., "Gender: Male"), or
+"Model 1", "Model 2", and so on for right-hand sides. Models that differ
+in their right-hand sides are compared as other lists of fixest models,
+with Wald \emph{F} tests of the coefficients each model adds. Models of
+different outcomes or samples are not nested, so they are shown with
+their fit statistics and without tests. Objects in which more than one of
+these differs give an error that shows how to select part of them (e.g.,
+\code{fit[lhs = "reading"]}).
 
 For generalized additive models fit with \code{mgcv::gam()} or \code{mgcv::bam()},
 the table has the parametric terms (coefficients, standard errors, and

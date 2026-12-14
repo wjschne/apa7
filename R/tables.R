@@ -1214,7 +1214,7 @@ apa_flextable <- function(
 #'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
 #'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`, `survey::svyolr`),
 #'   instrumental-variable (`ivreg::ivreg`), fixed-effects (`fixest::feols`,
-#'   `fixest::feglm`), pooled after multiple imputation (`mice`: `mira` and
+#'   `fixest::feglm`, and several estimations at once, `fixest_multi`), pooled after multiple imputation (`mice`: `mira` and
 #'   `mipo` objects of `lm` and `glm` analyses), or multivariate linear
 #'   (`lm(cbind(y1, y2) ~ x)`) models, or a named list of models of the same
 #'   kind (see
@@ -2499,6 +2499,10 @@ apa_performance_comparison <- function(
   models <- .dots
   if (length(.dots) == 1 && is.list(.dots[[1]]) && !is.object(.dots[[1]])) {
     models <- .dots[[1]]
+  }
+  # Several fixest estimations at once: their models, named
+  if (length(models) == 1 && inherits(models[[1]], "fixest_multi")) {
+    models <- fixest_multi_models(models[[1]])
   }
   # Classes that would inherit methods that do not fit them
   unsupported <- purrr::keep(models, is_unsupported_model)
