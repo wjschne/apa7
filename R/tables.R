@@ -1255,7 +1255,7 @@ apa_flextable <- function(
 #' | `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `lmrob` | robust *R*^2^ and its change | robust Wald \eqn{\chi^2}{chi^2} | |
 #' | `rlm` | robust residual scale | none | |
-#' | `rq` | *R*^1^ | none | *AIC* |
+#' | `rq` | *R*^1^ | Wald *F* of the added coefficients ([quantreg::anova.rq()]) | *AIC* |
 #' | GEE (`geeglm`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
 #' | Survey-weighted GLMs (`svyglm`) | *R*^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} | design-based Wald *F* of the added terms | design-based *AIC* |
 #' | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms | |
@@ -2009,6 +2009,7 @@ apa_parameters.list <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  stop_rqs_list(fit)
   # The tables of the models know that they are in a list (e.g., so that
   # their notes leave out values that differ between models)
   old_in_list <- the$in_model_list
@@ -2054,7 +2055,8 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
-  # Quantile regression models: compared by R1 and AIC, without tests
+  # Quantile regression models: compared by R1 and AIC in columns (with
+  # Wald tests in the rows layout)
   if (all(purrr::map_lgl(fit, \(m) inherits(m, "rq")))) {
     if (missing(performance_parameters)) {
       performance_parameters <- c("R1", "AIC")
@@ -2172,7 +2174,7 @@ apa_parameters.list <- function(
       tests <- NULL
       if (!is.null(row_defaults$test)) {
         tests <- test_rows(
-          change_tests(unname(fit), row_defaults$test),
+          change_tests(unname(fit), row_defaults$test, se = list(...)$se %||% "nid"),
           names(fit),
           row_defaults$test
         )
@@ -2431,7 +2433,7 @@ apa_performance.list <- function(
 #'
 #' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
 #'
-#' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^ and *AIC*, without tests.
+#' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^, *AIC*, and Wald *F* tests of the added coefficients ([quantreg::anova.rq()]); lists of models with several quantiles give an error.
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
@@ -2518,7 +2520,9 @@ apa_performance_comparison <- function(
   use_lrt <- all(purrr::map_lgl(models, has_fixed_dispersion))
   # Nested tests are not well defined for GAMs with penalized smooths
   is_gam <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gam")))
-  # Quantile regression models are compared by R1 and AIC, without tests
+  # Quantile regression models are compared by R1, AIC, and Wald tests;
+  # lists of models with several quantiles give an error
+  stop_rqs_list(models)
   is_rq <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rq")))
   # Mixed models have marginal and conditional R2
   is_mixed <- all(purrr::map_lgl(models, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
@@ -2529,9 +2533,9 @@ apa_performance_comparison <- function(
   }
   if (is_rq) {
     if (is.null(metrics)) {
-      metrics <- c("R1", "AIC")
+      metrics <- c("R1", "AIC", "F", "df", "p")
     } else if (any(metrics == "all")) {
-      metrics <- c("R1", "AIC", "BIC")
+      metrics <- c("R1", "AIC", "BIC", "F", "df", "p")
     }
   }
   # Robust regressions: lmrob models with robust Wald tests, and rlm models
@@ -2650,7 +2654,10 @@ apa_performance_comparison <- function(
   }
 
   if (is_rq) {
-    cp <- dplyr::bind_rows(purrr::map(models, rq_performance))
+    cp <- dplyr::bind_cols(
+      dplyr::bind_rows(purrr::map(models, rq_performance)),
+      rq_wald_tests(models)
+    )
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "rq", .before = 1)
   } else if (is_gee) {
     rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")

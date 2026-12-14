@@ -719,7 +719,8 @@ across cases, \code{"iid"} for estimates that assume independent and
 identically distributed errors, \code{"ker"} for Powell kernel estimates, or
 \code{"boot"} for bootstrap estimates. (quantreg's own default for fewer than
 1,000 cases, \code{"rank"}, gives confidence intervals without standard
-errors.)}
+errors.) In lists of models, the Wald tests of the change in fit use the
+same kind of standard errors.}
 
 \item{quantiles}{for quantile regression models with several quantiles
 (\code{quantreg::rq(tau = c(.25, .5, .75))}), \code{"columns"} (default) to show
@@ -750,7 +751,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{coxph}, \code{survreg} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr
    \code{rlm} \tab robust residual scale \tab none \tab  \cr
-   \code{rq} \tab \emph{R}^1^ \tab none \tab \emph{AIC} \cr
+   \code{rq} \tab \emph{R}^1^ \tab Wald \emph{F} of the added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}) \tab \emph{AIC} \cr
    GEE (\code{geeglm}) \tab QIC \tab Wald \eqn{\chi^2}{chi^2} of the added terms \tab  \cr
    Survey-weighted GLMs (\code{svyglm}) \tab \emph{R}^2^ (Nagelkerke's for binomial and Poisson models) and \eqn{\Delta R^2}{Delta R^2} \tab design-based Wald \emph{F} of the added terms \tab design-based \emph{AIC} \cr
    Survey-weighted ordinal models (\code{svyolr}) \tab McFadden's pseudo-\emph{R}^2^ \tab design-based Wald \emph{F} of the added terms \tab  \cr

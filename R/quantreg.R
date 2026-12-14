@@ -7,7 +7,8 @@
 #'   identically distributed errors, `"ker"` for Powell kernel estimates, or
 #'   `"boot"` for bootstrap estimates. (quantreg's own default for fewer than
 #'   1,000 cases, `"rank"`, gives confidence intervals without standard
-#'   errors.)
+#'   errors.) In lists of models, the Wald tests of the change in fit use the
+#'   same kind of standard errors.
 #' @param ci for quantile regression (`quantreg::rq`), `lavaan`,
 #'   generalized estimating equation (`geepack::geeglm`), survey-weighted
 #'   ordinal (`survey::svyolr`), and pooled (`mice`: `mira` and `mipo`) models, the confidence level of the intervals shown when `predictor_parameters`
@@ -168,9 +169,12 @@ apa_parameters.rqs <- function(
 #' sum of weighted absolute residuals from the model with only an intercept
 #' at the same quantile. It is the quantile regression counterpart of
 #' *R*^2^, and it is usually smaller. The default metrics are `R1` and `AIC`.
-#' Models with several quantiles get a row for each quantile. Lists of models
-#' are compared in [apa_performance_comparison()] by *R*^1^ and *AIC*,
-#' without tests.
+#' Models with several quantiles get a row for each quantile. Lists of
+#' nested models with the same quantile are compared in
+#' [apa_performance_comparison()] by *R*^1^, *AIC*, and Wald *F* tests of the
+#' added coefficients ([quantreg::anova.rq()], with Hendricks-Koenker
+#' sandwich standard errors). Lists of models with several quantiles give an
+#' error: fit each quantile separately.
 #' @export
 #' @rdname apa_performance
 apa_performance.rq <- function(
@@ -271,6 +275,56 @@ rq_performance <- function(fit) {
     R1 = r1,
     AIC = as.numeric(stats::AIC(fit)),
     BIC = as.numeric(stats::AIC(fit, k = log(length(y))))
+  )
+}
+
+#' Wald tests of nested quantile regressions, each against the one before it
+#'
+#' From `quantreg::anova.rq()`, which tests the coefficients added to the
+#' smaller model with an *F* statistic, using standard errors of the kind
+#' given by `se` (Hendricks-Koenker sandwich estimates by default, as in the
+#' tables). Models must have the same single quantile.
+#' @param se kind of standard errors, as in `apa_parameters.rq()`
+#' @returns tibble with `F`, `df_diff`, `df`, and `p` (missing for the first
+#'   model and for pairs that cannot be tested)
+#' @keywords internal
+#' @noRd
+rq_wald_tests <- function(models, se = "nid") {
+  rows <- purrr::map(seq_along(models), \(i) {
+    empty <- tibble::tibble(F = NA_real_, df_diff = NA_real_, df = NA_real_, p = NA_real_)
+    if (i == 1) {
+      return(empty)
+    }
+    # quantreg warns that solutions with integer outcomes may be nonunique
+    a <- tryCatch(
+      suppressWarnings(stats::anova(models[[i - 1]], models[[i]], se = se))$table,
+      error = function(e) NULL
+    )
+    if (is.null(a) || nrow(a) != 1) {
+      return(empty)
+    }
+    tibble::tibble(F = a$Tn, df_diff = a$ndf, df = a$ddf, p = a$pvalue)
+  })
+  dplyr::bind_rows(rows)
+}
+
+#' Lists of quantile regressions with several quantiles give an error
+#'
+#' Their tables would need a spanner for each quantile of each model, and
+#' quantreg's tests of two `rqs` fits are tests of equal slopes across
+#' quantiles, not of nested models.
+#' @keywords internal
+#' @noRd
+stop_rqs_list <- function(models, call = rlang::caller_env()) {
+  if (length(models) < 2 || !any(purrr::map_lgl(models, \(m) inherits(m, "rqs")))) {
+    return(invisible(NULL))
+  }
+  cli::cli_abort(
+    c(
+      "Lists of quantile regressions with several quantiles are not supported.",
+      i = "Fit each quantile separately (e.g., {.code quantreg::rq(y ~ x, tau = .25)}) and compare the models of each quantile."
+    ),
+    call = call
   )
 }
 

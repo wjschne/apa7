@@ -31,7 +31,7 @@ Nested models are compared with \emph{F} tests (\code{\link[performance:test_wal
 
 Robust regression models fit with \code{robustbase::lmrob} are compared with robust Wald tests (\code{\link[robustbase:anova.lmrob]{robustbase::anova.lmrob()}}), and \code{R2} is the robust \emph{R}^2^; models fit with \code{MASS::rlm} are compared by the robust residual scale, without tests.
 
-Cox proportional hazards models (\code{survival::coxph}) are compared with likelihood ratio tests, and \code{R2} is Nagelkerke's pseudo-\emph{R}^2^. So are beta regression models (\code{betareg::betareg}), with Ferrari and Cribari-Neto's pseudo-\emph{R}^2^. Quantile regression models (\code{quantreg::rq}) are compared by the Koenker-Machado \emph{R}^1^ and \emph{AIC}, without tests.
+Cox proportional hazards models (\code{survival::coxph}) are compared with likelihood ratio tests, and \code{R2} is Nagelkerke's pseudo-\emph{R}^2^. So are beta regression models (\code{betareg::betareg}), with Ferrari and Cribari-Neto's pseudo-\emph{R}^2^. Quantile regression models (\code{quantreg::rq}) are compared by the Koenker-Machado \emph{R}^1^, \emph{AIC}, and Wald \emph{F} tests of the added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}); lists of models with several quantiles give an error.
 
 Bayesian regression models (\code{rstanarm} and \code{brms}) are compared without tests, by the Bayesian \emph{R}^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (\code{ELPD_diff}, which is 0 for the best model) with its standard error (\code{ELPD_diff_SE}), from \code{\link[loo:loo_compare]{loo::loo_compare()}}.
 

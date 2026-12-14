@@ -24,8 +24,10 @@ list_row_defaults <- function(models) {
   if (all_of_class(c("stanreg", "brmsfit"))) {
     return(list(fit = "R2", test = NULL, extra = c("ELPD", "LOOIC")))
   }
+  # Quantile regressions: Wald F tests of the added coefficients
+  # (quantreg::anova.rq())
   if (all_of_class("rq")) {
-    return(list(fit = "R1", test = NULL, extra = "AIC"))
+    return(list(fit = "R1", test = "rq", extra = "AIC"))
   }
   if (all_of_class("rlm")) {
     return(list(fit = "Sigma_robust", test = NULL, extra = character(0)))
@@ -107,16 +109,18 @@ list_row_defaults <- function(models) {
 #'
 #' Each model is tested against the one before it, and the first against a
 #' model with only a constant (and the random effects of mixed models).
-#' @param test `"F"`, `"chisq"`, `"wald"`, `"gee"`, `"svy"`, `"coef_wald"`, or
-#'   `"mice"`
+#' @param test `"F"`, `"chisq"`, `"wald"`, `"gee"`, `"svy"`, `"coef_wald"`,
+#'   `"mice"`, or `"rq"`
+#' @param se for quantile regressions, the kind of standard errors of the
+#'   tests (as in `apa_parameters.rq()`)
 #' @returns tibble with `statistic`, `df1`, `df2` (`NA` except for *F*), and
 #'   `p`, one row per model (`NA` where a test could not be computed)
 #' @keywords internal
 #' @noRd
-change_tests <- function(models, test) {
-  first <- null_test(models[[1]], test)
+change_tests <- function(models, test, se = "nid") {
+  first <- null_test(models[[1]], test, se = se)
   rest <- if (length(models) > 1) {
-    pairwise_tests(models, test)[-1, , drop = FALSE]
+    pairwise_tests(models, test, se = se)[-1, , drop = FALSE]
   }
   dplyr::bind_rows(first, rest)
 }
@@ -124,7 +128,7 @@ change_tests <- function(models, test) {
 #' Tests of each model against the one before it (the first row is empty)
 #' @keywords internal
 #' @noRd
-pairwise_tests <- function(models, test) {
+pairwise_tests <- function(models, test, se = "nid") {
   empty <- tibble::tibble(statistic = NA_real_, df1 = NA_real_, df2 = NA_real_, p = NA_real_)
   out <- tryCatch(
     {
@@ -139,6 +143,9 @@ pairwise_tests <- function(models, test) {
         tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
       } else if (test == "mice") {
         w <- mice_wald_tests(models)
+        tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
+      } else if (test == "rq") {
+        w <- rq_wald_tests(models, se = se)
         tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
       } else if (test == "coef_wald") {
         w <- coef_wald_tests(models)
@@ -180,20 +187,29 @@ pairwise_tests <- function(models, test) {
 #' models are.
 #' @keywords internal
 #' @noRd
-null_test <- function(fit, test) {
+null_test <- function(fit, test, se = "nid") {
   empty <- tibble::tibble(statistic = NA_real_, df1 = NA_real_, df2 = NA_real_, p = NA_real_)
   stored <- tryCatch(stored_null_test(fit, test), error = function(e) NULL)
   if (!is.null(stored)) {
     return(stored)
   }
-  null_fit <- tryCatch(null_model(fit), error = function(e) NULL)
+  null_fit <- tryCatch(
+    if (inherits(fit, "rq")) {
+      # quantreg warns that the solution may be nonunique, as it did for the
+      # model itself
+      suppressWarnings(null_model(fit))
+    } else {
+      null_model(fit)
+    },
+    error = function(e) NULL
+  )
   if (is.null(null_fit)) {
     return(empty)
   }
   if (test == "chisq") {
     return(tryCatch(null_lrt(null_fit, fit), error = function(e) empty))
   }
-  out <- pairwise_tests(list(null_fit, fit), test)
+  out <- pairwise_tests(list(null_fit, fit), test, se = se)
   out[2, , drop = FALSE]
 }
 
@@ -371,7 +387,7 @@ test_rows <- function(tests, models, test) {
       }
     }, character(1))
   }
-  label <- if (test %in% c("F", "svy", "coef_wald", "mice")) {
+  label <- if (test %in% c("F", "svy", "coef_wald", "mice", "rq")) {
     paste0("*F*(", df_text(tests$df1), ", ", df_text(tests$df2), ")")
   } else {
     paste0("*&chi;*^2^(", df_text(tests$df1), ")")
@@ -403,9 +419,10 @@ test_row_definition <- function(test, mixed, fixed_effects = FALSE) {
     gee = "Wald test",
     svy = "design-based Wald test",
     coef_wald = "Wald test",
+    rq = "Wald test",
     mice = paste0("pooled Wald test ", cite("liLargesampleSignificanceLevels1991"))
   )
-  symbol <- if (test %in% c("F", "svy", "coef_wald", "mice")) "*F*" else "*&chi;*^2^"
+  symbol <- if (test %in% c("F", "svy", "coef_wald", "mice", "rq")) "*F*" else "*&chi;*^2^"
   stats::setNames(
     paste0(kind, " of the change in fit from the previous model (", null_text, ")"),
     symbol

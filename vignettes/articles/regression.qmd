@@ -515,7 +515,21 @@ Standard errors are Hendricks–Koenker sandwich estimates (`se = "nid"`), which
 apa_performance(fit_quantiles)
 ```
 
-Lists of quantile regression models are compared by *R*^1^ and *AIC*, without tests.
+Lists of models of the same quantile are compared by *R*^1^, *AIC*, and Wald *F* tests of the added coefficients (from `quantreg::anova.rq()`, with the same kind of standard errors as the table). The first model is tested against a model with only a constant:
+
+```{r}
+#| label: tbl-quantile-list
+#| tbl-cap: "Median Regressions of ACT Scores"
+list(
+  `Model 1` = quantreg::rq(ACT ~ Education, tau = .5, data = d_act),
+  `Model 2` = quantreg::rq(ACT ~ Education + Gender, tau = .5, data = d_act)
+) |>
+  suppressWarnings() |>
+  apa_parameters() |> 
+  apa_flextable(note = TRUE)
+```
+
+Lists of models with several quantiles give an error: fit each quantile separately and compare the models of each quantile.
 
 # Bayesian Regression
 

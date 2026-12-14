@@ -207,8 +207,9 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   with its degrees of freedom in the label ("*F*(1, 29)", "*&chi;*^2^(2)").
   *F* for models with an estimated dispersion, likelihood ratio *&chi;*^2^ for
   likelihood-based models, robust Wald *&chi;*^2^ for `lmrob`, Wald *F* of
-  the added coefficients for instrumental-variable and `fixest` models, and
-  none where nested tests are not valid (GAMs, `rq`, `rlm`). The stars go on this row,
+  the added coefficients for instrumental-variable and `fixest` models and
+  (from `quantreg::anova.rq()`, with the table's `se`) for `rq` models, and
+  none where nested tests are not valid (GAMs, `rlm`). The stars go on this row,
   not on &Delta;*R*^2^, and there is no *p* row.
 * *First model*: tested against a model with only a constant (and the random
   effects of mixed models), from what the model stores where it can (the

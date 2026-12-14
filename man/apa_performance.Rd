@@ -415,9 +415,12 @@ Koenker-Machado goodness of fit, \emph{R}^1^: the proportional reduction in the
 sum of weighted absolute residuals from the model with only an intercept
 at the same quantile. It is the quantile regression counterpart of
 \emph{R}^2^, and it is usually smaller. The default metrics are \code{R1} and \code{AIC}.
-Models with several quantiles get a row for each quantile. Lists of models
-are compared in \code{\link[=apa_performance_comparison]{apa_performance_comparison()}} by \emph{R}^1^ and \emph{AIC},
-without tests.
+Models with several quantiles get a row for each quantile. Lists of
+nested models with the same quantile are compared in
+\code{\link[=apa_performance_comparison]{apa_performance_comparison()}} by \emph{R}^1^, \emph{AIC}, and Wald \emph{F} tests of the
+added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}, with Hendricks-Koenker
+sandwich standard errors). Lists of models with several quantiles give an
+error: fit each quantile separately.
 
 For robust regression models fit with \code{robustbase::lmrob}, \code{R2} is the
 robust \emph{R}^2^ of Renaud and Victoria-Feser (2010), and \code{Sigma_robust} is
