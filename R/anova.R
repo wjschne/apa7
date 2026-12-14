@@ -625,7 +625,7 @@ mixed_lrt_table <- function(
   names(anova_parameters) <- NULL
   tab <- fit$anova_table
   d <- tibble::tibble(
-    Parameter = gsub(":", " × ", rownames(tab), fixed = TRUE),
+    Parameter = gsub(":", " \u00D7 ", rownames(tab), fixed = TRUE),
     df = tab[["Chi Df"]],
     Chi2 = tab[["Chisq"]],
     p = if (bootstrap) tab[["Pr(>PB)"]] else tab[["Pr(>Chisq)"]]
