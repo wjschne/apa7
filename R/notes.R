@@ -686,6 +686,7 @@ merge_parameters_note_records <- function(
   pick <- function(field) {
     unique(unlist(purrr::map(records, field)))
   }
+  n_parts <- merge_n_sentences(records, pick("n"), pick("model_sentences"))
 
   performance_headers <- NULL
   performance_abbreviations <- character(0)
@@ -728,15 +729,86 @@ merge_parameters_note_records <- function(
     count_zero = merge_count_zero_records(purrr::compact(purrr::map(records, "count_zero"))),
     meta = purrr::compact(purrr::map(records, "meta"))[1][[1]],
     gam = purrr::compact(purrr::map(records, "gam"))[1][[1]],
-    # N only when the models share it
-    n = if (length(pick("n")) == 1) pick("n"),
-    model_sentences = pick("model_sentences"),
+    n = n_parts$n,
+    model_sentences = n_parts$model_sentences,
     robust_low = unlist(purrr::map(records, "robust_low")),
     starred = any(purrr::map_lgl(records, "starred")),
     bolded = any(purrr::map_lgl(records, "bolded")),
     performance = performance_headers,
     performance_starred = isTRUE(performance_starred)
   )
+}
+
+#' The sample-size sentence of a list of models
+#'
+#' Models that share *N* keep their sentence. When *N* differs, one
+#' sentence gives each model's: "*N* = 2,963 (Gender: Male) and 2,803
+#' (Gender: Female)." It takes the place of the first model's sentence,
+#' whether that was the record's `n` or one of its model sentences.
+#' @param records note records of the models, named by model
+#' @param n,model_sentences the merged `n` and `model_sentences` fields
+#' @returns list with `n` and `model_sentences`
+#' @keywords internal
+#' @noRd
+merge_n_sentences <- function(records, n, model_sentences) {
+  is_n <- function(x) grepl("^[*]N[*] = ", x)
+  by_model <- purrr::map_chr(records, \(r) {
+    s <- c(r$n, r$model_sentences[is_n(r$model_sentences)])
+    if (length(s) > 0) s[[1]] else NA_character_
+  })
+  if (length(unique(stats::na.omit(by_model))) <= 1) {
+    return(list(n = if (length(n) == 1) n, model_sentences = model_sentences))
+  }
+  combined <- combined_n_sentence(by_model, model_names(records))
+  at <- which(is_n(model_sentences))
+  if (length(at) == 0) {
+    return(list(n = combined, model_sentences = model_sentences))
+  }
+  model_sentences[at[1]] <- combined
+  list(n = NULL, model_sentences = model_sentences[-at[-1]])
+}
+
+#' "*N* = 2,963 (Gender: Male) and 2,803 (Gender: Female)."
+#'
+#' Models with the same *N* are named together ("*N* = 32 (Models 1 and 2)
+#' and 27 (Model 3)."). A sample size whose details have parentheses names
+#' its models with "for" ("*N* = 180 observations (Subject: 18 clusters)
+#' for Model 1 and ..."), and details with commas separate the sample sizes
+#' with semicolons.
+#' @param sentences each model's sample-size sentence (NA if none)
+#' @param model_names names of the models
+#' @keywords internal
+#' @noRd
+combined_n_sentence <- function(sentences, model_names) {
+  keep <- !is.na(sentences)
+  sentences <- sentences[keep]
+  model_names <- model_names[keep]
+  values <- sub("[.]$", "", sub("^[*]N[*] = ", "", sentences))
+  groups <- unique(values)
+  who <- purrr::map_chr(groups, \(v) model_series(model_names[values == v]))
+  items <- ifelse(
+    grepl("(", groups, fixed = TRUE),
+    paste(groups, "for", who),
+    paste0(groups, " (", who, ")")
+  )
+  details <- sub("^[0-9]{1,3}(,[0-9]{3})*", "", groups)
+  k <- length(items)
+  joined <- if (k > 2 && any(grepl(",", details, fixed = TRUE))) {
+    paste0(paste(items[-k], collapse = "; "), "; and ", items[k])
+  } else {
+    and_list(items)
+  }
+  paste0("*N* = ", joined, ".")
+}
+
+#' "Model 1", "Models 1 and 2", or "A and B"
+#' @keywords internal
+#' @noRd
+model_series <- function(x) {
+  if (length(x) > 1 && all(grepl("^Model [0-9]+$", x))) {
+    return(paste("Models", and_list(sub("^Model ", "", x))))
+  }
+  and_list(x)
 }
 
 #' "Thresholds (cutpoints) are on the logit scale and are not tested."

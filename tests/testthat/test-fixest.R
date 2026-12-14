@@ -164,6 +164,13 @@ test_that("fixest_multi objects become lists of models named for what differs", 
   st <- apa_parameters(samples)
   expect_equal(st$Model[st$Model != ""], c("Gender: Male", "Gender: Female"))
   expect_false(any(startsWith(trimws(st$Variable), "*F*(")))
+  # One N sentence, naming each sample
+  n_sentences <- grep("^[*]N[*] = ", attr(st, "apa_note")$model_sentences, value = TRUE)
+  expect_equal(
+    n_sentences,
+    paste0("*N* = ", format(samples[[1]]$nobs, big.mark = ","), " (Gender: Male) and ",
+           format(samples[[2]]$nobs, big.mark = ","), " (Gender: Female).")
+  )
 
   # Right-hand sides: nested, with Wald tests as for a list of the same models
   steps <- fixest::feols(readk ~ csw(stark, experiencek) | schoolidk, data = d, cluster = ~schoolidk)

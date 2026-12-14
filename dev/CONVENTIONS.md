@@ -370,8 +370,12 @@ and marginal-means notes each had their own list, or none.
 145)." Mixed models give their clusters: "*N* = 180 observations
 (Subject: 18 clusters)." Methods without model sentences get it from
 `model_n_sentence()`. A sentence of its own is shared by lists of models with the same
-*N*, rather than repeating the method sentence. *Why:* notes gave *N* in
-parentheses, joined to other sentences, or not at all.
+*N*, rather than repeating the method sentence. When *N* differs, one
+sentence names each model's, through `merge_n_sentences()`: "*N* = 2,963
+(Gender: Male) and 2,803 (Gender: Female)." or "*N* = 32 (Models 1 and 2)
+and 27 (Model 3)." *Why:* notes gave *N* in parentheses, joined to other
+sentences, or not at all; lists whose *N* differed gave no *N* or one
+sentence per model.
 
 **NOTE-7: Comparison signs in notes have non-breaking spaces on both
 sides.** `apa_note()` passes its sentences through `nbsp_comparisons()`

@@ -327,3 +327,37 @@ test_that("notes put non-breaking spaces around comparison signs (NOTE-7)", {
   expect_false(grepl(" = ", note, fixed = TRUE))
   expect_match(note, "*N*\u00A0=\u00A032.", fixed = TRUE)
 })
+
+test_that("lists of models whose N differs give one N sentence", {
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- lm(mpg ~ wt, data = mtcars[-(1:5), ])
+  record <- function(x) attr(x, "apa_note")
+
+  # Each model named with its N (previously no N sentence at all)
+  x <- apa_parameters(list(A = m1, B = m2), performance_parameters = NA)
+  expect_equal(record(x)$n, "*N* = 32 (A) and 27 (B).")
+
+  # Models that share N are named together
+  x <- apa_parameters(list(m1, m1, m2), performance_parameters = NA)
+  expect_equal(record(x)$n, "*N* = 32 (Models 1 and 2) and 27 (Model 3).")
+
+  # Models that all share N keep one plain sentence
+  x <- apa_parameters(list(m1, m1), performance_parameters = NA)
+  expect_equal(record(x)$n, "*N* = 32.")
+
+  # Details with parentheses or commas
+  expect_equal(
+    combined_n_sentence(
+      c("*N* = 180 observations (Subject: 18 clusters).", "*N* = 144 observations (Subject: 18 clusters)."),
+      c("Model 1", "Model 2")
+    ),
+    "*N* = 180 observations (Subject: 18 clusters) for Model 1 and 144 observations (Subject: 18 clusters) for Model 2."
+  )
+  expect_equal(
+    combined_n_sentence(
+      c("*N* = 228, with 165 events.", "*N* = 200, with 150 events.", NA, "*N* = 1,100, with 90 events."),
+      c("A", "B", "C", "D")
+    ),
+    "*N* = 228, with 165 events (A); 200, with 150 events (B); and 1,100, with 90 events (D)."
+  )
+})
