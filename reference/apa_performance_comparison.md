@@ -111,7 +111,12 @@ multiple imputation (`mice` `mira` objects) are compared by pooled Wald
 ([`mice::D1()`](https://amices.org/mice/reference/D1.html), mice's
 default) and, for `lm` analyses, by *R*^2^ pooled with
 [`mice::pool.r.squared()`](https://amices.org/mice/reference/pool.r.squared.html)
-(Harel, 2009). Instrumental-variable models
+(Harel, 2009). Linear models with robust standard errors
+([`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html))
+are compared by *R*^2^ and its change and robust Wald *F* tests of the
+added coefficients, from each model's covariance matrix (with the number
+of clusters minus 1 as the denominator degrees of freedom when standard
+errors are clustered). Instrumental-variable models
 ([`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
 and `fixest` models with instruments) are compared by their residual
 *SD* and Wald *F* tests of the coefficients each model adds, from its

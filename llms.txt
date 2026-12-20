@@ -304,6 +304,9 @@ Other Functions
 - [`apa_p_star_note()`](https://wjschne.github.io/apa7/reference/apa_p_star_note.md)
   : Make star notes for p-values
 
+- [`apa_supported_models()`](https://wjschne.github.io/apa7/reference/apa_supported_models.md)
+  : Model classes and other objects that apa7 makes tables for
+
 - [`is_numeric_like()`](https://wjschne.github.io/apa7/reference/is_numeric_like.md)
   : Tests if a character vector contains numeric-like values
 

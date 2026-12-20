@@ -504,6 +504,26 @@
 
 ### Other improvements and bug fixes
 
+- `apa_htest(effect_size = "cohens_w")` asks effectsize for the
+  unadjusted Cohen’s *w*, as it does for Cramér’s *V* and *φ*. The next
+  version of effectsize corrects *w* for small-sample bias by default,
+  which would have changed the values and broken the column. The values
+  shown do not change.
+
+- New
+  [`apa_supported_models()`](https://wjschne.github.io/apa7/reference/apa_supported_models.md)
+  lists the classes of models and other objects that apa7’s table
+  functions take, like
+  [`insight::supported_models()`](https://easystats.github.io/insight/reference/is_model_supported.html):
+  a tibble with each class, the function that takes it, the class of the
+  method that makes the table, whether it is supported, and a note on
+  limits (e.g., `glm` models in
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
+  which have no *F* tests, and `vglm` models, which must have the
+  [`VGAM::tobit()`](https://rdrr.io/pkg/VGAM/man/tobit.html) family). It
+  is built from the classes each method was tested with, so it changes
+  with the code. The error for a model without a table points to it.
+
 - Lists of multivariate regressions (`lm(cbind(y1, y2) ~ x)`, class
   `mlm`) work in
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
@@ -515,11 +535,13 @@
   `anova.mlm()`: a starred *F* row in the rows layout, and *V*, *F*,
   *df*, and *p* columns in comparisons. Lists that mix multivariate and
   other models give a clear error.
+
 - [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
   gives sequential (Type I) multivariate tests of
   `lm(cbind(y1, y2) ~ x)` fits, as for
   [`manova()`](https://rdrr.io/r/stats/manova.html) fits. Before, it
   gave an error unless `type = 2` or `3` was given.
+
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
   and
@@ -532,6 +554,7 @@
   applicable method”; when the easystats packages support the model, the
   error suggests a basic table,
   `parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable()`.
+
 - [`matrix_display()`](https://wjschne.github.io/apa7/reference/matrix_display.md)
   returns an object of class `apa7_latex` rather than `latex`, a class
   that other packages use too. When `Hmisc` was loaded (e.g., by the
@@ -539,20 +562,24 @@
   is invalid for atomic vectors”, and apa7’s `knit_print()` method would
   have displayed `Hmisc`’s own `latex` objects. The result is displayed
   the same way in documents, and is printed as LaTeX in the console.
+
 - `matrix_display(include_names = FALSE)` works. Before, it always gave
   an error.
+
 - A label that contains its variable’s name as a word (e.g.,
   `labels = c(hp = "Gross hp")`) is no longer applied twice. Before,
   lists of models and
   [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
   with labels set by `apa7_defaults(labels = )` showed “Gross Gross hp”,
   because the second pass labeled the “hp” in the label.
+
 - Labels apply to variables whose names have periods or underscores
   (e.g.,
   `labels = c(avg.ed = "Parents' education", read_comp = "Reading")`) in
   the terms of model tables. Before, these variables kept their
   formatted names (“Avg ed”, “Read comp”), because parameters writes
   such names with spaces in model terms.
+
 - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   gives an error for models that
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
@@ -560,6 +587,7 @@
   they were linear models: for instrumental-variable models, which are
   now supported, it gave *F* tests from changes in *R*², which are not
   valid for them.
+
 - The documentation of
   [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)’s
   `"SE_factor"` column says that it is *GVIF*^(1/(2*df*)) for terms with

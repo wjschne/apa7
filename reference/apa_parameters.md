@@ -687,6 +687,8 @@ apa_parameters(
   quantile ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
   robust ([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html),
   [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
+  linear with robust standard errors
+  ([`estimatr::lm_robust`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)),
   survival
   ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html),
   [`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
@@ -1018,6 +1020,7 @@ of model are:
 | `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \\\chi^2\\ | *AIC* |
 | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
 | `lmrob` | robust *R*^2^ and its change | robust Wald \\\chi^2\\ |  |
+| `lm_robust` | *R*^2^ and \\\Delta R^2\\ | robust Wald *F* of the added coefficients |  |
 | `rlm` | robust residual scale | none |  |
 | `rq` | *R*^1^ | Wald *F* of the added coefficients ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html)) | *AIC* |
 | GEE (`geeglm`) | QIC | Wald \\\chi^2\\ of the added terms |  |
