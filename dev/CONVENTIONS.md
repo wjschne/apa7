@@ -466,8 +466,16 @@ help page's Details follow the same steps.
 (`skip_if_not(apa7:::font_available("Times New Roman"))`, or an `if` around
 the single assertion). Linux CI runners do not have Times New Roman.
 
-**TEST-4: Check cadence.** Targeted tests after each change; the full
-`R CMD check --as-cran` before a push or a CRAN submission.
+**TEST-4: Check cadence.** Targeted tests after each change (the test files
+it affects, `devtools::document()` and `run_examples()` for help pages,
+`quarto render` for articles), then the full `devtools::test()` before a
+commit that finishes a feature. After a push, GitHub Actions runs
+`R CMD check` with the CRAN versions of the dependencies on Linux, Windows,
+and macOS (`R-CMD-check.yaml`); a failure there is fixed next. The full
+local `R CMD check --as-cran`, win-builder, and R-hub run before a CRAN
+submission. `easystats-dev.yaml` checks the development versions of the
+easystats packages weekly; its failures warn of changes to come, not of
+broken code now.
 
 **TEST-5: The spelling word list is kept by `spelling::update_wordlist()`**,
 not edited by hand. It adds the words that `tests/spelling.R` would flag,
