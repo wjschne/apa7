@@ -743,6 +743,7 @@ column_formats()@get_tibble |>
 | Hedges_g | Hedges' \*g\* | Hedges' \$g\$ |
 | Hotelling_Lawley | \*T\* | \$T\$ |
 | ICC | ICC | ICC |
+| Kendalls_W | Kendall's \*W\* | Kendall's \$W\$ |
 | LOOIC | LOOIC | LOOIC |
 | m | \*m\* | \$m\$ |
 | M | \*M\* | \$M\$ |
@@ -776,6 +777,8 @@ column_formats()@get_tibble |>
 | R2_total_product | Total \*R\*^2^ product | Total \$R^2\$ product |
 | R2_within | \*R\*^2^~within~ | \$R^2\_{\text{within}}\$ |
 | R2_within_adjusted | adj\*R\*^2^~within~ | \$\text{adj}R^2\_{\text{within}}\$ |
+| rank_epsilon_squared | \*&epsilon;\*^2^~R~ | \$\epsilon^2_R\$ |
+| rank_eta_squared | \*&eta;\*^2^~H~ | \$\eta^2_H\$ |
 | Rhat | \*R̂\* | \$\hat{R}\$ |
 | rho | &rho; | \$\rho\$ |
 | rho_sensitivity | \*&rho;\* | \$\rho\$ |

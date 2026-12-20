@@ -38,6 +38,9 @@ sizes are computed from the data by the
 | Wilcoxon signed-rank test | `"wilcoxon"` | `y ~ 1` or `Pair(pre, post) ~ 1` | Rank-biserial *r* |
 | Correlation test | `"cor"` | `y ~ x` | The correlation itself |
 | Chi-square test of independence | `"chisq"` | `y ~ group` | Cramér’s *V* |
+| One-way analysis of variance (Welch’s or classic) | `"oneway"` | `y ~ group` | *η*² |
+| Kruskal–Wallis test | `"kruskal"` | `y ~ group` | Rank *ε*² |
+| Friedman test | `"friedman"` | `y ~ condition | id` | Kendall’s *W* |
 
 Several outcomes on the left side of the formula, joined with `+`, give
 one row each. Test results that were already computed (e.g., by
@@ -550,6 +553,155 @@ Wilcoxon Signed-Rank Test of Extra Sleep Under Two Drugs
 Every patient slept more with Drug 2 (or the same with both), so
 *r*_(rb) is −1.00.
 
+## Comparing Several Groups
+
+Two-group tests need exactly two groups. To compare more, use
+`test = "oneway"` for a one-way analysis of variance of the means or
+`test = "kruskal"` for a Kruskal–Wallis test of the ranks. Here, all
+four films of the `affect` data set are compared: a sad documentary, a
+horror film (*Halloween*), a neutral nature film, and a comedy.
+
+``` r
+
+d_films <- psychTools::affect |>
+  transmute(
+    Film = factor(Film, levels = 1:4, labels = c("Sad", "Fear", "Neutral", "Humor")),
+    `Positive Affect` = PA2,
+    `Negative Affect` = NA2
+  )
+```
+
+### One-way analysis of variance
+
+By default, `test = "oneway"` gives Welch’s *F* test
+([`oneway.test`](https://rdrr.io/r/stats/oneway.test.html)), which does
+not assume equal variances, with each group’s mean and standard
+deviation. The *F* test has two degrees of freedom, *df*₁ and *df*₂.
+
+``` r
+
+tbl_oneway <- apa_htest(d_films, `Positive Affect` + `Negative Affect` ~ Film, test = "oneway")
+```
+
+```` markdown
+```{r}
+#| label: tbl-oneway
+#| apa7-width: landscape
+#| tbl-cap: "Welch's One-Way Analyses of Variance of Mood After Four Films"
+#| apa-note: !expr 'apa_note(tbl_oneway)'
+tbl_oneway
+```
+````
+
+| Variable | Sad |  |  | Fear |  |  | Neutral |  |  | Humor |  | F | df1 | df2 | p | η2 | 95% CI |
+|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|
+|  | M | SD |  | M | SD |  | M | SD |  | M | SD |  |  |  |  |  |  |
+| Positive Affect | 7.27 | 5.93 |  | 8.08 | 6.18 |  | 8.75 | 6.45 |  | 11.75 | 6.31 |  8.23 | 3 | 180.78 | \<.001 | .12 | \[.04, .20\] |
+| Negative Affect | 8.67 | 5.35 |  | 5.37 | 5.18 |  | 2.89 | 4.13 |  |  1.79 | 2.88 | 39.37 | 3 | 173.70 | \<.001 | .40 | \[.29, .49\] |
+
+Table 10
+
+Welch’s One-Way Analyses of Variance of Mood After Four Films
+
+*Note*. Welch’s one-way analyses of variance compare the groups of Film
+without assuming equal variances. *η*² is approximated from Welch’s *F*
+and its degrees of freedom. *η*² = eta squared; CI = confidence interval
+for *η*².
+
+The effect size is *η*², computed from *F* and its degrees of freedom by
+[`effectsize::F_to_eta2`](https://easystats.github.io/effectsize/reference/F_to_eta2.html).
+For Welch’s *F*, this is an approximation, and the note says so.
+`effect_size = "omega_squared"` or `"epsilon_squared"` gives the less
+biased *ω*² or *ε*², and `var_equal = TRUE` gives the classic *F* test,
+for which these effect sizes are exact. For a table with sums of squares
+and mean squares, fit the model with `aov` and use `apa_anova`.
+
+### Kruskal–Wallis test
+
+`test = "kruskal"` compares the groups’ ranks, with each group’s median
+and the rank *ε*² effect size (*ε*²_(R)). With the version of effectsize
+on CRAN at this writing, its interval is bootstrapped, so set a seed for
+reproducible values.
+
+``` r
+
+set.seed(1)
+apa_htest(d_films, `Positive Affect` + `Negative Affect` ~ Film, test = "kruskal")
+```
+
+| Variable | Sad |  | Fear |  | Neutral |  | Humor | χ2 | df | p | ε2R | 95% CI |
+|----|----|----|----|----|----|----|----|----|----|----|----|----|
+|  | Mdn |  | Mdn |  | Mdn |  | Mdn |  |  |  |  |  |
+| Positive Affect | 6 |  | 7 |  | 8 |  | 12 |  24.44 | 3 | \<.001 | .07 | \[.04, .15\] |
+| Negative Affect | 8 |  | 4 |  | 1 |  |  0 | 106.62 | 3 | \<.001 | .32 | \[.24, .41\] |
+
+Table 11
+
+Kruskal–Wallis Tests of Mood After Four Films
+
+`effect_size = "rank_eta_squared"` gives rank *η*² (*η*²_(H)) instead.
+
+### Repeated measures: Friedman test
+
+The Friedman test compares conditions measured on the same people. Its
+data are in long form, with one row per person and condition, and the
+formula names the conditions and the people, separated by `|`, as in
+[`friedman.test`](https://rdrr.io/r/stats/friedman.test.html). In the
+`OBrienKaiser` data set of the carData package, 16 people’s scores were
+measured before treatment, after treatment, and at follow-up, five times
+in each phase. Averaging the five measurements of each phase gives one
+score per person and phase:
+
+``` r
+
+d_obk <- carData::OBrienKaiser |>
+  mutate(id = row_number()) |>
+  pivot_longer(
+    pre.1:fup.5,
+    names_to = c("Phase", "Hour"),
+    names_sep = "\\."
+  ) |>
+  summarise(Score = mean(value), .by = c(id, Phase)) |>
+  mutate(Phase = factor(Phase, levels = c("pre", "post", "fup"), labels = c("Pretest", "Posttest", "Follow-up")))
+```
+
+``` r
+
+set.seed(1)
+tbl_friedman <- apa_htest(d_obk, Score ~ Phase | id, test = "friedman")
+```
+
+```` markdown
+```{r}
+#| label: tbl-friedman
+#| tbl-cap: "Friedman Test of Scores Before Treatment, After Treatment, and at Follow-Up"
+#| apa-note: !expr 'apa_note(tbl_friedman)'
+tbl_friedman
+```
+````
+
+| Variable | Pretest |  | Posttest |  | Follow-up | χ2 | df | p | Kendall’s W | 95% CI |
+|----|----|----|----|----|----|----|----|----|----|----|
+|  | Mdn |  | Mdn |  | Mdn |  |  |  |  |  |
+| Score | 4 |  | 5.50 |  | 6.50 | 14.77 | 2 | \<.001 | .46 | \[.23, .78\] |
+
+Table 12
+
+Friedman Test of Scores Before Treatment, After Treatment, and at
+Follow-Up
+
+*Note*. Friedman test compares the conditions of Phase within Id. The
+test uses the levels of Id observed in every condition. Kendall’s
+*W* = Kendall’s coefficient of concordance; CI = confidence interval for
+Kendall’s *W*.
+
+The effect size is Kendall’s *W*, which ranges from 0 (no agreement
+among people about the order of the conditions) to 1 (complete
+agreement). People who were not observed in every condition are dropped.
+When a person has the same score in two conditions (ties), effectsize
+warns that Kendall’s *W* is not corrected for them; the warning is
+hidden here.
+
 ## Correlation Tests
 
 With `test = "cor"`, each variable on the left is correlated with the
@@ -584,7 +736,7 @@ apa_htest(
 | Anxiety      | 231 | .59 | \[ .50, .67\] | 11.14  | \<.001 |
 | Extraversion | 231 | .04 | \[−.09, .17\] |  0.56  |  .57   |
 
-Table 10
+Table 13
 
 Pearson Correlations of Depression, Anxiety, and Extraversion With
 Neuroticism
@@ -608,7 +760,7 @@ apa_htest(
 | Depression | 231 | .47 | \<.001 |
 | Anxiety    | 231 | .62 | \<.001 |
 
-Table 11
+Table 14
 
 Spearman Correlations of Depression and Anxiety With Neuroticism
 
@@ -646,7 +798,7 @@ d_survey <- MASS::survey |>
   )
 ```
 
-Descriptive statistics can be seen in [Table 12](#tbl-descriptives).
+Descriptive statistics can be seen in [Table 15](#tbl-descriptives).
 
 ``` r
 
@@ -670,11 +822,11 @@ d_survey |>
 |  Yes               | 5 (27.8)      | 42 (19.4)       | 47 (20.0)       |
 |  Missing           | 0             | 1               | 1               |
 
-Table 12
+Table 15
 
 Variable Frequencies and Percentages by Writing Hand
 
-The formal significance tests are seen in [Table 13](#tbl-chisq).
+The formal significance tests are seen in [Table 16](#tbl-chisq).
 
 ``` r
 
@@ -693,7 +845,7 @@ apa_htest(
 | Smoker | 235 |  0.30 | 1 |  .58  | .06 | \[.00, .18\] |
 | Note. Chi-square tests of independence with Writing Hand. 2 × 2 tables use Yates’s continuity correction. CI = confidence interval for Cramér’s V. |  |  |  |  |  |  |
 
-Table 13
+Table 16
 
 Chi-Square Tests of Clapping, Arm Folding, and Smoking by Writing Hand
 
@@ -752,7 +904,7 @@ apa_htest(
 | Pulse (beats per minute) | Pearson’s r |  | 190   |  .10  | r |  −.12 | \[ −.26,   .02\] |
 | Note. Welch’s t tests compare the groups of Sex without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. Chi-square tests of independence with Sex. 2 × 2 tables use Yates’s continuity correction. Pearson correlation with Age. CI = confidence interval for the effect size. |  |  |  |  |  |  |  |
 
-Table 14
+Table 17
 
 Sex Differences and the Correlation of Pulse With Age
 
@@ -761,7 +913,7 @@ columns for every test. The Test column names each test and its
 statistic, the effect size is named in each row, and correlations show
 *r* with its degrees of freedom. The numbers are the same as in the
 tables of one kind of test above. Descriptive statistics differ by kind
-of test, so they are left out; [Table 12](#tbl-descriptives) shows how
+of test, so they are left out; [Table 15](#tbl-descriptives) shows how
 to report them with `apa_descriptives`.
 
 `effect_size` applies to the tests it concerns (e.g.,
@@ -816,7 +968,7 @@ tbl_film
 | Positive Affect | −0.35 | 0.91 |  |  0.34 | 0.97 | −4.74\*\*\* | 164.57 | \<.001 | −0.73 | \[−1.05, −0.42\] |
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 
-Table 15
+Table 18
 
 Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy
 
@@ -841,7 +993,7 @@ apa_flextable(tbl_film, note = TRUE)
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 | Note. Welch’s t tests compare the groups of Film without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |
 
-Table 16
+Table 19
 
 Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy With a
 Generated Note
@@ -870,7 +1022,7 @@ apa_htest(
 | Energetic Arousal | −0.25 | 0.90 |  |  0.24 | 1.04 | −3.27 | 162.32 |  .001 | −0.51 | \[−0.81, −0.20\] |
 | Tense Arousal |  0.43 | 1.07 |  | −0.42 | 0.71 |  6.00 | 142.09 | \<.001 |  0.93 | \[ 0.61,  1.25\] |
 
-Table 17
+Table 20
 
 Welch’s *t* Tests With Significant *p*-Values in Bold
 
@@ -894,7 +1046,7 @@ apa_htest(
 | Energetic Arousal | −3.27 | 162.32 |  .001  |
 | Tense Arousal     |  6.00 | 142.09 | \<.001 |
 
-Table 18
+Table 21
 
 Welch’s *t* Tests Without Descriptive Statistics or Effect Sizes
 
@@ -942,7 +1094,7 @@ apa_htest(neuroticism_tests) |>
 | Extraversion | 231 | .04 | \[−.09, .17\] |  0.56 |  .57  |
 | Note. Results are from Pearson correlation tests. CI = confidence interval for r. |  |  |  |  |  |
 
-Table 19
+Table 22
 
 Correlations of Neuroticism With Depression, Anxiety, and Extraversion
 
@@ -976,7 +1128,7 @@ t.test(`Negative Affect` ~ Film, data = d_film) |>
 | Negative Affect by Film | 10.32 | \<.001 | 1.84 | \[1.42, 2.26\] |
 | Note. The result is from Welch’s t test. Cohen’s d is approximated from t and its degrees of freedom (2t/√df), which assumes groups of equal size. CI = confidence interval for Cohen’s d. |  |  |  |  |
 
-Table 20
+Table 23
 
 Welch’s *t* Test of Negative Affect by Film
 
@@ -1013,7 +1165,7 @@ list(
 | Extraversion | .03 | \[−.09, .16\] | 0.18       |
 | Note. Bayes factors (BF10) compare the alternative hypothesis with the null hypothesis (ρ = 0), computed with the BayesFactor package ([Morey](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[&](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[Rouder,](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[2026](#ref-moreyBayesFactorComputationBayes2026)), with a stretched beta prior on ρ with scale 0.33 ([Ly](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[et](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[al.,](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[2016](#ref-lyHaroldJeffreyssDefault2016)). Estimates are posterior medians with equal-tailed credible intervals. ρ = correlation (posterior median); CrI = credible interval; BF = Bayes factor. |  |  |  |
 
-Table 21
+Table 24
 
 Bayesian Correlations of Neuroticism With Depression, Anxiety, and
 Extraversion

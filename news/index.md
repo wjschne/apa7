@@ -122,6 +122,28 @@
 
 ### New table functions
 
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  compares two or more groups with one-way analyses of variance
+  (`test = "oneway"`, Welch’s *F* test unless `var_equal = TRUE`) and
+  Kruskal–Wallis tests (`test = "kruskal"`), and two or more repeated
+  conditions with Friedman tests (`test = "friedman"`, with the formula
+  `y ~ condition | id`, as in
+  [`stats::friedman.test()`](https://rdrr.io/r/stats/friedman.test.html)).
+  Each group or condition gets its descriptive statistics (*M* and *SD*,
+  or *Mdn*), and the effect sizes come from effectsize: *η*² (or
+  `"omega_squared"` or `"epsilon_squared"`) from *F* and its degrees of
+  freedom, rank *ε*² (or `"rank_eta_squared"`), and Kendall’s *W*.
+  Results of
+  [`stats::oneway.test()`](https://rdrr.io/r/stats/oneway.test.html),
+  [`kruskal.test()`](https://rdrr.io/r/stats/kruskal.test.html), and
+  [`friedman.test()`](https://rdrr.io/r/stats/friedman.test.html) can be
+  given too (with an effect size for
+  [`oneway.test()`](https://rdrr.io/r/stats/oneway.test.html) only), and
+  all three kinds stack with other tests in one table.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the tests and says when *η*² is approximated from Welch’s *F*.
+  Before, a grouping variable with more than two groups gave an error.
+
 - New
   [`apa_clusters()`](https://wjschne.github.io/apa7/reference/apa_clusters.md)
   makes cluster profile tables from
@@ -136,6 +158,7 @@
   hierarchical clustering with its linkage, or partitioning around
   medoids), and gives the variance the clusters account for (*R*²) and
   *N*. The factor analysis article has an example.
+
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   puts different kinds of tests in one table. Give it a list of formulas
   named by test (e.g.,
