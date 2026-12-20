@@ -14,7 +14,11 @@ htest_stack_test_labels <- c(
   cor_spearman = "Spearman's *&rho;*",
   cor_kendall = "Kendall's *&tau;*",
   chisq_independence = "*&chi;*^2^",
-  chisq_gof = "*&chi;*^2^ (goodness of fit)"
+  chisq_gof = "*&chi;*^2^ (goodness of fit)",
+  kruskal = "Kruskal\u2013Wallis *&chi;*^2^",
+  friedman = "Friedman *&chi;*^2^",
+  oneway_welch = "Welch's *F*",
+  oneway_equal = "*F*"
 )
 
 #' The kind of test of a table made from data (as htest_kind() names them)
@@ -34,7 +38,10 @@ htest_formula_kind <- function(test, paired, one_sample, var_equal, method) {
     },
     wilcoxon = if (paired || one_sample) "wilcoxon_signed" else "wilcoxon_ranksum",
     cor = paste0("cor_", method),
-    chisq = "chisq_independence"
+    chisq = "chisq_independence",
+    kruskal = "kruskal",
+    friedman = "friedman",
+    oneway = if (isTRUE(var_equal)) "oneway_equal" else "oneway_welch"
   )
 }
 
@@ -112,7 +119,7 @@ htest_stack_objects <- function(tests, kinds, effect_size, ci, starred, bolded, 
 #' @keywords internal
 #' @noRd
 htest_stack_formulas <- function(data, formulas, test, effect_size, args, call = rlang::caller_env()) {
-  tests_allowed <- c("t", "wilcoxon", "cor", "chisq")
+  tests_allowed <- c("t", "wilcoxon", "cor", "chisq", "kruskal", "oneway", "friedman")
   if (length(formulas) == 0 || !all(purrr::map_lgl(formulas, \(f) inherits(f, "formula")))) {
     cli::cli_abort(
       c(
@@ -194,8 +201,10 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
   rows <- purrr::map(blocks, \(b) {
     d <- b$d
     n <- nrow(d)
-    stat_col <- intersect(c("t", "W", "V", "Chi2"), colnames(d))[1]
-    df_col <- intersect(c("df_error", "df"), colnames(d))[1]
+    stat_col <- intersect(c("t", "W", "V", "Chi2", "F"), colnames(d))[1]
+    # F tests have two degrees of freedom
+    two_df <- startsWith(b$kind, "oneway_")
+    df_col <- if (two_df) "df" else intersect(c("df_error", "df"), colnames(d))[1]
     is_cor <- startsWith(b$kind, "cor_")
     es <- b$es_col
     has_ci <- !is.null(es) && all(c("CI_low", "CI_high") %in% colnames(d))
@@ -204,6 +213,7 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
       Test = rep(unname(htest_stack_test_labels[[b$kind]]), n),
       Statistic = if (!is_cor && !is.na(stat_col)) d[[stat_col]] else rep(NA_real_, n),
       df = if (!is.na(df_col)) d[[df_col]] else rep(NA_real_, n),
+      df2 = if (two_df) d$df_error else rep(NA_real_, n),
       p = d$p,
       Effect_size = rep(if (is.null(es)) "" else b$es_header %||% es, n),
       ES_value = if (is.null(es)) rep(NA_real_, n) else d[[es]],
@@ -231,16 +241,20 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
   values <- function(v, bounded) {
     align_chr(unname(purrr::map2_chr(v, bounded, one)), format_numeric_character = FALSE)
   }
-  # Whole degrees of freedom have no decimals (FMT-6); Welch's keep two
-  df_chr <- ifelse(
-    is.na(d$df),
-    "",
+  # Whole degrees of freedom have no decimals (FMT-6); Welch's keep two. F
+  # tests show both (e.g., "2, 37.74").
+  df_one <- function(v) {
     ifelse(
-      abs(d$df - round(d$df)) < 1e-8,
-      formatC(round(d$df), format = "d"),
-      formatC(d$df, format = "f", digits = 2)
+      is.na(v),
+      "",
+      ifelse(
+        abs(v - round(v)) < 1e-8,
+        formatC(round(v), format = "d"),
+        formatC(v, format = "f", digits = 2)
+      )
     )
-  )
+  }
+  df_chr <- ifelse(is.na(d$df2), df_one(d$df), paste0(df_one(d$df), ", ", df_one(d$df2)))
   ci_missing <- is.na(d$CI_low) | is.na(d$CI_high)
   # The interval's header and definition come from its column format (TAB-5)
   ci_header <- as.character(glue::glue(column_formats$CI@header, ci = ci))
@@ -266,7 +280,7 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
 
   # Stars and bold, keyed by the p-values (as in the single-kind tables)
   stack_cols <- c(
-    t = "Statistic", W = "Statistic", V = "Statistic", Chi2 = "Statistic",
+    t = "Statistic", W = "Statistic", V = "Statistic", Chi2 = "Statistic", F = "Statistic",
     Statistic = "Statistic", p = "*p*", Value = "Value"
   )
   starred <- unname(stack_cols[intersect(starred, names(stack_cols))])

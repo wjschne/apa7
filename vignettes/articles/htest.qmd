@@ -65,6 +65,9 @@ The `apa_htest` function runs common hypothesis tests on the variables in a data
 | Wilcoxon signed-rank test | `"wilcoxon"` | `y ~ 1` or `Pair(pre, post) ~ 1` | Rank-biserial *r* |
 | Correlation test | `"cor"` | `y ~ x` | The correlation itself |
 | Chi-square test of independence | `"chisq"` | `y ~ group` | Cramér's *V* |
+| One-way analysis of variance (Welch's or classic) | `"oneway"` | `y ~ group` | *&eta;*^2^ |
+| Kruskal–Wallis test | `"kruskal"` | `y ~ group` | Rank *&epsilon;*^2^ |
+| Friedman test | `"friedman"` | `y ~ condition | id` | Kendall's *W* |
 
 Several outcomes on the left side of the formula, joined with `+`, give one row each. Test results that were already computed (e.g., by `t.test`) can also be formatted (see [Test Results Already Computed](#test-results-already-computed)). In the console, `apa_htest` returns an ordinary tibble. In Quarto and R Markdown documents, the tibble is displayed as an APA-style table automatically, and `apa_flextable` customizes it further.
 
@@ -405,6 +408,79 @@ apa_htest(
 ```
 
 Every patient slept more with Drug 2 (or the same with both), so *r*~rb~ is −1.00.
+
+# Comparing Several Groups
+
+Two-group tests need exactly two groups. To compare more, use `test = "oneway"` for a one-way analysis of variance of the means or `test = "kruskal"` for a Kruskal–Wallis test of the ranks. Here, all four films of the `affect` data set are compared: a sad documentary, a horror film (*Halloween*), a neutral nature film, and a comedy.
+
+```{r}
+#| label: data-films
+d_films <- psychTools::affect |>
+  transmute(
+    Film = factor(Film, levels = 1:4, labels = c("Sad", "Fear", "Neutral", "Humor")),
+    `Positive Affect` = PA2,
+    `Negative Affect` = NA2
+  )
+```
+
+## One-way analysis of variance
+
+By default, `test = "oneway"` gives Welch's *F* test ([`oneway.test`](https://rdrr.io/r/stats/oneway.test.html)), which does not assume equal variances, with each group's mean and standard deviation. The *F* test has two degrees of freedom, *df*~1~ and *df*~2~.
+
+```{r}
+#| label: tbl-oneway
+#| apa7-width: landscape
+#| tbl-cap: "Welch's One-Way Analyses of Variance of Mood After Four Films"
+#| apa-note: !expr 'apa_note(tbl_oneway)'
+#| echo: fenced
+tbl_oneway <- apa_htest(d_films, `Positive Affect` + `Negative Affect` ~ Film, test = "oneway")
+tbl_oneway
+```
+
+The effect size is *&eta;*^2^, computed from *F* and its degrees of freedom by [`effectsize::F_to_eta2`](https://easystats.github.io/effectsize/reference/F_to_eta2.html). For Welch's *F*, this is an approximation, and the note says so. `effect_size = "omega_squared"` or `"epsilon_squared"` gives the less biased *&omega;*^2^ or *&epsilon;*^2^, and `var_equal = TRUE` gives the classic *F* test, for which these effect sizes are exact. For a table with sums of squares and mean squares, fit the model with `aov` and use `apa_anova`.
+
+## Kruskal–Wallis test
+
+`test = "kruskal"` compares the groups' ranks, with each group's median and the rank *&epsilon;*^2^ effect size (*&epsilon;*^2^~R~). With the version of effectsize on CRAN at this writing, its interval is bootstrapped, so set a seed for reproducible values.
+
+```{r}
+#| label: tbl-kruskal
+#| tbl-cap: "Kruskal–Wallis Tests of Mood After Four Films"
+set.seed(1)
+apa_htest(d_films, `Positive Affect` + `Negative Affect` ~ Film, test = "kruskal")
+```
+
+`effect_size = "rank_eta_squared"` gives rank *&eta;*^2^ (*&eta;*^2^~H~) instead.
+
+## Repeated measures: Friedman test
+
+The Friedman test compares conditions measured on the same people. Its data are in long form, with one row per person and condition, and the formula names the conditions and the people, separated by `|`, as in [`friedman.test`](https://rdrr.io/r/stats/friedman.test.html). In the `OBrienKaiser` data set of the carData package, 16 people's scores were measured before treatment, after treatment, and at follow-up, five times in each phase. Averaging the five measurements of each phase gives one score per person and phase:
+
+```{r}
+#| label: data-obk
+d_obk <- carData::OBrienKaiser |>
+  mutate(id = row_number()) |>
+  pivot_longer(
+    pre.1:fup.5,
+    names_to = c("Phase", "Hour"),
+    names_sep = "\\."
+  ) |>
+  summarise(Score = mean(value), .by = c(id, Phase)) |>
+  mutate(Phase = factor(Phase, levels = c("pre", "post", "fup"), labels = c("Pretest", "Posttest", "Follow-up")))
+```
+
+```{r}
+#| label: tbl-friedman
+#| tbl-cap: "Friedman Test of Scores Before Treatment, After Treatment, and at Follow-Up"
+#| apa-note: !expr 'apa_note(tbl_friedman)'
+#| echo: fenced
+#| warning: false
+set.seed(1)
+tbl_friedman <- apa_htest(d_obk, Score ~ Phase | id, test = "friedman")
+tbl_friedman
+```
+
+The effect size is Kendall's *W*, which ranges from 0 (no agreement among people about the order of the conditions) to 1 (complete agreement). People who were not observed in every condition are dropped. When a person has the same score in two conditions (ties), effectsize warns that Kendall's *W* is not corrected for them; the warning is hidden here.
 
 # Correlation Tests
 

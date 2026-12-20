@@ -7,7 +7,7 @@
 apa_htest(
   data,
   formula,
-  test = c("t", "wilcoxon", "cor", "chisq"),
+  test = c("t", "wilcoxon", "cor", "chisq", "kruskal", "oneway", "friedman"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
@@ -26,7 +26,8 @@ apa_htest(
 \arguments{
 \item{data}{data frame, or test results already computed: an \code{htest}
 object from \code{\link[stats:t.test]{stats::t.test()}}, \code{\link[stats:wilcox.test]{stats::wilcox.test()}}, \code{\link[stats:cor.test]{stats::cor.test()}},
-or \code{\link[stats:chisq.test]{stats::chisq.test()}}, or a list of such objects (named lists label
+\code{\link[stats:chisq.test]{stats::chisq.test()}}, \code{\link[stats:oneway.test]{stats::oneway.test()}}, \code{\link[stats:kruskal.test]{stats::kruskal.test()}},
+or \code{\link[stats:friedman.test]{stats::friedman.test()}}, or a list of such objects (named lists label
 the rows). Objects of different kinds give one table of different tests
 (see \strong{Different tests in one table}). See \strong{Test results}. Also
 Bayes factor tests from the BayesFactor package, or a list of them (see
@@ -38,7 +39,10 @@ with \code{+} (e.g., \code{mpg + hp ~ am}), and each gets its own row. For one-s
 \emph{t} tests and Wilcoxon signed-rank tests, use \code{1} on the right (e.g.,
 \code{mpg ~ 1}). For paired tests, put each pair of variables in \code{Pair()} with
 \code{1} on the right (e.g., \code{Pair(pre, post) ~ 1}, or
-\code{Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1} for several pairs).
+\code{Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1} for several pairs). For
+Friedman tests, put the conditions and the blocks (e.g., participants) on
+the right, separated by \code{|}, as in \code{\link[stats:friedman.test]{stats::friedman.test()}} (e.g.,
+\code{score ~ condition | id}, with one row per participant and condition).
 
 A list of formulas, named by test (e.g., \code{list(t = mpg + wt ~ am, chisq = vs ~ am, cor = mpg ~ hp)}), gives one table of different tests (see
 \strong{Different tests in one table}). Unnamed formulas use \code{test}.}
@@ -53,15 +57,30 @@ signed-rank test of paired variables or of a variable compared with \code{mu}
 \item \code{"cor"}: correlation test of each outcome with the variable on the right
 \item \code{"chisq"}: chi-square test of independence of each outcome with the
 variable on the right
+\item \code{"oneway"}: one-way analysis of variance comparing the means of two or
+more groups (\code{\link[stats:oneway.test]{stats::oneway.test()}}; Welch's test unless
+\code{var_equal = TRUE})
+\item \code{"kruskal"}: Kruskal--Wallis test comparing two or more groups
+(\code{\link[stats:kruskal.test]{stats::kruskal.test()}})
+\item \code{"friedman"}: Friedman test comparing two or more conditions measured
+in the same blocks (\code{\link[stats:friedman.test]{stats::friedman.test()}})
 }}
 
 \item{effect_size}{effect size to display. If \code{NULL} (default), the effect
 size is Cohen's \emph{d} (\code{"cohens_d"}) for \emph{t} tests, the rank-biserial
-correlation (\code{"rank_biserial"}) for Wilcoxon tests, and Cramér's \emph{V}
-(\code{"cramers_v"}) for chi-square tests. \emph{t} tests can also show Hedges' \emph{g}
-(\code{"hedges_g"}), and chi-square tests can show \eqn{\phi}{phi} (\code{"phi"}, for
-2 \eqn{\times}{x} 2 tables) or Cohen's \emph{w} (\code{"cohens_w"}). Use \code{"none"} for
-no effect size. Correlation tests show the correlation itself.
+correlation (\code{"rank_biserial"}) for Wilcoxon tests, Cramér's \emph{V}
+(\code{"cramers_v"}) for chi-square tests, \eqn{\eta^2}{eta-squared}
+(\code{"eta_squared"}) for one-way analyses of variance, rank
+\eqn{\epsilon^2}{epsilon-squared} (\code{"rank_epsilon_squared"}) for
+Kruskal--Wallis tests, and Kendall's \emph{W} (\code{"kendalls_w"}) for Friedman
+tests. \emph{t} tests can also show Hedges' \emph{g} (\code{"hedges_g"}), chi-square
+tests can show \eqn{\phi}{phi} (\code{"phi"}, for 2 \eqn{\times}{x} 2 tables)
+or Cohen's \emph{w} (\code{"cohens_w"}), one-way analyses of variance can show
+\eqn{\omega^2}{omega-squared} (\code{"omega_squared"}) or
+\eqn{\epsilon^2}{epsilon-squared} (\code{"epsilon_squared"}), and
+Kruskal--Wallis tests can show rank \eqn{\eta^2}{eta-squared}
+(\code{"rank_eta_squared"}). Use \code{"none"} for no effect size. Correlation
+tests show the correlation itself.
 
 For paired \emph{t} tests, Cohen's \emph{d} is \emph{d}~av~ (\code{"d_av"}), which divides the
 mean difference by the average of the two variables' standard deviations,
@@ -78,7 +97,8 @@ tests, the interval of Pearson's \emph{r}). Intervals are two-sided.}
 \item{var_equal}{if \code{TRUE}, two-group \emph{t} tests assume equal variances
 (Student's \emph{t} test), and Cohen's \emph{d} uses the pooled standard deviation.
 If \code{FALSE} (default), Welch's \emph{t} test is used, and Cohen's \emph{d} uses the
-average of the two groups' variances.}
+average of the two groups' variances. For one-way analyses of variance,
+\code{TRUE} gives the classic \emph{F} test and \code{FALSE} (default) Welch's \emph{F} test.}
 
 \item{mu}{value that one-sample tests compare each variable with (for
 two-group tests, the hypothesized difference in location)}
@@ -87,7 +107,8 @@ two-group tests, the hypothesized difference in location)}
 or \code{"kendall"}}
 
 \item{descriptives}{if \code{TRUE} (default), the table shows each group's mean
-and standard deviation (\emph{t} tests) or median (Wilcoxon tests), or each
+and standard deviation (\emph{t} tests and one-way analyses of variance) or
+median (Wilcoxon, Kruskal--Wallis, and Friedman tests), or each
 variable's sample size (correlation and chi-square tests).}
 
 \item{pair_labels}{for paired tests, labels of the first and second
@@ -121,9 +142,10 @@ default column_formats is used.}
 \code{apa7_tbl} (tibble)
 }
 \description{
-Runs \emph{t} tests, Wilcoxon tests, correlation tests, or chi-square tests of
-independence on the variables in a data frame and makes a table with one row
-per outcome variable: descriptive statistics, the test statistic, its
+Runs \emph{t} tests, Wilcoxon tests, correlation tests, chi-square tests of
+independence, one-way analyses of variance, Kruskal--Wallis tests, or
+Friedman tests on the variables in a data frame and makes a table with one
+row per outcome variable: descriptive statistics, the test statistic, its
 degrees of freedom, the \emph{p}-value, and an effect size with its confidence
 interval. Tests come from the stats package (e.g., \code{\link[stats:t.test]{stats::t.test()}}), and
 effect sizes are computed from the data with the effectsize package (e.g.,
@@ -139,7 +161,20 @@ the first variable minus the second.
 
 Effect sizes are computed from the data rather than from the test
 statistic, so Cohen's \emph{d} for Welch's test is exact rather than
-approximated from \emph{t}.
+approximated from \emph{t}. The exception is one-way analyses of variance, whose
+effect sizes come from \emph{F} and its degrees of freedom (e.g.,
+\code{\link[effectsize:F_to_eta2]{effectsize::F_to_eta2()}}): exact for the classic \emph{F} test, and an
+approximation for Welch's \emph{F} test, which the note says.
+
+Kruskal--Wallis and one-way analyses of variance use the rows in which the
+outcome and the grouping variable are observed, and each group's
+descriptive statistics get a column. Friedman tests use the blocks observed
+once in every condition (other blocks are dropped), and give an error if a
+block has more than one value in a condition. With the version of
+effectsize on CRAN at this writing (1.0.3), the confidence intervals of
+rank \eqn{\epsilon^2}{epsilon-squared}, rank \eqn{\eta^2}{eta-squared},
+and Kendall's \emph{W} are bootstrapped, so set a seed (e.g., \code{set.seed(1)})
+for reproducible intervals.
 
 Use \code{\link[=apa_note]{apa_note()}} to write a table note that says which tests were done, how
 the effect size was computed, and what the abbreviations stand for.
@@ -154,7 +189,8 @@ statistic, e.g., "Welch's \emph{t}" or "\eqn{\chi^2}{chi-square}"), the
 statistic, its degrees of freedom, the \emph{p}-value, the effect size (named in
 each row), its value, and its confidence interval. Correlations show the
 correlation with its degrees of freedom rather than their \emph{t} statistic,
-and Wilcoxon tests have no degrees of freedom. Descriptive statistics
+\emph{F} tests show both of their degrees of freedom (e.g., "2, 37.74"), and
+Wilcoxon tests have no degrees of freedom. Descriptive statistics
 differ by kind, so they are left out; use \code{\link[=apa_descriptives]{apa_descriptives()}}, or a table
 of one kind of test, for them.
 
@@ -185,8 +221,12 @@ groups of equal size, and the note says so. For exact values, give
 and the sample size.
 \item Chi-square tests of independence: Cramér's \emph{V}, \eqn{\phi}{phi}, or
 Cohen's \emph{w}, computed from the observed table that the object keeps.
-\item Wilcoxon tests and chi-square goodness-of-fit tests: no effect size,
-because the objects do not keep the sample sizes.
+\item One-way analyses of variance (\code{\link[stats:oneway.test]{stats::oneway.test()}}):
+\eqn{\eta^2}{eta-squared}, \eqn{\omega^2}{omega-squared}, or
+\eqn{\epsilon^2}{epsilon-squared} from \emph{F} and its degrees of freedom, as
+for data.
+\item Wilcoxon, Kruskal--Wallis, Friedman, and chi-square goodness-of-fit
+tests: no effect size, because the objects do not keep the sample sizes.
 }
 
 The rows are labeled by the list's names or, if unnamed, by the objects'
@@ -235,6 +275,26 @@ apa_htest(d, mpg + hp ~ am, test = "wilcoxon", exact = FALSE)
 
 # Correlation tests
 apa_htest(d, mpg + hp + qsec ~ wt, test = "cor")
+
+# Welch's one-way analyses of variance and Kruskal-Wallis tests
+d_tooth <- ToothGrowth
+d_tooth$dose <- factor(d_tooth$dose, labels = c("Low", "Medium", "High"))
+apa_htest(d_tooth, len ~ dose, test = "oneway")
+set.seed(1)
+apa_htest(d_tooth, len ~ dose, test = "kruskal")
+
+# Friedman test of repeated measures (one row per participant and
+# condition)
+d_rm <- data.frame(
+  id = rep(1:8, times = 3),
+  condition = factor(
+    rep(c("Quiet", "Music", "Noise"), each = 8),
+    levels = c("Quiet", "Music", "Noise")
+  ),
+  recall = c(12, 15, 11, 14, 13, 16, 12, 14, 11, 16, 10, 12, 14, 13, 11,
+    13, 9, 13, 8, 10, 10, 15, 9, 11)
+)
+apa_htest(d_rm, recall ~ condition | id, test = "friedman")
 
 # Chi-square tests of independence with Cramer's V
 d$cyl <- factor(d$cyl)

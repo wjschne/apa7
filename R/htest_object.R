@@ -118,13 +118,21 @@ htest_kind <- function(x) {
     "chisq_gof"
   } else if (grepl("Pearson's Chi-squared test", m, fixed = TRUE)) {
     "chisq_independence"
+  } else if (grepl("Kruskal-Wallis rank sum test", m, fixed = TRUE)) {
+    "kruskal"
+  } else if (grepl("Friedman rank sum test", m, fixed = TRUE)) {
+    "friedman"
+  } else if (grepl("One-way analysis of means (not assuming equal variances)", m, fixed = TRUE)) {
+    "oneway_welch"
+  } else if (grepl("One-way analysis of means", m, fixed = TRUE)) {
+    "oneway_equal"
   } else {
     NA_character_
   }
   if (is.na(kind)) {
     cli::cli_abort(c(
       "{.fn apa_htest} does not support this test: {.val {trimws(m)}}.",
-      i = "Supported tests are from {.fn stats::t.test}, {.fn stats::wilcox.test}, {.fn stats::cor.test}, and {.fn stats::chisq.test}."
+      i = "Supported tests are from {.fn stats::t.test}, {.fn stats::wilcox.test}, {.fn stats::cor.test}, {.fn stats::chisq.test}, {.fn stats::kruskal.test}, {.fn stats::friedman.test}, and {.fn stats::oneway.test}."
     ))
   }
   kind
@@ -136,8 +144,9 @@ htest_kind <- function(x) {
 #'
 #' Effect sizes are computed from what the object keeps: the test statistic
 #' and its degrees of freedom (t tests) or the observed table (chi-square
-#' tests of independence). Wilcoxon tests keep neither the group sizes nor
-#' the data, so they have no effect size.
+#' tests of independence), or F and both of its degrees of freedom (one-way
+#' analyses of variance). Wilcoxon, Kruskal-Wallis, and Friedman tests keep
+#' neither the sample sizes nor the data, so they have no effect size.
 #' @keywords internal
 #' @noRd
 htest_object_effect_size <- function(kind, effect_size) {
@@ -148,6 +157,8 @@ htest_object_effect_size <- function(kind, effect_size) {
     t_one = "cohens_d",
     t_paired = c("d_z", "cohens_d"),
     chisq_independence = c("cramers_v", "phi", "cohens_w"),
+    oneway_welch = ,
+    oneway_equal = c("eta_squared", "omega_squared", "epsilon_squared"),
     character(0)
   )
   if (is.null(effect_size)) {
@@ -210,10 +221,24 @@ htest_object_row <- function(x, kind, effect_size, ci) {
       Chi2 = stat,
       df = df,
       p = x$p.value
+    ),
+    kruskal = ,
+    friedman = tibble::tibble(Chi2 = stat, df = df, p = x$p.value),
+    oneway = tibble::tibble(
+      F = stat,
+      df = df,
+      df_error = unname(x$parameter[2]),
+      p = x$p.value
     )
   )
   if (effect_size == "none") {
     return(row)
+  }
+  if (startsWith(kind, "oneway_")) {
+    return(dplyr::bind_cols(
+      row,
+      htest_oneway_es(stat, row$df, row$df_error, effect_size, ci)
+    ))
   }
 
   es <- if (kind %in% c("t_one", "t_paired")) {
@@ -267,7 +292,11 @@ htest_kind_labels <- c(
   cor_spearman = "Spearman rank correlation test",
   cor_kendall = "Kendall rank correlation test",
   chisq_independence = "chi-square test of independence",
-  chisq_gof = "chi-square goodness-of-fit test"
+  chisq_gof = "chi-square goodness-of-fit test",
+  kruskal = "Kruskal\u2013Wallis test",
+  friedman = "Friedman test",
+  oneway_welch = "Welch's one-way analysis of variance",
+  oneway_equal = "one-way analysis of variance"
 )
 
 #' Note sentences for tables made from htest objects
@@ -282,6 +311,8 @@ htest_object_sentences <- function(record) {
   } else {
     plural <- if (record$kind == "chisq_independence") {
       "chi-square tests of independence"
+    } else if (startsWith(record$kind, "oneway_")) {
+      sub("analysis of variance$", "analyses of variance", label)
     } else {
       paste0(label, "s")
     }
@@ -337,11 +368,13 @@ htest_object_sentences <- function(record) {
         es,
         " is computed from *t* as *t*/&radic;*n*: the mean difference divided by the standard deviation of the differences."
       ),
+      oneway_welch = paste0(es, " is approximated from Welch's *F* and its degrees of freedom."),
+      oneway_equal = paste0(es, " is computed from *F* and its degrees of freedom."),
       NULL
     )
     sentences <- c(sentences, how)
   }
-  if (startsWith(record$kind, "wilcoxon_")) {
+  if (startsWith(record$kind, "wilcoxon_") || record$kind %in% c("kruskal", "friedman")) {
     sentences <- c(
       sentences,
       "No effect size is shown, because the test results do not include the sample sizes."

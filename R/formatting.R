@@ -2682,6 +2682,20 @@ the$columns <- list(
     formatter = the$trim_leading_zero,
     abbreviation = "rank-biserial correlation"
   ),
+  rank_epsilon_squared = column_format(
+    name = "rank_epsilon_squared",
+    header = "*&epsilon;*^2^~R~",
+    latex = "$\\epsilon^2_R$",
+    formatter = the$trim_leading_zero,
+    abbreviation = "rank epsilon squared"
+  ),
+  rank_eta_squared = column_format(
+    name = "rank_eta_squared",
+    header = "*&eta;*^2^~H~",
+    latex = "$\\eta^2_H$",
+    formatter = the$trim_leading_zero,
+    abbreviation = "rank eta squared"
+  ),
   rho = column_format(
     name = "rho",
     header = "&rho;",
@@ -2753,6 +2767,13 @@ the$columns <- list(
     header = "Hedges' *g*",
     latex = "Hedges' $g$",
     formatter = the$number_formatter
+  ),
+  Kendalls_W = column_format(
+    name = "Kendalls_W",
+    header = "Kendall's *W*",
+    latex = "Kendall's $W$",
+    formatter = the$trim_leading_zero,
+    abbreviation = "Kendall's coefficient of concordance"
   ),
   h2 = column_format(
     name = "h2",

@@ -2,9 +2,10 @@
 
 #' Format hypothesis tests in APA style
 #'
-#' Runs *t* tests, Wilcoxon tests, correlation tests, or chi-square tests of
-#' independence on the variables in a data frame and makes a table with one row
-#' per outcome variable: descriptive statistics, the test statistic, its
+#' Runs *t* tests, Wilcoxon tests, correlation tests, chi-square tests of
+#' independence, one-way analyses of variance, Kruskal--Wallis tests, or
+#' Friedman tests on the variables in a data frame and makes a table with one
+#' row per outcome variable: descriptive statistics, the test statistic, its
 #' degrees of freedom, the *p*-value, and an effect size with its confidence
 #' interval. Tests come from the stats package (e.g., [stats::t.test()]), and
 #' effect sizes are computed from the data with the effectsize package (e.g.,
@@ -12,7 +13,8 @@
 #'
 #' @param data data frame, or test results already computed: an `htest`
 #'   object from [stats::t.test()], [stats::wilcox.test()], [stats::cor.test()],
-#'   or [stats::chisq.test()], or a list of such objects (named lists label
+#'   [stats::chisq.test()], [stats::oneway.test()], [stats::kruskal.test()],
+#'   or [stats::friedman.test()], or a list of such objects (named lists label
 #'   the rows). Objects of different kinds give one table of different tests
 #'   (see **Different tests in one table**). See **Test results**. Also
 #'   Bayes factor tests from the BayesFactor package, or a list of them (see
@@ -23,7 +25,10 @@
 #'   *t* tests and Wilcoxon signed-rank tests, use `1` on the right (e.g.,
 #'   `mpg ~ 1`). For paired tests, put each pair of variables in `Pair()` with
 #'   `1` on the right (e.g., `Pair(pre, post) ~ 1`, or
-#'   `Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1` for several pairs).
+#'   `Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1` for several pairs). For
+#'   Friedman tests, put the conditions and the blocks (e.g., participants) on
+#'   the right, separated by `|`, as in [stats::friedman.test()] (e.g.,
+#'   `score ~ condition | id`, with one row per participant and condition).
 #'
 #'   A list of formulas, named by test (e.g., `list(t = mpg + wt ~ am, chisq
 #'   = vs ~ am, cor = mpg ~ hp)`), gives one table of different tests (see
@@ -38,13 +43,28 @@
 #'   * `"cor"`: correlation test of each outcome with the variable on the right
 #'   * `"chisq"`: chi-square test of independence of each outcome with the
 #'     variable on the right
+#'   * `"oneway"`: one-way analysis of variance comparing the means of two or
+#'     more groups ([stats::oneway.test()]; Welch's test unless
+#'     `var_equal = TRUE`)
+#'   * `"kruskal"`: Kruskal--Wallis test comparing two or more groups
+#'     ([stats::kruskal.test()])
+#'   * `"friedman"`: Friedman test comparing two or more conditions measured
+#'     in the same blocks ([stats::friedman.test()])
 #' @param effect_size effect size to display. If `NULL` (default), the effect
 #'   size is Cohen's *d* (`"cohens_d"`) for *t* tests, the rank-biserial
-#'   correlation (`"rank_biserial"`) for Wilcoxon tests, and Cramér's *V*
-#'   (`"cramers_v"`) for chi-square tests. *t* tests can also show Hedges' *g*
-#'   (`"hedges_g"`), and chi-square tests can show \eqn{\phi}{phi} (`"phi"`, for
-#'   2 \eqn{\times}{x} 2 tables) or Cohen's *w* (`"cohens_w"`). Use `"none"` for
-#'   no effect size. Correlation tests show the correlation itself.
+#'   correlation (`"rank_biserial"`) for Wilcoxon tests, Cramér's *V*
+#'   (`"cramers_v"`) for chi-square tests, \eqn{\eta^2}{eta-squared}
+#'   (`"eta_squared"`) for one-way analyses of variance, rank
+#'   \eqn{\epsilon^2}{epsilon-squared} (`"rank_epsilon_squared"`) for
+#'   Kruskal--Wallis tests, and Kendall's *W* (`"kendalls_w"`) for Friedman
+#'   tests. *t* tests can also show Hedges' *g* (`"hedges_g"`), chi-square
+#'   tests can show \eqn{\phi}{phi} (`"phi"`, for 2 \eqn{\times}{x} 2 tables)
+#'   or Cohen's *w* (`"cohens_w"`), one-way analyses of variance can show
+#'   \eqn{\omega^2}{omega-squared} (`"omega_squared"`) or
+#'   \eqn{\epsilon^2}{epsilon-squared} (`"epsilon_squared"`), and
+#'   Kruskal--Wallis tests can show rank \eqn{\eta^2}{eta-squared}
+#'   (`"rank_eta_squared"`). Use `"none"` for no effect size. Correlation
+#'   tests show the correlation itself.
 #'
 #'   For paired *t* tests, Cohen's *d* is *d*~av~ (`"d_av"`), which divides the
 #'   mean difference by the average of the two variables' standard deviations,
@@ -59,13 +79,15 @@
 #' @param var_equal if `TRUE`, two-group *t* tests assume equal variances
 #'   (Student's *t* test), and Cohen's *d* uses the pooled standard deviation.
 #'   If `FALSE` (default), Welch's *t* test is used, and Cohen's *d* uses the
-#'   average of the two groups' variances.
+#'   average of the two groups' variances. For one-way analyses of variance,
+#'   `TRUE` gives the classic *F* test and `FALSE` (default) Welch's *F* test.
 #' @param mu value that one-sample tests compare each variable with (for
 #'   two-group tests, the hypothesized difference in location)
 #' @param method correlation coefficient: `"pearson"` (default), `"spearman"`,
 #'   or `"kendall"`
 #' @param descriptives if `TRUE` (default), the table shows each group's mean
-#'   and standard deviation (*t* tests) or median (Wilcoxon tests), or each
+#'   and standard deviation (*t* tests and one-way analyses of variance) or
+#'   median (Wilcoxon, Kruskal--Wallis, and Friedman tests), or each
 #'   variable's sample size (correlation and chi-square tests).
 #' @param pair_labels for paired tests, labels of the first and second
 #'   variable of each pair, used as the headings above their descriptive
@@ -98,7 +120,20 @@
 #'
 #' Effect sizes are computed from the data rather than from the test
 #' statistic, so Cohen's *d* for Welch's test is exact rather than
-#' approximated from *t*.
+#' approximated from *t*. The exception is one-way analyses of variance, whose
+#' effect sizes come from *F* and its degrees of freedom (e.g.,
+#' [effectsize::F_to_eta2()]): exact for the classic *F* test, and an
+#' approximation for Welch's *F* test, which the note says.
+#'
+#' Kruskal--Wallis and one-way analyses of variance use the rows in which the
+#' outcome and the grouping variable are observed, and each group's
+#' descriptive statistics get a column. Friedman tests use the blocks observed
+#' once in every condition (other blocks are dropped), and give an error if a
+#' block has more than one value in a condition. With the version of
+#' effectsize on CRAN at this writing (1.0.3), the confidence intervals of
+#' rank \eqn{\epsilon^2}{epsilon-squared}, rank \eqn{\eta^2}{eta-squared},
+#' and Kendall's *W* are bootstrapped, so set a seed (e.g., `set.seed(1)`)
+#' for reproducible intervals.
 #'
 #' Use [apa_note()] to write a table note that says which tests were done, how
 #' the effect size was computed, and what the abbreviations stand for.
@@ -112,7 +147,8 @@
 #' statistic, its degrees of freedom, the *p*-value, the effect size (named in
 #' each row), its value, and its confidence interval. Correlations show the
 #' correlation with its degrees of freedom rather than their *t* statistic,
-#' and Wilcoxon tests have no degrees of freedom. Descriptive statistics
+#' *F* tests show both of their degrees of freedom (e.g., "2, 37.74"), and
+#' Wilcoxon tests have no degrees of freedom. Descriptive statistics
 #' differ by kind, so they are left out; use [apa_descriptives()], or a table
 #' of one kind of test, for them.
 #'
@@ -141,8 +177,12 @@
 #'   and the sample size.
 #' * Chi-square tests of independence: Cramér's *V*, \eqn{\phi}{phi}, or
 #'   Cohen's *w*, computed from the observed table that the object keeps.
-#' * Wilcoxon tests and chi-square goodness-of-fit tests: no effect size,
-#'   because the objects do not keep the sample sizes.
+#' * One-way analyses of variance ([stats::oneway.test()]):
+#'   \eqn{\eta^2}{eta-squared}, \eqn{\omega^2}{omega-squared}, or
+#'   \eqn{\epsilon^2}{epsilon-squared} from *F* and its degrees of freedom, as
+#'   for data.
+#' * Wilcoxon, Kruskal--Wallis, Friedman, and chi-square goodness-of-fit
+#'   tests: no effect size, because the objects do not keep the sample sizes.
 #'
 #' The rows are labeled by the list's names or, if unnamed, by the objects'
 #' data names (e.g., "mpg by am"). The table has no descriptive statistics.
@@ -208,6 +248,26 @@
 #' # Correlation tests
 #' apa_htest(d, mpg + hp + qsec ~ wt, test = "cor")
 #'
+#' # Welch's one-way analyses of variance and Kruskal-Wallis tests
+#' d_tooth <- ToothGrowth
+#' d_tooth$dose <- factor(d_tooth$dose, labels = c("Low", "Medium", "High"))
+#' apa_htest(d_tooth, len ~ dose, test = "oneway")
+#' set.seed(1)
+#' apa_htest(d_tooth, len ~ dose, test = "kruskal")
+#'
+#' # Friedman test of repeated measures (one row per participant and
+#' # condition)
+#' d_rm <- data.frame(
+#'   id = rep(1:8, times = 3),
+#'   condition = factor(
+#'     rep(c("Quiet", "Music", "Noise"), each = 8),
+#'     levels = c("Quiet", "Music", "Noise")
+#'   ),
+#'   recall = c(12, 15, 11, 14, 13, 16, 12, 14, 11, 16, 10, 12, 14, 13, 11,
+#'     13, 9, 13, 8, 10, 10, 15, 9, 11)
+#' )
+#' apa_htest(d_rm, recall ~ condition | id, test = "friedman")
+#'
 #' # Chi-square tests of independence with Cramer's V
 #' d$cyl <- factor(d$cyl)
 #' d$vs <- factor(d$vs, labels = c("V-shaped", "Straight"))
@@ -244,7 +304,7 @@
 apa_htest <- function(
   data,
   formula,
-  test = c("t", "wilcoxon", "cor", "chisq"),
+  test = c("t", "wilcoxon", "cor", "chisq", "kruskal", "oneway", "friedman"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
@@ -330,7 +390,21 @@ apa_htest <- function(
   }
 
   outcomes <- htest_outcomes(formula[[2]])
-  predictor <- all.vars(formula[[3]])
+  # Friedman tests take conditions and blocks: y ~ condition | id
+  rhs <- formula[[3]]
+  block <- NULL
+  if (test == "friedman") {
+    is_bar <- is.call(rhs) && identical(rhs[[1]], as.name("|")) && length(rhs) == 3
+    if (!is_bar || length(all.vars(rhs[[2]])) != 1 || length(all.vars(rhs[[3]])) != 1) {
+      cli::cli_abort(c(
+        "Friedman tests need the conditions and the blocks on the right side of {.arg formula}.",
+        i = "For example, {.code score ~ condition | id}, with one row per block and condition."
+      ))
+    }
+    block <- all.vars(rhs[[3]])
+    rhs <- rhs[[2]]
+  }
+  predictor <- all.vars(rhs)
   if (length(predictor) > 1) {
     cli::cli_abort(c(
       "{.arg formula} can have only one variable on the right.",
@@ -357,7 +431,7 @@ apa_htest <- function(
       "{.code test = \"{test}\"} needs a variable on the right side of {.arg formula}."
     )
   }
-  missing_vars <- setdiff(c(unlist(outcomes), predictor), colnames(data))
+  missing_vars <- setdiff(c(unlist(outcomes), predictor, block), colnames(data))
   if (length(missing_vars) > 0) {
     cli::cli_abort("{.arg data} has no {cli::qty(missing_vars)} column{?s} {.val {missing_vars}}.")
   }
@@ -385,6 +459,8 @@ apa_htest <- function(
     groups <- htest_pair_labels(pair_labels, outcomes, name_formatter)
   } else if (!one_sample && test %in% c("t", "wilcoxon")) {
     groups <- htest_groups(data[[predictor]], predictor)
+  } else if (test %in% c("kruskal", "oneway", "friedman")) {
+    groups <- htest_groups(data[[predictor]], predictor, several = TRUE)
   }
 
   rows <- purrr::map(outcomes, \(v) {
@@ -404,7 +480,10 @@ apa_htest <- function(
       t = htest_t(y, x, groups, v, var_equal, mu, effect_size, ci, ...),
       wilcoxon = htest_wilcoxon(y, x, groups, v, mu, effect_size, ci, ...),
       cor = htest_cor(y, x, v, method, ci, ...),
-      chisq = htest_chisq(y, x, v, effect_size, ci, ...)
+      chisq = htest_chisq(y, x, v, effect_size, ci, ...),
+      kruskal = htest_kruskal(y, x, groups, v, effect_size, ci, ...),
+      oneway = htest_oneway(y, x, groups, v, var_equal, effect_size, ci, ...),
+      friedman = htest_friedman(y, x, data[[block]], groups, v, block, effect_size, ci, ...)
     )
     row$Parameter <- name_formatter(v)
     row
@@ -442,6 +521,7 @@ apa_htest <- function(
     effect_size = es_col,
     effect_size_header = formatted$es_header,
     predictor = if (one_sample || paired) NULL else name_formatter(predictor),
+    block = if (!is.null(block)) name_formatter(block),
     pair = if (paired && length(outcomes) == 1) name_formatter(outcomes[[1]]) else NULL,
     abbreviations = record$abbreviations,
     starred = record$starred,
@@ -485,6 +565,13 @@ htest_format <- function(
   # Row labels are already formatted (e.g., "Pre vs. Post")
   cf$Parameter@formatter <- \(x, ...) x
 
+  # F tests have two degrees of freedom
+  if (test == "oneway") {
+    cf$df@header <- "*df*~1~"
+    cf$df@latex <- "$df_1$"
+    cf$df_error@header <- "*df*~2~"
+    cf$df_error@latex <- "$df_2$"
+  }
   if (test == "cor") {
     es_col <- intersect(c("r", "rho", "tau"), colnames(d))[1]
     if (!is.null(cf$tau)) {
@@ -511,12 +598,12 @@ htest_format <- function(
     }
   }
 
-  descriptive_cols <- grep("^(M|SD|Mdn)(_[12])?$|^n$|^N$", colnames(d), value = TRUE)
+  descriptive_cols <- grep("^(M|SD|Mdn)(_[0-9]+)?$|^n$|^N$", colnames(d), value = TRUE)
   if (!isTRUE(descriptives)) {
     descriptive_cols <- character(0)
   }
-  stat_cols <- intersect(c("t", "W", "V", "Chi2"), colnames(d))
-  df_cols <- intersect(c("df_error", "df"), colnames(d))
+  stat_cols <- intersect(c("t", "W", "V", "Chi2", "F"), colnames(d))
+  df_cols <- intersect(c("df", "df_error"), colnames(d))
   htest_parameters <- c(
     "Parameter",
     descriptive_cols,
@@ -548,7 +635,20 @@ htest_format <- function(
 #' Effect sizes between -1 and 1
 #' @keywords internal
 #' @noRd
-htest_bounded_es <- c("r", "rho", "tau", "r_rank_biserial", "Cramers_v", "phi")
+htest_bounded_es <- c(
+  "r",
+  "rho",
+  "tau",
+  "r_rank_biserial",
+  "Cramers_v",
+  "phi",
+  "rank_epsilon_squared",
+  "rank_eta_squared",
+  "Kendalls_W",
+  "Eta2",
+  "Omega2",
+  "Epsilon2"
+)
 
 #' Effect size columns from effectsize
 #' @keywords internal
@@ -565,7 +665,13 @@ htest_es_columns <- c(
   "r_rank_biserial",
   "Cramers_v",
   "phi",
-  "Cohens_w"
+  "Cohens_w",
+  "rank_epsilon_squared",
+  "rank_eta_squared",
+  "Kendalls_W",
+  "Eta2",
+  "Omega2",
+  "Epsilon2"
 )
 
 #' Check and resolve the effect_size argument of apa_htest()
@@ -581,7 +687,10 @@ htest_effect_size <- function(test, effect_size, paired = FALSE) {
     },
     wilcoxon = "rank_biserial",
     cor = character(0),
-    chisq = c("cramers_v", "phi", "cohens_w")
+    chisq = c("cramers_v", "phi", "cohens_w"),
+    kruskal = c("rank_epsilon_squared", "rank_eta_squared"),
+    oneway = c("eta_squared", "omega_squared", "epsilon_squared"),
+    friedman = "kendalls_w"
   )
   if (is.null(effect_size)) {
     return(if (length(allowed) > 0) allowed[1] else "none")
@@ -666,19 +775,30 @@ htest_pair_labels <- function(pair_labels, pairs, formatter) {
   c("First", "Second")
 }
 
-#' The two groups of a grouping variable, in factor level order
+#' The groups of a grouping variable, in factor level order
+#'
+#' @param several if `TRUE`, two or more groups (tests of several groups);
+#'   otherwise exactly two
 #' @keywords internal
 #' @noRd
-htest_groups <- function(g, name) {
+htest_groups <- function(g, name, several = FALSE) {
   if (is.factor(g)) {
     groups <- levels(droplevels(g[!is.na(g)]))
   } else {
     groups <- sort(unique(g[!is.na(g)]))
   }
+  if (several) {
+    if (length(groups) < 2) {
+      cli::cli_abort(
+        "The grouping variable {.var {name}} must have at least 2 groups, not {length(groups)}."
+      )
+    }
+    return(groups)
+  }
   if (length(groups) != 2) {
     cli::cli_abort(c(
       "The grouping variable {.var {name}} must have exactly 2 groups, not {length(groups)}.",
-      i = "For more than two groups, use {.fn apa_anova}."
+      i = "For more than two groups, use {.code test = \"oneway\"} or {.code test = \"kruskal\"}, or {.fn apa_anova}."
     ))
   }
   groups
@@ -698,7 +818,7 @@ htest_group_formats <- function(cf, groups) {
     if (is.null(cf[[b]])) {
       next # nocov
     }
-    for (i in 1:2) {
+    for (i in seq_along(groups)) {
       new_cf <- cf[[b]]
       new_cf@name <- paste0(b, "_", i)
       new_cf@header <- paste0(labels[i], "_", cf[[b]]@header)
@@ -714,9 +834,16 @@ htest_group_formats <- function(cf, groups) {
 #' @noRd
 htest_split <- function(y, x, groups) {
   ok <- !is.na(y) & !is.na(x)
+  unname(lapply(groups, \(g) y[ok & x == g]))
+}
+
+#' Values and group numbers of an outcome split into groups
+#' @keywords internal
+#' @noRd
+htest_stacked_groups <- function(ys) {
   list(
-    y[ok & x == groups[1]],
-    y[ok & x == groups[2]]
+    y = unlist(ys, use.names = FALSE),
+    g = factor(rep(seq_along(ys), lengths(ys)), levels = seq_along(ys))
   )
 }
 
@@ -731,6 +858,26 @@ htest_es <- function(fun, ...) {
     ,
     drop = FALSE
   ]
+}
+
+#' Rank effect size, without an interval when effectsize cannot compute one
+#'
+#' effectsize 1.0.3 bootstraps the intervals of rank effect sizes, which fails
+#' when every resample gives the same value (e.g., Kendall's W of 1).
+#' @keywords internal
+#' @noRd
+htest_es_rank <- function(fun, ..., ci) {
+  es <- NULL
+  # The bootstrap prints a message when it fails
+  utils::capture.output(
+    es <- tryCatch(htest_es(fun, ..., ci = ci), error = function(e) NULL)
+  )
+  if (is.null(es)) {
+    es <- htest_es(fun, ..., ci = NULL)
+    es$CI_low <- NA_real_
+    es$CI_high <- NA_real_
+  }
+  es
 }
 
 #' Attach the test method and alternative to a row
@@ -944,6 +1091,125 @@ htest_chisq <- function(y, x, name, effect_size, ci, ...) {
   htest_row(row, ch)
 }
 
+#' Kruskal-Wallis test of several groups, with a rank effect size
+#' @keywords internal
+#' @noRd
+htest_kruskal <- function(y, x, groups, name, effect_size, ci, ...) {
+  check_numeric_outcome(y, name, "kruskal")
+  ys <- htest_split(y, x, groups)
+  yg <- htest_stacked_groups(ys)
+  kt <- stats::kruskal.test(yg$y, yg$g, ...)
+  row <- tibble::as_tibble(
+    stats::setNames(as.list(purrr::map_dbl(ys, stats::median)), paste0("Mdn_", seq_along(ys)))
+  )
+  row$Chi2 <- unname(kt$statistic)
+  row$df <- unname(kt$parameter)
+  row$p <- kt$p.value
+  if (effect_size != "none") {
+    es_fun <- switch(
+      effect_size,
+      rank_epsilon_squared = effectsize::rank_epsilon_squared,
+      rank_eta_squared = effectsize::rank_eta_squared
+    )
+    es <- htest_es_rank(es_fun, yg$y, yg$g, ci = ci)
+    row <- dplyr::bind_cols(row, es[setdiff(colnames(es), "CI")])
+  }
+  htest_row(row, kt)
+}
+
+#' One-way analysis of variance of several groups (Welch's unless
+#' var_equal), with an effect size from F
+#' @keywords internal
+#' @noRd
+htest_oneway <- function(y, x, groups, name, var_equal, effect_size, ci, ...) {
+  check_numeric_outcome(y, name, "oneway")
+  ys <- htest_split(y, x, groups)
+  yg <- htest_stacked_groups(ys)
+  ot <- stats::oneway.test(
+    y ~ g,
+    data = data.frame(y = yg$y, g = yg$g),
+    var.equal = var_equal,
+    ...
+  )
+  descriptives <- unlist(purrr::imap(ys, \(v, i) {
+    stats::setNames(c(mean(v), stats::sd(v)), paste0(c("M_", "SD_"), i))
+  }))
+  row <- tibble::as_tibble(as.list(descriptives))
+  row$F <- unname(ot$statistic)
+  row$df <- unname(ot$parameter[1])
+  row$df_error <- unname(ot$parameter[2])
+  row$p <- ot$p.value
+  if (effect_size != "none") {
+    row <- dplyr::bind_cols(row, htest_oneway_es(row$F, row$df, row$df_error, effect_size, ci))
+  }
+  htest_row(row, ot)
+}
+
+#' Effect size of a one-way analysis of variance from F and its degrees of
+#' freedom (exact for equal variances; approximate for Welch's F)
+#' @keywords internal
+#' @noRd
+htest_oneway_es <- function(f, df, df_error, effect_size, ci) {
+  es_fun <- switch(
+    effect_size,
+    eta_squared = effectsize::F_to_eta2,
+    omega_squared = effectsize::F_to_omega2,
+    epsilon_squared = effectsize::F_to_epsilon2
+  )
+  es <- htest_es(es_fun, f, df, df_error, ci = ci)
+  # In a one-way design, the partial effect size is the effect size
+  colnames(es)[1] <- switch(
+    effect_size,
+    eta_squared = "Eta2",
+    omega_squared = "Omega2",
+    epsilon_squared = "Epsilon2"
+  )
+  es[setdiff(colnames(es), "CI")]
+}
+
+#' Friedman test of repeated measures in long data, with Kendall's W
+#'
+#' Uses the blocks observed once in every condition.
+#' @param condition,block the conditions and blocks (e.g., participants)
+#' @keywords internal
+#' @noRd
+htest_friedman <- function(y, condition, block, groups, name, block_name, effect_size, ci, ...) {
+  check_numeric_outcome(y, name, "friedman")
+  ok <- !is.na(y) & !is.na(condition) & !is.na(block)
+  y <- y[ok]
+  condition <- as.character(condition[ok])
+  block <- as.character(block[ok])
+  if (anyDuplicated(data.frame(condition, block))) {
+    cli::cli_abort(c(
+      "{.var {name}} has more than one value for some combinations of {.var {block_name}} and condition.",
+      i = "Friedman tests need one row per block and condition. Average repeated values first."
+    ))
+  }
+  complete <- names(which(table(block) == length(groups)))
+  keep <- block %in% complete
+  if (length(complete) < 2) {
+    cli::cli_abort(
+      "{.var {name}} needs at least 2 levels of {.var {block_name}} observed in every condition."
+    )
+  }
+  y <- y[keep]
+  condition <- factor(condition[keep], levels = as.character(groups))
+  block <- factor(block[keep])
+  ft <- stats::friedman.test(y, condition, block, ...)
+  row <- tibble::as_tibble(stats::setNames(
+    as.list(purrr::map_dbl(levels(condition), \(g) stats::median(y[condition == g]))),
+    paste0("Mdn_", seq_along(groups))
+  ))
+  row$Chi2 <- unname(ft$statistic)
+  row$df <- unname(ft$parameter)
+  row$p <- ft$p.value
+  if (effect_size != "none") {
+    es <- htest_es_rank(effectsize::kendalls_w, y, condition, block, ci = ci)
+    row <- dplyr::bind_cols(row, es[setdiff(colnames(es), "CI")])
+  }
+  htest_row(row, ft)
+}
+
 #' @keywords internal
 #' @noRd
 check_numeric_outcome <- function(y, name, test) {
@@ -972,6 +1238,7 @@ htest_note_record <- function(
   effect_size = NULL,
   effect_size_header = NULL,
   predictor = NULL,
+  block = NULL,
   pair = NULL,
   abbreviations = character(0),
   starred = FALSE,
@@ -997,6 +1264,7 @@ htest_note_record <- function(
     effect_size = effect_size,
     effect_size_header = effect_size_header,
     predictor = predictor,
+    block = block,
     pair = pair,
     abbreviations = abbreviations,
     starred = isTRUE(starred),
@@ -1072,6 +1340,30 @@ htest_note_sentences <- function(record) {
       if (any(grepl("continuity correction", record$method_names, fixed = TRUE))) {
         "2 \u00D7 2 tables use Yates's continuity correction."
       }
+    ),
+    kruskal = paste0(
+      "Kruskal\u2013Wallis", tests, verb, "the groups of ", record$predictor, "."
+    ),
+    oneway = if (isTRUE(record$var_equal)) {
+      paste0(
+        if (one) "A one-way analysis of variance compares " else "One-way analyses of variance compare ",
+        "the groups of ", record$predictor, ", assuming equal variances."
+      )
+    } else {
+      paste0(
+        if (one) "Welch's one-way analysis of variance compares " else "Welch's one-way analyses of variance compare ",
+        "the groups of ", record$predictor, " without assuming equal variances."
+      )
+    },
+    friedman = c(
+      paste0(
+        "Friedman", tests, verb, "the conditions of ", record$predictor,
+        " within ", record$block, "."
+      ),
+      paste0(
+        if (one) "The test uses " else "Each test uses ",
+        "the levels of ", record$block, " observed in every condition."
+      )
     )
   )
   sentences <- c(sentences, test_sentence)
@@ -1118,6 +1410,16 @@ htest_note_sentences <- function(record) {
         } else {
           " uses the average of the two groups' variances."
         }
+      )
+    )
+  }
+
+  if (record$test == "oneway" && !isTRUE(record$var_equal) && length(record$effect_size_header) > 0) {
+    sentences <- c(
+      sentences,
+      paste0(
+        record$effect_size_header,
+        " is approximated from Welch's *F* and its degrees of freedom."
       )
     )
   }
