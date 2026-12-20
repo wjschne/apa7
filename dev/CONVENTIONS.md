@@ -469,6 +469,12 @@ the single assertion). Linux CI runners do not have Times New Roman.
 **TEST-4: Check cadence.** Targeted tests after each change; the full
 `R CMD check --as-cran` before a push or a CRAN submission.
 
+**TEST-5: The spelling word list is kept by `spelling::update_wordlist()`**,
+not edited by hand. It adds the words that `tests/spelling.R` would flag,
+removes words the documentation no longer uses, and writes the list in
+radix order (the same on every platform). Review the words it prints before
+committing `inst/WORDLIST`.
+
 ## Code
 
 **CODE-1:** tidyverse style, roxygen2 with markdown.
