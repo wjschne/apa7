@@ -118,6 +118,10 @@ htest_kind <- function(x) {
     "chisq_gof"
   } else if (grepl("Pearson's Chi-squared test", m, fixed = TRUE)) {
     "chisq_independence"
+  } else if (grepl("Fisher's Exact Test for Count Data", m, fixed = TRUE)) {
+    "fisher"
+  } else if (grepl("McNemar's Chi-squared test", m, fixed = TRUE)) {
+    "mcnemar"
   } else if (grepl("Kruskal-Wallis rank sum test", m, fixed = TRUE)) {
     "kruskal"
   } else if (grepl("Friedman rank sum test", m, fixed = TRUE)) {
@@ -132,7 +136,7 @@ htest_kind <- function(x) {
   if (is.na(kind)) {
     cli::cli_abort(c(
       "{.fn apa_htest} does not support this test: {.val {trimws(m)}}.",
-      i = "Supported tests are from {.fn stats::t.test}, {.fn stats::wilcox.test}, {.fn stats::cor.test}, {.fn stats::chisq.test}, {.fn stats::kruskal.test}, {.fn stats::friedman.test}, and {.fn stats::oneway.test}."
+      i = "Supported tests are from {.fn stats::t.test}, {.fn stats::wilcox.test}, {.fn stats::cor.test}, {.fn stats::chisq.test}, {.fn stats::fisher.test}, {.fn stats::mcnemar.test}, {.fn stats::kruskal.test}, {.fn stats::friedman.test}, and {.fn stats::oneway.test}."
     ))
   }
   kind
@@ -145,8 +149,9 @@ htest_kind <- function(x) {
 #' Effect sizes are computed from what the object keeps: the test statistic
 #' and its degrees of freedom (t tests) or the observed table (chi-square
 #' tests of independence), or F and both of its degrees of freedom (one-way
-#' analyses of variance). Wilcoxon, Kruskal-Wallis, and Friedman tests keep
-#' neither the sample sizes nor the data, so they have no effect size.
+#' analyses of variance). Wilcoxon, Kruskal-Wallis, Friedman, Fisher's
+#' exact, and McNemar's tests keep neither the sample sizes nor the data, so
+#' they have no effect size.
 #' @keywords internal
 #' @noRd
 htest_object_effect_size <- function(kind, effect_size) {
@@ -222,6 +227,8 @@ htest_object_row <- function(x, kind, effect_size, ci) {
       df = df,
       p = x$p.value
     ),
+    fisher = tibble::tibble(p = x$p.value),
+    mcnemar = ,
     kruskal = ,
     friedman = tibble::tibble(Chi2 = stat, df = df, p = x$p.value),
     oneway = tibble::tibble(
@@ -293,6 +300,8 @@ htest_kind_labels <- c(
   cor_kendall = "Kendall rank correlation test",
   chisq_independence = "chi-square test of independence",
   chisq_gof = "chi-square goodness-of-fit test",
+  fisher = "Fisher's exact test",
+  mcnemar = "McNemar's test",
   kruskal = "Kruskal\u2013Wallis test",
   friedman = "Friedman test",
   oneway_welch = "Welch's one-way analysis of variance",
@@ -319,7 +328,11 @@ htest_object_sentences <- function(record) {
     paste0("Results are from ", plural, ".")
   }
   if (any(grepl("continuity correction", record$method_names, fixed = TRUE))) {
-    sentences <- c(sentences, "2 \u00D7 2 tables use Yates's continuity correction.")
+    correction <- if (record$kind == "mcnemar") "Edwards's" else "Yates's"
+    sentences <- c(
+      sentences,
+      paste0("2 \u00D7 2 tables use ", correction, " continuity correction.")
+    )
   }
 
   # Hypothesized values other than 0
@@ -374,7 +387,10 @@ htest_object_sentences <- function(record) {
     )
     sentences <- c(sentences, how)
   }
-  if (startsWith(record$kind, "wilcoxon_") || record$kind %in% c("kruskal", "friedman")) {
+  if (
+    startsWith(record$kind, "wilcoxon_") ||
+      record$kind %in% c("kruskal", "friedman", "fisher", "mcnemar")
+  ) {
     sentences <- c(
       sentences,
       "No effect size is shown, because the test results do not include the sample sizes."

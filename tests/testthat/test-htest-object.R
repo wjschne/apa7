@@ -85,7 +85,7 @@ test_that("Wilcoxon test objects have no effect size; unsupported tests give err
   # Objects of different kinds are stacked in one table (TAB-8)
   mixed <- apa_htest(list(t.test(d_mt$mpg), cor.test(d_mt$mpg, d_mt$wt)))
   expect_equal(mixed$Test, c("One-sample *t*", "Pearson's *r*"))
-  expect_error(apa_htest(fisher.test(table(d_mt$vs, d_mt$am))), "does not support")
+  expect_error(apa_htest(prop.test(15, 32)), "does not support")
   expect_error(apa_htest(t.test(d_mt$mpg), effect_size = "hedges_g"), "must be")
   # The data interface still works
   expect_equal(nrow(apa_htest(d_mt, mpg ~ am)), 1)

@@ -2327,6 +2327,12 @@ the$columns <- list(
     latex = "$B$",
     formatter = the$number_formatter
   ),
+  Cohens_g = column_format(
+    name = "Cohens_g",
+    header = "Cohen's *g*",
+    latex = "Cohen's $g$",
+    formatter = the$trim_leading_zero
+  ),
   Cohens_w = column_format(
     name = "Cohens_w",
     header = "Cohen's *w*",
@@ -2767,6 +2773,13 @@ the$columns <- list(
     header = "Hedges' *g*",
     latex = "Hedges' $g$",
     formatter = the$number_formatter
+  ),
+  Odds_ratio = column_format(
+    name = "Odds_ratio",
+    header = "*OR*",
+    latex = "$OR$",
+    formatter = the$number_formatter,
+    abbreviation = "odds ratio"
   ),
   Kendalls_W = column_format(
     name = "Kendalls_W",

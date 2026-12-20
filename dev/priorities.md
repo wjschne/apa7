@@ -24,6 +24,8 @@ Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, b
   - Columns as for the other kinds: descriptive statistics by group (median and IQR, or *M* and *SD*), *&chi;*^2^ or *F* with its *df*, *p*, and the effect size [CI]; one row per outcome; stacking with other kinds (TAB-8); `htest` objects of these kinds as input; note sentences with citations (DOC-5); NEWS under "New table functions" or "Other improvements".
   - Friedman needs repeated measures: decide the formula (e.g., `y ~ condition | id` as in `friedman.test()`, or wide columns in `Pair()`-like syntax).
   - Development effectsize (1.0.3.4) computes the CIs of `kendalls_w()`, `rank_epsilon_squared()`, and `rank_eta_squared()` from noncentral distributions and deprecates `iterations`: do not pass `iterations`, and run the easystats-dev workflow before release.
+- [x] **McNemar's and Fisher's exact tests in `apa_htest()`** (idea, 2026-12-20; done 2026-12-20: `test = "fisher"` (`y ~ group`; *N*, *p*, Cramér's *V*, `"phi"`, or `"oddsratio"` for 2 × 2 tables from `effectsize::oddsratio()`; workspace 2e7 for larger tables, as in `apa_chisq()`) and `test = "mcnemar"` (`Pair(before, after) ~ 1`; categories of the two variables combined so the table is square; *N* of pairs, *&chi;*^2^, *df*, *p*, Cohen's *g* from `effectsize::cohens_g()`; Edwards's continuity correction named in the note); `htest` objects of both (no effect size); stacking; article sections in htest.qmd)
+- [ ] Dunn's post hoc comparisons after Kruskal–Wallis tests and Cochran's *Q* (idea, 2026-12-20; both need a new dependency or own code, so wait for a request)
 
 ### 5. After CRAN
 

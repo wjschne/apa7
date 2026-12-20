@@ -134,7 +134,7 @@ model_class_limits <- list(
 #' @noRd
 other_supported_inputs <- tibble::tribble(
   ~class, ~apa_function, ~note,
-  "htest", "apa_htest", "t, Wilcoxon, correlation, chi-squared, one-way analysis of variance, Kruskal-Wallis, and Friedman tests.",
+  "htest", "apa_htest", "t, Wilcoxon, correlation, chi-squared, Fisher's exact, McNemar's, one-way analysis of variance, Kruskal-Wallis, and Friedman tests.",
   "BFBayesFactor", "apa_htest", "From BayesFactor: t, correlation, proportion, and contingency table tests.",
   "estimate_means", "apa_means", "From `modelbased::estimate_means()`.",
   "estimate_contrasts", "apa_contrasts", "From `modelbased::estimate_contrasts()`.",

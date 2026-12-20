@@ -7,7 +7,8 @@
 apa_htest(
   data,
   formula,
-  test = c("t", "wilcoxon", "cor", "chisq", "kruskal", "oneway", "friedman"),
+  test = c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway",
+    "friedman"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
@@ -26,8 +27,9 @@ apa_htest(
 \arguments{
 \item{data}{data frame, or test results already computed: an \code{htest}
 object from \code{\link[stats:t.test]{stats::t.test()}}, \code{\link[stats:wilcox.test]{stats::wilcox.test()}}, \code{\link[stats:cor.test]{stats::cor.test()}},
-\code{\link[stats:chisq.test]{stats::chisq.test()}}, \code{\link[stats:oneway.test]{stats::oneway.test()}}, \code{\link[stats:kruskal.test]{stats::kruskal.test()}},
-or \code{\link[stats:friedman.test]{stats::friedman.test()}}, or a list of such objects (named lists label
+\code{\link[stats:chisq.test]{stats::chisq.test()}}, \code{\link[stats:fisher.test]{stats::fisher.test()}}, \code{\link[stats:mcnemar.test]{stats::mcnemar.test()}},
+\code{\link[stats:oneway.test]{stats::oneway.test()}}, \code{\link[stats:kruskal.test]{stats::kruskal.test()}}, or
+\code{\link[stats:friedman.test]{stats::friedman.test()}}, or a list of such objects (named lists label
 the rows). Objects of different kinds give one table of different tests
 (see \strong{Different tests in one table}). See \strong{Test results}. Also
 Bayes factor tests from the BayesFactor package, or a list of them (see
@@ -39,7 +41,8 @@ with \code{+} (e.g., \code{mpg + hp ~ am}), and each gets its own row. For one-s
 \emph{t} tests and Wilcoxon signed-rank tests, use \code{1} on the right (e.g.,
 \code{mpg ~ 1}). For paired tests, put each pair of variables in \code{Pair()} with
 \code{1} on the right (e.g., \code{Pair(pre, post) ~ 1}, or
-\code{Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1} for several pairs). For
+\code{Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1} for several pairs), as for
+McNemar's tests of paired categorical variables. For
 Friedman tests, put the conditions and the blocks (e.g., participants) on
 the right, separated by \code{|}, as in \code{\link[stats:friedman.test]{stats::friedman.test()}} (e.g.,
 \code{score ~ condition | id}, with one row per participant and condition).
@@ -57,6 +60,11 @@ signed-rank test of paired variables or of a variable compared with \code{mu}
 \item \code{"cor"}: correlation test of each outcome with the variable on the right
 \item \code{"chisq"}: chi-square test of independence of each outcome with the
 variable on the right
+\item \code{"fisher"}: Fisher's exact test of independence of each outcome with
+the variable on the right (\code{\link[stats:fisher.test]{stats::fisher.test()}})
+\item \code{"mcnemar"}: McNemar's test of the marginal homogeneity of two paired
+categorical variables, such as a yes-or-no answer before and after an
+intervention (\code{\link[stats:mcnemar.test]{stats::mcnemar.test()}}; \code{Pair(before, after) ~ 1})
 \item \code{"oneway"}: one-way analysis of variance comparing the means of two or
 more groups (\code{\link[stats:oneway.test]{stats::oneway.test()}}; Welch's test unless
 \code{var_equal = TRUE})
@@ -69,13 +77,16 @@ in the same blocks (\code{\link[stats:friedman.test]{stats::friedman.test()}})
 \item{effect_size}{effect size to display. If \code{NULL} (default), the effect
 size is Cohen's \emph{d} (\code{"cohens_d"}) for \emph{t} tests, the rank-biserial
 correlation (\code{"rank_biserial"}) for Wilcoxon tests, Cramér's \emph{V}
-(\code{"cramers_v"}) for chi-square tests, \eqn{\eta^2}{eta-squared}
+(\code{"cramers_v"}) for chi-square and Fisher's exact tests, Cohen's \emph{g}
+(\code{"cohens_g"}) for McNemar's tests, \eqn{\eta^2}{eta-squared}
 (\code{"eta_squared"}) for one-way analyses of variance, rank
 \eqn{\epsilon^2}{epsilon-squared} (\code{"rank_epsilon_squared"}) for
 Kruskal--Wallis tests, and Kendall's \emph{W} (\code{"kendalls_w"}) for Friedman
 tests. \emph{t} tests can also show Hedges' \emph{g} (\code{"hedges_g"}), chi-square
 tests can show \eqn{\phi}{phi} (\code{"phi"}, for 2 \eqn{\times}{x} 2 tables)
-or Cohen's \emph{w} (\code{"cohens_w"}), one-way analyses of variance can show
+or Cohen's \emph{w} (\code{"cohens_w"}), Fisher's exact tests can show
+\eqn{\phi}{phi} or the odds ratio (\code{"oddsratio"}, for 2 \eqn{\times}{x} 2
+tables, from \code{\link[effectsize:oddsratio]{effectsize::oddsratio()}}), one-way analyses of variance can show
 \eqn{\omega^2}{omega-squared} (\code{"omega_squared"}) or
 \eqn{\epsilon^2}{epsilon-squared} (\code{"epsilon_squared"}), and
 Kruskal--Wallis tests can show rank \eqn{\eta^2}{eta-squared}
@@ -109,7 +120,8 @@ or \code{"kendall"}}
 \item{descriptives}{if \code{TRUE} (default), the table shows each group's mean
 and standard deviation (\emph{t} tests and one-way analyses of variance) or
 median (Wilcoxon, Kruskal--Wallis, and Friedman tests), or each
-variable's sample size (correlation and chi-square tests).}
+variable's sample size (correlation, chi-square, and Fisher's exact
+tests) or number of pairs (McNemar's tests).}
 
 \item{pair_labels}{for paired tests, labels of the first and second
 variable of each pair, used as the headings above their descriptive
@@ -136,15 +148,16 @@ replace them for the variables they name. Not used for \code{htest} objects.}
 default column_formats is used.}
 
 \item{...}{further arguments passed to the test function (e.g.,
-\code{alternative = "greater"}, or \code{correct = FALSE} for \code{\link[stats:chisq.test]{stats::chisq.test()}})}
+\code{alternative = "greater"}, or \code{correct = FALSE} for \code{\link[stats:chisq.test]{stats::chisq.test()}}
+and \code{\link[stats:mcnemar.test]{stats::mcnemar.test()}})}
 }
 \value{
 \code{apa7_tbl} (tibble)
 }
 \description{
 Runs \emph{t} tests, Wilcoxon tests, correlation tests, chi-square tests of
-independence, one-way analyses of variance, Kruskal--Wallis tests, or
-Friedman tests on the variables in a data frame and makes a table with one
+independence, Fisher's exact tests, McNemar's tests, one-way analyses of
+variance, Kruskal--Wallis tests, or Friedman tests on the variables in a data frame and makes a table with one
 row per outcome variable: descriptive statistics, the test statistic, its
 degrees of freedom, the \emph{p}-value, and an effect size with its confidence
 interval. Tests come from the stats package (e.g., \code{\link[stats:t.test]{stats::t.test()}}), and
@@ -176,6 +189,19 @@ rank \eqn{\epsilon^2}{epsilon-squared}, rank \eqn{\eta^2}{eta-squared},
 and Kendall's \emph{W} are bootstrapped, so set a seed (e.g., \code{set.seed(1)})
 for reproducible intervals.
 
+Fisher's exact tests have no test statistic, so the table shows the
+\emph{p}-value and the effect size. Tables larger than 2 \eqn{\times}{x} 2 get
+a larger workspace (\code{workspace = 2e7}, as in \code{\link[=apa_chisq]{apa_chisq()}}) unless \code{...}
+sets it. The odds ratio is the odds of the outcome's first category (in
+factor level order) in the first group divided by its odds in the second
+group, with a Wald interval from \code{\link[effectsize:oddsratio]{effectsize::oddsratio()}}; it is the
+sample odds ratio, not the conditional estimate that \code{\link[stats:fisher.test]{stats::fisher.test()}}
+prints. McNemar's tests use the pairs in which both variables are
+observed, and the two variables' categories are combined, so the table of
+pairs is square. 2 \eqn{\times}{x} 2 tables use Edwards's continuity
+correction unless \code{correct = FALSE}. Cohen's \emph{g} is from
+\code{\link[effectsize:cohens_g]{effectsize::cohens_g()}}.
+
 Use \code{\link[=apa_note]{apa_note()}} to write a table note that says which tests were done, how
 the effect size was computed, and what the abbreviations stand for.
 }
@@ -190,7 +216,8 @@ statistic, its degrees of freedom, the \emph{p}-value, the effect size (named in
 each row), its value, and its confidence interval. Correlations show the
 correlation with its degrees of freedom rather than their \emph{t} statistic,
 \emph{F} tests show both of their degrees of freedom (e.g., "2, 37.74"), and
-Wilcoxon tests have no degrees of freedom. Descriptive statistics
+Wilcoxon and Fisher's exact tests have no degrees of freedom (and Fisher's
+exact tests no statistic). Descriptive statistics
 differ by kind, so they are left out; use \code{\link[=apa_descriptives]{apa_descriptives()}}, or a table
 of one kind of test, for them.
 
@@ -225,8 +252,9 @@ Cohen's \emph{w}, computed from the observed table that the object keeps.
 \eqn{\eta^2}{eta-squared}, \eqn{\omega^2}{omega-squared}, or
 \eqn{\epsilon^2}{epsilon-squared} from \emph{F} and its degrees of freedom, as
 for data.
-\item Wilcoxon, Kruskal--Wallis, Friedman, and chi-square goodness-of-fit
-tests: no effect size, because the objects do not keep the sample sizes.
+\item Wilcoxon, Kruskal--Wallis, Friedman, Fisher's exact, McNemar's, and
+chi-square goodness-of-fit tests: no effect size, because the objects do
+not keep the sample sizes.
 }
 
 The rows are labeled by the list's names or, if unnamed, by the objects'
@@ -302,6 +330,16 @@ d$vs <- factor(d$vs, labels = c("V-shaped", "Straight"))
 tbl <- apa_htest(d, cyl + vs ~ am, test = "chisq")
 tbl
 apa_note(tbl)
+
+# Fisher's exact tests with odds ratios
+apa_htest(d, vs ~ am, test = "fisher", effect_size = "oddsratio")
+
+# McNemar's test of paired yes-or-no answers
+d_vote <- data.frame(
+  before = factor(rep(c("Yes", "No", "Yes", "No"), times = c(30, 12, 4, 26))),
+  after = factor(rep(c("Yes", "Yes", "No", "No"), times = c(30, 12, 4, 26)))
+)
+apa_htest(d_vote, Pair(before, after) ~ 1, test = "mcnemar")
 
 # Test results already computed
 apa_htest(t.test(mpg ~ am, data = d))

@@ -65,6 +65,8 @@ The `apa_htest` function runs common hypothesis tests on the variables in a data
 | Wilcoxon signed-rank test | `"wilcoxon"` | `y ~ 1` or `Pair(pre, post) ~ 1` | Rank-biserial *r* |
 | Correlation test | `"cor"` | `y ~ x` | The correlation itself |
 | Chi-square test of independence | `"chisq"` | `y ~ group` | Cramér's *V* |
+| Fisher's exact test | `"fisher"` | `y ~ group` | Cramér's *V* |
+| McNemar's test | `"mcnemar"` | `Pair(before, after) ~ 1` | Cohen's *g* |
 | One-way analysis of variance (Welch's or classic) | `"oneway"` | `y ~ group` | *&eta;*^2^ |
 | Kruskal–Wallis test | `"kruskal"` | `y ~ group` | Rank *&epsilon;*^2^ |
 | Friedman test | `"friedman"` | `y ~ condition | id` | Kendall's *W* |
@@ -580,7 +582,52 @@ apa_htest(
 
 
 
-Left-handed writers were much more likely than right-handed writers to clap with the left hand on top, but the two groups did not differ in how they folded their arms or in how many smoked. As in `chisq.test`, 2 × 2 tables (here, Smoker × Writing Hand) use Yates's continuity correction, and the note says so. Use `correct = FALSE` to turn it off. If some expected counts are small, `chisq.test` warns that the chi-square approximation may be incorrect. Here, only 18 students wrote with their left hand, so it warns for every table (the warnings are hidden with the `warning: false` chunk option). With so few cases in a group, Fisher's exact test, which `apa_chisq` offers, is safer. To display the cell counts of one contingency table, use `apa_chisq` (see the [contingency tables article](chisquare.html)).
+Left-handed writers were much more likely than right-handed writers to clap with the left hand on top, but the two groups did not differ in how they folded their arms or in how many smoked. As in `chisq.test`, 2 × 2 tables (here, Smoker × Writing Hand) use Yates's continuity correction, and the note says so. Use `correct = FALSE` to turn it off. If some expected counts are small, `chisq.test` warns that the chi-square approximation may be incorrect. Here, only 18 students wrote with their left hand, so it warns for every table (the warnings are hidden with the `warning: false` chunk option). With so few cases in a group, Fisher's exact test is safer. To display the cell counts of one contingency table, use `apa_chisq` (see the [contingency tables article](chisquare.html)).
+
+## Fisher's exact test
+
+`test = "fisher"` runs [`fisher.test`](https://rdrr.io/r/stats/fisher.test.html) instead. It computes the *p*-value exactly, so it has no test statistic and no warnings about small expected counts.
+
+```{r}
+#| label: tbl-fisher
+#| tbl-cap: Fisher's Exact Tests of Clapping, Arm Folding, and Smoking by Writing Hand
+apa_htest(
+  d_survey,
+  Clapping + `Arm Folding` + Smoker ~ `Writing Hand`,
+  test = "fisher"
+)
+```
+
+For 2 × 2 tables, `effect_size = "oddsratio"` gives the odds ratio (*OR*) from [`effectsize::oddsratio`](https://easystats.github.io/effectsize/reference/oddsratio.html): the odds of the outcome's first category in the first group divided by its odds in the second group. Here, the odds of not smoking for left-handed writers are divided by those for right-handed writers:
+
+```{r}
+#| label: tbl-fisher-or
+#| tbl-cap: Fisher's Exact Test of Smoking by Writing Hand
+apa_htest(d_survey, Smoker ~ `Writing Hand`, test = "fisher", effect_size = "oddsratio")
+```
+
+# McNemar's Test
+
+McNemar's test compares two paired categorical variables, such as the same people's answers to a yes-or-no question at two times. Like paired *t* tests, it takes each pair of variables in `Pair()`. The example from the help page of [`mcnemar.test`](https://rdrr.io/r/stats/mcnemar.test.html) has 1,600 people's approval of a president's performance in two surveys a month apart:
+
+```{r}
+#| label: data-approval
+# 794 approved both times, 150 approved and then disapproved, 86
+# disapproved and then approved, and 570 disapproved both times
+n_people <- c(794, 150, 86, 570)
+d_approval <- tibble(
+  `First Survey` = rep(c("Approve", "Approve", "Disapprove", "Disapprove"), times = n_people),
+  `Second Survey` = rep(c("Approve", "Disapprove", "Approve", "Disapprove"), times = n_people)
+)
+```
+
+```{r}
+#| label: tbl-mcnemar
+#| tbl-cap: McNemar's Test of Presidential Approval in Two Surveys
+apa_htest(d_approval, Pair(`First Survey`, `Second Survey`) ~ 1, test = "mcnemar")
+```
+
+Only the people whose answers changed bear on the test: 150 people went from approval to disapproval and 86 the other way. The effect size is Cohen's *g* (from [`effectsize::cohens_g`](https://easystats.github.io/effectsize/reference/cohens_g.html)), the larger share of those changes minus .50 (here, 150/236 − .50 = .14). As in `mcnemar.test`, 2 × 2 tables use a continuity correction, and `correct = FALSE` turns it off.
 
 # Different Tests in One Table
 

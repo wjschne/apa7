@@ -3,8 +3,8 @@
 #' Format hypothesis tests in APA style
 #'
 #' Runs *t* tests, Wilcoxon tests, correlation tests, chi-square tests of
-#' independence, one-way analyses of variance, Kruskal--Wallis tests, or
-#' Friedman tests on the variables in a data frame and makes a table with one
+#' independence, Fisher's exact tests, McNemar's tests, one-way analyses of
+#' variance, Kruskal--Wallis tests, or Friedman tests on the variables in a data frame and makes a table with one
 #' row per outcome variable: descriptive statistics, the test statistic, its
 #' degrees of freedom, the *p*-value, and an effect size with its confidence
 #' interval. Tests come from the stats package (e.g., [stats::t.test()]), and
@@ -13,8 +13,9 @@
 #'
 #' @param data data frame, or test results already computed: an `htest`
 #'   object from [stats::t.test()], [stats::wilcox.test()], [stats::cor.test()],
-#'   [stats::chisq.test()], [stats::oneway.test()], [stats::kruskal.test()],
-#'   or [stats::friedman.test()], or a list of such objects (named lists label
+#'   [stats::chisq.test()], [stats::fisher.test()], [stats::mcnemar.test()],
+#'   [stats::oneway.test()], [stats::kruskal.test()], or
+#'   [stats::friedman.test()], or a list of such objects (named lists label
 #'   the rows). Objects of different kinds give one table of different tests
 #'   (see **Different tests in one table**). See **Test results**. Also
 #'   Bayes factor tests from the BayesFactor package, or a list of them (see
@@ -25,7 +26,8 @@
 #'   *t* tests and Wilcoxon signed-rank tests, use `1` on the right (e.g.,
 #'   `mpg ~ 1`). For paired tests, put each pair of variables in `Pair()` with
 #'   `1` on the right (e.g., `Pair(pre, post) ~ 1`, or
-#'   `Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1` for several pairs). For
+#'   `Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1` for several pairs), as for
+#'   McNemar's tests of paired categorical variables. For
 #'   Friedman tests, put the conditions and the blocks (e.g., participants) on
 #'   the right, separated by `|`, as in [stats::friedman.test()] (e.g.,
 #'   `score ~ condition | id`, with one row per participant and condition).
@@ -43,6 +45,11 @@
 #'   * `"cor"`: correlation test of each outcome with the variable on the right
 #'   * `"chisq"`: chi-square test of independence of each outcome with the
 #'     variable on the right
+#'   * `"fisher"`: Fisher's exact test of independence of each outcome with
+#'     the variable on the right ([stats::fisher.test()])
+#'   * `"mcnemar"`: McNemar's test of the marginal homogeneity of two paired
+#'     categorical variables, such as a yes-or-no answer before and after an
+#'     intervention ([stats::mcnemar.test()]; `Pair(before, after) ~ 1`)
 #'   * `"oneway"`: one-way analysis of variance comparing the means of two or
 #'     more groups ([stats::oneway.test()]; Welch's test unless
 #'     `var_equal = TRUE`)
@@ -53,13 +60,16 @@
 #' @param effect_size effect size to display. If `NULL` (default), the effect
 #'   size is Cohen's *d* (`"cohens_d"`) for *t* tests, the rank-biserial
 #'   correlation (`"rank_biserial"`) for Wilcoxon tests, Cramér's *V*
-#'   (`"cramers_v"`) for chi-square tests, \eqn{\eta^2}{eta-squared}
+#'   (`"cramers_v"`) for chi-square and Fisher's exact tests, Cohen's *g*
+#'   (`"cohens_g"`) for McNemar's tests, \eqn{\eta^2}{eta-squared}
 #'   (`"eta_squared"`) for one-way analyses of variance, rank
 #'   \eqn{\epsilon^2}{epsilon-squared} (`"rank_epsilon_squared"`) for
 #'   Kruskal--Wallis tests, and Kendall's *W* (`"kendalls_w"`) for Friedman
 #'   tests. *t* tests can also show Hedges' *g* (`"hedges_g"`), chi-square
 #'   tests can show \eqn{\phi}{phi} (`"phi"`, for 2 \eqn{\times}{x} 2 tables)
-#'   or Cohen's *w* (`"cohens_w"`), one-way analyses of variance can show
+#'   or Cohen's *w* (`"cohens_w"`), Fisher's exact tests can show
+#'   \eqn{\phi}{phi} or the odds ratio (`"oddsratio"`, for 2 \eqn{\times}{x} 2
+#'   tables, from [effectsize::oddsratio()]), one-way analyses of variance can show
 #'   \eqn{\omega^2}{omega-squared} (`"omega_squared"`) or
 #'   \eqn{\epsilon^2}{epsilon-squared} (`"epsilon_squared"`), and
 #'   Kruskal--Wallis tests can show rank \eqn{\eta^2}{eta-squared}
@@ -88,7 +98,8 @@
 #' @param descriptives if `TRUE` (default), the table shows each group's mean
 #'   and standard deviation (*t* tests and one-way analyses of variance) or
 #'   median (Wilcoxon, Kruskal--Wallis, and Friedman tests), or each
-#'   variable's sample size (correlation and chi-square tests).
+#'   variable's sample size (correlation, chi-square, and Fisher's exact
+#'   tests) or number of pairs (McNemar's tests).
 #' @param pair_labels for paired tests, labels of the first and second
 #'   variable of each pair, used as the headings above their descriptive
 #'   statistics (e.g., `c("Pretest", "Posttest")`). If `NULL` (default), the
@@ -108,7 +119,8 @@
 #' @param column_formats column_formats object to format columns. If NULL, the
 #'   default column_formats is used.
 #' @param ... further arguments passed to the test function (e.g.,
-#'   `alternative = "greater"`, or `correct = FALSE` for [stats::chisq.test()])
+#'   `alternative = "greater"`, or `correct = FALSE` for [stats::chisq.test()]
+#'   and [stats::mcnemar.test()])
 #'
 #' @details
 #' Each test uses the rows in which both the outcome and the grouping (or
@@ -135,6 +147,19 @@
 #' and Kendall's *W* are bootstrapped, so set a seed (e.g., `set.seed(1)`)
 #' for reproducible intervals.
 #'
+#' Fisher's exact tests have no test statistic, so the table shows the
+#' *p*-value and the effect size. Tables larger than 2 \eqn{\times}{x} 2 get
+#' a larger workspace (`workspace = 2e7`, as in [apa_chisq()]) unless `...`
+#' sets it. The odds ratio is the odds of the outcome's first category (in
+#' factor level order) in the first group divided by its odds in the second
+#' group, with a Wald interval from [effectsize::oddsratio()]; it is the
+#' sample odds ratio, not the conditional estimate that [stats::fisher.test()]
+#' prints. McNemar's tests use the pairs in which both variables are
+#' observed, and the two variables' categories are combined, so the table of
+#' pairs is square. 2 \eqn{\times}{x} 2 tables use Edwards's continuity
+#' correction unless `correct = FALSE`. Cohen's *g* is from
+#' [effectsize::cohens_g()].
+#'
 #' Use [apa_note()] to write a table note that says which tests were done, how
 #' the effect size was computed, and what the abbreviations stand for.
 #'
@@ -148,7 +173,8 @@
 #' each row), its value, and its confidence interval. Correlations show the
 #' correlation with its degrees of freedom rather than their *t* statistic,
 #' *F* tests show both of their degrees of freedom (e.g., "2, 37.74"), and
-#' Wilcoxon tests have no degrees of freedom. Descriptive statistics
+#' Wilcoxon and Fisher's exact tests have no degrees of freedom (and Fisher's
+#' exact tests no statistic). Descriptive statistics
 #' differ by kind, so they are left out; use [apa_descriptives()], or a table
 #' of one kind of test, for them.
 #'
@@ -181,8 +207,9 @@
 #'   \eqn{\eta^2}{eta-squared}, \eqn{\omega^2}{omega-squared}, or
 #'   \eqn{\epsilon^2}{epsilon-squared} from *F* and its degrees of freedom, as
 #'   for data.
-#' * Wilcoxon, Kruskal--Wallis, Friedman, and chi-square goodness-of-fit
-#'   tests: no effect size, because the objects do not keep the sample sizes.
+#' * Wilcoxon, Kruskal--Wallis, Friedman, Fisher's exact, McNemar's, and
+#'   chi-square goodness-of-fit tests: no effect size, because the objects do
+#'   not keep the sample sizes.
 #'
 #' The rows are labeled by the list's names or, if unnamed, by the objects'
 #' data names (e.g., "mpg by am"). The table has no descriptive statistics.
@@ -275,6 +302,16 @@
 #' tbl
 #' apa_note(tbl)
 #'
+#' # Fisher's exact tests with odds ratios
+#' apa_htest(d, vs ~ am, test = "fisher", effect_size = "oddsratio")
+#'
+#' # McNemar's test of paired yes-or-no answers
+#' d_vote <- data.frame(
+#'   before = factor(rep(c("Yes", "No", "Yes", "No"), times = c(30, 12, 4, 26))),
+#'   after = factor(rep(c("Yes", "Yes", "No", "No"), times = c(30, 12, 4, 26)))
+#' )
+#' apa_htest(d_vote, Pair(before, after) ~ 1, test = "mcnemar")
+#'
 #' # Test results already computed
 #' apa_htest(t.test(mpg ~ am, data = d))
 #' apa_htest(list(
@@ -304,7 +341,7 @@
 apa_htest <- function(
   data,
   formula,
-  test = c("t", "wilcoxon", "cor", "chisq", "kruskal", "oneway", "friedman"),
+  test = c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway", "friedman"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
@@ -419,11 +456,16 @@ apa_htest <- function(
         i = "For example, {.code Pair(pre, post) ~ 1}."
       ))
     }
-    if (!(test %in% c("t", "wilcoxon"))) {
+    if (!(test %in% c("t", "wilcoxon", "mcnemar"))) {
       cli::cli_abort(
-        "{.fn Pair} works only with {.code test = \"t\"} or {.code test = \"wilcoxon\"}."
+        "{.fn Pair} works only with {.code test = \"t\"}, {.code test = \"wilcoxon\"}, or {.code test = \"mcnemar\"}."
       )
     }
+  } else if (test == "mcnemar") {
+    cli::cli_abort(c(
+      "McNemar's tests compare two paired variables, each pair in {.fn Pair} with {.code 1} on the right side of {.arg formula}.",
+      i = "For example, {.code Pair(before, after) ~ 1}."
+    ))
   }
   one_sample <- !paired && length(predictor) == 0
   if (one_sample && !(test %in% c("t", "wilcoxon"))) {
@@ -468,7 +510,8 @@ apa_htest <- function(
       row <- switch(
         test,
         t = htest_t_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ...),
-        wilcoxon = htest_wilcoxon_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ...)
+        wilcoxon = htest_wilcoxon_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ...),
+        mcnemar = htest_mcnemar(data[[v[1]]], data[[v[2]]], v, effect_size, ci, ...)
       )
       row$Parameter <- paste(name_formatter(v[1]), "vs.", name_formatter(v[2]))
       return(row)
@@ -481,6 +524,7 @@ apa_htest <- function(
       wilcoxon = htest_wilcoxon(y, x, groups, v, mu, effect_size, ci, ...),
       cor = htest_cor(y, x, v, method, ci, ...),
       chisq = htest_chisq(y, x, v, effect_size, ci, ...),
+      fisher = htest_fisher(y, x, v, effect_size, ci, ...),
       kruskal = htest_kruskal(y, x, groups, v, effect_size, ci, ...),
       oneway = htest_oneway(y, x, groups, v, var_equal, effect_size, ci, ...),
       friedman = htest_friedman(y, x, data[[block]], groups, v, block, effect_size, ci, ...)
@@ -584,6 +628,11 @@ htest_format <- function(
     cf[[es_col]]@formatter <- \(x, accuracy = the$accuracy, ...) {
       align_chr(x, accuracy = accuracy, trim_leading_zeros = TRUE, format_integers = TRUE)
     }
+  } else if (!is.na(es_col) && es_col == "Odds_ratio" && !is.null(cf[[es_col]])) {
+    # Whole odds ratios keep their decimals (2.00)
+    cf[[es_col]]@formatter <- \(x, accuracy = the$accuracy, ...) {
+      align_chr(x, accuracy = accuracy, format_integers = TRUE)
+    }
   }
 
   if (!is.na(es_col) && "CI_low" %in% colnames(d)) {
@@ -647,7 +696,8 @@ htest_bounded_es <- c(
   "Kendalls_W",
   "Eta2",
   "Omega2",
-  "Epsilon2"
+  "Epsilon2",
+  "Cohens_g"
 )
 
 #' Effect size columns from effectsize
@@ -671,7 +721,9 @@ htest_es_columns <- c(
   "Kendalls_W",
   "Eta2",
   "Omega2",
-  "Epsilon2"
+  "Epsilon2",
+  "Cohens_g",
+  "Odds_ratio"
 )
 
 #' Check and resolve the effect_size argument of apa_htest()
@@ -688,6 +740,8 @@ htest_effect_size <- function(test, effect_size, paired = FALSE) {
     wilcoxon = "rank_biserial",
     cor = character(0),
     chisq = c("cramers_v", "phi", "cohens_w"),
+    fisher = c("cramers_v", "phi", "oddsratio"),
+    mcnemar = "cohens_g",
     kruskal = c("rank_epsilon_squared", "rank_eta_squared"),
     oneway = c("eta_squared", "omega_squared", "epsilon_squared"),
     friedman = "kendalls_w"
@@ -1059,14 +1113,7 @@ htest_cor <- function(y, x, name, method, ci, ...) {
 #' @keywords internal
 #' @noRd
 htest_chisq <- function(y, x, name, effect_size, ci, ...) {
-  ok <- !is.na(y) & !is.na(x)
-  tab <- table(y[ok], x[ok])
-  tab <- tab[rowSums(tab) > 0, colSums(tab) > 0, drop = FALSE]
-  if (any(dim(tab) < 2)) {
-    cli::cli_abort(
-      "{.var {name}} and the variable it is tested with each need at least 2 observed values."
-    )
-  }
+  tab <- htest_table(y, x, name)
   ch <- stats::chisq.test(tab, ...)
   row <- tibble::tibble(
     N = sum(tab),
@@ -1089,6 +1136,80 @@ htest_chisq <- function(y, x, name, effect_size, ci, ...) {
     row <- dplyr::bind_cols(row, es[setdiff(colnames(es), "CI")])
   }
   htest_row(row, ch)
+}
+
+#' Table of two categorical variables, with unobserved categories dropped
+#' @keywords internal
+#' @noRd
+htest_table <- function(y, x, name) {
+  ok <- !is.na(y) & !is.na(x)
+  tab <- table(y[ok], x[ok])
+  tab <- tab[rowSums(tab) > 0, colSums(tab) > 0, drop = FALSE]
+  if (any(dim(tab) < 2)) {
+    cli::cli_abort(
+      "{.var {name}} and the variable it is tested with each need at least 2 observed values."
+    )
+  }
+  tab
+}
+
+#' Fisher's exact test of independence
+#' @keywords internal
+#' @noRd
+htest_fisher <- function(y, x, name, effect_size, ci, ...) {
+  tab <- htest_table(y, x, name)
+  args <- list(...)
+  if (is.null(args$workspace) && !all(dim(tab) == 2)) {
+    args$workspace <- 2e7
+  }
+  ft <- do.call(stats::fisher.test, c(list(tab), args))
+  row <- tibble::tibble(N = sum(tab), p = ft$p.value)
+  if (effect_size != "none") {
+    if (effect_size %in% c("phi", "oddsratio") && !all(dim(tab) == 2)) {
+      cli::cli_abort(
+        "{.code effect_size = \"{effect_size}\"} needs 2 {cli::symbol$times} 2 tables, but {.var {name}} has a {nrow(tab)} {cli::symbol$times} {ncol(tab)} table. Use {.val cramers_v} instead."
+      )
+    }
+    es <- switch(
+      effect_size,
+      cramers_v = htest_es(effectsize::cramers_v, tab, adjust = FALSE, ci = ci),
+      phi = htest_es(effectsize::phi, tab, adjust = FALSE, ci = ci),
+      oddsratio = htest_es(effectsize::oddsratio, tab, ci = ci)
+    )
+    row <- dplyr::bind_cols(row, es[setdiff(colnames(es), "CI")])
+  }
+  htest_row(row, ft)
+}
+
+#' McNemar's test of two paired categorical variables
+#' @keywords internal
+#' @noRd
+htest_mcnemar <- function(y1, y2, vars, effect_size, ci, ...) {
+  ok <- !is.na(y1) & !is.na(y2)
+  # Both variables get every category, so the table of pairs is square
+  categories <- function(v) if (is.factor(v)) levels(droplevels(v)) else sort(unique(v))
+  lv <- unique(c(categories(y1[ok]), categories(y2[ok])))
+  if (length(lv) < 2) {
+    cli::cli_abort(
+      "{.var {vars[1]}} and {.var {vars[2]}} need at least 2 observed categories."
+    )
+  }
+  tab <- table(
+    factor(as.character(y1[ok]), levels = lv),
+    factor(as.character(y2[ok]), levels = lv)
+  )
+  mt <- stats::mcnemar.test(tab, ...)
+  row <- tibble::tibble(
+    N = sum(tab),
+    Chi2 = unname(mt$statistic),
+    df = unname(mt$parameter),
+    p = mt$p.value
+  )
+  if (effect_size != "none") {
+    es <- htest_es(effectsize::cohens_g, tab, ci = ci)
+    row <- dplyr::bind_cols(row, es[setdiff(colnames(es), "CI")])
+  }
+  htest_row(row, mt)
 }
 
 #' Kruskal-Wallis test of several groups, with a rank effect size
@@ -1341,6 +1462,15 @@ htest_note_sentences <- function(record) {
         "2 \u00D7 2 tables use Yates's continuity correction."
       }
     ),
+    fisher = paste0(
+      "Fisher's exact", tests, "of independence with ", record$predictor, "."
+    ),
+    mcnemar = c(
+      paste0("McNemar's", tests, verb, pair_text, "."),
+      if (any(grepl("continuity correction", record$method_names, fixed = TRUE))) {
+        "2 \u00D7 2 tables use Edwards's continuity correction."
+      }
+    ),
     kruskal = paste0(
       "Kruskal\u2013Wallis", tests, verb, "the groups of ", record$predictor, "."
     ),
@@ -1420,6 +1550,18 @@ htest_note_sentences <- function(record) {
       paste0(
         record$effect_size_header,
         " is approximated from Welch's *F* and its degrees of freedom."
+      )
+    )
+  }
+
+  if (record$test == "fisher" && identical(record$effect_size, "Odds_ratio")) {
+    sentences <- c(
+      sentences,
+      paste0(
+        record$effect_size_header,
+        " is the odds of each outcome's first category in the first group of ",
+        record$predictor,
+        " divided by its odds in the second group."
       )
     )
   }

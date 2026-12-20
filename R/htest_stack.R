@@ -15,6 +15,8 @@ htest_stack_test_labels <- c(
   cor_kendall = "Kendall's *&tau;*",
   chisq_independence = "*&chi;*^2^",
   chisq_gof = "*&chi;*^2^ (goodness of fit)",
+  fisher = "Fisher's exact",
+  mcnemar = "McNemar *&chi;*^2^",
   kruskal = "Kruskal\u2013Wallis *&chi;*^2^",
   friedman = "Friedman *&chi;*^2^",
   oneway_welch = "Welch's *F*",
@@ -39,6 +41,8 @@ htest_formula_kind <- function(test, paired, one_sample, var_equal, method) {
     wilcoxon = if (paired || one_sample) "wilcoxon_signed" else "wilcoxon_ranksum",
     cor = paste0("cor_", method),
     chisq = "chisq_independence",
+    fisher = "fisher",
+    mcnemar = "mcnemar",
     kruskal = "kruskal",
     friedman = "friedman",
     oneway = if (isTRUE(var_equal)) "oneway_equal" else "oneway_welch"
@@ -119,7 +123,7 @@ htest_stack_objects <- function(tests, kinds, effect_size, ci, starred, bolded, 
 #' @keywords internal
 #' @noRd
 htest_stack_formulas <- function(data, formulas, test, effect_size, args, call = rlang::caller_env()) {
-  tests_allowed <- c("t", "wilcoxon", "cor", "chisq", "kruskal", "oneway", "friedman")
+  tests_allowed <- c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway", "friedman")
   if (length(formulas) == 0 || !all(purrr::map_lgl(formulas, \(f) inherits(f, "formula")))) {
     cli::cli_abort(
       c(
@@ -235,7 +239,7 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
     if (bounded) {
       align_chr(v, trim_leading_zeros = TRUE, format_integers = TRUE)
     } else {
-      align_chr(v)
+      align_chr(v, format_integers = TRUE)
     }
   }
   values <- function(v, bounded) {
@@ -307,7 +311,8 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
   # names (FMT-9), and the definitions of the effect sizes; apa_note() writes
   # the sentences
   abbreviations <- unlist(purrr::map(blocks, \(b) b$record$abbreviations))
-  abbreviations <- abbreviations[!startsWith(names(abbreviations), "CI")]
+  # Tests without effect sizes may have no abbreviations at all
+  abbreviations <- abbreviations[!startsWith(names(abbreviations) %||% character(0), "CI")]
   abbreviations <- abbreviations[!duplicated(names(abbreviations))]
   if (!all(ci_missing)) {
     ci_abbreviation <- column_abbreviations("CI", column_formats)
