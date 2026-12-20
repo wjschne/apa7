@@ -19,6 +19,11 @@ Last reviewed: 2026-12-06
 Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, because `htest` objects don't keep their data, so `effectsize` can't reliably find it (the formula interface never works, and Cohen's *d* silently falls back to an approximation from *t*).
 
 - [x] Stack different kinds of tests in one table (done 2026-12-03: a list of formulas named by test, or `htest` objects of different kinds; one row per test with shared columns, recorded as TAB-8)
+- [ ] **Kruskal–Wallis, Friedman, and Welch's ANOVA in `apa_htest()`** (idea, 2026-12-20). New `test` kinds (names to decide, e.g., `"kruskal"`, `"friedman"`, `"welch_anova"`), run as the other kinds are (decision 2026-11-21): the test from stats (`kruskal.test()`, `friedman.test()`, `oneway.test()`), and the effect size from the data with effectsize, because `effectsize::effectsize()` cannot find the data of these `htest` objects (checked 2026-12-20, effectsize 1.0.3).
+  - Effect sizes with CIs: rank *&epsilon;*^2^ (`rank_epsilon_squared()`, or rank *&eta;*^2^) for Kruskal–Wallis, Kendall's *W* (`kendalls_w()`) for Friedman, and *&eta;*^2^ for Welch's ANOVA (approximate when variances are unequal; check `F_to_eta2()` and what to call it, or whether *&omega;*^2^ is better).
+  - Columns as for the other kinds: descriptive statistics by group (median and IQR, or *M* and *SD*), *&chi;*^2^ or *F* with its *df*, *p*, and the effect size [CI]; one row per outcome; stacking with other kinds (TAB-8); `htest` objects of these kinds as input; note sentences with citations (DOC-5); NEWS under "New table functions" or "Other improvements".
+  - Friedman needs repeated measures: decide the formula (e.g., `y ~ condition | id` as in `friedman.test()`, or wide columns in `Pair()`-like syntax).
+  - Development effectsize (1.0.3.4) computes the CIs of `kendalls_w()`, `rank_epsilon_squared()`, and `rank_eta_squared()` from noncentral distributions and deprecates `iterations`: do not pass `iterations`, and run the easystats-dev workflow before release.
 
 ### 5. After CRAN
 
