@@ -38,6 +38,8 @@ sizes are computed from the data by the
 | Wilcoxon signed-rank test | `"wilcoxon"` | `y ~ 1` or `Pair(pre, post) ~ 1` | Rank-biserial *r* |
 | Correlation test | `"cor"` | `y ~ x` | The correlation itself |
 | Chi-square test of independence | `"chisq"` | `y ~ group` | Cramér’s *V* |
+| Fisher’s exact test | `"fisher"` | `y ~ group` | Cramér’s *V* |
+| McNemar’s test | `"mcnemar"` | `Pair(before, after) ~ 1` | Cohen’s *g* |
 | One-way analysis of variance (Welch’s or classic) | `"oneway"` | `y ~ group` | *η*² |
 | Kruskal–Wallis test | `"kruskal"` | `y ~ group` | Rank *ε*² |
 | Friedman test | `"friedman"` | `y ~ condition | id` | Kendall’s *W* |
@@ -858,9 +860,98 @@ expected counts are small, `chisq.test` warns that the chi-square
 approximation may be incorrect. Here, only 18 students wrote with their
 left hand, so it warns for every table (the warnings are hidden with the
 `warning: false` chunk option). With so few cases in a group, Fisher’s
-exact test, which `apa_chisq` offers, is safer. To display the cell
-counts of one contingency table, use `apa_chisq` (see the [contingency
-tables article](https://wjschne.github.io/apa7/articles/chisquare.md)).
+exact test is safer. To display the cell counts of one contingency
+table, use `apa_chisq` (see the [contingency tables
+article](https://wjschne.github.io/apa7/articles/chisquare.md)).
+
+### Fisher’s exact test
+
+`test = "fisher"` runs
+[`fisher.test`](https://rdrr.io/r/stats/fisher.test.html) instead. It
+computes the *p*-value exactly, so it has no test statistic and no
+warnings about small expected counts.
+
+``` r
+
+apa_htest(
+  d_survey,
+  Clapping + `Arm Folding` + Smoker ~ `Writing Hand`,
+  test = "fisher"
+)
+```
+
+| Variable    | N   | p      | Cramér’s V | 95% CI       |
+|-------------|-----|--------|------------|--------------|
+| Clapping    | 235 | \<.001 | .29        | \[.15, .41\] |
+| Arm Folding | 236 |  .48   | .08        | \[.00, .19\] |
+| Smoker      | 235 |  .37   | .06        | \[.00, .18\] |
+
+Table 17
+
+Fisher’s Exact Tests of Clapping, Arm Folding, and Smoking by Writing
+Hand
+
+For 2 × 2 tables, `effect_size = "oddsratio"` gives the odds ratio
+(*OR*) from
+[`effectsize::oddsratio`](https://easystats.github.io/effectsize/reference/oddsratio.html):
+the odds of the outcome’s first category in the first group divided by
+its odds in the second group. Here, the odds of not smoking for
+left-handed writers are divided by those for right-handed writers:
+
+``` r
+
+apa_htest(d_survey, Smoker ~ `Writing Hand`, test = "fisher", effect_size = "oddsratio")
+```
+
+| Variable | N   | p   | OR   | 95% CI         |
+|----------|-----|-----|------|----------------|
+| Smoker   | 235 | .37 | 0.62 | \[0.21, 1.85\] |
+
+Table 18
+
+Fisher’s Exact Test of Smoking by Writing Hand
+
+## McNemar’s Test
+
+McNemar’s test compares two paired categorical variables, such as the
+same people’s answers to a yes-or-no question at two times. Like paired
+*t* tests, it takes each pair of variables in
+[`Pair()`](https://rdrr.io/r/stats/Pair.html). The example from the help
+page of [`mcnemar.test`](https://rdrr.io/r/stats/mcnemar.test.html) has
+1,600 people’s approval of a president’s performance in two surveys a
+month apart:
+
+``` r
+
+# 794 approved both times, 150 approved and then disapproved, 86
+# disapproved and then approved, and 570 disapproved both times
+n_people <- c(794, 150, 86, 570)
+d_approval <- tibble(
+  `First Survey` = rep(c("Approve", "Approve", "Disapprove", "Disapprove"), times = n_people),
+  `Second Survey` = rep(c("Approve", "Disapprove", "Approve", "Disapprove"), times = n_people)
+)
+```
+
+``` r
+
+apa_htest(d_approval, Pair(`First Survey`, `Second Survey`) ~ 1, test = "mcnemar")
+```
+
+| Variable                       | N     | χ2    | df  | p      | Cohen’s g | 95% CI       |
+|--------------------------------|-------|-------|-----|--------|-----------|--------------|
+| First Survey vs. Second Survey | 1,600 | 16.82 | 1   | \<.001 | .14       | \[.07, .19\] |
+
+Table 19
+
+McNemar’s Test of Presidential Approval in Two Surveys
+
+Only the people whose answers changed bear on the test: 150 people went
+from approval to disapproval and 86 the other way. The effect size is
+Cohen’s *g* (from
+[`effectsize::cohens_g`](https://easystats.github.io/effectsize/reference/cohens_g.html)),
+the larger share of those changes minus .50 (here, 150/236 − .50 = .14).
+As in `mcnemar.test`, 2 × 2 tables use a continuity correction, and
+`correct = FALSE` turns it off.
 
 ## Different Tests in One Table
 
@@ -904,7 +995,7 @@ apa_htest(
 | Pulse (beats per minute) | Pearson’s r |  | 190   |  .10  | r |  −.12 | \[ −.26,   .02\] |
 | Note. Welch’s t tests compare the groups of Sex without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. Chi-square tests of independence with Sex. 2 × 2 tables use Yates’s continuity correction. Pearson correlation with Age. CI = confidence interval for the effect size. |  |  |  |  |  |  |  |
 
-Table 17
+Table 20
 
 Sex Differences and the Correlation of Pulse With Age
 
@@ -968,7 +1059,7 @@ tbl_film
 | Positive Affect | −0.35 | 0.91 |  |  0.34 | 0.97 | −4.74\*\*\* | 164.57 | \<.001 | −0.73 | \[−1.05, −0.42\] |
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 
-Table 18
+Table 21
 
 Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy
 
@@ -993,7 +1084,7 @@ apa_flextable(tbl_film, note = TRUE)
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 | Note. Welch’s t tests compare the groups of Film without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |
 
-Table 19
+Table 22
 
 Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy With a
 Generated Note
@@ -1022,7 +1113,7 @@ apa_htest(
 | Energetic Arousal | −0.25 | 0.90 |  |  0.24 | 1.04 | −3.27 | 162.32 |  .001 | −0.51 | \[−0.81, −0.20\] |
 | Tense Arousal |  0.43 | 1.07 |  | −0.42 | 0.71 |  6.00 | 142.09 | \<.001 |  0.93 | \[ 0.61,  1.25\] |
 
-Table 20
+Table 23
 
 Welch’s *t* Tests With Significant *p*-Values in Bold
 
@@ -1046,7 +1137,7 @@ apa_htest(
 | Energetic Arousal | −3.27 | 162.32 |  .001  |
 | Tense Arousal     |  6.00 | 142.09 | \<.001 |
 
-Table 21
+Table 24
 
 Welch’s *t* Tests Without Descriptive Statistics or Effect Sizes
 
@@ -1094,7 +1185,7 @@ apa_htest(neuroticism_tests) |>
 | Extraversion | 231 | .04 | \[−.09, .17\] |  0.56 |  .57  |
 | Note. Results are from Pearson correlation tests. CI = confidence interval for r. |  |  |  |  |  |
 
-Table 22
+Table 25
 
 Correlations of Neuroticism With Depression, Anxiety, and Extraversion
 
@@ -1128,7 +1219,7 @@ t.test(`Negative Affect` ~ Film, data = d_film) |>
 | Negative Affect by Film | 10.32 | \<.001 | 1.84 | \[1.42, 2.26\] |
 | Note. The result is from Welch’s t test. Cohen’s d is approximated from t and its degrees of freedom (2t/√df), which assumes groups of equal size. CI = confidence interval for Cohen’s d. |  |  |  |  |
 
-Table 23
+Table 26
 
 Welch’s *t* Test of Negative Affect by Film
 
@@ -1165,7 +1256,7 @@ list(
 | Extraversion | .03 | \[−.09, .16\] | 0.18       |
 | Note. Bayes factors (BF10) compare the alternative hypothesis with the null hypothesis (ρ = 0), computed with the BayesFactor package ([Morey](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[&](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[Rouder,](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[2026](#ref-moreyBayesFactorComputationBayes2026)), with a stretched beta prior on ρ with scale 0.33 ([Ly](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[et](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[al.,](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[2016](#ref-lyHaroldJeffreyssDefault2016)). Estimates are posterior medians with equal-tailed credible intervals. ρ = correlation (posterior median); CrI = credible interval; BF = Bayes factor. |  |  |  |
 
-Table 24
+Table 27
 
 Bayesian Correlations of Neuroticism With Depression, Anxiety, and
 Extraversion

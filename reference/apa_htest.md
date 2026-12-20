@@ -1,11 +1,12 @@
 # Format hypothesis tests in APA style
 
 Runs *t* tests, Wilcoxon tests, correlation tests, chi-square tests of
-independence, one-way analyses of variance, Kruskal–Wallis tests, or
-Friedman tests on the variables in a data frame and makes a table with
-one row per outcome variable: descriptive statistics, the test
-statistic, its degrees of freedom, the *p*-value, and an effect size
-with its confidence interval. Tests come from the stats package (e.g.,
+independence, Fisher's exact tests, McNemar's tests, one-way analyses of
+variance, Kruskal–Wallis tests, or Friedman tests on the variables in a
+data frame and makes a table with one row per outcome variable:
+descriptive statistics, the test statistic, its degrees of freedom, the
+*p*-value, and an effect size with its confidence interval. Tests come
+from the stats package (e.g.,
 [`stats::t.test()`](https://rdrr.io/r/stats/t.test.html)), and effect
 sizes are computed from the data with the effectsize package (e.g.,
 [`effectsize::cohens_d()`](https://easystats.github.io/effectsize/reference/cohens_d.html)).
@@ -16,7 +17,8 @@ sizes are computed from the data with the effectsize package (e.g.,
 apa_htest(
   data,
   formula,
-  test = c("t", "wilcoxon", "cor", "chisq", "kruskal", "oneway", "friedman"),
+  test = c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway",
+    "friedman"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
@@ -42,6 +44,8 @@ apa_htest(
   [`stats::wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html),
   [`stats::cor.test()`](https://rdrr.io/r/stats/cor.test.html),
   [`stats::chisq.test()`](https://rdrr.io/r/stats/chisq.test.html),
+  [`stats::fisher.test()`](https://rdrr.io/r/stats/fisher.test.html),
+  [`stats::mcnemar.test()`](https://rdrr.io/r/stats/mcnemar.test.html),
   [`stats::oneway.test()`](https://rdrr.io/r/stats/oneway.test.html),
   [`stats::kruskal.test()`](https://rdrr.io/r/stats/kruskal.test.html),
   or
@@ -61,9 +65,10 @@ apa_htest(
   `mpg ~ 1`). For paired tests, put each pair of variables in
   [`Pair()`](https://rdrr.io/r/stats/Pair.html) with `1` on the right
   (e.g., `Pair(pre, post) ~ 1`, or
-  `Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1` for several pairs). For
-  Friedman tests, put the conditions and the blocks (e.g., participants)
-  on the right, separated by `|`, as in
+  `Pair(anx1, anx2) + Pair(dep1, dep2) ~ 1` for several pairs), as for
+  McNemar's tests of paired categorical variables. For Friedman tests,
+  put the conditions and the blocks (e.g., participants) on the right,
+  separated by `|`, as in
   [`stats::friedman.test()`](https://rdrr.io/r/stats/friedman.test.html)
   (e.g., `score ~ condition | id`, with one row per participant and
   condition).
@@ -91,6 +96,16 @@ apa_htest(
   - `"chisq"`: chi-square test of independence of each outcome with the
     variable on the right
 
+  - `"fisher"`: Fisher's exact test of independence of each outcome with
+    the variable on the right
+    ([`stats::fisher.test()`](https://rdrr.io/r/stats/fisher.test.html))
+
+  - `"mcnemar"`: McNemar's test of the marginal homogeneity of two
+    paired categorical variables, such as a yes-or-no answer before and
+    after an intervention
+    ([`stats::mcnemar.test()`](https://rdrr.io/r/stats/mcnemar.test.html);
+    `Pair(before, after) ~ 1`)
+
   - `"oneway"`: one-way analysis of variance comparing the means of two
     or more groups
     ([`stats::oneway.test()`](https://rdrr.io/r/stats/oneway.test.html);
@@ -108,14 +123,18 @@ apa_htest(
   effect size to display. If `NULL` (default), the effect size is
   Cohen's *d* (`"cohens_d"`) for *t* tests, the rank-biserial
   correlation (`"rank_biserial"`) for Wilcoxon tests, Cramér's *V*
-  (`"cramers_v"`) for chi-square tests, \\\eta^2\\ (`"eta_squared"`) for
+  (`"cramers_v"`) for chi-square and Fisher's exact tests, Cohen's *g*
+  (`"cohens_g"`) for McNemar's tests, \\\eta^2\\ (`"eta_squared"`) for
   one-way analyses of variance, rank \\\epsilon^2\\
   (`"rank_epsilon_squared"`) for Kruskal–Wallis tests, and Kendall's *W*
   (`"kendalls_w"`) for Friedman tests. *t* tests can also show Hedges'
   *g* (`"hedges_g"`), chi-square tests can show \\\phi\\ (`"phi"`, for 2
-  \\\times\\ 2 tables) or Cohen's *w* (`"cohens_w"`), one-way analyses
-  of variance can show \\\omega^2\\ (`"omega_squared"`) or
-  \\\epsilon^2\\ (`"epsilon_squared"`), and Kruskal–Wallis tests can
+  \\\times\\ 2 tables) or Cohen's *w* (`"cohens_w"`), Fisher's exact
+  tests can show \\\phi\\ or the odds ratio (`"oddsratio"`, for 2
+  \\\times\\ 2 tables, from
+  [`effectsize::oddsratio()`](https://easystats.github.io/effectsize/reference/oddsratio.html)),
+  one-way analyses of variance can show \\\omega^2\\ (`"omega_squared"`)
+  or \\\epsilon^2\\ (`"epsilon_squared"`), and Kruskal–Wallis tests can
   show rank \\\eta^2\\ (`"rank_eta_squared"`). Use `"none"` for no
   effect size. Correlation tests show the correlation itself.
 
@@ -157,7 +176,8 @@ apa_htest(
   if `TRUE` (default), the table shows each group's mean and standard
   deviation (*t* tests and one-way analyses of variance) or median
   (Wilcoxon, Kruskal–Wallis, and Friedman tests), or each variable's
-  sample size (correlation and chi-square tests).
+  sample size (correlation, chi-square, and Fisher's exact tests) or
+  number of pairs (McNemar's tests).
 
 - pair_labels:
 
@@ -200,7 +220,8 @@ apa_htest(
 
   further arguments passed to the test function (e.g.,
   `alternative = "greater"`, or `correct = FALSE` for
-  [`stats::chisq.test()`](https://rdrr.io/r/stats/chisq.test.html))
+  [`stats::chisq.test()`](https://rdrr.io/r/stats/chisq.test.html) and
+  [`stats::mcnemar.test()`](https://rdrr.io/r/stats/mcnemar.test.html))
 
 ## Value
 
@@ -233,6 +254,22 @@ intervals of rank \\\epsilon^2\\, rank \\\eta^2\\, and Kendall's *W* are
 bootstrapped, so set a seed (e.g., `set.seed(1)`) for reproducible
 intervals.
 
+Fisher's exact tests have no test statistic, so the table shows the
+*p*-value and the effect size. Tables larger than 2 \\\times\\ 2 get a
+larger workspace (`workspace = 2e7`, as in
+[`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md))
+unless `...` sets it. The odds ratio is the odds of the outcome's first
+category (in factor level order) in the first group divided by its odds
+in the second group, with a Wald interval from
+[`effectsize::oddsratio()`](https://easystats.github.io/effectsize/reference/oddsratio.html);
+it is the sample odds ratio, not the conditional estimate that
+[`stats::fisher.test()`](https://rdrr.io/r/stats/fisher.test.html)
+prints. McNemar's tests use the pairs in which both variables are
+observed, and the two variables' categories are combined, so the table
+of pairs is square. 2 \\\times\\ 2 tables use Edwards's continuity
+correction unless `correct = FALSE`. Cohen's *g* is from
+[`effectsize::cohens_g()`](https://easystats.github.io/effectsize/reference/cohens_g.html).
+
 Use [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 to write a table note that says which tests were done, how the effect
 size was computed, and what the abbreviations stand for.
@@ -248,8 +285,9 @@ degrees of freedom, the *p*-value, the effect size (named in each row),
 its value, and its confidence interval. Correlations show the
 correlation with its degrees of freedom rather than their *t* statistic,
 *F* tests show both of their degrees of freedom (e.g., "2, 37.74"), and
-Wilcoxon tests have no degrees of freedom. Descriptive statistics differ
-by kind, so they are left out; use
+Wilcoxon and Fisher's exact tests have no degrees of freedom (and
+Fisher's exact tests no statistic). Descriptive statistics differ by
+kind, so they are left out; use
 [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md),
 or a table of one kind of test, for them.
 
@@ -289,9 +327,9 @@ objects keep:
   \\\eta^2\\, \\\omega^2\\, or \\\epsilon^2\\ from *F* and its degrees
   of freedom, as for data.
 
-- Wilcoxon, Kruskal–Wallis, Friedman, and chi-square goodness-of-fit
-  tests: no effect size, because the objects do not keep the sample
-  sizes.
+- Wilcoxon, Kruskal–Wallis, Friedman, Fisher's exact, McNemar's, and
+  chi-square goodness-of-fit tests: no effect size, because the objects
+  do not keep the sample sizes.
 
 The rows are labeled by the list's names or, if unnamed, by the objects'
 data names (e.g., "mpg by am"). The table has no descriptive statistics.
@@ -452,6 +490,24 @@ tbl
 #> 2 Vs       32    0.35         1      .56   .17            [.00, .51]
 apa_note(tbl)
 #> [1] "Chi-square tests of independence with Am. 2 × 2 tables use Yates's continuity correction. CI = confidence interval for Cramér's *V*."
+
+# Fisher's exact tests with odds ratios
+apa_htest(d, vs ~ am, test = "fisher", effect_size = "oddsratio")
+#> # A tibble: 1 × 5
+#>   Variable `*N*` `*p*` `*OR*` `95% CI`    
+#>   <chr>    <chr> <chr> <chr>  <chr>       
+#> 1 Vs       32    .47   2.00   [0.48, 8.40]
+
+# McNemar's test of paired yes-or-no answers
+d_vote <- data.frame(
+  before = factor(rep(c("Yes", "No", "Yes", "No"), times = c(30, 12, 4, 26))),
+  after = factor(rep(c("Yes", "Yes", "No", "No"), times = c(30, 12, 4, 26)))
+)
+apa_htest(d_vote, Pair(before, after) ~ 1, test = "mcnemar")
+#> # A tibble: 1 × 7
+#>   Variable         `*N*` `*&chi;*^2^` `*df*` `*p*` `Cohen's *g*` `95% CI`  
+#>   <chr>            <chr> <chr>        <chr>  <chr> <chr>         <chr>     
+#> 1 Before vs. After 72    3.06         1      .08   .25           [.01, .40]
 
 # Test results already computed
 apa_htest(t.test(mpg ~ am, data = d))

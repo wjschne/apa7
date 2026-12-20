@@ -703,6 +703,7 @@ column_formats()@get_tibble |>
 | Coefficient | \*B\* | \$B\$ |
 | cohens_d | Cohen's \*d\* | Cohen's \$d\$ |
 | Cohens_d | Cohen's \*d\* | Cohen's \$d\$ |
+| Cohens_g | Cohen's \*g\* | Cohen's \$g\$ |
 | Cohens_w | Cohen's \*w\* | Cohen's \$w\$ |
 | Complexity | Complexity | Complexity |
 | Concordance | \*C\* | \$C\$ |
@@ -754,6 +755,7 @@ column_formats()@get_tibble |>
 | n | \*n\* | \$n\$ |
 | N | \*N\* | \$N\$ |
 | NFI | NFI | NFI |
+| Odds_ratio | \*OR\* | \$OR\$ |
 | omega | &omega; | \$\omega\$ |
 | Omega2 | \*&omega;\*^2^ | \$\omega^2\$ |
 | Omega2_partial | \*&omega;\*^2^~p~ | \$\omega^2_p\$ |

@@ -123,6 +123,22 @@
 ### New table functions
 
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  runs Fisher’s exact tests (`test = "fisher"`, with `y ~ group` as for
+  chi-square tests) and McNemar’s tests of paired categorical variables
+  (`test = "mcnemar"`, with `Pair(before, after) ~ 1`). Fisher’s exact
+  tests show *N*, *p*, and Cramér’s *V* (or `"phi"`, or `"oddsratio"`
+  for 2 × 2 tables, from
+  [`effectsize::oddsratio()`](https://easystats.github.io/effectsize/reference/oddsratio.html));
+  McNemar’s tests show the number of pairs, *χ*², *df*, *p*, and Cohen’s
+  *g*
+  ([`effectsize::cohens_g()`](https://easystats.github.io/effectsize/reference/cohens_g.html)).
+  Results of
+  [`stats::fisher.test()`](https://rdrr.io/r/stats/fisher.test.html) and
+  [`mcnemar.test()`](https://rdrr.io/r/stats/mcnemar.test.html) can be
+  given too (without an effect size), and both kinds stack with other
+  tests in one table. Whole odds ratios keep their decimals (2.00).
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   compares two or more groups with one-way analyses of variance
   (`test = "oneway"`, Welch’s *F* test unless `var_equal = TRUE`) and
   Kruskal–Wallis tests (`test = "kruskal"`), and two or more repeated
