@@ -428,12 +428,16 @@ d_films <- psychTools::affect |>
 By default, `test = "oneway"` gives Welch's *F* test ([`oneway.test`](https://rdrr.io/r/stats/oneway.test.html)), which does not assume equal variances, with each group's mean and standard deviation. The *F* test has two degrees of freedom, *df*~1~ and *df*~2~.
 
 ```{r}
+#| label: oneway
+tbl_oneway <- apa_htest(d_films, `Positive Affect` + `Negative Affect` ~ Film, test = "oneway")
+```
+
+```{r}
 #| label: tbl-oneway
 #| apa7-width: landscape
 #| tbl-cap: "Welch's One-Way Analyses of Variance of Mood After Four Films"
 #| apa-note: !expr 'apa_note(tbl_oneway)'
 #| echo: fenced
-tbl_oneway <- apa_htest(d_films, `Positive Affect` + `Negative Affect` ~ Film, test = "oneway")
 tbl_oneway
 ```
 
@@ -470,13 +474,17 @@ d_obk <- carData::OBrienKaiser |>
 ```
 
 ```{r}
+#| label: friedman
+#| warning: false
+set.seed(1)
+tbl_friedman <- apa_htest(d_obk, Score ~ Phase | id, test = "friedman")
+```
+
+```{r}
 #| label: tbl-friedman
 #| tbl-cap: "Friedman Test of Scores Before Treatment, After Treatment, and at Follow-Up"
 #| apa-note: !expr 'apa_note(tbl_friedman)'
 #| echo: fenced
-#| warning: false
-set.seed(1)
-tbl_friedman <- apa_htest(d_obk, Score ~ Phase | id, test = "friedman")
 tbl_friedman
 ```
 
