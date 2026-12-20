@@ -398,6 +398,9 @@ test_that("apa_anova() offers Satterthwaite df, other types, and effect sizes fr
 
   expect_error(apa_anova(fit, effect_size = "eta", generalized = TRUE), "Generalized")
   expect_error(apa_anova(fit, effect_size = "eta", partial = FALSE), "partial")
+  # The errors name the function the user called (CODE-2)
+  err <- tryCatch(apa_anova(fit, effect_size = "eta", partial = FALSE), error = identity)
+  expect_match(deparse(conditionCall(err))[1], "^apa_anova\\(")
 })
 
 test_that("apa_anova() formats lmerTest ANOVA tables", {

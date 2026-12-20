@@ -140,3 +140,28 @@ test_that("Fisher's and McNemar's tests stack with other tests", {
   ))
   expect_equal(objects$Test, c("Fisher's exact", "McNemar *&chi;*^2^"))
 })
+
+test_that("plural McNemar notes, workspace, and errors that name apa_htest()", {
+  d <- d_vote
+  d$before2 <- d$before
+  d$after2 <- d$after
+  note <- apa_note(apa_htest(d, Pair(before, after) + Pair(before2, after2) ~ 1, test = "mcnemar"))
+  expect_match(note, "McNemar's tests compare the two variables in each row.", fixed = TRUE)
+
+  # A workspace given in ... is used as it is
+  ws <- apa_htest(d_cat, cyl ~ am, test = "fisher", workspace = 2e6, effect_size = "none")
+  expect_equal(as_num(ws$`*p*`), round(fisher.test(table(d_cat$cyl, d_cat$am))$p.value, 3))
+
+  error_call <- function(expr) {
+    err <- tryCatch(expr, error = identity)
+    deparse(conditionCall(err))[1]
+  }
+  expect_match(
+    error_call(apa_htest(d_cat, cyl ~ am, test = "fisher", effect_size = "oddsratio")),
+    "^apa_htest\\("
+  )
+  d$same <- "Yes"
+  expect_match(error_call(apa_htest(d, Pair(same, same) ~ 1, test = "mcnemar")), "^apa_htest\\(")
+  d_cat$one <- "Same"
+  expect_match(error_call(apa_htest(d_cat, vs ~ one, test = "chisq")), "^apa_htest\\(")
+})

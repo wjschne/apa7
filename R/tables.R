@@ -2277,7 +2277,7 @@ apa_parameters.list <- function(
       test_row_definition(
         row_defaults$test,
         mixed,
-        fixed_effects = all(purrr::map_lgl(fit, \(m) inherits(m, "fixest") && length(m$fixef_vars) > 0))
+        fixed_effects = all(purrr::map_lgl(fit, has_absorbed_fixed_effects))
       )
     )
     record$performance_starred <- TRUE

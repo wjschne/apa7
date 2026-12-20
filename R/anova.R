@@ -6,7 +6,7 @@
 #'
 #' @param fit an `aov` or `lm` model, a repeated-measures `aov` model with an `Error()` term (class `aovlist`), an `afex` model (class `afex_aov`, or `mixed` from `afex::mixed()`), a linear mixed model from `lme4::lmer()` or `lmerTest::lmer()`, a multivariate model from [stats::manova()] or from [stats::lm()] with several outcomes (class `mlm`), a survey-weighted model from `survey::svyglm()` or `survey::svyolr()`, or an ANOVA table from [stats::anova()], `car::Anova()`, or lmerTest's `anova()`.
 #' @param anova_parameters columns to display. `"Effect_Size"` stands for whichever effect size `effect_size`, `partial`, and `generalized` select, and `"CI"` adds its confidence interval as \[*LL*, *UL*\]. Columns not in the ANOVA table are silently dropped.
-#' @param effect_size effect size to display: `"eta"` (\eqn{\eta^2}{eta^2}, default), `"omega"` (\eqn{\omega^2}{omega^2}), or `"epsilon"` (\eqn{\epsilon^2}{epsilon^2}). If `NULL`, no effect size is computed.
+#' @param effect_size effect size to display: `"eta"` (\eqn{\eta^2}{eta^2}, default), `"omega"` (\eqn{\omega^2}{omega^2}), or `"epsilon"` (\eqn{\epsilon^2}{epsilon^2}). If `NULL`, no effect size is computed. For linear mixed models (from lme4, lmerTest, or `afex::mixed()`), the default is `NULL`, and partial effect sizes are computed from *F* and its degrees of freedom on request; survey-weighted models have none.
 #' @param partial if `TRUE` (default), partial effect sizes (e.g., \eqn{\eta^2_p}{eta^2_p}) are displayed. For one-way designs, partial and non-partial effect sizes are the same.
 #' @param generalized if `TRUE`, generalized \eqn{\eta^2}{eta^2} (\eqn{\eta^2_G}{eta^2_G}) is displayed instead, which is comparable across between- and within-subjects designs. Only for `effect_size = "eta"`.
 #' @param type type of sums of squares for `aov` and `lm` models: `1` (sequential, default, as in [stats::anova()]), `2`, or `3`. Types 2 and 3 are computed with `car::Anova()`. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., `contr.sum`) and covariates are centered. For linear mixed models, the type of hypothesis tests: `3` (default, as in lmerTest), `2`, or `1`. For survey-weighted models, `2` (default) or `3`. Ignored for ANOVA tables and `afex` models, which already have a type.
@@ -818,7 +818,8 @@ apa_anova_mixed <- function(
   ss_type = NA,
   df_method = NA,
   mixed = TRUE,
-  model_sentences = NULL
+  model_sentences = NULL,
+  call = rlang::caller_env()
 ) {
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -828,10 +829,16 @@ apa_anova_mixed <- function(
   if (!is.null(effect_size)) {
     effect_size <- match.arg(effect_size, c("eta", "omega", "epsilon"))
     if (isTRUE(generalized)) {
-      cli::cli_abort("Generalized effect sizes are not available for mixed models.")
+      cli::cli_abort(
+        "Generalized effect sizes are not available for mixed models. Use {.code generalized = FALSE}.",
+        call = call
+      )
     }
     if (!isTRUE(partial)) {
-      cli::cli_abort("Only partial effect sizes are available for mixed models.")
+      cli::cli_abort(
+        "Only partial effect sizes are available for mixed models. Use {.code partial = TRUE}.",
+        call = call
+      )
     }
   }
   column_formats <- es_ci_format(column_formats)

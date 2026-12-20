@@ -57,6 +57,14 @@
 
 ## Other improvements and bug fixes
 
+* Lists of `estimatr::lm_robust()` models with the same absorbed fixed effects now say in the note that the first model is tested against a model with only the fixed effects. Before, the note said "a model with only a constant", though the test was right.
+
+* `apa_parameters()` of `estimatr::lm_robust()` models takes `ci` as a documented argument. It worked before, through `...`.
+
+* Errors from `apa_htest()` (e.g., a grouping variable with one group, or an odds ratio of a larger table) and from the effect sizes of mixed models in `apa_anova()` name the function you called. Before, they named an internal function, and `apa_htest()` errors came wrapped in a purrr message.
+
+* `apa_supported_models()` says that `censReg` panel models and lists of Tobit models are not supported.
+
 * `apa_htest(effect_size = "cohens_w")` asks effectsize for the unadjusted Cohen's *w*, as it does for Cramér's *V* and *&phi;*. The next version of effectsize corrects *w* for small-sample bias by default, which would have changed the values and broken the column. The values shown do not change.
 
 * New `apa_supported_models()` lists the classes of models and other objects that apa7's table functions take, like `insight::supported_models()`: a tibble with each class, the function that takes it, the class of the method that makes the table, whether it is supported, and a note on limits (e.g., `glm` models in `apa_anova()`, which have no *F* tests, and `vglm` models, which must have the `VGAM::tobit()` family). It is built from the classes each method was tested with, so it changes with the code. The error for a model without a table points to it.

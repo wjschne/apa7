@@ -50,7 +50,7 @@ the right, separated by \code{|}, as in \code{\link[stats:friedman.test]{stats::
 A list of formulas, named by test (e.g., \code{list(t = mpg + wt ~ am, chisq = vs ~ am, cor = mpg ~ hp)}), gives one table of different tests (see
 \strong{Different tests in one table}). Unnamed formulas use \code{test}.}
 
-\item{test}{type of test:
+\item{test}{type of test (default \code{"t"}):
 \itemize{
 \item \code{"t"}: \emph{t} test comparing the means of two groups (Welch's test unless
 \code{var_equal = TRUE}), a paired \emph{t} test, or a one-sample \emph{t} test
@@ -103,7 +103,8 @@ variables), and Hedges' \emph{g} versions with a small-sample correction
 \code{\link[effectsize:repeated_measures_d]{effectsize::repeated_measures_d()}}.}
 
 \item{ci}{confidence level of the effect size interval (for correlation
-tests, the interval of Pearson's \emph{r}). Intervals are two-sided.}
+tests, the interval of Pearson's \emph{r}), default .95. Intervals are
+two-sided.}
 
 \item{var_equal}{if \code{TRUE}, two-group \emph{t} tests assume equal variances
 (Student's \emph{t} test), and Cohen's \emph{d} uses the pooled standard deviation.
@@ -140,9 +141,10 @@ headings, and note. They are added to the default labels set with
 \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
 replace them for the variables they name. Not used for \code{htest} objects.}
 
-\item{starred}{columns to star with significant \emph{p}-values (e.g., \code{"t"})}
+\item{starred}{columns to star with significant \emph{p}-values (e.g., \code{"t"}).
+Default \code{NA} (none).}
 
-\item{bolded}{columns to bold, if significant}
+\item{bolded}{columns to bold, if significant. Default \code{NA} (none).}
 
 \item{column_formats}{column_formats object to format columns. If NULL, the
 default column_formats is used.}

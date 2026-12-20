@@ -92,8 +92,8 @@ first-stage regressions are of different outcomes (the instrumented
 predictors), so each goes under a heading row, as with `outcomes = "rows"`.
 
 `ci` is a formal argument wherever apa7 computes the intervals itself
-(`rq`, `geeglm`, `svyolr`, `mira` and `mipo`, lavaan, and the table
-functions). Methods whose
+(`rq`, `geeglm`, `lm_robust`, `svyolr`, `mira` and `mipo`, lavaan, and
+the table functions). Methods whose
 intervals come from `parameters::model_parameters()` pass `ci` through
 `...`, and the `ci` documentation says which models are which.
 
@@ -244,7 +244,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   the Wald test stored by `ivreg`, the robust *F* stored by `lm_robust`,
   and fixest's Wald test of all the
   coefficients, whose null model has only the fixed effects, as the note
-  says);
+  says; `lm_robust` models with absorbed fixed effects are tested against a
+  refit with only the fixed effects, which the note also says);
   otherwise by refitting that model to the same cases. A first
   model that already has only a constant has no test row.
 * *Also*: *AIC* where there is no change statistic, or no test.
@@ -627,3 +628,22 @@ were fixed (see NEWS.md and the commit of that date):
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 26 | RET-2, TAB-7 | `apa_performance_comparison()` stores no note record outside lavaan, so its tests (e.g., Pillai's *V*, the Wald tests of `rq`, survey, `mice`, and IV models) are not defined in a note, as they are in the rows of `apa_parameters()` lists. Predates 0.3.0. | Store a record with the test definitions from `test_row_definition()` and the stars; after the next release. |
+
+Found in the release review of 2026-12-20 (the work since 2026-12-14:
+afex `mixed` ANOVA tables, Tobit and estimatr models,
+`apa_supported_models()`, and the new tests of `apa_htest()`), after the
+clear departures were fixed (errors of `apa_htest()` helpers and of mixed
+`apa_anova()` effect sizes name the user's call, CODE-2; `ci` a formal
+argument of the `lm_robust` method, ARG-2; the fixed-effects null model of
+`lm_robust` lists named in the note, TAB-7; `censReg` and `vglm` limits in
+`apa_supported_models()`, TAB-9; defaults stated in the help of
+`apa_anova()` and `apa_htest()`, DOC-1; missing tests of note sentences,
+TEST-1):
+
+| # | Rule | Departure | Suggested resolution |
+|---|---|---|---|
+| 29 | ARG-2 | `apa_htest()` names the effect sizes of one-way analyses of variance `"eta_squared"`, `"omega_squared"`, and `"epsilon_squared"` (effectsize's function names, as its other choices are, e.g., `"cramers_v"`), while `apa_anova()` and `apa_manova()` use `"eta"`, `"omega"`, and `"epsilon"`. | Record as an exception under ARG-2 (`apa_htest()` names effect sizes by their effectsize functions), or have `apa_htest()` also accept the short names. |
+| 30 | TAB-5, NOTE-3 | Effect-size headers that name a statistic are defined inconsistently: Kendall's *W* has an `abbreviation` ("Kendall's coefficient of concordance", so the note repeats it), while Cohen's *g*, Cohen's *w*, and Cramér's *V* have none. Symbol headers (*&epsilon;*^2^~R~, *&eta;*^2^~H~, *OR*) are defined. | Define symbols only: drop Kendall's *W*'s abbreviation, and say in TAB-5 that named statistics are not abbreviations. |
+| 31 | NOTE-6 | `apa_anova()` notes give no *N* for any model (`aov`, `lm`, `merMod`, afex `mixed`, survey). | Add `n_sentence()` (with clusters for mixed models) to the ANOVA notes, or record ANOVA source tables as an exception; after the next release. |
+| 32 | CODE-2 | Most `cli::cli_warn()` calls in helpers (about 19 of 24, e.g., `null_loglik()` in `R/tobit.R`) take no `call`, so the warning names the helper. The rule's wording ("a helper that raises a condition") covers warnings. | Decide whether the rule covers warnings; if so, pass `call` in one commit. |
+| 33 | TEST-1 | afex `mixed()` tables: `method = "nested-KR"`, `labels` in likelihood ratio tables, and `column_formats` have no test. | Add the tests (each needs an afex fit; mark them `skip_on_cran()`). |

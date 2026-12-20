@@ -10,8 +10,9 @@
 #'   errors.) In lists of models, the Wald tests of the change in fit use the
 #'   same kind of standard errors.
 #' @param ci for quantile regression (`quantreg::rq`), `lavaan`,
-#'   generalized estimating equation (`geepack::geeglm`), survey-weighted
-#'   ordinal (`survey::svyolr`), and pooled (`mice`: `mira` and `mipo`) models, the confidence level of the intervals shown when `predictor_parameters`
+#'   generalized estimating equation (`geepack::geeglm`), robust linear
+#'   (`estimatr::lm_robust`), survey-weighted ordinal (`survey::svyolr`), and
+#'   pooled (`mice`: `mira` and `mipo`) models, the confidence level of the intervals shown when `predictor_parameters`
 #'   includes `"CI"` (default .95). For `mediation` objects, the level is set
 #'   by `conf.level` in `mediation::mediate()`. For other models, pass `ci` in
 #'   `...` to [parameters::model_parameters()].

@@ -200,3 +200,49 @@ test_that("tests of several groups stack with other tests, with both df of F", {
   expect_equal(objects$Test, c("Welch's *F*", "Welch's *t*"))
   expect_match(objects$`*df*`[1], ", ", fixed = TRUE)
 })
+
+test_that("plural notes of several groups and the Friedman checks are written", {
+  d <- d_groups
+  d$len2 <- d$len + 1
+  set.seed(1)
+  expect_match(
+    apa_note(apa_htest(d, len + len2 ~ dose, test = "oneway", var_equal = TRUE, effect_size = "none")),
+    "One-way analyses of variance compare the groups of Dose, assuming equal variances.",
+    fixed = TRUE
+  )
+  expect_match(
+    apa_note(apa_htest(d, len + len2 ~ dose, test = "oneway", effect_size = "none")),
+    "Welch's one-way analyses of variance compare the groups of Dose without assuming equal variances.",
+    fixed = TRUE
+  )
+  expect_match(
+    apa_note(apa_htest(d, len + len2 ~ dose, test = "kruskal", effect_size = "none")),
+    "Kruskal\u2013Wallis tests compare the groups of Dose.",
+    fixed = TRUE
+  )
+  d_oj2 <- d_oj
+  d_oj2$len2 <- d_oj2$len + 1
+  fr_note <- apa_note(apa_htest(d_oj2, len + len2 ~ dose | id, test = "friedman", effect_size = "none"))
+  expect_match(fr_note, "Friedman tests compare the conditions of Dose within Id.", fixed = TRUE)
+  expect_match(fr_note, "Each test uses the levels of Id observed in every condition.", fixed = TRUE)
+
+  # Fewer than 2 complete blocks
+  few <- d_oj
+  few$len[few$id > 1 & few$dose == "High"] <- NA
+  expect_error(apa_htest(few, len ~ dose | id, test = "friedman"), "at least 2 levels of")
+})
+
+test_that("errors of tests of several groups name apa_htest() (CODE-2)", {
+  error_call <- function(expr) {
+    err <- tryCatch(expr, error = identity)
+    deparse(conditionCall(err))[1]
+  }
+  d <- d_groups
+  d$one <- "Same"
+  expect_match(error_call(apa_htest(d, len ~ one, test = "kruskal")), "^apa_htest\\(")
+  expect_match(error_call(apa_htest(d, len ~ dose)), "^apa_htest\\(")
+  d$label <- letters[seq_len(nrow(d))]
+  expect_match(error_call(apa_htest(d, label ~ dose, test = "oneway")), "^apa_htest\\(")
+  doubled <- rbind(d_oj, d_oj[1, ])
+  expect_match(error_call(apa_htest(doubled, len ~ dose | id, test = "friedman")), "^apa_htest\\(")
+})

@@ -35,7 +35,7 @@
 #'   A list of formulas, named by test (e.g., `list(t = mpg + wt ~ am, chisq
 #'   = vs ~ am, cor = mpg ~ hp)`), gives one table of different tests (see
 #'   **Different tests in one table**). Unnamed formulas use `test`.
-#' @param test type of test:
+#' @param test type of test (default `"t"`):
 #'
 #'   * `"t"`: *t* test comparing the means of two groups (Welch's test unless
 #'     `var_equal = TRUE`), a paired *t* test, or a one-sample *t* test
@@ -85,7 +85,8 @@
 #'   (`"g_av"`, `"g_z"`, `"g_rm"`; `"hedges_g"` is `"g_av"`). These come from
 #'   [effectsize::repeated_measures_d()].
 #' @param ci confidence level of the effect size interval (for correlation
-#'   tests, the interval of Pearson's *r*). Intervals are two-sided.
+#'   tests, the interval of Pearson's *r*), default .95. Intervals are
+#'   two-sided.
 #' @param var_equal if `TRUE`, two-group *t* tests assume equal variances
 #'   (Student's *t* test), and Cohen's *d* uses the pooled standard deviation.
 #'   If `FALSE` (default), Welch's *t* test is used, and Cohen's *d* uses the
@@ -114,8 +115,9 @@
 #'   headings, and note. They are added to the default labels set with
 #'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
 #'   replace them for the variables they name. Not used for `htest` objects.
-#' @param starred columns to star with significant *p*-values (e.g., `"t"`)
-#' @param bolded columns to bold, if significant
+#' @param starred columns to star with significant *p*-values (e.g., `"t"`).
+#'   Default `NA` (none).
+#' @param bolded columns to bold, if significant. Default `NA` (none).
 #' @param column_formats column_formats object to format columns. If NULL, the
 #'   default column_formats is used.
 #' @param ... further arguments passed to the test function (e.g.,
@@ -500,18 +502,21 @@ apa_htest <- function(
   if (paired) {
     groups <- htest_pair_labels(pair_labels, outcomes, name_formatter)
   } else if (!one_sample && test %in% c("t", "wilcoxon")) {
-    groups <- htest_groups(data[[predictor]], predictor)
+    groups <- htest_groups(data[[predictor]], predictor, call = rlang::current_env())
   } else if (test %in% c("kruskal", "oneway", "friedman")) {
-    groups <- htest_groups(data[[predictor]], predictor, several = TRUE)
+    groups <- htest_groups(data[[predictor]], predictor, several = TRUE, call = rlang::current_env())
   }
 
-  rows <- purrr::map(outcomes, \(v) {
+  # Errors name the user's call (CODE-2), so lapply() rather than purrr::map(),
+  # which would wrap them
+  user_call <- rlang::current_env()
+  rows <- lapply(outcomes, \(v) {
     if (paired) {
       row <- switch(
         test,
-        t = htest_t_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ...),
-        wilcoxon = htest_wilcoxon_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ...),
-        mcnemar = htest_mcnemar(data[[v[1]]], data[[v[2]]], v, effect_size, ci, ...)
+        t = htest_t_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ..., call = user_call),
+        wilcoxon = htest_wilcoxon_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ..., call = user_call),
+        mcnemar = htest_mcnemar(data[[v[1]]], data[[v[2]]], v, effect_size, ci, ..., call = user_call)
       )
       row$Parameter <- paste(name_formatter(v[1]), "vs.", name_formatter(v[2]))
       return(row)
@@ -520,14 +525,14 @@ apa_htest <- function(
     x <- if (one_sample) NULL else data[[predictor]]
     row <- switch(
       test,
-      t = htest_t(y, x, groups, v, var_equal, mu, effect_size, ci, ...),
-      wilcoxon = htest_wilcoxon(y, x, groups, v, mu, effect_size, ci, ...),
-      cor = htest_cor(y, x, v, method, ci, ...),
-      chisq = htest_chisq(y, x, v, effect_size, ci, ...),
-      fisher = htest_fisher(y, x, v, effect_size, ci, ...),
-      kruskal = htest_kruskal(y, x, groups, v, effect_size, ci, ...),
-      oneway = htest_oneway(y, x, groups, v, var_equal, effect_size, ci, ...),
-      friedman = htest_friedman(y, x, data[[block]], groups, v, block, effect_size, ci, ...)
+      t = htest_t(y, x, groups, v, var_equal, mu, effect_size, ci, ..., call = user_call),
+      wilcoxon = htest_wilcoxon(y, x, groups, v, mu, effect_size, ci, ..., call = user_call),
+      cor = htest_cor(y, x, v, method, ci, ..., call = user_call),
+      chisq = htest_chisq(y, x, v, effect_size, ci, ..., call = user_call),
+      fisher = htest_fisher(y, x, v, effect_size, ci, ..., call = user_call),
+      kruskal = htest_kruskal(y, x, groups, v, effect_size, ci, ..., call = user_call),
+      oneway = htest_oneway(y, x, groups, v, var_equal, effect_size, ci, ..., call = user_call),
+      friedman = htest_friedman(y, x, data[[block]], groups, v, block, effect_size, ci, ..., call = user_call)
     )
     row$Parameter <- name_formatter(v)
     row
@@ -835,7 +840,7 @@ htest_pair_labels <- function(pair_labels, pairs, formatter) {
 #'   otherwise exactly two
 #' @keywords internal
 #' @noRd
-htest_groups <- function(g, name, several = FALSE) {
+htest_groups <- function(g, name, several = FALSE, call = rlang::caller_env()) {
   if (is.factor(g)) {
     groups <- levels(droplevels(g[!is.na(g)]))
   } else {
@@ -844,16 +849,20 @@ htest_groups <- function(g, name, several = FALSE) {
   if (several) {
     if (length(groups) < 2) {
       cli::cli_abort(
-        "The grouping variable {.var {name}} must have at least 2 groups, not {length(groups)}."
+        "The grouping variable {.var {name}} must have at least 2 groups, not {length(groups)}.",
+        call = call
       )
     }
     return(groups)
   }
   if (length(groups) != 2) {
-    cli::cli_abort(c(
-      "The grouping variable {.var {name}} must have exactly 2 groups, not {length(groups)}.",
-      i = "For more than two groups, use {.code test = \"oneway\"} or {.code test = \"kruskal\"}, or {.fn apa_anova}."
-    ))
+    cli::cli_abort(
+      c(
+        "The grouping variable {.var {name}} must have exactly 2 groups, not {length(groups)}.",
+        i = "For more than two groups, use {.code test = \"oneway\"} or {.code test = \"kruskal\"}, or {.fn apa_anova}."
+      ),
+      call = call
+    )
   }
   groups
 }
@@ -949,8 +958,8 @@ htest_row <- function(row, test_result) {
 
 #' @keywords internal
 #' @noRd
-htest_t <- function(y, x, groups, name, var_equal, mu, effect_size, ci, ...) {
-  check_numeric_outcome(y, name, "t")
+htest_t <- function(y, x, groups, name, var_equal, mu, effect_size, ci, ..., call = rlang::caller_env()) {
+  check_numeric_outcome(y, name, "t", call = call)
   es_fun <- switch(
     effect_size,
     cohens_d = effectsize::cohens_d,
@@ -995,8 +1004,8 @@ htest_t <- function(y, x, groups, name, var_equal, mu, effect_size, ci, ...) {
 
 #' @keywords internal
 #' @noRd
-htest_wilcoxon <- function(y, x, groups, name, mu, effect_size, ci, ...) {
-  check_numeric_outcome(y, name, "wilcoxon")
+htest_wilcoxon <- function(y, x, groups, name, mu, effect_size, ci, ..., call = rlang::caller_env()) {
+  check_numeric_outcome(y, name, "wilcoxon", call = call)
   if (is.null(x)) {
     y <- y[!is.na(y)]
     wt <- stats::wilcox.test(y, mu = mu, ...)
@@ -1026,17 +1035,17 @@ htest_wilcoxon <- function(y, x, groups, name, mu, effect_size, ci, ...) {
 #' Complete pairs of two paired variables
 #' @keywords internal
 #' @noRd
-htest_pairs <- function(y1, y2, vars, test) {
-  check_numeric_outcome(y1, vars[1], test)
-  check_numeric_outcome(y2, vars[2], test)
+htest_pairs <- function(y1, y2, vars, test, call = rlang::caller_env()) {
+  check_numeric_outcome(y1, vars[1], test, call = call)
+  check_numeric_outcome(y2, vars[2], test, call = call)
   ok <- !is.na(y1) & !is.na(y2)
   list(y1[ok], y2[ok])
 }
 
 #' @keywords internal
 #' @noRd
-htest_t_paired <- function(y1, y2, vars, mu, effect_size, ci, ...) {
-  xy <- htest_pairs(y1, y2, vars, "t")
+htest_t_paired <- function(y1, y2, vars, mu, effect_size, ci, ..., call = rlang::caller_env()) {
+  xy <- htest_pairs(y1, y2, vars, "t", call = call)
   tt <- stats::t.test(xy[[1]], xy[[2]], paired = TRUE, mu = mu, conf.level = ci, ...)
   row <- tibble::tibble(
     M_1 = mean(xy[[1]]),
@@ -1066,8 +1075,8 @@ htest_t_paired <- function(y1, y2, vars, mu, effect_size, ci, ...) {
 
 #' @keywords internal
 #' @noRd
-htest_wilcoxon_paired <- function(y1, y2, vars, mu, effect_size, ci, ...) {
-  xy <- htest_pairs(y1, y2, vars, "wilcoxon")
+htest_wilcoxon_paired <- function(y1, y2, vars, mu, effect_size, ci, ..., call = rlang::caller_env()) {
+  xy <- htest_pairs(y1, y2, vars, "wilcoxon", call = call)
   wt <- stats::wilcox.test(xy[[1]], xy[[2]], paired = TRUE, mu = mu, ...)
   row <- tibble::tibble(
     Mdn_1 = stats::median(xy[[1]]),
@@ -1091,8 +1100,8 @@ htest_wilcoxon_paired <- function(y1, y2, vars, mu, effect_size, ci, ...) {
 
 #' @keywords internal
 #' @noRd
-htest_cor <- function(y, x, name, method, ci, ...) {
-  check_numeric_outcome(y, name, "cor")
+htest_cor <- function(y, x, name, method, ci, ..., call = rlang::caller_env()) {
+  check_numeric_outcome(y, name, "cor", call = call)
   ok <- !is.na(y) & !is.na(x)
   ct <- stats::cor.test(y[ok], x[ok], method = method, conf.level = ci, ...)
   est_col <- switch(method, pearson = "r", spearman = "rho", kendall = "tau")
@@ -1112,8 +1121,8 @@ htest_cor <- function(y, x, name, method, ci, ...) {
 
 #' @keywords internal
 #' @noRd
-htest_chisq <- function(y, x, name, effect_size, ci, ...) {
-  tab <- htest_table(y, x, name)
+htest_chisq <- function(y, x, name, effect_size, ci, ..., call = rlang::caller_env()) {
+  tab <- htest_table(y, x, name, call = call)
   ch <- stats::chisq.test(tab, ...)
   row <- tibble::tibble(
     N = sum(tab),
@@ -1124,7 +1133,8 @@ htest_chisq <- function(y, x, name, effect_size, ci, ...) {
   if (effect_size != "none") {
     if (effect_size == "phi" && !all(dim(tab) == 2)) {
       cli::cli_abort(
-        "{.code effect_size = \"phi\"} needs 2 {cli::symbol$times} 2 tables, but {.var {name}} has a {nrow(tab)} {cli::symbol$times} {ncol(tab)} table. Use {.val cramers_v} instead."
+        "{.code effect_size = \"phi\"} needs 2 {cli::symbol$times} 2 tables, but {.var {name}} has a {nrow(tab)} {cli::symbol$times} {ncol(tab)} table. Use {.val cramers_v} instead.",
+        call = call
       )
     }
     es <- switch(
@@ -1141,13 +1151,14 @@ htest_chisq <- function(y, x, name, effect_size, ci, ...) {
 #' Table of two categorical variables, with unobserved categories dropped
 #' @keywords internal
 #' @noRd
-htest_table <- function(y, x, name) {
+htest_table <- function(y, x, name, call = rlang::caller_env()) {
   ok <- !is.na(y) & !is.na(x)
   tab <- table(y[ok], x[ok])
   tab <- tab[rowSums(tab) > 0, colSums(tab) > 0, drop = FALSE]
   if (any(dim(tab) < 2)) {
     cli::cli_abort(
-      "{.var {name}} and the variable it is tested with each need at least 2 observed values."
+      "{.var {name}} and the variable it is tested with each need at least 2 observed values.",
+      call = call
     )
   }
   tab
@@ -1156,8 +1167,8 @@ htest_table <- function(y, x, name) {
 #' Fisher's exact test of independence
 #' @keywords internal
 #' @noRd
-htest_fisher <- function(y, x, name, effect_size, ci, ...) {
-  tab <- htest_table(y, x, name)
+htest_fisher <- function(y, x, name, effect_size, ci, ..., call = rlang::caller_env()) {
+  tab <- htest_table(y, x, name, call = call)
   args <- list(...)
   if (is.null(args$workspace) && !all(dim(tab) == 2)) {
     args$workspace <- 2e7
@@ -1167,7 +1178,8 @@ htest_fisher <- function(y, x, name, effect_size, ci, ...) {
   if (effect_size != "none") {
     if (effect_size %in% c("phi", "oddsratio") && !all(dim(tab) == 2)) {
       cli::cli_abort(
-        "{.code effect_size = \"{effect_size}\"} needs 2 {cli::symbol$times} 2 tables, but {.var {name}} has a {nrow(tab)} {cli::symbol$times} {ncol(tab)} table. Use {.val cramers_v} instead."
+        "{.code effect_size = \"{effect_size}\"} needs 2 {cli::symbol$times} 2 tables, but {.var {name}} has a {nrow(tab)} {cli::symbol$times} {ncol(tab)} table. Use {.val cramers_v} instead.",
+        call = call
       )
     }
     es <- switch(
@@ -1184,14 +1196,15 @@ htest_fisher <- function(y, x, name, effect_size, ci, ...) {
 #' McNemar's test of two paired categorical variables
 #' @keywords internal
 #' @noRd
-htest_mcnemar <- function(y1, y2, vars, effect_size, ci, ...) {
+htest_mcnemar <- function(y1, y2, vars, effect_size, ci, ..., call = rlang::caller_env()) {
   ok <- !is.na(y1) & !is.na(y2)
   # Both variables get every category, so the table of pairs is square
   categories <- function(v) if (is.factor(v)) levels(droplevels(v)) else sort(unique(v))
   lv <- unique(c(categories(y1[ok]), categories(y2[ok])))
   if (length(lv) < 2) {
     cli::cli_abort(
-      "{.var {vars[1]}} and {.var {vars[2]}} need at least 2 observed categories."
+      "{.var {vars[1]}} and {.var {vars[2]}} need at least 2 observed categories.",
+      call = call
     )
   }
   tab <- table(
@@ -1215,8 +1228,8 @@ htest_mcnemar <- function(y1, y2, vars, effect_size, ci, ...) {
 #' Kruskal-Wallis test of several groups, with a rank effect size
 #' @keywords internal
 #' @noRd
-htest_kruskal <- function(y, x, groups, name, effect_size, ci, ...) {
-  check_numeric_outcome(y, name, "kruskal")
+htest_kruskal <- function(y, x, groups, name, effect_size, ci, ..., call = rlang::caller_env()) {
+  check_numeric_outcome(y, name, "kruskal", call = call)
   ys <- htest_split(y, x, groups)
   yg <- htest_stacked_groups(ys)
   kt <- stats::kruskal.test(yg$y, yg$g, ...)
@@ -1242,8 +1255,8 @@ htest_kruskal <- function(y, x, groups, name, effect_size, ci, ...) {
 #' var_equal), with an effect size from F
 #' @keywords internal
 #' @noRd
-htest_oneway <- function(y, x, groups, name, var_equal, effect_size, ci, ...) {
-  check_numeric_outcome(y, name, "oneway")
+htest_oneway <- function(y, x, groups, name, var_equal, effect_size, ci, ..., call = rlang::caller_env()) {
+  check_numeric_outcome(y, name, "oneway", call = call)
   ys <- htest_split(y, x, groups)
   yg <- htest_stacked_groups(ys)
   ot <- stats::oneway.test(
@@ -1294,23 +1307,27 @@ htest_oneway_es <- function(f, df, df_error, effect_size, ci) {
 #' @param condition,block the conditions and blocks (e.g., participants)
 #' @keywords internal
 #' @noRd
-htest_friedman <- function(y, condition, block, groups, name, block_name, effect_size, ci, ...) {
-  check_numeric_outcome(y, name, "friedman")
+htest_friedman <- function(y, condition, block, groups, name, block_name, effect_size, ci, ..., call = rlang::caller_env()) {
+  check_numeric_outcome(y, name, "friedman", call = call)
   ok <- !is.na(y) & !is.na(condition) & !is.na(block)
   y <- y[ok]
   condition <- as.character(condition[ok])
   block <- as.character(block[ok])
   if (anyDuplicated(data.frame(condition, block))) {
-    cli::cli_abort(c(
-      "{.var {name}} has more than one value for some combinations of {.var {block_name}} and condition.",
-      i = "Friedman tests need one row per block and condition. Average repeated values first."
-    ))
+    cli::cli_abort(
+      c(
+        "{.var {name}} has more than one value for some combinations of {.var {block_name}} and condition.",
+        i = "Friedman tests need one row per block and condition. Average repeated values first."
+      ),
+      call = call
+    )
   }
   complete <- names(which(table(block) == length(groups)))
   keep <- block %in% complete
   if (length(complete) < 2) {
     cli::cli_abort(
-      "{.var {name}} needs at least 2 levels of {.var {block_name}} observed in every condition."
+      "{.var {name}} needs at least 2 levels of {.var {block_name}} observed in every condition.",
+      call = call
     )
   }
   y <- y[keep]
@@ -1333,10 +1350,11 @@ htest_friedman <- function(y, condition, block, groups, name, block_name, effect
 
 #' @keywords internal
 #' @noRd
-check_numeric_outcome <- function(y, name, test) {
+check_numeric_outcome <- function(y, name, test, call = rlang::caller_env()) {
   if (!is.numeric(y)) {
     cli::cli_abort(
-      "{.code test = \"{test}\"} needs a numeric outcome, but {.var {name}} is {.obj_type_friendly {y}}."
+      "{.code test = \"{test}\"} needs a numeric outcome, but {.var {name}} is {.obj_type_friendly {y}}.",
+      call = call
     )
   }
 }

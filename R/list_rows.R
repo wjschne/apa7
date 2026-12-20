@@ -443,6 +443,17 @@ test_rows <- function(tests, models, test) {
   tibble::tibble(Model = models, label = label, value = value)[keep, , drop = FALSE]
 }
 
+#' Does a model absorb fixed effects? (fixest, and estimatr's lm_robust)
+#'
+#' The first model of a list of such models is tested against a model with
+#' only the fixed effects, which the note says.
+#' @keywords internal
+#' @noRd
+has_absorbed_fixed_effects <- function(m) {
+  (inherits(m, "fixest") && length(m$fixef_vars) > 0) ||
+    (inherits(m, "lm_robust") && isTRUE(m$fes))
+}
+
 #' Note definition of the test rows
 #' @keywords internal
 #' @noRd

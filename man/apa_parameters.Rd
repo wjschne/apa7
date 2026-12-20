@@ -189,6 +189,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  ci = 0.95,
   ...,
   labels = NULL
 )
@@ -727,6 +728,14 @@ and hurdle models (\code{pscl::zeroinfl}, \code{pscl::hurdle}).}
 
 \item{thresholds}{for ordinal models, if \code{TRUE} (default), threshold (cutpoint) rows are displayed below the predictors. For \code{lavaan} models, if \code{TRUE}, a section for the thresholds of ordinal indicators is added (\code{FALSE} by default).}
 
+\item{ci}{for quantile regression (\code{quantreg::rq}), \code{lavaan},
+generalized estimating equation (\code{geepack::geeglm}), robust linear
+(\code{estimatr::lm_robust}), survey-weighted ordinal (\code{survey::svyolr}), and
+pooled (\code{mice}: \code{mira} and \code{mipo}) models, the confidence level of the intervals shown when \code{predictor_parameters}
+includes \code{"CI"} (default .95). For \code{mediation} objects, the level is set
+by \code{conf.level} in \code{mediation::mediate()}. For other models, pass \code{ci} in
+\code{...} to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
+
 \item{stage}{for instrumental-variable models (\code{ivreg}, and \code{fixest}
 models with instruments), which regressions to show: \code{"second"}
 (default), the model's estimates, or \code{"first"}, the first-stage
@@ -736,13 +745,6 @@ other predictors.}
 \item{terms}{for generalized additive models (\code{mgcv::gam}), which terms to
 show: \code{"all"} (default) for the parametric terms and the smooth terms
 under their own headings, \code{"parametric"}, or \code{"smooth"}}
-
-\item{ci}{for quantile regression (\code{quantreg::rq}), \code{lavaan},
-generalized estimating equation (\code{geepack::geeglm}), survey-weighted
-ordinal (\code{survey::svyolr}), and pooled (\code{mice}: \code{mira} and \code{mipo}) models, the confidence level of the intervals shown when \code{predictor_parameters}
-includes \code{"CI"} (default .95). For \code{mediation} objects, the level is set
-by \code{conf.level} in \code{mediation::mediate()}. For other models, pass \code{ci} in
-\code{...} to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
 
 \item{correlation_rows}{for generalized estimating equations
 (\code{geepack::geeglm}), whether the estimated parameters of the working
@@ -908,7 +910,7 @@ For linear models with robust standard errors fit with
 \code{estimatr::lm_robust()}, the table shows the coefficients with the
 standard errors, degrees of freedom, and \emph{p}-values that estimatr
 computed, and confidence intervals at the level of \code{ci} (\code{0.95} by
-default, passed in \code{...}). The type of standard errors is set when
+default). The type of standard errors is set when
 fitting the model (\code{se_type}), so \code{vcov} is ignored. With clustered
 standard errors of type CR2 (estimatr's default for clustered data), each
 coefficient's \emph{t} test has its own Bell-McCaffrey degrees of freedom, so

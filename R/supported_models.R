@@ -115,10 +115,12 @@ apa_supported_models <- function() {
 #' @noRd
 model_class_limits <- list(
   apa_parameters = c(
-    vglm = "Only models with the `VGAM::tobit()` family."
+    censReg = "Not panel (random-effects) models, and not lists of models.",
+    vglm = "Only models with the `VGAM::tobit()` family and a constant standard deviation, and not lists of models."
   ),
   apa_performance = c(
-    vglm = "Only models with the `VGAM::tobit()` family."
+    censReg = "Not panel (random-effects) models, and not lists of models.",
+    vglm = "Only models with the `VGAM::tobit()` family and a constant standard deviation, and not lists of models."
   ),
   apa_anova = c(
     glm = "Not supported: Generalized linear models have no F tests. Use `apa_parameters()` or `apa_performance_comparison()`.",

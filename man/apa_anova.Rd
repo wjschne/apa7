@@ -227,7 +227,7 @@ apa_anova(
 
 \item{anova_parameters}{columns to display. \code{"Effect_Size"} stands for whichever effect size \code{effect_size}, \code{partial}, and \code{generalized} select, and \code{"CI"} adds its confidence interval as [\emph{LL}, \emph{UL}]. Columns not in the ANOVA table are silently dropped.}
 
-\item{effect_size}{effect size to display: \code{"eta"} (\eqn{\eta^2}{eta^2}, default), \code{"omega"} (\eqn{\omega^2}{omega^2}), or \code{"epsilon"} (\eqn{\epsilon^2}{epsilon^2}). If \code{NULL}, no effect size is computed.}
+\item{effect_size}{effect size to display: \code{"eta"} (\eqn{\eta^2}{eta^2}, default), \code{"omega"} (\eqn{\omega^2}{omega^2}), or \code{"epsilon"} (\eqn{\epsilon^2}{epsilon^2}). If \code{NULL}, no effect size is computed. For linear mixed models (from lme4, lmerTest, or \code{afex::mixed()}), the default is \code{NULL}, and partial effect sizes are computed from \emph{F} and its degrees of freedom on request; survey-weighted models have none.}
 
 \item{partial}{if \code{TRUE} (default), partial effect sizes (e.g., \eqn{\eta^2_p}{eta^2_p}) are displayed. For one-way designs, partial and non-partial effect sizes are the same.}
 

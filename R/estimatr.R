@@ -5,7 +5,7 @@
 #' `estimatr::lm_robust()`, the table shows the coefficients with the
 #' standard errors, degrees of freedom, and *p*-values that estimatr
 #' computed, and confidence intervals at the level of `ci` (`0.95` by
-#' default, passed in `...`). The type of standard errors is set when
+#' default). The type of standard errors is set when
 #' fitting the model (`se_type`), so `vcov` is ignored. With clustered
 #' standard errors of type CR2 (estimatr's default for clustered data), each
 #' coefficient's *t* test has its own Bell-McCaffrey degrees of freedom, so
@@ -37,6 +37,7 @@ apa_parameters.lm_robust <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  ci = .95,
   ...,
   labels = NULL
 ) {
@@ -52,7 +53,6 @@ apa_parameters.lm_robust <- function(
       i = "Set the type of standard errors when fitting the model (e.g., {.code estimatr::lm_robust(se_type = \"HC3\")})."
     ))
   }
-  ci <- dots$ci %||% 0.95
 
   d_b <- lm_robust_parameters(fit, ci)
   pretty <- parameters::format_parameters(fit)

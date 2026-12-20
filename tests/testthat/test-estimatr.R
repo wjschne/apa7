@@ -138,6 +138,14 @@ test_that("lists of lm_robust models test the change with robust Wald F tests", 
   rows_h <- strip(apa_parameters(list(h1, h2))$Variable)
   expect_true("*F*(1, 29)" %in% rows_h)
 
+  # With the same absorbed fixed effects, the first model is tested against a
+  # model with only the fixed effects, and the note says so
+  a1 <- estimatr::lm_robust(mpg ~ wt, data = d, fixed_effects = ~cyl)
+  a2 <- estimatr::lm_robust(mpg ~ wt + hp, data = d, fixed_effects = ~cyl)
+  note_fe <- apa_note(apa_parameters(list(a1, a2)))
+  expect_match(note_fe, "from a model with only the fixed effects", fixed = TRUE)
+  expect_no_match(note_fe, "from a model with only a constant", fixed = TRUE)
+
   # Models with different fixed effects are not tested
   f1 <- estimatr::lm_robust(mpg ~ wt, data = d, fixed_effects = ~cyl)
   f2 <- estimatr::lm_robust(mpg ~ wt + hp, data = d, fixed_effects = ~gear)
