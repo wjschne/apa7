@@ -40,8 +40,9 @@ test_that("Bayesian tables show posterior medians, credible intervals, and pd", 
   mp <- parameters::model_parameters(fit, centrality = "median", ci_method = "eti", test = "pd")
   num <- function(x) as.numeric(sub("−", "-", gsub("[\\h\\v]", "", x, perl = TRUE)))
   expect_equal(num(tbl[["*Mdn*"]]), round(mp$Median, 2))
-  # pd has three decimals and no leading zero
-  expect_match(tbl[["*pd*"]][3], "^[\\h\\v]*\\.\\d{3}$", perl = TRUE)
+  # pd has three decimals and no leading zero; it is 1.000 when every draw
+  # has the same sign, which depends on the platform's random draws
+  expect_match(tbl[["*pd*"]][3], "^[\\h\\v]*(\\.\\d{3}|1\\.000)$", perl = TRUE)
   more <- apa_parameters(
     fit,
     predictor_parameters = c("Parameter", "Median", "CI", "pd", "ROPE_Percentage", "Rhat", "ESS_tail")
