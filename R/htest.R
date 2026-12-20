@@ -937,7 +937,7 @@ htest_chisq <- function(y, x, name, effect_size, ci, ...) {
       effect_size,
       cramers_v = htest_es(effectsize::cramers_v, tab, adjust = FALSE, ci = ci),
       phi = htest_es(effectsize::phi, tab, adjust = FALSE, ci = ci),
-      cohens_w = htest_es(effectsize::cohens_w, tab, ci = ci)
+      cohens_w = htest_es(effectsize::cohens_w, tab, adjust = FALSE, ci = ci)
     )
     row <- dplyr::bind_cols(row, es[setdiff(colnames(es), "CI")])
   }

@@ -242,7 +242,7 @@ htest_object_row <- function(x, kind, effect_size, ci) {
         }
         htest_es(effectsize::phi, tab, adjust = FALSE, ci = ci)
       },
-      cohens_w = htest_es(effectsize::cohens_w, tab, ci = ci)
+      cohens_w = htest_es(effectsize::cohens_w, tab, adjust = FALSE, ci = ci)
     )
   }
   if ("d" %in% colnames(es)) {

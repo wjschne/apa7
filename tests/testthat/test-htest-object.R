@@ -68,8 +68,11 @@ test_that("lists of correlation and chi-square test objects get one row each", {
   expect_equal(as_num(chi$`Cramér's *V*`), round(v$Cramers_v, 2))
   expect_equal(as_num(chi$`*N*`), 32)
   expect_match(apa_note(chi), "chi-square test of independence", fixed = TRUE)
-  expect_true("*w*" %in% colnames(apa_htest(ch, effect_size = "cohens_w")) ||
-    any(grepl("w", colnames(apa_htest(ch, effect_size = "cohens_w")))))
+  # Unadjusted, as for V and phi (effectsize > 1.0.3 adjusts w by default)
+  w_tbl <- apa_htest(ch, effect_size = "cohens_w")
+  expect_true("Cohen's *w*" %in% colnames(w_tbl))
+  w <- effectsize::cohens_w(tab, adjust = FALSE)
+  expect_equal(as_num(w_tbl$`Cohen's *w*`), round(w$Cohens_w, 2))
   expect_error(apa_htest(ch, effect_size = "phi"), "2 × 2|2 x 2|needs 2")
 })
 
