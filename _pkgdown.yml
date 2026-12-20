@@ -78,6 +78,7 @@ reference:
     contents:
       - apa_note
       - apa_p_star_note
+      - apa_supported_models
       - is_numeric_like
       - str_wrap_equal
       - matrix_display

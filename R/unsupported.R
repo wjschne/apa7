@@ -220,7 +220,7 @@ stop_no_method <- function(fit, generic, call = rlang::caller_env()) {
       if (supported) {
         c(i = "The easystats packages support this model. For a basic table, without an apa7 note: {.code {fallback}}")
       },
-      i = "{.fn {generic}} lists the models it supports in its help ({.code ?{generic}}).",
+      i = "{.fn apa_supported_models} lists the classes apa7 makes tables for.",
       i = "To ask for support, open an issue at {.url https://github.com/wjschne/apa7/issues}."
     ),
     call = call

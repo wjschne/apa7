@@ -112,7 +112,7 @@ Roughly in order of how often they appear in APA-style papers. Models of other c
 
 ## Models supported by parameters
 
-The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 44 that apa7 supports checked. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
+The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 52 that apa7 supports checked (recounted 2026-12-20). A test (`test-supported-models.R`) checks this list against `apa_supported_models()`. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
 
 - [ ] `aareg`
 - [x] `afex_aov`: `apa_anova()`, `apa_parameters()`
@@ -262,7 +262,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `mcp12`
 - [ ] `mcp2`
 - [ ] `med1way`
-- [ ] `mediate`: on hold (2026-11-23)
+- [x] `mediate`: `apa_parameters()` (done 2026-12-03; `medsens` sensitivity analyses too)
 - [x] `merMod`: `apa_parameters()`, `apa_performance()`, `apa_anova()`
 - [ ] `merModList`
 - [ ] `meta_bma`
@@ -378,7 +378,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
   - [ ] Add a step to "Before the next CRAN release": run the tests against the current CRAN versions of these packages, and record their version numbers here.
   - [ ] Keep a list of workarounds for specific easystats versions, each with the version and the test that would show it is fixed: parameters 0.30.0 correlation-matrix input (`apa_n_factors()`), modelbased 0.19.0 omnibus *df* (joint/omnibus tests on hold), effectsize generalized η² CIs (hidden). Recheck them when a new version comes out.
 - [ ] **Decide whether to support rstatix output** (idea, 2026-12-20). List the rstatix functions that psychology papers use most (e.g., `t_test()`, `wilcox_test()`, `anova_test()`, `cor_test()`, `chisq_test()`, and the effect-size functions). For each one, note the class it returns, its columns, and whether it includes effect sizes and CIs. Compare it with what `apa_htest()` (which runs its own tests; decision 2026-11-21) and `apa_anova()` already make. Choose one option and record it with a date: (a) methods for rstatix classes (TAB-9 registration, tests, NEWS), (b) an article showing how to get the same tables with apa7, or (c) no support.
-- [ ] **`apa_supported_models()`** (idea, 2026-12-20), like `insight::supported_models()`. Build it from `checked_model_classes` in `R/unsupported.R` (TAB-9) so it can't get out of step with the code. Return a tibble with one row per class: `class`, the functions that support it (`apa_parameters`, `apa_performance`, ...), and whether it is supported directly or by inheritance. Include the inputs that aren't model classes (`htest`, `anova`/`car::Anova` tables, `psych::fa`/`principal`, `correlation`, `n_factors`) and the classes that are not supported (`unsupported_reasons`).
+- [x] **`apa_supported_models()`** (idea, 2026-12-20; done 2026-12-20: a plain tibble with `class`, `apa_function`, `method`, `supported`, and `note`, recorded in RET-1 and TAB-9; `mediate` was found unchecked in the list of models and checked). Like `insight::supported_models()`. Build it from `checked_model_classes` in `R/unsupported.R` (TAB-9) so it can't get out of step with the code. Return a tibble with one row per class: `class`, the functions that support it (`apa_parameters`, `apa_performance`, ...), and whether it is supported directly or by inheritance. Include the inputs that aren't model classes (`htest`, `anova`/`car::Anova` tables, `psych::fa`/`principal`, `correlation`, `n_factors`) and the classes that are not supported (`unsupported_reasons`).
   - Decide: since it's not a table function, does it return a plain tibble (an exception to RET-1, to be recorded in CONVENTIONS) or an `apa7_tbl`?
   - Add a test that the "Models supported by parameters" checklist in this file matches the function's output, or generate that list from the function.
   - Help page, `_pkgdown.yml`, NEWS (new function).

@@ -155,7 +155,9 @@ vectors are accepted with their names ignored.
 
 **RET-1: Table functions return an `apa7_tbl`.**
 An `apa7_tbl` is a tibble that prints as a tibble in the console and is
-rendered by `apa_flextable()` in knitr and Quarto. A table that needs a
+rendered by `apa_flextable()` in knitr and Quarto. Functions that are not
+table functions and return information (e.g., `apa_supported_models()`)
+return a plain tibble. A table that needs a
 layout of its own records it in an attribute that `apa_flextable()` applies
 (e.g., `apa7_cor_layout` for `apa_cor()`), so that the table still renders
 when it is displayed automatically. *Checked.*
@@ -289,7 +291,12 @@ error and, when the easystats packages support the model, a basic
 fallback. Classes known to get a wrong table stop with their own error
 (`unsupported_reasons`). A new method, or a new class for a method, is
 added to the registry with a test; a test checks that every registered S3
-method has an entry.
+method has an entry. `apa_supported_models()` is built from the registry,
+with `model_class_limits` (registered classes that stop with an error
+pointing to another function, or that are supported only in part) and
+`other_supported_inputs` (objects that are not models, such as `htest`), both
+in `R/supported_models.R`. A table function that takes a new kind of object
+adds it to `other_supported_inputs`.
 *Why:* a model that silently gets another model's table can be reported
 with wrong labels or tests.
 

@@ -670,7 +670,8 @@ additive (\code{mgcv::gam}, \code{mgcv::bam}), structural equation (\code{lavaan
 meta-analysis (\code{metafor::rma}), multinomial (\code{nnet::multinom}),
 zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
 (\code{betareg::betareg}), quantile (\code{quantreg::rq}), robust (\code{MASS::rlm},
-\code{robustbase::lmrob}), survival (\code{survival::coxph}, \code{survival::survreg}),
+\code{robustbase::lmrob}), linear with robust standard errors
+(\code{estimatr::lm_robust}), survival (\code{survival::coxph}, \code{survival::survreg}),
 Tobit (\code{AER::tobit}, \code{censReg::censReg}, \code{VGAM::vglm} with the
 \code{VGAM::tobit} family),
 ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
@@ -829,6 +830,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{coxph}, \code{survreg} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{tobit} \tab Nagelkerke's \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr
+   \code{lm_robust} \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab robust Wald \emph{F} of the added coefficients \tab  \cr
    \code{rlm} \tab robust residual scale \tab none \tab  \cr
    \code{rq} \tab \emph{R}^1^ \tab Wald \emph{F} of the added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}) \tab \emph{AIC} \cr
    GEE (\code{geeglm}) \tab QIC \tab Wald \eqn{\chi^2}{chi^2} of the added terms \tab  \cr
