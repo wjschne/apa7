@@ -20,6 +20,7 @@ test_that("robust regression tables have no standardized coefficients", {
 })
 
 test_that("the note names the estimator, the weights, and the down-weighted cases", {
+  skip_on_cran()
   note <- apa_note(apa_parameters(mm))
   expect_match(note, "MM-estimation with bisquare weights (Yohai, 1987).", fixed = TRUE)
   expect_match(note, "Standard errors are robust estimates.", fixed = TRUE)

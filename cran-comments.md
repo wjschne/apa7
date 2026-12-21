@@ -1,3 +1,11 @@
+## Resubmission
+
+This is a resubmission. The incoming check on r-devel-windows-x86_64 gave
+the note "Overall checktime 11 min > 10 min", mostly from the tests
+(406 s). Tests that take more than about a second (model fits and
+rendered tables) now call `skip_on_cran()`, which halves the test time on CRAN
+(348 s to 177 s locally). They still run locally and on GitHub Actions.
+
 ## Submission
 
 This is an update of apa7 from 0.3.0 to 0.4.0. It adds APA-style tables for

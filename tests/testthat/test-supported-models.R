@@ -8,6 +8,7 @@ test_that("apa_supported_models() returns a tibble with one row per class and fu
 })
 
 test_that("apa_supported_models() lists every registered class (TAB-9)", {
+  skip_on_cran()
   m <- apa_supported_models()
   for (generic in names(checked_model_classes)) {
     for (method in names(checked_model_classes[[generic]])) {

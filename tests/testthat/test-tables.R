@@ -4,6 +4,7 @@ library(testthat)
 # apa_cor ----
 
 test_that("apa_cor returns an apa7_tbl with a note record", {
+  skip_on_cran()
   result <- apa_cor(
     mtcars[, c("mpg", "am", "gear")],
     keep_empty_star_columns = FALSE
@@ -14,6 +15,7 @@ test_that("apa_cor returns an apa7_tbl with a note record", {
 })
 
 test_that("apa_cor's flextable arguments still work, with a warning", {
+  skip_on_cran()
   d <- mtcars[, c("mpg", "am", "gear")]
   withr::local_options(rlib_warning_verbosity = "verbose")
   expect_warning(ft <- apa_cor(d, note = "My note"), "deprecated")
@@ -94,6 +96,7 @@ test_that("apa_parameters.lm returns a tibble-like object", {
 })
 
 test_that("apa_parameters.glm reports odds ratios and z for logistic models", {
+  skip_on_cran()
   fit <- suppressWarnings(
     glm(am ~ wt + hp, data = mtcars, family = binomial)
   )
@@ -228,6 +231,7 @@ test_that("apa_performance.glm uses a labeled pseudo-R2", {
 })
 
 test_that("apa_performance_comparison uses LRT for fixed-dispersion GLMs", {
+  skip_on_cran()
   skip_if_not_installed("MASS")
   fits <- suppressWarnings(list(
     glm(am ~ wt, data = mtcars, family = binomial),
@@ -278,6 +282,7 @@ test_that("apa_performance_comparison uses F for estimated-dispersion GLMs", {
 })
 
 test_that("apa_flextable handles Model as the row title column", {
+  skip_on_cran()
   d <- tibble::tibble(
     Model = paste("Model", c(1, 1, 2, 2, 2)),
     Predictor = c("Constant", "SES", "Constant", "SES", "Age"),
@@ -330,6 +335,7 @@ test_that("apa_parameters.polr reports ORs, z tests, and thresholds", {
 })
 
 test_that("apa_parameters.clm matches apa_parameters.polr", {
+  skip_on_cran()
   skip_if_not_installed("MASS")
   skip_if_not_installed("ordinal")
   skip_if_not_installed("carData")
@@ -390,6 +396,7 @@ test_that("named lists label models by name", {
 # mixed models ----
 
 test_that("apa_parameters.merMod shows fixed and random effects", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("pbkrtest")
   fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
@@ -510,6 +517,7 @@ test_that("mixed-model fit and comparisons", {
 strip_spaces <- function(x) gsub("[[:space:]     ]", "", x)
 
 test_that("performance_layout\ =\ 'rows' puts R2 and its change below each model", {
+  skip_on_cran()
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + hp, data = mtcars)
   m3 <- lm(mpg ~ wt + hp + qsec, data = mtcars)
@@ -595,6 +603,7 @@ test_that("apa_parameters does not show confidence intervals by default", {
 })
 
 test_that("apa_parameters.lm shows confidence intervals", {
+  skip_on_cran()
   fit <- lm(mpg ~ cyl + wt, data = mtcars)
   result <- apa_parameters(fit, predictor_parameters = lm_ci_parameters)
   expect_equal(
@@ -710,6 +719,7 @@ test_that("apa_parameters.glm passes vcov to model_parameters (robust SEs)", {
 })
 
 test_that("ordinal models show Wald CIs, with blank exponentiated CIs for thresholds", {
+  skip_on_cran()
   skip_if_not_installed("MASS")
   skip_if_not_installed("ordinal")
   skip_if_not_installed("carData")
@@ -822,6 +832,7 @@ test_that("apa tables have class apa7_tbl and remain tibbles", {
 })
 
 test_that("apa7.print option controls knit_print and print", {
+  skip_on_cran()
   d <- apa_parameters(lm(mpg ~ cyl + wt, data = mtcars))
 
   withr::with_options(list(apa7.print = "auto"), {
@@ -951,6 +962,7 @@ test_that("apa_flextable", {
 })
 
 test_that("deprecation warning", {
+  skip_on_cran()
   expect_no_error(
     data.frame(x_n = 3, x_mean = 4, y_n = 5, y_mean = 6, z_n = 4, z_mean = 4) |>
       apa_flextable()
@@ -1014,6 +1026,7 @@ test_that("apa_cor centers every summary column", {
 })
 
 test_that("random effects can be shown as variances and covariances", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("pbkrtest")
   fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
@@ -1073,6 +1086,7 @@ test_that("variance-scale nlme residual structures are squared or doubled", {
 })
 
 test_that("each cluster gets a subheading; nested clusters are spelled out", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   set.seed(1)
   d <- data.frame(
@@ -1128,6 +1142,7 @@ test_that("apa_cor() tables fill the table width, with inches still accepted", {
 })
 
 test_that("backticked variable names give no insight warning and the same results", {
+  skip_on_cran()
   d <- na.omit(psych::sat.act)
   d_bt <- d
   names(d_bt)[names(d_bt) %in% c("SATV", "SATQ")] <- c("SAT-V", "SAT-Q")
@@ -1193,6 +1208,7 @@ test_that("apa_performance_comparison() stars several columns", {
 })
 
 test_that("header_align_vertical aligns the header of every table", {
+  skip_on_cran()
   d <- data.frame(Group = "A", `Model 1_b` = 1, `Model 1_SE` = 2, check.names = FALSE)
   for (va in c("top", "middle", "bottom")) {
     ft <- apa_flextable(d, header_align_vertical = va)
@@ -1201,6 +1217,7 @@ test_that("header_align_vertical aligns the header of every table", {
 })
 
 test_that("apa_flextable adds the note of a list of models", {
+  skip_on_cran()
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + hp, data = mtcars)
   tbl <- apa_parameters(list(m1, m2))

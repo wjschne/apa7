@@ -9,6 +9,7 @@ star_data <- function() {
 }
 
 test_that("fixest tables name the fixed effects and the clustering in the note", {
+  skip_on_cran()
   skip_if_not_installed("fixest")
   skip_if_not_installed("AER")
   d <- star_data()
@@ -90,6 +91,7 @@ test_that("fixest IV models are described and tested like ivreg models", {
 })
 
 test_that("fixest models are compared with Wald F tests from fixest::wald()", {
+  skip_on_cran()
   skip_if_not_installed("fixest")
   skip_if_not_installed("AER")
   d <- star_data()
@@ -141,6 +143,7 @@ test_that("stage = 'first' shows fixest's first stage, with its fixed effects an
 })
 
 test_that("fixest_multi objects become lists of models named for what differs", {
+  skip_on_cran()
   skip_if_not_installed("fixest")
   skip_if_not_installed("AER")
   d <- star_data()

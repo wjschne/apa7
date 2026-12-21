@@ -14,6 +14,7 @@ gam_data <- function() {
 }
 
 test_that("GAMs get parametric and smooth terms under headings", {
+  skip_on_cran()
   d <- gam_data()
   fit <- mgcv::gam(y ~ g + s(x0) + te(x2, x3), data = d, method = "REML")
   s <- summary(fit)
@@ -75,6 +76,7 @@ test_that("apa_performance gives the adjusted R2 and the deviance explained", {
 })
 
 test_that("lists of GAMs are compared by R2 and AIC, without tests or stars", {
+  skip_on_cran()
   d <- gam_data()
   g1 <- mgcv::gam(y ~ s(x0), data = d, method = "ML")
   g2 <- mgcv::gam(y ~ s(x0) + s(x1), data = d, method = "ML")

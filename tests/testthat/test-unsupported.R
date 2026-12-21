@@ -45,6 +45,7 @@ test_that("models that inherit a method not checked for them get a warning", {
 })
 
 test_that("objects without a table method get a clear error", {
+  skip_on_cran()
   expect_error(
     apa_parameters(structure(list(), class = "notamodel")),
     "has no table for objects of class <notamodel>"

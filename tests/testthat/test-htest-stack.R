@@ -34,6 +34,7 @@ test_that("a list of formulas gives one row per test, in order, with a shared la
 })
 
 test_that("stacked values are those of the single-kind tables", {
+  skip_on_cran()
   strip <- function(x) gsub("[\\h\\v]", "", x, perl = TRUE)
   tbl <- stack_formulas()
   t_tbl <- apa_htest(d_stack, mpg + wt ~ am)
@@ -89,6 +90,7 @@ test_that("unnamed formulas use test, and bad lists give clear errors", {
 })
 
 test_that("htest objects of different kinds give one stacked table", {
+  skip_on_cran()
   tests <- list(
     Weight = t.test(wt ~ am, data = d_stack),
     Engine = chisq.test(table(d_stack$vs, d_stack$am)),
@@ -104,6 +106,7 @@ test_that("htest objects of different kinds give one stacked table", {
 })
 
 test_that("the stacked table's interval comes from its column format, and bold applies", {
+  skip_on_cran()
   cf <- column_formats()
   cf$CI@header <- "{round(ci * 100)}% interval"
   cf$CI@abbreviation <- c(interval = "compatibility interval")

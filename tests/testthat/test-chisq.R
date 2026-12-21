@@ -104,12 +104,14 @@ test_that("labels and format_variable_names name the variables", {
 })
 
 test_that("apa_chisq() is displayed with apa_flextable() and its note", {
+  skip_on_cran()
   ft <- apa_flextable(apa_chisq(d_survey, Exer, by = Sex), note = TRUE)
   expect_s3_class(ft, "flextable")
   expect_equal(nrow(ft$footer$dataset), 1)
 })
 
 test_that("deprecated arguments return a flextable with a warning", {
+  skip_on_cran()
   withr::local_options(rlib_warning_verbosity = "verbose")
   expect_warning(ft <- apa_chisq(d_survey[, c("Sex", "Exer")], note = NA), "deprecated")
   expect_s3_class(ft, "flextable")

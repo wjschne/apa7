@@ -186,6 +186,7 @@ test_that("apa_htest gives clear errors", {
 })
 
 test_that("apa_htest tables render as flextables with group spanners", {
+  skip_on_cran()
   ft <- apa_flextable(apa_htest(d_htest, mpg ~ am), note = TRUE)
   expect_s3_class(ft, "flextable")
   expect_equal(flextable::nrow_part(ft, "header"), 2)
@@ -310,6 +311,7 @@ test_that("Pair() gives clear errors", {
 })
 
 test_that("paired row labels keep 'vs.' in flextables", {
+  skip_on_cran()
   result <- apa_htest(d_paired, Pair(drug1, drug2) ~ 1)
   ft <- apa_flextable(result)
   expect_equal(ft$body$dataset[[1]], "Drug1 vs. Drug2")

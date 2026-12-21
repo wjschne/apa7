@@ -216,6 +216,7 @@ test_that("citation keys are found in Pandoc citations but not e-mail addresses"
 })
 
 test_that("flextables whose notes cite references record the keys", {
+  skip_on_cran()
   ft <- flextable::flextable(head(cars, 2))
   expect_identical(apa7:::add_note_citations(ft, "No citations."), ft)
   cited <- apa7:::add_note_citations(ft, "Holm's method [@holmSimpleSequentiallyRejective1979].")

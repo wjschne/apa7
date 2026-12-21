@@ -129,6 +129,7 @@ test_that("apa_note describes satterthwaite df", {
 })
 
 test_that("apa_note describes lists of models", {
+  skip_on_cran()
   f1 <- lm(mpg ~ wt, data = mtcars)
   f2 <- lm(mpg ~ wt + hp, data = mtcars)
   expect_equal(
@@ -329,6 +330,7 @@ test_that("notes put non-breaking spaces around comparison signs (NOTE-7)", {
 })
 
 test_that("lists of models whose N differs give one N sentence", {
+  skip_on_cran()
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt, data = mtcars[-(1:5), ])
   record <- function(x) attr(x, "apa_note")

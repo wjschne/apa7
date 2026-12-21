@@ -75,6 +75,7 @@ test_that("ARG-2: renamed argument names are not used for new arguments", {
 })
 
 test_that("ARG-2: shared arguments have the shared defaults", {
+  skip_on_cran()
   default_of <- function(f, a) formals(get(f, ns))[[a]]
   for (f in c(exported, table_functions)) {
     a <- arg_names(f)
@@ -115,6 +116,7 @@ test_that("ARG-7: deprecated arguments come after the current ones", {
 })
 
 test_that("ARG-8: argument names are snake_case", {
+  skip_on_cran()
   exceptions <- c("...", ".before", ".data", "launch.browser", "NA_value")
   for (f in c(exported, table_functions)) {
     a <- setdiff(arg_names(f), exceptions)
@@ -188,6 +190,7 @@ test_that("DOC-5: every method cited in a note is in a help page's references", 
 })
 
 test_that("CODE-2: errors, warnings, and messages use cli", {
+  skip_on_cran()
   base_call <- "(^|[^A-Za-z0-9_.:])(stop|warning|message)[(]|rlang::(abort|warn|inform)[(]"
   for (f in ls(ns, all.names = TRUE)) {
     obj <- get(f, ns)

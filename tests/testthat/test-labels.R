@@ -123,6 +123,7 @@ test_that("lists of models pass their labels to each model", {
 })
 
 test_that("labels that contain their variable's name are not labeled twice", {
+  skip_on_cran()
   models <- list(lm(mpg ~ wt, data = mtcars), lm(mpg ~ wt * hp, data = mtcars))
   v <- trimws(apa_parameters(models, labels = c(hp = "Gross hp"))$Variable)
   expect_true(all(c("Gross hp", "Wt × Gross hp") %in% v))
@@ -231,6 +232,7 @@ test_that("apa7_defaults(label_attributes = FALSE) ignores label attributes", {
 # The constant's beta (FMT-10) and apa_htest() names ----
 
 test_that("the constant's beta is blank in linear, generalized linear, and list tables", {
+  skip_on_cran()
   fit <- lm(mpg ~ wt + hp, data = mtcars)
   beta <- apa_parameters(fit)[["&beta;"]]
   expect_equal(trimws(beta[1]), "")
@@ -273,6 +275,7 @@ test_that("labels apply to variables with periods or underscores in their names"
 })
 
 test_that("transformed predictors are labeled as the variable with its transform", {
+  skip_on_cran()
   d <- mtcars
   d$gear <- factor(d$gear)
   fit <- lm(mpg ~ log(hp) + sqrt(disp) + log1p(cyl) + gear + log(hp):gear, data = d)

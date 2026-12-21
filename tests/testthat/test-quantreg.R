@@ -24,6 +24,7 @@ test_that("apa_parameters() makes a coefficient table for quantile regression", 
 })
 
 test_that("the note names the quantile and the standard errors", {
+  skip_on_cran()
   note <- apa_note(apa_parameters(median_fit))
   expect_match(note, "quantile regression (Koenker & Bassett, 1978) of the median of ACT (*&tau;*\u00A0=\u00A0.50)", fixed = TRUE)
   expect_match(note, "Hendricks–Koenker sandwich estimates", fixed = TRUE)
@@ -40,6 +41,7 @@ test_that("the note names the quantile and the standard errors", {
 })
 
 test_that("several quantiles are side by side or in rows", {
+  skip_on_cran()
   wide <- apa_parameters(quartile_fit)
   expect_equal(nrow(wide), 3)
   expect_true(all(c("*&tau;* = .25_*B*", "*&tau;* = .75_*p*") %in% colnames(wide)))

@@ -19,6 +19,7 @@ cars_data <- function() {
 }
 
 test_that("apa_means() shows means, SE, and CI, and says what was held constant", {
+  skip_on_cran()
   fit <- iris_fit()
   result <- apa_means(fit, by = "Species")
   expect_s3_class(result, "apa7_tbl")
@@ -188,6 +189,7 @@ test_that("shortcut moderator values are named, and numeric by defaults to [sd]"
 })
 
 test_that("numeric by defaults to [sd] in means and contrasts; contrasted shortcut values are named", {
+  skip_on_cran()
   d <- mtcars
   d$am <- factor(d$am, labels = c("Auto", "Manual"))
   fit <- lm(mpg ~ am * hp, data = d)
@@ -256,6 +258,7 @@ test_that("by, contrast, and trend take unquoted variable names", {
 })
 
 test_that("by, contrast, and trend are named arguments that can be given by position", {
+  skip_on_cran()
   expect_equal(names(formals(apa_means))[1:3], c("fit", "by", "..."))
   expect_equal(names(formals(apa_contrasts))[1:4], c("fit", "contrast", "by", "..."))
   expect_equal(names(formals(apa_slopes))[1:4], c("fit", "trend", "by", "..."))
@@ -270,6 +273,7 @@ test_that("by, contrast, and trend are named arguments that can be given by posi
 })
 
 test_that("by given as a named list gets shortcut labels", {
+  skip_on_cran()
   d <- cars_data()
   fit <- lm(mpg ~ wt * hp, data = d)
   five <- c("Min (52)", "*Q*~1~ (96)", "*Mdn* (123)", "*Q*~3~ (180)", "Max (335)")
@@ -292,6 +296,7 @@ test_that("by given as a named list gets shortcut labels", {
 })
 
 test_that("apa_contrasts() adds Cohen's d for models with a residual SD", {
+  skip_on_cran()
   fit <- iris_fit()
   result <- apa_contrasts(fit, contrast = "Species")
   mb <- modelbased::estimate_contrasts(fit, contrast = "Species")
@@ -325,6 +330,7 @@ test_that("apa_contrasts() adds Cohen's d for models with a residual SD", {
 })
 
 test_that("Cohen's d is skipped or refused for logistic and mixed models", {
+  skip_on_cran()
   d <- mtcars
   d$cyl <- factor(d$cyl)
   g <- glm(am ~ cyl, data = d, family = binomial)
@@ -344,6 +350,7 @@ test_that("Cohen's d is skipped or refused for logistic and mixed models", {
 })
 
 test_that("variables with non-syntactic names get correct standard errors and keep their names", {
+  skip_on_cran()
   skip_if_not_installed("carData")
   d <- carData::Moore
   d$Authoritarianism <- factor(d$fcategory, levels = c("low", "medium", "high"))

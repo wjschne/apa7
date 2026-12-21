@@ -18,6 +18,7 @@ womenlf <- function() {
 }
 
 test_that("multinomial models get a block of coefficients for each category", {
+  skip_on_cran()
   d <- womenlf()
   fit <- nnet::multinom(partic ~ hincome + children, data = d, trace = FALSE)
   result <- apa_parameters(fit)

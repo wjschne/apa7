@@ -115,6 +115,7 @@ test_that("apa_reliability() checks its arguments", {
 })
 
 test_that("scales and reverse take unquoted names and tidyselect helpers", {
+  skip_on_cran()
   d <- psych::bfi
   quoted <- apa_reliability(d, scales = bfi_scales, reverse = bfi_reverse, item_range = c(1, 6))
   expect_identical(

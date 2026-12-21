@@ -8,6 +8,7 @@ tmb_data <- function() {
 }
 
 test_that("apa_parameters.glmmTMB matches glmer-style tables for one-part models", {
+  skip_on_cran()
   skip_if_not_installed("glmmTMB")
   fit <- glmmTMB::glmmTMB(
     count ~ mined + (1 | site),
@@ -35,6 +36,7 @@ test_that("apa_parameters.glmmTMB matches glmer-style tables for one-part models
 })
 
 test_that("zero-inflation and dispersion parts get headings and notes", {
+  skip_on_cran()
   skip_if_not_installed("glmmTMB")
   fit_zi <- glmmTMB::glmmTMB(
     count ~ mined + (1 | site),

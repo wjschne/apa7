@@ -14,6 +14,7 @@ desc_data <- function() {
 }
 
 test_that("groups get columns with their sizes; continuous and categorical rows", {
+  skip_on_cran()
   d <- desc_data()
   result <- apa_descriptives(d, variables = c("mpg", "hp", "cyl"), by = "am")
   expect_equal(

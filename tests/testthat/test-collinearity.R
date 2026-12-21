@@ -4,6 +4,7 @@ library(testthat)
 unpad <- function(x) gsub("[\u2002-\u200a ]", "", x)
 
 test_that("apa_collinearity shows VIF, its CI, and tolerance", {
+  skip_on_cran()
   fit <- lm(mpg ~ wt + hp + disp + factor(cyl), data = mtcars)
   result <- apa_collinearity(fit)
   expect_s3_class(result, "apa7_tbl")

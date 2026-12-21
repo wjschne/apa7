@@ -94,6 +94,7 @@ test_that("pooled R2 matches mice::pool.r.squared(), and glm analyses give an er
 })
 
 test_that("pooled models are compared with pooled Wald tests (D1)", {
+  skip_on_cran()
   skip_if_not_installed("mice")
   skip_if_not_installed("mitml")
   imp <- mice_imputations()

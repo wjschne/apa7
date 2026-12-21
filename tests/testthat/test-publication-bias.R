@@ -17,6 +17,7 @@ bcg_fit <- function(...) {
 }
 
 test_that("apa_publication_bias shows Egger's test, the rank test, and trim and fill", {
+  skip_on_cran()
   fit <- bcg_fit()
   result <- apa_publication_bias(fit)
   expect_s3_class(result, "apa7_tbl")

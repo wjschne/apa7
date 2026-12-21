@@ -49,6 +49,7 @@ test_that("the note names the variables, the contrast, the intervals, and N", {
 })
 
 test_that("effects that differ by condition are averaged, or shown for each condition", {
+  skip_on_cran()
   med <- med_fits(boot = TRUE, outcome = "logistic")
   tbl <- apa_parameters(med)
   expect_equal(tbl$Variable[1:2], c("Indirect effect", "Direct effect"))
@@ -64,6 +65,7 @@ test_that("effects that differ by condition are averaged, or shown for each cond
 # Sensitivity analysis (mediation::medsens) ----
 
 test_that("sensitivity tables give the values at which each effect would be 0", {
+  skip_on_cran()
   med <- med_fits()
   set.seed(1)
   sens <- mediation::medsens(med, rho.by = 0.1, effect.type = "both", sims = 50)
@@ -84,6 +86,7 @@ test_that("sensitivity tables give the values at which each effect would be 0", 
 })
 
 test_that("sensitivity tables of one effect have one row, and missing values are explained", {
+  skip_on_cran()
   med <- med_fits()
   set.seed(1)
   sens <- mediation::medsens(med, rho.by = 0.1, effect.type = "indirect", sims = 50)
@@ -99,6 +102,7 @@ test_that("sensitivity tables of one effect have one row, and missing values are
 })
 
 test_that("sensitivity tables take their headers and definitions from column formats", {
+  skip_on_cran()
   med <- med_fits()
   set.seed(1)
   sens <- suppressMessages(mediation::medsens(med, rho.by = 0.1, sims = 20))

@@ -193,6 +193,7 @@ test_that("htest objects of several groups give F tests with effect sizes, and r
 })
 
 test_that("tests of several groups stack with other tests, with both df of F", {
+  skip_on_cran()
   set.seed(1)
   result <- apa_htest(
     d_groups,

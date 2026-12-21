@@ -493,6 +493,14 @@ submission. `easystats-dev.yaml` checks the development versions of the
 easystats packages weekly; its failures warn of changes to come, not of
 broken code now.
 
+**TEST-6: Tests that take more than about a second are skipped on CRAN**
+(`skip_on_cran()` as the first line of the test). CRAN wants the whole
+check under 10 minutes, and its Windows machine runs tests more slowly than
+a local machine (0.4.0's tests took 405 s there and were sent back). Local
+`devtools::test()` and GitHub Actions still run every test. A new test that
+fits a model or renders a flextable usually needs the skip; time it with
+`as.data.frame(testthat::test_file(...))$real` after `Sys.unsetenv("NOT_CRAN")`.
+
 **TEST-5: The spelling word list is kept by `spelling::update_wordlist()`**,
 not edited by hand. It adds the words that `tests/spelling.R` would flag,
 removes words the documentation no longer uses, and writes the list in

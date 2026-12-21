@@ -180,6 +180,7 @@ test_that("panel censReg models give an error", {
 })
 
 test_that("apa_parameters() makes tables of VGAM Tobit models", {
+  skip_on_cran()
   skip_if_not_installed("VGAM")
   skip_if_not_installed("AER")
   d <- tobit_data()

@@ -16,6 +16,7 @@ bcg <- function() {
 }
 
 test_that("models without moderators get a row for each study and the pooled estimate", {
+  skip_on_cran()
   d <- bcg()
   fit <- metafor::rma(yi, vi, data = d)
   result <- apa_parameters(fit)
@@ -44,6 +45,7 @@ test_that("models without moderators get a row for each study and the pooled est
 })
 
 test_that("transform, weights, and studies options", {
+  skip_on_cran()
   d <- bcg()
   fit <- metafor::rma(yi, vi, data = d)
   raw <- apa_parameters(fit, transform = FALSE, weights = FALSE)

@@ -16,6 +16,7 @@ note_text <- function(x) {
 }
 
 test_that("apa_anova() gives the F tests of afex::mixed() with Satterthwaite df", {
+  skip_on_cran()
   skip_if_not_installed("afex")
   d <- mixed_data()
   fit <- suppressMessages(afex::mixed(
@@ -173,6 +174,7 @@ test_that("labels and column_formats apply to afex::mixed() tables (TEST-1)", {
 })
 
 test_that("apa_anova() gives likelihood ratio tests of generalized afex::mixed() models", {
+  skip_on_cran()
   skip_if_not_installed("afex")
   d <- mixed_data()
   fit <- suppressMessages(afex::mixed(
@@ -191,6 +193,7 @@ test_that("apa_anova() gives likelihood ratio tests of generalized afex::mixed()
 })
 
 test_that("apa_anova() gives parametric bootstrap tests of afex::mixed()", {
+  skip_on_cran()
   skip_if_not_installed("afex")
   skip_if_not_installed("pbkrtest")
   d <- mixed_data()

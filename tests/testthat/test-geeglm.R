@@ -76,6 +76,7 @@ test_that("GEE performance is QIC, without AIC or R2", {
 })
 
 test_that("lists of GEE models get QIC and Wald tests, not likelihood ratio tests", {
+  skip_on_cran()
   f1 <- gee_fit(resp ~ age)
   f2 <- gee_fit()
   tbl <- apa_parameters(list(f1, f2))

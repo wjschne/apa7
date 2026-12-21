@@ -46,6 +46,7 @@ test_that("ivreg tables have lm columns and name the instruments in the note", {
 })
 
 test_that("apa_performance() of ivreg models gives the tests of the instruments", {
+  skip_on_cran()
   skip_if_not_installed("ivreg")
   m <- iv_models()
   perf <- apa_performance(m$m2)
@@ -83,6 +84,7 @@ test_that("apa_performance() of ivreg models gives the tests of the instruments"
 })
 
 test_that("ivreg models are compared with Wald F tests, not changes in R2", {
+  skip_on_cran()
   skip_if_not_installed("ivreg")
   m <- iv_models()
   cmp <- apa_performance_comparison(m$m1, m$m2)
@@ -131,6 +133,7 @@ test_that("ivreg and fixest models are in the registry of checked classes", {
 })
 
 test_that("stage = 'first' shows each instrumented predictor's first-stage regression", {
+  skip_on_cran()
   skip_if_not_installed("ivreg")
   m <- iv_models()
   tbl <- apa_parameters(m$m2, stage = "first")

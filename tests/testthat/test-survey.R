@@ -240,6 +240,7 @@ test_that("survey-weighted Cox models have hazard ratios and a design note", {
 })
 
 test_that("lists of survey-weighted Cox models have design-based Wald tests", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   skip_if_not_installed("survival")
   design <- svy_pbc()
@@ -267,6 +268,7 @@ test_that("lists of survey-weighted Cox models have design-based Wald tests", {
 })
 
 test_that("lists of non-Gaussian survey-weighted GLMs show a pseudo-R2 without its change", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   d <- svy_designs()
   m1 <- survey::svyglm(sch.wide ~ ell, design = d$strat, family = quasibinomial())

@@ -96,6 +96,7 @@ test_that("apa_loadings variance rows", {
 })
 
 test_that("apa_loadings keeps item text when format_variable_names\ =\ FALSE", {
+  skip_on_cran()
   d <- psych::bfi[1:300, 1:5]
   items <- c(
     "am indifferent to others",
@@ -115,6 +116,7 @@ test_that("apa_loadings keeps item text when format_variable_names\ =\ FALSE", {
 })
 
 test_that("apa_loadings works with psych::principal", {
+  skip_on_cran()
   pc <- psych::principal(Harman74.cor$cov, 3, rotate = "varimax")
   x <- apa_loadings(pc, variance = TRUE)
   expect_s3_class(x, "apa7_tbl")
@@ -130,6 +132,7 @@ test_that("apa_loadings rejects other objects", {
 })
 
 test_that("apa_factor_cor", {
+  skip_on_cran()
   x <- apa_factor_cor(fit_p)
   fc <- colnames(unclass(fit_p$loadings))
   expect_s3_class(x, "apa7_tbl")

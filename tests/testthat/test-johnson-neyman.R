@@ -26,6 +26,7 @@ test_that("Johnson-Neyman boundaries are where the slope's t equals its critical
 })
 
 test_that("apa_slopes() notes give the Johnson-Neyman intervals", {
+  skip_on_cran()
   fit <- lm(mpg ~ wt * hp, data = mtcars)
   note <- apa_note(apa_slopes(fit, trend = wt, by = hp))
   boundary <- sprintf("%.2f", apa7:::johnson_neyman(fit, "wt", "hp")$boundaries)
@@ -58,6 +59,7 @@ test_that("apa_slopes() notes give the Johnson-Neyman intervals", {
 })
 
 test_that("Johnson-Neyman intervals are skipped or refused when they do not apply", {
+  skip_on_cran()
   binary <- lm(mpg ~ wt * am, data = mtcars)
   expect_no_match(apa_note(apa_slopes(binary, trend = wt, by = am)), "Neyman", fixed = TRUE)
   expect_error(apa_slopes(binary, trend = wt, by = am, johnson_neyman = TRUE), "continuous moderator")
@@ -80,6 +82,7 @@ test_that("Johnson-Neyman intervals are skipped or refused when they do not appl
 })
 
 test_that("Johnson-Neyman regions of link-function models are on the link scale", {
+  skip_on_cran()
   set.seed(2)
   d <- data.frame(x = rnorm(400), m = runif(400, 0, 10))
   d$y <- rbinom(400, 1, stats::plogis(-0.5 + 0.1 * d$x + 0.15 * d$x * d$m))

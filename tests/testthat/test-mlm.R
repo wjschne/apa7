@@ -23,6 +23,7 @@ test_that("multivariate models show each outcome's coefficients under a heading"
 })
 
 test_that("multivariate models can show outcomes side by side", {
+  skip_on_cran()
   tbl <- apa_parameters(mlm_fit(), outcomes = "columns")
   expect_equal(strip(tbl$Variable), c("Constant", "Wt", "Hp"))
   expect_true(all(c("Mpg_*B*", "Qsec_*B*", "Qsec_&beta;") %in% colnames(tbl)))
@@ -98,6 +99,7 @@ test_that("multivariate performance has a row for each outcome", {
 })
 
 test_that("lists of multivariate models are compared with Pillai's trace", {
+  skip_on_cran()
   d <- carData::Baumann
   null <- lm(cbind(post.test.1, post.test.2, post.test.3) ~ 1, data = d)
   m1 <- lm(cbind(post.test.1, post.test.2, post.test.3) ~ pretest.1, data = d)

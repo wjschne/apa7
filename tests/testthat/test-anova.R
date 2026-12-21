@@ -105,6 +105,7 @@ test_that("apa_anova accepts stats::anova tables", {
 })
 
 test_that("apa_anova shows error strata of repeated-measures models", {
+  skip_on_cran()
   fit <- aov(y ~ group * phase + Error(id / phase), data = anova_rm_data())
   result <- apa_anova(fit)
   expect_s3_class(result, "apa7_tbl")
@@ -201,6 +202,7 @@ test_that("apa_anova rejects unsupported objects", {
 
 # apa_note ----
 test_that("apa_note describes aov tables", {
+  skip_on_cran()
   fit <- aov(mpg ~ cyl * am, data = d_anova)
   notes <- apa_note(apa_anova(fit), collapse = NULL)
   expect_equal(
@@ -238,6 +240,7 @@ test_that("apa_note describes aov tables", {
 })
 
 test_that("apa_note gives the type of sums of squares", {
+  skip_on_cran()
   skip_if_not_installed("car")
   fit <- aov(mpg ~ cyl * am, data = d_anova)
   expect_match(
@@ -272,6 +275,7 @@ test_that("apa_note describes repeated-measures aov tables", {
 })
 
 test_that("apa_note describes afex tables and sphericity corrections", {
+  skip_on_cran()
   skip_if_not_installed("afex")
   data(obk.long, package = "afex")
   fit_gg <- suppressMessages(afex::aov_ez(

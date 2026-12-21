@@ -477,6 +477,7 @@ test_that("apa7_defaults() checks its values before changing anything", {
 })
 
 test_that("the default column formats follow the accuracy setting", {
+  skip_on_cran()
   withr::defer(apa7_defaults(reset = TRUE))
   apa7_defaults(reset = TRUE)
   fit <- lm(mpg ~ wt, data = mtcars)
@@ -594,6 +595,7 @@ test_that("apa_format_columns puts the degrees of freedom in the t header", {
 })
 
 test_that("apa_flextable handles columns that formatting combines or drops", {
+  skip_on_cran()
   d_ci <- data.frame(Parameter = c("a", "b"), CI = .95, CI_low = c(.1, .2), CI_high = c(.5, .6))
   expect_equal(apa_flextable(d_ci)$col_keys, c("Variable", "95% CI"))
   d_t <- data.frame(Parameter = c("a", "b"), t = c(2.1, 3.3), df_error = 28, p = c(.04, .002))

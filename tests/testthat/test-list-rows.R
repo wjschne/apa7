@@ -18,6 +18,7 @@ test_that("linear models get R2, its change, and an F test of the change", {
 })
 
 test_that("logistic regressions get a pseudo-R2, a likelihood ratio test, and AIC", {
+  skip_on_cran()
   g1 <- glm(am ~ wt, data = mtcars, family = binomial)
   g2 <- glm(am ~ wt + hp, data = mtcars, family = binomial)
   tbl <- apa_parameters(list(g1, g2))
@@ -38,6 +39,7 @@ test_that("Gaussian GLMs are tested like linear models", {
 })
 
 test_that("ordinal and multinomial models get likelihood ratio tests, model 1 included", {
+  skip_on_cran()
   skip_if_not_installed("MASS")
   d <- mtcars
   d$gear <- factor(d$gear)
@@ -65,6 +67,7 @@ test_that("Cox models get Nagelkerke's R2, C, a likelihood ratio test, and AIC",
 })
 
 test_that("mixed models get both R2, a likelihood ratio test, and AIC", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   d <- lme4::sleepstudy
   m1 <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = d)

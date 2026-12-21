@@ -28,6 +28,7 @@ test_that("apa_performance.lavaan shows the standard fit indices", {
 })
 
 test_that("robust estimators use scaled tests and robust indices", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     hs_model,
@@ -87,6 +88,7 @@ sem_model <- paste(
 )
 
 test_that("apa_parameters.lavaan shows standardized estimates under headings", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::sem(sem_model, data = lavaan::HolzingerSwineford1939)
   result <- apa_parameters(fit)
@@ -145,6 +147,7 @@ test_that("variances and CIs can be added; fixed standardized values are not tes
 })
 
 test_that("robust and bootstrap standard errors are named", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit_r <- lavaan::cfa(hs_model, data = lavaan::HolzingerSwineford1939, estimator = "MLR")
   expect_match(apa_note(apa_parameters(fit_r)), "Standard errors are robust.", fixed = TRUE)
@@ -161,6 +164,7 @@ test_that("robust and bootstrap standard errors are named", {
 })
 
 test_that("RMSEA intervals keep decimals at 0; bootstrap CIs are named percentile", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   pd_model <- "ind60 =~ x1 + x2 + x3
                dem60 =~ y1 + y2 + y3 + y4
@@ -195,6 +199,7 @@ cross_model <- "visual =~ x1 + x2 + x3 + x9
                 speed =~ x7 + x8 + x9"
 
 test_that("apa_loadings() shows standardized CFA loadings sorted as in EFA", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(cross_model, data = lavaan::HolzingerSwineford1939)
   result <- apa_loadings(fit, communality = TRUE)

@@ -101,6 +101,7 @@ test_that("apa_cor() computes Pearson correlations with unadjusted p-values, as 
 })
 
 test_that("apa_cor() keeps variable names with spaces for every kind of correlation", {
+  skip_on_cran()
   d <- d_cor
   names(d) <- c("Miles per gallon", "Weight (1000 lbs)", "Gross horsepower", "Quarter-mile time")
   partial <- apa_cor(d, partial = TRUE, method = "spearman")
@@ -142,6 +143,7 @@ test_that("apa_cor() correlates logical variables as 0 and 1", {
 })
 
 test_that("correlations line up on the decimal point without star columns", {
+  skip_on_cran()
   for (args in list(list(star_significant = FALSE), list(bold_significant = TRUE))) {
     ft <- apa_flextable(do.call(apa_cor, c(list(d_cor), args)))
     values <- ft$body$dataset$`1`
@@ -167,6 +169,7 @@ test_that("correlations line up on the decimal point without star columns", {
 })
 
 test_that("summary columns line up on the decimal point", {
+  skip_on_cran()
   ft <- apa_flextable(apa_cor(
     mtcars[, c("mpg", "hp", "wt")],
     summary_functions = c("M", "SD", "Skewness", "Kurtosis")

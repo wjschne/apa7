@@ -14,6 +14,7 @@ d_vote <- data.frame(
 )
 
 test_that("Fisher's exact tests match fisher.test(), with Cramer's V", {
+  skip_on_cran()
   result <- apa_htest(d_cat, vs + cyl ~ am, test = "fisher")
   expect_s3_class(result, "apa7_tbl")
   expect_equal(colnames(result), c("Variable", "*N*", "*p*", "Cram\u00E9r's *V*", "95% CI"))

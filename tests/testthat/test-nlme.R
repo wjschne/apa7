@@ -2,6 +2,7 @@ library(apa7)
 library(testthat)
 
 test_that("apa_parameters.lme shows fixed effects with nlme's df and random effects", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("nlme")
   fit <- nlme::lme(Reaction ~ Days, random = ~ Days | Subject, data = lme4::sleepstudy)
@@ -79,6 +80,7 @@ test_that("variance functions get rows and a note", {
 })
 
 test_that("apa_performance and comparisons accept lme models", {
+  skip_on_cran()
   skip_if_not_installed("nlme")
   m0 <- nlme::lme(distance ~ age, random = ~ 1 | Subject, data = nlme::Orthodont)
   m1 <- nlme::lme(distance ~ age + Sex, random = ~ 1 | Subject, data = nlme::Orthodont)

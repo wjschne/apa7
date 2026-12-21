@@ -63,6 +63,7 @@ test_that("apa_performance() gives the pseudo-R2 and AIC", {
 })
 
 test_that("nested beta regressions are compared with likelihood ratio tests", {
+  skip_on_cran()
   comparison <- apa_performance_comparison(beta_constant, beta_modeled)
   chisq <- 2 * (as.numeric(stats::logLik(beta_modeled)) - as.numeric(stats::logLik(beta_constant)))
   expect_equal(trimws(comparison$`*&chi;*^2^`[2]), sprintf("%.2f", chisq))

@@ -32,6 +32,7 @@ test_that("apa_parameters() shows predictors, thresholds, and random effects", {
 })
 
 test_that("thresholds, random effects, and headings can be left out", {
+  skip_on_cran()
   expect_false(any(strip(apa_parameters(fit, thresholds = FALSE)$Variable) == "1|2"))
   no_random <- apa_parameters(fit, random = FALSE)
   expect_false(any(grepl("Random effects", no_random$Variable, fixed = TRUE)))
@@ -47,6 +48,7 @@ test_that("the note covers the thresholds and the random effects", {
 })
 
 test_that("apa_performance() and comparisons work for ordinal mixed models", {
+  skip_on_cran()
   perf <- apa_performance(fit)
   expect_equal(colnames(perf), c("*R*^2^~marginal~", "*R*^2^~conditional~", "*AIC*"))
   comparison <- apa_performance_comparison(fit_temp, fit)
@@ -56,6 +58,7 @@ test_that("apa_performance() and comparisons work for ordinal mixed models", {
 })
 
 test_that("lists of ordinal mixed models get both R2, a likelihood ratio test, and AIC", {
+  skip_on_cran()
   tbl <- apa_parameters(list(fit_temp, fit))
   labels <- strip(tbl$Variable)
   expect_equal(sum(labels == "*R*^2^~marginal~"), 2)

@@ -107,6 +107,7 @@ test_that("apa_performance() gives the fit of lm_robust models", {
 })
 
 test_that("lists of lm_robust models test the change with robust Wald F tests", {
+  skip_on_cran()
   skip_if_not_installed("estimatr")
   d <- robust_data()
   m1 <- estimatr::lm_robust(mpg ~ wt, data = d, clusters = school)
