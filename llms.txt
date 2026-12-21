@@ -178,6 +178,8 @@ Convert objects to flextables
   : Factor correlation table
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   : Format hypothesis tests in APA style
+- [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
+  : APA-style table of pairwise comparisons
 - [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md)
   : Factor loadings table
 - [`apa_n_factors()`](https://wjschne.github.io/apa7/reference/apa_n_factors.md)

@@ -60,7 +60,11 @@ Robust regression models fit with
 [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html) are
 compared with robust Wald tests
 ([`robustbase::anova.lmrob()`](https://rdrr.io/pkg/robustbase/man/anova.lmrob.html)),
-and `R2` is the robust *R*^2^; models fit with
+and `R2` is the robust *R*^2^; robust GLMs
+([`robustbase::glmrob`](https://rdrr.io/pkg/robustbase/man/glmrob.html))
+are compared with robust Wald tests only
+([`robustbase::anova.glmrob()`](https://rdrr.io/pkg/robustbase/man/anova.glmrob.html)),
+because they have no likelihood; models fit with
 [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) are compared by the
 robust residual scale, without tests.
 
@@ -88,9 +92,16 @@ density (ELPD), and each model's difference in ELPD from the best model
 (`ELPD_diff_SE`), from
 [`loo::loo_compare()`](https://mc-stan.org/loo/reference/loo_compare.html).
 
-Parametric survival models
-([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html))
-are compared like Cox models, and Tobit models
+Conditional logistic regressions
+([`survival::clogit`](https://rdrr.io/pkg/survival/man/clogit.html)) and
+penalized Cox models (`coxph.penal`) are compared like Cox models, from
+their conditional or penalized partial likelihoods. Mixed-effects Cox
+models ([`coxme::coxme`](https://rdrr.io/pkg/coxme/man/coxme.html)) are
+compared by *AIC*, *BIC*, and likelihood ratio tests of their integrated
+partial likelihoods. Parametric survival models
+([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)
+and [`rms::psm`](https://rdrr.io/pkg/rms/man/psm.html)) are compared
+like Cox models, and Tobit models
 ([`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html)) by Nagelkerke's
 *R*^2^ and likelihood ratio tests. Generalized estimating equations
 ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html) and

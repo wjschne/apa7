@@ -49,7 +49,7 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model performance metrics in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 19 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 21 more</small>
       <div class="d-none name"><code>apa_performance.Rd</code></div>
     </div>
 
@@ -95,6 +95,14 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2_marginal"</span>, <span class="st">"R2_conditional"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'coxme'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AIC"</span>, <span class="st">"BIC"</span><span class="op">)</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -230,6 +238,18 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'ols'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'lrm'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'orm'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'glmrob'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'lmrob'</span></span>
 <span><span class="fu">apa_performance</span><span class="op">(</span></span>
@@ -401,6 +421,11 @@ They are added to the default labels set with <code><a href="apa7_defaults.html"
 <code>labels</code> of <code>column_formats</code>), and replace them for the variables they
 name. For lists of models, they apply to every model.</p></dd>
 
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>for models of the rms package, arguments passed to the method
+of the model they are refit as (e.g., <code>metrics</code>)</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -426,6 +451,13 @@ and <code>AIC</code>. Nested models are compared with likelihood ratio tests in
 marginal and conditional <em>R</em>^2^ (<code>R2_marginal</code> and <code>R2_conditional</code>) and
 <code>AIC</code>. Nested models are compared with likelihood ratio tests in
 <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>.</p>
+<p>For mixed-effects Cox models (<code><a href="https://rdrr.io/pkg/coxme/man/coxme.html" class="external-link">coxme::coxme</a></code>), <em>AIC</em> and <em>BIC</em> are from
+the integrated partial likelihood, with the fixed effects and the
+variance parameters counted as parameters, and <em>BIC</em> uses the number of
+events as the sample size, as coxme does. The default metrics are <code>AIC</code>
+and <code>BIC</code>. Nested models are compared with likelihood ratio tests of the
+integrated partial likelihoods in <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>, the
+first model against a model with only the random effects.</p>
 <p>For <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code> models, the default metrics are <code>R2</code> and
 <code>Sigma</code>, as for <code>lm</code> models, and <code>"all"</code> adds the adjusted <em>R</em>^2^ and
 the information criteria (from the least-squares likelihood).</p>
@@ -533,6 +565,14 @@ nested models with the same quantile are compared in
 added coefficients (<code><a href="https://rdrr.io/pkg/quantreg/man/anova.rq.html" class="external-link">quantreg::anova.rq()</a></code>, with Hendricks-Koenker
 sandwich standard errors). Lists of models with several quantiles give an
 error: fit each quantile separately.</p>
+<p>Regression models fit with the rms package (<code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols()</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code>,
+and <code><a href="https://rdrr.io/pkg/rms/man/orm.html" class="external-link">rms::orm()</a></code>) get the fit statistics of the models they are refit as
+(see <code><a href="apa_parameters.html">apa_parameters()</a></code>): those of <code>lm</code> models for <code>ols()</code>, of binomial
+<code>glm</code> models for <code>lrm()</code> with two outcome levels, and of <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code>
+models for ordinal outcomes.</p>
+<p>Robust generalized linear models fit with <code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code> have no
+likelihood, so <code>apa_performance()</code> gives an error; nested models are
+compared with robust Wald tests in <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>.</p>
 <p>For robust regression models fit with <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>, <code>R2</code> is the
 robust <em>R</em>^2^ of Renaud and Victoria-Feser (2010), and <code>Sigma_robust</code> is
 the robust residual scale. For models fit with <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code>, which have no

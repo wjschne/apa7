@@ -46,6 +46,14 @@ apa_performance(
   labels = NULL
 )
 
+# S3 method for class 'coxme'
+apa_performance(
+  fit,
+  metrics = c("AIC", "BIC"),
+  column_formats = NULL,
+  labels = NULL
+)
+
 # S3 method for class 'lm_robust'
 apa_performance(
   fit,
@@ -177,6 +185,18 @@ apa_performance(
   column_formats = NULL,
   labels = NULL
 )
+
+# S3 method for class 'ols'
+apa_performance(fit, ...)
+
+# S3 method for class 'lrm'
+apa_performance(fit, ...)
+
+# S3 method for class 'orm'
+apa_performance(fit, ...)
+
+# S3 method for class 'glmrob'
+apa_performance(fit, ...)
 
 # S3 method for class 'lmrob'
 apa_performance(
@@ -351,6 +371,11 @@ apa_performance(
   (and the `labels` of `column_formats`), and replace them for the
   variables they name. For lists of models, they apply to every model.
 
+- ...:
+
+  for models of the rms package, arguments passed to the method of the
+  model they are refit as (e.g., `metrics`)
+
 ## Value
 
 `apa7_tbl` (tibble)
@@ -384,6 +409,16 @@ default metrics are the marginal and conditional *R*^2^ (`R2_marginal`
 and `R2_conditional`) and `AIC`. Nested models are compared with
 likelihood ratio tests in
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+
+For mixed-effects Cox models
+([`coxme::coxme`](https://rdrr.io/pkg/coxme/man/coxme.html)), *AIC* and
+*BIC* are from the integrated partial likelihood, with the fixed effects
+and the variance parameters counted as parameters, and *BIC* uses the
+number of events as the sample size, as coxme does. The default metrics
+are `AIC` and `BIC`. Nested models are compared with likelihood ratio
+tests of the integrated partial likelihoods in
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+the first model against a model with only the random effects.
 
 For
 [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
@@ -544,6 +579,23 @@ by *R*^1^, *AIC*, and Wald *F* tests of the added coefficients
 ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html),
 with Hendricks-Koenker sandwich standard errors). Lists of models with
 several quantiles give an error: fit each quantile separately.
+
+Regression models fit with the rms package
+([`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html),
+[`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), and
+[`rms::orm()`](https://rdrr.io/pkg/rms/man/orm.html)) get the fit
+statistics of the models they are refit as (see
+[`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)):
+those of `lm` models for `ols()`, of binomial `glm` models for `lrm()`
+with two outcome levels, and of
+[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) models for
+ordinal outcomes.
+
+Robust generalized linear models fit with
+[`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html)
+have no likelihood, so `apa_performance()` gives an error; nested models
+are compared with robust Wald tests in
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
 
 For robust regression models fit with
 [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),

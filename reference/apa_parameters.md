@@ -141,6 +141,22 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'coxme'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'lm_robust'
 apa_parameters(
   fit,
@@ -457,6 +473,15 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'ols'
+apa_parameters(fit, ..., labels = NULL)
+
+# S3 method for class 'lrm'
+apa_parameters(fit, ..., labels = NULL)
+
+# S3 method for class 'orm'
+apa_parameters(fit, ..., labels = NULL)
+
 # S3 method for class 'rlm'
 apa_parameters(
   fit,
@@ -477,6 +502,19 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'glmrob'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
   ...,
   labels = NULL
 )
@@ -537,7 +575,47 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'clogit'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'coxph.penal'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'survreg'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'psm'
 apa_parameters(
   fit,
   predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
@@ -718,13 +796,24 @@ apa_parameters(
   ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
   quantile ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
   robust ([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html),
-  [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
+  [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
+  [`robustbase::glmrob`](https://rdrr.io/pkg/robustbase/man/glmrob.html)),
   linear with robust standard errors
   ([`estimatr::lm_robust`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)),
   survival
   ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html),
-  [`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
-  Tobit ([`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html),
+  including penalized Cox models with frailties,
+  [`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html),
+  [`rms::psm`](https://rdrr.io/pkg/rms/man/psm.html)), mixed-effects Cox
+  ([`coxme::coxme`](https://rdrr.io/pkg/coxme/man/coxme.html)),
+  conditional logistic
+  ([`survival::clogit`](https://rdrr.io/pkg/survival/man/clogit.html)),
+  rms ([`rms::ols`](https://rdrr.io/pkg/rms/man/ols.html),
+  [`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html),
+  [`rms::orm`](https://rdrr.io/pkg/rms/man/orm.html), refit as `lm`,
+  `glm`, or [`ordinal::clm`](https://rdrr.io/pkg/ordinal/man/clm.html)
+  models), Tobit
+  ([`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html),
   [`censReg::censReg`](https://rdrr.io/pkg/censReg/man/censReg.html),
   [`VGAM::vglm`](https://rdrr.io/pkg/VGAM/man/vglm.html) with the
   [`VGAM::tobit`](https://rdrr.io/pkg/VGAM/man/tobit.html) family),
@@ -815,10 +904,14 @@ apa_parameters(
   model's link function is logit or log (i.e., odds ratios, risk ratios,
   or incidence rate ratios); for beta regression models, only for a
   logit link of the mean; for parametric survival models
-  ([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
-  when the distribution models log time (time ratios). Cox models
+  ([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html),
+  [`rms::psm`](https://rdrr.io/pkg/rms/man/psm.html)), when the
+  distribution models log time (time ratios). Cox models
   ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html))
-  default to `TRUE` (hazard ratios). Pooled estimates from
+  default to `TRUE` (hazard ratios), as do conditional logistic
+  regressions
+  ([`survival::clogit`](https://rdrr.io/pkg/survival/man/clogit.html),
+  odds ratios). Pooled estimates from
   [`mice::pool()`](https://amices.org/mice/reference/pool.html) (`mipo`)
   default to `FALSE`, because the link function of their analyses is not
   stored. If `TRUE`, exponentiated coefficients are always added. If
@@ -1078,9 +1171,11 @@ of model are:
 | `polr`, `clm`, `multinom`, `betareg` | pseudo-*R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
 | `zeroinfl`, `hurdle` |  | likelihood ratio \\\chi^2\\ | *AIC* |
 | Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
-| `coxph`, `survreg` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \\\chi^2\\ | *AIC* |
+| `coxph`, `clogit`, `survreg`, `psm` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \\\chi^2\\ (Cox models: the first model against a model with no predictors) | *AIC* |
+| Mixed-effects Cox models (`coxme`) |  | likelihood ratio \\\chi^2\\ of the integrated partial likelihoods (the first model against a model with only the random effects) | *AIC* |
 | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
 | `lmrob` | robust *R*^2^ and its change | robust Wald \\\chi^2\\ |  |
+| `glmrob` |  | robust Wald \\\chi^2\\ |  |
 | `lm_robust` | *R*^2^ and \\\Delta R^2\\ | robust Wald *F* of the added coefficients |  |
 | `rlm` | robust residual scale | none |  |
 | `rq` | *R*^1^ | Wald *F* of the added coefficients ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html)) | *AIC* |
@@ -1179,6 +1274,16 @@ heading (see `random`, `effect_headings`, and `random_scale`). Models
 fit with the older
 [`ordinal::clmm2()`](https://rdrr.io/pkg/ordinal/man/clmmOld.html) are
 not supported.
+
+For mixed-effects Cox models
+([`coxme::coxme`](https://rdrr.io/pkg/coxme/man/coxme.html)), fixed
+effects are shown as for Cox models (log hazard ratios with Wald *z*
+tests, and hazard ratios, *HR*, by default), and random effects as for
+`lme4` models: the standard deviations (*SD*) and correlations (*r*) of
+the log hazard across clusters, or with `random_scale = "variance"`,
+variances and covariances. Cox models have no residual.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the model and gives the numbers of cases, events, and clusters.
 
 For linear models with robust standard errors fit with
 [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html),
@@ -1501,6 +1606,22 @@ names the quantile and the kind of standard errors. Models with several
 quantiles show the estimates of each quantile side by side (see
 `quantiles`).
 
+Regression models fit with the rms package
+([`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html),
+[`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), and
+[`rms::orm()`](https://rdrr.io/pkg/rms/man/orm.html)) are refit with the
+functions whose tables apa7 makes
+([`stats::lm()`](https://rdrr.io/r/stats/lm.html), a binomial
+[`stats::glm()`](https://rdrr.io/r/stats/glm.html), or
+[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) for ordinal
+outcomes), which give the same estimates, and get those tables. The note
+says that the model was fit with rms. rms writes ordinal models for the
+probability of a response at or above each level, so the thresholds in
+the table (from `clm()`, for a response at or below each level) are the
+negatives of the intercepts that rms reports; the slopes are the same.
+Penalized models and terms that rms builds itself (e.g., `rcs()`,
+`pol()`, `lsp()`, and `strat()`) give an error.
+
 For robust regression models
 ([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) and
 [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)),
@@ -1514,6 +1635,22 @@ bisquare weights), says how the standard errors were computed, and gives
 *N* and the number of cases whose weights are below .10, which have
 almost no influence on the estimates. For `rlm`, the *p*-values are
 computed by the parameters package, because MASS gives none.
+
+Robust generalized linear models fit with
+[`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html)
+(by its default method, Mallows quasi-likelihood estimation,
+`method = "Mqle"`) get the table of `glm` models: coefficients with
+robust standard errors and Wald *z* tests, and exponentiated
+coefficients for logit and log links (e.g., odds ratios for robust
+logistic regressions).
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the estimator, its Huber weights and tuning constant, the weights
+for the predictors (if any), and the number of cases whose robustness
+weights are below .10. The models have no likelihood, so they have no
+fit statistics, and lists of them are compared with robust Wald tests
+([`robustbase::anova.glmrob()`](https://rdrr.io/pkg/robustbase/man/anova.glmrob.html)).
+The other methods of `glmrob()` (`"BY"`, `"WBY"`, and `"MT"`) give an
+error.
 
 For survey-weighted generalized linear models
 ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)),
@@ -1574,6 +1711,31 @@ higher rate) as the predictor increases. The model has no intercept.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 names the model and gives the number of cases and of events.
 
+Conditional logistic regressions
+([`survival::clogit`](https://rdrr.io/pkg/survival/man/clogit.html)),
+which compare cases with the controls matched to them, get the table of
+Cox models, but their exponentiated coefficients are odds ratios,
+labeled *OR*.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the variable that defines the matched sets and gives the numbers
+of observations, matched sets, and cases. Fit and comparisons are as for
+Cox models, from the conditional likelihood.
+
+Penalized Cox models (`coxph.penal`, from Cox models with
+[`frailty()`](https://rdrr.io/pkg/survival/man/frailty.html) or
+[`ridge()`](https://rdrr.io/pkg/survival/man/ridge.html) terms) show the
+coefficients with survival's penalized standard errors and Wald *z*
+tests. A frailty (random effect) has no coefficient, so
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+gives its distribution, its estimated variance, and its Wald test, with
+survival's approximate degrees of freedom. Predictors in a
+[`ridge()`](https://rdrr.io/pkg/survival/man/ridge.html) term are named
+by their variables, and the note gives the penalty. Models with
+[`pspline()`](https://rdrr.io/pkg/survival/man/pspline.html) terms give
+an error. For mixed-effects Cox models,
+[`coxme::coxme()`](https://rdrr.io/pkg/coxme/man/coxme.html) is the more
+common choice.
+
 For parametric survival models
 ([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
 which are accelerated failure time models for distributions of log time
@@ -1587,6 +1749,11 @@ are not exponentiated. The scale is tested only for Weibull models,
 where a scale of 1 is the exponential model.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 names the distribution and gives the number of cases and of events.
+
+Parametric survival models fit with
+[`rms::psm()`](https://rdrr.io/pkg/rms/man/psm.html) get the table of
+[`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)
+models, from the same estimates.
 
 For ordinal regression models
 ([`MASS::polr`](https://rdrr.io/pkg/MASS/man/polr.html) and
@@ -1702,6 +1869,10 @@ Maximum-likelihood regression with beta-distributed dependent variables.
 *Psychological Methods, 11*(1), 54–71.
 [doi:10.1037/1082-989X.11.1.54](https://doi.org/10.1037/1082-989X.11.1.54)
 
+Therneau, T. M. (2024). *coxme: Mixed effects Cox models* (Version
+2.2-22) \[Computer software\].
+[doi:10.32614/CRAN.package.coxme](https://doi.org/10.32614/CRAN.package.coxme)
+
 Pustejovsky, J. E., & Tipton, E. (2018). Small-sample methods for
 cluster-robust variance estimation and hypothesis testing in fixed
 effects models. *Journal of Business & Economic Statistics, 36*(4),
@@ -1800,6 +1971,10 @@ inference processes for quantile regression. *Journal of the American
 Statistical Association, 94*(448), 1296–1310.
 [doi:10.1080/01621459.1999.10473882](https://doi.org/10.1080/01621459.1999.10473882)
 
+Harrell, F. E., Jr. (2026). *rms: Regression modeling strategies* (R
+package version 8.3.0) \[Computer software\].
+[doi:10.32614/CRAN.package.rms](https://doi.org/10.32614/CRAN.package.rms)
+
 Huber, P. J. (1964). Robust estimation of a location parameter. *The
 Annals of Mathematical Statistics, 35*(1), 73–101.
 [doi:10.1214/aoms/1177703732](https://doi.org/10.1214/aoms/1177703732)
@@ -1812,6 +1987,11 @@ Inference, 140*(7), 1852–1862.
 Yohai, V. J. (1987). High breakdown-point and high efficiency robust
 estimates for regression. *The Annals of Statistics, 15*(2), 642–656.
 [doi:10.1214/aos/1176350366](https://doi.org/10.1214/aos/1176350366)
+
+Cantoni, E., & Ronchetti, E. (2001). Robust inference for generalized
+linear models. *Journal of the American Statistical Association,
+96*(455), 1022–1030.
+[doi:10.1198/016214501753209004](https://doi.org/10.1198/016214501753209004)
 
 Lumley, T. (2004). Analysis of complex survey samples. *Journal of
 Statistical Software, 9*(8), 1–19.

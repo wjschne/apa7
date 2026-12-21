@@ -681,6 +681,7 @@ column_formats()@get_tibble |>
 | AIC_wt | \*AIC\* weight | \$AIC\$ weight |
 | AICc | \*AICc\* | \$AICc\$ |
 | AICc_wt | \*AICc\* weight | \$AICc\$ weight |
+| AKP | \*d\*~R~ | \$d_R\$ |
 | alpha | &alpha; | \$\alpha\$ |
 | b | \*b\* | \$b\$ |
 | B | \*B\* | \$B\$ |
@@ -752,6 +753,7 @@ column_formats()@get_tibble |>
 | Mean | \*Mean\* | \$Mean\$ |
 | Mean_Square | \*MS\* | \$MS\$ |
 | Median | \*Mdn\* | \$Mdn\$ |
+| Mt | \*M\*~t~ | \$M_t\$ |
 | n | \*n\* | \$n\$ |
 | N | \*N\* | \$N\$ |
 | NFI | NFI | NFI |
@@ -807,6 +809,7 @@ column_formats()@get_tibble |>
 | W | \*W\* | \$W\$ |
 | WAIC | WAIC | WAIC |
 | Wilks | \*&Lambda;\* | \$\Lambda\$ |
+| Xi | \*&xi;\* | \$\xi\$ |
 | z | \*z\* | \$z\$ |
 
 Table 18

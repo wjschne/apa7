@@ -12,6 +12,44 @@
   list of models (`apa_performance_comparison(list(m1, m2))`) was not
   affected.
 
+- Lists of Cox models
+  ([`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html))
+  in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  define the first model’s test as a test “from a model with no
+  predictors”, since Cox models have no constant. Before, the note said
+  “from a model with only a constant”.
+
+### New table functions
+
+- [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
+  makes post hoc tables: it compares every pair of groups, with one row
+  per pair, of independent groups (`y ~ group`) or of conditions
+  measured in the same blocks (`y ~ condition | id`). Several outcomes
+  (`y1 + y2 ~ group`) each get a heading row with their pairs below.
+  *p*-values are adjusted for multiple comparisons within each outcome
+  (`p_adjust`, Hochberg’s method by default, as in WRS2), and each pair
+  has an effect size with its confidence interval. The kinds of
+  comparisons follow the omnibus tests of
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md):
+  - `test = "t"` (default): Welch’s or Student’s *t* tests, or paired
+    *t* tests, with the difference, its standard error and confidence
+    interval, and Cohen’s *d* (or *d*_(av) and the other paired *d*s of
+    [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)).
+  - `test = "wilcoxon"`: Wilcoxon rank-sum or signed-rank tests with
+    rank-biserial correlations.
+  - `test = "yuen"`: robust tests of trimmed means after
+    `apa_htest(test = "t1way")` or `"rmanova"`, Yuen’s *t* tests with
+    the simultaneous intervals of
+    [`WRS2::lincon()`](https://rdrr.io/pkg/WRS2/man/t1way.html) for
+    independent groups and trimmed-mean *t* tests of the differences
+    with the intervals of
+    [`WRS2::rmmcp()`](https://rdrr.io/pkg/WRS2/man/rmanova.html) for
+    conditions in the same blocks, with the robust standardized
+    difference *d*_(R) of Algina et al. (2005). WRS2 does not return the
+    *t* statistics and their *df*, so apa7 computes them with WRS2’s
+    formulas.
+
 ### New models
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
@@ -63,7 +101,120 @@
   added coefficients, instead of the likelihood ratio tests they got as
   `glm` models.
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support conditional logistic regressions
+  ([`survival::clogit()`](https://rdrr.io/pkg/survival/man/clogit.html)),
+  which gave an error before. Exponentiated coefficients are odds
+  ratios, labeled *OR*, and
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the variable that defines the matched sets, with the numbers of
+  matched sets, observations, and cases. Fit statistics and comparisons
+  are those of Cox models.
+
+- Penalized Cox models (`coxph.penal`, from
+  [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html)
+  with [`frailty()`](https://rdrr.io/pkg/survival/man/frailty.html) or
+  [`ridge()`](https://rdrr.io/pkg/survival/man/ridge.html) terms) get
+  their own table. They got the table of Cox models before, with a
+  warning and an empty row for the frailty. The frailty has no row;
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  gives its distribution, its variance, and its Wald test. Predictors in
+  [`ridge()`](https://rdrr.io/pkg/survival/man/ridge.html) terms are
+  named by their variables, and the note gives the penalty. Models with
+  [`pspline()`](https://rdrr.io/pkg/survival/man/pspline.html) terms
+  give an error.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support linear, logistic, and ordinal regressions fit with the rms
+  package ([`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html),
+  [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), and
+  [`rms::orm()`](https://rdrr.io/pkg/rms/man/orm.html)). Each model is
+  refit with the function whose table apa7 makes, which gives the same
+  estimates: [`lm()`](https://rdrr.io/r/stats/lm.html) for `ols()`, a
+  binomial [`glm()`](https://rdrr.io/r/stats/glm.html) for `lrm()` with
+  two outcome levels, and
+  [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) for
+  ordinal outcomes, with the link that matches the `orm()` family.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  says that the model was fit with rms (Harrell, 2026), and, for ordinal
+  models, that the thresholds are the negatives of the intercepts rms
+  reports. Lists of these models are compared like the models they are
+  refit as. Penalized models and terms that rms builds itself (e.g.,
+  `rcs()` and `pol()`) give an error. Before, `ols()` models got the
+  `lm` table with a warning and rms’s term names, and `lrm()` models
+  gave an internal error.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  supports robust generalized linear models fit with
+  [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html)
+  (by its default method, Mallows quasi-likelihood estimation). They got
+  the `glm` table before, with a warning and no note. The table is the
+  same, with robust standard errors and exponentiated coefficients for
+  logit and log links, and
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the estimator (Cantoni & Ronchetti, 2001), its Huber weights and
+  tuning constant, the weights for the predictors, and the number of
+  cases whose weights are below .10. The models have no likelihood, so
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  gives an error instead of the *AIC* and pseudo-*R*² that performance
+  computes as if they were ordinary GLMs, and lists of them are compared
+  with robust Wald tests
+  ([`robustbase::anova.glmrob()`](https://rdrr.io/pkg/robustbase/man/anova.glmrob.html)).
+  Models fit with the other methods (`"BY"`, `"WBY"`, `"MT"`) give an
+  error.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support mixed-effects Cox models fit with
+  [`coxme::coxme()`](https://rdrr.io/pkg/coxme/man/coxme.html), which
+  gave an error before. Fixed effects are shown as for Cox models
+  (hazard ratios, *HR*, by default), and random effects as for `lme4`
+  models (standard deviations and correlations of the log hazard, by
+  cluster, or with `random_scale = "variance"`, variances and
+  covariances).
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  gives the numbers of cases, events, and clusters. *AIC* and *BIC* come
+  from the integrated partial likelihood, and nested models are compared
+  with likelihood ratio tests of it, in lists the first model against a
+  model with only the random effects. coxme joins Suggests.
+
+- Parametric survival models fit with
+  [`rms::psm()`](https://rdrr.io/pkg/rms/man/psm.html) get the table of
+  [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html)
+  models, without the warning they got before, and with the Log(scale)
+  row they lacked.
+
+### Robust tests in `apa_htest()`
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  runs robust tests of trimmed means from the WRS2 package (Mair &
+  Wilcox, 2020): `test = "yuen"` for Yuen’s *t* test of two groups
+  (`y ~ group`) or of two paired variables (`Pair(y1, y2) ~ 1`),
+  `test = "t1way"` for a robust one-way analysis of variance, and
+  `test = "rmanova"` for a robust repeated-measures analysis of variance
+  (`y ~ condition | id`, as for Friedman tests). The new `trim` argument
+  (default .2) sets the trimming of the tests and of the trimmed means
+  the table shows (*M*_(t)). The effect size is the explanatory measure
+  *ξ* (Wilcox & Tian, 2011), with a bootstrap confidence interval except
+  for paired variables, or, for two groups, `effect_size = "akp"`: the
+  robust standardized difference *d*_(R) of Algina et al. (2005). Yuen’s
+  *t* has the sign of the difference in trimmed means, which WRS2 does
+  not print. These tests stack with the other kinds (e.g.,
+  `list(t1way = y ~ group, oneway = y ~ group)`). WRS2 joins Suggests.
+
 ### Table notes and citations
+
+- The sample-size sentence of
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  notes gives the cases and events of survival models (e.g., “*N* = 432,
+  with 114 events.”), as the notes of their coefficient tables do, not
+  the number of events from
+  [`nobs()`](https://rdrr.io/r/stats/nobs.html).
 
 - [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
   works with

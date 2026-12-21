@@ -2,11 +2,12 @@
 
 Runs *t* tests, Wilcoxon tests, correlation tests, chi-square tests of
 independence, Fisher's exact tests, McNemar's tests, one-way analyses of
-variance, Kruskal–Wallis tests, or Friedman tests on the variables in a
-data frame and makes a table with one row per outcome variable:
-descriptive statistics, the test statistic, its degrees of freedom, the
-*p*-value, and an effect size with its confidence interval. Tests come
-from the stats package (e.g.,
+variance, Kruskal–Wallis tests, Friedman tests, or robust tests of
+trimmed means (Yuen's *t* tests and robust analyses of variance, from
+the WRS2 package) on the variables in a data frame and makes a table
+with one row per outcome variable: descriptive statistics, the test
+statistic, its degrees of freedom, the *p*-value, and an effect size
+with its confidence interval. Tests come from the stats package (e.g.,
 [`stats::t.test()`](https://rdrr.io/r/stats/t.test.html)), and effect
 sizes are computed from the data with the effectsize package (e.g.,
 [`effectsize::cohens_d()`](https://easystats.github.io/effectsize/reference/cohens_d.html)).
@@ -18,11 +19,12 @@ apa_htest(
   data,
   formula,
   test = c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway",
-    "friedman"),
+    "friedman", "yuen", "t1way", "rmanova"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
   mu = 0,
+  trim = 0.2,
   method = c("pearson", "spearman", "kendall"),
   descriptives = TRUE,
   pair_labels = NULL,
@@ -118,6 +120,21 @@ apa_htest(
     measured in the same blocks
     ([`stats::friedman.test()`](https://rdrr.io/r/stats/friedman.test.html))
 
+  - `"yuen"`: Yuen's *t* test comparing the trimmed means of two groups
+    without assuming equal variances
+    ([`WRS2::yuen()`](https://rdrr.io/pkg/WRS2/man/yuen.html)), or of
+    two paired variables ([`Pair()`](https://rdrr.io/r/stats/Pair.html),
+    [`WRS2::yuend()`](https://rdrr.io/pkg/WRS2/man/yuend.html))
+
+  - `"t1way"`: robust one-way analysis of variance comparing the trimmed
+    means of two or more groups without assuming equal variances
+    ([`WRS2::t1way()`](https://rdrr.io/pkg/WRS2/man/t1way.html))
+
+  - `"rmanova"`: robust repeated-measures analysis of variance comparing
+    the trimmed means of two or more conditions within blocks, written
+    as for Friedman tests (`score ~ condition | id`;
+    [`WRS2::rmanova()`](https://rdrr.io/pkg/WRS2/man/rmanova.html))
+
 - effect_size:
 
   effect size to display. If `NULL` (default), the effect size is
@@ -137,8 +154,13 @@ apa_htest(
   or \\\epsilon^2\\ (`"epsilon_squared"`) (the short names of
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
   `"eta"`, `"omega"`, and `"epsilon"`, also work), and Kruskal–Wallis
-  tests can show rank \\\eta^2\\ (`"rank_eta_squared"`). Use `"none"`
-  for no effect size. Correlation tests show the correlation itself.
+  tests can show rank \\\eta^2\\ (`"rank_eta_squared"`). Yuen's tests
+  and robust one-way analyses of variance show the explanatory measure
+  of effect size \\\xi\\ (`"xi"`; Wilcox & Tian, 2011), and Yuen's tests
+  of two independent groups can show the robust standardized difference
+  *d*~R~ of Algina et al. (2005) (`"akp"`); robust repeated-measures
+  analyses of variance have none. Use `"none"` for no effect size.
+  Correlation tests show the correlation itself.
 
   For paired *t* tests, Cohen's *d* is *d*~av~ (`"d_av"`), which divides
   the mean difference by the average of the two variables' standard
@@ -168,6 +190,12 @@ apa_htest(
   value that one-sample tests compare each variable with (for two-group
   tests, the hypothesized difference in location)
 
+- trim:
+
+  proportion of each end of the data trimmed for the robust tests
+  (`"yuen"`, `"t1way"`, and `"rmanova"`) and their trimmed means,
+  default .2 (20% trimmed means). It must be from 0 to less than .5.
+
 - method:
 
   correlation coefficient: `"pearson"` (default), `"spearman"`, or
@@ -177,9 +205,10 @@ apa_htest(
 
   if `TRUE` (default), the table shows each group's mean and standard
   deviation (*t* tests and one-way analyses of variance) or median
-  (Wilcoxon, Kruskal–Wallis, and Friedman tests), or each variable's
-  sample size (correlation, chi-square, and Fisher's exact tests) or
-  number of pairs (McNemar's tests).
+  (Wilcoxon, Kruskal–Wallis, and Friedman tests), trimmed mean (Yuen's
+  tests and robust analyses of variance), or each variable's sample size
+  (correlation, chi-square, and Fisher's exact tests) or number of pairs
+  (McNemar's tests).
 
 - pair_labels:
 
@@ -256,6 +285,19 @@ version of effectsize on CRAN at this writing (1.0.3), the confidence
 intervals of rank \\\epsilon^2\\, rank \\\eta^2\\, and Kendall's *W* are
 bootstrapped, so set a seed (e.g., `set.seed(1)`) for reproducible
 intervals.
+
+Robust tests of trimmed means come from the WRS2 package (Mair & Wilcox,
+2020). Yuen's *t* has the sign of the difference between the trimmed
+means (the first group minus the second), as for
+[`stats::t.test()`](https://rdrr.io/r/stats/t.test.html); WRS2 prints
+its absolute value. The confidence intervals of \\\xi\\ and *d*~R~ are
+percentile bootstrap intervals, and \\\xi\\ for groups of different
+sizes is computed from random subsamples of the larger group, so set a
+seed (e.g., `set.seed(1)`) for reproducible values. WRS2 gives no
+interval for \\\xi\\ of paired variables. Robust repeated-measures
+analyses of variance use the blocks observed once in every condition, as
+Friedman tests do, and their degrees of freedom are adjusted for
+departures from sphericity. These tests are two-sided.
 
 Fisher's exact tests have no test statistic, so the table shows the
 *p*-value and the effect size. Tables larger than 2 \\\times\\ 2 get a
@@ -367,6 +409,12 @@ with rstanarm or brms and use
 
 ## References
 
+Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
+Cohen's standardized mean difference effect size: A robust parameter and
+confidence interval in the two independent groups case. *Psychological
+Methods, 10*(3), 317–328.
+[doi:10.1037/1082-989X.10.3.317](https://doi.org/10.1037/1082-989X.10.3.317)
+
 Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 cumulative science: A practical primer for *t*-tests and ANOVAs.
 *Frontiers in Psychology, 4*, Article 863.
@@ -378,6 +426,10 @@ application in psychology. *Journal of Mathematical Psychology, 72*,
 19–32.
 [doi:10.1016/j.jmp.2015.06.004](https://doi.org/10.1016/j.jmp.2015.06.004)
 
+Mair, P., & Wilcox, R. (2020). Robust statistical methods in R using the
+WRS2 package. *Behavior Research Methods, 52*(2), 464–488.
+[doi:10.3758/s13428-019-01246-w](https://doi.org/10.3758/s13428-019-01246-w)
+
 Morey, R. D., & Rouder, J. N. (2026). *BayesFactor: Computation of Bayes
 factors for common designs* (Version 0.9.12-4.8) \[Computer software\].
 <https://richarddmorey.github.io/BayesFactor/>
@@ -386,6 +438,15 @@ Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., & Iverson, G.
 (2009). Bayesian *t* tests for accepting and rejecting the null
 hypothesis. *Psychonomic Bulletin & Review, 16*(2), 225–237.
 [doi:10.3758/PBR.16.2.225](https://doi.org/10.3758/PBR.16.2.225)
+
+Wilcox, R. R., & Tian, T. S. (2011). Measuring effect size: A robust
+heteroscedastic approach for two or more groups. *Journal of Applied
+Statistics, 38*(7), 1359–1368.
+[doi:10.1080/02664763.2010.498507](https://doi.org/10.1080/02664763.2010.498507)
+
+Yuen, K. K. (1974). The two-sample trimmed *t* for unequal population
+variances. *Biometrika, 61*(1), 165–170.
+[doi:10.1093/biomet/61.1.165](https://doi.org/10.1093/biomet/61.1.165)
 
 ## Examples
 
@@ -479,6 +540,21 @@ apa_htest(d_rm, recall ~ condition | id, test = "friedman")
 #>   <chr>    <chr>         <chr>         <chr>         <chr>        <chr>  <chr>
 #> 1 Recall   13.50         12.50         10            10.75        2      .005 
 #> # ℹ 2 more variables: `Kendall's *W*` <chr>, `95% CI` <chr>
+
+# Robust tests of 20% trimmed means (WRS2)
+# \donttest{
+if (requireNamespace("WRS2", quietly = TRUE)) {
+  set.seed(1)
+  apa_htest(d, mpg + hp ~ am, test = "yuen")
+  apa_htest(d_tooth, len ~ dose, test = "t1way")
+  apa_htest(d_rm, recall ~ condition | id, test = "rmanova")
+}
+#> # A tibble: 1 × 8
+#>   Variable `Quiet_*M*~t~` `Music_*M*~t~` `Noise_*M*~t~` `*F*` `*df*~1~`
+#>   <chr>    <chr>          <chr>          <chr>          <chr> <chr>    
+#> 1 Recall   13.33          12.33          10.33          23.66 1.80     
+#> # ℹ 2 more variables: `*df*~2~` <chr>, `*p*` <chr>
+# }
 
 # Chi-square tests of independence with Cramer's V
 d$cyl <- factor(d$cyl)

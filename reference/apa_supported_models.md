@@ -45,8 +45,8 @@ method was checked for, so it changes with the code:
 2.  Classes that a method was checked for but that stop with an error
     pointing to another function (e.g., `glm` models in
     [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)),
-    and classes known to get a wrong table (e.g., `clogit` models), are
-    listed with `supported = FALSE` and the reason in `note`.
+    and classes known to get a wrong table from a method they inherit,
+    are listed with `supported = FALSE` and the reason in `note`.
 
 3.  Objects that are not models but that table functions take (e.g.,
     `htest` objects in
@@ -101,7 +101,7 @@ can display.
 ``` r
 models <- apa_supported_models()
 models
-#> # A tibble: 140 × 5
+#> # A tibble: 154 × 5
 #>    class     apa_function    method    supported note 
 #>    <chr>     <chr>           <chr>     <lgl>     <chr>
 #>  1 afex_aov  apa_anova       afex_aov  TRUE      NA   
@@ -114,7 +114,7 @@ models
 #>  8 aovlist   apa_anova       aovlist   TRUE      NA   
 #>  9 aovlist   apa_parameters  aov       TRUE      NA   
 #> 10 bam       apa_parameters  gam       TRUE      NA   
-#> # ℹ 130 more rows
+#> # ℹ 144 more rows
 
 # Is a class supported, and by which functions?
 models[models$class == "lmerMod", ]
@@ -129,16 +129,18 @@ models[models$class == "lmerMod", ]
 unique(models$class[models$apa_function == "apa_parameters" & models$supported])
 #>  [1] "afex_aov"        "aov"             "aovlist"         "bam"            
 #>  [5] "betareg"         "brmsfit"         "censReg"         "clm"            
-#>  [9] "clmm"            "coxph"           "fixest"          "fixest_multi"   
-#> [13] "gam"             "gee"             "geeglm"          "glm"            
-#> [17] "glmerMod"        "glmmTMB"         "gls"             "hurdle"         
-#> [21] "ivreg"           "lavaan"          "lm"              "lm_robust"      
-#> [25] "lme"             "lmerMod"         "lmerModLmerTest" "lmrob"          
-#> [29] "manova"          "mediate"         "medsens"         "mipo"           
-#> [33] "mira"            "mixed"           "mlm"             "multinom"       
-#> [37] "negbin"          "plm"             "polr"            "rlm"            
-#> [41] "rma.mv"          "rma.uni"         "rq"              "rqs"            
-#> [45] "stanreg"         "survreg"         "svrepcoxph"      "svrepglm"       
-#> [49] "svycoxph"        "svyglm"          "svyolr"          "tobit"          
-#> [53] "vglm"            "zeroinfl"       
+#>  [9] "clmm"            "clogit"          "coxme"           "coxph"          
+#> [13] "coxph.penal"     "fixest"          "fixest_multi"    "gam"            
+#> [17] "gee"             "geeglm"          "glm"             "glmerMod"       
+#> [21] "glmmTMB"         "glmrob"          "gls"             "hurdle"         
+#> [25] "ivreg"           "lavaan"          "lm"              "lm_robust"      
+#> [29] "lme"             "lmerMod"         "lmerModLmerTest" "lmrob"          
+#> [33] "lrm"             "manova"          "mediate"         "medsens"        
+#> [37] "mipo"            "mira"            "mixed"           "mlm"            
+#> [41] "multinom"        "negbin"          "ols"             "orm"            
+#> [45] "plm"             "polr"            "psm"             "rlm"            
+#> [49] "rma.mv"          "rma.uni"         "rq"              "rqs"            
+#> [53] "stanreg"         "survreg"         "svrepcoxph"      "svrepglm"       
+#> [57] "svycoxph"        "svyglm"          "svyolr"          "tobit"          
+#> [61] "vglm"            "zeroinfl"       
 ```

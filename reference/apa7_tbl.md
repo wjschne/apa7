@@ -7,6 +7,7 @@ The tibbles returned by
 [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md),
 [`apa_factor_cor()`](https://wjschne.github.io/apa7/reference/apa_factor_cor.md),
 [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
+[`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md),
 [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md),
 [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
 [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
