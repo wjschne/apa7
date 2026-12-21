@@ -18,6 +18,9 @@ Last reviewed: 2026-12-21
 
 Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, because `htest` objects don't keep their data, so `effectsize` can't reliably find it (the formula interface never works, and Cohen's *d* silently falls back to an approximation from *t*).
 
+- [x] **Robust tests of trimmed means (WRS2) in `apa_htest()`** (done 2026-12-21: `test = "yuen"` (independent or `Pair()`), `"t1way"`, and `"rmanova"`; `trim` argument; *&xi;* with bootstrap CI by default, `"akp"` for two groups; trimmed means *M*~t~; stacking).
+  - Open: accept WRS2 objects (`yuen`, `yuend`, `t1way`, `rmanova`)? They keep no data, so the trimmed means would be missing, as for `htest` objects.
+  - Not yet: `med1way`, `pb2gen`, `lincon`/`rmmcp` post hoc tables, and two-way designs (`t2way`, `bwtrim`).
 - [ ] Dunn's post hoc comparisons after Kruskal–Wallis tests and Cochran's *Q* (idea, 2026-12-20; both need a new dependency or own code, so wait for a request)
 
 ### 5. After CRAN
@@ -324,10 +327,6 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
   - Friedman needs repeated measures: decide the formula (e.g., `y ~ condition | id` as in `friedman.test()`, or wide columns in `Pair()`-like syntax).
   - Development effectsize (1.0.3.4) computes the CIs of `kendalls_w()`, `rank_epsilon_squared()`, and `rank_eta_squared()` from noncentral distributions and deprecates `iterations`: do not pass `iterations`, and run the easystats-dev workflow before release.
 - [x] **McNemar's and Fisher's exact tests in `apa_htest()`** (idea, 2026-12-20; done 2026-12-20: `test = "fisher"` (`y ~ group`; *N*, *p*, Cramér's *V*, `"phi"`, or `"oddsratio"` for 2 × 2 tables from `effectsize::oddsratio()`; workspace 2e7 for larger tables, as in `apa_chisq()`) and `test = "mcnemar"` (`Pair(before, after) ~ 1`; categories of the two variables combined so the table is square; *N* of pairs, *&chi;*^2^, *df*, *p*, Cohen's *g* from `effectsize::cohens_g()`; Edwards's continuity correction named in the note); `htest` objects of both (no effect size); stacking; article sections in htest.qmd)
-
-- [x] **Robust tests of trimmed means (WRS2) in `apa_htest()`** (done 2026-12-21: `test = "yuen"` (independent or `Pair()`), `"t1way"`, and `"rmanova"`; `trim` argument; *&xi;* with bootstrap CI by default, `"akp"` for two groups; trimmed means *M*~t~; stacking).
-  - Open: accept WRS2 objects (`yuen`, `yuend`, `t1way`, `rmanova`)? They keep no data, so the trimmed means would be missing, as for `htest` objects.
-  - Not yet: `med1way`, `pb2gen`, `lincon`/`rmmcp` post hoc tables, and two-way designs (`t2way`, `bwtrim`).
 
 #### easystats tables: 5. After CRAN
 
