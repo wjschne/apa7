@@ -2506,6 +2506,11 @@ apa_performance.list <- function(
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
 #' Nested `lavaan` models (e.g., the configural, metric, and scalar models of a measurement invariance analysis) are compared each with the one before it, so they should be listed from the least to the most constrained. Each row shows the fit of the model (any of the metrics of [apa_performance.lavaan()]), followed, under a "Change from previous model" spanner, by the chi-square difference test from [lavaan::lavTestLRT()] (`"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`) and the changes in fit indices (`"deltaCFI"`, `"deltaTLI"`, `"deltaRMSEA"`, `"deltaSRMR"`), shown with three decimals. The default metrics are `"Chi2"`, `"Chi2_df"`, `"CFI"`, `"RMSEA"`, `"RMSEA_CI"`, `"SRMR"`, `"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`, `"deltaCFI"`, and `"deltaRMSEA"`. With a robust estimator (e.g., MLR or WLSMV), the difference test is scaled (e.g., the Satorra-Bentler scaled difference test), and the changes in fit indices are computed from their robust versions. [apa_note()] names the difference test. `starred` is ignored for `lavaan` models.
+#'
+#' [apa_note()] gives the sample size (one sentence that names each model's
+#' when they differ), defines the abbreviated headers and the test of the
+#' change in fit, which compares each model with the one before it (the first
+#' model is not tested), and explains the stars when `starred` is used.
 #' @param column_formats column_formats object to format columns. If NULL, the default column_formats is used.
 #'
 #' @references
@@ -2804,8 +2809,9 @@ apa_performance_comparison <- function(
       column_formats <- pr2$column_formats
     }
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
-  } else if (length(.dots[[1]]) > 1) {
-
+  } else if (length(models) > 1) {
+    # Counted by models, not by the length of the first argument, which is 1
+    # for models that are S4 objects (e.g., lme4's)
     cp <- muffle_backtick_warning(performance::compare_performance(..., metrics = "all")) |>
       tibble::as_tibble()
     # Multinomial models report McFadden's R2 as R2, and beta regression
@@ -2862,7 +2868,7 @@ apa_performance_comparison <- function(
       cp <- dplyr::bind_cols(cp, bayes_elpd_differences(models))
     }
   } else {
-    cp <- muffle_backtick_warning(performance::performance(.dots[[1]], metrics = "all"))
+    cp <- muffle_backtick_warning(performance::performance(models[[1]], metrics = "all"))
   }
 
   # Survival models: the concordance index of each model
@@ -2924,6 +2930,7 @@ apa_performance_comparison <- function(
     model_labels <- paste("Model", seq_len(nrow(cp))) # nocov
   }
 
+  shown <- intersect(metrics, colnames(cp))
   out <- cp |>
     dplyr::select(Model = Name, dplyr::any_of(metrics)) |>
     dplyr::mutate(Model = model_labels) |>
@@ -2932,6 +2939,35 @@ apa_performance_comparison <- function(
   # The column formats used (e.g., with the pseudo-R2 named), for the notes of
   # apa_parameters() tables of lists of models
   attr(out, "column_formats") <- column_formats
+  # The test of the change, as the code above computed it (RET-2, TAB-7)
+  test <- if (is_rq) {
+    "rq"
+  } else if (is_mlm) {
+    "mlm"
+  } else if (is_gee) {
+    "gee"
+  } else if (is_econ) {
+    "coef_wald"
+  } else if (is_svy) {
+    "svy"
+  } else if (is_mice) {
+    "mice"
+  } else if (is_lmrob) {
+    "wald"
+  } else if (is_rlm || is_bayes || length(models) < 2) {
+    NULL
+  } else if (is_gls || use_lrt) {
+    "chisq"
+  } else {
+    "F"
+  }
+  attr(out, "apa_note") <- comparison_note_record(
+    models,
+    model_labels,
+    test = if (any(c("F", "Chi2") %in% shown)) test,
+    abbreviations = column_abbreviations(shown, column_formats),
+    starred = length(starred) > 0
+  )
   out
 }
 
@@ -4566,6 +4602,38 @@ use_pseudo_r2 <- function(data, column_formats) {
 }
 
 # Comparing lists of models ----
+
+#' Record what the note of a comparison of models needs (RET-2)
+#'
+#' A fit record (as for lavaan comparisons) with the sample size of each
+#' model (one sentence when the models share it, NOTE-6), the definitions of
+#' the abbreviated headers, the definition of the test of the change (as in
+#' the rows of `apa_parameters()` lists, TAB-7, but without a test of the
+#' first model), and whether stars were added.
+#' @param test the kind of test (as in `test_row_definition()`), or NULL
+#'   when no test is shown
+#' @keywords internal
+#' @noRd
+comparison_note_record <- function(models, model_labels, test = NULL, abbreviations = character(0), starred = FALSE) {
+  by_model <- purrr::map_chr(models, \(m) {
+    s <- tryCatch(model_n_sentence(m), error = function(e) NULL)
+    if (length(s) == 1) s else NA_character_
+  })
+  n_text <- if (all(is.na(by_model))) {
+    NULL
+  } else if (length(unique(by_model)) == 1) {
+    by_model[[1]]
+  } else {
+    combined_n_sentence(by_model, model_labels)
+  }
+  definition <- if (!is.null(test)) test_row_definition(test, first = FALSE)
+  # The definition of the test replaces the column's own (if any)
+  abbreviations <- abbreviations[!(names(abbreviations) %in% names(definition))]
+  record <- fit_note_record(abbreviations = c(abbreviations, definition))
+  record$n_text <- n_text
+  record$starred <- isTRUE(starred) && !is.null(test)
+  record
+}
 
 #' Does a model have a fixed dispersion parameter?
 #'

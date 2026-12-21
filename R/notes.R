@@ -118,7 +118,7 @@
 #'
 #' @param x a table made by an apa7 table function: [apa_anova()],
 #'   [apa_parameters()], [apa_performance()] (for `lavaan`, `metafor`, and
-#'   instrumental-variable models), [apa_htest()], [apa_chisq()], [apa_cor()], [apa_descriptives()], [apa_means()],
+#'   instrumental-variable models), [apa_performance_comparison()], [apa_htest()], [apa_chisq()], [apa_cor()], [apa_descriptives()], [apa_means()],
 #'   [apa_contrasts()], [apa_slopes()], [apa_loadings()], [apa_factor_cor()],
 #'   [apa_n_factors()], [apa_clusters()], [apa_reliability()], [apa_collinearity()],
 #'   [apa_publication_bias()], or [apa_subgroups()]. Call `apa_note()` before
@@ -163,7 +163,7 @@ apa_note <- function(x, collapse = " ", citations = NULL) {
   if (is.null(record)) {
     cli::cli_abort(c(
       "{.arg x} has no table note information.",
-      i = "{.fn apa_note} works with tables made by {.fn apa_anova}, {.fn apa_htest}, {.fn apa_parameters}, {.fn apa_loadings}, {.fn apa_factor_cor}, {.fn apa_n_factors}, {.fn apa_clusters}, {.fn apa_reliability}, {.fn apa_collinearity}, {.fn apa_publication_bias}, {.fn apa_subgroups}, {.fn apa_descriptives}, {.fn apa_chisq}, {.fn apa_cor}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, and {.fn apa_performance} (for lavaan, metafor, and instrumental-variable models).",
+      i = "{.fn apa_note} works with tables made by {.fn apa_anova}, {.fn apa_htest}, {.fn apa_parameters}, {.fn apa_loadings}, {.fn apa_factor_cor}, {.fn apa_n_factors}, {.fn apa_clusters}, {.fn apa_reliability}, {.fn apa_collinearity}, {.fn apa_publication_bias}, {.fn apa_subgroups}, {.fn apa_descriptives}, {.fn apa_chisq}, {.fn apa_cor}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_performance} (for lavaan, metafor, and instrumental-variable models), and {.fn apa_performance_comparison}.",
       i = "The information is stored in an attribute that some operations (e.g., {.fn dplyr::bind_rows} and joins) drop. Call {.fn apa_note} on the table before changing it."
     ))
   }

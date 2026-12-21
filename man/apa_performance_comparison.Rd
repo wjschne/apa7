@@ -40,6 +40,11 @@ Parametric survival models (\code{survival::survreg}) are compared like Cox mode
 Mixed models (\code{lme4::lmer}, \code{lme4::glmer}, \code{glmmTMB::glmmTMB}, \code{nlme::lme}, and \code{ordinal::clmm}) are compared with likelihood ratio tests. \code{R2} is the marginal \emph{R}^2^ (variance explained by the fixed effects), and by default the conditional \emph{R}^2^ (fixed and random effects) and its change (\code{R2_conditional}, \code{deltaR2_conditional}) are shown too, because adding random effects changes the conditional but not the marginal \emph{R}^2^.
 
 Nested \code{lavaan} models (e.g., the configural, metric, and scalar models of a measurement invariance analysis) are compared each with the one before it, so they should be listed from the least to the most constrained. Each row shows the fit of the model (any of the metrics of \code{\link[=apa_performance.lavaan]{apa_performance.lavaan()}}), followed, under a "Change from previous model" spanner, by the chi-square difference test from \code{\link[lavaan:lavTestLRT]{lavaan::lavTestLRT()}} (\code{"deltaChi2"}, \code{"deltaChi2_df"}, \code{"p_deltaChi2"}) and the changes in fit indices (\code{"deltaCFI"}, \code{"deltaTLI"}, \code{"deltaRMSEA"}, \code{"deltaSRMR"}), shown with three decimals. The default metrics are \code{"Chi2"}, \code{"Chi2_df"}, \code{"CFI"}, \code{"RMSEA"}, \code{"RMSEA_CI"}, \code{"SRMR"}, \code{"deltaChi2"}, \code{"deltaChi2_df"}, \code{"p_deltaChi2"}, \code{"deltaCFI"}, and \code{"deltaRMSEA"}. With a robust estimator (e.g., MLR or WLSMV), the difference test is scaled (e.g., the Satorra-Bentler scaled difference test), and the changes in fit indices are computed from their robust versions. \code{\link[=apa_note]{apa_note()}} names the difference test. \code{starred} is ignored for \code{lavaan} models.
+
+\code{\link[=apa_note]{apa_note()}} gives the sample size (one sentence that names each model's
+when they differ), defines the abbreviated headers and the test of the
+change in fit, which compares each model with the one before it (the first
+model is not tested), and explains the stars when \code{starred} is used.
 }
 \examples{
 m1 <- lm(mpg ~ cyl, data = mtcars)

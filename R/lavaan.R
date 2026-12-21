@@ -508,9 +508,12 @@ merge_fit_note_records <- function(records) {
 fit_note_sentences <- function(record) {
   sentences <- character(0)
 
-  # Sample size (only when all models share it)
+  # Sample size (only when all models share it, or, in comparisons of models,
+  # a sentence that names each model's)
   n <- record$n[!is.na(record$n)]
-  if (length(n) == 1) {
+  if (length(record$n_text) > 0) {
+    sentences <- c(sentences, record$n_text)
+  } else if (length(n) == 1) {
     sentences <- c(sentences, n_sentence(n))
   }
 
@@ -564,7 +567,8 @@ fit_note_sentences <- function(record) {
       )
     )
   }
-  sentences
+  # Stars on the tests of comparisons of models
+  c(sentences, probability_note_sentences(starred = isTRUE(record$starred)))
 }
 
 # Lists in text ----

@@ -1226,3 +1226,70 @@ test_that("apa_flextable adds the note of a list of models", {
   footer <- paste(footer$txt[footer$.part == "footer"], collapse = "")
   expect_match(footer, "change in", fixed = TRUE)
 })
+
+# apa_performance_comparison notes ----
+
+test_that("comparisons of models have a note record (N, abbreviations, test, stars)", {
+  m1 <- lm(mpg ~ cyl, data = mtcars)
+  m2 <- lm(mpg ~ cyl + wt, data = mtcars)
+  tbl <- apa_performance_comparison(m1, m2)
+  note <- apa_note(tbl)
+  expect_match(note, "^\\*N\\*\u00A0=\u00A032\\.")
+  expect_match(note, "&Delta;*R*^2^\u00A0=\u00A0change in *R*^2^", fixed = TRUE)
+  expect_match(note, "*F*\u00A0=\u00A0test of the change in fit from the previous model.", fixed = TRUE)
+  # The first model is not tested, so the definition does not mention it
+  expect_no_match(note, "for the first model", fixed = TRUE)
+  expect_no_match(note, "*p*\u00A0\u2264", fixed = TRUE)
+  # Stars are explained when used
+  note <- apa_note(apa_performance_comparison(m1, m2, starred = "F"))
+  expect_match(note, apa_p_star_note(), fixed = TRUE)
+  # Without a test column, no test is defined
+  note <- apa_note(apa_performance_comparison(m1, m2, metrics = c("R2", "AIC")))
+  expect_no_match(note, "change in fit", fixed = TRUE)
+  expect_match(note, "*AIC*\u00A0=\u00A0Akaike information criterion.", fixed = TRUE)
+})
+
+test_that("comparison notes define each kind of test", {
+  skip_on_cran()
+  g1 <- glm(am ~ wt, family = binomial, data = mtcars)
+  g2 <- glm(am ~ wt + hp, family = binomial, data = mtcars)
+  expect_match(
+    apa_note(apa_performance_comparison(g1, g2)),
+    "*&chi;*^2^\u00A0=\u00A0likelihood ratio test of the change in fit from the previous model.",
+    fixed = TRUE
+  )
+  mm1 <- lm(cbind(mpg, disp) ~ wt, data = mtcars)
+  mm2 <- lm(cbind(mpg, disp) ~ wt + hp, data = mtcars)
+  expect_match(
+    apa_note(apa_performance_comparison(mm1, mm2)),
+    "*F*\u00A0=\u00A0approximate *F* of Pillai's trace (Pillai, 1955), a multivariate test of the change in fit",
+    fixed = TRUE
+  )
+  # Robust regressions without tests define none
+  r1 <- MASS::rlm(mpg ~ wt, data = mtcars)
+  r2 <- MASS::rlm(mpg ~ wt + hp, data = mtcars)
+  expect_no_match(apa_note(apa_performance_comparison(r1, r2)), "change in fit", fixed = TRUE)
+})
+
+test_that("comparison notes name each model's N when they differ", {
+  r1 <- MASS::rlm(mpg ~ wt, data = mtcars[1:28, ])
+  r2 <- MASS::rlm(mpg ~ wt + hp, data = mtcars)
+  expect_match(
+    apa_note(apa_performance_comparison(r1, r2)),
+    "*N*\u00A0=\u00A028 (Model 1) and 32 (Model 2).",
+    fixed = TRUE
+  )
+})
+
+test_that("mixed models passed one by one are all compared", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  l1 <- lme4::lmer(Reaction ~ 1 + (1 | Subject), data = lme4::sleepstudy)
+  l2 <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  tbl <- apa_performance_comparison(l1, l2)
+  expect_equal(nrow(tbl), 2)
+  expect_equal(tbl, apa_performance_comparison(list(l1, l2)), ignore_attr = TRUE)
+  note <- apa_note(tbl)
+  expect_match(note, "*N*\u00A0=\u00A0180 observations (Subject: 18 clusters).", fixed = TRUE)
+  expect_match(note, "*&chi;*^2^\u00A0=\u00A0likelihood ratio test of the change in fit from the previous model.", fixed = TRUE)
+})
