@@ -19,6 +19,7 @@ apa_note(x, collapse = " ", citations = NULL)
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
   (for `lavaan`, `metafor`, and instrumental-variable models),
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
   [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md),
   [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),

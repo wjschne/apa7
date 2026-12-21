@@ -101,7 +101,7 @@ can display.
 ``` r
 models <- apa_supported_models()
 models
-#> # A tibble: 136 × 5
+#> # A tibble: 140 × 5
 #>    class     apa_function    method    supported note 
 #>    <chr>     <chr>           <chr>     <lgl>     <chr>
 #>  1 afex_aov  apa_anova       afex_aov  TRUE      NA   
@@ -114,7 +114,7 @@ models
 #>  8 aovlist   apa_anova       aovlist   TRUE      NA   
 #>  9 aovlist   apa_parameters  aov       TRUE      NA   
 #> 10 bam       apa_parameters  gam       TRUE      NA   
-#> # ℹ 126 more rows
+#> # ℹ 130 more rows
 
 # Is a class supported, and by which functions?
 models[models$class == "lmerMod", ]
@@ -130,14 +130,15 @@ unique(models$class[models$apa_function == "apa_parameters" & models$supported])
 #>  [1] "afex_aov"        "aov"             "aovlist"         "bam"            
 #>  [5] "betareg"         "brmsfit"         "censReg"         "clm"            
 #>  [9] "clmm"            "coxph"           "fixest"          "fixest_multi"   
-#> [13] "gam"             "geeglm"          "glm"             "glmerMod"       
-#> [17] "glmmTMB"         "gls"             "hurdle"          "ivreg"          
-#> [21] "lavaan"          "lm"              "lm_robust"       "lme"            
-#> [25] "lmerMod"         "lmerModLmerTest" "lmrob"           "manova"         
-#> [29] "mediate"         "medsens"         "mipo"            "mira"           
-#> [33] "mixed"           "mlm"             "multinom"        "negbin"         
-#> [37] "polr"            "rlm"             "rma.mv"          "rma.uni"        
-#> [41] "rq"              "rqs"             "stanreg"         "survreg"        
-#> [45] "svrepcoxph"      "svrepglm"        "svycoxph"        "svyglm"         
-#> [49] "svyolr"          "tobit"           "vglm"            "zeroinfl"       
+#> [13] "gam"             "gee"             "geeglm"          "glm"            
+#> [17] "glmerMod"        "glmmTMB"         "gls"             "hurdle"         
+#> [21] "ivreg"           "lavaan"          "lm"              "lm_robust"      
+#> [25] "lme"             "lmerMod"         "lmerModLmerTest" "lmrob"          
+#> [29] "manova"          "mediate"         "medsens"         "mipo"           
+#> [33] "mira"            "mixed"           "mlm"             "multinom"       
+#> [37] "negbin"          "plm"             "polr"            "rlm"            
+#> [41] "rma.mv"          "rma.uni"         "rq"              "rqs"            
+#> [45] "stanreg"         "survreg"         "svrepcoxph"      "svrepglm"       
+#> [49] "svycoxph"        "svyglm"          "svyolr"          "tobit"          
+#> [53] "vglm"            "zeroinfl"       
 ```

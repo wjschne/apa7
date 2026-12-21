@@ -84,6 +84,14 @@ apa_performance(
   labels = NULL
 )
 
+# S3 method for class 'gee'
+apa_performance(
+  fit,
+  metrics = c("QIC", "QICu"),
+  column_formats = NULL,
+  labels = NULL
+)
+
 # S3 method for class 'gls'
 apa_performance(
   fit,
@@ -134,6 +142,9 @@ apa_performance(
   column_formats = NULL,
   labels = NULL
 )
+
+# S3 method for class 'plm'
+apa_performance(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
 # S3 method for class 'zeroinfl'
 apa_performance(
@@ -409,6 +420,13 @@ default metrics are `QIC` and `QICu` (Pan, 2001), from
 adds `CIC`. GEE models have no likelihood, so there is no *AIC* or
 likelihood-based *R*^2^.
 
+For generalized estimating equations fit with
+[`gee::gee()`](https://rdrr.io/pkg/gee/man/gee.html), the metrics are
+the same, computed as
+[`geepack::QIC()`](https://rdrr.io/pkg/geepack/man/QIC.html) computes
+them: the model is refit with an independence working correlation, whose
+model-based covariance matrix enters the penalty of QIC.
+
 For generalized least squares models fit with
 [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html), the default
 metrics are *AIC*, *BIC*, and the residual standard deviation (`Sigma`).
@@ -493,6 +511,18 @@ regression.
 For multinomial logistic regression models
 ([`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)), `R2`
 is McFadden's pseudo-*R*^2^, and the default metrics are `R2` and `AIC`.
+
+For panel regressions
+([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)), the default
+metrics (`metrics = NULL`) are *R*^2^ and the residual *SD*, and, for
+fixed-effects (within) models, the within *R*^2^ (`R2_within`, the
+variance within units or periods explained by the predictors, which is
+the *R*^2^ that plm reports). The *R*^2^ of within models is that of the
+model with the fixed effects, as for `fixest` models; for the other
+models, it is the *R*^2^ that plm reports, of the transformed data that
+each estimator fits (e.g., the first differences of first-difference
+models). `"all"` adds the adjusted values. There is no *AIC*, because
+plm models have no likelihood.
 
 For zero-inflated and hurdle models
 ([`pscl::zeroinfl`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) and

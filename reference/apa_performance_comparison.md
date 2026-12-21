@@ -93,9 +93,11 @@ Parametric survival models
 are compared like Cox models, and Tobit models
 ([`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html)) by Nagelkerke's
 *R*^2^ and likelihood ratio tests. Generalized estimating equations
-([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)) have
-no likelihood, so they are compared by QIC and Wald tests of the added
-terms (from geepack's [`anova()`](https://rdrr.io/r/stats/anova.html)).
+([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html) and
+[`gee::gee`](https://rdrr.io/pkg/gee/man/gee.html)) have no likelihood,
+so they are compared by QIC and Wald tests of the added terms (from
+geepack's [`anova()`](https://rdrr.io/r/stats/anova.html), or, for `gee`
+models, from the robust covariance matrix of the larger model).
 Survey-weighted GLMs
 ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html)) have no
 likelihood either, so they are compared by *R*^2^ and its change
@@ -124,7 +126,15 @@ covariance matrix (changes in *R*^2^ are not valid for them), and
 fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^
 (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from
 [`fixest::wald()`](https://lrberge.github.io/fixest/reference/wald.html),
-when they have the same fixed effects. Models of a class that
+when they have the same fixed effects. Panel regressions
+([`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html)) are compared by
+*R*^2^ (and the within *R*^2^ for fixed-effects models) and Wald *F*
+tests of the coefficients each model adds, from plm's ordinary
+covariance matrices, when they have the same estimator and effects (in
+lists given to
+[`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+the tests use the covariance matrix that `vcov` gives). Models of a
+class that
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
 has no table for give an error.
 
@@ -157,6 +167,12 @@ scaled (e.g., the Satorra-Bentler scaled difference test), and the
 changes in fit indices are computed from their robust versions.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 names the difference test. `starred` is ignored for `lavaan` models.
+
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+gives the sample size (one sentence that names each model's when they
+differ), defines the abbreviated headers and the test of the change in
+fit, which compares each model with the one before it (the first model
+is not tested), and explains the stars when `starred` is used.
 
 ## References
 

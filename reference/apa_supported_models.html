@@ -115,7 +115,7 @@ for the easystats packages, whose output <code><a href="apa_format_columns.html"
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu">apa_supported_models</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">models</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 136 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 140 × 5</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    class     apa_function    method    supported note </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> afex_aov  apa_anova       afex_aov  TRUE      <span style="color: #BB0000;">NA</span>   </span>
@@ -128,7 +128,7 @@ for the easystats packages, whose output <code><a href="apa_format_columns.html"
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> aovlist   apa_anova       aovlist   TRUE      <span style="color: #BB0000;">NA</span>   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> aovlist   apa_parameters  aov       TRUE      <span style="color: #BB0000;">NA</span>   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> bam       apa_parameters  gam       TRUE      <span style="color: #BB0000;">NA</span>   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 126 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 130 more rows</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Is a class supported, and by which functions?</span></span></span>
 <span class="r-in"><span><span class="va">models</span><span class="op">[</span><span class="va">models</span><span class="op">$</span><span class="va">class</span> <span class="op">==</span> <span class="st">"lmerMod"</span>, <span class="op">]</span></span></span>
@@ -144,16 +144,17 @@ for the easystats packages, whose output <code><a href="apa_format_columns.html"
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "afex_aov"        "aov"             "aovlist"         "bam"            </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [5] "betareg"         "brmsfit"         "censReg"         "clm"            </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [9] "clmm"            "coxph"           "fixest"          "fixest_multi"   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "gam"             "geeglm"          "glm"             "glmerMod"       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [17] "glmmTMB"         "gls"             "hurdle"          "ivreg"          </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [21] "lavaan"          "lm"              "lm_robust"       "lme"            </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "lmerMod"         "lmerModLmerTest" "lmrob"           "manova"         </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [29] "mediate"         "medsens"         "mipo"            "mira"           </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [33] "mixed"           "mlm"             "multinom"        "negbin"         </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [37] "polr"            "rlm"             "rma.mv"          "rma.uni"        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [41] "rq"              "rqs"             "stanreg"         "survreg"        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [45] "svrepcoxph"      "svrepglm"        "svycoxph"        "svyglm"         </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [49] "svyolr"          "tobit"           "vglm"            "zeroinfl"       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "gam"             "gee"             "geeglm"          "glm"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [17] "glmerMod"        "glmmTMB"         "gls"             "hurdle"         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [21] "ivreg"           "lavaan"          "lm"              "lm_robust"      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "lme"             "lmerMod"         "lmerModLmerTest" "lmrob"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [29] "manova"          "mediate"         "medsens"         "mipo"           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [33] "mira"            "mixed"           "mlm"             "multinom"       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [37] "negbin"          "plm"             "polr"            "rlm"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [41] "rma.mv"          "rma.uni"         "rq"              "rqs"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [45] "stanreg"         "survreg"         "svrepcoxph"      "svrepglm"       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [49] "svycoxph"        "svyglm"          "svyolr"          "tobit"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [53] "vglm"            "zeroinfl"       </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

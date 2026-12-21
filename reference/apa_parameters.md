@@ -227,6 +227,22 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'gee'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ci = 0.95,
+  se = c("robust", "naive"),
+  correlation_rows = NULL,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'gls'
 apa_parameters(
   fit,
@@ -365,6 +381,21 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   category_headings = TRUE,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'plm'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "z", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ci = 0.95,
+  vcov = NULL,
+  vcov_args = NULL,
   ...,
   labels = NULL
 )
@@ -700,8 +731,8 @@ apa_parameters(
   ordinal mixed
   ([`ordinal::clmm`](https://rdrr.io/pkg/ordinal/man/clmm.html)),
   generalized estimating equations
-  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
-  survey-weighted
+  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html),
+  [`gee::gee`](https://rdrr.io/pkg/gee/man/gee.html)), survey-weighted
   ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html),
   [`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html),
   [`survey::svycoxph`](https://rdrr.io/pkg/survey/man/svycoxph.html)),
@@ -710,7 +741,8 @@ apa_parameters(
   fixed-effects
   ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html),
   [`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html),
-  and several estimations at once, `fixest_multi`), pooled after
+  and several estimations at once, `fixest_multi`), panel
+  ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)), pooled after
   multiple imputation (`mice`: `mira` and `mipo` objects of `lm` and
   `glm` analyses), or multivariate linear (`lm(cbind(y1, y2) ~ x)`)
   models, or a named list of models of the same kind (see
@@ -878,6 +910,23 @@ apa_parameters(
   structures), and not for unstructured correlations, which have one for
   each pair of occasions.
 
+- se:
+
+  for quantile regression models, the method of computing standard
+  errors, passed to
+  [`quantreg::summary.rq()`](https://rdrr.io/pkg/quantreg/man/summary.rq.html):
+  `"nid"` (default) for Hendricks-Koenker sandwich estimates, which
+  allow the errors to differ across cases, `"iid"` for estimates that
+  assume independent and identically distributed errors, `"ker"` for
+  Powell kernel estimates, or `"boot"` for bootstrap estimates.
+  (quantreg's own default for fewer than 1,000 cases, `"rank"`, gives
+  confidence intervals without standard errors.) For generalized
+  estimating equations fit with
+  [`gee::gee()`](https://rdrr.io/pkg/gee/man/gee.html), `"robust"`
+  (default) for the sandwich estimates or `"naive"` for the model-based
+  estimates. In lists of models, the Wald tests of the change in fit use
+  the same kind of standard errors.
+
 - standardize:
 
   for `lavaan` models, if `TRUE` (default), fully standardized estimates
@@ -948,18 +997,26 @@ apa_parameters(
   indented below it. If `FALSE`, each row is labeled with its category
   and predictor (e.g., "Part time: Children").
 
-- se:
+- vcov:
 
-  for quantile regression models, the method of computing standard
-  errors, passed to
-  [`quantreg::summary.rq()`](https://rdrr.io/pkg/quantreg/man/summary.rq.html):
-  `"nid"` (default) for Hendricks-Koenker sandwich estimates, which
-  allow the errors to differ across cases, `"iid"` for estimates that
-  assume independent and identically distributed errors, `"ker"` for
-  Powell kernel estimates, or `"boot"` for bootstrap estimates.
-  (quantreg's own default for fewer than 1,000 cases, `"rank"`, gives
-  confidence intervals without standard errors.) In lists of models, the
-  Wald tests of the change in fit use the same kind of standard errors.
+  for panel models ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)),
+  the covariance matrix of the coefficients behind the standard errors,
+  tests, and intervals of the table and of the tests of lists of models:
+  `NULL` (default), plm's ordinary estimate; a character string, `"HC0"`
+  to `"HC4"` (cluster-robust estimates of that type, from
+  [`plm::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html)),
+  `"vcovHC"`, `"vcovBK"`, `"vcovSCC"`, `"vcovNW"`, or `"vcovDC"` (the
+  plm function of that name); a function that takes the model (e.g.,
+  [`plm::vcovHC`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html));
+  or a matrix. For other models, `vcov` is passed to
+  [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html)
+  through `...`.
+
+- vcov_args:
+
+  for panel models ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)),
+  a list of arguments passed to the function that `vcov` names (e.g.,
+  `list(cluster = "time")`). Default: `NULL` (none).
 
 - quantiles:
 
@@ -987,7 +1044,8 @@ apa_parameters(
   models, and, for instrumental-variable and `fixest` models, the
   residual *SD* (IV models) or *R*^2^ and the within *R*^2^ (linear
   `fixest` models) or McFadden's pseudo-*R*^2^ and *AIC* (`fixest`
-  GLMs).
+  GLMs), and, for panel regressions (`plm`), *R*^2^ (and the within
+  *R*^2^ for within models).
 
 - performance_layout:
 
@@ -1026,7 +1084,7 @@ of model are:
 | `lm_robust` | *R*^2^ and \\\Delta R^2\\ | robust Wald *F* of the added coefficients |  |
 | `rlm` | robust residual scale | none |  |
 | `rq` | *R*^1^ | Wald *F* of the added coefficients ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html)) | *AIC* |
-| GEE (`geeglm`) | QIC | Wald \\\chi^2\\ of the added terms |  |
+| GEE (`geeglm`, `gee`) | QIC | Wald \\\chi^2\\ of the added terms |  |
 | Survey-weighted Gaussian GLMs (`svyglm`) | *R*^2^ and \\\Delta R^2\\ | design-based Wald *F* of the added terms |  |
 | Other survey-weighted GLMs (e.g., binomial, Poisson) | Nagelkerke's pseudo-*R*^2^ | design-based Wald *F* of the added terms |  |
 | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms |  |
@@ -1034,6 +1092,7 @@ of model are:
 | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \\\Delta R^2\\ (`lm` analyses only) | pooled Wald *F* of the added terms ([`mice::D1()`](https://amices.org/mice/reference/D1.html)) |  |
 | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients |  |
 | Linear fixed-effects models ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html)) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) |  |
+| Panel regressions (`plm`) | *R*^2^, and the within *R*^2^ for fixed-effects (within) models | Wald *F* of the added coefficients, from the covariance matrix of `vcov` (the first model against a model with only the fixed effects for within models) |  |
 | Fixed-effects GLMs ([`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois`](https://lrberge.github.io/fixest/reference/feglm.html)) | McFadden's pseudo-*R*^2^ | Wald *F* of the added coefficients | *AIC* |
 | Multivariate regressions (`mlm`) |  | approximate *F* of Pillai's trace for the added terms ([`stats::anova.mlm()`](https://rdrr.io/r/stats/anova.mlm.html)) |  |
 | GAMs (`mgcv`) | *R*^2^ and \\\Delta R^2\\ | none | *AIC* |
@@ -1201,6 +1260,19 @@ and the numbers of observations and clusters. Lists of models are
 compared with Wald tests of the terms added to the previous model (from
 geepack's [`anova()`](https://rdrr.io/r/stats/anova.html)) and by QIC,
 because GEE models have no likelihood.
+
+Generalized estimating equations fit with
+[`gee::gee()`](https://rdrr.io/pkg/gee/man/gee.html) get the table of
+[`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html)
+models, with robust (sandwich) standard errors by default
+(`se = "naive"` for gee's model-based ones) and Wald *z* tests. gee does
+not estimate standard errors of the working correlation, so its rows
+show the estimates only. Lists of models are compared with Wald
+\\\chi^2\\ tests of the coefficients each model adds, from the
+covariance matrix of the larger model (as geepack's
+[`anova()`](https://rdrr.io/r/stats/anova.html) does), and by QIC,
+computed as [`geepack::QIC()`](https://rdrr.io/pkg/geepack/man/QIC.html)
+computes it (Pan, 2001).
 
 For generalized least squares models fit with
 [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) (e.g., repeated
@@ -1383,6 +1455,24 @@ reference, relevel the response (e.g., with
 fitting the model.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 names the reference category.
+
+For panel regressions fit with
+[`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) (fixed-effects or
+within, random-effects, pooled, first-difference, and between models),
+the table has the layout of `lm` tables, with *t* tests, or *z* tests
+for random-effects models, as plm computes them. The fixed effects of
+within models are not estimated, so they have no rows;
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names them, the estimator, and the numbers of units and periods. Robust
+standard errors are requested with `vcov` and `vcov_args` (e.g.,
+`vcov = "HC1"` for cluster-robust standard errors clustered by unit,
+plm's default, or `vcov_args = list(cluster = "time")` to cluster by
+period), and the note says how they were computed. Standardized
+coefficients are not available. Lists of models are compared with Wald
+*F* tests of the coefficients each model adds to the previous one, from
+the covariance matrix that `vcov` gives, with the number of clusters
+minus 1 as the denominator degrees of freedom when standard errors are
+clustered. Models with instruments (`y ~ x | z`) are not supported.
 
 For zero-inflated and hurdle count models fit with
 [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) and
@@ -1636,6 +1726,10 @@ Pan, W. (2001). Akaike's information criterion in generalized estimating
 equations. *Biometrics, 57*(1), 120–125.
 [doi:10.1111/j.0006-341X.2001.00120.x](https://doi.org/10.1111/j.0006-341X.2001.00120.x)
 
+Carey, V. J. (2026). *gee: Generalized estimation equation solver* (R
+package version 4.13-31).
+[doi:10.32614/CRAN.package.gee](https://doi.org/10.32614/CRAN.package.gee)
+
 Fox, J., Kleiber, C., & Zeileis, A. (2026). *ivreg:
 Instrumental-variables regression by '2SLS', '2SM', or '2SMM', with
 diagnostics* (R package version 0.6-8).
@@ -1688,6 +1782,10 @@ van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate
 imputation by chained equations in R. *Journal of Statistical Software,
 45*(3), 1–67.
 [doi:10.18637/jss.v045.i03](https://doi.org/10.18637/jss.v045.i03)
+
+Croissant, Y., & Millo, G. (2008). Panel data econometrics in R: The plm
+package. *Journal of Statistical Software, 27*(2), 1–43.
+[doi:10.18637/jss.v027.i02](https://doi.org/10.18637/jss.v027.i02)
 
 Hendricks, W., & Koenker, R. (1992). Hierarchical spline models for
 conditional quantiles and the demand for electricity. *Journal of the

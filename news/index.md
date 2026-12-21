@@ -2,7 +2,82 @@
 
 ## apa7 (development version)
 
+### Changes that can affect existing tables
+
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  compares every model when models of S4 classes (e.g.,
+  [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) fits) are
+  given as separate arguments (`apa_performance_comparison(m1, m2)`).
+  Before, the table showed only the first model’s fit, without tests; a
+  list of models (`apa_performance_comparison(list(m1, m2))`) was not
+  affected.
+
+### New models
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support panel regressions fit with
+  [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html): fixed-effects
+  (within, with individual, time, or two-way effects), random-effects,
+  pooled, first-difference, and between models. They gave an error
+  before. Coefficients are tested with plm’s *t* tests (*z* tests for
+  random-effects models), and intervals are at the level of `ci`. The
+  new `vcov` and `vcov_args` arguments give robust standard errors from
+  plm’s covariance functions (e.g., `vcov = "HC1"` for standard errors
+  clustered by unit, or `vcov = "vcovSCC"` for Driscoll–Kraay
+  estimates).
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the estimator, its effects (with θ for random-effects models),
+  the kind of standard errors, and the numbers of units and periods, and
+  cites plm (Croissant & Millo, 2008).
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  gives *R*² and the residual *SD*, plus the within *R*² for within
+  models, as for `fixest` models. Lists of models are compared with Wald
+  *F* tests of the added coefficients, from the covariance matrix that
+  `vcov` gives (with the number of clusters minus 1 as the denominator
+  *df* when standard errors are clustered). Models with instruments give
+  an error.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  support generalized estimating equations fit with
+  [`gee::gee()`](https://rdrr.io/pkg/gee/man/gee.html), which got the
+  table of `glm` models before (with a warning, the model-based standard
+  errors, and a GLM note). The table is that of
+  [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html)
+  models: robust (sandwich) standard errors by default, or gee’s
+  model-based ones with `se = "naive"`, Wald *z* tests, exponentiated
+  coefficients for logit and log links, and the parameters of the
+  working correlation (without standard errors, which gee does not
+  estimate).
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the link, the working correlation, the kind of standard errors,
+  and the numbers of observations and clusters, and cites gee (Carey,
+  2026).
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  gives QIC, QICu, and CIC, computed as
+  [`geepack::QIC()`](https://rdrr.io/pkg/geepack/man/QIC.html) computes
+  them. Lists of models are compared by QIC and Wald *χ*² tests of the
+  added coefficients, instead of the likelihood ratio tests they got as
+  `glm` models.
+
+### Table notes and citations
+
+- [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  works with
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  tables of every kind of model, not only `lavaan` models. The note
+  gives the sample size (one sentence that names each model’s *N* when
+  they differ), defines the abbreviated headers and the test of the
+  change in fit (e.g., “*F* = Wald test of the change in fit from the
+  previous model”), and explains the stars when `starred` is used.
+  Before, it gave an error.
+
 ## apa7 0.4.0 *2026-12-21*
+
+CRAN release: 2026-12-21
 
 ### Changes that can affect existing tables
 
