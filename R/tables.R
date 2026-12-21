@@ -1214,6 +1214,8 @@ apa_flextable <- function(
 #'   (`estimatr::lm_robust`), survival (`survival::coxph`, including
 #'   penalized Cox models with frailties, `survival::survreg`, `rms::psm`),
 #'   conditional logistic (`survival::clogit`),
+#'   rms (`rms::ols`, `rms::lrm`, `rms::orm`, refit as `lm`, `glm`, or
+#'   `ordinal::clm` models),
 #'   Tobit (`AER::tobit`, `censReg::censReg`, `VGAM::vglm` with the
 #'   `VGAM::tobit` family),
 #'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
@@ -2023,6 +2025,8 @@ apa_parameters.list <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  # rms models are refit as the models whose tables apa7 makes
+  fit <- rms_refits(fit)
   stop_rqs_list(fit)
   stop_tobit_list(fit)
   # The tables of the models know that they are in a list (e.g., so that
@@ -2281,6 +2285,7 @@ apa_parameters.list <- function(
     performance_starred = show_performance && any(starred %in% performance_parameters),
     column_formats = note_formats
   )
+  record <- add_rms_note_sentences(record, fit)
   # The test rows are defined, and their stars explained
   if (show_performance && performance_layout == "rows" && !is.null(row_defaults$test)) {
     mixed <- all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
@@ -2586,6 +2591,8 @@ apa_performance_comparison <- function(
   if (length(models) == 1 && inherits(models[[1]], "fixest_multi")) {
     models <- fixest_multi_models(models[[1]])
   }
+  # rms models are refit as the models whose tables apa7 makes
+  models <- rms_refits(models)
   # Classes that would inherit methods that do not fit them
   unsupported <- purrr::keep(models, is_unsupported_model)
   if (length(unsupported) > 0) {

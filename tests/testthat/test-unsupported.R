@@ -9,7 +9,7 @@ test_that("classes listed as unsupported give an error in lists and are listed",
   fit <- lm(mpg ~ wt, data = mtcars)
   class(fit) <- c("mylm", class(fit))
   expect_error(apa_performance_comparison(fit, fit), "not supported yet")
-  expect_error(apa_parameters(list(fit, fit)), "class <mylm>")
+  expect_error(suppressWarnings(apa_parameters(list(fit, fit))), "class <mylm>")
   m <- apa_supported_models()
   expect_false(all(m$supported[m$class == "mylm"]))
   expect_match(m$note[m$class == "mylm"][1], "labels would be wrong")

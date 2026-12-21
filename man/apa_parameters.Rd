@@ -2,8 +2,8 @@
 % Please edit documentation in R/tables.R, R/anova.R, R/bayesian.R,
 %   R/betareg.R, R/clmm.R, R/estimatr.R, R/fixest.R, R/gam.R, R/gee.R, R/gls.R,
 %   R/ivreg.R, R/lavaan.R, R/mediation.R, R/meta.R, R/mice.R, R/mlm.R,
-%   R/multinom.R, R/plm.R, R/pscl.R, R/quantreg.R, R/robust.R, R/survey.R,
-%   R/survival.R, R/tobit.R
+%   R/multinom.R, R/plm.R, R/pscl.R, R/quantreg.R, R/rms.R, R/robust.R,
+%   R/survey.R, R/survival.R, R/tobit.R
 \name{apa_parameters}
 \alias{apa_parameters}
 \alias{apa_parameters.glm}
@@ -37,6 +37,9 @@
 \alias{apa_parameters.hurdle}
 \alias{apa_parameters.rq}
 \alias{apa_parameters.rqs}
+\alias{apa_parameters.ols}
+\alias{apa_parameters.lrm}
+\alias{apa_parameters.orm}
 \alias{apa_parameters.rlm}
 \alias{apa_parameters.lmrob}
 \alias{apa_parameters.svyglm}
@@ -480,6 +483,12 @@ apa_parameters(
   labels = NULL
 )
 
+\method{apa_parameters}{ols}(fit, ..., labels = NULL)
+
+\method{apa_parameters}{lrm}(fit, ..., labels = NULL)
+
+\method{apa_parameters}{orm}(fit, ..., labels = NULL)
+
 \method{apa_parameters}{rlm}(
   fit,
   predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
@@ -746,6 +755,8 @@ zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
 (\code{estimatr::lm_robust}), survival (\code{survival::coxph}, including
 penalized Cox models with frailties, \code{survival::survreg}, \code{rms::psm}),
 conditional logistic (\code{survival::clogit}),
+rms (\code{rms::ols}, \code{rms::lrm}, \code{rms::orm}, refit as \code{lm}, \code{glm}, or
+\code{ordinal::clm} models),
 Tobit (\code{AER::tobit}, \code{censReg::censReg}, \code{VGAM::vglm} with the
 \code{VGAM::tobit} family),
 ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
@@ -1229,6 +1240,17 @@ divided by its standard error (see \code{se}). \code{\link[=apa_note]{apa_note()
 and the kind of standard errors. Models with several quantiles show the
 estimates of each quantile side by side (see \code{quantiles}).
 
+Regression models fit with the rms package (\code{rms::ols()}, \code{rms::lrm()},
+and \code{rms::orm()}) are refit with the functions whose tables apa7 makes
+(\code{stats::lm()}, a binomial \code{stats::glm()}, or \code{ordinal::clm()} for
+ordinal outcomes), which give the same estimates, and get those tables.
+The note says that the model was fit with rms. rms writes ordinal models
+for the probability of a response at or above each level, so the
+thresholds in the table (from \code{clm()}, for a response at or below each
+level) are the negatives of the intercepts that rms reports; the slopes
+are the same. Penalized models and terms that rms builds itself (e.g.,
+\code{rcs()}, \code{pol()}, \code{lsp()}, and \code{strat()}) give an error.
+
 For robust regression models (\code{MASS::rlm} and \code{robustbase::lmrob}),
 coefficients are tested with \emph{t} tests, as in linear regression, but
 cases with large residuals get less weight. Standardized coefficients are
@@ -1589,6 +1611,13 @@ if (requireNamespace("quantreg", quietly = TRUE) &&
 }
 }
 \donttest{
+if (requireNamespace("rms", quietly = TRUE)) {
+  # Binary logistic regression with rms
+  rms::lrm(am ~ wt + hp, data = mtcars) |>
+    apa_parameters()
+}
+}
+\donttest{
 if (requireNamespace("robustbase", quietly = TRUE) &&
     requireNamespace("carData", quietly = TRUE)) {
   # Reported weight by measured weight; one measured weight is a data
@@ -1801,6 +1830,10 @@ Koenker, R., & Machado, J. A. F. (1999). Goodness of fit and related
 inference processes for quantile regression. \emph{Journal of the American
 Statistical Association, 94}(448), 1296--1310.
 \doi{10.1080/01621459.1999.10473882}
+
+Harrell, F. E., Jr. (2026). \emph{rms: Regression modeling strategies} (R
+package version 8.3.0) [Computer software].
+\doi{10.32614/CRAN.package.rms}
 
 Huber, P. J. (1964). Robust estimation of a location parameter. \emph{The
 Annals of Mathematical Statistics, 35}(1), 73--101.

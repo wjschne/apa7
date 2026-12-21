@@ -40,7 +40,7 @@ Bugs in easystats packages that apa7 works around. Each has a test in `tests/tes
 
 ## Models supported by parameters
 
-The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 57 that apa7 supports checked (recounted 2026-12-21). A test (`test-supported-models.R`) checks this list against `apa_supported_models()`. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
+The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 60 that apa7 supports checked (recounted 2026-12-21). A test (`test-supported-models.R`) checks this list against `apa_supported_models()`. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
 
 - [ ] `aareg`
 - [x] `afex_aov`: `apa_anova()`, `apa_parameters()`
@@ -174,7 +174,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `LORgee`
 - [ ] `lqm`
 - [ ] `lqmm`
-- [ ] `lrm`
+- [x] `lrm` (done 2026-12-21: rms; refit as a binomial `glm` or, for ordinal outcomes, `ordinal::clm()`)
 - [x] `manova`
 - [ ] `MANOVA`
 - [ ] `marginaleffects`
@@ -221,11 +221,11 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `negbinmfx`
 - [ ] `nestedLogit`
 - [ ] `nlme`
-- [ ] `ols`
+- [x] `ols` (done 2026-12-21: rms; refit as `lm`)
 - [ ] `onesampb`
 - [ ] `oohbchoice`
 - [ ] `ordinal_weightit`
-- [ ] `orm`
+- [x] `orm` (done 2026-12-21: rms; refit as `ordinal::clm()` with the matching link)
 - [ ] `pgmm`
 - [ ] `phyloglm`
 - [ ] `phylolm`

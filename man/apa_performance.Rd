@@ -2,7 +2,7 @@
 % Please edit documentation in R/tables.R, R/bayesian.R, R/betareg.R, R/clmm.R,
 %   R/estimatr.R, R/fixest.R, R/gam.R, R/gee.R, R/gls.R, R/ivreg.R, R/lavaan.R,
 %   R/meta.R, R/mice.R, R/mlm.R, R/multinom.R, R/plm.R, R/pscl.R, R/quantreg.R,
-%   R/robust.R, R/survey.R, R/survival.R, R/tobit.R
+%   R/rms.R, R/robust.R, R/survey.R, R/survival.R, R/tobit.R
 \name{apa_performance}
 \alias{apa_performance}
 \alias{apa_performance.stanreg}
@@ -28,6 +28,9 @@
 \alias{apa_performance.hurdle}
 \alias{apa_performance.rq}
 \alias{apa_performance.rqs}
+\alias{apa_performance.ols}
+\alias{apa_performance.lrm}
+\alias{apa_performance.orm}
 \alias{apa_performance.lmrob}
 \alias{apa_performance.rlm}
 \alias{apa_performance.svyolr}
@@ -196,6 +199,12 @@ apa_performance(
   labels = NULL
 )
 
+\method{apa_performance}{ols}(fit, ...)
+
+\method{apa_performance}{lrm}(fit, ...)
+
+\method{apa_performance}{orm}(fit, ...)
+
 \method{apa_performance}{lmrob}(
   fit,
   metrics = c("R2", "Sigma_robust"),
@@ -336,6 +345,9 @@ instrumented predictors in the tests of instrumental-variable models.
 They are added to the default labels set with \code{\link[=apa7_defaults]{apa7_defaults()}} (and the
 \code{labels} of \code{column_formats}), and replace them for the variables they
 name. For lists of models, they apply to every model.}
+
+\item{...}{for models of the rms package, arguments passed to the method
+of the model they are refit as (e.g., \code{metrics})}
 }
 \value{
 \code{apa7_tbl} (tibble)
@@ -490,6 +502,12 @@ nested models with the same quantile are compared in
 added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}, with Hendricks-Koenker
 sandwich standard errors). Lists of models with several quantiles give an
 error: fit each quantile separately.
+
+Regression models fit with the rms package (\code{rms::ols()}, \code{rms::lrm()},
+and \code{rms::orm()}) get the fit statistics of the models they are refit as
+(see \code{\link[=apa_parameters]{apa_parameters()}}): those of \code{lm} models for \code{ols()}, of binomial
+\code{glm} models for \code{lrm()} with two outcome levels, and of \code{ordinal::clm()}
+models for ordinal outcomes.
 
 For robust regression models fit with \code{robustbase::lmrob}, \code{R2} is the
 robust \emph{R}^2^ of Renaud and Victoria-Feser (2010), and \code{Sigma_robust} is

@@ -95,6 +95,8 @@ checked_model_classes <- list(
     brmsfit = "brmsfit",
     survreg = "survreg",
     psm = "psm",
+    # rms models are refit as lm, glm, or clm models (R/rms.R)
+    ols = c("ols", "lrm", "orm"),
     tobit = "tobit",
     lm_robust = "lm_robust",
     censReg = "censReg",
@@ -133,6 +135,7 @@ checked_model_classes <- list(
     stanreg = "stanreg",
     brmsfit = "brmsfit",
     survreg = c("survreg", "psm"),
+    ols = c("ols", "lrm", "orm"),
     tobit = "tobit",
     lm_robust = "lm_robust",
     censReg = "censReg",

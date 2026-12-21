@@ -16,6 +16,8 @@
 
 * Penalized Cox models (`coxph.penal`, from `survival::coxph()` with `frailty()` or `ridge()` terms) get their own table. They got the table of Cox models before, with a warning and an empty row for the frailty. The frailty has no row; `apa_note()` gives its distribution, its variance, and its Wald test. Predictors in `ridge()` terms are named by their variables, and the note gives the penalty. Models with `pspline()` terms give an error.
 
+* `apa_parameters()` and `apa_performance()` support linear, logistic, and ordinal regressions fit with the rms package (`rms::ols()`, `rms::lrm()`, and `rms::orm()`). Each model is refit with the function whose table apa7 makes, which gives the same estimates: `lm()` for `ols()`, a binomial `glm()` for `lrm()` with two outcome levels, and `ordinal::clm()` for ordinal outcomes, with the link that matches the `orm()` family. `apa_note()` says that the model was fit with rms (Harrell, 2026), and, for ordinal models, that the thresholds are the negatives of the intercepts rms reports. Lists of these models are compared like the models they are refit as. Penalized models and terms that rms builds itself (e.g., `rcs()` and `pol()`) give an error. Before, `ols()` models got the `lm` table with a warning and rms's term names, and `lrm()` models gave an internal error.
+
 * Parametric survival models fit with `rms::psm()` get the table of `survival::survreg()` models, without the warning they got before, and with the Log(scale) row they lacked.
 
 ## Table notes and citations
