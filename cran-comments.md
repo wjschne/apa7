@@ -20,12 +20,13 @@ details, including the changes that can affect existing tables.
   version number)
 * GitHub Actions: macOS (R-release), Windows (R-release), and Ubuntu
   (R-release and R-oldrel-1)
-* win-builder: R-release and R-devel (results pending)
-* R-hub: (results pending)
+* win-builder: R-release and R-devel: OK (no errors, warnings, or notes)
+* R-hub: Linux (Ubuntu, R-devel), macOS arm64 (R-devel), and Windows
+  (R-devel): passed
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes (local; win-builder and R-hub pending)
+0 errors | 0 warnings | 0 notes
 
 * New packages in Suggests ('AER', 'BayesFactor', 'brms', 'censReg',
   'estimatr', 'fixest', 'ivreg', 'loo', 'mediation', 'mice', 'mitml',
