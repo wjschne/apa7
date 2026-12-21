@@ -155,12 +155,13 @@ test_that("Friedman tests drop incomplete blocks and check the formula and the d
   expect_error(apa_htest(doubled, len ~ dose | id, test = "friedman"), "more than one value")
   expect_error(apa_htest(d_oj, len ~ dose | nope, test = "friedman"), "nope")
 
-  # Kendall's W of 1 has no bootstrapped interval
+  # Kendall's W of 1 has no bootstrapped interval (effectsize 1.0.3); later
+  # versions compute it from a noncentral distribution, giving [1.00, 1.00]
   perfect <- d_oj
   perfect$len <- as.numeric(perfect$dose) + perfect$id / 100
   w <- apa_htest(perfect, len ~ dose | id, test = "friedman")
   expect_equal(as_num(w$`Kendall's *W*`), 1)
-  expect_equal(trimws(w$`95% CI`), "")
+  expect_match(trimws(w$`95% CI`), "^(|\\[1\\.00, 1\\.00\\])$")
 })
 
 test_that("htest objects of several groups give F tests with effect sizes, and rank tests without", {
