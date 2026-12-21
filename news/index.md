@@ -1,6 +1,6 @@
 # Changelog
 
-## apa7 (development version)
+## apa7 0.4.0 *2026-12-20*
 
 ### Changes that can affect existing tables
 
