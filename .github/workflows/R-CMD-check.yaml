@@ -19,6 +19,11 @@ jobs:
 
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
 
+    # R-devel can break dependencies apa7 doesn't control (e.g., rstanarm
+    # fails to compile), so a failed devel job shows as failed but doesn't
+    # fail the run
+    continue-on-error: ${{ matrix.config.r == 'devel' }}
+
     # A newer push to the same branch cancels the run of the older one
     concurrency:
       group: R-CMD-check-${{ github.ref }}-${{ matrix.config.os }}-${{ matrix.config.r }}
