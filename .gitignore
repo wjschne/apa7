@@ -32,3 +32,5 @@ math-rendered-by-lua-filter.html
 
 # Quarto render intermediates
 *.rmarkdown
+tests/testthat/_problems/
+tests/testthat/testthat-problems.rds

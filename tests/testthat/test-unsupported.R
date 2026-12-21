@@ -1,18 +1,19 @@
 # Classes that inherit an apa7 method that does not fit them give an error
 # instead of a table with wrong labels.
 
-test_that("conditional logistic regression models give an error", {
-  skip_if_not_installed("survival")
-  # clogit() calls coxph() without its namespace, so survival must be attached
-  withr::local_package("survival")
-  fit <- survival::clogit(
-    case ~ spontaneous + induced + survival::strata(stratum),
-    data = infert
-  )
-  expect_error(apa_parameters(fit), "Conditional logistic regression")
-  expect_error(apa_performance(fit), "not supported yet")
-  expect_error(apa_parameters(list(fit, fit)), "Conditional logistic regression")
-  expect_error(apa_performance_comparison(fit, fit), "Conditional logistic regression")
+test_that("classes listed as unsupported give an error in lists and are listed", {
+  # No class is unsupported now; a made-up one checks the mechanism
+  local_mocked_bindings(unsupported_reasons = list(
+    mylm = c("Models of class {.cls mylm} are not supported yet.", i = "Their labels would be wrong.")
+  ))
+  fit <- lm(mpg ~ wt, data = mtcars)
+  class(fit) <- c("mylm", class(fit))
+  expect_error(apa_performance_comparison(fit, fit), "not supported yet")
+  expect_error(apa_parameters(list(fit, fit)), "class <mylm>")
+  m <- apa_supported_models()
+  expect_false(all(m$supported[m$class == "mylm"]))
+  expect_match(m$note[m$class == "mylm"][1], "labels would be wrong")
+  expect_no_match(m$note[m$class == "mylm"][1], "{", fixed = TRUE)
 })
 
 # Checked classes and models without a method (TAB-9) ----
@@ -27,7 +28,7 @@ test_that("every method's class is in the registry of checked classes", {
       paste0("^S3method[(]", generic, ",(.+)[)]$"), "\\1",
       grep(paste0("^S3method[(]", generic, ","), ns, value = TRUE)
     )
-    methods <- setdiff(methods, c("list", "default", "clogit"))
+    methods <- setdiff(methods, c("list", "default"))
     checked <- apa7:::checked_model_classes[[generic]]
     known <- union(names(checked), unlist(checked))
     expect_true(all(methods %in% known), label = paste(generic, toString(setdiff(methods, known))))

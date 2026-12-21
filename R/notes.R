@@ -1056,6 +1056,10 @@ n_sentence <- function(n, details = "") {
 #' @keywords internal
 #' @noRd
 model_n_sentence <- function(fit) {
+  # nobs() of survival models is the number of events
+  if (inherits(fit, c("coxph", "survreg")) && !inherits(fit, "svycoxph")) {
+    return(survival_n_sentence(fit))
+  }
   n <- tryCatch(stats::nobs(fit), error = function(e) insight::n_obs(fit))
   if (length(n) != 1 || is.na(n)) {
     return(NULL)

@@ -43,7 +43,10 @@
 \alias{apa_parameters.svyolr}
 \alias{apa_parameters.svycoxph}
 \alias{apa_parameters.coxph}
+\alias{apa_parameters.clogit}
+\alias{apa_parameters.coxph.penal}
 \alias{apa_parameters.survreg}
+\alias{apa_parameters.psm}
 \alias{apa_parameters.lm}
 \alias{apa_parameters.polr}
 \alias{apa_parameters.clm}
@@ -551,7 +554,44 @@ apa_parameters(
   labels = NULL
 )
 
+\method{apa_parameters}{clogit}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ...,
+  labels = NULL
+)
+
+\method{apa_parameters}{coxph.penal}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
 \method{apa_parameters}{survreg}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ...,
+  labels = NULL
+)
+
+\method{apa_parameters}{psm}(
   fit,
   predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
   starred = NA,
@@ -703,7 +743,9 @@ meta-analysis (\code{metafor::rma}), multinomial (\code{nnet::multinom}),
 zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
 (\code{betareg::betareg}), quantile (\code{quantreg::rq}), robust (\code{MASS::rlm},
 \code{robustbase::lmrob}), linear with robust standard errors
-(\code{estimatr::lm_robust}), survival (\code{survival::coxph}, \code{survival::survreg}),
+(\code{estimatr::lm_robust}), survival (\code{survival::coxph}, including
+penalized Cox models with frailties, \code{survival::survreg}, \code{rms::psm}),
+conditional logistic (\code{survival::clogit}),
 Tobit (\code{AER::tobit}, \code{censReg::censReg}, \code{VGAM::vglm} with the
 \code{VGAM::tobit} family),
 ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
@@ -742,7 +784,7 @@ not labeled. They are added to the default labels set with
 \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
 replace them for the variables they name.}
 
-\item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios). Pooled estimates from \code{mice::pool()} (\code{mipo}) default to \code{FALSE}, because the link function of their analyses is not stored. If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
+\item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}, \code{rms::psm}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios), as do conditional logistic regressions (\code{survival::clogit}, odds ratios). Pooled estimates from \code{mice::pool()} (\code{mipo}) default to \code{FALSE}, because the link function of their analyses is not stored. If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
 
 \item{random}{for mixed models, if \code{TRUE} (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.}
 
@@ -877,7 +919,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{polr}, \code{clm}, \code{multinom}, \code{betareg} \tab pseudo-\emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{zeroinfl}, \code{hurdle} \tab  \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    Mixed models (\code{lme4}, \code{glmmTMB}, \code{nlme}, \code{clmm}) \tab marginal and conditional \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
-   \code{coxph}, \code{survreg} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
+   \code{coxph}, \code{clogit}, \code{survreg}, \code{psm} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \eqn{\chi^2}{chi^2} (Cox models: the first model against a model with no predictors) \tab \emph{AIC} \cr
    \code{tobit} \tab Nagelkerke's \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr
    \code{lm_robust} \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab robust Wald \emph{F} of the added coefficients \tab  \cr
@@ -1243,6 +1285,22 @@ above 1 means that the event happens sooner (at a higher rate) as the
 predictor increases. The model has no intercept. \code{\link[=apa_note]{apa_note()}} names the
 model and gives the number of cases and of events.
 
+Conditional logistic regressions (\code{survival::clogit}), which compare cases
+with the controls matched to them, get the table of Cox models, but their
+exponentiated coefficients are odds ratios, labeled \emph{OR}. \code{\link[=apa_note]{apa_note()}}
+names the variable that defines the matched sets and gives the numbers of
+observations, matched sets, and cases. Fit and comparisons are as for Cox
+models, from the conditional likelihood.
+
+Penalized Cox models (\code{coxph.penal}, from Cox models with \code{frailty()} or
+\code{ridge()} terms) show the coefficients with survival's penalized standard
+errors and Wald \emph{z} tests. A frailty (random effect) has no coefficient,
+so \code{\link[=apa_note]{apa_note()}} gives its distribution, its estimated variance, and its
+Wald test, with survival's approximate degrees of freedom. Predictors in
+a \code{ridge()} term are named by their variables, and the note gives the
+penalty. Models with \code{pspline()} terms give an error. For mixed-effects
+Cox models, \code{coxme::coxme()} is the more common choice.
+
 For parametric survival models (\code{survival::survreg}), which are
 accelerated failure time models for distributions of log time (e.g., the
 default Weibull, exponential, log-normal, and log-logistic), coefficients
@@ -1254,6 +1312,9 @@ log of the scale parameter, \code{Log(scale)}, are not exponentiated. The scale
 is tested only for Weibull models, where a scale of 1 is the exponential
 model. \code{\link[=apa_note]{apa_note()}} names the distribution and gives the number of cases
 and of events.
+
+Parametric survival models fit with \code{rms::psm()} get the table of
+\code{survival::survreg} models, from the same estimates.
 
 For ordinal regression models (\code{MASS::polr} and \code{ordinal::clm}), coefficients are tested with Wald \emph{z} tests. (\code{parameters} reports \emph{t} for \code{polr}, but the test is asymptotically normal, and \code{clm} reports \emph{z} for the same model.) With a logit link, exponentiated coefficients are cumulative odds ratios, labeled \emph{OR}. Threshold rows show only the estimate, its standard error, and its confidence interval, because their exponentiated values are not odds ratios, and testing whether a threshold equals 0 is not meaningful. Confidence intervals (\code{"CI"}, \code{"Exp_CI"}) are Wald \emph{z} intervals, consistent with the \emph{z} tests.
 
@@ -1582,6 +1643,16 @@ if (requireNamespace("survival", quietly = TRUE) &&
     survival::Surv(week, arrest) ~ fin + age + prio,
     data = carData::Rossi
   ) |>
+    apa_parameters()
+}
+}
+# Conditional logistic regression: infertility after spontaneous and
+# induced abortions, in cases matched to controls
+\donttest{
+if (requireNamespace("survival", quietly = TRUE)) {
+  # clogit() needs survival attached
+  library(survival)
+  clogit(case ~ spontaneous + induced + strata(stratum), data = infert) |>
     apa_parameters()
 }
 }

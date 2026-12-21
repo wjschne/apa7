@@ -16,8 +16,8 @@
 #'    has not been checked; those classes are not listed.
 #' 2. Classes that a method was checked for but that stop with an error
 #'    pointing to another function (e.g., `glm` models in [apa_anova()]),
-#'    and classes known to get a wrong table (e.g., `clogit` models), are
-#'    listed with `supported = FALSE` and the reason in `note`.
+#'    and classes known to get a wrong table from a method they inherit,
+#'    are listed with `supported = FALSE` and the reason in `note`.
 #' 3. Objects that are not models but that table functions take (e.g.,
 #'    `htest` objects in [apa_htest()], `psych::fa()` results in
 #'    [apa_loadings()], and `modelbased::estimate_means()` output in

@@ -34,8 +34,8 @@ inherits a method still gets a table, with a warning that its class
 has not been checked; those classes are not listed.
 \item Classes that a method was checked for but that stop with an error
 pointing to another function (e.g., \code{glm} models in \code{\link[=apa_anova]{apa_anova()}}),
-and classes known to get a wrong table (e.g., \code{clogit} models), are
-listed with \code{supported = FALSE} and the reason in \code{note}.
+and classes known to get a wrong table from a method they inherit,
+are listed with \code{supported = FALSE} and the reason in \code{note}.
 \item Objects that are not models but that table functions take (e.g.,
 \code{htest} objects in \code{\link[=apa_htest]{apa_htest()}}, \code{psych::fa()} results in
 \code{\link[=apa_loadings]{apa_loadings()}}, and \code{modelbased::estimate_means()} output in

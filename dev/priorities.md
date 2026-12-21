@@ -40,7 +40,7 @@ Bugs in easystats packages that apa7 works around. Each has a test in `tests/tes
 
 ## Models supported by parameters
 
-The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 54 that apa7 supports checked (recounted 2026-12-21). A test (`test-supported-models.R`) checks this list against `apa_supported_models()`. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
+The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 57 that apa7 supports checked (recounted 2026-12-21). A test (`test-supported-models.R`) checks this list against `apa_supported_models()`. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
 
 - [ ] `aareg`
 - [x] `afex_aov`: `apa_anova()`, `apa_parameters()`
@@ -84,13 +84,13 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `clm2`
 - [x] `clmm`: `apa_parameters()`, `apa_performance()` (2026-11-29)
 - [ ] `clmm2`
-- [ ] `clogit`: gives an error (it would otherwise inherit the Cox table, with hazard-ratio labels for what are odds ratios)
+- [x] `clogit` (done 2026-12-21: odds ratios, matched sets in the note, Cox fit statistics and likelihood ratio comparisons)
 - [ ] `coeftest`
 - [ ] `complmrob`
 - [ ] `confusionMatrix`
 - [ ] `coxme`
 - [x] `coxph`: `apa_parameters()`, `apa_performance()`
-- [ ] `coxph.penal`: inherits from `coxph`; untested
+- [x] `coxph.penal` (done 2026-12-21: frailty and ridge terms, with the frailty's variance and Wald test in the note; `pspline()` terms give an error)
 - [ ] `coxph_weightit`
 - [ ] `coxr`
 - [ ] `cpglm`
@@ -235,7 +235,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `poissonmfx`
 - [x] `polr`: `apa_parameters()`, `apa_performance()`
 - [ ] `probitmfx`
-- [ ] `psm`: rms; inherits from `survreg`; untested
+- [x] `psm` (done 2026-12-21: rms; the table of `survreg` models)
 - [ ] `Rchoice`
 - [ ] `ridgelm`
 - [ ] `riskRegression`

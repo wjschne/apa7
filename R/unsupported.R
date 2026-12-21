@@ -4,14 +4,6 @@
 
 # Methods that stop for unsupported models ----
 
-#' @export
-#' @noRd
-apa_parameters.clogit <- function(fit, ...) stop_unsupported(fit)
-
-#' @export
-#' @noRd
-apa_performance.clogit <- function(fit, ...) stop_unsupported(fit)
-
 # Models without a table method ----
 
 #' @export
@@ -27,12 +19,7 @@ apa_performance.default <- function(fit, ...) stop_no_method(fit, "apa_performan
 #' Why a model class is not supported
 #' @keywords internal
 #' @noRd
-unsupported_reasons <- list(
-  clogit = c(
-    "Conditional logistic regression models ({.cls clogit}) are not supported yet.",
-    i = "They inherit from Cox models, but their exponentiated coefficients are odds ratios, not hazard ratios."
-  )
-)
+unsupported_reasons <- list()
 
 #' Stop for a model class that is not supported
 #' @param fit a model
@@ -54,7 +41,7 @@ stop_unsupported <- function(fit, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 is_unsupported_model <- function(fit) {
-  inherits(fit, names(unsupported_reasons))
+  length(unsupported_reasons) > 0 && inherits(fit, names(unsupported_reasons))
 }
 
 # Classes each method was built and tested for ----
@@ -76,7 +63,9 @@ checked_model_classes <- list(
     betareg = "betareg",
     clm = "clm",
     clmm = "clmm",
+    clogit = "clogit",
     coxph = "coxph",
+    coxph.penal = "coxph.penal",
     fixest = "fixest",
     fixest_multi = "fixest_multi",
     gam = c("gam", "bam"),
@@ -105,6 +94,7 @@ checked_model_classes <- list(
     stanreg = "stanreg",
     brmsfit = "brmsfit",
     survreg = "survreg",
+    psm = "psm",
     tobit = "tobit",
     lm_robust = "lm_robust",
     censReg = "censReg",
@@ -117,7 +107,9 @@ checked_model_classes <- list(
   apa_performance = list(
     betareg = "betareg",
     clmm = "clmm",
-    coxph = "coxph",
+    # Conditional logistic and penalized Cox models: from the conditional or
+    # penalized partial likelihood (AIC with the effective df)
+    coxph = c("coxph", "clogit", "coxph.penal"),
     fixest = "fixest",
     fixest_multi = "fixest_multi",
     gam = c("gam", "bam"),
@@ -140,7 +132,7 @@ checked_model_classes <- list(
     rqs = "rqs",
     stanreg = "stanreg",
     brmsfit = "brmsfit",
-    survreg = "survreg",
+    survreg = c("survreg", "psm"),
     tobit = "tobit",
     lm_robust = "lm_robust",
     censReg = "censReg",

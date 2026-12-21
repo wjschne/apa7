@@ -487,15 +487,19 @@ has_absorbed_fixed_effects <- function(m) {
 }
 
 #' Note definition of the test rows
+#' @param no_constant whether the models have no constant (Cox models), so
+#'   that the first is tested against a model with no predictors
 #' @param first whether the first model is tested (against a model with only
 #'   a constant, or only the random or fixed effects), as in the rows of
 #'   `apa_parameters()` lists; `apa_performance_comparison()` does not test
 #'   it
 #' @keywords internal
 #' @noRd
-test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, first = TRUE) {
+test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, first = TRUE, no_constant = FALSE) {
   null_text <- if (!first) {
     NULL
+  } else if (no_constant) {
+    "for the first model, from a model with no predictors"
   } else if (mixed) {
     "for the first model, from a model with only a constant and the random effects"
   } else if (fixed_effects) {

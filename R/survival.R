@@ -49,39 +49,158 @@ apa_parameters.coxph <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "coxph")
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
-  names(predictor_parameters) <- NULL
-
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble()
   d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
-
-  if (isTRUE(exponentiate)) {
-    d_b <- add_exp_columns(d_b, predictor_parameters)
-    column_formats <- label_exp_columns(
-      column_formats,
-      c(header = "*HR*", latex = "$HR$", abbreviation = "hazard ratio")
-    )
-  }
-
-  # z tests have infinite df, which should not be displayed
-  if ("df_error" %in% colnames(d_b) && all(is.infinite(d_b$df_error))) {
-    d_b$df_error <- NULL
-  }
-
-  format_apa_parameters(
+  cox_parameters_table(
     d_b,
     predictor_parameters = predictor_parameters,
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    exp_label = c(header = "*HR*", latex = "$HR$", abbreviation = "hazard ratio"),
     note = list(
       vcov = describe_vcov(list(...)$vcov),
       model_sentences = cox_note_sentences(fit)
     )
+  )
+}
+
+# Conditional logistic regression tables ----
+
+#' @details
+#' Conditional logistic regressions (`survival::clogit`), which compare cases
+#' with the controls matched to them, get the table of Cox models, but their
+#' exponentiated coefficients are odds ratios, labeled *OR*. [apa_note()]
+#' names the variable that defines the matched sets and gives the numbers of
+#' observations, matched sets, and cases. Fit and comparisons are as for Cox
+#' models, from the conditional likelihood.
+#' @export
+#' @rdname apa_parameters
+#' @examples
+#' # Conditional logistic regression: infertility after spontaneous and
+#' # induced abortions, in cases matched to controls
+#' \donttest{
+#' if (requireNamespace("survival", quietly = TRUE)) {
+#'   # clogit() needs survival attached
+#'   library(survival)
+#'   clogit(case ~ spontaneous + induced + strata(stratum), data = infert) |>
+#'     apa_parameters()
+#' }
+#' }
+apa_parameters.clogit <- function(
+  fit,
+  predictor_parameters = c(
+    "Parameter",
+    "Coefficient",
+    "SE",
+    "Exp_Coefficient",
+    "z",
+    "p"
+  ),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "clogit")
+  d_b <- parameters::model_parameters(fit, ...) |>
+    tibble::as_tibble()
+  d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
+  cox_parameters_table(
+    d_b,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    exp_label = c(header = "*OR*", latex = "$OR$", abbreviation = "odds ratio"),
+    note = list(
+      vcov = describe_vcov(list(...)$vcov),
+      model_sentences = clogit_note_sentences(fit)
+    )
+  )
+}
+
+# Penalized Cox model tables ----
+
+#' @details
+#' Penalized Cox models (`coxph.penal`, from Cox models with `frailty()` or
+#' `ridge()` terms) show the coefficients with survival's penalized standard
+#' errors and Wald *z* tests. A frailty (random effect) has no coefficient,
+#' so [apa_note()] gives its distribution, its estimated variance, and its
+#' Wald test, with survival's approximate degrees of freedom. Predictors in
+#' a `ridge()` term are named by their variables, and the note gives the
+#' penalty. Models with `pspline()` terms give an error. For mixed-effects
+#' Cox models, `coxme::coxme()` is the more common choice.
+#' @export
+#' @rdname apa_parameters
+apa_parameters.coxph.penal <- function(
+  fit,
+  predictor_parameters = c(
+    "Parameter",
+    "Coefficient",
+    "SE",
+    "Exp_Coefficient",
+    "z",
+    "p"
+  ),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ci = .95,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "coxph.penal")
+  rlang::check_installed("survival", reason = "for penalized Cox models.")
+  terms <- cox_penalized_terms(fit)
+  if (any(terms$kind == "pspline")) {
+    cli::cli_abort(c(
+      "Cox models with {.fn pspline} terms are not supported yet.",
+      i = "Their linear and nonlinear parts are tested separately, which needs a table of its own. {.code summary(fit)} shows them."
+    ))
+  }
+  co <- summary(fit)$coefficients
+  co <- co[!is.na(co[, "coef"]), , drop = FALSE]
+  raw <- rownames(co)
+  est <- unname(co[, "coef"])
+  se <- unname(co[, "se(coef)"])
+  half <- stats::qnorm(1 - (1 - ci) / 2) * se
+  names_shown <- pretty_parameter_names(fit, raw)
+  # Ridge terms are named by their variables (e.g., "ridge(age)" by "age")
+  ridge <- grepl("^ridge[(]", raw)
+  names_shown[ridge] <- sub("^ridge[(](.*)[)]$", "\\1", raw[ridge])
+  d_b <- tibble::tibble(
+    Parameter = names_shown,
+    Coefficient = est,
+    SE = se,
+    CI = ci,
+    CI_low = est - half,
+    CI_high = est + half,
+    z = est / se,
+    p = unname(co[, "p"])
+  )
+  cox_parameters_table(
+    d_b,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    exp_label = c(header = "*HR*", latex = "$HR$", abbreviation = "hazard ratio"),
+    note = list(model_sentences = cox_penal_note_sentences(fit, terms))
   )
 }
 
@@ -158,6 +277,375 @@ apa_parameters.survreg <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "survreg")
+  survreg_parameters_table(
+    fit,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    ...
+  )
+}
+
+#' @details
+#' Parametric survival models fit with `rms::psm()` get the table of
+#' `survival::survreg` models, from the same estimates.
+#' @export
+#' @rdname apa_parameters
+apa_parameters.psm <- function(
+  fit,
+  predictor_parameters = c(
+    "Parameter",
+    "Coefficient",
+    "SE",
+    "Exp_Coefficient",
+    "z",
+    "p"
+  ),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "psm")
+  survreg_parameters_table(
+    psm_as_survreg(fit),
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    ...
+  )
+}
+
+#' @details
+#' For parametric survival models (`survival::survreg`), `R2` is
+#' Nagelkerke's pseudo-*R*^2^ and `Concordance` is the concordance index
+#' (Harrell's *C*), as for Cox models. The default metrics are `R2`,
+#' `Concordance`, and `AIC`, and nested models are compared with likelihood
+#' ratio tests in [apa_performance_comparison()].
+#' @export
+#' @rdname apa_performance
+apa_performance.survreg <- function(
+  fit,
+  metrics = c("R2", "Concordance", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_performance", "survreg")
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(metrics) <- NULL
+  if (any(metrics == "all")) {
+    metrics <- c("R2", "Concordance", "AIC", "AICc", "BIC")
+  }
+  rlang::check_installed("survival", reason = "for the concordance of survival models.")
+  d <- muffle_backtick_warning(
+    performance::model_performance(fit, metrics = c("AIC", "AICc", "BIC", "R2"))
+  ) |>
+    tibble::as_tibble()
+  d$Concordance <- unname(survival::concordance(fit)$concordance)
+  format_performance(d, metrics, column_formats)
+}
+
+# Cox model note sentences ----
+
+#' Note sentences for Cox models
+#' @keywords internal
+#' @noRd
+cox_note_sentences <- function(fit) {
+  c(
+    paste0(
+      "Estimates are from a Cox proportional hazards model ",
+      cite("coxRegressionModelsLifetables1972"),
+      "."
+    ),
+    survival_n_sentence(fit)
+  )
+}
+
+#' The N sentence of a survival model: cases and events (for conditional
+#' logistic regressions, observations and cases)
+#' @keywords internal
+#' @noRd
+survival_n_sentence <- function(fit) {
+  if (inherits(fit, "clogit")) {
+    return(n_sentence(fit$n, events_text(fit$nevent, "case")))
+  }
+  if (inherits(fit, "coxph")) {
+    return(n_sentence(fit$n, events_text(fit$nevent)))
+  }
+  y <- fit$y
+  # The last column of a Surv object is the event indicator
+  n_sentence(nrow(y), events_text(sum(y[, ncol(y)] == 1)))
+}
+
+#' ", with 165 events" (or "1 event") for the sample-size sentence
+#' @keywords internal
+#' @noRd
+events_text <- function(events, unit = "event") {
+  paste0(", with ", format(events, big.mark = ","), " ", unit, if (events != 1) "s")
+}
+
+# Parametric survival model note sentences ----
+
+#' Does a survreg model's distribution model log time?
+#' @keywords internal
+#' @noRd
+survreg_log_time <- function(fit) {
+  rlang::check_installed("survival", reason = "for parametric survival models.")
+  dist <- survival::survreg.distributions[[fit$dist]]
+  !is.null(dist) && !is.null(dist$trans)
+}
+
+#' Note sentences for parametric survival models
+#' @keywords internal
+#' @noRd
+survreg_note_sentences <- function(fit) {
+  dist_names <- c(
+    weibull = "Weibull",
+    exponential = "exponential",
+    lognormal = "log-normal",
+    loglogistic = "log-logistic",
+    gaussian = "normal",
+    logistic = "logistic",
+    rayleigh = "Rayleigh",
+    t = "*t*"
+  )
+  dist <- if (fit$dist %in% names(dist_names)) dist_names[[fit$dist]] else fit$dist
+  article <- if (grepl("^[aeiou]", dist)) "an" else "a"
+  log_time <- survreg_log_time(fit)
+  c(
+    paste0(
+      "Estimates are from ",
+      if (log_time) "an accelerated failure time model " else "a parametric survival model ",
+      cite("weiAcceleratedFailureTime1992"),
+      " with ",
+      article,
+      " ",
+      dist,
+      " distribution."
+    ),
+    if (log_time) "Coefficients are changes in log survival time.",
+    if (identical(fit$dist, "weibull")) "The test of Log(scale) is a test of the exponential model (scale = 1).",
+    survival_n_sentence(fit)
+  )
+}
+
+# Parameters of Cox models ----
+
+#' The table of a Cox model (also clogit and coxph.penal) from its parameters
+#' @param d_b tibble of parameters, with names already made pretty
+#' @param exp_label header, LaTeX header, and abbreviation of the
+#'   exponentiated coefficients (e.g., *HR* or *OR*)
+#' @keywords internal
+#' @noRd
+cox_parameters_table <- function(
+  d_b,
+  predictor_parameters,
+  starred,
+  bolded,
+  column_formats,
+  t_with_df,
+  exponentiate,
+  exp_label,
+  note
+) {
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(predictor_parameters) <- NULL
+  if (isTRUE(exponentiate)) {
+    d_b <- add_exp_columns(d_b, predictor_parameters)
+    column_formats <- label_exp_columns(column_formats, exp_label)
+  }
+  # z tests have infinite df, which should not be displayed
+  if ("df_error" %in% colnames(d_b) && all(is.infinite(d_b$df_error))) {
+    d_b$df_error <- NULL
+  }
+  format_apa_parameters(
+    d_b,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    note = note
+  )
+}
+
+#' The penalized terms of a coxph.penal model
+#' @returns tibble with `label` (e.g., "frailty(inst)"), `kind` ("frailty",
+#'   "ridge", "pspline", or "other"), `variables`, and `theta` (the variance
+#'   of a frailty, or the penalty of a ridge term)
+#' @keywords internal
+#' @noRd
+cox_penalized_terms <- function(fit) {
+  pterms <- fit$pterms
+  labels <- names(pterms)[pterms > 0]
+  if (length(labels) == 0) {
+    return(tibble::tibble(label = character(0), kind = character(0), variables = list(), theta = numeric(0)))
+  }
+  history <- fit$history
+  theta <- purrr::map_dbl(seq_along(labels), \(i) {
+    h <- if (length(history) >= i) history[[i]] else NULL
+    if (!is.null(h$history)) {
+      h$history[nrow(h$history), 1]
+    } else if (is.numeric(h$theta)) {
+      h$theta[1]
+    } else {
+      NA_real_
+    }
+  })
+  kind <- dplyr::case_when(
+    grepl("^frailty", labels) ~ "frailty",
+    grepl("^ridge[(]", labels) ~ "ridge",
+    grepl("^pspline[(]", labels) ~ "pspline",
+    .default = "other"
+  )
+  variables <- purrr::map(labels, \(l) all.vars(str2lang(l)))
+  tibble::tibble(label = labels, kind = kind, variables = variables, theta = theta)
+}
+
+#' A psm model (rms) as a survreg model: rms marks a fit that did not fail
+#' with `fail = FALSE`, where survival's summary() expects NULL
+#' @keywords internal
+#' @noRd
+psm_as_survreg <- function(fit) {
+  fit$fail <- NULL
+  class(fit) <- "survreg"
+  fit
+}
+
+# Note sentences of conditional logistic and penalized Cox models ----
+
+#' Note sentences of a conditional logistic regression: the matched sets and
+#' N with the number of cases
+#' @keywords internal
+#' @noRd
+clogit_note_sentences <- function(fit) {
+  strata <- tryCatch(
+    {
+      tt <- stats::terms(fit)
+      at <- attr(tt, "specials")$strata
+      labels <- rownames(attr(tt, "factors"))[at]
+      list(
+        variables = unique(unlist(lapply(labels, \(l) all.vars(str2lang(l))))),
+        n = nrow(unique(stats::model.frame(fit)[labels]))
+      )
+    },
+    error = function(e) NULL
+  )
+  sets <- if (!is.null(strata) && length(strata$variables) > 0) {
+    paste0(
+      " of cases and controls matched within levels of ",
+      and_list(display_names(strata$variables, active_labels())),
+      " (", format(strata$n, big.mark = ",", trim = TRUE), " matched sets)"
+    )
+  } else {
+    " of cases and matched controls"
+  }
+  method <- switch(
+    fit$method %||% "exact",
+    exact = NULL,
+    efron = "The conditional likelihood is approximated with Efron's method.",
+    "The conditional likelihood is approximated with Breslow's method."
+  )
+  c(
+    paste0("Estimates are from a conditional logistic regression", sets, "."),
+    method,
+    survival_n_sentence(fit)
+  )
+}
+
+#' Note sentences of a penalized Cox model: the model, its frailties (with
+#' their variances and Wald tests) and ridge penalties, and N
+#' @param terms output of cox_penalized_terms()
+#' @keywords internal
+#' @noRd
+cox_penal_note_sentences <- function(fit, terms) {
+  co <- summary(fit)$coefficients
+  labels <- active_labels()
+  frailty <- purrr::map_chr(which(terms$kind == "frailty"), \(i) {
+    label <- terms$label[i]
+    dist <- if (grepl("gaussian", label)) {
+      "normal"
+    } else if (grepl("frailty[.]t|\"t\"", label)) {
+      "*t*"
+    } else {
+      "gamma"
+    }
+    test <- if (label %in% rownames(co)) {
+      paste0(
+        "; Wald *&chi;*^2^(",
+        sub("^< ", "<", small_number(co[label, "DF"])),
+        ")",
+        equals_small(co[label, "Chisq"]),
+        ", *p* = ",
+        sub("^<", "< ", apa_p(co[label, "p"]))
+      )
+    } else {
+      ""
+    }
+    paste0(
+      "The model includes a ", dist, " frailty (random effect) for ",
+      and_list(display_names(terms$variables[[i]], labels)),
+      " (variance", equals_small(terms$theta[i]), test, ")."
+    )
+  })
+  ridge <- purrr::map_chr(which(terms$kind == "ridge"), \(i) {
+    paste0(
+      "The coefficients of ",
+      and_list(display_names(terms$variables[[i]], labels)),
+      " are shrunk by a ridge penalty (*&theta;* = ",
+      format(signif(terms$theta[i], 3)),
+      ")."
+    )
+  })
+  c(
+    paste0(
+      "Estimates are from a penalized Cox proportional hazards model ",
+      cite("coxRegressionModelsLifetables1972"),
+      "."
+    ),
+    frailty,
+    ridge,
+    survival_n_sentence(fit)
+  )
+}
+
+# Parameters of parametric survival models ----
+
+#' The table of a survreg model (also for psm models converted to survreg)
+#' @keywords internal
+#' @noRd
+survreg_parameters_table <- function(
+  fit,
+  predictor_parameters = c(
+    "Parameter",
+    "Coefficient",
+    "SE",
+    "Exp_Coefficient",
+    "z",
+    "p"
+  ),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ...
+) {
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -220,106 +708,18 @@ apa_parameters.survreg <- function(
     labels_formatted()
 }
 
-#' @details
-#' For parametric survival models (`survival::survreg`), `R2` is
-#' Nagelkerke's pseudo-*R*^2^ and `Concordance` is the concordance index
-#' (Harrell's *C*), as for Cox models. The default metrics are `R2`,
-#' `Concordance`, and `AIC`, and nested models are compared with likelihood
-#' ratio tests in [apa_performance_comparison()].
-#' @export
-#' @rdname apa_performance
-apa_performance.survreg <- function(
-  fit,
-  metrics = c("R2", "Concordance", "AIC"),
-  column_formats = NULL,
-  labels = NULL
-) {
-  local_call_labels(labels, column_formats, fit)
-  check_model_class(fit, "apa_performance", "survreg")
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
-  names(metrics) <- NULL
-  if (any(metrics == "all")) {
-    metrics <- c("R2", "Concordance", "AIC", "AICc", "BIC")
-  }
-  rlang::check_installed("survival", reason = "for the concordance of survival models.")
-  d <- muffle_backtick_warning(
-    performance::model_performance(fit, metrics = c("AIC", "AICc", "BIC", "R2"))
-  ) |>
-    tibble::as_tibble()
-  d$Concordance <- unname(survival::concordance(fit)$concordance)
-  format_performance(d, metrics, column_formats)
-}
-
-# Cox model note sentences ----
-
-#' Note sentences for Cox models
+#' A number with two decimals, or "< 0.01" for positive numbers that would
+#' round to 0 (e.g., a frailty variance estimated near 0)
 #' @keywords internal
 #' @noRd
-cox_note_sentences <- function(fit) {
-  c(
-    paste0(
-      "Estimates are from a Cox proportional hazards model ",
-      cite("coxRegressionModelsLifetables1972"),
-      "."
-    ),
-    n_sentence(fit$n, events_text(fit$nevent))
-  )
+small_number <- function(x) {
+  if (!is.na(x) && x > 0 && x < .005) "< 0.01" else sprintf("%.2f", x)
 }
 
-#' ", with 165 events" (or "1 event") for the sample-size sentence
+#' " = 0.12", or " < 0.01" for positive numbers that would round to 0
 #' @keywords internal
 #' @noRd
-events_text <- function(events) {
-  paste0(", with ", format(events, big.mark = ","), if (events == 1) " event" else " events")
-}
-
-# Parametric survival model note sentences ----
-
-#' Does a survreg model's distribution model log time?
-#' @keywords internal
-#' @noRd
-survreg_log_time <- function(fit) {
-  rlang::check_installed("survival", reason = "for parametric survival models.")
-  dist <- survival::survreg.distributions[[fit$dist]]
-  !is.null(dist) && !is.null(dist$trans)
-}
-
-#' Note sentences for parametric survival models
-#' @keywords internal
-#' @noRd
-survreg_note_sentences <- function(fit) {
-  dist_names <- c(
-    weibull = "Weibull",
-    exponential = "exponential",
-    lognormal = "log-normal",
-    loglogistic = "log-logistic",
-    gaussian = "normal",
-    logistic = "logistic",
-    rayleigh = "Rayleigh",
-    t = "*t*"
-  )
-  dist <- if (fit$dist %in% names(dist_names)) dist_names[[fit$dist]] else fit$dist
-  y <- fit$y
-  n <- nrow(y)
-  # The last column of a Surv object is the event indicator
-  events <- sum(y[, ncol(y)] == 1)
-  article <- if (grepl("^[aeiou]", dist)) "an" else "a"
-  log_time <- survreg_log_time(fit)
-  c(
-    paste0(
-      "Estimates are from ",
-      if (log_time) "an accelerated failure time model " else "a parametric survival model ",
-      cite("weiAcceleratedFailureTime1992"),
-      " with ",
-      article,
-      " ",
-      dist,
-      " distribution."
-    ),
-    if (log_time) "Coefficients are changes in log survival time.",
-    if (identical(fit$dist, "weibull")) "The test of Log(scale) is a test of the exponential model (scale = 1).",
-    n_sentence(n, events_text(events))
-  )
+equals_small <- function(x) {
+  v <- small_number(x)
+  if (startsWith(v, "<")) paste0(" ", v) else paste0(" = ", v)
 }

@@ -106,3 +106,125 @@ test_that("log-normal survreg models are compared by their log-likelihoods", {
   result <- apa_parameters(list(m1, m2))
   expect_match(result$`*B*`[grepl("chi", result$Variable)][2], chisq, fixed = TRUE)
 })
+
+# Comparison notes of survival models ----
+
+test_that("comparison notes give the cases and events, not nobs()", {
+  # nobs() of a Cox model is its number of events
+  note <- apa_note(apa_performance_comparison(cox1, cox2))
+  expect_match(note, "*N*\u00A0=\u00A0432, with 114 events.", fixed = TRUE)
+  note <- apa_note(apa_parameters(list(cox1, cox2)))
+  expect_match(note, "from a model with no predictors", fixed = TRUE)
+  expect_no_match(note, "only a constant", fixed = TRUE)
+})
+
+# Conditional logistic regression ----
+
+# clogit() calls coxph() without its namespace, so survival must be attached
+withr::with_package("survival", {
+  clogit1 <- survival::clogit(case ~ spontaneous + survival::strata(stratum), data = infert)
+  clogit2 <- survival::clogit(case ~ spontaneous + induced + survival::strata(stratum), data = infert)
+  clogit_efron <- survival::clogit(
+    case ~ spontaneous + survival::strata(stratum),
+    data = infert,
+    method = "efron"
+  )
+})
+
+test_that("conditional logistic regressions show odds ratios", {
+  tbl <- apa_parameters(clogit2)
+  expect_equal(colnames(tbl), c("Variable", "*B*", "*SE*", "*OR*", "*z*", "*p*"))
+  expect_equal(trimws(tbl$`*OR*`[1]), sprintf("%.2f", exp(stats::coef(clogit2))[["spontaneous"]]))
+  expect_false("*HR*" %in% colnames(tbl))
+  expect_false("*OR*" %in% colnames(apa_parameters(clogit2, exponentiate = FALSE)))
+})
+
+test_that("the clogit note names the matched sets, observations, and cases", {
+  note <- apa_note(apa_parameters(clogit2))
+  expect_match(note, "conditional logistic regression of cases and controls matched within levels of Stratum (83 matched sets).", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A0248, with 83 cases.", fixed = TRUE)
+  expect_match(note, "*OR*\u00A0=\u00A0odds ratio", fixed = TRUE)
+  expect_no_match(note, "hazard", fixed = TRUE)
+  expect_no_match(note, "Efron", fixed = TRUE)
+  expect_match(apa_note(apa_parameters(clogit_efron)), "approximated with Efron's method", fixed = TRUE)
+  expect_match(
+    apa_note(apa_parameters(clogit2, labels = c(stratum = "Matched set"))),
+    "within levels of Matched set",
+    fixed = TRUE
+  )
+})
+
+test_that("clogit models get fit statistics and likelihood ratio comparisons", {
+  perf <- apa_performance(clogit2)
+  expect_equal(colnames(perf), c("*R*^2^~Nagelkerke~", "*C*", "*AIC*"))
+  cmp <- apa_performance_comparison(clogit1, clogit2)
+  lrt <- stats::anova(clogit1, clogit2)
+  expect_equal(cmp$`*&chi;*^2^`[2], sprintf("%.2f", lrt$Chisq[2]))
+  expect_match(apa_note(cmp), "*N*\u00A0=\u00A0248, with 83 cases.", fixed = TRUE)
+  tbl <- apa_parameters(list(clogit1, clogit2))
+  expect_match(apa_note(tbl), "*OR*\u00A0=\u00A0odds ratio", fixed = TRUE)
+})
+
+# Penalized Cox models ----
+
+lung <- survival::lung
+frailty_fit <- withr::with_package(
+  "survival",
+  survival::coxph(survival::Surv(time, status) ~ age + sex + frailty(inst, distribution = "gaussian"), data = lung)
+)
+ridge_fit <- withr::with_package(
+  "survival",
+  survival::coxph(survival::Surv(time, status) ~ ridge(age, ph.ecog, theta = 1) + sex, data = lung)
+)
+
+test_that("frailty models show their coefficients, and the note describes the frailty", {
+  tbl <- apa_parameters(frailty_fit)
+  expect_equal(tbl$Variable, c("Age", "Sex"))
+  co <- summary(frailty_fit)$coefficients
+  expect_equal(trimws(tbl$`*SE*`[2]), sprintf("%.2f", co["sex", "se(coef)"]))
+  note <- apa_note(tbl)
+  expect_match(note, "penalized Cox proportional hazards model (Cox, 1972).", fixed = TRUE)
+  expect_match(note, "normal frailty (random effect) for Inst (variance", fixed = TRUE)
+  test <- co[grepl("^frailty", rownames(co)), ]
+  expect_match(note, sprintf("Wald *&chi;*^2^(%.2f)\u00A0=\u00A0%.2f", test[["DF"]], test[["Chisq"]]), fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A0227, with 164 events.", fixed = TRUE)
+})
+
+test_that("frailty variances near 0 are given as less than 0.01", {
+  gamma_fit <- withr::with_package(
+    "survival",
+    survival::coxph(survival::Surv(time, status) ~ age + sex + frailty(inst), data = lung)
+  )
+  note <- apa_note(apa_parameters(gamma_fit))
+  expect_match(note, "gamma frailty (random effect) for Inst (variance\u00A0<\u00A00.01;", fixed = TRUE)
+  expect_equal(small_number(0.123), "0.12")
+  expect_equal(equals_small(0), " = 0.00")
+})
+
+test_that("ridge terms are named by their variables, and the note gives the penalty", {
+  tbl <- apa_parameters(ridge_fit)
+  expect_equal(tbl$Variable, c("Age", "Ph ecog", "Sex"))
+  expect_match(apa_note(tbl), "shrunk by a ridge penalty (*&theta;*\u00A0=\u00A01).", fixed = TRUE)
+  expect_equal(colnames(apa_performance(ridge_fit)), c("*R*^2^~Nagelkerke~", "*C*", "*AIC*"))
+})
+
+test_that("Cox models with pspline() terms give an error", {
+  fit <- withr::with_package(
+    "survival",
+    survival::coxph(survival::Surv(time, status) ~ pspline(age) + sex, data = lung)
+  )
+  expect_error(apa_parameters(fit), "pspline")
+})
+
+# rms parametric survival models ----
+
+test_that("psm models get the table of survreg models", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  fit_psm <- rms::psm(survival::Surv(time, status) ~ age + sex, data = lung, dist = "weibull")
+  fit_survreg <- survival::survreg(survival::Surv(time, status) ~ age + sex, data = lung, dist = "weibull")
+  expect_equal(apa_parameters(fit_psm), apa_parameters(fit_survreg), ignore_attr = TRUE)
+  expect_equal(apa_note(apa_parameters(fit_psm)), apa_note(apa_parameters(fit_survreg)))
+  expect_equal(apa_performance(fit_psm), apa_performance(fit_survreg), ignore_attr = TRUE)
+  expect_no_warning(apa_parameters(fit_psm))
+})

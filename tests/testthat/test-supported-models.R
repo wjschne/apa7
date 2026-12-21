@@ -46,10 +46,7 @@ test_that("apa_supported_models() marks classes that stop with an error", {
   expect_false(row("glm", "apa_anova")$supported)
   expect_match(row("glm", "apa_anova")$note, "^Generalized linear models")
   expect_true(row("glm", "apa_parameters")$supported)
-  expect_false(row("clogit", "apa_parameters")$supported)
-  expect_match(row("clogit", "apa_parameters")$note, "odds ratios")
-  # cli markup is turned into plain text
-  expect_no_match(row("clogit", "apa_parameters")$note, "{", fixed = TRUE)
+  expect_true(row("clogit", "apa_parameters")$supported)
   expect_true(row("vglm", "apa_parameters")$supported)
   expect_match(row("vglm", "apa_parameters")$note, "tobit")
 
@@ -63,7 +60,7 @@ test_that("apa_supported_models() lists inputs that are not models", {
   m <- apa_supported_models()
   others <- m[is.na(m$method), ]
   expect_true(all(c("htest", "fa", "estimate_means", "n_factors") %in% others$class))
-  expect_true(all(others$supported[others$class != "clogit"]))
+  expect_true(all(others$supported))
   expect_match(m$note[m$class == "fa" & m$apa_function == "apa_factor_cor"], "correlated")
 })
 

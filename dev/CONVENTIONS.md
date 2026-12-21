@@ -268,7 +268,9 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   says; `lm_robust` models with absorbed fixed effects are tested against a
   refit with only the fixed effects, which the note also says);
   otherwise by refitting that model to the same cases. A first
-  model that already has only a constant has no test row.
+  model that already has only a constant has no test row. Cox models
+  (including `clogit` and `coxph.penal`) have no constant, so the note says
+  their first model is tested against a model with no predictors.
 * *Also*: *AIC* where there is no change statistic, or no test.
 * The note defines the test (`test_row_definition()`) and explains the stars.
   `apa_performance_comparison()` tables define their test the same way, in

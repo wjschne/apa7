@@ -4,13 +4,23 @@
 
 * `apa_performance_comparison()` compares every model when models of S4 classes (e.g., `lme4::lmer()` fits) are given as separate arguments (`apa_performance_comparison(m1, m2)`). Before, the table showed only the first model's fit, without tests; a list of models (`apa_performance_comparison(list(m1, m2))`) was not affected.
 
+* Lists of Cox models (`survival::coxph()`) in `apa_parameters()` define the first model's test as a test "from a model with no predictors", since Cox models have no constant. Before, the note said "from a model with only a constant".
+
 ## New models
 
 * `apa_parameters()` and `apa_performance()` support panel regressions fit with `plm::plm()`: fixed-effects (within, with individual, time, or two-way effects), random-effects, pooled, first-difference, and between models. They gave an error before. Coefficients are tested with plm's *t* tests (*z* tests for random-effects models), and intervals are at the level of `ci`. The new `vcov` and `vcov_args` arguments give robust standard errors from plm's covariance functions (e.g., `vcov = "HC1"` for standard errors clustered by unit, or `vcov = "vcovSCC"` for Driscoll–Kraay estimates). `apa_note()` names the estimator, its effects (with θ for random-effects models), the kind of standard errors, and the numbers of units and periods, and cites plm (Croissant & Millo, 2008). `apa_performance()` gives *R*^2^ and the residual *SD*, plus the within *R*^2^ for within models, as for `fixest` models. Lists of models are compared with Wald *F* tests of the added coefficients, from the covariance matrix that `vcov` gives (with the number of clusters minus 1 as the denominator *df* when standard errors are clustered). Models with instruments give an error.
 
 * `apa_parameters()` and `apa_performance()` support generalized estimating equations fit with `gee::gee()`, which got the table of `glm` models before (with a warning, the model-based standard errors, and a GLM note). The table is that of `geepack::geeglm()` models: robust (sandwich) standard errors by default, or gee's model-based ones with `se = "naive"`, Wald *z* tests, exponentiated coefficients for logit and log links, and the parameters of the working correlation (without standard errors, which gee does not estimate). `apa_note()` names the link, the working correlation, the kind of standard errors, and the numbers of observations and clusters, and cites gee (Carey, 2026). `apa_performance()` gives QIC, QICu, and CIC, computed as `geepack::QIC()` computes them. Lists of models are compared by QIC and Wald *&chi;*^2^ tests of the added coefficients, instead of the likelihood ratio tests they got as `glm` models.
 
+* `apa_parameters()` and `apa_performance()` support conditional logistic regressions (`survival::clogit()`), which gave an error before. Exponentiated coefficients are odds ratios, labeled *OR*, and `apa_note()` names the variable that defines the matched sets, with the numbers of matched sets, observations, and cases. Fit statistics and comparisons are those of Cox models.
+
+* Penalized Cox models (`coxph.penal`, from `survival::coxph()` with `frailty()` or `ridge()` terms) get their own table. They got the table of Cox models before, with a warning and an empty row for the frailty. The frailty has no row; `apa_note()` gives its distribution, its variance, and its Wald test. Predictors in `ridge()` terms are named by their variables, and the note gives the penalty. Models with `pspline()` terms give an error.
+
+* Parametric survival models fit with `rms::psm()` get the table of `survival::survreg()` models, without the warning they got before, and with the Log(scale) row they lacked.
+
 ## Table notes and citations
+
+* The sample-size sentence of `apa_performance_comparison()` notes gives the cases and events of survival models (e.g., "*N* = 432, with 114 events."), as the notes of their coefficient tables do, not the number of events from `nobs()`.
 
 * `apa_note()` works with `apa_performance_comparison()` tables of every kind of model, not only `lavaan` models. The note gives the sample size (one sentence that names each model's *N* when they differ), defines the abbreviated headers and the test of the change in fit (e.g., "*F* = Wald test of the change in fit from the previous model"), and explains the stars when `starred` is used. Before, it gave an error.
 

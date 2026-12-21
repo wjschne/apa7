@@ -93,6 +93,7 @@ Suggests:
     rclipboard,
     readr,
     rmarkdown,
+    rms,
     rstanarm,
     sandwich,
     shinyWidgets,
