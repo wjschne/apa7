@@ -413,7 +413,7 @@ Every patient slept more with Drug 2 (or the same with both), so *r*~rb~ is −1
 
 # Comparing Several Groups
 
-Two-group tests need exactly two groups. To compare more, use `test = "oneway"` for a one-way analysis of variance of the means or `test = "kruskal"` for a Kruskal–Wallis test of the ranks. Here, all four films of the `affect` data set are compared: a sad documentary, a horror film (*Halloween*), a neutral nature film, and a comedy.
+Two-group tests need exactly two groups. To compare more, use `test = "oneway"` for a one-way analysis of variance of the means or `test = "kruskal"` for a Kruskal–Wallis test of the ranks. To find out which groups differ from which, follow these tests with `apa_pairwise` (see [Post Hoc Comparisons](posthoc.html)). Here, all four films of the `affect` data set are compared: a sad documentary, a horror film (*Halloween*), a neutral nature film, and a comedy.
 
 ```{r}
 #| label: data-films

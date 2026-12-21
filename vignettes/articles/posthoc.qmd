@@ -1,0 +1,285 @@
+---
+title: "Post Hoc Comparisons"
+format: html
+execute:
+  cache: true
+knitr:
+  opts_chunk:
+    fig-cap-location: top
+    fig-width: 7.5
+    fig-height: 7.5
+    out-width: 100%
+    dev: "ragg_png"
+---
+
+```{r}
+#| label: web-font
+#| include: false
+#| cache: false
+# Open Sans, from Google Fonts, so that tables look the same in every browser
+my_font <- "Open Sans"
+gdtools::register_gfont(my_font,
+                        subset = c("latin", "latin-ext", "greek"))
+knitr::knit_meta_add(list(gdtools::gfontHtmlDependency(
+  my_font,
+  subset = c("latin", "latin-ext", "greek"))))
+```
+
+```{r}
+#| label: setup
+#| include: false
+#| cache: false
+library(dplyr)
+library(apa7)
+library(tidyr)
+
+apa7_defaults(font_family = my_font, line_spacing = 1.5)
+```
+
+```{r}
+#| label: setup2
+#| eval: false
+<<setup>>
+```
+
+An omnibus test of three or more groups, such as a one-way analysis of variance, says whether the groups differ somewhere, but not which groups differ from which. Post hoc comparisons answer that question by comparing every pair of groups. The `apa_pairwise` function makes an APA-style table of these comparisons, with one row per pair: the difference and its confidence interval, the test statistic, the *p*-value adjusted for multiple comparisons, and an effect size with its confidence interval.
+
+Each kind of comparison follows one of the omnibus tests of `apa_htest` (see [Hypothesis Tests](htest.html)):
+
+| Omnibus test in `apa_htest` | Comparisons in `apa_pairwise` | Default effect size |
+|---|---|---|
+| One-way analysis of variance (`test = "oneway"`) | Welch's or Student's *t* tests (`test = "t"`, the default) | Cohen's *d* |
+| Kruskal–Wallis test (`test = "kruskal"`) | Wilcoxon rank-sum tests (`test = "wilcoxon"`) | Rank-biserial *r* |
+| Friedman test (`test = "friedman"`) | Wilcoxon signed-rank tests (`test = "wilcoxon"`) | Rank-biserial *r* |
+| Repeated-measures analysis of variance (e.g., with [`apa_anova`](anova.html)) | Paired *t* tests (`test = "t"`) | *d*~av~ |
+| Robust analysis of variance (`test = "t1way"` or `"rmanova"`) | Yuen's tests of trimmed means (`test = "yuen"`) | Robust *d*~R~ |
+
+The formula has the same form as in `apa_htest`: `outcome ~ group` compares independent groups, and `outcome ~ condition | id` compares conditions measured on the same people. Differences are the first group (in factor level order) minus the second.
+
+# Comparing Independent Groups
+
+## After a one-way analysis of variance
+
+In the studies in the `affect` data set in the psychTools package [@rafaeliPrematureConsensusAre2006], participants were randomly assigned to watch one of four film clips: a sad documentary, a horror film (*Halloween*), a neutral nature film, or a comedy. Their mood was measured afterward.
+
+```{r}
+#| label: data-films
+d_films <- psychTools::affect |>
+  transmute(
+    Film = factor(Film, levels = 1:4, labels = c("Sad", "Fear", "Neutral", "Humor")),
+    `Positive Affect` = PA2,
+    `Negative Affect` = NA2
+  )
+```
+
+Welch's one-way analysis of variance shows that positive affect differed across the films:
+
+```{r}
+#| label: tbl-oneway
+#| apa7-width: landscape
+#| tbl-cap: "Welch's One-Way Analysis of Variance of Positive Affect After Four Films"
+apa_htest(d_films, `Positive Affect` ~ Film, test = "oneway")
+```
+
+Which films differed from which? By default, `apa_pairwise` compares every pair of films with Welch's *t* test, which does not assume equal variances:
+
+```{r}
+#| label: pairwise-t
+tbl_t <- apa_pairwise(d_films, `Positive Affect` ~ Film)
+```
+
+```{r}
+#| label: tbl-pairwise-t
+#| apa7-width: landscape
+#| tbl-cap: "Welch's *t* Tests Comparing Positive Affect After Each Pair of Films"
+#| apa-note: !expr 'apa_note(tbl_t)'
+#| echo: fenced
+tbl_t
+```
+
+Four films make six pairs. The *p*-values are adjusted for these six comparisons, by default with Hochberg's [-@hochbergSharperBonferroniProcedure1988] method (see [Adjusting *p*-values](#adjusting-p-values)). The confidence intervals of the differences and of Cohen's *d* are not adjusted, and the note says so. As in `apa_htest`, Cohen's *d* for Welch's tests divides the difference by the square root of the average of the two groups' variances.
+
+People felt the most positive after the comedy and the least after the sad film. Welch's tests have degrees of freedom that differ from row to row, so they get their own column (*df*). With `var_equal = TRUE`, the pairs are compared with Student's *t* tests, and Cohen's *d* uses the pooled standard deviation. Student's tests have *n*~1~ + *n*~2~ &minus; 2 degrees of freedom, so they also differ from row to row unless the groups are the same size; when every pair has the same degrees of freedom, they appear in the column header instead (e.g., *t*(15) in the paired tests below).
+
+```{r}
+#| label: make-pairwise-student
+tbl_student <- apa_pairwise(d_films, `Positive Affect` ~ Film, var_equal = TRUE)
+```
+
+```{r}
+#| label: tbl-pairwise-student
+#| apa7-width: landscape
+#| tbl-cap: "Student's *t* Tests Comparing Positive Affect After Each Pair of Films"
+#| apa-note: !expr 'apa_note(tbl_student)'
+tbl_student
+```
+
+To use Hedges' *g*, a version of Cohen's *d* with a small-sample correction, set `effect_size = "hedges_g"`. To leave out the effect size, set `effect_size = "none"`.
+
+## After a Kruskal–Wallis test
+
+When the outcomes are ranks or the data are far from normal, a Kruskal–Wallis test compares the groups, and Wilcoxon rank-sum tests compare each pair. These tests have no difference column: each row shows the test statistic (*W*), its *p*-value, and the rank-biserial correlation (*r*~rb~) with its confidence interval.
+
+```{r}
+#| label: make-pairwise-wilcoxon
+tbl_wilcoxon <- apa_pairwise(d_films, `Negative Affect` ~ Film, test = "wilcoxon")
+```
+
+```{r}
+#| label: tbl-pairwise-wilcoxon
+#| tbl-cap: "Wilcoxon Rank-Sum Tests Comparing Negative Affect After Each Pair of Films"
+#| apa-note: !expr 'apa_note(tbl_wilcoxon)'
+tbl_wilcoxon
+```
+
+A rank-biserial correlation is the proportion of pairs of people in which the person from the first group has the higher score, minus the proportion in which the person from the second group does. Positive values mean that the first group tended to be higher. People felt far more negative after the sad film and the horror film than after the neutral film and the comedy.
+
+## Several outcomes
+
+Several outcomes on the left side of the formula, joined with `+`, each get a heading row with their pairs indented below it. The *p*-values are adjusted within each outcome (for each outcome's six pairs here), so each outcome's rows are the same as they would be in a table of that outcome alone.
+
+```{r}
+#| label: pairwise-both
+tbl_both <- apa_pairwise(d_films, `Positive Affect` + `Negative Affect` ~ Film)
+```
+
+```{r}
+#| label: tbl-pairwise-both
+#| apa7-width: landscape
+#| tbl-cap: "Welch's *t* Tests Comparing Mood After Each Pair of Films"
+#| apa-note: !expr 'apa_note(tbl_both)'
+tbl_both
+```
+
+When missing values make the sample sizes of the outcomes differ, the note gives each outcome's sample size instead of one *N*.
+
+# Comparing Conditions in the Same People
+
+In the `OBrienKaiser` data set of the carData package, 16 people's scores were measured before treatment, after treatment, and at follow-up, five times in each phase. Averaging the five measurements of each phase gives one score per person and phase. The data are in long form, with one row per person and phase.
+
+```{r}
+#| label: data-obk
+d_obk <- carData::OBrienKaiser |>
+  mutate(id = row_number()) |>
+  pivot_longer(
+    pre.1:fup.5,
+    names_to = c("Phase", "Hour"),
+    names_sep = "\\."
+  ) |>
+  summarise(Score = mean(value), .by = c(id, Phase)) |>
+  mutate(Phase = factor(Phase, levels = c("pre", "post", "fup"), labels = c("Pretest", "Posttest", "Follow-up")))
+```
+
+The formula names the conditions and the people, separated by `|`. Only the people observed in every condition are used, so every pair of conditions is compared on the same people, as in the Friedman test.
+
+## Paired *t* tests
+
+With the default `test = "t"`, each pair of conditions is compared with a paired *t* test of the people's differences:
+
+```{r}
+#| label: pairwise-paired
+tbl_paired <- apa_pairwise(d_obk, Score ~ Phase | id)
+```
+
+```{r}
+#| label: tbl-pairwise-paired
+#| apa7-width: landscape
+#| tbl-cap: "Paired *t* Tests Comparing Scores in Each Pair of Phases"
+#| apa-note: !expr 'apa_note(tbl_paired)'
+#| echo: fenced
+tbl_paired
+```
+
+Every pair has the same 16 people, so the degrees of freedom are in the column header (*t*(15)). The effect size is *d*~av~ [@lakensCalculatingReportingEffect2013], which divides the mean difference by the average of the two conditions' standard deviations, so that it is on the same scale as Cohen's *d* for independent groups. As in `apa_htest`, `effect_size` can be `"d_z"` (the mean difference divided by the standard deviation of the differences), `"d_rm"`, or their small-sample corrections `"g_av"`, `"g_z"`, and `"g_rm"`. Scores rose after treatment and rose further at follow-up.
+
+## After a Friedman test
+
+After a Friedman test, Wilcoxon signed-rank tests compare each pair of conditions. Each row shows the test statistic (*V*), its *p*-value, and the rank-biserial correlation for paired data.
+
+```{r}
+#| label: make-pairwise-signed-rank
+tbl_signed_rank <- apa_pairwise(d_obk, Score ~ Phase | id, test = "wilcoxon")
+```
+
+```{r}
+#| label: tbl-pairwise-signed-rank
+#| tbl-cap: "Wilcoxon Signed-Rank Tests Comparing Scores in Each Pair of Phases"
+#| apa-note: !expr 'apa_note(tbl_signed_rank)'
+tbl_signed_rank
+```
+
+# Robust Comparisons of Trimmed Means
+
+Robust tests from the WRS2 package [@mairRobustStatisticalMethods2020] compare trimmed means, which are less affected by outliers and skewed distributions than means. A 20% trimmed mean (the default, `trim = 0.2`) is the mean of the middle 60% of the scores. After a robust one-way analysis of variance (`apa_htest(test = "t1way")`), `test = "yuen"` compares each pair of groups with Yuen's [-@yuenTwosampleTrimmedUnequal1974] *t* test, which does not assume equal variances:
+
+```{r}
+#| label: pairwise-yuen
+set.seed(1)
+tbl_yuen <- apa_pairwise(d_films, `Negative Affect` ~ Film, test = "yuen")
+```
+
+```{r}
+#| label: tbl-pairwise-yuen
+#| apa7-width: landscape
+#| tbl-cap: "Yuen's *t* Tests Comparing Trimmed Means of Negative Affect After Each Pair of Films"
+#| apa-note: !expr 'apa_note(tbl_yuen)'
+#| echo: fenced
+tbl_yuen
+```
+
+Unlike the intervals of the other tests, these confidence intervals are adjusted for multiple comparisons: they are the simultaneous intervals of [`WRS2::lincon`](https://rdrr.io/pkg/WRS2/man/t1way.html), which hold for all six pairs at once. The effect size is the robust standardized difference *d*~R~ of @alginaAlternativeCohensStandardized2005, which divides the difference in trimmed means by the pooled winsorized standard deviation and rescales it so that, for normal data, it estimates Cohen's *d*. Its interval comes from a bootstrap, so set a seed for reproducible values.
+
+For conditions measured on the same people, after a robust repeated-measures analysis of variance (`apa_htest(test = "rmanova")`), each difference is the trimmed mean of the people's differences, tested as by [`WRS2::rmmcp`](https://rdrr.io/pkg/WRS2/man/rmanova.html), with Bonferroni-adjusted confidence intervals:
+
+```{r}
+#| label: make-pairwise-yuen-paired
+set.seed(1)
+tbl_yuen_paired <- apa_pairwise(d_obk, Score ~ Phase | id, test = "yuen")
+```
+
+```{r}
+#| label: tbl-pairwise-yuen-paired
+#| apa7-width: landscape
+#| tbl-cap: "Trimmed-Mean *t* Tests Comparing Scores in Each Pair of Phases"
+#| apa-note: !expr 'apa_note(tbl_yuen_paired)'
+tbl_yuen_paired
+```
+
+With 16 people and 20% trimming, some bootstrap samples of the posttest and follow-up differences have no variation left after winsorizing, which makes *d*~R~ infinite, so that interval is not shown, and the note says why. With more people, or less trimming (e.g., `trim = 0.1`), the intervals are finite.
+
+# Adjusting *p*-values
+
+Each comparison has some chance of a false positive, and the more pairs there are, the more likely at least one false positive becomes. The `p_adjust` argument chooses how the *p*-values are adjusted for this, with any method of [`p.adjust`](https://rdrr.io/r/stats/p.adjust.html):
+
+| `p_adjust` | Method |
+|---|---|
+| `"hochberg"` (default) | Hochberg's step-up method, which WRS2 uses for its robust comparisons |
+| `"holm"` | Holm's step-down method, which, like Hochberg's, controls the familywise error rate and is more powerful than Bonferroni's |
+| `"bonferroni"` | Bonferroni's method: each *p*-value times the number of pairs |
+| `"BH"` | Benjamini and Hochberg's method, which controls the false discovery rate instead |
+| `"none"` | No adjustment |
+
+Holm's method controls the familywise error rate whatever the dependence among the tests. Hochberg's method is slightly more powerful, but it is proven to control the error rate only for tests that are independent or positively dependent, and pairwise comparisons that share a group can be negatively dependent (e.g., *A* &minus; *B* and *B* &minus; *C*). For a guarantee in every case, use `"holm"`. The note names the method and cites it.
+
+```{r}
+#| label: make-pairwise-holm
+tbl_holm <- apa_pairwise(d_films, `Positive Affect` ~ Film, p_adjust = "holm")
+```
+
+```{r}
+#| label: tbl-pairwise-holm
+#| apa7-width: landscape
+#| tbl-cap: "Welch's *t* Tests Comparing Positive Affect After Each Pair of Films, With Holm's Adjustment"
+#| apa-note: !expr 'apa_note(tbl_holm)'
+tbl_holm
+```
+
+# Customizing Post Hoc Tables
+
+The tables are tibbles, like those of `apa_htest`, so they can be changed with dplyr before they are displayed, and `apa_flextable` customizes their display. The arguments that `apa_pairwise` shares with `apa_htest` work the same way:
+
+- `ci` sets the confidence level of the intervals (default .95).
+- `starred = TRUE` puts significance stars on the *p*-values, and `bolded = TRUE` makes significant *p*-values bold.
+- `labels` gives display names for variables, and `format_variable_names = FALSE` keeps their names as they are.
+
+# References
