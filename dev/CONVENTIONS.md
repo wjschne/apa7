@@ -99,8 +99,14 @@ apa7. `apa_anova()` and `apa_manova()` use `"eta"`, `"omega"`, and
 analyses of variance too.
 
 `ci` is a formal argument wherever apa7 computes the intervals itself
-(`rq`, `geeglm`, `lm_robust`, `svyolr`, `mira` and `mipo`, lavaan, and
-the table functions). Methods whose
+(`rq`, `geeglm`, `gee`, `lm_robust`, `plm`, `svyolr`, `mira` and
+`mipo`, lavaan, and the table functions). `se` chooses the kind of
+standard errors where a model offers several (`rq`: `"nid"`, `"iid"`,
+`"ker"`, `"boot"`; `gee`: `"robust"`, `"naive"`), and the tests of lists
+of models use the same kind. So are `vcov` and `vcov_args` for
+`plm`, whose standard errors apa7 computes from plm's covariance
+functions; in lists of models, they reach the tests of the change through
+`...`. Methods whose
 intervals come from `parameters::model_parameters()` pass `ci` through
 `...`, and the `ci` documentation says which models are which.
 
@@ -238,9 +244,13 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   denominator *df* when standard errors are clustered) and
   (from `quantreg::anova.rq()`, with the table's `se`) for `rq` models, the
   approximate *F* of Pillai's trace (from `anova.mlm()`) for `mlm` models,
-  Wald *&chi;*^2^ of the added terms for `geeglm`, design-based Wald *F* of
+  Wald *&chi;*^2^ of the added terms for `geeglm` and `gee` (from the
+  larger model's robust covariance matrix for `gee`, and against its
+  null model, the Wald test of all the slopes), design-based Wald *F* of
   the added terms for survey-weighted models (`svyglm`, `svyolr`,
-  `svycoxph`), the pooled Wald *F* (`mice::D1()`) for `mira` models,
+  `svycoxph`), Wald *F* of the added coefficients for `plm` (from the
+  covariance matrix of `vcov`, with the number of clusters minus 1 as the
+  denominator *df* when standard errors are clustered), the pooled Wald *F* (`mice::D1()`) for `mira` models,
   likelihood ratio *&chi;*^2^ from models refit by ML for `gls`, and none
   where nested tests are not valid (GAMs, `rlm`) or not used (Bayesian
   models, compared by ELPD and LOOIC instead). The stars go on this row,
@@ -251,6 +261,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   and `survreg`, the design-based Wald test of all the terms of `svyglm`,
   `svyolr`, and `svycoxph`, the pooled test of all the terms of `mira`,
   the Wald test stored by `ivreg`, the robust *F* stored by `lm_robust`,
+  the Wald test of all the slopes of `plm` (whose null model, for within
+  models, has only the fixed effects),
   and fixest's Wald test of all the
   coefficients, whose null model has only the fixed effects, as the note
   says; `lm_robust` models with absorbed fixed effects are tested against a
@@ -262,8 +274,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
 * The columns layout keeps the defaults of apa7 0.2.0 (*R*^2^ and
   &Delta;*R*^2^), except for mixed models (which add the conditional
   *R*^2^ and its change) and models without a valid *R*^2^ or nested tests,
-  which get their own fit statistics: GAMs, `rq`, `rlm`, `geeglm`, `ivreg`,
-  `fixest`, `mlm` (Pillai's *V*), `svycoxph` (concordance), `gls`,
+  which get their own fit statistics: GAMs, `rq`, `rlm`, `geeglm`, `gee`, `ivreg`,
+  `fixest`, `plm`, `mlm` (Pillai's *V*), `svycoxph` (concordance), `gls`,
   `zeroinfl`, and `hurdle` (*AIC*), and Bayesian models (*R*^2^, ELPD, and
   LOOIC).
 

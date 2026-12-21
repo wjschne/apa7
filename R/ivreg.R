@@ -427,11 +427,14 @@ iv_tests_note_sentences <- function(record) {
 #' For fixest models, from `fixest::wald()`, which uses the model's standard
 #' errors and degrees of freedom. A pair of models that is not nested (the
 #' later model does not have all the coefficients of the earlier one, or the
-#' fixest models have different fixed effects) gets no test.
+#' fixest models have different fixed effects) gets no test. plm models are
+#' tested with the covariance matrix that `vcov` and `vcov_args` give
+#' (plm_vcov()), and need the same estimator and effects.
+#' @param vcov,vcov_args for plm models, as in apa_parameters.plm()
 #' @returns tibble with `F`, `df_diff`, `df`, and `p`, one row per model
 #' @keywords internal
 #' @noRd
-coef_wald_tests <- function(models) {
+coef_wald_tests <- function(models, vcov = NULL, vcov_args = NULL) {
   rows <- purrr::map(seq_along(models), \(i) {
     empty <- tibble::tibble(F = NA_real_, df_diff = NA_real_, df = NA_real_, p = NA_real_)
     if (i == 1) {
@@ -459,6 +462,13 @@ coef_wald_tests <- function(models) {
       df2 <- if (isTRUE(m1$clustered)) m1$nclusters - 1 else m1$df.residual
       return(coef_wald(m1, added, df2 = df2))
     }
+    if (inherits(m1, "plm")) {
+      if (!identical(m0$args$model, m1$args$model) || !identical(m0$args$effect, m1$args$effect)) {
+        return(empty)
+      }
+      v <- plm_vcov(m1, vcov, vcov_args)
+      return(coef_wald(m1, added, df2 = plm_wald_df(m1, v), v = v))
+    }
     coef_wald(m1, added, df2 = m1$df.residual)
   })
   dplyr::bind_rows(rows)
@@ -466,11 +476,13 @@ coef_wald_tests <- function(models) {
 
 #' Wald F test that some coefficients of a model are all 0, from its
 #' covariance matrix
+#' @param v the covariance matrix of the coefficients, or `NULL` for the
+#'   model's own
 #' @keywords internal
 #' @noRd
-coef_wald <- function(fit, coefs, df2) {
+coef_wald <- function(fit, coefs, df2, v = NULL) {
   b <- stats::coef(fit)[coefs]
-  v <- stats::vcov(fit)[coefs, coefs, drop = FALSE]
+  v <- (v %||% stats::vcov(fit))[coefs, coefs, drop = FALSE]
   w <- tryCatch(drop(t(b) %*% solve(v, b)), error = function(e) NA_real_)
   q <- length(coefs)
   f <- w / q
@@ -570,6 +582,9 @@ stop_iv_standardized <- function(predictor_parameters, call = rlang::caller_env(
 #' @keywords internal
 #' @noRd
 econ_default_metrics <- function(models) {
+  if (all(purrr::map_lgl(models, \(m) inherits(m, "plm")))) {
+    return(plm_default_metrics(models))
+  }
   if (all(purrr::map_lgl(models, \(m) inherits(m, "lm_robust")))) {
     return(c("R2", "deltaR2"))
   }
@@ -583,6 +598,9 @@ econ_default_metrics <- function(models) {
 #' @keywords internal
 #' @noRd
 econ_performance <- function(fit) {
+  if (inherits(fit, "plm")) {
+    return(plm_performance(fit))
+  }
   if (inherits(fit, "lm_robust")) {
     return(lm_robust_performance(fit))
   }

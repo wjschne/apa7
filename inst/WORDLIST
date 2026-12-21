@@ -28,6 +28,7 @@ Bürkner
 CBT
 CFA
 CFI
+CIC
 Califf
 Caron
 Cheung
@@ -46,6 +47,7 @@ Cyl
 Cyl's
 Davey
 DerSimonian
+Driscoll
 Duval
 ECLS
 ELPD
@@ -94,6 +96,7 @@ Kenward
 Kleiber
 Kluwer
 Koenker
+Kraay
 Kuder
 LOOIC
 Labour
@@ -117,6 +120,7 @@ McDermott
 McNemar's
 Mdn
 Ment
+Millo
 Monette
 Morey
 NAEP
@@ -142,6 +146,7 @@ Psychometrika
 Psychonomic
 Pustejovsky
 QIC
+QICu
 RMSEA
 Raghunathan
 Renaud
@@ -252,6 +257,7 @@ flextables
 formatter
 formatters
 ftExtra
+gee's
 geepack
 geepack's
 getter
@@ -290,6 +296,8 @@ oblimin
 overidentified
 overidentifying
 pbkrtest
+plm
+plm's
 psychTools
 purrr
 quantile's

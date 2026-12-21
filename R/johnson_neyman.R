@@ -36,7 +36,7 @@ johnson_neyman <- function(model, trend, moderator, ci = 0.95, required = FALSE,
   # computed on the link scale, where the slope is linear in the moderator
   link <- tryCatch(stats::family(model)$link, error = function(e) NULL)
   one_predictor <- inherits(model, c("glm", "glmerMod", "glmmTMB")) &&
-    !inherits(model, "geeglm") &&
+    !inherits(model, "gee") &&
     length(link) == 1 &&
     !isTRUE(info$is_zero_inflated) &&
     !isTRUE(info$is_ordinal) &&

@@ -30,7 +30,7 @@ Roughly in order of how often they appear in APA-style papers. Models of other c
 
 ## Models supported by parameters
 
-The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 52 that apa7 supports checked (recounted 2026-12-20). A test (`test-supported-models.R`) checks this list against `apa_supported_models()`. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
+The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 54 that apa7 supports checked (recounted 2026-12-21). A test (`test-supported-models.R`) checks this list against `apa_supported_models()`. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
 
 - [ ] `aareg`
 - [x] `afex_aov`: `apa_anova()`, `apa_parameters()`
@@ -119,7 +119,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `gamm4`
 - [ ] `garch`
 - [ ] `gbm`
-- [ ] `gee`: planned with GEE and panel models
+- [x] `gee`: `apa_parameters()`, `apa_performance()` (done 2026-12-21: the `geeglm` table with robust or naive (`se`) standard errors and working-correlation rows without SEs; QIC computed as `geepack::QIC()` does; lists tested with Wald *&chi;*^2^ tests from the robust covariance matrix. Before, `gee` models inherited the `glm` table)
 - [x] `geeglm`: GEE tables with robust SEs, working correlation rows, QIC, and Wald tests in lists
 - [ ] `ggcomparisons`
 - [ ] `glht`
@@ -219,7 +219,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `pgmm`
 - [ ] `phyloglm`
 - [ ] `phylolm`
-- [ ] `plm`: planned with GEE and panel models
+- [x] `plm`: `apa_parameters()`, `apa_performance()` (done 2026-12-21: within, random, pooling, first-difference, and between models; robust standard errors with `vcov` and `vcov_args`; lists tested with Wald *F* tests from `vcov`; models with instruments give an error)
 - [ ] `PMCMR`
 - [ ] `poissonirr`
 - [ ] `poissonmfx`

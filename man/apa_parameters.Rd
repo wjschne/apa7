@@ -2,8 +2,8 @@
 % Please edit documentation in R/tables.R, R/anova.R, R/bayesian.R,
 %   R/betareg.R, R/clmm.R, R/estimatr.R, R/fixest.R, R/gam.R, R/gee.R, R/gls.R,
 %   R/ivreg.R, R/lavaan.R, R/mediation.R, R/meta.R, R/mice.R, R/mlm.R,
-%   R/multinom.R, R/pscl.R, R/quantreg.R, R/robust.R, R/survey.R, R/survival.R,
-%   R/tobit.R
+%   R/multinom.R, R/plm.R, R/pscl.R, R/quantreg.R, R/robust.R, R/survey.R,
+%   R/survival.R, R/tobit.R
 \name{apa_parameters}
 \alias{apa_parameters}
 \alias{apa_parameters.glm}
@@ -21,6 +21,7 @@
 \alias{apa_parameters.gam}
 \alias{apa_parameters.bam}
 \alias{apa_parameters.geeglm}
+\alias{apa_parameters.gee}
 \alias{apa_parameters.gls}
 \alias{apa_parameters.ivreg}
 \alias{apa_parameters.lavaan}
@@ -31,6 +32,7 @@
 \alias{apa_parameters.mipo}
 \alias{apa_parameters.mlm}
 \alias{apa_parameters.multinom}
+\alias{apa_parameters.plm}
 \alias{apa_parameters.zeroinfl}
 \alias{apa_parameters.hurdle}
 \alias{apa_parameters.rq}
@@ -261,6 +263,21 @@ apa_parameters(
   labels = NULL
 )
 
+\method{apa_parameters}{gee}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ci = 0.95,
+  se = c("robust", "naive"),
+  correlation_rows = NULL,
+  ...,
+  labels = NULL
+)
+
 \method{apa_parameters}{gls}(
   fit,
   predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
@@ -389,6 +406,20 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   category_headings = TRUE,
+  ...,
+  labels = NULL
+)
+
+\method{apa_parameters}{plm}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "z", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  ci = 0.95,
+  vcov = NULL,
+  vcov_args = NULL,
   ...,
   labels = NULL
 )
@@ -676,9 +707,10 @@ zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
 Tobit (\code{AER::tobit}, \code{censReg::censReg}, \code{VGAM::vglm} with the
 \code{VGAM::tobit} family),
 ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
-(\code{geepack::geeglm}), survey-weighted (\code{survey::svyglm}, \code{survey::svyolr}, \code{survey::svycoxph}),
+(\code{geepack::geeglm}, \code{gee::gee}), survey-weighted (\code{survey::svyglm}, \code{survey::svyolr}, \code{survey::svycoxph}),
 instrumental-variable (\code{ivreg::ivreg}), fixed-effects (\code{fixest::feols},
-\code{fixest::feglm}, and several estimations at once, \code{fixest_multi}), pooled after multiple imputation (\code{mice}: \code{mira} and
+\code{fixest::feglm}, and several estimations at once, \code{fixest_multi}), panel
+(\code{plm::plm}), pooled after multiple imputation (\code{mice}: \code{mira} and
 \code{mipo} objects of \code{lm} and \code{glm} analyses), or multivariate linear
 (\code{lm(cbind(y1, y2) ~ x)}) models, or a named list of models of the same
 kind (see
@@ -753,6 +785,18 @@ are shown when there is a single parameter (\eqn{\alpha}{alpha} of exchangeable 
 AR(1) structures), and not for unstructured correlations, which have one
 for each pair of occasions.}
 
+\item{se}{for quantile regression models, the method of computing standard
+errors, passed to \code{quantreg::summary.rq()}: \code{"nid"} (default) for
+Hendricks-Koenker sandwich estimates, which allow the errors to differ
+across cases, \code{"iid"} for estimates that assume independent and
+identically distributed errors, \code{"ker"} for Powell kernel estimates, or
+\code{"boot"} for bootstrap estimates. (quantreg's own default for fewer than
+1,000 cases, \code{"rank"}, gives confidence intervals without standard
+errors.) For generalized estimating equations fit with \code{gee::gee()},
+\code{"robust"} (default) for the sandwich estimates or \code{"naive"} for the
+model-based estimates. In lists of models, the Wald tests of the change
+in fit use the same kind of standard errors.}
+
 \item{standardize}{for \code{lavaan} models, if \code{TRUE} (default), fully standardized estimates (\eqn{\beta}{beta}) are displayed with their standard errors and \emph{p}-values. If \code{FALSE}, unstandardized estimates (\emph{B}) are displayed.}
 
 \item{variances, intercepts}{for \code{lavaan} models, if \code{TRUE}, sections for (residual) variances or intercepts are added. Both are \code{FALSE} by default. (The \code{variance} argument of \code{\link[=apa_loadings]{apa_loadings()}} is different: it adds rows for the variance explained by each factor.)}
@@ -793,22 +837,26 @@ that names the comparison (e.g., "Part time vs. Not working"), with the
 predictors indented below it. If \code{FALSE}, each row is labeled with its
 category and predictor (e.g., "Part time: Children").}
 
-\item{se}{for quantile regression models, the method of computing standard
-errors, passed to \code{quantreg::summary.rq()}: \code{"nid"} (default) for
-Hendricks-Koenker sandwich estimates, which allow the errors to differ
-across cases, \code{"iid"} for estimates that assume independent and
-identically distributed errors, \code{"ker"} for Powell kernel estimates, or
-\code{"boot"} for bootstrap estimates. (quantreg's own default for fewer than
-1,000 cases, \code{"rank"}, gives confidence intervals without standard
-errors.) In lists of models, the Wald tests of the change in fit use the
-same kind of standard errors.}
+\item{vcov}{for panel models (\code{plm::plm}), the covariance matrix of the
+coefficients behind the standard errors, tests, and intervals of the
+table and of the tests of lists of models: \code{NULL} (default), plm's
+ordinary estimate; a character string, \code{"HC0"} to \code{"HC4"} (cluster-robust
+estimates of that type, from \code{plm::vcovHC()}), \code{"vcovHC"}, \code{"vcovBK"},
+\code{"vcovSCC"}, \code{"vcovNW"}, or \code{"vcovDC"} (the plm function of that name); a
+function that takes the model (e.g., \code{plm::vcovHC}); or a matrix. For
+other models, \code{vcov} is passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}
+through \code{...}.}
+
+\item{vcov_args}{for panel models (\code{plm::plm}), a list of arguments passed
+to the function that \code{vcov} names (e.g., \code{list(cluster = "time")}).
+Default: \code{NULL} (none).}
 
 \item{quantiles}{for quantile regression models with several quantiles
 (\code{quantreg::rq(tau = c(.25, .5, .75))}), \code{"columns"} (default) to show
 each quantile's estimates side by side under a column spanner (e.g.,
 "\eqn{\tau}{tau} = .25"), or \code{"rows"} to stack them under heading rows}
 
-\item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^), except for models without a valid \emph{R}^2^ or nested tests: \code{R2}, \code{deltaR2}, and \code{AIC} for GAMs, \code{R1} and \code{AIC} for quantile regressions, \code{Pillai} for multivariate regressions, \code{Sigma_robust} for \code{rlm}, \code{QIC} for generalized estimating equations, \code{AIC} for \code{gls}, \code{zeroinfl}, and \code{hurdle} models, \code{R2}, \code{ELPD}, and \code{LOOIC} for Bayesian models, \code{Concordance} for survey-weighted Cox models, and, for instrumental-variable and \code{fixest} models, the residual \emph{SD} (IV models) or \emph{R}^2^ and the within \emph{R}^2^ (linear \code{fixest} models) or McFadden's pseudo-\emph{R}^2^ and \emph{AIC} (\code{fixest} GLMs).}
+\item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^), except for models without a valid \emph{R}^2^ or nested tests: \code{R2}, \code{deltaR2}, and \code{AIC} for GAMs, \code{R1} and \code{AIC} for quantile regressions, \code{Pillai} for multivariate regressions, \code{Sigma_robust} for \code{rlm}, \code{QIC} for generalized estimating equations, \code{AIC} for \code{gls}, \code{zeroinfl}, and \code{hurdle} models, \code{R2}, \code{ELPD}, and \code{LOOIC} for Bayesian models, \code{Concordance} for survey-weighted Cox models, and, for instrumental-variable and \code{fixest} models, the residual \emph{SD} (IV models) or \emph{R}^2^ and the within \emph{R}^2^ (linear \code{fixest} models) or McFadden's pseudo-\emph{R}^2^ and \emph{AIC} (\code{fixest} GLMs), and, for panel regressions (\code{plm}), \emph{R}^2^ (and the within \emph{R}^2^ for within models).}
 
 \item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"rows"} (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out; \code{"columns"} (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.}
 }
@@ -835,7 +883,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{lm_robust} \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab robust Wald \emph{F} of the added coefficients \tab  \cr
    \code{rlm} \tab robust residual scale \tab none \tab  \cr
    \code{rq} \tab \emph{R}^1^ \tab Wald \emph{F} of the added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}) \tab \emph{AIC} \cr
-   GEE (\code{geeglm}) \tab QIC \tab Wald \eqn{\chi^2}{chi^2} of the added terms \tab  \cr
+   GEE (\code{geeglm}, \code{gee}) \tab QIC \tab Wald \eqn{\chi^2}{chi^2} of the added terms \tab  \cr
    Survey-weighted Gaussian GLMs (\code{svyglm}) \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Other survey-weighted GLMs (e.g., binomial, Poisson) \tab Nagelkerke's pseudo-\emph{R}^2^ \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Survey-weighted ordinal models (\code{svyolr}) \tab McFadden's pseudo-\emph{R}^2^ \tab design-based Wald \emph{F} of the added terms \tab  \cr
@@ -843,6 +891,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    Pooled models after multiple imputation (\code{mira}) \tab pooled \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} (\code{lm} analyses only) \tab pooled Wald \emph{F} of the added terms (\code{mice::D1()}) \tab  \cr
    Instrumental-variable models (\code{ivreg}, and \code{fixest} models with instruments) \tab residual \emph{SD} \tab Wald \emph{F} of the added coefficients \tab  \cr
    Linear fixed-effects models (\code{fixest::feols}) \tab \emph{R}^2^ and the within \emph{R}^2^ \tab Wald \emph{F} of the added coefficients (the first model against a model with only the fixed effects) \tab  \cr
+   Panel regressions (\code{plm}) \tab \emph{R}^2^, and the within \emph{R}^2^ for fixed-effects (within) models \tab Wald \emph{F} of the added coefficients, from the covariance matrix of \code{vcov} (the first model against a model with only the fixed effects for within models) \tab  \cr
    Fixed-effects GLMs (\code{fixest::feglm}, \code{fixest::fepois}) \tab McFadden's pseudo-\emph{R}^2^ \tab Wald \emph{F} of the added coefficients \tab \emph{AIC} \cr
    Multivariate regressions (\code{mlm}) \tab  \tab approximate \emph{F} of Pillai's trace for the added terms (\code{\link[stats:anova.mlm]{stats::anova.mlm()}}) \tab  \cr
    GAMs (\code{mgcv}) \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab none \tab \emph{AIC} \cr
@@ -974,6 +1023,15 @@ observations and clusters. Lists of models are compared with Wald tests
 of the terms added to the previous model (from geepack's \code{anova()}) and
 by QIC, because GEE models have no likelihood.
 
+Generalized estimating equations fit with \code{gee::gee()} get the table of
+\code{geepack::geeglm()} models, with robust (sandwich) standard errors by
+default (\code{se = "naive"} for gee's model-based ones) and Wald \emph{z} tests.
+gee does not estimate standard errors of the working correlation, so its
+rows show the estimates only. Lists of models are compared with Wald
+\eqn{\chi^2}{chi^2} tests of the coefficients each model adds, from the
+covariance matrix of the larger model (as geepack's \code{anova()} does), and
+by QIC, computed as \code{geepack::QIC()} computes it (Pan, 2001).
+
 For generalized least squares models fit with \code{\link[nlme:gls]{nlme::gls()}} (e.g., repeated
 measures with correlated or unequal residual variances, without random
 effects), coefficients are tested with \emph{t} tests, as in linear regression.
@@ -1092,6 +1150,22 @@ reference category (sometimes called relative risk ratios), labeled \emph{OR}.
 To compare the categories with a different reference, relevel the response
 (e.g., with \code{\link[stats:relevel]{stats::relevel()}}) before fitting the model. \code{\link[=apa_note]{apa_note()}} names
 the reference category.
+
+For panel regressions fit with \code{plm::plm()} (fixed-effects or within,
+random-effects, pooled, first-difference, and between models), the table
+has the layout of \code{lm} tables, with \emph{t} tests, or \emph{z} tests for
+random-effects models, as plm computes them. The fixed effects of within
+models are not estimated, so they have no rows; \code{\link[=apa_note]{apa_note()}} names them,
+the estimator, and the numbers of units and periods. Robust standard errors
+are requested with \code{vcov} and \code{vcov_args} (e.g., \code{vcov = "HC1"} for
+cluster-robust standard errors clustered by unit, plm's default, or
+\code{vcov_args = list(cluster = "time")} to cluster by period), and the note
+says how they were computed. Standardized coefficients are not available.
+Lists of models are compared with Wald \emph{F} tests of the coefficients each
+model adds to the previous one, from the covariance matrix that \code{vcov}
+gives, with the number of clusters minus 1 as the denominator degrees of
+freedom when standard errors are clustered. Models with instruments
+(\code{y ~ x | z}) are not supported.
 
 For zero-inflated and hurdle count models fit with \code{pscl::zeroinfl()} and
 \code{pscl::hurdle()}, the count model and the zero model are each introduced by
@@ -1309,6 +1383,22 @@ if (requireNamespace("geepack", quietly = TRUE)) {
   apa_parameters(fit_gee)
 }
 }
+# Generalized estimating equations fit with the gee package
+\donttest{
+if (requireNamespace("gee", quietly = TRUE) &&
+  requireNamespace("geepack", quietly = TRUE)) {
+  data(ohio, package = "geepack")
+  fit_gee2 <- gee::gee(
+    resp ~ age + smoke,
+    id = id,
+    data = ohio,
+    family = binomial,
+    corstr = "exchangeable",
+    silent = TRUE
+  )
+  apa_parameters(fit_gee2)
+}
+}
 \donttest{
 if (requireNamespace("nlme", quietly = TRUE)) {
   # Growth of children's jaws, with residuals correlated within each child
@@ -1402,6 +1492,21 @@ if (requireNamespace("nnet", quietly = TRUE) &&
   nnet::multinom(partic ~ hincome + children, data = d, trace = FALSE) |>
     apa_parameters()
 }
+}
+# Panel regression: investment by 10 firms over 20 years, with firm fixed
+# effects and standard errors clustered by firm
+if (requireNamespace("plm", quietly = TRUE)) {
+  data("Grunfeld", package = "plm")
+  plm::plm(
+    inv ~ value + capital,
+    data = Grunfeld,
+    index = c("firm", "year"),
+    model = "within"
+  ) |>
+    apa_parameters(
+      vcov = "HC1",
+      labels = c(inv = "Investment", value = "Market value", capital = "Capital stock")
+    )
 }
 \donttest{
 if (requireNamespace("pscl", quietly = TRUE)) {
@@ -1560,6 +1665,9 @@ Pan, W. (2001). Akaike's information criterion in generalized estimating
 equations. \emph{Biometrics, 57}(1), 120--125.
 \doi{10.1111/j.0006-341X.2001.00120.x}
 
+Carey, V. J. (2026). \emph{gee: Generalized estimation equation solver} (R
+package version 4.13-31). \doi{10.32614/CRAN.package.gee}
+
 Fox, J., Kleiber, C., & Zeileis, A. (2026). \emph{ivreg: Instrumental-variables
 regression by '2SLS', '2SM', or '2SMM', with diagnostics} (R package
 version 0.6-8). \doi{10.32614/CRAN.package.ivreg}
@@ -1605,6 +1713,10 @@ Wiley. \doi{10.1002/9780470316696}
 van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate
 imputation by chained equations in R. \emph{Journal of Statistical Software,
 45}(3), 1--67. \doi{10.18637/jss.v045.i03}
+
+Croissant, Y., & Millo, G. (2008). Panel data econometrics in R: The plm
+package. \emph{Journal of Statistical Software, 27}(2), 1--43.
+\doi{10.18637/jss.v027.i02}
 
 Hendricks, W., & Koenker, R. (1992). Hierarchical spline models for
 conditional quantiles and the demand for electricity. \emph{Journal of the

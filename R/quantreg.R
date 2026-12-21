@@ -7,8 +7,10 @@
 #'   identically distributed errors, `"ker"` for Powell kernel estimates, or
 #'   `"boot"` for bootstrap estimates. (quantreg's own default for fewer than
 #'   1,000 cases, `"rank"`, gives confidence intervals without standard
-#'   errors.) In lists of models, the Wald tests of the change in fit use the
-#'   same kind of standard errors.
+#'   errors.) For generalized estimating equations fit with `gee::gee()`,
+#'   `"robust"` (default) for the sandwich estimates or `"naive"` for the
+#'   model-based estimates. In lists of models, the Wald tests of the change
+#'   in fit use the same kind of standard errors.
 #' @param ci for quantile regression (`quantreg::rq`), `lavaan`,
 #'   generalized estimating equation (`geepack::geeglm`), robust linear
 #'   (`estimatr::lm_robust`), survey-weighted ordinal (`survey::svyolr`), and

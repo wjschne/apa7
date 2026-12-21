@@ -1215,9 +1215,10 @@ apa_flextable <- function(
 #'   Tobit (`AER::tobit`, `censReg::censReg`, `VGAM::vglm` with the
 #'   `VGAM::tobit` family),
 #'   ordinal mixed (`ordinal::clmm`), generalized estimating equations
-#'   (`geepack::geeglm`), survey-weighted (`survey::svyglm`, `survey::svyolr`, `survey::svycoxph`),
+#'   (`geepack::geeglm`, `gee::gee`), survey-weighted (`survey::svyglm`, `survey::svyolr`, `survey::svycoxph`),
 #'   instrumental-variable (`ivreg::ivreg`), fixed-effects (`fixest::feols`,
-#'   `fixest::feglm`, and several estimations at once, `fixest_multi`), pooled after multiple imputation (`mice`: `mira` and
+#'   `fixest::feglm`, and several estimations at once, `fixest_multi`), panel
+#'   (`plm::plm`), pooled after multiple imputation (`mice`: `mira` and
 #'   `mipo` objects of `lm` and `glm` analyses), or multivariate linear
 #'   (`lm(cbind(y1, y2) ~ x)`) models, or a named list of models of the same
 #'   kind (see
@@ -1241,7 +1242,7 @@ apa_flextable <- function(
 #'   replace them for the variables they name.
 #' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
 #' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, `clm`, `stanreg`, and `brmsfit` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. `ci = .90` sets the confidence level.
-#' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Pillai` for multivariate regressions, `Sigma_robust` for `rlm`, `QIC` for generalized estimating equations, `AIC` for `gls`, `zeroinfl`, and `hurdle` models, `R2`, `ELPD`, and `LOOIC` for Bayesian models, `Concordance` for survey-weighted Cox models, and, for instrumental-variable and `fixest` models, the residual *SD* (IV models) or *R*^2^ and the within *R*^2^ (linear `fixest` models) or McFadden's pseudo-*R*^2^ and *AIC* (`fixest` GLMs).
+#' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Pillai` for multivariate regressions, `Sigma_robust` for `rlm`, `QIC` for generalized estimating equations, `AIC` for `gls`, `zeroinfl`, and `hurdle` models, `R2`, `ELPD`, and `LOOIC` for Bayesian models, `Concordance` for survey-weighted Cox models, and, for instrumental-variable and `fixest` models, the residual *SD* (IV models) or *R*^2^ and the within *R*^2^ (linear `fixest` models) or McFadden's pseudo-*R*^2^ and *AIC* (`fixest` GLMs), and, for panel regressions (`plm`), *R*^2^ (and the within *R*^2^ for within models).
 #' @details
 #' For lists of models in rows (the default layout), each model's statistics
 #' follow its parameters, and the first model is tested against a model with
@@ -1261,7 +1262,7 @@ apa_flextable <- function(
 #' | `lm_robust` | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | robust Wald *F* of the added coefficients | |
 #' | `rlm` | robust residual scale | none | |
 #' | `rq` | *R*^1^ | Wald *F* of the added coefficients ([quantreg::anova.rq()]) | *AIC* |
-#' | GEE (`geeglm`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
+#' | GEE (`geeglm`, `gee`) | QIC | Wald \eqn{\chi^2}{chi^2} of the added terms | |
 #' | Survey-weighted Gaussian GLMs (`svyglm`) | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | design-based Wald *F* of the added terms | |
 #' | Other survey-weighted GLMs (e.g., binomial, Poisson) | Nagelkerke's pseudo-*R*^2^ | design-based Wald *F* of the added terms | |
 #' | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms | |
@@ -1269,6 +1270,7 @@ apa_flextable <- function(
 #' | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \eqn{\Delta R^2}{Delta R^2} (`lm` analyses only) | pooled Wald *F* of the added terms (`mice::D1()`) | |
 #' | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients | |
 #' | Linear fixed-effects models (`fixest::feols`) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) | |
+#' | Panel regressions (`plm`) | *R*^2^, and the within *R*^2^ for fixed-effects (within) models | Wald *F* of the added coefficients, from the covariance matrix of `vcov` (the first model against a model with only the fixed effects for within models) | |
 #' | Fixed-effects GLMs (`fixest::feglm`, `fixest::fepois`) | McFadden's pseudo-*R*^2^ | Wald *F* of the added coefficients | *AIC* |
 #' | Multivariate regressions (`mlm`) | | approximate *F* of Pillai's trace for the added terms ([stats::anova.mlm()]) | |
 #' | GAMs (`mgcv`) | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | none | *AIC* |
@@ -2076,12 +2078,13 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
-  # Instrumental-variable and fixed-effects models: compared without changes
-  # in R2, which are not valid for IV models (with Wald tests in the rows
-  # layout)
+  # Instrumental-variable, fixed-effects, and panel models: compared without
+  # changes in R2, which are not valid for IV models (with Wald tests in the
+  # rows layout)
   if (
     all(purrr::map_lgl(fit, \(m) inherits(m, "ivreg"))) ||
-      all(purrr::map_lgl(fit, \(m) inherits(m, "fixest")))
+      all(purrr::map_lgl(fit, \(m) inherits(m, "fixest"))) ||
+      all(purrr::map_lgl(fit, \(m) inherits(m, "plm")))
   ) {
     if (missing(performance_parameters)) {
       performance_parameters <- econ_default_metrics(fit)
@@ -2133,8 +2136,9 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
-  # GEE models: compared by QIC (with Wald tests in the rows layout)
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "geeglm")))) {
+  # GEE models (geeglm and gee): compared by QIC (with Wald tests in the rows
+  # layout)
+  if (all(purrr::map_lgl(fit, \(m) inherits(m, "gee")))) {
     if (missing(performance_parameters)) {
       performance_parameters <- "QIC"
     }
@@ -2228,7 +2232,13 @@ apa_parameters.list <- function(
       tests <- NULL
       if (!is.null(row_defaults$test)) {
         tests <- test_rows(
-          change_tests(unname(fit), row_defaults$test, se = list(...)$se %||% "nid"),
+          change_tests(
+            unname(fit),
+            row_defaults$test,
+            se = list(...)$se %||% "nid",
+            vcov = list(...)$vcov,
+            vcov_args = list(...)$vcov_args
+          ),
           names(fit),
           row_defaults$test
         )
@@ -2491,7 +2501,7 @@ apa_performance.list <- function(
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
-#' Parametric survival models (`survival::survreg`) are compared like Cox models, and Tobit models (`AER::tobit`) by Nagelkerke's *R*^2^ and likelihood ratio tests. Generalized estimating equations (`geepack::geeglm`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009). Linear models with robust standard errors (`estimatr::lm_robust()`) are compared by *R*^2^ and its change and robust Wald *F* tests of the added coefficients, from each model's covariance matrix (with the number of clusters minus 1 as the denominator degrees of freedom when standard errors are clustered). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Models of a class that [apa_performance()] has no table for give an error.
+#' Parametric survival models (`survival::survreg`) are compared like Cox models, and Tobit models (`AER::tobit`) by Nagelkerke's *R*^2^ and likelihood ratio tests. Generalized estimating equations (`geepack::geeglm` and `gee::gee`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`, or, for `gee` models, from the robust covariance matrix of the larger model). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009). Linear models with robust standard errors (`estimatr::lm_robust()`) are compared by *R*^2^ and its change and robust Wald *F* tests of the added coefficients, from each model's covariance matrix (with the number of clusters minus 1 as the denominator degrees of freedom when standard errors are clustered). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Panel regressions (`plm::plm()`) are compared by *R*^2^ (and the within *R*^2^ for fixed-effects models) and Wald *F* tests of the coefficients each model adds, from plm's ordinary covariance matrices, when they have the same estimator and effects (in lists given to [apa_parameters()], the tests use the covariance matrix that `vcov` gives). Models of a class that [apa_performance()] has no table for give an error.
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -2641,7 +2651,8 @@ apa_performance_comparison <- function(
     metrics <- c("Pillai", "F", "df", "p")
   }
   # GEE models: QIC and Wald tests of the added terms (no likelihood)
-  is_gee <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "geeglm")))
+  # (gee::gee and geepack::geeglm models, which are also of class gee)
+  is_gee <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gee")))
   if (is_gee) {
     if (is.null(metrics)) {
       metrics <- c("QIC", "Chi2", "df", "p")
@@ -2654,7 +2665,8 @@ apa_performance_comparison <- function(
   is_econ <- length(models) > 0 && (
     all(purrr::map_lgl(models, \(m) inherits(m, "ivreg"))) ||
       all(purrr::map_lgl(models, \(m) inherits(m, "fixest"))) ||
-      all(purrr::map_lgl(models, \(m) inherits(m, "lm_robust")))
+      all(purrr::map_lgl(models, \(m) inherits(m, "lm_robust"))) ||
+      all(purrr::map_lgl(models, \(m) inherits(m, "plm")))
   )
   if (is_econ) {
     if (is.null(metrics)) {
@@ -2740,12 +2752,14 @@ apa_performance_comparison <- function(
     cp <- mlm_change_tests(models)
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "mlm", .before = 1)
   } else if (is_gee) {
-    rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")
+    if (inherits(models[[1]], "geeglm")) {
+      rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")
+    }
     cp <- dplyr::bind_cols(
       dplyr::bind_rows(purrr::map(models, gee_performance)),
       gee_wald_tests(models)
     )
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "geeglm", .before = 1)
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
   } else if (is_econ) {
     cp <- dplyr::bind_cols(
       dplyr::bind_rows(purrr::map(models, econ_performance)),
@@ -4561,8 +4575,9 @@ use_pseudo_r2 <- function(data, column_formats) {
 #' @keywords internal
 #' @noRd
 has_fixed_dispersion <- function(fit) {
-  # GEE models have no likelihood, so they get no likelihood ratio tests
-  if (inherits(fit, "geeglm")) {
+  # GEE models (geeglm, and gee, which inherits from glm) have no likelihood,
+  # so they get no likelihood ratio tests
+  if (inherits(fit, "gee")) {
     return(FALSE)
   }
   # Nested mixed models are also compared with likelihood ratio tests

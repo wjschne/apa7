@@ -1,5 +1,11 @@
 # apa7 (development version)
 
+## New models
+
+* `apa_parameters()` and `apa_performance()` support panel regressions fit with `plm::plm()`: fixed-effects (within, with individual, time, or two-way effects), random-effects, pooled, first-difference, and between models. They gave an error before. Coefficients are tested with plm's *t* tests (*z* tests for random-effects models), and intervals are at the level of `ci`. The new `vcov` and `vcov_args` arguments give robust standard errors from plm's covariance functions (e.g., `vcov = "HC1"` for standard errors clustered by unit, or `vcov = "vcovSCC"` for Driscoll–Kraay estimates). `apa_note()` names the estimator, its effects (with θ for random-effects models), the kind of standard errors, and the numbers of units and periods, and cites plm (Croissant & Millo, 2008). `apa_performance()` gives *R*^2^ and the residual *SD*, plus the within *R*^2^ for within models, as for `fixest` models. Lists of models are compared with Wald *F* tests of the added coefficients, from the covariance matrix that `vcov` gives (with the number of clusters minus 1 as the denominator *df* when standard errors are clustered). Models with instruments give an error.
+
+* `apa_parameters()` and `apa_performance()` support generalized estimating equations fit with `gee::gee()`, which got the table of `glm` models before (with a warning, the model-based standard errors, and a GLM note). The table is that of `geepack::geeglm()` models: robust (sandwich) standard errors by default, or gee's model-based ones with `se = "naive"`, Wald *z* tests, exponentiated coefficients for logit and log links, and the parameters of the working correlation (without standard errors, which gee does not estimate). `apa_note()` names the link, the working correlation, the kind of standard errors, and the numbers of observations and clusters, and cites gee (Carey, 2026). `apa_performance()` gives QIC, QICu, and CIC, computed as `geepack::QIC()` computes them. Lists of models are compared by QIC and Wald *&chi;*^2^ tests of the added coefficients, instead of the likelihood ratio tests they got as `glm` models.
+
 # apa7 0.4.0 _2026-12-21_
 
 ## Changes that can affect existing tables

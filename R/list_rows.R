@@ -70,7 +70,9 @@ list_row_defaults <- function(models) {
     return(list(fit = character(0), test = "chisq", extra = "AIC"))
   }
   # GEE models have no likelihood: QIC and Wald tests of the added terms
-  if (all_of_class("geeglm")) {
+  # (gee::gee and geepack::geeglm models, which are also of class gee; gee
+  # models inherit from glm, so they are caught here first)
+  if (all_of_class("gee")) {
     return(list(fit = "QIC", test = "gee", extra = character(0)))
   }
   # Linear models with robust standard errors (estimatr): R2 and its change,
@@ -78,12 +80,18 @@ list_row_defaults <- function(models) {
   if (all_of_class("lm_robust")) {
     return(list(fit = c("R2", "deltaR2"), test = "coef_wald", extra = character(0)))
   }
-  # Instrumental-variable and fixed-effects models: Wald F tests of the added
-  # coefficients. IV models have no valid R2, so their residual SD is shown;
-  # linear fixed-effects models show R2 and the within R2, and GLMs a
-  # pseudo-R2 and AIC
-  if (all_of_class("ivreg") || all_of_class("fixest")) {
-    fit <- if (all_of_class("fixest")) fixest_default_metrics(models) else "Sigma"
+  # Instrumental-variable, fixed-effects, and panel models: Wald F tests of
+  # the added coefficients. IV models have no valid R2, so their residual SD
+  # is shown; linear fixed-effects models (fixest, and plm within models)
+  # show R2 and the within R2, and GLMs a pseudo-R2 and AIC
+  if (all_of_class("ivreg") || all_of_class("fixest") || all_of_class("plm")) {
+    fit <- if (all_of_class("fixest")) {
+      fixest_default_metrics(models)
+    } else if (all_of_class("plm")) {
+      plm_default_metrics(models)
+    } else {
+      "Sigma"
+    }
     if (identical(fit, c("R2", "AIC"))) {
       return(list(fit = "R2", test = "coef_wald", extra = "AIC"))
     }
@@ -135,14 +143,16 @@ list_row_defaults <- function(models) {
 #'   `"mice"`, `"rq"`, or `"mlm"`
 #' @param se for quantile regressions, the kind of standard errors of the
 #'   tests (as in `apa_parameters.rq()`)
+#' @param vcov,vcov_args for panel models (plm), the covariance matrix of the
+#'   tests (as in `apa_parameters.plm()`)
 #' @returns tibble with `statistic`, `df1`, `df2` (`NA` except for *F*), and
 #'   `p`, one row per model (`NA` where a test could not be computed)
 #' @keywords internal
 #' @noRd
-change_tests <- function(models, test, se = "nid") {
-  first <- null_test(models[[1]], test, se = se)
+change_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NULL) {
+  first <- null_test(models[[1]], test, se = se, vcov = vcov, vcov_args = vcov_args)
   rest <- if (length(models) > 1) {
-    pairwise_tests(models, test, se = se)[-1, , drop = FALSE]
+    pairwise_tests(models, test, se = se, vcov = vcov, vcov_args = vcov_args)[-1, , drop = FALSE]
   }
   dplyr::bind_rows(first, rest)
 }
@@ -150,7 +160,7 @@ change_tests <- function(models, test, se = "nid") {
 #' Tests of each model against the one before it (the first row is empty)
 #' @keywords internal
 #' @noRd
-pairwise_tests <- function(models, test, se = "nid") {
+pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NULL) {
   empty <- tibble::tibble(statistic = NA_real_, df1 = NA_real_, df2 = NA_real_, p = NA_real_)
   out <- tryCatch(
     {
@@ -158,7 +168,7 @@ pairwise_tests <- function(models, test, se = "nid") {
         w <- lmrob_wald_tests(models)
         tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
       } else if (test == "gee") {
-        w <- gee_wald_tests(models)
+        w <- gee_wald_tests(models, se = if (identical(se, "naive")) "naive" else "robust")
         tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
       } else if (test == "svy") {
         w <- svy_wald_tests(models)
@@ -173,7 +183,7 @@ pairwise_tests <- function(models, test, se = "nid") {
         w <- rq_wald_tests(models, se = se)
         tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
       } else if (test == "coef_wald") {
-        w <- coef_wald_tests(models)
+        w <- coef_wald_tests(models, vcov = vcov, vcov_args = vcov_args)
         tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
       } else if (test == "chisq") {
         if (all(purrr::map_lgl(models, \(m) inherits(m, "gls")))) {
@@ -215,9 +225,12 @@ pairwise_tests <- function(models, test, se = "nid") {
 #' models are.
 #' @keywords internal
 #' @noRd
-null_test <- function(fit, test, se = "nid") {
+null_test <- function(fit, test, se = "nid", vcov = NULL, vcov_args = NULL) {
   empty <- tibble::tibble(statistic = NA_real_, df1 = NA_real_, df2 = NA_real_, p = NA_real_)
-  stored <- tryCatch(stored_null_test(fit, test), error = function(e) NULL)
+  stored <- tryCatch(
+    stored_null_test(fit, test, vcov = vcov, vcov_args = vcov_args, se = se),
+    error = function(e) NULL
+  )
   if (!is.null(stored)) {
     return(stored)
   }
@@ -237,7 +250,7 @@ null_test <- function(fit, test, se = "nid") {
   if (test == "chisq") {
     return(tryCatch(null_lrt(null_fit, fit), error = function(e) empty))
   }
-  out <- pairwise_tests(list(null_fit, fit), test, se = se)
+  out <- pairwise_tests(list(null_fit, fit), test, se = se, vcov = vcov, vcov_args = vcov_args)
   out[2, , drop = FALSE]
 }
 
@@ -275,10 +288,27 @@ null_lrt <- function(null_fit, fit) {
 #' Null test from what a model stores, or NULL
 #' @keywords internal
 #' @noRd
-stored_null_test <- function(fit, test) {
+stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid") {
   # GEE models have no likelihood or deviance test, so the null model is refit
   if (inherits(fit, "geeglm")) {
     return(NULL)
+  }
+  # gee::gee models: the Wald test of all the slopes, from the covariance
+  # matrix of the table (the test geepack's anova() gives against the refit
+  # null model)
+  if (inherits(fit, "gee")) {
+    slopes <- setdiff(names(stats::coef(fit)), "(Intercept)")
+    if (length(slopes) == 0) {
+      return(NULL)
+    }
+    w <- gee_coef_wald(fit, slopes, if (identical(se, "naive")) "naive" else "robust")
+    return(tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p))
+  }
+  # Panel models: the Wald F test of all the slopes, from the covariance
+  # matrix of the table (the null model of within models has only the fixed
+  # effects)
+  if (inherits(fit, "plm")) {
+    return(plm_null_test(fit, plm_vcov(fit, vcov, vcov_args)))
   }
   # Survey-weighted GLMs: the design-based Wald test of all the terms
   if (inherits(fit, c("svyglm", "svyolr", "svycoxph"))) {
@@ -443,7 +473,8 @@ test_rows <- function(tests, models, test) {
   tibble::tibble(Model = models, label = label, value = value)[keep, , drop = FALSE]
 }
 
-#' Does a model absorb fixed effects? (fixest, and estimatr's lm_robust)
+#' Does a model absorb fixed effects? (fixest, estimatr's lm_robust, and plm
+#' within models)
 #'
 #' The first model of a list of such models is tested against a model with
 #' only the fixed effects, which the note says.
@@ -451,7 +482,8 @@ test_rows <- function(tests, models, test) {
 #' @noRd
 has_absorbed_fixed_effects <- function(m) {
   (inherits(m, "fixest") && length(m$fixef_vars) > 0) ||
-    (inherits(m, "lm_robust") && isTRUE(m$fes))
+    (inherits(m, "lm_robust") && isTRUE(m$fes)) ||
+    plm_is_within(m)
 }
 
 #' Note definition of the test rows
