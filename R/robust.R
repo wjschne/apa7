@@ -78,6 +78,106 @@ apa_parameters.rlm <- function(
 #' @rdname apa_parameters
 apa_parameters.lmrob <- apa_parameters.rlm
 
+# Robust generalized linear model tables ----
+
+#' @details
+#' Robust generalized linear models fit with `robustbase::glmrob()` (by its
+#' default method, Mallows quasi-likelihood estimation, `method = "Mqle"`)
+#' get the table of `glm` models: coefficients with robust standard errors
+#' and Wald *z* tests, and exponentiated coefficients for logit and log
+#' links (e.g., odds ratios for robust logistic regressions). [apa_note()]
+#' names the estimator, its Huber weights and tuning constant, the weights
+#' for the predictors (if any), and the number of cases whose robustness
+#' weights are below .10. The models have no likelihood, so they have no fit
+#' statistics, and lists of them are compared with robust Wald tests
+#' ([robustbase::anova.glmrob()]). The other methods of `glmrob()` (`"BY"`,
+#' `"WBY"`, and `"MT"`) give an error.
+#' @references
+#' Cantoni, E., & Ronchetti, E. (2001). Robust inference for generalized
+#' linear models. *Journal of the American Statistical Association,
+#' 96*(455), 1022--1030. \doi{10.1198/016214501753168262}
+#' @export
+#' @rdname apa_parameters
+#' @examples
+#' \donttest{
+#' if (requireNamespace("robustbase", quietly = TRUE)) {
+#'   # Robust logistic regression: participation in a food stamp program
+#'   data(foodstamp, package = "robustbase")
+#'   robustbase::glmrob(
+#'     participation ~ tenancy + suppl.income + log(income + 1),
+#'     family = binomial,
+#'     data = foodstamp
+#'   ) |>
+#'     apa_parameters()
+#' }
+#' }
+apa_parameters.glmrob <- function(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ...,
+  labels = NULL
+) {
+  local_call_labels(labels, column_formats, fit)
+  check_model_class(fit, "apa_parameters", "glmrob")
+  stop_glmrob_method(fit)
+  if (isFALSE(fit$converged)) {
+    cli::cli_warn("The robust regression did not converge, so its estimates may not be trustworthy.")
+  }
+  out <- glm_parameters_table(
+    fit,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    ...
+  )
+  # The sample size follows the sentences about the estimator (NOTE-6)
+  record <- attr(out, "apa_note", exact = TRUE)
+  record$n <- NULL
+  record$model_sentences <- glmrob_note_sentences(fit)
+  record$robust_low <- sum(robust_weights(fit) < .1, na.rm = TRUE)
+  attr(out, "apa_note") <- record
+  out
+}
+
+#' Stop for glmrob methods other than Mqle, whose fits parameters cannot read
+#' @keywords internal
+#' @noRd
+stop_glmrob_method <- function(fit, call = rlang::caller_env()) {
+  if (inherits(fit, "glmrob") && !identical(fit$method, "Mqle")) {
+    cli::cli_abort(
+      c(
+        "Robust GLMs fit with {.code method = {.val {fit$method}}} are not supported yet.",
+        i = "Models fit with the default method ({.val Mqle}) are."
+      ),
+      call = call
+    )
+  }
+  invisible(fit)
+}
+
+#' @details
+#' Robust generalized linear models fit with `robustbase::glmrob()` have no
+#' likelihood, so `apa_performance()` gives an error; nested models are
+#' compared with robust Wald tests in [apa_performance_comparison()].
+#' @export
+#' @rdname apa_performance
+apa_performance.glmrob <- function(fit, ...) {
+  check_model_class(fit, "apa_performance", "glmrob")
+  cli::cli_abort(c(
+    "Robust GLMs ({.cls glmrob}) have no fit statistics.",
+    i = "They are fit by quasi-likelihood, so they have no likelihood, deviance, {.emph AIC}, or pseudo-{.emph R}^2.",
+    i = "Nested models can be compared with robust Wald tests in {.fn apa_performance_comparison}."
+  ))
+}
+
 # Fit statistics and comparisons ----
 
 #' @details
@@ -142,7 +242,8 @@ robust_performance <- function(fit) {
   tibble::tibble(Sigma_robust = fit$s)
 }
 
-#' Robust Wald tests of nested lmrob models, each against the one before it
+#' Robust Wald tests of nested lmrob or glmrob models, each against the one
+#' before it
 #' @returns tibble with `Chi2`, `df`, and `p` (missing for the first model)
 #' @keywords internal
 #' @noRd
@@ -157,7 +258,8 @@ lmrob_wald_tests <- function(models) {
       pair <- rev(pair)
     }
     a <- as.data.frame(stats::anova(pair[[1]], pair[[2]]))
-    tibble::tibble(Chi2 = a$Test.Stat[2], df = abs(a$Df[2]), p = a[["Pr(>chisq)"]][2])
+    # The signs of the statistic and df depend on the order of the models
+    tibble::tibble(Chi2 = abs(a$Test.Stat[2]), df = abs(a$Df[2]), p = a[["Pr(>chisq)"]][2])
   })
   dplyr::bind_rows(tests)
 }
@@ -168,7 +270,14 @@ lmrob_wald_tests <- function(models) {
 #' @keywords internal
 #' @noRd
 robust_weights <- function(fit) {
-  if (inherits(fit, "lmrob")) fit$rweights else fit$w
+  if (inherits(fit, "lmrob")) {
+    fit$rweights
+  } else if (inherits(fit, "glmrob")) {
+    # Weights for the residuals times weights for the predictors
+    fit$w.r * fit$w.x
+  } else {
+    fit$w
+  }
 }
 
 #' Note sentences for robust regression models
@@ -225,6 +334,48 @@ robust_note_sentences <- function(fit) {
     ),
     se_text,
     n_sentence(length(robust_weights(fit)))
+  )
+}
+
+#' Note sentences for robust GLMs (glmrob, Mqle)
+#' @keywords internal
+#' @noRd
+glmrob_note_sentences <- function(fit) {
+  fam <- stats::family(fit)
+  model <- switch(fam$family,
+    binomial = switch(fam$link,
+      logit = "logistic regression",
+      probit = "probit regression",
+      paste0("binomial regression with a ", fam$link, " link")
+    ),
+    poisson = if (fam$link == "log") "Poisson regression" else paste0("Poisson regression with a ", fam$link, " link"),
+    Gamma = paste0("gamma regression with a ", fam$link, " link"),
+    gaussian = if (fam$link == "identity") "linear regression" else paste0("normal regression with a ", fam$link, " link"),
+    paste0("generalized linear model (", fam$family, " family, ", fam$link, " link)")
+  )
+  article <- if (grepl("^[aeiou]", model)) "an" else "a"
+  on_x <- fit$call$weights.on.x
+  on_x <- if (is.null(on_x)) "none" else as.character(on_x)[1]
+  x_text <- switch(on_x,
+    none = NULL,
+    hat = " and weights for the predictors from their leverage",
+    robCov = ,
+    covMcd = " and weights for the predictors from their robust distances",
+    " and weights for the predictors"
+  )
+  c(
+    paste0(
+      "Estimates are from a robust ", sub("^a ", "", paste(article, model)),
+      " using Mallows quasi-likelihood estimation ",
+      cite("cantoniRobustInferenceGeneralized2001"),
+      ", with Huber weights for the residuals (tuning constant = ",
+      format(signif(fit$tcc, 4)),
+      ")",
+      x_text,
+      "."
+    ),
+    "Standard errors are robust estimates.",
+    n_sentence(length(fit$w.r))
   )
 }
 

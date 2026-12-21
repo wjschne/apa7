@@ -1210,7 +1210,7 @@ apa_flextable <- function(
 #'   meta-analysis (`metafor::rma`), multinomial (`nnet::multinom`),
 #'   zero-inflated and hurdle (`pscl::zeroinfl`, `pscl::hurdle`), beta
 #'   (`betareg::betareg`), quantile (`quantreg::rq`), robust (`MASS::rlm`,
-#'   `robustbase::lmrob`), linear with robust standard errors
+#'   `robustbase::lmrob`, `robustbase::glmrob`), linear with robust standard errors
 #'   (`estimatr::lm_robust`), survival (`survival::coxph`, including
 #'   penalized Cox models with frailties, `survival::survreg`, `rms::psm`),
 #'   conditional logistic (`survival::clogit`),
@@ -1263,6 +1263,7 @@ apa_flextable <- function(
 #' | `coxph`, `clogit`, `survreg`, `psm` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \eqn{\chi^2}{chi^2} (Cox models: the first model against a model with no predictors) | *AIC* |
 #' | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `lmrob` | robust *R*^2^ and its change | robust Wald \eqn{\chi^2}{chi^2} | |
+#' | `glmrob` | | robust Wald \eqn{\chi^2}{chi^2} | |
 #' | `lm_robust` | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | robust Wald *F* of the added coefficients | |
 #' | `rlm` | robust residual scale | none | |
 #' | `rq` | *R*^1^ | Wald *F* of the added coefficients ([quantreg::anova.rq()]) | *AIC* |
@@ -1443,6 +1444,31 @@ apa_parameters.glm <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "glm")
+  glm_parameters_table(
+    fit,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    ...
+  )
+}
+
+#' The table of a glm (also of glmrob models, whose note replaces its own)
+#' @keywords internal
+#' @noRd
+glm_parameters_table <- function(
+  fit,
+  predictor_parameters,
+  starred,
+  bolded,
+  column_formats,
+  t_with_df,
+  exponentiate,
+  ...
+) {
   # Prevent warnings
   Parameter <- Std_Coefficient <- Coefficient <- NULL
 
@@ -2503,7 +2529,7 @@ apa_performance.list <- function(
 #' @details
 #' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
 #'
-#' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
+#' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; robust GLMs (`robustbase::glmrob`) are compared with robust Wald tests only ([robustbase::anova.glmrob()]), because they have no likelihood; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
 #'
 #' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Multivariate regressions (`lm(cbind(y1, y2) ~ x)`, class `mlm`) with the same outcomes are compared by Pillai's trace (*V*) of the added terms and its approximate *F* test ([stats::anova.mlm()]). Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^, *AIC*, and Wald *F* tests of the added coefficients ([quantreg::anova.rq()]); lists of models with several quantiles give an error.
 #'
@@ -2593,6 +2619,7 @@ apa_performance_comparison <- function(
   }
   # rms models are refit as the models whose tables apa7 makes
   models <- rms_refits(models)
+  purrr::walk(models, stop_glmrob_method)
   # Classes that would inherit methods that do not fit them
   unsupported <- purrr::keep(models, is_unsupported_model)
   if (length(unsupported) > 0) {
@@ -2629,6 +2656,13 @@ apa_performance_comparison <- function(
   # Robust regressions: lmrob models with robust Wald tests, and rlm models
   # (whose F tests are not robust) without tests
   is_lmrob <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lmrob")))
+  # Robust GLMs: robust Wald tests only (they have no likelihood)
+  is_glmrob <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "glmrob")))
+  if (is_glmrob) {
+    if (is.null(metrics) || any(metrics == "all")) {
+      metrics <- c("Chi2", "df", "p")
+    }
+  }
   is_rlm <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rlm")))
   if (is_lmrob) {
     if (is.null(metrics)) {
@@ -2809,6 +2843,9 @@ apa_performance_comparison <- function(
       cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
     }
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "mira", .before = 1)
+  } else if (is_glmrob) {
+    cp <- lmrob_wald_tests(models)
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "glmrob", .before = 1)
   } else if (is_rlm || is_lmrob) {
     cp <- dplyr::bind_rows(purrr::map(models, robust_performance))
     if (is_lmrob) {
@@ -2962,7 +2999,7 @@ apa_performance_comparison <- function(
     "svy"
   } else if (is_mice) {
     "mice"
-  } else if (is_lmrob) {
+  } else if (is_lmrob || is_glmrob) {
     "wald"
   } else if (is_rlm || is_bayes || length(models) < 2) {
     NULL

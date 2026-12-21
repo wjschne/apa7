@@ -42,6 +42,7 @@
 \alias{apa_parameters.orm}
 \alias{apa_parameters.rlm}
 \alias{apa_parameters.lmrob}
+\alias{apa_parameters.glmrob}
 \alias{apa_parameters.svyglm}
 \alias{apa_parameters.svyolr}
 \alias{apa_parameters.svycoxph}
@@ -511,6 +512,18 @@ apa_parameters(
   labels = NULL
 )
 
+\method{apa_parameters}{glmrob}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  ...,
+  labels = NULL
+)
+
 \method{apa_parameters}{svyglm}(
   fit,
   predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t",
@@ -751,7 +764,7 @@ additive (\code{mgcv::gam}, \code{mgcv::bam}), structural equation (\code{lavaan
 meta-analysis (\code{metafor::rma}), multinomial (\code{nnet::multinom}),
 zero-inflated and hurdle (\code{pscl::zeroinfl}, \code{pscl::hurdle}), beta
 (\code{betareg::betareg}), quantile (\code{quantreg::rq}), robust (\code{MASS::rlm},
-\code{robustbase::lmrob}), linear with robust standard errors
+\code{robustbase::lmrob}, \code{robustbase::glmrob}), linear with robust standard errors
 (\code{estimatr::lm_robust}), survival (\code{survival::coxph}, including
 penalized Cox models with frailties, \code{survival::survreg}, \code{rms::psm}),
 conditional logistic (\code{survival::clogit}),
@@ -933,6 +946,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{coxph}, \code{clogit}, \code{survreg}, \code{psm} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \eqn{\chi^2}{chi^2} (Cox models: the first model against a model with no predictors) \tab \emph{AIC} \cr
    \code{tobit} \tab Nagelkerke's \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr
+   \code{glmrob} \tab  \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr
    \code{lm_robust} \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab robust Wald \emph{F} of the added coefficients \tab  \cr
    \code{rlm} \tab robust residual scale \tab none \tab  \cr
    \code{rq} \tab \emph{R}^1^ \tab Wald \emph{F} of the added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}) \tab \emph{AIC} \cr
@@ -1261,6 +1275,18 @@ how the standard errors were computed, and gives \emph{N} and the number of
 cases whose weights are below .10, which have almost no influence on the
 estimates. For \code{rlm}, the \emph{p}-values are computed by the parameters
 package, because MASS gives none.
+
+Robust generalized linear models fit with \code{robustbase::glmrob()} (by its
+default method, Mallows quasi-likelihood estimation, \code{method = "Mqle"})
+get the table of \code{glm} models: coefficients with robust standard errors
+and Wald \emph{z} tests, and exponentiated coefficients for logit and log
+links (e.g., odds ratios for robust logistic regressions). \code{\link[=apa_note]{apa_note()}}
+names the estimator, its Huber weights and tuning constant, the weights
+for the predictors (if any), and the number of cases whose robustness
+weights are below .10. The models have no likelihood, so they have no fit
+statistics, and lists of them are compared with robust Wald tests
+(\code{\link[robustbase:anova.glmrob]{robustbase::anova.glmrob()}}). The other methods of \code{glmrob()} (\code{"BY"},
+\code{"WBY"}, and \code{"MT"}) give an error.
 
 For survey-weighted generalized linear models (\code{survey::svyglm}),
 coefficients are shown as for \code{glm} models, with exponentiated
@@ -1627,6 +1653,18 @@ if (requireNamespace("robustbase", quietly = TRUE) &&
     apa_parameters()
 }
 }
+\donttest{
+if (requireNamespace("robustbase", quietly = TRUE)) {
+  # Robust logistic regression: participation in a food stamp program
+  data(foodstamp, package = "robustbase")
+  robustbase::glmrob(
+    participation ~ tenancy + suppl.income + log(income + 1),
+    family = binomial,
+    data = foodstamp
+  ) |>
+    apa_parameters()
+}
+}
 # Survey-weighted regression
 \donttest{
 if (requireNamespace("survey", quietly = TRUE)) {
@@ -1846,6 +1884,10 @@ Inference, 140}(7), 1852--1862. \doi{10.1016/j.jspi.2010.01.008}
 Yohai, V. J. (1987). High breakdown-point and high efficiency robust
 estimates for regression. \emph{The Annals of Statistics, 15}(2), 642--656.
 \doi{10.1214/aos/1176350366}
+
+Cantoni, E., & Ronchetti, E. (2001). Robust inference for generalized
+linear models. \emph{Journal of the American Statistical Association,
+96}(455), 1022--1030. \doi{10.1198/016214501753168262}
 
 Lumley, T. (2004). Analysis of complex survey samples. \emph{Journal of
 Statistical Software, 9}(8), 1--19. \doi{10.18637/jss.v009.i08}

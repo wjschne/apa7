@@ -63,3 +63,80 @@ test_that("rlm models that did not converge give a warning", {
   expect_false(bad$converged)
   expect_warning(apa_parameters(bad), "did not converge")
 })
+
+# Robust GLMs (glmrob) ----
+
+test_that("glmrob models get the glm table with a robust note", {
+  skip_if_not_installed("robustbase")
+  data(foodstamp, package = "robustbase", envir = environment())
+  fit <- robustbase::glmrob(
+    participation ~ tenancy + suppl.income + log(income + 1),
+    family = binomial,
+    data = foodstamp
+  )
+  tbl <- apa_parameters(fit)
+  expect_equal(colnames(tbl), c("Variable", "*B*", "*SE*", "*OR*", "*z*", "*p*"))
+  co <- summary(fit)$coefficients
+  expect_equal(trimws(tbl$`*SE*`[2]), sprintf("%.2f", co["tenancy", "Std. Error"]))
+  note <- apa_note(tbl)
+  expect_match(note, "robust logistic regression using Mallows quasi-likelihood estimation (Cantoni & Ronchetti, 2001), with Huber weights for the residuals (tuning constant\u00A0=\u00A01.345).", fixed = TRUE)
+  expect_match(note, "Standard errors are robust estimates. *N*\u00A0=\u00A0150.", fixed = TRUE)
+  expect_no_match(note, "leverage", fixed = TRUE)
+  expect_no_warning(apa_parameters(fit))
+  # Weights for the predictors, and cases with weights near 0
+  fit_x <- robustbase::glmrob(
+    participation ~ tenancy + suppl.income + log(income + 1),
+    family = binomial,
+    data = foodstamp,
+    weights.on.x = "hat"
+  )
+  note <- apa_note(apa_parameters(fit_x))
+  expect_match(note, "and weights for the predictors from their leverage.", fixed = TRUE)
+  expect_match(note, "Cases with weights below .10 (*n*\u00A0=\u00A01)", fixed = TRUE)
+})
+
+test_that("robust Poisson models show incidence rate ratios", {
+  skip_if_not_installed("robustbase")
+  data(epilepsy, package = "robustbase", envir = environment())
+  fit <- robustbase::glmrob(Ysum ~ Age10 + Base4 * Trt, family = poisson, data = epilepsy)
+  tbl <- apa_parameters(fit)
+  expect_true("*IRR*" %in% colnames(tbl))
+  expect_match(apa_note(tbl), "robust Poisson regression using Mallows", fixed = TRUE)
+})
+
+test_that("glmrob models have no fit statistics and are compared with robust Wald tests", {
+  skip_on_cran()
+  skip_if_not_installed("robustbase")
+  data(foodstamp, package = "robustbase", envir = environment())
+  f1 <- robustbase::glmrob(participation ~ tenancy + suppl.income, family = binomial, data = foodstamp)
+  f2 <- robustbase::glmrob(
+    participation ~ tenancy + suppl.income + log(income + 1),
+    family = binomial,
+    data = foodstamp
+  )
+  expect_error(apa_performance(f2), "no fit statistics")
+  cmp <- apa_performance_comparison(f1, f2)
+  expect_equal(colnames(cmp), c("Model", "*&chi;*^2^", "*df*", "*p*"))
+  # The robust Wald test of the added term is its squared z
+  z <- summary(f2)$coefficients["log(income + 1)", "z value"]
+  expect_equal(cmp$`*&chi;*^2^`[2], sprintf("%.2f", z^2))
+  expect_match(apa_note(cmp), "robust Wald test of the change in fit", fixed = TRUE)
+  tbl <- apa_parameters(list(f1, f2))
+  expect_true(any(grepl("chi", tbl$Variable, fixed = TRUE)))
+  expect_false(any(grepl("R*^2", tbl$Variable, fixed = TRUE)))
+  expect_match(apa_note(tbl), "robust Wald test of the change in fit from the previous model (for the first model, from a model with only a constant)", fixed = TRUE)
+})
+
+test_that("glmrob methods other than Mqle give an error", {
+  skip_on_cran()
+  skip_if_not_installed("robustbase")
+  data(foodstamp, package = "robustbase", envir = environment())
+  fit <- suppressMessages(robustbase::glmrob(
+    participation ~ tenancy + suppl.income + log(income + 1),
+    family = binomial,
+    data = foodstamp,
+    method = "BY"
+  ))
+  expect_error(apa_parameters(fit), "method = \"BY\"", fixed = TRUE)
+  expect_error(apa_performance_comparison(fit, fit), "not supported yet")
+})

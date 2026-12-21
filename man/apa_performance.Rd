@@ -31,6 +31,7 @@
 \alias{apa_performance.ols}
 \alias{apa_performance.lrm}
 \alias{apa_performance.orm}
+\alias{apa_performance.glmrob}
 \alias{apa_performance.lmrob}
 \alias{apa_performance.rlm}
 \alias{apa_performance.svyolr}
@@ -204,6 +205,8 @@ apa_performance(
 \method{apa_performance}{lrm}(fit, ...)
 
 \method{apa_performance}{orm}(fit, ...)
+
+\method{apa_performance}{glmrob}(fit, ...)
 
 \method{apa_performance}{lmrob}(
   fit,
@@ -508,6 +511,10 @@ and \code{rms::orm()}) get the fit statistics of the models they are refit as
 (see \code{\link[=apa_parameters]{apa_parameters()}}): those of \code{lm} models for \code{ols()}, of binomial
 \code{glm} models for \code{lrm()} with two outcome levels, and of \code{ordinal::clm()}
 models for ordinal outcomes.
+
+Robust generalized linear models fit with \code{robustbase::glmrob()} have no
+likelihood, so \code{apa_performance()} gives an error; nested models are
+compared with robust Wald tests in \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
 
 For robust regression models fit with \code{robustbase::lmrob}, \code{R2} is the
 robust \emph{R}^2^ of Renaud and Victoria-Feser (2010), and \code{Sigma_robust} is

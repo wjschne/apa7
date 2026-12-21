@@ -41,6 +41,10 @@ list_row_defaults <- function(models) {
   if (all_of_class("lmrob")) {
     return(list(fit = c("R2", "deltaR2"), test = "wald", extra = character(0)))
   }
+  # Robust GLMs have no likelihood, so no fit statistics: robust Wald tests
+  if (all_of_class("glmrob")) {
+    return(list(fit = character(0), test = "wald", extra = character(0)))
+  }
   if (all_of_class("gam")) {
     return(list(fit = c("R2", "deltaR2"), test = NULL, extra = "AIC"))
   }
