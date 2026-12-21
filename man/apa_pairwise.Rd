@@ -23,10 +23,12 @@ apa_pairwise(
 \arguments{
 \item{data}{data frame with the variables in \code{formula}}
 
-\item{formula}{two-sided formula with one numeric outcome on the left:
+\item{formula}{two-sided formula with numeric outcomes on the left:
 \code{outcome ~ group} compares independent groups, and
 \code{outcome ~ condition | id} compares conditions measured in the same
-blocks (e.g., participants), with one row per block and condition}
+blocks (e.g., participants), with one row per block and condition.
+Several outcomes (\code{y1 + y2 ~ group}) each get a heading row with their
+pairs below, and their \emph{p}-values are adjusted within each outcome.}
 
 \item{test}{kind of comparisons:
 \itemize{
@@ -92,7 +94,7 @@ An \code{apa7_tbl} (a tibble) with one row per pair. Use
 }
 \description{
 Compares every pair of groups (or of conditions measured in the same
-blocks) on one outcome and makes a table with one row per pair: the
+blocks) on one or more outcomes and makes a table with one row per pair: the
 difference and its confidence interval, the test, the \emph{p}-value adjusted
 for multiple comparisons, and an effect size. These are the post hoc
 tests that follow an omnibus test of three or more groups in

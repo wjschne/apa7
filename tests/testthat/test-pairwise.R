@@ -41,7 +41,8 @@ test_that("p_adjust adjusts the p-values of each pair", {
   expect_match(apa_note(holm), "Holm's method (Holm, 1979)", fixed = TRUE)
   expect_match(apa_note(holm), "10% trimmed means", fixed = TRUE)
   expect_error(apa_pairwise(d_tooth, len ~ dose, test = "yuen", p_adjust = "tukey"), "p_adjust")
-  expect_error(apa_pairwise(d_tooth, len + supp ~ dose, test = "yuen"), "one outcome")
+  expect_error(apa_pairwise(d_tooth, Pair(len, len) ~ dose), "Pair")
+  expect_error(apa_pairwise(d_tooth, len + supp ~ dose), "supp")
   expect_error(apa_pairwise(d_tooth, len ~ dose, test = "dunn"), "test")
 })
 
@@ -164,4 +165,29 @@ test_that("Wilcoxon tests show W or V with rank-biserial correlations", {
   expect_equal(colnames(paired), c("Condition", "*V*", "*p*"))
   expect_match(apa_note(paired), "Wilcoxon signed-rank test, using the levels of Id observed in every condition.", fixed = TRUE)
   expect_no_match(apa_note(paired), "Confidence intervals", fixed = TRUE)
+})
+
+test_that("several outcomes each get a heading row, with p-values adjusted within each", {
+  skip_on_cran()
+  d <- iris
+  d$Sepal.Width[1:2] <- NA
+  tbl <- apa_pairwise(d, Sepal.Length + Sepal.Width ~ Species)
+  expect_equal(nrow(tbl), 8)
+  expect_equal(tbl$Species[c(1, 5)], c("Sepal length", "Sepal width"))
+  expect_equal(tbl$Species[6], "\u2003setosa \u2212 versicolor")
+  expect_equal(unpad(tbl$`Cohen's *d*`[c(1, 5)]), c("", ""))
+  expect_equal(unpad(tbl$`95% CI for Cohen's *d*`[1]), "")
+  # The same values as a table of the second outcome alone
+  alone <- apa_pairwise(d, Sepal.Width ~ Species)
+  expect_equal(unpad(tbl$`*p*`[6:8]), unpad(alone$`*p*`))
+  expect_equal(unpad(tbl$`*t*`[6:8]), unpad(alone$`*t*`))
+  note <- apa_note(tbl)
+  expect_match(note, "means of Sepal length and Sepal width in the groups of Species", fixed = TRUE)
+  expect_match(note, "(Hochberg, 1988) within each outcome.", fixed = TRUE)
+  expect_match(note, "*N*\u00A0=\u00A0150 for Sepal length and 148 for Sepal width.", fixed = TRUE)
+
+  wil <- apa_pairwise(iris, Sepal.Length + Petal.Width ~ Species, test = "wilcoxon")
+  expect_equal(unpad(wil$`*W*`[1]), "")
+  expect_match(apa_note(wil), "*N*\u00A0=\u00A0150.", fixed = TRUE)
+  expect_s3_class(apa_flextable(wil), "flextable")
 })

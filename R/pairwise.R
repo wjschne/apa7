@@ -3,7 +3,7 @@
 #' APA-style table of pairwise comparisons
 #'
 #' Compares every pair of groups (or of conditions measured in the same
-#' blocks) on one outcome and makes a table with one row per pair: the
+#' blocks) on one or more outcomes and makes a table with one row per pair: the
 #' difference and its confidence interval, the test, the *p*-value adjusted
 #' for multiple comparisons, and an effect size. These are the post hoc
 #' tests that follow an omnibus test of three or more groups in
@@ -14,10 +14,12 @@
 #' `"rmanova"`).
 #'
 #' @param data data frame with the variables in `formula`
-#' @param formula two-sided formula with one numeric outcome on the left:
+#' @param formula two-sided formula with numeric outcomes on the left:
 #'   `outcome ~ group` compares independent groups, and
 #'   `outcome ~ condition | id` compares conditions measured in the same
-#'   blocks (e.g., participants), with one row per block and condition
+#'   blocks (e.g., participants), with one row per block and condition.
+#'   Several outcomes (`y1 + y2 ~ group`) each get a heading row with their
+#'   pairs below, and their *p*-values are adjusted within each outcome.
 #' @param test kind of comparisons:
 #'   * `"t"` (default): *t* tests of means, Welch's tests unless
 #'     `var_equal = TRUE`, or paired *t* tests of conditions in the same
@@ -182,11 +184,11 @@ apa_pairwise <- function(
     cli::cli_abort("{.arg p_adjust} must be one of {.or {.val {stats::p.adjust.methods}}}.")
   }
 
-  outcome <- all.vars(formula[[2]])
-  if (length(outcome) != 1) {
+  outcomes <- htest_outcomes(formula[[2]])
+  if (is.list(outcomes)) {
     cli::cli_abort(c(
-      "{.arg formula} must have one outcome on the left.",
-      i = "Make one table per outcome."
+      "{.fn Pair} terms are not used by {.fn apa_pairwise}.",
+      i = "Compare conditions in the same blocks with long data, as in {.code score ~ condition | id}."
     ))
   }
   rhs <- formula[[3]]
@@ -208,7 +210,7 @@ apa_pairwise <- function(
       i = "For example, {.code score ~ group} or {.code score ~ condition | id}."
     ))
   }
-  missing_vars <- setdiff(c(outcome, predictor, block), colnames(data))
+  missing_vars <- setdiff(c(outcomes, predictor, block), colnames(data))
   if (length(missing_vars) > 0) {
     cli::cli_abort("{.arg data} has no {cli::qty(missing_vars)} column{?s} {.val {missing_vars}}.")
   }
@@ -221,8 +223,9 @@ apa_pairwise <- function(
   if (effect_size != "none" && test != "yuen") {
     rlang::check_installed("effectsize", reason = "for the effect size of each pair.")
   }
-  y <- data[[outcome]]
-  check_numeric_outcome(y, outcome, test, call = user_call)
+  for (outcome in outcomes) {
+    check_numeric_outcome(data[[outcome]], outcome, test, call = user_call)
+  }
   groups <- htest_groups(data[[predictor]], predictor, several = TRUE, call = user_call)
 
   if (is.null(column_formats)) {
@@ -233,31 +236,51 @@ apa_pairwise <- function(
     display_names(v, labels, format = format_variable_names, formatter = column_formats$Parameter@formatter)
   }
 
-  if (paired) {
-    complete <- htest_complete_blocks(
-      y, data[[predictor]], data[[block]], groups, outcome, block,
-      "Pairwise comparisons of conditions", user_call
-    )
-    n_total <- length(unique(complete$block))
-    d_b <- switch(
-      test,
-      t = pairwise_t_blocks(complete, groups, ci, effect_size),
-      wilcoxon = pairwise_wilcoxon_blocks(complete, groups, ci, effect_size),
-      yuen = pairwise_yuen_blocks(complete, groups, trim, ci, effect_size)
-    )
-  } else {
-    n_total <- sum(!is.na(y) & data[[predictor]] %in% groups)
-    d_b <- switch(
-      test,
-      t = pairwise_t(y, data[[predictor]], groups, var_equal, ci, effect_size),
-      wilcoxon = pairwise_wilcoxon(y, data[[predictor]], groups, ci, effect_size),
-      yuen = pairwise_yuen(y, data[[predictor]], groups, trim, ci, effect_size)
-    )
+  # The comparisons of each outcome, with p-values adjusted within it
+  compare <- function(outcome) {
+    y <- data[[outcome]]
+    if (paired) {
+      complete <- htest_complete_blocks(
+        y, data[[predictor]], data[[block]], groups, outcome, block,
+        "Pairwise comparisons of conditions", user_call
+      )
+      n <- length(unique(complete$block))
+      d <- switch(
+        test,
+        t = pairwise_t_blocks(complete, groups, ci, effect_size),
+        wilcoxon = pairwise_wilcoxon_blocks(complete, groups, ci, effect_size),
+        yuen = pairwise_yuen_blocks(complete, groups, trim, ci, effect_size)
+      )
+    } else {
+      n <- sum(!is.na(y) & data[[predictor]] %in% groups)
+      d <- switch(
+        test,
+        t = pairwise_t(y, data[[predictor]], groups, var_equal, ci, effect_size),
+        wilcoxon = pairwise_wilcoxon(y, data[[predictor]], groups, ci, effect_size),
+        yuen = pairwise_yuen(y, data[[predictor]], groups, trim, ci, effect_size)
+      )
+    }
+    d$p <- stats::p.adjust(d$p, method = p_adjust)
+    pair <- d$pair
+    d$pair <- NULL
+    list(d = tibble::add_column(d, Parameter = pair, .before = 1), n = n)
   }
-  d_b$p <- stats::p.adjust(d_b$p, method = p_adjust)
-  pair <- d_b$pair
-  d_b$pair <- NULL
-  d_b <- tibble::add_column(d_b, Parameter = pair, .before = 1)
+  results <- lapply(outcomes, compare)
+  n_by_outcome <- vapply(results, \(r) r$n, numeric(1))
+  outcome_labels <- name_formatter(outcomes)
+  several <- length(outcomes) > 1
+  if (several) {
+    # Each outcome under a heading row, with its pairs indented (as mlm)
+    d_b <- dplyr::bind_rows(lapply(seq_along(results), \(i) {
+      d <- results[[i]]$d
+      d$Parameter <- paste0("\u2003", d$Parameter)
+      dplyr::bind_rows(tibble::tibble(Parameter = outcome_labels[i]), d)
+    }))
+    heading <- !startsWith(d_b$Parameter, "\u2003")
+  } else {
+    d_b <- results[[1]]$d
+    heading <- rep(FALSE, nrow(d_b))
+  }
   es <- d_b[intersect(c("ES", "ES_CI_low", "ES_CI_high"), colnames(d_b))]
   d_b <- d_b[setdiff(colnames(d_b), colnames(es))]
 
@@ -277,7 +300,7 @@ apa_pairwise <- function(
     if (is.null(cf[[es_col]])) es_col else cf[[es_col]]@header
   }
   stat_col <- intersect(c("t", "W", "V"), colnames(d_b))
-  same_df <- "df_error" %in% colnames(d_b) && length(unique(round(d_b$df_error, 8))) == 1
+  same_df <- "df_error" %in% colnames(d_b) && length(unique(round(stats::na.omit(d_b$df_error), 8))) == 1
   tbl <- format_apa_parameters(
     d_b,
     predictor_parameters = c(
@@ -296,22 +319,23 @@ apa_pairwise <- function(
       model_sentences = c(
         pairwise_note_sentences(
           test = test,
-          outcome = name_formatter(outcome),
+          outcome = and_list(outcome_labels),
           predictor = name_formatter(predictor),
           block = if (paired) name_formatter(block),
           trim = trim,
           var_equal = var_equal,
           p_adjust = p_adjust,
           es_col = es_col,
-          es_header = es_header
+          es_header = es_header,
+          several = several
         ),
-        n_sentence(n_total)
+        pairwise_n_sentence(n_by_outcome, outcome_labels)
       )
     )
   )
   colnames(tbl)[1] <- name_formatter(predictor)
   if (!is.null(es_col)) {
-    tbl <- add_pairwise_effect_sizes(tbl, es, es_col, ci, cf)
+    tbl <- add_pairwise_effect_sizes(tbl, es, es_col, ci, cf, heading)
   }
   labels_formatted(tbl)
 }
@@ -354,7 +378,7 @@ pairwise_es_column <- function(effect_size) {
 #' after the p-value of Wilcoxon tests), with the symbol defined in the note
 #' @keywords internal
 #' @noRd
-add_pairwise_effect_sizes <- function(tbl, es, es_col, ci, column_formats) {
+add_pairwise_effect_sizes <- function(tbl, es, es_col, ci, column_formats, heading = rep(FALSE, nrow(tbl))) {
   record <- attr(tbl, "apa_note", exact = TRUE)
   es_format <- column_formats[[es_col]]
   d_header <- if (is.null(es_format)) es_col else es_format@header
@@ -362,11 +386,13 @@ add_pairwise_effect_sizes <- function(tbl, es, es_col, ci, column_formats) {
   bounded <- es_col %in% htest_bounded_es
   number <- \(x) align_chr(x, accuracy = the$accuracy, trim_leading_zeros = bounded, format_integers = bounded)
   tbl[[d_header]] <- if (bounded || is.null(es_format)) number(es$ES) else es_format@formatter(es$ES)
+  tbl[[d_header]][heading] <- ""
   # A bootstrap sample whose winsorized differences do not vary (e.g., with
   # few blocks) has an infinite effect size, and so may an interval limit
-  no_ci <- !is.finite(es$ES_CI_low) | !is.finite(es$ES_CI_high)
-  finite <- \(x) ifelse(no_ci, NA_real_, x)
-  tbl[[ci_header]] <- ci_md(number(finite(es$ES_CI_low)), number(finite(es$ES_CI_high)), missing = no_ci)
+  no_ci <- !heading & (!is.finite(es$ES_CI_low) | !is.finite(es$ES_CI_high))
+  blank <- heading | no_ci
+  finite <- \(x) ifelse(blank, NA_real_, x)
+  tbl[[ci_header]] <- ci_md(number(finite(es$ES_CI_low)), number(finite(es$ES_CI_high)), missing = blank)
   if (any(no_ci) && es_col == "AKP") {
     record$model_sentences <- append(
       record$model_sentences,
@@ -390,6 +416,16 @@ add_pairwise_effect_sizes <- function(tbl, es, es_col, ci, column_formats) {
   }
   attr(tbl, "apa_note") <- record
   tbl
+}
+
+#' Sample size of each outcome: one N when they are the same
+#' @keywords internal
+#' @noRd
+pairwise_n_sentence <- function(n, labels) {
+  if (length(unique(n)) == 1) {
+    return(n_sentence(n[1]))
+  }
+  paste0("*N* = ", and_list(paste0(format(n, big.mark = ",", trim = TRUE), " for ", labels)), ".")
 }
 
 # Comparisons of means and ranks ----
@@ -690,7 +726,7 @@ akp_dependent_ci <- function(dv, trim, ci, nboot = 1000) {
 #' Note sentences of pairwise comparisons
 #' @keywords internal
 #' @noRd
-pairwise_note_sentences <- function(test, outcome, predictor, block, trim, var_equal, p_adjust, es_col = NULL, es_header = NULL) {
+pairwise_note_sentences <- function(test, outcome, predictor, block, trim, var_equal, p_adjust, es_col = NULL, es_header = NULL, several = FALSE) {
   paired <- !is.null(block)
   using_blocks <- if (paired) paste0(", using the levels of ", block, " observed in every condition")
   trimmed <- paste0(trim_text(trim), " trimmed")
@@ -802,7 +838,11 @@ pairwise_note_sentences <- function(test, outcome, predictor, block, trim, var_e
       if (p_adjust == "hochberg") {
         adjust <- paste0(adjust, " ", cite("hochbergSharperBonferroniProcedure1988"))
       }
-      paste0("*p*-values are adjusted for multiple comparisons with ", adjust, ".")
+      paste0(
+        "*p*-values are adjusted for multiple comparisons with ", adjust,
+        if (several) " within each outcome",
+        "."
+      )
     }
   )
 }
