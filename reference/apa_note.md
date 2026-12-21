@@ -225,7 +225,7 @@ d$am <- factor(d$am)
 fit <- aov(mpg ~ cyl * am, data = d)
 tbl <- apa_anova(fit, starred = "F")
 apa_note(tbl)
-#> [1] "Sums of squares are sequential (Type I). *&eta;*^2^~p~ = partial eta squared. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+#> [1] "Sums of squares are sequential (Type I). *N* = 32. *&eta;*^2^~p~ = partial eta squared. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 
 # Descriptive statistics with tests of group differences
 d$Transmission <- factor(d$am, labels = c("Automatic", "Manual"))

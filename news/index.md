@@ -4,6 +4,21 @@
 
 ### Changes that can affect existing tables
 
+- [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  notes give the sample size, after the sentences about the method: “*N*
+  = 32.” for linear models and
+  [`aov()`](https://rdrr.io/r/stats/aov.html) fits, and the observations
+  and subjects or clusters for repeated-measures and mixed models (e.g.,
+  “*N* = 48 observations (Id: 16 clusters).” for an afex ANOVA, which
+  counts each subject’s mean in each cell, or “*N* = 180 observations
+  (Subject: 18 clusters).” for
+  [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and
+  [`afex::mixed()`](https://rdrr.io/pkg/afex/man/mixed.html) models).
+  ANOVA tables passed directly (from
+  [`anova()`](https://rdrr.io/r/stats/anova.html) or
+  [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html)) have no
+  data, so their notes still give no *N*.
+
 - Likelihood ratio tests that compare parametric survival models
   ([`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html))
   with a normal or log-normal distribution, in lists of models and in
@@ -147,8 +162,10 @@
   [`stats::friedman.test()`](https://rdrr.io/r/stats/friedman.test.html)).
   Each group or condition gets its descriptive statistics (*M* and *SD*,
   or *Mdn*), and the effect sizes come from effectsize: *η*² (or
-  `"omega_squared"` or `"epsilon_squared"`) from *F* and its degrees of
-  freedom, rank *ε*² (or `"rank_eta_squared"`), and Kendall’s *W*.
+  `"omega_squared"` or `"epsilon_squared"`;
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)’s
+  `"eta"`, `"omega"`, and `"epsilon"` work too) from *F* and its degrees
+  of freedom, rank *ε*² (or `"rank_eta_squared"`), and Kendall’s *W*.
   Results of
   [`stats::oneway.test()`](https://rdrr.io/r/stats/oneway.test.html),
   [`kruskal.test()`](https://rdrr.io/r/stats/kruskal.test.html), and
@@ -565,6 +582,19 @@
   and
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   errors came wrapped in a purrr message.
+
+- Errors and warnings raised inside apa7’s internal functions name the
+  function you called in every table function (e.g.,
+  [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md),
+  [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md),
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  with test objects or Bayes factors, the convergence warnings of
+  Bayesian models, and the warning about models that inherit an
+  unchecked method). Before, many named an internal function (e.g.,
+  [`vapply()`](https://rdrr.io/r/base/lapply.html) or `null_loglik()`),
+  and some came wrapped in a purrr message.
 
 - [`apa_supported_models()`](https://wjschne.github.io/apa7/reference/apa_supported_models.md)
   says that `censReg` panel models and lists of Tobit models are not

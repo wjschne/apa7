@@ -693,9 +693,8 @@ Friedman Test of Scores Before Treatment, After Treatment, and at
 Follow-Up
 
 *Note*. Friedman test compares the conditions of Phase within Id. The
-test uses the levels of Id observed in every condition. Kendall’s
-*W* = Kendall’s coefficient of concordance; CI = confidence interval for
-Kendall’s *W*.
+test uses the levels of Id observed in every condition. CI = confidence
+interval for Kendall’s *W*.
 
 The effect size is Kendall’s *W*, which ranges from 0 (no agreement
 among people about the order of the conditions) to 1 (complete

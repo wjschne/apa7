@@ -134,9 +134,11 @@ apa_htest(
   \\\times\\ 2 tables, from
   [`effectsize::oddsratio()`](https://easystats.github.io/effectsize/reference/oddsratio.html)),
   one-way analyses of variance can show \\\omega^2\\ (`"omega_squared"`)
-  or \\\epsilon^2\\ (`"epsilon_squared"`), and Kruskal–Wallis tests can
-  show rank \\\eta^2\\ (`"rank_eta_squared"`). Use `"none"` for no
-  effect size. Correlation tests show the correlation itself.
+  or \\\epsilon^2\\ (`"epsilon_squared"`) (the short names of
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
+  `"eta"`, `"omega"`, and `"epsilon"`, also work), and Kruskal–Wallis
+  tests can show rank \\\eta^2\\ (`"rank_eta_squared"`). Use `"none"`
+  for no effect size. Correlation tests show the correlation itself.
 
   For paired *t* tests, Cohen's *d* is *d*~av~ (`"d_av"`), which divides
   the mean difference by the average of the two variables' standard

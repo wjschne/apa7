@@ -364,6 +364,15 @@ For repeated-measures models fit with `aov(y ~ a * b + Error(id / b))`,
 each error stratum is introduced by a heading row ("Between subjects" or
 "Within subjects"), and each stratum's error term follows its effects.
 
+The note gives the sample size (*N*). For repeated-measures and mixed
+models, it gives the number of observations and of subjects or clusters
+(e.g., "*N* = 48 observations (Id: 16 clusters)."; afex ANOVAs count
+each subject's mean in each cell of the within-subjects design). ANOVA
+tables passed directly (from
+[`anova()`](https://rdrr.io/r/stats/anova.html) or
+[`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html)) have no data,
+so their notes give no *N*.
+
 Model comparisons (e.g., `anova(m1, m2)`) are not ANOVA source tables.
 Use
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
