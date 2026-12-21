@@ -106,6 +106,7 @@ Suggests:
     VGAM,
     toastui,
     withr,
+    WRS2,
     yaml
 VignetteBuilder: 
     knitr,

@@ -2788,6 +2788,27 @@ the$columns <- list(
     latex = "Kendall's $W$",
     formatter = the$trim_leading_zero
   ),
+  Xi = column_format(
+    name = "Xi",
+    header = "*&xi;*",
+    latex = "$\\xi$",
+    formatter = the$trim_leading_zero,
+    abbreviation = "explanatory measure of effect size"
+  ),
+  AKP = column_format(
+    name = "AKP",
+    header = "*d*~R~",
+    latex = "$d_R$",
+    formatter = the$number_formatter,
+    abbreviation = "robust standardized difference"
+  ),
+  Mt = column_format(
+    name = "Mt",
+    header = "*M*~t~",
+    latex = "$M_t$",
+    formatter = the$number_formatter,
+    abbreviation = "trimmed mean"
+  ),
   h2 = column_format(
     name = "h2",
     header = "*h*^2^",

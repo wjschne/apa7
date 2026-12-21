@@ -1887,7 +1887,7 @@ estimates for regression. \emph{The Annals of Statistics, 15}(2), 642--656.
 
 Cantoni, E., & Ronchetti, E. (2001). Robust inference for generalized
 linear models. \emph{Journal of the American Statistical Association,
-96}(455), 1022--1030. \doi{10.1198/016214501753168262}
+96}(455), 1022--1030. \doi{10.1198/016214501753209004}
 
 Lumley, T. (2004). Analysis of complex survey samples. \emph{Journal of
 Statistical Software, 9}(8), 1--19. \doi{10.18637/jss.v009.i08}

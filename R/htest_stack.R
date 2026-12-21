@@ -20,7 +20,11 @@ htest_stack_test_labels <- c(
   kruskal = "Kruskal\u2013Wallis *&chi;*^2^",
   friedman = "Friedman *&chi;*^2^",
   oneway_welch = "Welch's *F*",
-  oneway_equal = "*F*"
+  oneway_equal = "*F*",
+  yuen = "Yuen's *t*",
+  yuen_paired = "Yuen's paired *t*",
+  t1way = "Robust *F*",
+  rmanova = "Robust repeated-measures *F*"
 )
 
 #' The kind of test of a table made from data (as htest_kind() names them)
@@ -45,7 +49,10 @@ htest_formula_kind <- function(test, paired, one_sample, var_equal, method) {
     mcnemar = "mcnemar",
     kruskal = "kruskal",
     friedman = "friedman",
-    oneway = if (isTRUE(var_equal)) "oneway_equal" else "oneway_welch"
+    oneway = if (isTRUE(var_equal)) "oneway_equal" else "oneway_welch",
+    yuen = if (paired) "yuen_paired" else "yuen",
+    t1way = "t1way",
+    rmanova = "rmanova"
   )
 }
 
@@ -133,7 +140,7 @@ htest_stack_objects <- function(
 #' @keywords internal
 #' @noRd
 htest_stack_formulas <- function(data, formulas, test, effect_size, args, call = rlang::caller_env()) {
-  tests_allowed <- c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway", "friedman")
+  tests_allowed <- c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway", "friedman", "yuen", "t1way", "rmanova")
   if (length(formulas) == 0 || !all(purrr::map_lgl(formulas, \(f) inherits(f, "formula")))) {
     cli::cli_abort(
       c(
@@ -217,7 +224,7 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
     n <- nrow(d)
     stat_col <- intersect(c("t", "W", "V", "Chi2", "F"), colnames(d))[1]
     # F tests have two degrees of freedom
-    two_df <- startsWith(b$kind, "oneway_")
+    two_df <- startsWith(b$kind, "oneway_") || b$kind %in% c("t1way", "rmanova")
     df_col <- if (two_df) "df" else intersect(c("df_error", "df"), colnames(d))[1]
     is_cor <- startsWith(b$kind, "cor_")
     es <- b$es_col

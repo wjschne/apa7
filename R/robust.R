@@ -95,7 +95,7 @@ apa_parameters.lmrob <- apa_parameters.rlm
 #' @references
 #' Cantoni, E., & Ronchetti, E. (2001). Robust inference for generalized
 #' linear models. *Journal of the American Statistical Association,
-#' 96*(455), 1022--1030. \doi{10.1198/016214501753168262}
+#' 96*(455), 1022--1030. \doi{10.1198/016214501753209004}
 #' @export
 #' @rdname apa_parameters
 #' @examples

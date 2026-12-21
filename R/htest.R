@@ -4,7 +4,9 @@
 #'
 #' Runs *t* tests, Wilcoxon tests, correlation tests, chi-square tests of
 #' independence, Fisher's exact tests, McNemar's tests, one-way analyses of
-#' variance, Kruskal--Wallis tests, or Friedman tests on the variables in a data frame and makes a table with one
+#' variance, Kruskal--Wallis tests, Friedman tests, or robust tests of
+#' trimmed means (Yuen's *t* tests and robust analyses of variance, from the
+#' WRS2 package) on the variables in a data frame and makes a table with one
 #' row per outcome variable: descriptive statistics, the test statistic, its
 #' degrees of freedom, the *p*-value, and an effect size with its confidence
 #' interval. Tests come from the stats package (e.g., [stats::t.test()]), and
@@ -57,6 +59,15 @@
 #'     ([stats::kruskal.test()])
 #'   * `"friedman"`: Friedman test comparing two or more conditions measured
 #'     in the same blocks ([stats::friedman.test()])
+#'   * `"yuen"`: Yuen's *t* test comparing the trimmed means of two groups
+#'     without assuming equal variances ([WRS2::yuen()]), or of two paired
+#'     variables (`Pair()`, [WRS2::yuend()])
+#'   * `"t1way"`: robust one-way analysis of variance comparing the trimmed
+#'     means of two or more groups without assuming equal variances
+#'     ([WRS2::t1way()])
+#'   * `"rmanova"`: robust repeated-measures analysis of variance comparing
+#'     the trimmed means of two or more conditions within blocks, written as
+#'     for Friedman tests (`score ~ condition | id`; [WRS2::rmanova()])
 #' @param effect_size effect size to display. If `NULL` (default), the effect
 #'   size is Cohen's *d* (`"cohens_d"`) for *t* tests, the rank-biserial
 #'   correlation (`"rank_biserial"`) for Wilcoxon tests, Cramér's *V*
@@ -75,7 +86,12 @@
 #'   names of [apa_anova()], `"eta"`, `"omega"`, and `"epsilon"`, also work),
 #'   and
 #'   Kruskal--Wallis tests can show rank \eqn{\eta^2}{eta-squared}
-#'   (`"rank_eta_squared"`). Use `"none"` for no effect size. Correlation
+#'   (`"rank_eta_squared"`). Yuen's tests and robust one-way analyses of
+#'   variance show the explanatory measure of effect size \eqn{\xi}{xi}
+#'   (`"xi"`; Wilcox & Tian, 2011), and Yuen's tests of two independent
+#'   groups can show the robust standardized difference *d*~R~ of Algina et
+#'   al. (2005) (`"akp"`); robust repeated-measures analyses of variance have
+#'   none. Use `"none"` for no effect size. Correlation
 #'   tests show the correlation itself.
 #'
 #'   For paired *t* tests, Cohen's *d* is *d*~av~ (`"d_av"`), which divides the
@@ -96,11 +112,15 @@
 #'   `TRUE` gives the classic *F* test and `FALSE` (default) Welch's *F* test.
 #' @param mu value that one-sample tests compare each variable with (for
 #'   two-group tests, the hypothesized difference in location)
+#' @param trim proportion of each end of the data trimmed for the robust tests
+#'   (`"yuen"`, `"t1way"`, and `"rmanova"`) and their trimmed means, default
+#'   .2 (20% trimmed means). It must be from 0 to less than .5.
 #' @param method correlation coefficient: `"pearson"` (default), `"spearman"`,
 #'   or `"kendall"`
 #' @param descriptives if `TRUE` (default), the table shows each group's mean
 #'   and standard deviation (*t* tests and one-way analyses of variance) or
-#'   median (Wilcoxon, Kruskal--Wallis, and Friedman tests), or each
+#'   median (Wilcoxon, Kruskal--Wallis, and Friedman tests), trimmed mean
+#'   (Yuen's tests and robust analyses of variance), or each
 #'   variable's sample size (correlation, chi-square, and Fisher's exact
 #'   tests) or number of pairs (McNemar's tests).
 #' @param pair_labels for paired tests, labels of the first and second
@@ -150,6 +170,18 @@
 #' rank \eqn{\epsilon^2}{epsilon-squared}, rank \eqn{\eta^2}{eta-squared},
 #' and Kendall's *W* are bootstrapped, so set a seed (e.g., `set.seed(1)`)
 #' for reproducible intervals.
+#'
+#' Robust tests of trimmed means come from the WRS2 package (Mair & Wilcox,
+#' 2020). Yuen's *t* has the sign of the difference between the trimmed
+#' means (the first group minus the second), as for [stats::t.test()]; WRS2
+#' prints its absolute value. The confidence intervals of \eqn{\xi}{xi} and
+#' *d*~R~ are percentile bootstrap intervals, and \eqn{\xi}{xi} for groups
+#' of different sizes is computed from random subsamples of the larger group,
+#' so set a seed (e.g., `set.seed(1)`) for reproducible values. WRS2 gives no
+#' interval for \eqn{\xi}{xi} of paired variables. Robust repeated-measures
+#' analyses of variance use the blocks observed once in every condition, as
+#' Friedman tests do, and their degrees of freedom are adjusted for
+#' departures from sphericity. These tests are two-sided.
 #'
 #' Fisher's exact tests have no test statistic, so the table shows the
 #' *p*-value and the effect size. Tables larger than 2 \eqn{\times}{x} 2 get
@@ -237,6 +269,11 @@
 #' ANOVA tables, fit the model with rstanarm or brms and use
 #' [apa_parameters()].
 #' @references
+#' Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
+#' Cohen's standardized mean difference effect size: A robust parameter and
+#' confidence interval in the two independent groups case. *Psychological
+#' Methods, 10*(3), 317--328. \doi{10.1037/1082-989X.10.3.317}
+#'
 #' Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 #' cumulative science: A practical primer for *t*-tests and ANOVAs. *Frontiers
 #' in Psychology, 4*, Article 863. \doi{10.3389/fpsyg.2013.00863}
@@ -246,6 +283,10 @@
 #' application in psychology. *Journal of Mathematical Psychology, 72*,
 #' 19--32. \doi{10.1016/j.jmp.2015.06.004}
 #'
+#' Mair, P., & Wilcox, R. (2020). Robust statistical methods in R using the
+#' WRS2 package. *Behavior Research Methods, 52*(2), 464--488.
+#' \doi{10.3758/s13428-019-01246-w}
+#'
 #' Morey, R. D., & Rouder, J. N. (2026). *BayesFactor: Computation of Bayes
 #' factors for common designs* (Version 0.9.12-4.8) \[Computer software\].
 #' <https://richarddmorey.github.io/BayesFactor/>
@@ -254,6 +295,13 @@
 #' (2009). Bayesian *t* tests for accepting and rejecting the null
 #' hypothesis. *Psychonomic Bulletin & Review, 16*(2), 225--237.
 #' \doi{10.3758/PBR.16.2.225}
+#'
+#' Wilcox, R. R., & Tian, T. S. (2011). Measuring effect size: A robust
+#' heteroscedastic approach for two or more groups. *Journal of Applied
+#' Statistics, 38*(7), 1359--1368. \doi{10.1080/02664763.2010.498507}
+#'
+#' Yuen, K. K. (1974). The two-sample trimmed *t* for unequal population
+#' variances. *Biometrika, 61*(1), 165--170. \doi{10.1093/biomet/61.1.165}
 #' @return `apa7_tbl` (tibble)
 #' @export
 #'
@@ -298,6 +346,16 @@
 #'     13, 9, 13, 8, 10, 10, 15, 9, 11)
 #' )
 #' apa_htest(d_rm, recall ~ condition | id, test = "friedman")
+#'
+#' # Robust tests of 20% trimmed means (WRS2)
+#' \donttest{
+#' if (requireNamespace("WRS2", quietly = TRUE)) {
+#'   set.seed(1)
+#'   apa_htest(d, mpg + hp ~ am, test = "yuen")
+#'   apa_htest(d_tooth, len ~ dose, test = "t1way")
+#'   apa_htest(d_rm, recall ~ condition | id, test = "rmanova")
+#' }
+#' }
 #'
 #' # Chi-square tests of independence with Cramer's V
 #' d$cyl <- factor(d$cyl)
@@ -345,11 +403,12 @@
 apa_htest <- function(
   data,
   formula,
-  test = c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway", "friedman"),
+  test = c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway", "friedman", "yuen", "t1way", "rmanova"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
   mu = 0,
+  trim = 0.2,
   method = c("pearson", "spearman", "kendall"),
   descriptives = TRUE,
   pair_labels = NULL,
@@ -407,6 +466,7 @@ apa_htest <- function(
           ci = ci,
           var_equal = var_equal,
           mu = mu,
+          trim = trim,
           method = method,
           descriptives = FALSE,
           pair_labels = pair_labels,
@@ -429,16 +489,22 @@ apa_htest <- function(
   if (!is.numeric(ci) || length(ci) != 1 || is.na(ci) || ci <= 0 || ci >= 1) {
     cli::cli_abort("{.arg ci} must be a number between 0 and 1.")
   }
+  if (!is.numeric(trim) || length(trim) != 1 || is.na(trim) || trim < 0 || trim >= 0.5) {
+    cli::cli_abort("{.arg trim} must be a proportion from 0 to less than .5.")
+  }
+  if (test %in% c("yuen", "t1way", "rmanova")) {
+    rlang::check_installed("WRS2", reason = "for robust tests of trimmed means.")
+  }
 
   outcomes <- htest_outcomes(formula[[2]])
   # Friedman tests take conditions and blocks: y ~ condition | id
   rhs <- formula[[3]]
   block <- NULL
-  if (test == "friedman") {
+  if (test %in% c("friedman", "rmanova")) {
     is_bar <- is.call(rhs) && identical(rhs[[1]], as.name("|")) && length(rhs) == 3
     if (!is_bar || length(all.vars(rhs[[2]])) != 1 || length(all.vars(rhs[[3]])) != 1) {
       cli::cli_abort(c(
-        "Friedman tests need the conditions and the blocks on the right side of {.arg formula}.",
+        "{if (test == \"friedman\") \"Friedman tests\" else \"Robust repeated-measures analyses of variance\"} need the conditions and the blocks on the right side of {.arg formula}.",
         i = "For example, {.code score ~ condition | id}, with one row per block and condition."
       ))
     }
@@ -460,9 +526,9 @@ apa_htest <- function(
         i = "For example, {.code Pair(pre, post) ~ 1}."
       ))
     }
-    if (!(test %in% c("t", "wilcoxon", "mcnemar"))) {
+    if (!(test %in% c("t", "wilcoxon", "mcnemar", "yuen"))) {
       cli::cli_abort(
-        "{.fn Pair} works only with {.code test = \"t\"}, {.code test = \"wilcoxon\"}, or {.code test = \"mcnemar\"}."
+        "{.fn Pair} works only with {.code test = \"t\"}, {.code test = \"wilcoxon\"}, {.code test = \"mcnemar\"}, or {.code test = \"yuen\"}."
       )
     }
   } else if (test == "mcnemar") {
@@ -503,9 +569,9 @@ apa_htest <- function(
   groups <- NULL
   if (paired) {
     groups <- htest_pair_labels(pair_labels, outcomes, name_formatter)
-  } else if (!one_sample && test %in% c("t", "wilcoxon")) {
+  } else if (!one_sample && test %in% c("t", "wilcoxon", "yuen")) {
     groups <- htest_groups(data[[predictor]], predictor, call = rlang::current_env())
-  } else if (test %in% c("kruskal", "oneway", "friedman")) {
+  } else if (test %in% c("kruskal", "oneway", "friedman", "t1way", "rmanova")) {
     groups <- htest_groups(data[[predictor]], predictor, several = TRUE, call = rlang::current_env())
   }
 
@@ -518,7 +584,8 @@ apa_htest <- function(
         test,
         t = htest_t_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ..., call = user_call),
         wilcoxon = htest_wilcoxon_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ..., call = user_call),
-        mcnemar = htest_mcnemar(data[[v[1]]], data[[v[2]]], v, effect_size, ci, ..., call = user_call)
+        mcnemar = htest_mcnemar(data[[v[1]]], data[[v[2]]], v, effect_size, ci, ..., call = user_call),
+        yuen = htest_yuen_paired(data[[v[1]]], data[[v[2]]], v, trim, effect_size, ci, ..., call = user_call)
       )
       row$Parameter <- paste(name_formatter(v[1]), "vs.", name_formatter(v[2]))
       return(row)
@@ -534,7 +601,10 @@ apa_htest <- function(
       fisher = htest_fisher(y, x, v, effect_size, ci, ..., call = user_call),
       kruskal = htest_kruskal(y, x, groups, v, effect_size, ci, ..., call = user_call),
       oneway = htest_oneway(y, x, groups, v, var_equal, effect_size, ci, ..., call = user_call),
-      friedman = htest_friedman(y, x, data[[block]], groups, v, block, effect_size, ci, ..., call = user_call)
+      friedman = htest_friedman(y, x, data[[block]], groups, v, block, effect_size, ci, ..., call = user_call),
+      yuen = htest_yuen(y, x, groups, v, trim, effect_size, ci, ..., call = user_call),
+      t1way = htest_t1way(y, x, groups, v, trim, effect_size, ci, ..., call = user_call),
+      rmanova = htest_rmanova(y, x, data[[block]], groups, v, block, trim, ..., call = user_call)
     )
     row$Parameter <- name_formatter(v)
     row
@@ -566,6 +636,7 @@ apa_htest <- function(
     paired = paired,
     var_equal = var_equal,
     mu = mu,
+    trim = trim,
     method = method,
     method_names = method_names,
     alternative = alternative,
@@ -574,7 +645,7 @@ apa_htest <- function(
     predictor = if (one_sample || paired) NULL else name_formatter(predictor),
     block = if (!is.null(block)) name_formatter(block),
     pair = if (paired && length(outcomes) == 1) name_formatter(outcomes[[1]]) else NULL,
-    abbreviations = record$abbreviations,
+    abbreviations = htest_trimmed_abbreviation(record$abbreviations, trim),
     starred = record$starred,
     bolded = record$bolded
   )
@@ -617,7 +688,7 @@ htest_format <- function(
   cf$Parameter@formatter <- \(x, ...) x
 
   # F tests have two degrees of freedom
-  if (test == "oneway") {
+  if (test %in% c("oneway", "t1way", "rmanova")) {
     cf$df@header <- "*df*~1~"
     cf$df@latex <- "$df_1$"
     cf$df_error@header <- "*df*~2~"
@@ -654,7 +725,7 @@ htest_format <- function(
     }
   }
 
-  descriptive_cols <- grep("^(M|SD|Mdn)(_[0-9]+)?$|^n$|^N$", colnames(d), value = TRUE)
+  descriptive_cols <- grep("^(M|SD|Mdn|Mt)(_[0-9]+)?$|^n$|^N$", colnames(d), value = TRUE)
   if (!isTRUE(descriptives)) {
     descriptive_cols <- character(0)
   }
@@ -704,7 +775,8 @@ htest_bounded_es <- c(
   "Eta2",
   "Omega2",
   "Epsilon2",
-  "Cohens_g"
+  "Cohens_g",
+  "Xi"
 )
 
 #' Effect size columns from effectsize
@@ -730,7 +802,9 @@ htest_es_columns <- c(
   "Omega2",
   "Epsilon2",
   "Cohens_g",
-  "Odds_ratio"
+  "Odds_ratio",
+  "Xi",
+  "AKP"
 )
 
 #' Check and resolve the effect_size argument of apa_htest()
@@ -751,7 +825,10 @@ htest_effect_size <- function(test, effect_size, paired = FALSE, call = rlang::c
     mcnemar = "cohens_g",
     kruskal = c("rank_epsilon_squared", "rank_eta_squared"),
     oneway = c("eta_squared", "omega_squared", "epsilon_squared"),
-    friedman = "kendalls_w"
+    friedman = "kendalls_w",
+    yuen = if (paired) "xi" else c("xi", "akp"),
+    t1way = "xi",
+    rmanova = character(0)
   )
   if (is.null(effect_size)) {
     return(if (length(allowed) > 0) allowed[1] else "none")
@@ -761,6 +838,12 @@ htest_effect_size <- function(test, effect_size, paired = FALSE, call = rlang::c
   }
   if (effect_size == "none") {
     return("none")
+  }
+  if (test == "rmanova") {
+    cli::cli_abort(c(
+      "Robust repeated-measures analyses of variance have no effect size.",
+      i = "Use {.code effect_size = NULL} or {.code effect_size = \"none\"}."
+    ), call = call)
   }
   if (test == "cor") {
     cli::cli_abort(c(
@@ -879,7 +962,7 @@ htest_groups <- function(g, name, several = FALSE, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 htest_group_formats <- function(cf, groups) {
-  base <- c("M", "SD", "Mdn")
+  base <- c("M", "SD", "Mdn", "Mt")
   if (is.null(groups)) {
     return(cf)
   }
@@ -1316,30 +1399,10 @@ htest_oneway_es <- function(f, df, df_error, effect_size, ci) {
 #' @noRd
 htest_friedman <- function(y, condition, block, groups, name, block_name, effect_size, ci, ..., call = rlang::caller_env()) {
   check_numeric_outcome(y, name, "friedman", call = call)
-  ok <- !is.na(y) & !is.na(condition) & !is.na(block)
-  y <- y[ok]
-  condition <- as.character(condition[ok])
-  block <- as.character(block[ok])
-  if (anyDuplicated(data.frame(condition, block))) {
-    cli::cli_abort(
-      c(
-        "{.var {name}} has more than one value for some combinations of {.var {block_name}} and condition.",
-        i = "Friedman tests need one row per block and condition. Average repeated values first."
-      ),
-      call = call
-    )
-  }
-  complete <- names(which(table(block) == length(groups)))
-  keep <- block %in% complete
-  if (length(complete) < 2) {
-    cli::cli_abort(
-      "{.var {name}} needs at least 2 levels of {.var {block_name}} observed in every condition.",
-      call = call
-    )
-  }
-  y <- y[keep]
-  condition <- factor(condition[keep], levels = as.character(groups))
-  block <- factor(block[keep])
+  complete <- htest_complete_blocks(y, condition, block, groups, name, block_name, "Friedman tests", call)
+  y <- complete$y
+  condition <- complete$condition
+  block <- complete$block
   ft <- stats::friedman.test(y, condition, block, ...)
   row <- tibble::as_tibble(stats::setNames(
     as.list(purrr::map_dbl(levels(condition), \(g) stats::median(y[condition == g]))),
@@ -1353,6 +1416,146 @@ htest_friedman <- function(y, condition, block, groups, name, block_name, effect
     row <- dplyr::bind_cols(row, es[setdiff(colnames(es), "CI")])
   }
   htest_row(row, ft)
+}
+
+#' The blocks of a repeated-measures outcome observed once in every
+#' condition (Friedman tests and robust repeated-measures ANOVA)
+#' @param what the tests, for the error message (e.g., "Friedman tests")
+#' @returns list with `y`, `condition` (factor of the groups), and `block`
+#' @keywords internal
+#' @noRd
+htest_complete_blocks <- function(y, condition, block, groups, name, block_name, what, call) {
+  ok <- !is.na(y) & !is.na(condition) & !is.na(block)
+  y <- y[ok]
+  condition <- as.character(condition[ok])
+  block <- as.character(block[ok])
+  if (anyDuplicated(data.frame(condition, block))) {
+    cli::cli_abort(
+      c(
+        "{.var {name}} has more than one value for some combinations of {.var {block_name}} and condition.",
+        i = "{what} need one row per block and condition. Average repeated values first."
+      ),
+      call = call
+    )
+  }
+  complete <- names(which(table(block) == length(groups)))
+  keep <- block %in% complete
+  if (length(complete) < 2) {
+    cli::cli_abort(
+      "{.var {name}} needs at least 2 levels of {.var {block_name}} observed in every condition.",
+      call = call
+    )
+  }
+  list(
+    y = y[keep],
+    condition = factor(condition[keep], levels = as.character(groups)),
+    block = factor(block[keep])
+  )
+}
+
+# Robust tests of trimmed means (WRS2) ----
+
+#' Row attributes of a WRS2 test, which are not htest objects
+#' @keywords internal
+#' @noRd
+wrs2_row <- function(row, method) {
+  htest_row(row, list(method = method, alternative = "two.sided"))
+}
+
+#' Yuen's test of the trimmed means of two groups, with xi or AKP's robust d
+#'
+#' WRS2::yuen() reports |t|, so t gets the sign of the difference (first
+#' group minus second), as in t.test().
+#' @keywords internal
+#' @noRd
+htest_yuen <- function(y, x, groups, name, trim, effect_size, ci, ..., call = rlang::caller_env()) {
+  check_numeric_outcome(y, name, "yuen", call = call)
+  xy <- htest_split(y, x, groups)
+  d <- data.frame(y = unlist(xy), g = factor(rep(1:2, lengths(xy))))
+  yt <- WRS2::yuen(y ~ g, data = d, tr = trim, ...)
+  row <- tibble::tibble(
+    Mt_1 = mean(xy[[1]], trim = trim),
+    Mt_2 = mean(xy[[2]], trim = trim),
+    t = sign(yt$diff) * abs(yt$test),
+    df_error = yt$df,
+    p = yt$p.value
+  )
+  if (effect_size == "xi") {
+    es <- WRS2::yuen.effect.ci(y ~ g, data = d, tr = trim, alpha = 1 - ci)
+    row$Xi <- es$effsize
+    row$CI_low <- es$CI[1]
+    row$CI_high <- es$CI[2]
+  } else if (effect_size == "akp") {
+    es <- WRS2::akp.effect(y ~ g, data = d, tr = trim, alpha = 1 - ci)
+    row$AKP <- es$AKPeffect
+    row$CI_low <- es$AKPci[1]
+    row$CI_high <- es$AKPci[2]
+  }
+  wrs2_row(row, "Yuen's test")
+}
+
+#' Yuen's test of the trimmed means of two paired variables, with xi (no
+#' interval: WRS2 gives none)
+#' @keywords internal
+#' @noRd
+htest_yuen_paired <- function(y1, y2, vars, trim, effect_size, ci, ..., call = rlang::caller_env()) {
+  pairs <- htest_pairs(y1, y2, vars, "yuen", call = call)
+  yt <- WRS2::yuend(pairs[[1]], pairs[[2]], tr = trim, ...)
+  row <- tibble::tibble(
+    Mt_1 = mean(pairs[[1]], trim = trim),
+    Mt_2 = mean(pairs[[2]], trim = trim),
+    t = unname(yt$test),
+    df_error = unname(yt$df),
+    p = yt$p.value
+  )
+  if (effect_size == "xi") {
+    row$Xi <- yt$effsize
+  }
+  wrs2_row(row, "Yuen's paired test")
+}
+
+#' Robust one-way analysis of variance of trimmed means, with xi
+#' @keywords internal
+#' @noRd
+htest_t1way <- function(y, x, groups, name, trim, effect_size, ci, ..., call = rlang::caller_env()) {
+  check_numeric_outcome(y, name, "t1way", call = call)
+  ys <- htest_split(y, x, groups)
+  yg <- htest_stacked_groups(ys)
+  tw <- WRS2::t1way(y ~ g, data = data.frame(y = yg$y, g = yg$g), tr = trim, alpha = 1 - ci, ...)
+  row <- tibble::as_tibble(stats::setNames(
+    as.list(purrr::map_dbl(ys, \(v) mean(v, trim = trim))),
+    paste0("Mt_", seq_along(ys))
+  ))
+  row$F <- unname(tw$test)
+  row$df <- unname(tw$df1)
+  row$df_error <- unname(tw$df2)
+  row$p <- tw$p.value
+  if (effect_size == "xi") {
+    row$Xi <- tw$effsize
+    row$CI_low <- tw$effsize_ci[1]
+    row$CI_high <- tw$effsize_ci[2]
+  }
+  wrs2_row(row, "Robust one-way analysis of variance")
+}
+
+#' Robust repeated-measures analysis of variance of trimmed means
+#'
+#' Uses the blocks observed once in every condition, as for Friedman tests.
+#' @keywords internal
+#' @noRd
+htest_rmanova <- function(y, condition, block, groups, name, block_name, trim, ..., call = rlang::caller_env()) {
+  check_numeric_outcome(y, name, "rmanova", call = call)
+  complete <- htest_complete_blocks(y, condition, block, groups, name, block_name, "Robust repeated-measures analyses of variance", call)
+  rm <- WRS2::rmanova(complete$y, complete$condition, complete$block, tr = trim, ...)
+  row <- tibble::as_tibble(stats::setNames(
+    as.list(purrr::map_dbl(levels(complete$condition), \(g) mean(complete$y[complete$condition == g], trim = trim))),
+    paste0("Mt_", seq_along(groups))
+  ))
+  row$F <- unname(rm$test)
+  row$df <- unname(rm$df1)
+  row$df_error <- unname(rm$df2)
+  row$p <- rm$p.value
+  wrs2_row(row, "Robust repeated-measures analysis of variance")
 }
 
 #' @keywords internal
@@ -1378,6 +1581,7 @@ htest_note_record <- function(
   paired = FALSE,
   var_equal = FALSE,
   mu = 0,
+  trim = 0.2,
   method = "pearson",
   method_names = character(0),
   alternative = "two.sided",
@@ -1404,6 +1608,7 @@ htest_note_record <- function(
     paired = isTRUE(paired),
     var_equal = var_equal,
     mu = mu,
+    trim = trim,
     method = method,
     method_names = method_names,
     alternative = alternative,
@@ -1519,8 +1724,40 @@ htest_note_sentences <- function(record) {
         if (one) "The test uses " else "Each test uses ",
         "the levels of ", record$block, " observed in every condition."
       )
+    ),
+    yuen = paste0(
+      if (isTRUE(record$paired)) "Yuen's paired *t*" else "Yuen's *t*",
+      tests, verb, "the ", trim_text(record$trim), " trimmed means of ",
+      if (isTRUE(record$paired)) pair_text else paste0("the groups of ", record$predictor),
+      if (!isTRUE(record$paired)) " without assuming equal variances",
+      " ", cite("yuenTwosampleTrimmedT1974"), "."
+    ),
+    t1way = paste0(
+      if (one) "A robust one-way analysis of variance compares " else "Robust one-way analyses of variance compare ",
+      "the ", trim_text(record$trim), " trimmed means of the groups of ", record$predictor,
+      " without assuming equal variances."
+    ),
+    rmanova = c(
+      paste0(
+        if (one) "A robust repeated-measures analysis of variance compares " else "Robust repeated-measures analyses of variance compare ",
+        "the ", trim_text(record$trim), " trimmed means of the conditions of ", record$predictor,
+        " within ", record$block, ", with adjusted degrees of freedom."
+      ),
+      paste0(
+        if (one) "The test uses " else "Each test uses ",
+        "the levels of ", record$block, " observed in every condition."
+      )
     )
   )
+  if (record$test %in% c("yuen", "t1way", "rmanova")) {
+    test_sentence <- c(
+      test_sentence,
+      paste0(
+        if (one) "The test is " else "The tests are ",
+        "from the WRS2 package ", cite("mairRobustStatisticalMethods2020"), "."
+      )
+    )
+  }
   sentences <- c(sentences, test_sentence)
 
   # Hypothesized difference for two-group tests
@@ -1579,6 +1816,33 @@ htest_note_sentences <- function(record) {
     )
   }
 
+  if (identical(record$effect_size, "Xi")) {
+    sentences <- c(
+      sentences,
+      paste0(
+        record$effect_size_header,
+        " is the explanatory measure of effect size ",
+        cite("wilcoxMeasuringEffectSize2011"),
+        if (!isTRUE(record$paired)) ", with a percentile bootstrap confidence interval",
+        "."
+      ),
+      if (record$test == "yuen" && !isTRUE(record$paired)) {
+        "For groups of different sizes, it is computed from random subsamples of the larger group."
+      }
+    )
+  }
+  if (identical(record$effect_size, "AKP")) {
+    sentences <- c(
+      sentences,
+      paste0(
+        record$effect_size_header,
+        " is the robust standardized difference of ",
+        cite("alginaAlternativeCohensStandardized2005", narrative = TRUE),
+        ": the difference in trimmed means divided by the pooled winsorized standard deviation, rescaled to estimate the standard deviation of a normal distribution, with a percentile bootstrap confidence interval."
+      )
+    )
+  }
+
   if (record$test == "fisher" && identical(record$effect_size, "Odds_ratio")) {
     sentences <- c(
       sentences,
@@ -1613,6 +1877,25 @@ htest_note_sentences <- function(record) {
 
   sentences <- c(sentences, abbreviation_sentence(record$abbreviations))
   c(sentences, probability_note_sentences(record$starred, record$bolded))
+}
+
+#' One definition of the trimmed means of all groups, in place of one per
+#' group
+#' @keywords internal
+#' @noRd
+htest_trimmed_abbreviation <- function(abbreviations, trim) {
+  is_mt <- grepl("*M*~t~", names(abbreviations), fixed = TRUE)
+  if (!any(is_mt)) {
+    return(abbreviations)
+  }
+  c(stats::setNames(paste(trim_text(trim), "trimmed mean"), "*M*~t~"), abbreviations[!is_mt])
+}
+
+#' "20%" for a trim of .2
+#' @keywords internal
+#' @noRd
+trim_text <- function(trim) {
+  paste0(format(round(100 * (trim %||% 0.2), 1), trim = TRUE), "%")
 }
 
 #' Paired effect sizes from effectsize::repeated_measures_d()

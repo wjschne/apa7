@@ -8,11 +8,12 @@ apa_htest(
   data,
   formula,
   test = c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway",
-    "friedman"),
+    "friedman", "yuen", "t1way", "rmanova"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
   mu = 0,
+  trim = 0.2,
   method = c("pearson", "spearman", "kendall"),
   descriptives = TRUE,
   pair_labels = NULL,
@@ -72,6 +73,15 @@ more groups (\code{\link[stats:oneway.test]{stats::oneway.test()}}; Welch's test
 (\code{\link[stats:kruskal.test]{stats::kruskal.test()}})
 \item \code{"friedman"}: Friedman test comparing two or more conditions measured
 in the same blocks (\code{\link[stats:friedman.test]{stats::friedman.test()}})
+\item \code{"yuen"}: Yuen's \emph{t} test comparing the trimmed means of two groups
+without assuming equal variances (\code{\link[WRS2:yuen]{WRS2::yuen()}}), or of two paired
+variables (\code{Pair()}, \code{\link[WRS2:yuend]{WRS2::yuend()}})
+\item \code{"t1way"}: robust one-way analysis of variance comparing the trimmed
+means of two or more groups without assuming equal variances
+(\code{\link[WRS2:t1way]{WRS2::t1way()}})
+\item \code{"rmanova"}: robust repeated-measures analysis of variance comparing
+the trimmed means of two or more conditions within blocks, written as
+for Friedman tests (\code{score ~ condition | id}; \code{\link[WRS2:rmanova]{WRS2::rmanova()}})
 }}
 
 \item{effect_size}{effect size to display. If \code{NULL} (default), the effect
@@ -92,7 +102,12 @@ tables, from \code{\link[effectsize:oddsratio]{effectsize::oddsratio()}}), one-w
 names of \code{\link[=apa_anova]{apa_anova()}}, \code{"eta"}, \code{"omega"}, and \code{"epsilon"}, also work),
 and
 Kruskal--Wallis tests can show rank \eqn{\eta^2}{eta-squared}
-(\code{"rank_eta_squared"}). Use \code{"none"} for no effect size. Correlation
+(\code{"rank_eta_squared"}). Yuen's tests and robust one-way analyses of
+variance show the explanatory measure of effect size \eqn{\xi}{xi}
+(\code{"xi"}; Wilcox & Tian, 2011), and Yuen's tests of two independent
+groups can show the robust standardized difference \emph{d}~R~ of Algina et
+al. (2005) (\code{"akp"}); robust repeated-measures analyses of variance have
+none. Use \code{"none"} for no effect size. Correlation
 tests show the correlation itself.
 
 For paired \emph{t} tests, Cohen's \emph{d} is \emph{d}~av~ (\code{"d_av"}), which divides the
@@ -117,12 +132,17 @@ average of the two groups' variances. For one-way analyses of variance,
 \item{mu}{value that one-sample tests compare each variable with (for
 two-group tests, the hypothesized difference in location)}
 
+\item{trim}{proportion of each end of the data trimmed for the robust tests
+(\code{"yuen"}, \code{"t1way"}, and \code{"rmanova"}) and their trimmed means, default
+.2 (20\% trimmed means). It must be from 0 to less than .5.}
+
 \item{method}{correlation coefficient: \code{"pearson"} (default), \code{"spearman"},
 or \code{"kendall"}}
 
 \item{descriptives}{if \code{TRUE} (default), the table shows each group's mean
 and standard deviation (\emph{t} tests and one-way analyses of variance) or
-median (Wilcoxon, Kruskal--Wallis, and Friedman tests), or each
+median (Wilcoxon, Kruskal--Wallis, and Friedman tests), trimmed mean
+(Yuen's tests and robust analyses of variance), or each
 variable's sample size (correlation, chi-square, and Fisher's exact
 tests) or number of pairs (McNemar's tests).}
 
@@ -161,7 +181,9 @@ and \code{\link[stats:mcnemar.test]{stats::mcnemar.test()}})}
 \description{
 Runs \emph{t} tests, Wilcoxon tests, correlation tests, chi-square tests of
 independence, Fisher's exact tests, McNemar's tests, one-way analyses of
-variance, Kruskal--Wallis tests, or Friedman tests on the variables in a data frame and makes a table with one
+variance, Kruskal--Wallis tests, Friedman tests, or robust tests of
+trimmed means (Yuen's \emph{t} tests and robust analyses of variance, from the
+WRS2 package) on the variables in a data frame and makes a table with one
 row per outcome variable: descriptive statistics, the test statistic, its
 degrees of freedom, the \emph{p}-value, and an effect size with its confidence
 interval. Tests come from the stats package (e.g., \code{\link[stats:t.test]{stats::t.test()}}), and
@@ -192,6 +214,18 @@ effectsize on CRAN at this writing (1.0.3), the confidence intervals of
 rank \eqn{\epsilon^2}{epsilon-squared}, rank \eqn{\eta^2}{eta-squared},
 and Kendall's \emph{W} are bootstrapped, so set a seed (e.g., \code{set.seed(1)})
 for reproducible intervals.
+
+Robust tests of trimmed means come from the WRS2 package (Mair & Wilcox,
+2020). Yuen's \emph{t} has the sign of the difference between the trimmed
+means (the first group minus the second), as for \code{\link[stats:t.test]{stats::t.test()}}; WRS2
+prints its absolute value. The confidence intervals of \eqn{\xi}{xi} and
+\emph{d}~R~ are percentile bootstrap intervals, and \eqn{\xi}{xi} for groups
+of different sizes is computed from random subsamples of the larger group,
+so set a seed (e.g., \code{set.seed(1)}) for reproducible values. WRS2 gives no
+interval for \eqn{\xi}{xi} of paired variables. Robust repeated-measures
+analyses of variance use the blocks observed once in every condition, as
+Friedman tests do, and their degrees of freedom are adjusted for
+departures from sphericity. These tests are two-sided.
 
 Fisher's exact tests have no test statistic, so the table shows the
 \emph{p}-value and the effect size. Tables larger than 2 \eqn{\times}{x} 2 get
@@ -328,6 +362,16 @@ d_rm <- data.frame(
 )
 apa_htest(d_rm, recall ~ condition | id, test = "friedman")
 
+# Robust tests of 20\% trimmed means (WRS2)
+\donttest{
+if (requireNamespace("WRS2", quietly = TRUE)) {
+  set.seed(1)
+  apa_htest(d, mpg + hp ~ am, test = "yuen")
+  apa_htest(d_tooth, len ~ dose, test = "t1way")
+  apa_htest(d_rm, recall ~ condition | id, test = "rmanova")
+}
+}
+
 # Chi-square tests of independence with Cramer's V
 d$cyl <- factor(d$cyl)
 d$vs <- factor(d$vs, labels = c("V-shaped", "Straight"))
@@ -373,6 +417,11 @@ if (requireNamespace("BayesFactor", quietly = TRUE)) {
 }
 }
 \references{
+Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
+Cohen's standardized mean difference effect size: A robust parameter and
+confidence interval in the two independent groups case. \emph{Psychological
+Methods, 10}(3), 317--328. \doi{10.1037/1082-989X.10.3.317}
+
 Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 cumulative science: A practical primer for \emph{t}-tests and ANOVAs. \emph{Frontiers
 in Psychology, 4}, Article 863. \doi{10.3389/fpsyg.2013.00863}
@@ -382,6 +431,10 @@ default Bayes factor hypothesis tests: Explanation, extension, and
 application in psychology. \emph{Journal of Mathematical Psychology, 72},
 19--32. \doi{10.1016/j.jmp.2015.06.004}
 
+Mair, P., & Wilcox, R. (2020). Robust statistical methods in R using the
+WRS2 package. \emph{Behavior Research Methods, 52}(2), 464--488.
+\doi{10.3758/s13428-019-01246-w}
+
 Morey, R. D., & Rouder, J. N. (2026). \emph{BayesFactor: Computation of Bayes
 factors for common designs} (Version 0.9.12-4.8) [Computer software].
 \url{https://richarddmorey.github.io/BayesFactor/}
@@ -390,4 +443,11 @@ Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., & Iverson, G.
 (2009). Bayesian \emph{t} tests for accepting and rejecting the null
 hypothesis. \emph{Psychonomic Bulletin & Review, 16}(2), 225--237.
 \doi{10.3758/PBR.16.2.225}
+
+Wilcox, R. R., & Tian, T. S. (2011). Measuring effect size: A robust
+heteroscedastic approach for two or more groups. \emph{Journal of Applied
+Statistics, 38}(7), 1359--1368. \doi{10.1080/02664763.2010.498507}
+
+Yuen, K. K. (1974). The two-sample trimmed \emph{t} for unequal population
+variances. \emph{Biometrika, 61}(1), 165--170. \doi{10.1093/biomet/61.1.165}
 }
