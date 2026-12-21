@@ -1,0 +1,63 @@
+# Bugs in easystats packages that apa7 works around (TEST-7)
+#
+# Each test checks that a bug still exists. When one fails, the bug has been
+# fixed upstream: remove the workaround that the test names, delete the
+# test, and update the list of workarounds in dev/priorities.md. The tests
+# are skipped on CRAN, so that a fix released upstream cannot make apa7 fail
+# there; they run in R-CMD-check.yaml on GitHub and, against the development
+# versions of easystats, in easystats-dev.yaml.
+
+test_that("parameters::n_factors() still fails with a correlation matrix (apa_n_factors() accepts only data)", {
+  skip_on_cran()
+  skip_if_not_installed("nFactors")
+  # Checked with parameters 0.30.0 and 0.32.0. The call that parameters' own
+  # error message asks for (the number of observations first, and the
+  # matrix in correlation_matrix) fails inside n_factors(). Workaround:
+  # apa_n_factors() takes only data frames and n_factors() output.
+  r <- stats::cor(mtcars[, c("mpg", "disp", "hp", "drat", "wt", "qsec")])
+  expect_error(
+    suppressWarnings(suppressMessages(parameters::n_factors(nrow(mtcars), correlation_matrix = r)))
+  )
+})
+
+test_that("modelbased's omnibus test still has the wrong df (joint and omnibus tests on hold)", {
+  skip_on_cran()
+  skip_if_not_installed("modelbased")
+  skip_if_not_installed("emmeans")
+  # Checked with modelbased 0.19.0 and 0.20.0. A three-level factor has 2 df,
+  # but estimate_contrasts(comparison = "omnibus") tests 3, as if the
+  # pairwise differences were independent. Workaround: apa_contrasts() and
+  # apa_means() offer no omnibus or joint tests (dev/priorities.md).
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  fit <- lm(mpg ~ cyl, data = d)
+  omnibus <- as.data.frame(suppressMessages(
+    modelbased::estimate_contrasts(fit, contrast = "cyl", comparison = "omnibus")
+  ))
+  expect_equal(stats::anova(fit)["cyl", "Df"], 2)
+  expect_false(isTRUE(all.equal(omnibus$df1[1], 2)))
+})
+
+test_that("effectsize's generalized eta squared intervals can still exclude the estimate (their CIs are hidden)", {
+  skip_on_cran()
+  skip_if_not_installed("afex")
+  # Checked with effectsize 1.0.3. Two-sided intervals of generalized eta
+  # squared in a mixed design are [0, 0] for effects whose estimate is above
+  # 0. Workaround: drop_generalized_ci() (R/anova.R) leaves out the CI, with
+  # a warning, when apa_anova(generalized = TRUE) is asked for it.
+  fit <- suppressMessages(afex::aov_ez(
+    "id",
+    "value",
+    afex::obk.long,
+    between = "treatment",
+    within = c("phase", "hour")
+  ))
+  es <- as.data.frame(effectsize::eta_squared(
+    fit,
+    generalized = TRUE,
+    ci = .95,
+    alternative = "two.sided"
+  ))
+  excludes <- es$Eta2_generalized < es$CI_low | es$Eta2_generalized > es$CI_high
+  expect_true(any(excludes))
+})

@@ -522,6 +522,15 @@ removes words the documentation no longer uses, and writes the list in
 radix order (the same on every platform). Review the words it prints before
 committing `inst/WORDLIST`.
 
+**TEST-7: A workaround for a bug in another package has a test that
+checks the bug still exists**, in `test-easystats-workarounds.R` for the
+easystats packages. The test says which versions were checked and names
+the workaround, and it is skipped on CRAN (`skip_on_cran()`), so that a fix
+released upstream cannot make apa7 fail there. When it fails, the bug has
+been fixed: remove the workaround and the test. The workarounds are listed
+in `dev/priorities.md`. *Why:* workarounds outlive the bugs they were
+written for when nothing says the bug is gone.
+
 ## Code
 
 **CODE-1:** tidyverse style, roxygen2 with markdown.
