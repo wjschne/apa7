@@ -1,4 +1,4 @@
-# apa7 0.4.0 _2026-12-20_
+# apa7 0.4.0 _2026-12-21_
 
 ## Changes that can affect existing tables
 
