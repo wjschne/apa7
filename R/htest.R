@@ -1730,7 +1730,7 @@ htest_note_sentences <- function(record) {
       tests, verb, "the ", trim_text(record$trim), " trimmed means of ",
       if (isTRUE(record$paired)) pair_text else paste0("the groups of ", record$predictor),
       if (!isTRUE(record$paired)) " without assuming equal variances",
-      " ", cite("yuenTwosampleTrimmedT1974"), "."
+      " ", cite("yuenTwosampleTrimmedUnequal1974"), "."
     ),
     t1way = paste0(
       if (one) "A robust one-way analysis of variance compares " else "Robust one-way analyses of variance compare ",
