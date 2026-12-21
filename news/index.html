@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">apa7</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,8 +51,11 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.0" id="apa7-040-2026-12-20">apa7 0.4.0 <em>2026-12-20</em>
-<a class="anchor" aria-label="anchor" href="#apa7-040-2026-12-20"></a></h2>
+<h2 class="pkg-version" data-toc-text="development version" id="apa7-development-version">apa7 (development version)<a class="anchor" aria-label="anchor" href="#apa7-development-version"></a></h2>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="apa7-040-2026-12-21">apa7 0.4.0 <em>2026-12-21</em>
+<a class="anchor" aria-label="anchor" href="#apa7-040-2026-12-21"></a></h2>
 <div class="section level3">
 <h3 id="changes-that-can-affect-existing-tables-0-4-0">Changes that can affect existing tables<a class="anchor" aria-label="anchor" href="#changes-that-can-affect-existing-tables-0-4-0"></a></h3>
 <ul><li><p><code><a href="../reference/apa_anova.html">apa_anova()</a></code> notes give the sample size, after the sentences about the method: “<em>N</em> = 32.” for linear models and <code><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov()</a></code> fits, and the observations and subjects or clusters for repeated-measures and mixed models (e.g., “<em>N</em> = 48 observations (Id: 16 clusters).” for an afex ANOVA, which counts each subject’s mean in each cell, or “<em>N</em> = 180 observations (Subject: 18 clusters).” for <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code> and <code><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">afex::mixed()</a></code> models). ANOVA tables passed directly (from <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> or <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>) have no data, so their notes still give no <em>N</em>.</p></li>
