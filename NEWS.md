@@ -8,7 +8,10 @@
 
 ## New table functions
 
-* `apa_pairwise()` compares every pair of groups on one outcome, with one row per pair: the difference, its standard error and confidence interval, *t* and its *df*, and the *p*-value adjusted for multiple comparisons (`p_adjust`, Hochberg's method by default, as in WRS2), and an effect size: the robust standardized difference *d*~R~ of Algina et al. (2005), with a percentile bootstrap interval (`effect_size = "none"` leaves it out). Its first kind of comparisons (`test = "yuen"`) are the robust post hoc tests of trimmed means that follow `apa_htest(test = "t1way")` or `apa_htest(test = "rmanova")`: Yuen's *t* tests of independent groups (`y ~ group`), with the simultaneous intervals of `WRS2::lincon()`, and trimmed-mean *t* tests of the differences between conditions in the same blocks (`y ~ condition | id`), with the intervals of `WRS2::rmmcp()`. WRS2 does not return the *t* statistics and their *df*, so apa7 computes them with WRS2's formulas.
+* `apa_pairwise()` makes post hoc tables: it compares every pair of groups on one outcome, with one row per pair, independent groups (`y ~ group`) or conditions measured in the same blocks (`y ~ condition | id`). *p*-values are adjusted for multiple comparisons (`p_adjust`, Hochberg's method by default, as in WRS2), and each pair has an effect size with its confidence interval. The kinds of comparisons follow the omnibus tests of `apa_htest()`:
+  * `test = "t"` (default): Welch's or Student's *t* tests, or paired *t* tests, with the difference, its standard error and confidence interval, and Cohen's *d* (or *d*~av~ and the other paired *d*s of `apa_htest()`).
+  * `test = "wilcoxon"`: Wilcoxon rank-sum or signed-rank tests with rank-biserial correlations.
+  * `test = "yuen"`: robust tests of trimmed means after `apa_htest(test = "t1way")` or `"rmanova"`, Yuen's *t* tests with the simultaneous intervals of `WRS2::lincon()` for independent groups and trimmed-mean *t* tests of the differences with the intervals of `WRS2::rmmcp()` for conditions in the same blocks, with the robust standardized difference *d*~R~ of Algina et al. (2005). WRS2 does not return the *t* statistics and their *df*, so apa7 computes them with WRS2's formulas.
 
 ## New models
 

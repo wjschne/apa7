@@ -4,34 +4,63 @@
 #'
 #' Compares every pair of groups (or of conditions measured in the same
 #' blocks) on one outcome and makes a table with one row per pair: the
-#' difference, its standard error and confidence interval, the test, and the
-#' *p*-value adjusted for multiple comparisons. The comparisons are the
-#' robust post hoc tests of trimmed means from the WRS2 package that follow
-#' a robust one-way or repeated-measures analysis of variance
-#' (`apa_htest(test = "t1way")` or `apa_htest(test = "rmanova")`).
+#' difference and its confidence interval, the test, the *p*-value adjusted
+#' for multiple comparisons, and an effect size. These are the post hoc
+#' tests that follow an omnibus test of three or more groups in
+#' [apa_htest()]: *t* tests after a one-way analysis of variance
+#' (`test = "oneway"`), Wilcoxon tests after a Kruskal–Wallis or Friedman
+#' test (`test = "kruskal"` or `"friedman"`), and Yuen's tests of trimmed
+#' means after a robust analysis of variance (`test = "t1way"` or
+#' `"rmanova"`).
 #'
 #' @param data data frame with the variables in `formula`
 #' @param formula two-sided formula with one numeric outcome on the left:
 #'   `outcome ~ group` compares independent groups, and
 #'   `outcome ~ condition | id` compares conditions measured in the same
 #'   blocks (e.g., participants), with one row per block and condition
-#' @param test kind of comparisons. `"yuen"` (the only kind so far): Yuen's
-#'   *t* tests of trimmed means. Independent groups are compared as by
-#'   [WRS2::lincon()], and conditions in the same blocks as by
-#'   [WRS2::rmmcp()].
+#' @param test kind of comparisons:
+#'   * `"t"` (default): *t* tests of means, Welch's tests unless
+#'     `var_equal = TRUE`, or paired *t* tests of conditions in the same
+#'     blocks
+#'   * `"wilcoxon"`: Wilcoxon rank-sum tests, or Wilcoxon signed-rank tests
+#'     of conditions in the same blocks
+#'   * `"yuen"`: Yuen's *t* tests of trimmed means, as in [WRS2::lincon()]
+#'     for independent groups and [WRS2::rmmcp()] for conditions in the same
+#'     blocks (requires WRS2)
+#' @param effect_size effect size of each pair, or `"none"`. `NULL`
+#'   (default) gives the first choice for the test:
+#'   * `"t"`: `"cohens_d"` or `"hedges_g"` for independent groups; for
+#'     conditions in the same blocks, `"d_av"` (default), `"d_z"`, `"d_rm"`,
+#'     or their small-sample corrections `"g_av"`, `"g_z"`, `"g_rm"`, as in
+#'     [apa_htest()]
+#'   * `"wilcoxon"`: `"rank_biserial"`, the rank-biserial correlation
+#'   * `"yuen"`: `"akp"`, the robust standardized difference *d*~R~ of
+#'     Algina et al. (2005), with a percentile bootstrap confidence interval
+#' @param var_equal if `TRUE`, independent groups are compared with
+#'   Student's *t* tests, and Cohen's *d* uses the pooled standard deviation.
+#'   If `FALSE` (default), Welch's *t* tests are used, and Cohen's *d* uses
+#'   the average of the two groups' variances. Used only by `test = "t"`.
 #' @param trim proportion of each end of the data trimmed, default .2 (20%
-#'   trimmed means). It must be from 0 to less than .5.
+#'   trimmed means). It must be from 0 to less than .5. Used only by
+#'   `test = "yuen"`.
 #' @param p_adjust method that adjusts the *p*-values for multiple
 #'   comparisons, one of [stats::p.adjust.methods]. The default, `"hochberg"`,
 #'   is the method WRS2 uses. Use `"none"` for unadjusted *p*-values.
 #' @param ci confidence level of the intervals, default .95
-#' @param effect_size effect size of each pair. `NULL` (default) or
-#'   `"akp"`: the robust standardized difference *d*~R~ of Algina et al.
-#'   (2005), with a percentile bootstrap confidence interval. `"none"` for
-#'   no effect size.
 #' @inheritParams apa_htest
 #' @details
-#' For independent groups, each difference is the first group's trimmed mean
+#' Each row compares two groups, and differences are the first group minus
+#' the second. With `outcome ~ condition | id`, only the blocks observed once
+#' in every condition are used, as in `apa_htest(test = "friedman")`, so
+#' every pair is compared on the same blocks.
+#'
+#' For *t* tests, the confidence intervals of the differences and the effect
+#' sizes are not adjusted for multiple comparisons; only the *p*-values are.
+#' Wilcoxon tests have no difference column: each row shows the test
+#' statistic (*W* for independent groups, *V* for conditions in the same
+#' blocks), its *p*-value, and the rank-biserial correlation.
+#'
+#' For Yuen's tests of independent groups, each difference is the first group's trimmed mean
 #' minus the second's, tested with Yuen's *t* test, which does not assume
 #' equal variances (Yuen, 1974). The confidence intervals are those of
 #' [WRS2::lincon()]: simultaneous intervals from the studentized maximum
@@ -82,13 +111,20 @@
 #' @export
 #' @examples
 #' \donttest{
-#' if (requireNamespace("WRS2", quietly = TRUE)) {
+#' if (requireNamespace("WRS2", quietly = TRUE) && requireNamespace("effectsize", quietly = TRUE)) {
 #'   d_tooth <- ToothGrowth
 #'   d_tooth$dose <- factor(d_tooth$dose, labels = c("Low", "Medium", "High"))
-#'   # Robust one-way analysis of variance, then pairwise comparisons
+#'   # Welch's one-way analysis of variance, then Welch's t tests
+#'   apa_htest(d_tooth, len ~ dose, test = "oneway")
+#'   apa_pairwise(d_tooth, len ~ dose)
+#'
+#'   # Kruskal-Wallis test, then Wilcoxon rank-sum tests
+#'   apa_pairwise(d_tooth, len ~ dose, test = "wilcoxon", p_adjust = "holm")
+#'
+#'   # Robust one-way analysis of variance, then Yuen's tests
 #'   set.seed(1)
 #'   apa_htest(d_tooth, len ~ dose, test = "t1way")
-#'   apa_pairwise(d_tooth, len ~ dose)
+#'   apa_pairwise(d_tooth, len ~ dose, test = "yuen")
 #'
 #'   # Conditions measured in the same participants
 #'   d_rm <- data.frame(
@@ -105,23 +141,25 @@
 #'   )
 #'   apa_pairwise(d_rm, recall ~ condition | id) |>
 #'     apa_note()
+#'   apa_pairwise(d_rm, recall ~ condition | id, test = "wilcoxon")
 #' }
 #' }
 apa_pairwise <- function(
   data,
   formula,
-  test = "yuen",
+  test = c("t", "wilcoxon", "yuen"),
+  effect_size = NULL,
+  ci = 0.95,
+  var_equal = FALSE,
   trim = 0.2,
   p_adjust = "hochberg",
-  ci = 0.95,
-  effect_size = NULL,
   format_variable_names = TRUE,
   labels = NULL,
   starred = NA,
   bolded = NA,
   column_formats = NULL
 ) {
-  test <- rlang::arg_match(test, "yuen")
+  test <- rlang::arg_match(test)
   if (!is.data.frame(data)) {
     cli::cli_abort("{.arg data} must be a data frame, not {.obj_type_friendly {data}}.")
   }
@@ -137,14 +175,12 @@ apa_pairwise <- function(
   if (!is.numeric(ci) || length(ci) != 1 || is.na(ci) || ci <= 0 || ci >= 1) {
     cli::cli_abort("{.arg ci} must be a number between 0 and 1.")
   }
+  if (!rlang::is_bool(var_equal)) {
+    cli::cli_abort("{.arg var_equal} must be {.code TRUE} or {.code FALSE}.")
+  }
   if (!is.character(p_adjust) || length(p_adjust) != 1 || !(p_adjust %in% stats::p.adjust.methods)) {
     cli::cli_abort("{.arg p_adjust} must be one of {.or {.val {stats::p.adjust.methods}}}.")
   }
-  effect_size <- effect_size %||% "akp"
-  if (!is.character(effect_size) || length(effect_size) != 1 || !(effect_size %in% c("akp", "none"))) {
-    cli::cli_abort("{.arg effect_size} must be {.code NULL}, {.val akp}, or {.val none}.")
-  }
-  rlang::check_installed("WRS2", reason = "for robust comparisons of trimmed means.")
 
   outcome <- all.vars(formula[[2]])
   if (length(outcome) != 1) {
@@ -177,8 +213,16 @@ apa_pairwise <- function(
     cli::cli_abort("{.arg data} has no {cli::qty(missing_vars)} column{?s} {.val {missing_vars}}.")
   }
   user_call <- rlang::current_env()
+  paired <- !is.null(block)
+  effect_size <- pairwise_effect_size(test, effect_size, paired, call = user_call)
+  if (test == "yuen") {
+    rlang::check_installed("WRS2", reason = "for robust comparisons of trimmed means.")
+  }
+  if (effect_size != "none" && test != "yuen") {
+    rlang::check_installed("effectsize", reason = "for the effect size of each pair.")
+  }
   y <- data[[outcome]]
-  check_numeric_outcome(y, outcome, "yuen", call = user_call)
+  check_numeric_outcome(y, outcome, test, call = user_call)
   groups <- htest_groups(data[[predictor]], predictor, several = TRUE, call = user_call)
 
   if (is.null(column_formats)) {
@@ -189,20 +233,32 @@ apa_pairwise <- function(
     display_names(v, labels, format = format_variable_names, formatter = column_formats$Parameter@formatter)
   }
 
-  d_b <- if (is.null(block)) {
-    pairwise_yuen(y, data[[predictor]], groups, trim, ci, effect_size)
-  } else {
+  if (paired) {
     complete <- htest_complete_blocks(
       y, data[[predictor]], data[[block]], groups, outcome, block,
       "Pairwise comparisons of conditions", user_call
     )
-    pairwise_yuen_blocks(complete, groups, trim, ci, effect_size)
+    n_total <- length(unique(complete$block))
+    d_b <- switch(
+      test,
+      t = pairwise_t_blocks(complete, groups, ci, effect_size),
+      wilcoxon = pairwise_wilcoxon_blocks(complete, groups, ci, effect_size),
+      yuen = pairwise_yuen_blocks(complete, groups, trim, ci, effect_size)
+    )
+  } else {
+    n_total <- sum(!is.na(y) & data[[predictor]] %in% groups)
+    d_b <- switch(
+      test,
+      t = pairwise_t(y, data[[predictor]], groups, var_equal, ci, effect_size),
+      wilcoxon = pairwise_wilcoxon(y, data[[predictor]], groups, ci, effect_size),
+      yuen = pairwise_yuen(y, data[[predictor]], groups, trim, ci, effect_size)
+    )
   }
   d_b$p <- stats::p.adjust(d_b$p, method = p_adjust)
   pair <- d_b$pair
   d_b$pair <- NULL
   d_b <- tibble::add_column(d_b, Parameter = pair, .before = 1)
-  es <- d_b[intersect(c("AKP", "AKP_CI_low", "AKP_CI_high"), colnames(d_b))]
+  es <- d_b[intersect(c("ES", "ES_CI_low", "ES_CI_high"), colnames(d_b))]
   d_b <- d_b[setdiff(colnames(d_b), colnames(es))]
 
   cf <- column_formats
@@ -216,10 +272,21 @@ apa_pairwise <- function(
   }
   cf$Parameter@formatter <- \(x, ...) x
 
-  same_df <- length(unique(round(d_b$df_error, 8))) == 1
+  es_col <- pairwise_es_column(effect_size)
+  es_header <- if (!is.null(es_col)) {
+    if (is.null(cf[[es_col]])) es_col else cf[[es_col]]@header
+  }
+  stat_col <- intersect(c("t", "W", "V"), colnames(d_b))
+  same_df <- "df_error" %in% colnames(d_b) && length(unique(round(d_b$df_error, 8))) == 1
   tbl <- format_apa_parameters(
     d_b,
-    predictor_parameters = c("Parameter", "Estimate", "SE", "CI", "t", "df_error", "p"),
+    predictor_parameters = c(
+      "Parameter",
+      intersect(c("Estimate", "SE", "CI"), colnames(d_b)),
+      stat_col,
+      intersect("df_error", colnames(d_b)),
+      "p"
+    ),
     starred = starred,
     bolded = bolded,
     column_formats = cf,
@@ -228,46 +295,79 @@ apa_pairwise <- function(
       # The sample size comes after the method sentences (NOTE-6)
       model_sentences = c(
         pairwise_note_sentences(
+          test = test,
           outcome = name_formatter(outcome),
           predictor = name_formatter(predictor),
-          block = if (!is.null(block)) name_formatter(block),
+          block = if (paired) name_formatter(block),
           trim = trim,
+          var_equal = var_equal,
           p_adjust = p_adjust,
-          effect_size = effect_size
+          es_col = es_col,
+          es_header = es_header
         ),
-        n_sentence(
-          if (is.null(block)) sum(!is.na(y) & data[[predictor]] %in% groups) else length(unique(complete$block))
-        )
+        n_sentence(n_total)
       )
     )
   )
   colnames(tbl)[1] <- name_formatter(predictor)
-  if (effect_size == "akp") {
-    tbl <- add_pairwise_effect_sizes(tbl, es, ci, cf)
+  if (!is.null(es_col)) {
+    tbl <- add_pairwise_effect_sizes(tbl, es, es_col, ci, cf)
   }
   labels_formatted(tbl)
 }
 
-#' Effect-size columns after the confidence interval of the difference, as
-#' in apa_contrasts(), with the symbol defined in the note
+#' Check and resolve the effect_size argument of apa_pairwise()
+#'
+#' The choices of t and Wilcoxon tests are those of apa_htest() (ARG-2).
 #' @keywords internal
 #' @noRd
-add_pairwise_effect_sizes <- function(tbl, es, ci, column_formats) {
+pairwise_effect_size <- function(test, effect_size, paired, call = rlang::caller_env()) {
+  if (test != "yuen") {
+    return(htest_effect_size(test, effect_size, paired = paired, call = call))
+  }
+  effect_size <- effect_size %||% "akp"
+  if (!is.character(effect_size) || length(effect_size) != 1 || !(effect_size %in% c("akp", "none"))) {
+    cli::cli_abort(
+      "For {.code test = \"yuen\"}, {.arg effect_size} must be {.code NULL}, {.val akp}, or {.val none}.",
+      call = call
+    )
+  }
+  effect_size
+}
+
+#' Column format name of a resolved effect size, or NULL for none
+#' @keywords internal
+#' @noRd
+pairwise_es_column <- function(effect_size) {
+  switch(
+    effect_size,
+    none = NULL,
+    akp = "AKP",
+    cohens_d = "Cohens_d",
+    hedges_g = "Hedges_g",
+    rank_biserial = "r_rank_biserial",
+    effect_size
+  )
+}
+
+#' Effect-size columns after the confidence interval of the difference (or
+#' after the p-value of Wilcoxon tests), with the symbol defined in the note
+#' @keywords internal
+#' @noRd
+add_pairwise_effect_sizes <- function(tbl, es, es_col, ci, column_formats) {
   record <- attr(tbl, "apa_note", exact = TRUE)
-  akp <- column_formats$AKP
-  d_header <- akp@header
+  es_format <- column_formats[[es_col]]
+  d_header <- if (is.null(es_format)) es_col else es_format@header
   ci_header <- paste0(round(ci * 100), "% CI for ", d_header)
-  tbl[[d_header]] <- akp@formatter(es$AKP)
+  bounded <- es_col %in% htest_bounded_es
+  number <- \(x) align_chr(x, accuracy = the$accuracy, trim_leading_zeros = bounded, format_integers = bounded)
+  tbl[[d_header]] <- if (bounded || is.null(es_format)) number(es$ES) else es_format@formatter(es$ES)
   # A bootstrap sample whose winsorized differences do not vary (e.g., with
   # few blocks) has an infinite effect size, and so may an interval limit
-  no_ci <- !is.finite(es$AKP_CI_low) | !is.finite(es$AKP_CI_high)
+  no_ci <- !is.finite(es$ES_CI_low) | !is.finite(es$ES_CI_high)
   finite <- \(x) ifelse(no_ci, NA_real_, x)
-  tbl[[ci_header]] <- ci_md(
-    align_chr(finite(es$AKP_CI_low), accuracy = the$accuracy),
-    align_chr(finite(es$AKP_CI_high), accuracy = the$accuracy),
-    missing = no_ci
-  )
-  if (any(no_ci)) {
+  tbl[[ci_header]] <- ci_md(number(finite(es$ES_CI_low)), number(finite(es$ES_CI_high)), missing = no_ci)
+  if (any(no_ci) && es_col == "AKP") {
     record$model_sentences <- append(
       record$model_sentences,
       paste0(
@@ -278,13 +378,174 @@ add_pairwise_effect_sizes <- function(tbl, es, ci, column_formats) {
     )
   }
   before <- grep("CI$", colnames(tbl), value = TRUE)[1]
+  if (is.na(before)) {
+    before <- colnames(tbl)[ncol(tbl) - 2]
+  }
   tbl <- dplyr::relocate(tbl, dplyr::all_of(c(d_header, ci_header)), .after = dplyr::all_of(before))
-  record$abbreviations <- combine_abbreviations(
-    record$abbreviations,
-    stats::setNames(akp@abbreviation, d_header)
-  )
+  if (!is.null(es_format) && length(es_format@abbreviation) > 0) {
+    record$abbreviations <- combine_abbreviations(
+      record$abbreviations,
+      stats::setNames(es_format@abbreviation, d_header)
+    )
+  }
   attr(tbl, "apa_note") <- record
   tbl
+}
+
+# Comparisons of means and ranks ----
+
+#' Pairs of groups, as columns of indices
+#' @keywords internal
+#' @noRd
+pairwise_pairs <- function(groups) {
+  utils::combn(length(groups), 2)
+}
+
+#' Label of a pair, first minus second
+#' @keywords internal
+#' @noRd
+pairwise_label <- function(groups, j, k) {
+  paste0(groups[j], " \u2212 ", groups[k])
+}
+
+#' Observations of each group, in the order of the groups
+#' @keywords internal
+#' @noRd
+pairwise_split <- function(y, x, groups) {
+  ok <- !is.na(y) & !is.na(x) & x %in% groups
+  split(y[ok], factor(as.character(x[ok]), levels = as.character(groups)))
+}
+
+#' One row per condition's values, one column per condition, in the order
+#' of the groups, from the output of htest_complete_blocks()
+#' @keywords internal
+#' @noRd
+pairwise_wide <- function(complete) {
+  ord <- order(complete$condition, complete$block)
+  y <- complete$y[ord]
+  condition <- complete$condition[ord]
+  block <- complete$block[ord]
+  vapply(levels(condition), \(cnd) {
+    v <- y[condition == cnd]
+    v[match(levels(droplevels(block)), as.character(block[condition == cnd]))]
+  }, numeric(length(unique(block))))
+}
+
+#' Effect size and its interval as ES columns
+#' @keywords internal
+#' @noRd
+pairwise_es_row <- function(es) {
+  tibble::tibble(ES = es[[1]][1], ES_CI_low = es$CI_low[1], ES_CI_high = es$CI_high[1])
+}
+
+#' Pairwise t tests of independent groups (Welch's unless var_equal)
+#' @keywords internal
+#' @noRd
+pairwise_t <- function(y, x, groups, var_equal, ci, effect_size) {
+  xs <- pairwise_split(y, x, groups)
+  pairs <- pairwise_pairs(groups)
+  es_fun <- switch(effect_size, cohens_d = effectsize::cohens_d, hedges_g = effectsize::hedges_g, NULL)
+  dplyr::bind_rows(lapply(seq_len(ncol(pairs)), \(i) {
+    a <- xs[[pairs[1, i]]]
+    b <- xs[[pairs[2, i]]]
+    tt <- stats::t.test(a, b, var.equal = var_equal, conf.level = ci)
+    row <- tibble::tibble(
+      pair = pairwise_label(groups, pairs[1, i], pairs[2, i]),
+      Estimate = mean(a) - mean(b),
+      SE = unname(tt$stderr),
+      CI = ci,
+      CI_low = tt$conf.int[1],
+      CI_high = tt$conf.int[2],
+      t = unname(tt$statistic),
+      df_error = unname(tt$parameter),
+      p = tt$p.value
+    )
+    if (!is.null(es_fun)) {
+      row <- dplyr::bind_cols(row, pairwise_es_row(htest_es(es_fun, a, b, pooled_sd = var_equal, ci = ci)))
+    }
+    row
+  }))
+}
+
+#' Pairwise paired t tests of conditions in the same blocks
+#' @keywords internal
+#' @noRd
+pairwise_t_blocks <- function(complete, groups, ci, effect_size) {
+  wide <- pairwise_wide(complete)
+  pairs <- pairwise_pairs(groups)
+  dplyr::bind_rows(lapply(seq_len(ncol(pairs)), \(i) {
+    a <- wide[, pairs[1, i]]
+    b <- wide[, pairs[2, i]]
+    tt <- stats::t.test(a, b, paired = TRUE, conf.level = ci)
+    row <- tibble::tibble(
+      pair = pairwise_label(groups, pairs[1, i], pairs[2, i]),
+      Estimate = mean(a - b),
+      SE = unname(tt$stderr),
+      CI = ci,
+      CI_low = tt$conf.int[1],
+      CI_high = tt$conf.int[2],
+      t = unname(tt$statistic),
+      df_error = unname(tt$parameter),
+      p = tt$p.value
+    )
+    if (effect_size != "none") {
+      es <- htest_es(
+        effectsize::repeated_measures_d,
+        a,
+        b,
+        method = sub("^[dg]_", "", effect_size),
+        adjust = startsWith(effect_size, "g_"),
+        ci = ci
+      )
+      row <- dplyr::bind_cols(row, pairwise_es_row(es))
+    }
+    row
+  }))
+}
+
+#' Pairwise Wilcoxon rank-sum tests of independent groups
+#' @keywords internal
+#' @noRd
+pairwise_wilcoxon <- function(y, x, groups, ci, effect_size) {
+  xs <- pairwise_split(y, x, groups)
+  pairs <- pairwise_pairs(groups)
+  dplyr::bind_rows(lapply(seq_len(ncol(pairs)), \(i) {
+    a <- xs[[pairs[1, i]]]
+    b <- xs[[pairs[2, i]]]
+    wt <- stats::wilcox.test(a, b)
+    row <- tibble::tibble(
+      pair = pairwise_label(groups, pairs[1, i], pairs[2, i]),
+      W = unname(wt$statistic),
+      p = wt$p.value
+    )
+    if (effect_size != "none") {
+      row <- dplyr::bind_cols(row, pairwise_es_row(htest_es(effectsize::rank_biserial, a, b, ci = ci)))
+    }
+    row
+  }))
+}
+
+#' Pairwise Wilcoxon signed-rank tests of conditions in the same blocks
+#' @keywords internal
+#' @noRd
+pairwise_wilcoxon_blocks <- function(complete, groups, ci, effect_size) {
+  wide <- pairwise_wide(complete)
+  pairs <- pairwise_pairs(groups)
+  dplyr::bind_rows(lapply(seq_len(ncol(pairs)), \(i) {
+    a <- wide[, pairs[1, i]]
+    b <- wide[, pairs[2, i]]
+    wt <- stats::wilcox.test(a, b, paired = TRUE)
+    row <- tibble::tibble(
+      pair = pairwise_label(groups, pairs[1, i], pairs[2, i]),
+      V = unname(wt$statistic),
+      p = wt$p.value
+    )
+    if (effect_size != "none") {
+      es <- htest_es(effectsize::rank_biserial, a, b, paired = TRUE, ci = ci)
+      row <- dplyr::bind_cols(row, pairwise_es_row(es))
+    }
+    row
+  }))
 }
 
 # Yuen's comparisons ----
@@ -346,7 +607,7 @@ pairwise_yuen <- function(y, x, groups, trim, ci, effect_size = "none") {
       keep <- g %in% two
       d <- data.frame(y = y[keep], g = factor(as.character(g[keep]), levels = as.character(two)))
       a <- WRS2::akp.effect(y ~ g, data = d, tr = trim, alpha = round(1 - ci, 10))
-      tibble::tibble(AKP = a$AKPeffect, AKP_CI_low = a$AKPci[1], AKP_CI_high = a$AKPci[2])
+      tibble::tibble(ES = a$AKPeffect, ES_CI_low = a$AKPci[1], ES_CI_high = a$AKPci[2])
     })
     out <- dplyr::bind_cols(out, dplyr::bind_rows(es))
   }
@@ -359,15 +620,12 @@ pairwise_yuen <- function(y, x, groups, trim, ci, effect_size = "none") {
 #' @keywords internal
 #' @noRd
 pairwise_yuen_blocks <- function(complete, groups, trim, ci, effect_size = "none") {
-  # Wide data, one column per condition, in the order of the groups
+  wide <- pairwise_wide(complete)
+  # rmmcp() takes the long data, sorted by condition and then block
   ord <- order(complete$condition, complete$block)
   y <- complete$y[ord]
   condition <- complete$condition[ord]
   block <- complete$block[ord]
-  wide <- vapply(levels(condition), \(cnd) {
-    v <- y[condition == cnd]
-    v[match(levels(droplevels(block)), as.character(block[condition == cnd]))]
-  }, numeric(length(unique(block))))
   pairs <- utils::combn(length(groups), 2)
   rows <- lapply(seq_len(ncol(pairs)), \(i) {
     j <- pairs[1, i]
@@ -381,9 +639,9 @@ pairwise_yuen_blocks <- function(complete, groups, trim, ci, effect_size = "none
     akp <- if (effect_size == "akp") akp_dependent_ci(dv, trim, ci)
     tibble::tibble(
       pair = paste0(groups[j], " \u2212 ", groups[k]),
-      AKP = akp$estimate,
-      AKP_CI_low = akp$ci[1],
-      AKP_CI_high = akp$ci[2],
+      ES = akp$estimate,
+      ES_CI_low = akp$ci[1],
+      ES_CI_high = akp$ci[2],
       Estimate = est,
       SE = se,
       t = t,
@@ -432,10 +690,49 @@ akp_dependent_ci <- function(dv, trim, ci, nboot = 1000) {
 #' Note sentences of pairwise comparisons
 #' @keywords internal
 #' @noRd
-pairwise_note_sentences <- function(outcome, predictor, block, trim, p_adjust, effect_size = "none") {
+pairwise_note_sentences <- function(test, outcome, predictor, block, trim, var_equal, p_adjust, es_col = NULL, es_header = NULL) {
+  paired <- !is.null(block)
+  using_blocks <- if (paired) paste0(", using the levels of ", block, " observed in every condition")
   trimmed <- paste0(trim_text(trim), " trimmed")
-  c(
-    if (is.null(block)) {
+  method <- switch(
+    test,
+    t = if (!paired) {
+      c(
+        paste0(
+          "Values are differences between the means of ", outcome,
+          " in the groups of ", predictor, " (the first group minus the second)."
+        ),
+        if (var_equal) {
+          "Each pair of groups is compared with Student's *t* test."
+        } else {
+          "Each pair of groups is compared with Welch's *t* test."
+        },
+        "Confidence intervals are not adjusted for multiple comparisons."
+      )
+    } else {
+      c(
+        paste0(
+          "Values are mean differences in ", outcome, " between the conditions of ",
+          predictor, " within ", block, " (the first condition minus the second)."
+        ),
+        paste0("Each difference is tested with a paired *t* test", using_blocks, "."),
+        "Confidence intervals are not adjusted for multiple comparisons."
+      )
+    },
+    wilcoxon = c(
+      if (!paired) {
+        paste0("Each pair of groups of ", predictor, " is compared on ", outcome, " with a Wilcoxon rank-sum test.")
+      } else {
+        paste0(
+          "Each pair of conditions of ", predictor, " is compared on ", outcome,
+          " with a Wilcoxon signed-rank test", using_blocks, "."
+        )
+      },
+      if (!is.null(es_header)) {
+        paste0("Confidence intervals for ", es_header, " are not adjusted for multiple comparisons.")
+      }
+    ),
+    yuen = if (!paired) {
       c(
         paste0(
           "Values are differences between the ", trimmed, " means of ", outcome,
@@ -458,31 +755,54 @@ pairwise_note_sentences <- function(outcome, predictor, block, trim, p_adjust, e
         paste0(
           "Each difference is tested with a one-sample trimmed-mean *t* test ",
           cite("mairRobustStatisticalMethods2020"),
-          ", using the levels of ", block, " observed in every condition."
+          using_blocks, "."
         ),
         "Confidence intervals are Bonferroni-adjusted for the number of pairs."
       )
-    },
-    if (effect_size == "akp") {
-      paste0(
-        "*d*~R~ is the robust standardized difference of ",
-        cite("alginaAlternativeCohensStandardized2005", narrative = TRUE),
-        if (is.null(block)) {
-          ": the difference in trimmed means divided by the pooled winsorized standard deviation"
-        } else {
-          ": the trimmed mean of the differences divided by their winsorized standard deviation"
-        },
-        ", rescaled to estimate Cohen's *d* for normal data, with a percentile bootstrap confidence interval that is not adjusted for multiple comparisons."
-      )
-    },
+    }
+  )
+  es_sentence <- if (is.null(es_col)) {
+    NULL
+  } else if (es_col == "AKP") {
+    paste0(
+      es_header, " is the robust standardized difference of ",
+      cite("alginaAlternativeCohensStandardized2005", narrative = TRUE),
+      if (!paired) {
+        ": the difference in trimmed means divided by the pooled winsorized standard deviation"
+      } else {
+        ": the trimmed mean of the differences divided by their winsorized standard deviation"
+      },
+      ", rescaled to estimate Cohen's *d* for normal data, with a percentile bootstrap confidence interval that is not adjusted for multiple comparisons."
+    )
+  } else if (es_col %in% c("Cohens_d", "Hedges_g")) {
+    paste0(
+      es_header,
+      if (var_equal) " uses the pooled standard deviation." else " uses the average of the two groups' variances."
+    )
+  } else if (es_col %in% htest_paired_es) {
+    how <- switch(
+      sub("^[dg]_", "", es_col),
+      av = " divides the mean difference by the average of the two conditions' standard deviations",
+      z = " divides the mean difference by the standard deviation of the differences",
+      rm = " divides the mean difference by the standard deviation of the differences, corrected for the correlation between the conditions"
+    )
+    paste0(
+      es_header, how,
+      if (startsWith(es_col, "g_")) ", with a small-sample correction",
+      " ", cite("lakensCalculatingReportingEffect2013"), "."
+    )
+  }
+  c(
+    method,
+    es_sentence,
     if (p_adjust == "none") {
       "*p*-values are not adjusted for multiple comparisons."
     } else {
-      method <- p_adjust_names()[[p_adjust]]
+      adjust <- p_adjust_names()[[p_adjust]]
       if (p_adjust == "hochberg") {
-        method <- paste0(method, " ", cite("hochbergSharperBonferroniProcedure1988"))
+        adjust <- paste0(adjust, " ", cite("hochbergSharperBonferroniProcedure1988"))
       }
-      paste0("*p*-values are adjusted for multiple comparisons with ", method, ".")
+      paste0("*p*-values are adjusted for multiple comparisons with ", adjust, ".")
     }
   )
 }

@@ -67,9 +67,9 @@ same idea had different names. *Checked* (banned names).
 
 `p_adjust` defaults to `"none"` in `apa_cor()` and `apa_contrasts()`, where
 the tests are not necessarily a family, but to `"hochberg"` in
-`apa_pairwise()`, whose post hoc comparisons are a family by design and
-whose source, WRS2, adjusts them with Hochberg's method by default
-(decided 2026-12-21).
+`apa_pairwise()`, whose post hoc comparisons are a family by design, and
+where Hochberg's method is WRS2's default for its robust comparisons
+(decided 2026-12-21; kept for all of `apa_pairwise()`'s tests).
 
 Different ideas keep different names, even when they sound alike:
 `star_significant` and `bold_significant` in `apa_cor()` switch stars or bold

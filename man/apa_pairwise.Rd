@@ -7,11 +7,12 @@
 apa_pairwise(
   data,
   formula,
-  test = "yuen",
+  test = c("t", "wilcoxon", "yuen"),
+  effect_size = NULL,
+  ci = 0.95,
+  var_equal = FALSE,
   trim = 0.2,
   p_adjust = "hochberg",
-  ci = 0.95,
-  effect_size = NULL,
   format_variable_names = TRUE,
   labels = NULL,
   starred = NA,
@@ -27,24 +28,44 @@ apa_pairwise(
 \code{outcome ~ condition | id} compares conditions measured in the same
 blocks (e.g., participants), with one row per block and condition}
 
-\item{test}{kind of comparisons. \code{"yuen"} (the only kind so far): Yuen's
-\emph{t} tests of trimmed means. Independent groups are compared as by
-\code{\link[WRS2:lincon]{WRS2::lincon()}}, and conditions in the same blocks as by
-\code{\link[WRS2:rmmcp]{WRS2::rmmcp()}}.}
+\item{test}{kind of comparisons:
+\itemize{
+\item \code{"t"} (default): \emph{t} tests of means, Welch's tests unless
+\code{var_equal = TRUE}, or paired \emph{t} tests of conditions in the same
+blocks
+\item \code{"wilcoxon"}: Wilcoxon rank-sum tests, or Wilcoxon signed-rank tests
+of conditions in the same blocks
+\item \code{"yuen"}: Yuen's \emph{t} tests of trimmed means, as in \code{\link[WRS2:lincon]{WRS2::lincon()}}
+for independent groups and \code{\link[WRS2:rmmcp]{WRS2::rmmcp()}} for conditions in the same
+blocks (requires WRS2)
+}}
+
+\item{effect_size}{effect size of each pair, or \code{"none"}. \code{NULL}
+(default) gives the first choice for the test:
+\itemize{
+\item \code{"t"}: \code{"cohens_d"} or \code{"hedges_g"} for independent groups; for
+conditions in the same blocks, \code{"d_av"} (default), \code{"d_z"}, \code{"d_rm"},
+or their small-sample corrections \code{"g_av"}, \code{"g_z"}, \code{"g_rm"}, as in
+\code{\link[=apa_htest]{apa_htest()}}
+\item \code{"wilcoxon"}: \code{"rank_biserial"}, the rank-biserial correlation
+\item \code{"yuen"}: \code{"akp"}, the robust standardized difference \emph{d}~R~ of
+Algina et al. (2005), with a percentile bootstrap confidence interval
+}}
+
+\item{ci}{confidence level of the intervals, default .95}
+
+\item{var_equal}{if \code{TRUE}, independent groups are compared with
+Student's \emph{t} tests, and Cohen's \emph{d} uses the pooled standard deviation.
+If \code{FALSE} (default), Welch's \emph{t} tests are used, and Cohen's \emph{d} uses
+the average of the two groups' variances. Used only by \code{test = "t"}.}
 
 \item{trim}{proportion of each end of the data trimmed, default .2 (20\%
-trimmed means). It must be from 0 to less than .5.}
+trimmed means). It must be from 0 to less than .5. Used only by
+\code{test = "yuen"}.}
 
 \item{p_adjust}{method that adjusts the \emph{p}-values for multiple
 comparisons, one of \link[stats:p.adjust.methods]{stats::p.adjust.methods}. The default, \code{"hochberg"},
 is the method WRS2 uses. Use \code{"none"} for unadjusted \emph{p}-values.}
-
-\item{ci}{confidence level of the intervals, default .95}
-
-\item{effect_size}{effect size of each pair. \code{NULL} (default) or
-\code{"akp"}: the robust standardized difference \emph{d}~R~ of Algina et al.
-(2005), with a percentile bootstrap confidence interval. \code{"none"} for
-no effect size.}
 
 \item{format_variable_names}{if \code{TRUE} (default), code-like variable
 names are formatted with the \code{Parameter} column format (e.g.,
@@ -72,14 +93,28 @@ An \code{apa7_tbl} (a tibble) with one row per pair. Use
 \description{
 Compares every pair of groups (or of conditions measured in the same
 blocks) on one outcome and makes a table with one row per pair: the
-difference, its standard error and confidence interval, the test, and the
-\emph{p}-value adjusted for multiple comparisons. The comparisons are the
-robust post hoc tests of trimmed means from the WRS2 package that follow
-a robust one-way or repeated-measures analysis of variance
-(\code{apa_htest(test = "t1way")} or \code{apa_htest(test = "rmanova")}).
+difference and its confidence interval, the test, the \emph{p}-value adjusted
+for multiple comparisons, and an effect size. These are the post hoc
+tests that follow an omnibus test of three or more groups in
+\code{\link[=apa_htest]{apa_htest()}}: \emph{t} tests after a one-way analysis of variance
+(\code{test = "oneway"}), Wilcoxon tests after a Kruskal–Wallis or Friedman
+test (\code{test = "kruskal"} or \code{"friedman"}), and Yuen's tests of trimmed
+means after a robust analysis of variance (\code{test = "t1way"} or
+\code{"rmanova"}).
 }
 \details{
-For independent groups, each difference is the first group's trimmed mean
+Each row compares two groups, and differences are the first group minus
+the second. With \code{outcome ~ condition | id}, only the blocks observed once
+in every condition are used, as in \code{apa_htest(test = "friedman")}, so
+every pair is compared on the same blocks.
+
+For \emph{t} tests, the confidence intervals of the differences and the effect
+sizes are not adjusted for multiple comparisons; only the \emph{p}-values are.
+Wilcoxon tests have no difference column: each row shows the test
+statistic (\emph{W} for independent groups, \emph{V} for conditions in the same
+blocks), its \emph{p}-value, and the rank-biserial correlation.
+
+For Yuen's tests of independent groups, each difference is the first group's trimmed mean
 minus the second's, tested with Yuen's \emph{t} test, which does not assume
 equal variances (Yuen, 1974). The confidence intervals are those of
 \code{\link[WRS2:lincon]{WRS2::lincon()}}: simultaneous intervals from the studentized maximum
@@ -113,13 +148,20 @@ pairs, they are shown in a \emph{df} column.
 }
 \examples{
 \donttest{
-if (requireNamespace("WRS2", quietly = TRUE)) {
+if (requireNamespace("WRS2", quietly = TRUE) && requireNamespace("effectsize", quietly = TRUE)) {
   d_tooth <- ToothGrowth
   d_tooth$dose <- factor(d_tooth$dose, labels = c("Low", "Medium", "High"))
-  # Robust one-way analysis of variance, then pairwise comparisons
+  # Welch's one-way analysis of variance, then Welch's t tests
+  apa_htest(d_tooth, len ~ dose, test = "oneway")
+  apa_pairwise(d_tooth, len ~ dose)
+
+  # Kruskal-Wallis test, then Wilcoxon rank-sum tests
+  apa_pairwise(d_tooth, len ~ dose, test = "wilcoxon", p_adjust = "holm")
+
+  # Robust one-way analysis of variance, then Yuen's tests
   set.seed(1)
   apa_htest(d_tooth, len ~ dose, test = "t1way")
-  apa_pairwise(d_tooth, len ~ dose)
+  apa_pairwise(d_tooth, len ~ dose, test = "yuen")
 
   # Conditions measured in the same participants
   d_rm <- data.frame(
@@ -136,6 +178,7 @@ if (requireNamespace("WRS2", quietly = TRUE)) {
   )
   apa_pairwise(d_rm, recall ~ condition | id) |>
     apa_note()
+  apa_pairwise(d_rm, recall ~ condition | id, test = "wilcoxon")
 }
 }
 }

@@ -13,7 +13,7 @@ num <- function(x) sub("-", "\u2212", sprintf("%.2f", x))
 
 test_that("independent groups get Yuen's tests with lincon()'s intervals", {
   skip_on_cran()
-  tbl <- apa_pairwise(d_tooth, len ~ dose, effect_size = "none")
+  tbl <- apa_pairwise(d_tooth, len ~ dose, test = "yuen", effect_size = "none")
   expect_equal(colnames(tbl), c("Dose", "Difference", "*SE*", "95% CI", "*t*", "*df*", "*p*"))
   expect_equal(tbl$Dose, c("Low \u2212 Medium", "Low \u2212 High", "Medium \u2212 High"))
   lc <- WRS2::lincon(len ~ dose, data = d_tooth)
@@ -35,20 +35,20 @@ test_that("independent groups get Yuen's tests with lincon()'s intervals", {
 })
 
 test_that("p_adjust adjusts the p-values of each pair", {
-  raw <- apa_pairwise(d_tooth, len ~ dose, p_adjust = "none", effect_size = "none")
+  raw <- apa_pairwise(d_tooth, len ~ dose, test = "yuen", p_adjust = "none", effect_size = "none")
   expect_match(apa_note(raw), "*p*-values are not adjusted for multiple comparisons.", fixed = TRUE)
-  holm <- apa_pairwise(d_tooth, len ~ dose, p_adjust = "holm", trim = 0.1, effect_size = "none")
+  holm <- apa_pairwise(d_tooth, len ~ dose, test = "yuen", p_adjust = "holm", trim = 0.1, effect_size = "none")
   expect_match(apa_note(holm), "Holm's method (Holm, 1979)", fixed = TRUE)
   expect_match(apa_note(holm), "10% trimmed means", fixed = TRUE)
-  expect_error(apa_pairwise(d_tooth, len ~ dose, p_adjust = "tukey"), "p_adjust")
-  expect_error(apa_pairwise(d_tooth, len + supp ~ dose), "one outcome")
+  expect_error(apa_pairwise(d_tooth, len ~ dose, test = "yuen", p_adjust = "tukey"), "p_adjust")
+  expect_error(apa_pairwise(d_tooth, len + supp ~ dose, test = "yuen"), "one outcome")
   expect_error(apa_pairwise(d_tooth, len ~ dose, test = "dunn"), "test")
 })
 
 test_that("conditions in the same blocks are compared by their differences, as rmmcp() does", {
   # Row order does not change the comparisons
   shuffled <- d_rm[c(24:1), ]
-  tbl <- apa_pairwise(shuffled, recall ~ condition | id, effect_size = "none")
+  tbl <- apa_pairwise(shuffled, recall ~ condition | id, test = "yuen", effect_size = "none")
   expect_equal(colnames(tbl), c("Condition", "Difference", "*SE*", "95% CI", "*t*(5)", "*p*"))
   rm <- WRS2::rmmcp(d_rm$recall, d_rm$condition, d_rm$id)
   expect_equal(unpad(tbl$Difference), num(rm$comp[, "psihat"]))
@@ -62,13 +62,13 @@ test_that("conditions in the same blocks are compared by their differences, as r
   expect_match(note, "Values are 20% trimmed means of the differences in Recall between the conditions of Condition within Id", fixed = TRUE)
   expect_match(note, "Bonferroni-adjusted", fixed = TRUE)
   expect_match(note, "*N*\u00A0=\u00A08.", fixed = TRUE)
-  expect_error(apa_pairwise(d_rm, recall ~ condition | id + time), "one variable on each side")
+  expect_error(apa_pairwise(d_rm, recall ~ condition | id + time, test = "yuen"), "one variable on each side")
 })
 
 test_that("effect sizes are AKP's robust d with bootstrap intervals, as in WRS2", {
   skip_on_cran()
   set.seed(1)
-  tbl <- apa_pairwise(d_tooth, len ~ dose)
+  tbl <- apa_pairwise(d_tooth, len ~ dose, test = "yuen")
   expect_equal(
     colnames(tbl),
     c("Dose", "Difference", "*SE*", "95% CI", "*d*~R~", "95% CI for *d*~R~", "*t*", "*df*", "*p*")
@@ -85,7 +85,7 @@ test_that("effect sizes are AKP's robust d with bootstrap intervals, as in WRS2"
   # Paired data: the estimate of WRS2's dep.effect(); intervals with
   # infinite limits (8 blocks, 20% trimming) are left out and explained
   set.seed(1)
-  tbl <- apa_pairwise(d_rm, recall ~ condition | id)
+  tbl <- apa_pairwise(d_rm, recall ~ condition | id, test = "yuen")
   wide <- reshape(d_rm, idvar = "id", timevar = "condition", direction = "wide")
   dep <- WRS2::dep.effect(wide$recall.Quiet, wide$recall.Music, nboot = 10)
   expect_equal(unpad(tbl$`*d*~R~`[1]), num(dep["AKP", "Est"]))
@@ -98,8 +98,70 @@ test_that("effect sizes are AKP's robust d with bootstrap intervals, as in WRS2"
     condition = factor(rep(c("A", "B", "C"), each = 30)),
     score = c(stats::rnorm(30), stats::rnorm(30, 0.5), stats::rnorm(30, 1))
   )
-  tbl <- apa_pairwise(d_more, score ~ condition | id)
+  tbl <- apa_pairwise(d_more, score ~ condition | id, test = "yuen")
   expect_true(all(grepl("^\\[", unpad(tbl$`95% CI for *d*~R~`))))
   expect_no_match(apa_note(tbl), "not shown", fixed = TRUE)
-  expect_error(apa_pairwise(d_rm, recall ~ condition | id, effect_size = "xi"), "effect_size")
+  expect_error(apa_pairwise(d_rm, recall ~ condition | id, test = "yuen", effect_size = "xi"), "effect_size")
+})
+
+test_that("t tests match stats::t.test() and pairwise.t.test()", {
+  tbl <- apa_pairwise(d_tooth, len ~ dose)
+  expect_equal(
+    colnames(tbl),
+    c("Dose", "Difference", "*SE*", "95% CI", "Cohen's *d*", "95% CI for Cohen's *d*", "*t*", "*df*", "*p*")
+  )
+  pair <- droplevels(d_tooth[d_tooth$dose %in% c("Low", "Medium"), ])
+  tt <- stats::t.test(len ~ dose, data = pair)
+  expect_equal(unpad(tbl$Difference[1]), num(unname(diff(rev(tt$estimate)))))
+  expect_equal(unpad(tbl$`95% CI`[1]), paste0("[", num(tt$conf.int[1]), ", ", num(tt$conf.int[2]), "]"))
+  expect_equal(unpad(tbl$`*t*`[1]), num(tt$statistic))
+  d <- effectsize::cohens_d(len ~ dose, data = pair, pooled_sd = FALSE)
+  expect_equal(unpad(tbl$`Cohen's *d*`[1]), num(d$Cohens_d))
+  # The same adjusted p-values as pairwise.t.test()
+  ptt <- stats::pairwise.t.test(d_tooth$len, d_tooth$dose, pool.sd = FALSE, p.adjust.method = "holm")
+  holm <- apa_pairwise(d_tooth, len ~ dose, p_adjust = "holm", effect_size = "none")
+  expect_equal(unpad(holm$`*p*`[3]), apa_p(ptt$p.value["High", "Medium"]))
+  note <- apa_note(tbl)
+  expect_match(note, "Values are differences between the means of Len in the groups of Dose (the first group minus the second). Each pair of groups is compared with Welch's *t* test. Confidence intervals are not adjusted for multiple comparisons. Cohen's *d* uses the average of the two groups' variances.", fixed = TRUE)
+
+  student <- apa_pairwise(d_tooth, len ~ dose, var_equal = TRUE, effect_size = "hedges_g")
+  expect_true("*t*(38)" %in% colnames(student))
+  expect_match(apa_note(student), "Student's *t* test. Confidence intervals are not adjusted for multiple comparisons. Hedges' *g* uses the pooled standard deviation.", fixed = TRUE)
+  expect_error(apa_pairwise(d_tooth, len ~ dose, effect_size = "d_z"), "effect_size")
+  expect_error(apa_pairwise(d_tooth, len ~ dose, var_equal = NA), "var_equal")
+})
+
+test_that("paired t tests compare conditions in the same blocks", {
+  tbl <- apa_pairwise(d_rm[24:1, ], recall ~ condition | id, effect_size = "d_z")
+  expect_equal(
+    colnames(tbl),
+    c("Condition", "Difference", "*SE*", "95% CI", "*d*~z~", "95% CI for *d*~z~", "*t*(7)", "*p*")
+  )
+  quiet <- d_rm$recall[d_rm$condition == "Quiet"]
+  noise <- d_rm$recall[d_rm$condition == "Noise"]
+  tt <- stats::t.test(quiet, noise, paired = TRUE)
+  expect_equal(unpad(tbl$Difference[2]), num(tt$estimate))
+  expect_equal(unpad(tbl$`*t*(7)`[2]), num(tt$statistic))
+  dz <- effectsize::repeated_measures_d(quiet, noise, method = "z", adjust = FALSE)
+  expect_equal(unpad(tbl$`*d*~z~`[2]), num(dz[[1]]))
+  expect_match(apa_note(tbl), "Each difference is tested with a paired *t* test, using the levels of Id observed in every condition.", fixed = TRUE)
+  expect_match(apa_note(tbl), "*d*~z~ divides the mean difference by the standard deviation of the differences (Lakens, 2013).", fixed = TRUE)
+})
+
+test_that("Wilcoxon tests show W or V with rank-biserial correlations", {
+  tbl <- apa_pairwise(d_tooth, len ~ dose, test = "wilcoxon")
+  expect_equal(colnames(tbl), c("Dose", "*W*", "*p*", "*r*~rb~", "95% CI for *r*~rb~"))
+  pair <- droplevels(d_tooth[d_tooth$dose %in% c("Medium", "High"), ])
+  wt <- stats::wilcox.test(len ~ dose, data = pair)
+  expect_equal(unpad(tbl$`*W*`[3]), sprintf("%.2f", wt$statistic))
+  rb <- effectsize::rank_biserial(len ~ dose, data = pair)
+  expect_equal(unpad(tbl$`*r*~rb~`[3]), sub("0\\.", ".", num(rb$r_rank_biserial)))
+  note <- apa_note(tbl)
+  expect_match(note, "Each pair of groups of Dose is compared on Len with a Wilcoxon rank-sum test. Confidence intervals for *r*~rb~ are not adjusted for multiple comparisons.", fixed = TRUE)
+  expect_match(note, "*r*~rb~\u00A0=\u00A0rank-biserial correlation", fixed = TRUE)
+
+  paired <- apa_pairwise(d_rm, recall ~ condition | id, test = "wilcoxon", effect_size = "none")
+  expect_equal(colnames(paired), c("Condition", "*V*", "*p*"))
+  expect_match(apa_note(paired), "Wilcoxon signed-rank test, using the levels of Id observed in every condition.", fixed = TRUE)
+  expect_no_match(apa_note(paired), "Confidence intervals", fixed = TRUE)
 })
