@@ -42,6 +42,14 @@ test_that("nested Cox models are compared with likelihood ratio tests", {
   expect_true("*HR*" %in% colnames(both))
 })
 
+test_that("Cox comparisons don't compute residual metrics, which survey's deviance() makes NaN", {
+  skip_if_not_installed("survey")
+  # survey's deviance() method for coxph is negative, so sigma() warns
+  loadNamespace("survey")
+  expect_no_warning(apa_performance_comparison(cox1, cox2))
+  expect_true("*AIC*" %in% colnames(apa_performance_comparison(cox1, cox2, metrics = c("R2", "AIC"))))
+})
+
 test_that("variable names with spaces keep their names", {
   d <- rossi
   d$`Financial Aid` <- factor(d$fin, levels = c("no", "yes"), labels = c("No", "Yes"))

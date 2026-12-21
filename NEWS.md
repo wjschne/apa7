@@ -43,6 +43,10 @@
 
 * `apa_note()` works with `apa_performance_comparison()` tables of every kind of model, not only `lavaan` models. The note gives the sample size (one sentence that names each model's *N* when they differ), defines the abbreviated headers and the test of the change in fit (e.g., "*F* = Wald test of the change in fit from the previous model"), and explains the stars when `starred` is used. Before, it gave an error.
 
+## Other improvements and bug fixes
+
+* `apa_performance_comparison()` no longer warns "NaNs produced" for Cox models when the survey package is loaded. It now asks performance only for the metrics Cox comparisons show (*AIC*, *AICc*, *BIC*, and *R*^2^), as `apa_performance()` does, so the residual *SD* that survey's `deviance()` method for `coxph` made NaN is no longer computed.
+
 # apa7 0.4.0 _2026-12-21_
 
 ## Changes that can affect existing tables

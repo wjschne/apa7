@@ -2872,7 +2872,15 @@ apa_performance_comparison <- function(
   } else if (length(models) > 1) {
     # Counted by models, not by the length of the first argument, which is 1
     # for models that are S4 objects (e.g., lme4's)
-    cp <- muffle_backtick_warning(performance::compare_performance(..., metrics = "all")) |>
+    # Cox models have no residuals, so performance's residual-based metrics
+    # (RMSE, Sigma) do not apply, as in apa_performance(); asking for them
+    # gives NaN warnings when survey is loaded, because survey's deviance()
+    # method for coxph is negative
+    is_cox <- all(purrr::map_lgl(models, \(m) inherits(m, "coxph")))
+    cp <- muffle_backtick_warning(performance::compare_performance(
+      ...,
+      metrics = if (is_cox) c("AIC", "AICc", "BIC", "R2") else "all"
+    )) |>
       tibble::as_tibble()
     # Multinomial models report McFadden's R2 as R2, and beta regression
     # models report Ferrari and Cribari-Neto's pseudo-R2 as R2
