@@ -60,9 +60,16 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Flag values past a cutoff | `flag` | `NULL` (no flag) |
 | Labels of variables, named by the variables (FMT-9); after `...` in S3 generics and their methods, so that methods with extra arguments keep the generic's argument order (last in `apa_performance()`, whose generic has no `...`) | `labels` | `NULL` |
 | Model fit statistics to show | `metrics` | per model class |
+| Adjustment of *p*-values for multiple comparisons | `p_adjust` | `"none"`, except `"hochberg"` in `apa_pairwise()` (see below) |
 
 *Why:* 0.3.0 renamed `p_value`, `x`, `d`, and `variable_labels` because the
 same idea had different names. *Checked* (banned names).
+
+`p_adjust` defaults to `"none"` in `apa_cor()` and `apa_contrasts()`, where
+the tests are not necessarily a family, but to `"hochberg"` in
+`apa_pairwise()`, whose post hoc comparisons are a family by design and
+whose source, WRS2, adjusts them with Hochberg's method by default
+(decided 2026-12-21).
 
 Different ideas keep different names, even when they sound alike:
 `star_significant` and `bold_significant` in `apa_cor()` switch stars or bold

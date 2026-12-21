@@ -20,8 +20,10 @@ Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, b
 
 - [x] **Robust tests of trimmed means (WRS2) in `apa_htest()`** (done 2026-12-21: `test = "yuen"` (independent or `Pair()`), `"t1way"`, and `"rmanova"`; `trim` argument; *&xi;* with bootstrap CI by default, `"akp"` for two groups; trimmed means *M*~t~; stacking).
   - Open: accept WRS2 objects (`yuen`, `yuend`, `t1way`, `rmanova`)? They keep no data, so the trimmed means would be missing, as for `htest` objects.
-  - Not yet: `med1way`, `pb2gen`, `lincon`/`rmmcp` post hoc tables, and two-way designs (`t2way`, `bwtrim`).
-- [ ] Dunn's post hoc comparisons after Kruskal–Wallis tests and Cochran's *Q* (idea, 2026-12-20; both need a new dependency or own code, so wait for a request)
+  - Not yet: `med1way`, `pb2gen`, and two-way designs (`t2way`, `bwtrim`).
+- [x] **Post hoc tables of robust tests: `apa_pairwise()`** (done 2026-12-21: one row per pair, laid out like `apa_contrasts()`; `test = "yuen"` with `lincon()` intervals for independent groups and `rmmcp()` intervals for conditions in the same blocks; *t* and *df* computed with WRS2's formulas; `p_adjust` defaulting to `"hochberg"`, recorded in ARG-2).
+  - Next kinds for `apa_pairwise()`: pairwise Wilcoxon and *t* tests, and an effect size per pair (e.g., AKP's robust *d*). One outcome per table so far.
+- [ ] Dunn's post hoc comparisons after Kruskal–Wallis tests and Cochran's *Q* (idea, 2026-12-20; both need a new dependency or own code, so wait for a request; Dunn's tests would be a `test` of `apa_pairwise()`)
 
 ### 5. After CRAN
 

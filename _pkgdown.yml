@@ -20,6 +20,7 @@ reference:
       - apa_descriptives
       - apa_factor_cor
       - apa_htest
+      - apa_pairwise
       - apa_loadings
       - apa_n_factors
       - apa_clusters
