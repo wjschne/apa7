@@ -513,7 +513,9 @@ commit that finishes a feature. After a push, GitHub Actions runs
 `R CMD check` with the CRAN versions of the dependencies on Linux, Windows,
 and macOS (`R-CMD-check.yaml`); a failure there is fixed next, except
 on R-devel, whose job may fail without failing the run when a dependency
-won't install there (check whether apa7 itself was reached). The full
+won't install there (check whether apa7 itself was reached). A suggested
+package that won't build on R-devel is skipped there with `skip-packages`
+in the matrix (rstanarm, since 2026-12-21), so the job still checks apa7. The full
 local `R CMD check --as-cran`, win-builder, and R-hub run before a CRAN
 submission. `easystats-dev.yaml` checks the development versions of the
 easystats packages weekly; its failures warn of changes to come, not of

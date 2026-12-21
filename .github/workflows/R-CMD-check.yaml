@@ -19,9 +19,8 @@ jobs:
 
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
 
-    # R-devel can break dependencies apa7 doesn't control (e.g., rstanarm
-    # fails to compile), so a failed devel job shows as failed but doesn't
-    # fail the run
+    # R-devel can break dependencies apa7 doesn't control, so a failed devel
+    # job shows as failed but doesn't fail the run
     continue-on-error: ${{ matrix.config.r == 'devel' }}
 
     # A newer push to the same branch cancels the run of the older one
@@ -35,7 +34,10 @@ jobs:
         config:
           - {os: macos-latest, r: 'release'}
           - {os: windows-latest, r: 'release'}
-          - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release'}
+          # rstanarm doesn't compile on R-devel (it failed after an hour of
+          # building in December 2026, so apa7 was never checked), so devel
+          # skips it; its tests are skipped when it isn't installed
+          - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release', skip-packages: ', rstanarm=?ignore'}
           - {os: ubuntu-latest, r: 'release'}
           - {os: ubuntu-latest, r: 'oldrel-1'}
 
@@ -44,6 +46,8 @@ jobs:
       R_KEEP_PKG_SOURCE: yes
       # Runs the tests that are skipped on CRAN, as devtools::check() does
       NOT_CRAN: true
+      # Suggested packages a job skips (skip-packages) may be missing
+      _R_CHECK_FORCE_SUGGESTS_: ${{ matrix.config.skip-packages == '' && 'true' || 'false' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +65,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          extra-packages: any::rcmdcheck${{ matrix.config.skip-packages }}
           needs: check
 
       # On Windows, the R session Quarto starts can't see the temporary
