@@ -472,7 +472,9 @@ it affects, `devtools::document()` and `run_examples()` for help pages,
 `quarto render` for articles), then the full `devtools::test()` before a
 commit that finishes a feature. After a push, GitHub Actions runs
 `R CMD check` with the CRAN versions of the dependencies on Linux, Windows,
-and macOS (`R-CMD-check.yaml`); a failure there is fixed next. The full
+and macOS (`R-CMD-check.yaml`); a failure there is fixed next, except
+on R-devel, whose job may fail without failing the run when a dependency
+won't install there (check whether apa7 itself was reached). The full
 local `R CMD check --as-cran`, win-builder, and R-hub run before a CRAN
 submission. `easystats-dev.yaml` checks the development versions of the
 easystats packages weekly; its failures warn of changes to come, not of
