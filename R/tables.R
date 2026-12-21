@@ -1213,7 +1213,7 @@ apa_flextable <- function(
 #'   `robustbase::lmrob`, `robustbase::glmrob`), linear with robust standard errors
 #'   (`estimatr::lm_robust`), survival (`survival::coxph`, including
 #'   penalized Cox models with frailties, `survival::survreg`, `rms::psm`),
-#'   conditional logistic (`survival::clogit`),
+#'   mixed-effects Cox (`coxme::coxme`), conditional logistic (`survival::clogit`),
 #'   rms (`rms::ols`, `rms::lrm`, `rms::orm`, refit as `lm`, `glm`, or
 #'   `ordinal::clm` models),
 #'   Tobit (`AER::tobit`, `censReg::censReg`, `VGAM::vglm` with the
@@ -1261,6 +1261,7 @@ apa_flextable <- function(
 #' | `zeroinfl`, `hurdle` | | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `coxph`, `clogit`, `survreg`, `psm` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \eqn{\chi^2}{chi^2} (Cox models: the first model against a model with no predictors) | *AIC* |
+#' | Mixed-effects Cox models (`coxme`) | | likelihood ratio \eqn{\chi^2}{chi^2} of the integrated partial likelihoods (the first model against a model with only the random effects) | *AIC* |
 #' | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `lmrob` | robust *R*^2^ and its change | robust Wald \eqn{\chi^2}{chi^2} | |
 #' | `glmrob` | | robust Wald \eqn{\chi^2}{chi^2} | |
@@ -2314,14 +2315,14 @@ apa_parameters.list <- function(
   record <- add_rms_note_sentences(record, fit)
   # The test rows are defined, and their stars explained
   if (show_performance && performance_layout == "rows" && !is.null(row_defaults$test)) {
-    mixed <- all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm"))))
+    mixed <- all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "glmmTMB", "lme", "clmm", "coxme"))))
     record$abbreviations <- combine_abbreviations(
       record$abbreviations,
       test_row_definition(
         row_defaults$test,
         mixed,
         fixed_effects = all(purrr::map_lgl(fit, has_absorbed_fixed_effects)),
-        no_constant = all(purrr::map_lgl(fit, \(m) inherits(m, c("coxph", "svycoxph"))))
+        no_constant = all(purrr::map_lgl(fit, \(m) inherits(m, c("coxph", "svycoxph", "coxme"))))
       )
     )
     record$performance_starred <- TRUE
@@ -2535,7 +2536,7 @@ apa_performance.list <- function(
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
-#' Conditional logistic regressions (`survival::clogit`) and penalized Cox models (`coxph.penal`) are compared like Cox models, from their conditional or penalized partial likelihoods. Parametric survival models (`survival::survreg` and `rms::psm`) are compared like Cox models, and Tobit models (`AER::tobit`) by Nagelkerke's *R*^2^ and likelihood ratio tests. Generalized estimating equations (`geepack::geeglm` and `gee::gee`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`, or, for `gee` models, from the robust covariance matrix of the larger model). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009). Linear models with robust standard errors (`estimatr::lm_robust()`) are compared by *R*^2^ and its change and robust Wald *F* tests of the added coefficients, from each model's covariance matrix (with the number of clusters minus 1 as the denominator degrees of freedom when standard errors are clustered). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Panel regressions (`plm::plm()`) are compared by *R*^2^ (and the within *R*^2^ for fixed-effects models) and Wald *F* tests of the coefficients each model adds, from plm's ordinary covariance matrices, when they have the same estimator and effects (in lists given to [apa_parameters()], the tests use the covariance matrix that `vcov` gives). Models of a class that [apa_performance()] has no table for give an error.
+#' Conditional logistic regressions (`survival::clogit`) and penalized Cox models (`coxph.penal`) are compared like Cox models, from their conditional or penalized partial likelihoods. Mixed-effects Cox models (`coxme::coxme`) are compared by *AIC*, *BIC*, and likelihood ratio tests of their integrated partial likelihoods. Parametric survival models (`survival::survreg` and `rms::psm`) are compared like Cox models, and Tobit models (`AER::tobit`) by Nagelkerke's *R*^2^ and likelihood ratio tests. Generalized estimating equations (`geepack::geeglm` and `gee::gee`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`, or, for `gee` models, from the robust covariance matrix of the larger model). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009). Linear models with robust standard errors (`estimatr::lm_robust()`) are compared by *R*^2^ and its change and robust Wald *F* tests of the added coefficients, from each model's covariance matrix (with the number of clusters minus 1 as the denominator degrees of freedom when standard errors are clustered). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Panel regressions (`plm::plm()`) are compared by *R*^2^ (and the within *R*^2^ for fixed-effects models) and Wald *F* tests of the coefficients each model adds, from plm's ordinary covariance matrices, when they have the same estimator and effects (in lists given to [apa_parameters()], the tests use the covariance matrix that `vcov` gives). Models of a class that [apa_performance()] has no table for give an error.
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -2683,6 +2684,12 @@ apa_performance_comparison <- function(
     } else if (any(metrics == "all")) {
       metrics <- c("R2", "R2_adjusted", "ELPD", "ELPD_diff", "ELPD_diff_SE", "LOOIC", "WAIC", "RMSE", "Sigma")
     }
+  }
+  # Mixed-effects Cox models: AIC, BIC, and likelihood ratio tests of the
+  # integrated partial likelihoods
+  is_coxme <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "coxme")))
+  if (is_coxme && (is.null(metrics) || any(metrics == "all"))) {
+    metrics <- c("AIC", "BIC", "Chi2", "df", "p")
   }
   # Generalized least squares: AIC, BIC, and likelihood ratio tests
   is_gls <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gls")))
@@ -2843,6 +2850,12 @@ apa_performance_comparison <- function(
       cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
     }
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "mira", .before = 1)
+  } else if (is_coxme) {
+    cp <- dplyr::bind_cols(
+      dplyr::bind_rows(purrr::map(models, coxme_fit_statistics)),
+      coxme_lr_tests(models)
+    )
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "coxme", .before = 1)
   } else if (is_glmrob) {
     cp <- lmrob_wald_tests(models)
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "glmrob", .before = 1)
@@ -3003,7 +3016,7 @@ apa_performance_comparison <- function(
     "wald"
   } else if (is_rlm || is_bayes || length(models) < 2) {
     NULL
-  } else if (is_gls || use_lrt) {
+  } else if (is_gls || is_coxme || use_lrt) {
     "chisq"
   } else {
     "F"

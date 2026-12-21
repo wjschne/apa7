@@ -61,3 +61,29 @@ test_that("effectsize's generalized eta squared intervals can still exclude the 
   excludes <- es$Eta2_generalized < es$CI_low | es$Eta2_generalized > es$CI_high
   expect_true(any(excludes))
 })
+
+test_that("insight's data of coxme models with nested clusters still warn", {
+  skip_on_cran()
+  skip_if_not_installed("coxme")
+  # Checked with insight 1.8.0. insight::get_data() evaluates the whole
+  # formula with model.frame(), so (1 | inst/sex) divides two factors.
+  # Workaround: muffle_coxme_nesting_warning() (R/coxme.R) muffles the
+  # warning around parameters::model_parameters().
+  fit <- local({
+    d <- survival::lung
+    d$sex <- factor(d$sex)
+    withr::with_package(
+      "survival",
+      coxme::coxme(survival::Surv(time, status) ~ age + (1 | inst / sex), data = d)
+    )
+  })
+  warnings <- character(0)
+  withCallingHandlers(
+    parameters::model_parameters(fit, effects = "fixed"),
+    warning = function(w) {
+      warnings <<- c(warnings, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_true(any(grepl("not meaningful for factors", warnings, fixed = TRUE)))
+})

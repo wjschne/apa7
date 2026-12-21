@@ -39,6 +39,7 @@ Bugs in easystats packages that apa7 works around. Each has a test in `tests/tes
 |---|---|---|---|
 | `parameters::n_factors(n, correlation_matrix = r)` fails inside the function ("argument is of length zero"), though parameters' own error message asks for that call | parameters 0.30.0, 0.32.0 | `apa_n_factors()` takes only data frames and `n_factors()` output | "parameters::n_factors() still fails with a correlation matrix" |
 | `modelbased::estimate_contrasts(comparison = "omnibus")` gives the wrong *df* (*F*(3, 42) for a three-level factor, where the ANOVA gives *F*(2, 42)) | modelbased 0.19.0, 0.20.0 | No joint or omnibus tests in `apa_contrasts()` and `apa_means()` (on hold, see Done for 0.3.0) | "modelbased's omnibus test still has the wrong df" |
+| `parameters::model_parameters()` of `coxme` models with nested clusters (e.g., `(1 | inst/sex)` with a factor `sex`) warns "'/' not meaningful for factors": `insight::get_data()` calls `model.frame()` on the whole formula, which divides the factors | insight 1.8.0 | `muffle_coxme_nesting_warning()` (R/coxme.R) muffles that warning around the calls to `model_parameters()` | "insight's data of coxme models with nested clusters still warn" |
 | `effectsize::eta_squared(generalized = TRUE)` gives two-sided intervals that exclude the estimate ([0, 0] for estimates above 0 in mixed designs) | effectsize 1.0.3 (first seen before 0.3.0) | `drop_generalized_ci()` leaves out the CI of generalized *&eta;*^2^, with a warning | "effectsize's generalized eta squared intervals can still exclude the estimate" |
 
 ## Models supported by parameters
@@ -91,7 +92,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `coeftest`
 - [ ] `complmrob`
 - [ ] `confusionMatrix`
-- [ ] `coxme`
+- [x] `coxme`: `apa_parameters()`, `apa_performance()`, lists and `apa_performance_comparison()` (done 2026-12-21: hazard ratios, random-effect *SD*s and *r*s as for lme4, cases, events, and clusters in the note; AIC, BIC, and likelihood ratio tests from the integrated partial likelihood)
 - [x] `coxph`: `apa_parameters()`, `apa_performance()`
 - [x] `coxph.penal` (done 2026-12-21: frailty and ridge terms, with the frailty's variance and Wald test in the note; `pspline()` terms give an error)
 - [ ] `coxph_weightit`

@@ -379,6 +379,20 @@ cox_note_sentences <- function(fit) {
 #' @keywords internal
 #' @noRd
 survival_n_sentence <- function(fit) {
+  # coxme stores the events and then the cases
+  if (inherits(fit, "coxme")) {
+    clusters <- coxme_cluster_sizes(fit)
+    labels <- purrr::map_chr(names(clusters), \(g) cluster_label(g, the$variable_name_formatter))
+    return(n_sentence(
+      fit$n[[2]],
+      paste0(
+        events_text(fit$n[[1]]),
+        " (",
+        paste0(labels, ": ", format(clusters, big.mark = ",", trim = TRUE), " clusters", collapse = "; "),
+        ")"
+      )
+    ))
+  }
   if (inherits(fit, "clogit")) {
     return(n_sentence(fit$n, events_text(fit$nevent, "case")))
   }

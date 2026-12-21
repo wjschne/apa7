@@ -251,7 +251,9 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   `svycoxph`), Wald *F* of the added coefficients for `plm` (from the
   covariance matrix of `vcov`, with the number of clusters minus 1 as the
   denominator *df* when standard errors are clustered), the pooled Wald *F* (`mice::D1()`) for `mira` models,
-  likelihood ratio *&chi;*^2^ from models refit by ML for `gls`, and none
+  likelihood ratio *&chi;*^2^ from models refit by ML for `gls`, likelihood
+  ratio *&chi;*^2^ of the integrated partial likelihoods for `coxme` (whose
+  `logLik()` is the penalized likelihood), and none
   where nested tests are not valid (GAMs, `rlm`) or not used (Bayesian
   models, compared by ELPD and LOOIC instead). The stars go on this row,
   not on &Delta;*R*^2^, and there is no *p* row.

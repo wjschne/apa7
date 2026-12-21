@@ -20,6 +20,8 @@
 
 * `apa_parameters()` supports robust generalized linear models fit with `robustbase::glmrob()` (by its default method, Mallows quasi-likelihood estimation). They got the `glm` table before, with a warning and no note. The table is the same, with robust standard errors and exponentiated coefficients for logit and log links, and `apa_note()` names the estimator (Cantoni & Ronchetti, 2001), its Huber weights and tuning constant, the weights for the predictors, and the number of cases whose weights are below .10. The models have no likelihood, so `apa_performance()` gives an error instead of the *AIC* and pseudo-*R*^2^ that performance computes as if they were ordinary GLMs, and lists of them are compared with robust Wald tests (`robustbase::anova.glmrob()`). Models fit with the other methods (`"BY"`, `"WBY"`, `"MT"`) give an error.
 
+* `apa_parameters()` and `apa_performance()` support mixed-effects Cox models fit with `coxme::coxme()`, which gave an error before. Fixed effects are shown as for Cox models (hazard ratios, *HR*, by default), and random effects as for `lme4` models (standard deviations and correlations of the log hazard, by cluster, or with `random_scale = "variance"`, variances and covariances). `apa_note()` gives the numbers of cases, events, and clusters. *AIC* and *BIC* come from the integrated partial likelihood, and nested models are compared with likelihood ratio tests of it, in lists the first model against a model with only the random effects. coxme joins Suggests.
+
 * Parametric survival models fit with `rms::psm()` get the table of `survival::survreg()` models, without the warning they got before, and with the Log(scale) row they lacked.
 
 ## Robust tests in `apa_htest()`

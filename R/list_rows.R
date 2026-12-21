@@ -52,6 +52,11 @@ list_row_defaults <- function(models) {
   if (all_of_class("gls")) {
     return(list(fit = character(0), test = "chisq", extra = "AIC"))
   }
+  # Mixed-effects Cox models: likelihood ratio tests of the integrated
+  # partial likelihoods, and AIC
+  if (all_of_class("coxme")) {
+    return(list(fit = character(0), test = "chisq", extra = "AIC"))
+  }
   if (all_of_class(c("merMod", "glmmTMB", "lme", "clmm"))) {
     return(list(fit = c("R2", "R2_conditional"), test = "chisq", extra = "AIC"))
   }
@@ -194,6 +199,8 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
           # From the log-likelihoods of ML refits (REML likelihoods cannot
           # compare different fixed effects)
           t <- gls_lr_tests(models)
+        } else if (all(purrr::map_lgl(models, \(m) inherits(m, "coxme")))) {
+          t <- coxme_lr_tests(models)
         } else {
           t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
             do.call(
@@ -277,8 +284,9 @@ null_lrt <- function(null_fit, fit) {
   if (inherits(fit, "gls") && identical(fit$method, "REML")) {
     fit <- gls_refit(fit)
   }
-  ll1 <- stats::logLik(fit)
-  ll0 <- stats::logLik(null_fit)
+  loglik <- if (inherits(fit, "coxme")) coxme_loglik else stats::logLik
+  ll1 <- loglik(fit)
+  ll0 <- loglik(null_fit)
   chisq <- 2 * (as.numeric(ll1) - as.numeric(ll0))
   df <- attr(ll1, "df") - attr(ll0, "df")
   tibble::tibble(
@@ -400,6 +408,9 @@ stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid
 #' @keywords internal
 #' @noRd
 null_model <- function(fit) {
+  if (inherits(fit, "coxme")) {
+    return(coxme_null_model(fit))
+  }
   if (inherits(fit, "gls")) {
     # By maximum likelihood, with the same correlation and variance structures
     return(gls_refit(fit, model = stats::update(stats::formula(fit), . ~ 1)))
@@ -492,7 +503,8 @@ has_absorbed_fixed_effects <- function(m) {
 
 #' Note definition of the test rows
 #' @param no_constant whether the models have no constant (Cox models), so
-#'   that the first is tested against a model with no predictors
+#'   that the first is tested against a model with no predictors (or, for
+#'   mixed-effects Cox models, with only the random effects)
 #' @param first whether the first model is tested (against a model with only
 #'   a constant, or only the random or fixed effects), as in the rows of
 #'   `apa_parameters()` lists; `apa_performance_comparison()` does not test
@@ -502,6 +514,8 @@ has_absorbed_fixed_effects <- function(m) {
 test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, first = TRUE, no_constant = FALSE) {
   null_text <- if (!first) {
     NULL
+  } else if (no_constant && mixed) {
+    "for the first model, from a model with only the random effects"
   } else if (no_constant) {
     "for the first model, from a model with no predictors"
   } else if (mixed) {

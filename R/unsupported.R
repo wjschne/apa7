@@ -66,6 +66,7 @@ checked_model_classes <- list(
     clogit = "clogit",
     coxph = "coxph",
     coxph.penal = "coxph.penal",
+    coxme = "coxme",
     fixest = "fixest",
     fixest_multi = "fixest_multi",
     gam = c("gam", "bam"),
@@ -113,6 +114,8 @@ checked_model_classes <- list(
     # Conditional logistic and penalized Cox models: from the conditional or
     # penalized partial likelihood (AIC with the effective df)
     coxph = c("coxph", "clogit", "coxph.penal"),
+    # Mixed-effects Cox models: from the integrated partial likelihood
+    coxme = "coxme",
     fixest = "fixest",
     fixest_multi = "fixest_multi",
     gam = c("gam", "bam"),
