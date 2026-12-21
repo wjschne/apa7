@@ -25,6 +25,10 @@
 #'   comparisons, one of [stats::p.adjust.methods]. The default, `"hochberg"`,
 #'   is the method WRS2 uses. Use `"none"` for unadjusted *p*-values.
 #' @param ci confidence level of the intervals, default .95
+#' @param effect_size effect size of each pair. `NULL` (default) or
+#'   `"akp"`: the robust standardized difference *d*~R~ of Algina et al.
+#'   (2005), with a percentile bootstrap confidence interval. `"none"` for
+#'   no effect size.
 #' @inheritParams apa_htest
 #' @details
 #' For independent groups, each difference is the first group's trimmed mean
@@ -42,6 +46,16 @@
 #' Only the blocks observed once in every condition are used, as in
 #' `apa_htest(test = "rmanova")`.
 #'
+#' The effect size *d*~R~ (Algina et al., 2005) rescales a difference in
+#' trimmed means so that, for normal data, it estimates Cohen's *d*. For
+#' independent groups, it is the difference in trimmed means divided by the
+#' pooled winsorized standard deviation ([WRS2::akp.effect()], 200 bootstrap
+#' samples). For conditions in the same blocks, it is the trimmed mean of the
+#' differences divided by their winsorized standard deviation, as in
+#' [WRS2::dep.effect()] (1,000 bootstrap samples). Its intervals are
+#' percentile bootstrap intervals, not adjusted for multiple comparisons, so
+#' set a seed (e.g., `set.seed(1)`) for reproducible values.
+#'
 #' The *t* statistics and degrees of freedom, which WRS2 does not return, are
 #' computed with the formulas WRS2 uses. *p*-values are adjusted with
 #' [stats::p.adjust()] (WRS2 reports Hochberg's critical values for
@@ -49,6 +63,11 @@
 #' decisions are nearly the same). When the degrees of freedom differ across
 #' pairs, they are shown in a *df* column.
 #' @references
+#' Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
+#' Cohen's standardized mean difference effect size: A robust parameter and
+#' confidence interval in the two independent groups case. *Psychological
+#' Methods, 10*(3), 317--328. \doi{10.1037/1082-989X.10.3.317}
+#'
 #' Hochberg, Y. (1988). A sharper Bonferroni procedure for multiple tests of
 #' significance. *Biometrika, 75*(4), 800--802. \doi{10.1093/biomet/75.4.800}
 #'
@@ -67,6 +86,7 @@
 #'   d_tooth <- ToothGrowth
 #'   d_tooth$dose <- factor(d_tooth$dose, labels = c("Low", "Medium", "High"))
 #'   # Robust one-way analysis of variance, then pairwise comparisons
+#'   set.seed(1)
 #'   apa_htest(d_tooth, len ~ dose, test = "t1way")
 #'   apa_pairwise(d_tooth, len ~ dose)
 #'
@@ -94,6 +114,7 @@ apa_pairwise <- function(
   trim = 0.2,
   p_adjust = "hochberg",
   ci = 0.95,
+  effect_size = NULL,
   format_variable_names = TRUE,
   labels = NULL,
   starred = NA,
@@ -118,6 +139,10 @@ apa_pairwise <- function(
   }
   if (!is.character(p_adjust) || length(p_adjust) != 1 || !(p_adjust %in% stats::p.adjust.methods)) {
     cli::cli_abort("{.arg p_adjust} must be one of {.or {.val {stats::p.adjust.methods}}}.")
+  }
+  effect_size <- effect_size %||% "akp"
+  if (!is.character(effect_size) || length(effect_size) != 1 || !(effect_size %in% c("akp", "none"))) {
+    cli::cli_abort("{.arg effect_size} must be {.code NULL}, {.val akp}, or {.val none}.")
   }
   rlang::check_installed("WRS2", reason = "for robust comparisons of trimmed means.")
 
@@ -165,18 +190,20 @@ apa_pairwise <- function(
   }
 
   d_b <- if (is.null(block)) {
-    pairwise_yuen(y, data[[predictor]], groups, trim, ci)
+    pairwise_yuen(y, data[[predictor]], groups, trim, ci, effect_size)
   } else {
     complete <- htest_complete_blocks(
       y, data[[predictor]], data[[block]], groups, outcome, block,
       "Pairwise comparisons of conditions", user_call
     )
-    pairwise_yuen_blocks(complete, groups, trim, ci)
+    pairwise_yuen_blocks(complete, groups, trim, ci, effect_size)
   }
   d_b$p <- stats::p.adjust(d_b$p, method = p_adjust)
   pair <- d_b$pair
   d_b$pair <- NULL
   d_b <- tibble::add_column(d_b, Parameter = pair, .before = 1)
+  es <- d_b[intersect(c("AKP", "AKP_CI_low", "AKP_CI_high"), colnames(d_b))]
+  d_b <- d_b[setdiff(colnames(d_b), colnames(es))]
 
   cf <- column_formats
   if (is.null(cf$Estimate)) {
@@ -205,7 +232,8 @@ apa_pairwise <- function(
           predictor = name_formatter(predictor),
           block = if (!is.null(block)) name_formatter(block),
           trim = trim,
-          p_adjust = p_adjust
+          p_adjust = p_adjust,
+          effect_size = effect_size
         ),
         n_sentence(
           if (is.null(block)) sum(!is.na(y) & data[[predictor]] %in% groups) else length(unique(complete$block))
@@ -214,7 +242,49 @@ apa_pairwise <- function(
     )
   )
   colnames(tbl)[1] <- name_formatter(predictor)
+  if (effect_size == "akp") {
+    tbl <- add_pairwise_effect_sizes(tbl, es, ci, cf)
+  }
   labels_formatted(tbl)
+}
+
+#' Effect-size columns after the confidence interval of the difference, as
+#' in apa_contrasts(), with the symbol defined in the note
+#' @keywords internal
+#' @noRd
+add_pairwise_effect_sizes <- function(tbl, es, ci, column_formats) {
+  record <- attr(tbl, "apa_note", exact = TRUE)
+  akp <- column_formats$AKP
+  d_header <- akp@header
+  ci_header <- paste0(round(ci * 100), "% CI for ", d_header)
+  tbl[[d_header]] <- akp@formatter(es$AKP)
+  # A bootstrap sample whose winsorized differences do not vary (e.g., with
+  # few blocks) has an infinite effect size, and so may an interval limit
+  no_ci <- !is.finite(es$AKP_CI_low) | !is.finite(es$AKP_CI_high)
+  finite <- \(x) ifelse(no_ci, NA_real_, x)
+  tbl[[ci_header]] <- ci_md(
+    align_chr(finite(es$AKP_CI_low), accuracy = the$accuracy),
+    align_chr(finite(es$AKP_CI_high), accuracy = the$accuracy),
+    missing = no_ci
+  )
+  if (any(no_ci)) {
+    record$model_sentences <- append(
+      record$model_sentences,
+      paste0(
+        if (all(no_ci)) "The intervals of " else "Some intervals of ", d_header,
+        " are not shown because bootstrap samples whose winsorized differences did not vary gave infinite values (too few blocks for the trimming)."
+      ),
+      after = length(record$model_sentences) - 1
+    )
+  }
+  before <- grep("CI$", colnames(tbl), value = TRUE)[1]
+  tbl <- dplyr::relocate(tbl, dplyr::all_of(c(d_header, ci_header)), .after = dplyr::all_of(before))
+  record$abbreviations <- combine_abbreviations(
+    record$abbreviations,
+    stats::setNames(akp@abbreviation, d_header)
+  )
+  attr(tbl, "apa_note") <- record
+  tbl
 }
 
 # Yuen's comparisons ----
@@ -236,7 +306,7 @@ winsorized_var <- function(x, trim) {
 #'   `t`, `df_error`, and unadjusted `p`
 #' @keywords internal
 #' @noRd
-pairwise_yuen <- function(y, x, groups, trim, ci) {
+pairwise_yuen <- function(y, x, groups, trim, ci, effect_size = "none") {
   ok <- !is.na(y) & !is.na(x) & x %in% groups
   g <- factor(as.character(x[ok]), levels = as.character(groups))
   y <- y[ok]
@@ -270,6 +340,16 @@ pairwise_yuen <- function(y, x, groups, trim, ci) {
   out$CI <- ci
   out$CI_low <- unname(lc$comp[, "ci.lower"])
   out$CI_high <- unname(lc$comp[, "ci.upper"])
+  if (effect_size == "akp") {
+    es <- lapply(seq_len(ncol(pairs)), \(i) {
+      two <- groups[pairs[, i]]
+      keep <- g %in% two
+      d <- data.frame(y = y[keep], g = factor(as.character(g[keep]), levels = as.character(two)))
+      a <- WRS2::akp.effect(y ~ g, data = d, tr = trim, alpha = round(1 - ci, 10))
+      tibble::tibble(AKP = a$AKPeffect, AKP_CI_low = a$AKPci[1], AKP_CI_high = a$AKPci[2])
+    })
+    out <- dplyr::bind_cols(out, dplyr::bind_rows(es))
+  }
   out
 }
 
@@ -278,7 +358,7 @@ pairwise_yuen <- function(y, x, groups, trim, ci) {
 #' @param complete output of htest_complete_blocks()
 #' @keywords internal
 #' @noRd
-pairwise_yuen_blocks <- function(complete, groups, trim, ci) {
+pairwise_yuen_blocks <- function(complete, groups, trim, ci, effect_size = "none") {
   # Wide data, one column per condition, in the order of the groups
   ord <- order(complete$condition, complete$block)
   y <- complete$y[ord]
@@ -298,8 +378,12 @@ pairwise_yuen_blocks <- function(complete, groups, trim, ci) {
     est <- mean(dv, trim = trim)
     df <- n - 2 * floor(trim * n) - 1
     t <- est / se
+    akp <- if (effect_size == "akp") akp_dependent_ci(dv, trim, ci)
     tibble::tibble(
       pair = paste0(groups[j], " \u2212 ", groups[k]),
+      AKP = akp$estimate,
+      AKP_CI_low = akp$ci[1],
+      AKP_CI_high = akp$ci[2],
       Estimate = est,
       SE = se,
       t = t,
@@ -315,12 +399,40 @@ pairwise_yuen_blocks <- function(complete, groups, trim, ci) {
   out
 }
 
+#' AKP's robust standardized difference of paired data: the trimmed mean
+#' of the differences divided by their winsorized standard deviation,
+#' rescaled to estimate the standard deviation of normal data (WRS2's
+#' D.akp.effect(), which is not exported)
+#' @keywords internal
+#' @noRd
+akp_dependent <- function(dv, trim) {
+  rescale <- 1
+  if (trim > 0) {
+    # The variance of a standard normal winsorized at its trim quantiles
+    a <- stats::qnorm(trim)
+    b <- stats::qnorm(1 - trim)
+    inner <- (stats::pnorm(b) - b * stats::dnorm(b)) - (stats::pnorm(a) - a * stats::dnorm(a))
+    rescale <- sqrt(inner + 2 * a^2 * trim)
+  }
+  rescale * mean(dv, trim = trim) / sqrt(winsorized_var(dv, trim))
+}
+
+#' AKP's paired effect size with a percentile bootstrap interval (WRS2's
+#' D.akp.effect.ci(), 1,000 samples)
+#' @keywords internal
+#' @noRd
+akp_dependent_ci <- function(dv, trim, ci, nboot = 1000) {
+  boot <- sort(vapply(seq_len(nboot), \(i) akp_dependent(sample(dv, replace = TRUE), trim), numeric(1)))
+  low <- round(((1 - ci) / 2) * nboot)
+  list(estimate = akp_dependent(dv, trim), ci = c(boot[low + 1], boot[nboot - low]))
+}
+
 # Note sentences ----
 
 #' Note sentences of pairwise comparisons
 #' @keywords internal
 #' @noRd
-pairwise_note_sentences <- function(outcome, predictor, block, trim, p_adjust) {
+pairwise_note_sentences <- function(outcome, predictor, block, trim, p_adjust, effect_size = "none") {
   trimmed <- paste0(trim_text(trim), " trimmed")
   c(
     if (is.null(block)) {
@@ -349,6 +461,18 @@ pairwise_note_sentences <- function(outcome, predictor, block, trim, p_adjust) {
           ", using the levels of ", block, " observed in every condition."
         ),
         "Confidence intervals are Bonferroni-adjusted for the number of pairs."
+      )
+    },
+    if (effect_size == "akp") {
+      paste0(
+        "*d*~R~ is the robust standardized difference of ",
+        cite("alginaAlternativeCohensStandardized2005", narrative = TRUE),
+        if (is.null(block)) {
+          ": the difference in trimmed means divided by the pooled winsorized standard deviation"
+        } else {
+          ": the trimmed mean of the differences divided by their winsorized standard deviation"
+        },
+        ", rescaled to estimate Cohen's *d* for normal data, with a percentile bootstrap confidence interval that is not adjusted for multiple comparisons."
       )
     },
     if (p_adjust == "none") {

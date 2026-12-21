@@ -11,6 +11,7 @@ apa_pairwise(
   trim = 0.2,
   p_adjust = "hochberg",
   ci = 0.95,
+  effect_size = NULL,
   format_variable_names = TRUE,
   labels = NULL,
   starred = NA,
@@ -39,6 +40,11 @@ comparisons, one of \link[stats:p.adjust.methods]{stats::p.adjust.methods}. The 
 is the method WRS2 uses. Use \code{"none"} for unadjusted \emph{p}-values.}
 
 \item{ci}{confidence level of the intervals, default .95}
+
+\item{effect_size}{effect size of each pair. \code{NULL} (default) or
+\code{"akp"}: the robust standardized difference \emph{d}~R~ of Algina et al.
+(2005), with a percentile bootstrap confidence interval. \code{"none"} for
+no effect size.}
 
 \item{format_variable_names}{if \code{TRUE} (default), code-like variable
 names are formatted with the \code{Parameter} column format (e.g.,
@@ -88,6 +94,16 @@ those of \code{\link[WRS2:rmmcp]{WRS2::rmmcp()}}, Bonferroni-adjusted for the nu
 Only the blocks observed once in every condition are used, as in
 \code{apa_htest(test = "rmanova")}.
 
+The effect size \emph{d}~R~ (Algina et al., 2005) rescales a difference in
+trimmed means so that, for normal data, it estimates Cohen's \emph{d}. For
+independent groups, it is the difference in trimmed means divided by the
+pooled winsorized standard deviation (\code{\link[WRS2:akp.effect]{WRS2::akp.effect()}}, 200 bootstrap
+samples). For conditions in the same blocks, it is the trimmed mean of the
+differences divided by their winsorized standard deviation, as in
+\code{\link[WRS2:dep.effect]{WRS2::dep.effect()}} (1,000 bootstrap samples). Its intervals are
+percentile bootstrap intervals, not adjusted for multiple comparisons, so
+set a seed (e.g., \code{set.seed(1)}) for reproducible values.
+
 The \emph{t} statistics and degrees of freedom, which WRS2 does not return, are
 computed with the formulas WRS2 uses. \emph{p}-values are adjusted with
 \code{\link[stats:p.adjust]{stats::p.adjust()}} (WRS2 reports Hochberg's critical values for
@@ -101,6 +117,7 @@ if (requireNamespace("WRS2", quietly = TRUE)) {
   d_tooth <- ToothGrowth
   d_tooth$dose <- factor(d_tooth$dose, labels = c("Low", "Medium", "High"))
   # Robust one-way analysis of variance, then pairwise comparisons
+  set.seed(1)
   apa_htest(d_tooth, len ~ dose, test = "t1way")
   apa_pairwise(d_tooth, len ~ dose)
 
@@ -123,6 +140,11 @@ if (requireNamespace("WRS2", quietly = TRUE)) {
 }
 }
 \references{
+Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
+Cohen's standardized mean difference effect size: A robust parameter and
+confidence interval in the two independent groups case. \emph{Psychological
+Methods, 10}(3), 317--328. \doi{10.1037/1082-989X.10.3.317}
+
 Hochberg, Y. (1988). A sharper Bonferroni procedure for multiple tests of
 significance. \emph{Biometrika, 75}(4), 800--802. \doi{10.1093/biomet/75.4.800}
 

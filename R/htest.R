@@ -1486,7 +1486,7 @@ htest_yuen <- function(y, x, groups, name, trim, effect_size, ci, ..., call = rl
     row$CI_low <- es$CI[1]
     row$CI_high <- es$CI[2]
   } else if (effect_size == "akp") {
-    es <- WRS2::akp.effect(y ~ g, data = d, tr = trim, alpha = 1 - ci)
+    es <- WRS2::akp.effect(y ~ g, data = d, tr = trim, alpha = round(1 - ci, 10))
     row$AKP <- es$AKPeffect
     row$CI_low <- es$AKPci[1]
     row$CI_high <- es$AKPci[2]
