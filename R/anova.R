@@ -27,6 +27,13 @@
 #' @details
 #' For repeated-measures models fit with `aov(y ~ a * b + Error(id / b))`, each error stratum is introduced by a heading row ("Between subjects" or "Within subjects"), and each stratum's error term follows its effects.
 #'
+#' The note gives the sample size (*N*). For repeated-measures and mixed
+#' models, it gives the number of observations and of subjects or clusters
+#' (e.g., "*N* = 48 observations (Id: 16 clusters)."; afex ANOVAs count each
+#' subject's mean in each cell of the within-subjects design). ANOVA tables
+#' passed directly (from `anova()` or `car::Anova()`) have no data, so their
+#' notes give no *N*.
+#'
 #' Model comparisons (e.g., `anova(m1, m2)`) are not ANOVA source tables. Use [apa_performance_comparison()] for them.
 #'
 #' @references
@@ -157,7 +164,7 @@ apa_anova.lm <- function(
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
-    note = list(ss_type = type),
+    note = list(ss_type = type, n = model_n_sentence(fit)),
     ...
   )
 }
@@ -206,7 +213,7 @@ apa_anova.aovlist <- function(
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
-    note = list(ss_type = 1L),
+    note = list(ss_type = 1L, n = aovlist_n_sentence(fit)),
     ...
   )
 }
@@ -436,7 +443,8 @@ apa_anova.afex_aov <- function(
     corrected_factors = afex_corrected_factors(
       fit,
       column_formats$Parameter@formatter
-    )
+    ),
+    n = afex_n_sentence(fit)
   )
 
   as_apa7_tbl(d_new)
@@ -508,7 +516,8 @@ apa_anova.merMod <- function(
     bolded = bolded,
     column_formats = column_formats,
     ss_type = type,
-    df_method = mixed_df_method(tab)
+    df_method = mixed_df_method(tab),
+    n = model_n_sentence(fit)
   )
 }
 
@@ -582,7 +591,8 @@ apa_anova.mixed <- function(
       bolded = bolded,
       column_formats = column_formats,
       ss_type = ss_type,
-      df_method = if (method == "S") "satterthwaite" else "kenward"
+      df_method = if (method == "S") "satterthwaite" else "kenward",
+      n = mixed_n_sentence(fit)
     ))
   }
 
@@ -602,7 +612,8 @@ apa_anova.mixed <- function(
     bolded = bolded,
     column_formats = column_formats,
     ss_type = ss_type,
-    bootstrap = identical(method, "PB")
+    bootstrap = identical(method, "PB"),
+    n = mixed_n_sentence(fit)
   )
 }
 
@@ -617,7 +628,8 @@ mixed_lrt_table <- function(
   bolded,
   column_formats,
   ss_type,
-  bootstrap = FALSE
+  bootstrap = FALSE,
+  n = NULL
 ) {
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -666,7 +678,8 @@ mixed_lrt_table <- function(
     abbreviations = attr(d_new, "apa_note", exact = TRUE)$abbreviations,
     starred = anova_marked(starred, anova_parameters),
     bolded = anova_marked(bolded, anova_parameters),
-    model_sentences = paste0(test_sentence, ".")
+    model_sentences = paste0(test_sentence, "."),
+    n = n
   )
 
   as_apa7_tbl(d_new)
@@ -819,6 +832,7 @@ apa_anova_mixed <- function(
   df_method = NA,
   mixed = TRUE,
   model_sentences = NULL,
+  n = NULL,
   call = rlang::caller_env()
 ) {
   if (is.null(column_formats)) {
@@ -921,10 +935,87 @@ apa_anova_mixed <- function(
     mixed = mixed,
     df_method = df_method,
     effect_size_header = if (is.na(es_col)) NULL else column_formats[[es_col]]@header,
-    model_sentences = model_sentences
+    model_sentences = model_sentences,
+    n = n
   )
 
   as_apa7_tbl(d_new)
+}
+
+# Sample sizes of ANOVA notes ----
+
+#' The *N* sentence of a repeated-measures design: "*N* = 16." when each
+#' subject has one observation, otherwise "*N* = 48 observations (Id: 16
+#' clusters)." as for mixed models (NOTE-6)
+#' @keywords internal
+#' @noRd
+repeated_n_sentence <- function(n_obs, n_ids, id) {
+  if (is.null(id) || is.na(n_ids) || n_obs <= n_ids) {
+    return(n_sentence(n_obs))
+  }
+  n_sentence(
+    n_obs,
+    paste0(
+      " observations (",
+      cluster_label(id, the$variable_name_formatter),
+      ": ",
+      format(n_ids, big.mark = ","),
+      " clusters)"
+    )
+  )
+}
+
+#' *N* of a repeated-measures `aov` model, from the degrees of freedom of its
+#' strata: all of them for the observations, and the subjects' stratum (the
+#' first one after the intercept) for the subjects
+#' @keywords internal
+#' @noRd
+aovlist_n_sentence <- function(fit) {
+  df <- vapply(
+    fit,
+    \(s) as.numeric(s$df.residual + sum(!is.na(s$coefficients))),
+    numeric(1)
+  )
+  strata <- setdiff(names(fit), "(Intercept)")
+  if (length(strata) == 0 || grepl(":", strata[1], fixed = TRUE) || strata[1] == "Within") {
+    return(n_sentence(sum(df[names(df) != "(Intercept)"]) + 1))
+  }
+  repeated_n_sentence(
+    n_obs = sum(df[names(df) != "(Intercept)"]) + 1,
+    n_ids = df[[strata[1]]] + 1,
+    id = strata[1]
+  )
+}
+
+#' *N* of an afex ANOVA: subjects, and the cells of the within-subjects
+#' design they give
+#' @keywords internal
+#' @noRd
+afex_n_sentence <- function(fit) {
+  n_ids <- NROW(fit$data$wide)
+  if (n_ids == 0) {
+    return(NULL)
+  }
+  if (length(attr(fit, "within")) == 0) {
+    return(n_sentence(n_ids))
+  }
+  # afex averages each subject's observations in each cell of the
+  # within-subjects design (idata has a row per cell)
+  repeated_n_sentence(n_ids * NROW(fit$data$idata), n_ids, attr(fit, "id"))
+}
+
+#' *N* of an afex mixed model, from its full model
+#' @keywords internal
+#' @noRd
+mixed_n_sentence <- function(fit) {
+  full <- fit$full_model
+  if (is.list(full) && !inherits(full, "merMod")) {
+    full <- full[[length(full)]]
+  }
+  if (!inherits(full, "merMod")) {
+    return(NULL)
+  }
+  model_n_sentence(full)
 }
 
 # Formatting ANOVA tables ----
@@ -1110,7 +1201,8 @@ apa_anova_table <- function(
     ss_type = if (is.null(note$ss_type)) NA else note$ss_type,
     abbreviations = abbreviations,
     starred = anova_marked(starred, anova_parameters),
-    bolded = anova_marked(bolded, anova_parameters)
+    bolded = anova_marked(bolded, anova_parameters),
+    n = note$n
   )
 
   as_apa7_tbl(d_new)

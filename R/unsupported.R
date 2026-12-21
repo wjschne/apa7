@@ -168,7 +168,7 @@ checked_model_classes <- list(
 #' @param method class of the method that holds the code (e.g., `"gam"`)
 #' @keywords internal
 #' @noRd
-check_model_class <- function(fit, generic, method) {
+check_model_class <- function(fit, generic, method, call = rlang::caller_env()) {
   checked <- checked_model_classes[[generic]][[method]] %||% method
   cls <- class(fit)[1]
   if (cls %in% checked) {
@@ -180,6 +180,7 @@ check_model_class <- function(fit, generic, method) {
       i = "They get the table for {.cls {method}} models, whose labels, tests, or note may not fit them. Check the table before reporting it.",
       i = "To ask for support, open an issue at {.url https://github.com/wjschne/apa7/issues}."
     ),
+    call = call,
     .frequency = "once",
     .frequency_id = paste("apa7_unchecked", generic, method, cls, sep = "_")
   )

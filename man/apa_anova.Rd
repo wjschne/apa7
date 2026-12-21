@@ -274,6 +274,13 @@ Makes an analysis of variance source table with sums of squares, degrees of free
 \details{
 For repeated-measures models fit with \code{aov(y ~ a * b + Error(id / b))}, each error stratum is introduced by a heading row ("Between subjects" or "Within subjects"), and each stratum's error term follows its effects.
 
+The note gives the sample size (\emph{N}). For repeated-measures and mixed
+models, it gives the number of observations and of subjects or clusters
+(e.g., "\emph{N} = 48 observations (Id: 16 clusters)."; afex ANOVAs count each
+subject's mean in each cell of the within-subjects design). ANOVA tables
+passed directly (from \code{anova()} or \code{car::Anova()}) have no data, so their
+notes give no \emph{N}.
+
 Model comparisons (e.g., \code{anova(m1, m2)}) are not ANOVA source tables. Use \code{\link[=apa_performance_comparison]{apa_performance_comparison()}} for them.
 
 For \code{afex} models (\code{afex::aov_car()}, \code{afex::aov_ez()}, \code{afex::aov_4()}), each effect has its own error term, so the table shows each effect's degrees of freedom (\emph{df}~effect~, \emph{df}~error~), mean squared error (\emph{MSE}), \emph{F}, \emph{p}, and effect size, as in \code{afex}'s own \code{nice()} tables. Degrees of freedom and \emph{p}-values reflect the sphericity correction set in \code{afex} (Greenhouse-Geisser by default), and generalized \eqn{\eta^2}{eta^2} is the default effect size, as in \code{afex}.

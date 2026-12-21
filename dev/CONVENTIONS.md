@@ -91,6 +91,13 @@ instrumental-variable model a table shows (`ivreg`, `fixest`). The
 first-stage regressions are of different outcomes (the instrumented
 predictors), so each goes under a heading row, as with `outcomes = "rows"`.
 
+`effect_size` values in `apa_htest()` are the names of the effectsize
+functions that compute them (`"cohens_d"`, `"cramers_v"`,
+`"eta_squared"`), because most of its effect sizes have no shorter name in
+apa7. `apa_anova()` and `apa_manova()` use `"eta"`, `"omega"`, and
+`"epsilon"`, and `apa_htest()` accepts these short names for one-way
+analyses of variance too.
+
 `ci` is a formal argument wherever apa7 computes the intervals itself
 (`rq`, `geeglm`, `lm_robust`, `svyolr`, `mira` and `mipo`, lavaan, and
 the table functions). Methods whose
@@ -191,7 +198,9 @@ and `"rule_above"` (rows that get a rule above them).
 **TAB-5: Every standard statistic has a column format.**
 A new statistic column gets an entry in `column_formats()` with a markdown
 header, a LaTeX header, a formatter, and, if the header is an
-abbreviation, an `abbreviation` that `apa_note()` defines.
+abbreviation, an `abbreviation` that `apa_note()` defines. Symbols (*OR*,
+*&eta;*^2^~H~) are abbreviations; statistics named for a person (Cohen's *g*,
+Cramér's *V*, Kendall's *W*) are not, so they have no `abbreviation`.
 
 **TAB-6: Model-specific design** (decided when the methods were built):
 
@@ -417,7 +426,11 @@ sentence names each model's, through `merge_n_sentences()`: "*N* = 2,963
 (Gender: Male) and 2,803 (Gender: Female)." or "*N* = 32 (Models 1 and 2)
 and 27 (Model 3)." *Why:* notes gave *N* in parentheses, joined to other
 sentences, or not at all; lists whose *N* differed gave no *N* or one
-sentence per model.
+sentence per model. Repeated-measures ANOVAs give their observations and
+subjects as mixed models do ("*N* = 48 observations (Id: 16
+clusters)."). Exception: ANOVA tables passed to `apa_anova()` directly
+(from `anova()` or `car::Anova()`) have no data, so their notes give no
+*N*.
 
 **NOTE-7: Comparison signs in notes have non-breaking spaces on both
 sides.** `apa_note()` passes its sentences through `nbsp_comparisons()`
@@ -494,9 +507,12 @@ committing `inst/WORDLIST`.
 `cli::cli_warn()`, and `cli::cli_inform()`), never `stop()`, `warning()`,
 `message()`, or their rlang equivalents. Name arguments with `{.arg}`,
 functions with `{.fn}`, classes with `{.cls}`, and values with `{.val}`, and
-put hints in `i =` bullets. A helper that raises a condition takes
-`call = rlang::caller_env()` and passes it on, so the condition names the
-function the user called. Missing packages are reported by
+put hints in `i =` bullets. A helper that raises an error or a warning
+takes `call = rlang::caller_env()` and passes it on, so the condition names
+the function the user called. Where `caller_env()` would be a closure
+(a helper called by `lapply()`, `vapply()`, or a lambda), pass the call
+explicitly, and use `lapply()` rather than `purrr::map()` where errors can
+happen, since purrr wraps them in an "In index" error. Missing packages are reported by
 `rlang::check_installed()`. *Checked.*
 
 **CODE-3:** Packages used unconditionally are in Imports; model packages
@@ -640,12 +656,12 @@ argument of the `lm_robust` method, ARG-2; the fixed-effects null model of
 `lm_robust` lists named in the note, TAB-7; `censReg` and `vglm` limits in
 `apa_supported_models()`, TAB-9; defaults stated in the help of
 `apa_anova()` and `apa_htest()`, DOC-1; missing tests of note sentences,
-TEST-1):
+TEST-1), and resolved the same day: 29 (`apa_htest()` also accepts `"eta"`,
+`"omega"`, and `"epsilon"`; its effectsize names recorded under ARG-2), 30
+(named statistics such as Kendall's *W* are not abbreviations, TAB-5), 31
+(*N* added to the notes of `apa_anova()`; ANOVA tables passed directly
+recorded as an exception under NOTE-6), 32 (CODE-2 covers warnings; every
+helper's errors and warnings pass `call`, which also fixed the errors of 20
+helpers the review had missed, and a test checks this), and 33 (the afex
+`mixed()` tests added).
 
-| # | Rule | Departure | Suggested resolution |
-|---|---|---|---|
-| 29 | ARG-2 | `apa_htest()` names the effect sizes of one-way analyses of variance `"eta_squared"`, `"omega_squared"`, and `"epsilon_squared"` (effectsize's function names, as its other choices are, e.g., `"cramers_v"`), while `apa_anova()` and `apa_manova()` use `"eta"`, `"omega"`, and `"epsilon"`. | Record as an exception under ARG-2 (`apa_htest()` names effect sizes by their effectsize functions), or have `apa_htest()` also accept the short names. |
-| 30 | TAB-5, NOTE-3 | Effect-size headers that name a statistic are defined inconsistently: Kendall's *W* has an `abbreviation` ("Kendall's coefficient of concordance", so the note repeats it), while Cohen's *g*, Cohen's *w*, and Cramér's *V* have none. Symbol headers (*&epsilon;*^2^~R~, *&eta;*^2^~H~, *OR*) are defined. | Define symbols only: drop Kendall's *W*'s abbreviation, and say in TAB-5 that named statistics are not abbreviations. |
-| 31 | NOTE-6 | `apa_anova()` notes give no *N* for any model (`aov`, `lm`, `merMod`, afex `mixed`, survey). | Add `n_sentence()` (with clusters for mixed models) to the ANOVA notes, or record ANOVA source tables as an exception; after the next release. |
-| 32 | CODE-2 | Most `cli::cli_warn()` calls in helpers (about 19 of 24, e.g., `null_loglik()` in `R/tobit.R`) take no `call`, so the warning names the helper. The rule's wording ("a helper that raises a condition") covers warnings. | Decide whether the rule covers warnings; if so, pass `call` in one commit. |
-| 33 | TEST-1 | afex `mixed()` tables: `method = "nested-KR"`, `labels` in likelihood ratio tables, and `column_formats` have no test. | Add the tests (each needs an afex fit; mark them `skip_on_cran()`). |

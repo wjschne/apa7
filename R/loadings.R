@@ -320,14 +320,14 @@ apa_factor_cor <- function(
 #'   and `rotation`
 #' @keywords internal
 #' @noRd
-fa_parts <- function(fit) {
+fa_parts <- function(fit, call = rlang::caller_env()) {
   if (inherits(fit, "lavaan")) {
-    return(lavaan_fa_parts(fit))
+    return(lavaan_fa_parts(fit, call = call))
   }
   if (inherits(fit, c("parameters_efa", "parameters_pca"))) {
     model <- attr(fit, "model")
     if (inherits(model, "psych")) {
-      return(fa_parts(model))
+      return(fa_parts(model, call = call))
     }
     if (inherits(model, "prcomp")) {
       n <- length(attr(fit, "loadings_columns"))
@@ -346,13 +346,15 @@ fa_parts <- function(fit) {
       ))
     }
     cli::cli_abort( # nocov start
-      "Cannot find the model behind {.arg fit} (a {.cls {class(model)}} object)."
+      "Cannot find the model behind {.arg fit} (a {.cls {class(model)}} object).",
+      call = call
     ) # nocov end
   }
 
   if (!(inherits(fit, "psych") && inherits(fit, c("fa", "principal")))) {
     cli::cli_abort(
-      "{.arg fit} must be a {.fn psych::fa}, {.fn psych::principal}, {.fn parameters::factor_analysis}, {.fn parameters::principal_components}, or {.pkg lavaan} object, not {.obj_type_friendly {fit}}."
+      "{.arg fit} must be a {.fn psych::fa}, {.fn psych::principal}, {.fn parameters::factor_analysis}, {.fn parameters::principal_components}, or {.pkg lavaan} object, not {.obj_type_friendly {fit}}.",
+      call = call
     )
   }
 
@@ -409,7 +411,7 @@ bold_padded <- function(x) {
 
 #' @keywords internal
 #' @noRd
-fa_factor_names <- function(factor_columns, factor_names = NULL, lavaan = FALSE, labels = NULL) {
+fa_factor_names <- function(factor_columns, factor_names = NULL, lavaan = FALSE, labels = NULL, call = rlang::caller_env()) {
   # The latent variables of lavaan models are named like other variables
   # (FMT-9); exploratory factors (e.g., PA1) keep their names
   defaults <- if (lavaan) display_names(factor_columns, labels) else factor_columns
@@ -420,7 +422,8 @@ fa_factor_names <- function(factor_columns, factor_names = NULL, lavaan = FALSE,
   if (is.null(names(factor_names))) {
     if (length(factor_names) != length(factor_columns)) {
       cli::cli_abort(
-        "{.arg factor_names} has {length(factor_names)} name{?s}, but the solution has {length(factor_columns)} factor{?s}."
+        "{.arg factor_names} has {length(factor_names)} name{?s}, but the solution has {length(factor_columns)} factor{?s}.",
+        call = call
       )
     }
     return(as.character(factor_names))
@@ -431,7 +434,7 @@ fa_factor_names <- function(factor_columns, factor_names = NULL, lavaan = FALSE,
     cli::cli_abort(c(
       "Unknown factor{?s} in {.arg factor_names}: {.val {unknown}}.",
       i = "The factors are {.val {factor_columns}}."
-    ))
+    ), call = call)
   }
 
   new_names <- defaults

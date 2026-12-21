@@ -312,11 +312,11 @@ apa_descriptives <- function(
 #' How each continuous variable is described
 #' @keywords internal
 #' @noRd
-descriptives_methods <- function(continuous, variables) {
+descriptives_methods <- function(continuous, variables, call = rlang::caller_env()) {
   allowed <- c("mean_sd", "median_iqr")
   bad <- setdiff(unname(continuous), allowed)
   if (length(bad) > 0) {
-    cli::cli_abort("{.arg continuous} must be {.or {.val {allowed}}}, not {.val {bad}}.")
+    cli::cli_abort("{.arg continuous} must be {.or {.val {allowed}}}, not {.val {bad}}.", call = call)
   }
   methods <- stats::setNames(rep("mean_sd", length(variables)), variables)
   if (is.null(names(continuous))) {
@@ -324,7 +324,7 @@ descriptives_methods <- function(continuous, variables) {
   } else {
     unknown <- setdiff(names(continuous), variables)
     if (length(unknown) > 0) {
-      cli::cli_abort("{.arg continuous} names unknown variables: {.val {unknown}}.")
+      cli::cli_abort("{.arg continuous} names unknown variables: {.val {unknown}}.", call = call)
     }
     methods[names(continuous)] <- continuous
   }
@@ -334,7 +334,7 @@ descriptives_methods <- function(continuous, variables) {
 #' p-value of a test of group differences
 #' @keywords internal
 #' @noRd
-descriptives_test <- function(x, g, method, categorical_test = "auto") {
+descriptives_test <- function(x, g, method, categorical_test = "auto", call = rlang::caller_env()) {
   ok <- !is.na(x) & !is.na(g)
   x <- x[ok]
   g <- droplevels(as.factor(g[ok]))
@@ -350,7 +350,7 @@ descriptives_test <- function(x, g, method, categorical_test = "auto") {
           cli::cli_warn(c(
             "Fisher's exact test could not be computed for a table with {nrow(tab)} rows and {ncol(tab)} columns, so its {.emph p}-value is missing.",
             i = "Use {.code test = \"chisq\"} for the chi-square test."
-          ))
+          ), call = call)
           NA_real_
         }
       )

@@ -11,21 +11,22 @@ htest_from_objects <- function(
   ci = 0.95,
   starred = NA,
   bolded = NA,
-  column_formats = NULL
+  column_formats = NULL,
+  call = rlang::caller_env()
 ) {
   tests <- if (inherits(x, "htest")) list(x) else x
-  kinds <- purrr::map_chr(tests, htest_kind)
+  kinds <- vapply(tests, htest_kind, character(1), call = call)
   if (length(unique(kinds)) > 1) {
     cli::cli_abort(c(
       "All tests in a table must be of the same kind.",
       i = "The tests include {.and {gsub('*', '', htest_kind_labels[unique(kinds)], fixed = TRUE)}}."
-    ))
+    ), call = call)
   }
   kind <- kinds[1]
   test <- sub("_.*", "", kind)
-  effect_size <- htest_object_effect_size(kind, effect_size)
+  effect_size <- htest_object_effect_size(kind, effect_size, call = call)
   if (!is.numeric(ci) || length(ci) != 1 || is.na(ci) || ci <= 0 || ci >= 1) {
-    cli::cli_abort("{.arg ci} must be a number between 0 and 1.")
+    cli::cli_abort("{.arg ci} must be a number between 0 and 1.", call = call)
   }
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -36,7 +37,7 @@ htest_from_objects <- function(
     named <- !is.na(names(tests)) & names(tests) != ""
     labels[named] <- unname(names(tests)[named])
   }
-  rows <- purrr::map(tests, \(h) htest_object_row(h, kind, effect_size, ci))
+  rows <- lapply(tests, \(h) htest_object_row(h, kind, effect_size, ci, call = call))
   d <- dplyr::bind_rows(rows)
   d <- tibble::add_column(d, Parameter = labels, .before = 1)
 
@@ -94,7 +95,7 @@ is_htest_list <- function(x) {
 #' The kind of test an htest object holds, from its method
 #' @keywords internal
 #' @noRd
-htest_kind <- function(x) {
+htest_kind <- function(x, call = rlang::caller_env()) {
   m <- x$method
   kind <- if (grepl("Paired t-test", m, fixed = TRUE)) {
     "t_paired"
@@ -137,7 +138,7 @@ htest_kind <- function(x) {
     cli::cli_abort(c(
       "{.fn apa_htest} does not support this test: {.val {trimws(m)}}.",
       i = "Supported tests are from {.fn stats::t.test}, {.fn stats::wilcox.test}, {.fn stats::cor.test}, {.fn stats::chisq.test}, {.fn stats::fisher.test}, {.fn stats::mcnemar.test}, {.fn stats::kruskal.test}, {.fn stats::friedman.test}, and {.fn stats::oneway.test}."
-    ))
+    ), call = call)
   }
   kind
 }
@@ -154,7 +155,7 @@ htest_kind <- function(x) {
 #' they have no effect size.
 #' @keywords internal
 #' @noRd
-htest_object_effect_size <- function(kind, effect_size) {
+htest_object_effect_size <- function(kind, effect_size, call = rlang::caller_env()) {
   allowed <- switch(
     kind,
     t_welch = ,
@@ -170,7 +171,7 @@ htest_object_effect_size <- function(kind, effect_size) {
     return(if (length(allowed) > 0) allowed[1] else "none")
   }
   if (!is.character(effect_size) || length(effect_size) != 1) {
-    cli::cli_abort("{.arg effect_size} must be a single string or {.code NULL}.")
+    cli::cli_abort("{.arg effect_size} must be a single string or {.code NULL}.", call = call)
   }
   if (effect_size == "none") {
     return("none")
@@ -178,12 +179,14 @@ htest_object_effect_size <- function(kind, effect_size) {
   kind_label <- gsub("*", "", htest_kind_labels[[kind]], fixed = TRUE)
   if (length(allowed) == 0) {
     cli::cli_abort(
-      "No effect size can be computed from the results of a {kind_label}. Use {.code effect_size = \"none\"}, or give {.fn apa_htest} the data."
+      "No effect size can be computed from the results of a {kind_label}. Use {.code effect_size = \"none\"}, or give {.fn apa_htest} the data.",
+      call = call
     )
   }
   if (!(effect_size %in% allowed)) {
     cli::cli_abort(
-      "For the results of a {kind_label}, {.arg effect_size} must be {.or {.val {c(allowed, 'none')}}}, not {.val {effect_size}}."
+      "For the results of a {kind_label}, {.arg effect_size} must be {.or {.val {c(allowed, 'none')}}}, not {.val {effect_size}}.",
+      call = call
     )
   }
   if (kind == "t_paired") "d_z" else effect_size
@@ -192,7 +195,7 @@ htest_object_effect_size <- function(kind, effect_size) {
 #' One row of a table of htest objects
 #' @keywords internal
 #' @noRd
-htest_object_row <- function(x, kind, effect_size, ci) {
+htest_object_row <- function(x, kind, effect_size, ci, call = rlang::caller_env()) {
   stat <- unname(x$statistic)
   df <- if (is.null(x$parameter)) NA_real_ else unname(x$parameter[1])
   row <- switch(
@@ -269,7 +272,8 @@ htest_object_row <- function(x, kind, effect_size, ci) {
       phi = {
         if (!all(dim(tab) == 2)) {
           cli::cli_abort(
-            "{.code effect_size = \"phi\"} needs 2 {cli::symbol$times} 2 tables. Use {.val cramers_v} instead."
+            "{.code effect_size = \"phi\"} needs 2 {cli::symbol$times} 2 tables. Use {.val cramers_v} instead.",
+            call = call
           )
         }
         htest_es(effectsize::phi, tab, adjust = FALSE, ci = ci)

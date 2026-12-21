@@ -177,7 +177,8 @@ bayes_parameters <- function(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = "sd",
-  ...
+  ...,
+  call = rlang::caller_env()
 ) {
   stop_without_p_values(starred, bolded, "Bayesian models")
   if (is.null(column_formats)) {
@@ -272,7 +273,8 @@ bayes_parameters <- function(
         fit,
         d_b = convergence,
         exponentiated = isTRUE(exponentiate) && "Exp_Coefficient" %in% predictor_parameters,
-        random_shown = is_mixed && random
+        random_shown = is_mixed && random,
+        call = call
       ),
       random_abbreviations = random_abbreviations
     )
@@ -531,7 +533,13 @@ bayes_model_kind <- function(fit) {
 #' @param random_shown whether the random effects are shown
 #' @keywords internal
 #' @noRd
-bayes_note_sentences <- function(fit, d_b, exponentiated = FALSE, random_shown = FALSE) {
+bayes_note_sentences <- function(
+  fit,
+  d_b,
+  exponentiated = FALSE,
+  random_shown = FALSE,
+  call = rlang::caller_env()
+) {
   pkg <- bayes_package(fit)
   algorithm <- tryCatch(insight::find_algorithm(fit), error = function(e) list())
   sampling <- if (length(algorithm$chains) == 1 && length(algorithm$iterations) == 1) {
@@ -577,7 +585,7 @@ bayes_note_sentences <- function(fit, d_b, exponentiated = FALSE, random_shown =
       cite("makowskiIndicesEffectExistence2019"),
       "."
     ),
-    bayes_convergence_sentence(d_b)
+    bayes_convergence_sentence(d_b, call = call)
   )
 
   if (isTRUE(insight::is_mixed_model(fit)) && !random_shown) {
@@ -666,7 +674,7 @@ bayes_brms_priors <- function(fit, d_b) {
 #' Whether the chains converged, as a sentence, with a warning if they did not
 #' @keywords internal
 #' @noRd
-bayes_convergence_sentence <- function(d_b) {
+bayes_convergence_sentence <- function(d_b, call = rlang::caller_env()) {
   rhat <- d_b$Rhat
   ess <- d_b$ESS_tail %||% d_b$ESS
   if (is.null(rhat) || all(is.na(rhat))) {
@@ -690,7 +698,7 @@ bayes_convergence_sentence <- function(d_b) {
   cli::cli_warn(c(
     "The chains may not have converged: {.val {problems}} {cli::qty(length(problems))}ha{?s/ve} R-hat > 1.01 or a tail effective sample size < 400.",
     i = "Run more iterations before reporting the estimates."
-  ))
+  ), call = call)
   paste0(
     "The chains may not have converged for ", and_list(problems),
     " (*R\u0302* > 1.01 or tail effective sample size < 400)."
@@ -708,7 +716,7 @@ bayes_convergence_sentence <- function(d_b) {
 #' @returns tibble with `ELPD_diff` and `ELPD_diff_SE`, one row per model
 #' @keywords internal
 #' @noRd
-bayes_elpd_differences <- function(models) {
+bayes_elpd_differences <- function(models, call = rlang::caller_env()) {
   rlang::check_installed("loo", reason = "for differences in ELPD.")
   # Pareto k diagnostics are summarized in one warning below
   loos <- lapply(models, \(m) suppressWarnings(loo::loo(m)))
@@ -718,7 +726,7 @@ bayes_elpd_differences <- function(models) {
     cli::cli_warn(c(
       "Some observations have Pareto {.var k} > 0.7, so the leave-one-out estimates of ELPD may be unreliable.",
       i = "See {.help loo::loo} (e.g., {.arg k_threshold}, or {.fn loo::kfold})."
-    ))
+    ), call = call)
   }
   compared <- as.data.frame(loo::loo_compare(loos))
   # loo 2.10 and later keep the models' names in a column

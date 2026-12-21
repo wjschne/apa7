@@ -88,7 +88,9 @@ or Cohen's \emph{w} (\code{"cohens_w"}), Fisher's exact tests can show
 \eqn{\phi}{phi} or the odds ratio (\code{"oddsratio"}, for 2 \eqn{\times}{x} 2
 tables, from \code{\link[effectsize:oddsratio]{effectsize::oddsratio()}}), one-way analyses of variance can show
 \eqn{\omega^2}{omega-squared} (\code{"omega_squared"}) or
-\eqn{\epsilon^2}{epsilon-squared} (\code{"epsilon_squared"}), and
+\eqn{\epsilon^2}{epsilon-squared} (\code{"epsilon_squared"}) (the short
+names of \code{\link[=apa_anova]{apa_anova()}}, \code{"eta"}, \code{"omega"}, and \code{"epsilon"}, also work),
+and
 Kruskal--Wallis tests can show rank \eqn{\eta^2}{eta-squared}
 (\code{"rank_eta_squared"}). Use \code{"none"} for no effect size. Correlation
 tests show the correlation itself.

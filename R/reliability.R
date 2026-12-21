@@ -147,14 +147,17 @@ apa_reliability <- function(
     cli::cli_abort("Each scale needs at least 2 items: {.val {too_short}} {?has/have} fewer.")
   }
 
-  results <- purrr::imap(scales, \(vars, name) {
+  # Errors name apa_reliability() (CODE-2); purrr would wrap them
+  user_call <- rlang::current_env()
+  results <- lapply(scales, \(vars) {
     reliability_scale(
       data[vars],
       reverse = intersect(reverse, vars),
       item_range = item_range,
       omega = omega,
       ci = ci,
-      score = score
+      score = score,
+      call = user_call
     )
   })
 
@@ -300,14 +303,14 @@ reliability_scales <- function(quo, data, call = rlang::caller_env()) {
 #' @param x data frame of the scale's items
 #' @keywords internal
 #' @noRd
-reliability_scale <- function(x, reverse = character(0), item_range = NULL, omega = TRUE, ci = 0.95, score = "mean") {
+reliability_scale <- function(x, reverse = character(0), item_range = NULL, omega = TRUE, ci = 0.95, score = "mean", call = rlang::caller_env()) {
   x <- as.data.frame(x)
   # Respondents who answered every item
   x <- x[stats::complete.cases(x), , drop = FALSE]
   n <- nrow(x)
   k <- ncol(x)
   if (n < 3) {
-    cli::cli_abort("A scale needs at least 3 respondents with complete responses, not {n}.")
+    cli::cli_abort("A scale needs at least 3 respondents with complete responses, not {n}.", call = call)
   }
 
   if (length(reverse) > 0) {

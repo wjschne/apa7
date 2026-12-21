@@ -229,11 +229,13 @@ anova_note_record <- function(
   mixed = FALSE,
   df_method = NA,
   effect_size_header = NULL,
-  model_sentences = NULL
+  model_sentences = NULL,
+  n = NULL
 ) {
   list(
     table = "anova",
     model_sentences = model_sentences,
+    n = n,
     ss_type = ss_type,
     correction = correction,
     corrected_factors = corrected_factors,
@@ -392,6 +394,9 @@ anova_note_sentences <- function(record) {
       )
     }
   }
+
+  # Sample size, after the sentences about the method (NOTE-6)
+  sentences <- c(sentences, record$n)
 
   # Abbreviations
   sentences <- c(sentences, abbreviation_sentence(record$abbreviations))
@@ -925,7 +930,7 @@ parameters_note_sentences <- function(record) {
 #' @returns note text, or NULL for no note
 #' @keywords internal
 #' @noRd
-note_text <- function(data, note) {
+note_text <- function(data, note, call = rlang::caller_env()) {
   if (is.null(note) || isFALSE(note)) {
     return(NULL)
   }
@@ -935,14 +940,15 @@ note_text <- function(data, note) {
         "{.code note = TRUE} needs a table made by {.fn apa_anova}, {.fn apa_htest}, {.fn apa_parameters}, {.fn apa_loadings}, {.fn apa_factor_cor}, {.fn apa_reliability}, {.fn apa_collinearity}, {.fn apa_publication_bias}, {.fn apa_subgroups}, {.fn apa_descriptives}, {.fn apa_chisq}, {.fn apa_cor}, {.fn apa_means}, {.fn apa_contrasts}, or {.fn apa_slopes}.",
         i = "The information for the note is stored in an attribute that some operations (e.g., {.fn dplyr::bind_rows} and joins) drop.",
         i = "To write your own note, pass it as text (e.g., {.code note = \"Data are from ...\"})."
-      ))
+      ), call = call)
     }
     text <- apa_note(data)
   } else if (is.character(note)) {
     text <- paste(note[!is.na(note)], collapse = " ")
   } else {
     cli::cli_abort(
-      "{.arg note} must be {.code TRUE}, {.code FALSE}, {.code NULL}, or a character string, not {.obj_type_friendly {note}}."
+      "{.arg note} must be {.code TRUE}, {.code FALSE}, {.code NULL}, or a character string, not {.obj_type_friendly {note}}.",
+      call = call
     )
   }
   if (length(text) == 0 || !nzchar(trimws(text))) {

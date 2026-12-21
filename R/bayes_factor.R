@@ -13,13 +13,13 @@ is_bayes_factor_input <- function(x) {
 #' @returns `"t"`, `"cor"`, `"proportion"`, or `"contingency"`
 #' @keywords internal
 #' @noRd
-bayes_factor_kind <- function(x) {
+bayes_factor_kind <- function(x, call = rlang::caller_env()) {
   if (length(x) != 1) {
     cli::cli_abort(c(
       "{.fn apa_htest} needs a BayesFactor result with one alternative model, not {length(x)}.",
       i = "Results of {.fn BayesFactor::anovaBF}, {.fn BayesFactor::regressionBF}, or {.fn BayesFactor::generalTestBF} compare several models.",
       i = "For Bayesian regression or ANOVA tables, fit the model with rstanarm or brms and use {.fn apa_parameters}."
-    ))
+    ), call = call)
   }
   numerator <- class(x@numerator[[1]])[1]
   kind <- switch(
@@ -36,7 +36,7 @@ bayes_factor_kind <- function(x) {
       "{.fn apa_htest} does not support BayesFactor results of class {.cls {numerator}}.",
       i = "It supports {.fn BayesFactor::ttestBF}, {.fn BayesFactor::correlationBF}, {.fn BayesFactor::proportionBF}, and {.fn BayesFactor::contingencyTableBF}.",
       i = "For Bayesian regression or ANOVA tables, fit the model with rstanarm or brms and use {.fn apa_parameters}."
-    ))
+    ), call = call)
   }
   kind
 }
@@ -47,7 +47,7 @@ bayes_factor_kind <- function(x) {
 #' @param data_label label of a single object (its expression)
 #' @keywords internal
 #' @noRd
-bayes_factor_table <- function(data, data_label, ci = 0.95, starred = NA, bolded = NA, column_formats = NULL) {
+bayes_factor_table <- function(data, data_label, ci = 0.95, starred = NA, bolded = NA, column_formats = NULL, call = rlang::caller_env()) {
   rlang::check_installed("BayesFactor", reason = "for tables of Bayes factor tests.")
   stop_without_p_values(starred, bolded, "Bayes factors")
   if (is.null(column_formats)) {
@@ -59,12 +59,12 @@ bayes_factor_table <- function(data, data_label, ci = 0.95, starred = NA, bolded
   tests <- purrr::map(tests, \(x) {
     if (length(x) == 2 && !is.null(x@numerator[[1]]@identifier$nullInterval)) x[1] else x
   })
-  kinds <- purrr::map_chr(tests, bayes_factor_kind)
+  kinds <- vapply(tests, bayes_factor_kind, character(1), call = call)
   if (length(unique(kinds)) > 1) {
     cli::cli_abort(c(
       "{.fn apa_htest} needs BayesFactor results of one kind, not {.val {unique(kinds)}}.",
       i = "Make a table for each kind of test."
-    ))
+    ), call = call)
   }
   kind <- kinds[1]
   labels <- if (inherits(data, "BFBayesFactor")) {
@@ -75,7 +75,7 @@ bayes_factor_table <- function(data, data_label, ci = 0.95, starred = NA, bolded
     paste("Test", seq_along(tests))
   }
 
-  rows <- purrr::map(tests, \(x) bayes_factor_row(x, kind, ci))
+  rows <- lapply(tests, \(x) bayes_factor_row(x, kind, ci, call = call))
   d_b <- dplyr::bind_rows(rows)
   d_b$Parameter <- labels
   d_b$CI <- ci
@@ -137,7 +137,7 @@ bayes_factor_effect <- function(kind) {
 #' Bayes factor
 #' @keywords internal
 #' @noRd
-bayes_factor_row <- function(x, kind, ci) {
+bayes_factor_row <- function(x, kind, ci, call = rlang::caller_env()) {
   bf <- BayesFactor::extractBF(x)$bf[1]
   if (kind == "contingency") {
     return(tibble::tibble(BF = bf))
@@ -148,7 +148,7 @@ bayes_factor_row <- function(x, kind, ci) {
   draws <- as.matrix(draws)
   column <- switch(kind, t = "delta", cor = "rho", proportion = "p")
   if (!(column %in% colnames(draws))) {
-    cli::cli_abort("The posterior of the BayesFactor result has no {.var {column}}.") # nocov
+    cli::cli_abort("The posterior of the BayesFactor result has no {.var {column}}.", call = call) # nocov
   }
   values <- as.numeric(draws[, column])
   interval <- bayestestR::eti(values, ci = ci)

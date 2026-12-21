@@ -863,15 +863,16 @@ lavaan_partial_label <- function(x) {
 #' are marked in `estimated` so that they are left blank.
 #' @keywords internal
 #' @noRd
-lavaan_fa_parts <- function(fit) {
+lavaan_fa_parts <- function(fit, call = rlang::caller_env()) {
   if (lavaan::lavInspect(fit, "ngroups") > 1) {
     cli::cli_abort(
-      "{.fn apa_loadings} and {.fn apa_factor_cor} do not yet support multiple-group lavaan models."
+      "{.fn apa_loadings} and {.fn apa_factor_cor} do not yet support multiple-group lavaan models.",
+      call = call
     )
   }
   std <- lavaan::lavInspect(fit, "std")
   if (is.null(std$lambda) || ncol(std$lambda) == 0) {
-    cli::cli_abort("{.arg fit} has no latent variables with indicators.")
+    cli::cli_abort("{.arg fit} has no latent variables with indicators.", call = call)
   }
   est <- lavaan::lavInspect(fit, "est")$lambda
   free <- lavaan::lavInspect(fit, "free")$lambda
@@ -932,13 +933,13 @@ lavaan_change_metrics <- c(
 #' @param models named list of lavaan models, from least to most constrained
 #' @keywords internal
 #' @noRd
-lavaan_performance_comparison <- function(models, metrics = NULL, column_formats = NULL) {
+lavaan_performance_comparison <- function(models, metrics = NULL, column_formats = NULL, call = rlang::caller_env()) {
   rlang::check_installed("lavaan", reason = "for lavaan models.")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
   if (length(models) < 2) {
-    cli::cli_abort("Comparing lavaan models needs at least two models.")
+    cli::cli_abort("Comparing lavaan models needs at least two models.", call = call)
   }
   if (is.null(metrics)) {
     metrics <- c(
@@ -955,7 +956,7 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
     cli::cli_abort(c(
       "Unknown metric{?s} for comparing lavaan models: {.val {unknown}}.",
       i = "Choose from {.val {c(lavaan_fit_metrics, lavaan_change_metrics)}}."
-    ))
+    ), call = call)
   }
   fit_metrics <- intersect(metrics, lavaan_fit_metrics)
   change_metrics <- intersect(metrics, lavaan_change_metrics)

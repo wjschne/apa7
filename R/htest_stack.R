@@ -92,13 +92,22 @@ htest_stack_effect_size <- function(effect_size, applies) {
 #' Stacked table of htest objects of different kinds
 #' @keywords internal
 #' @noRd
-htest_stack_objects <- function(tests, kinds, effect_size, ci, starred, bolded, column_formats) {
+htest_stack_objects <- function(
+  tests,
+  kinds,
+  effect_size,
+  ci,
+  starred,
+  bolded,
+  column_formats,
+  call = rlang::caller_env()
+) {
   old <- the$htest_keep_raw
   the$htest_keep_raw <- TRUE
   on.exit(the$htest_keep_raw <- old, add = TRUE)
 
   used <- logical(0)
-  blocks <- purrr::map(unique(kinds), \(k) {
+  blocks <- lapply(unique(kinds), \(k) {
     idx <- which(kinds == k)
     es <- htest_stack_effect_size(effect_size, \(e) htest_object_effect_size(k, e))
     used[[k]] <<- !is.null(es) && !identical(es, "none")
@@ -106,7 +115,8 @@ htest_stack_objects <- function(tests, kinds, effect_size, ci, starred, bolded, 
       tests[idx],
       effect_size = es,
       ci = ci,
-      column_formats = column_formats
+      column_formats = column_formats,
+      call = call
     )
     raw <- attr(tbl, "apa7_htest_raw", exact = TRUE)
     raw$order <- idx
@@ -152,9 +162,9 @@ htest_stack_formulas <- function(data, formulas, test, effect_size, args, call =
 
   used <- logical(0)
   offset <- 0
-  blocks <- purrr::map(seq_along(formulas), \(i) {
+  blocks <- lapply(seq_along(formulas), \(i) {
     f <- formulas[[i]]
-    paired <- length(f) == 3 && is.list(htest_outcomes(f[[2]]))
+    paired <- length(f) == 3 && is.list(htest_outcomes(f[[2]], call = call))
     es <- htest_stack_effect_size(effect_size, \(e) htest_effect_size(tests_each[i], e, paired))
     used[[as.character(i)]] <<- !is.null(es) && !identical(es, "none")
     tbl <- do.call(

@@ -257,7 +257,7 @@ tobit_parameters_table <- function(
 #' @param sigma residual standard deviation of the latent outcome
 #' @keywords internal
 #' @noRd
-tobit_performance_table <- function(fit, sigma, metrics, column_formats) {
+tobit_performance_table <- function(fit, sigma, metrics, column_formats, call = rlang::caller_env()) {
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -276,7 +276,7 @@ tobit_performance_table <- function(fit, sigma, metrics, column_formats) {
     BIC = -2 * ll + log(n) * k
   )
   if ("R2" %in% metrics) {
-    d$R2_Nagelkerke <- nagelkerke_r2(ll, null_loglik(fit), n)
+    d$R2_Nagelkerke <- nagelkerke_r2(ll, null_loglik(fit, call = call), n)
     if (is.na(d$R2_Nagelkerke)) {
       d$R2_Nagelkerke <- NULL
     }
@@ -300,7 +300,7 @@ nagelkerke_r2 <- function(loglik, null_loglik, n) {
 #' warning) when it cannot be refit
 #' @keywords internal
 #' @noRd
-null_loglik <- function(fit) {
+null_loglik <- function(fit, call = rlang::caller_env()) {
   # Evaluated where the model's formula was made, which is where its data
   # can be found (e.g., inside a function)
   null_fit <- tryCatch(
@@ -315,7 +315,7 @@ null_loglik <- function(fit) {
     cli::cli_warn(c(
       "{.emph R}^2 is left out: the model could not be refit with only a constant.",
       i = "Fit the model where its data can be found (e.g., with {.arg data} set to a data frame in the global environment)."
-    ))
+    ), call = call)
     return(NA_real_)
   }
   as.numeric(stats::logLik(null_fit))

@@ -107,7 +107,7 @@ test_that("apa_anova() gives likelihood ratio tests of afex::mixed()", {
   )
   expect_equal(
     note_text(result),
-    "Fixed effects are tested with Type III likelihood ratio tests."
+    "Fixed effects are tested with Type III likelihood ratio tests. *N* = 1,134 observations (Id: 63 clusters)."
   )
 
   # F stands for chi-squared in custom columns
@@ -123,6 +123,53 @@ test_that("apa_anova() gives likelihood ratio tests of afex::mixed()", {
 
   # No effect sizes without F tests
   expect_error(apa_anova(fit, effect_size = "eta"), "Effect sizes")
+})
+
+test_that("apa_anova() gives the F tests of afex::mixed() with nested-KR", {
+  skip_on_cran()
+  skip_if_not_installed("afex")
+  skip_if_not_installed("pbkrtest")
+  d <- mixed_data()
+  fit <- suppressMessages(afex::mixed(
+    response ~ instruction * inference + (1 | id),
+    data = d,
+    method = "nested-KR",
+    progress = FALSE
+  ))
+  result <- apa_anova(fit)
+  expect_equal(
+    colnames(result),
+    c("Effect", "*df*~effect~", "*df*~error~", "*F*", "*p*")
+  )
+  expect_equal(strip(result$`*F*`), sprintf("%.2f", fit$anova_table$F))
+  expect_match(note_text(result), "Kenward–Roger approximations", fixed = TRUE)
+})
+
+test_that("labels and column_formats apply to afex::mixed() tables (TEST-1)", {
+  skip_on_cran()
+  skip_if_not_installed("afex")
+  d <- mixed_data()
+  fit <- suppressMessages(afex::mixed(
+    response ~ instruction * inference + (1 | id),
+    data = d,
+    method = "LRT",
+    progress = FALSE
+  ))
+  # Labels in likelihood ratio tables
+  result <- apa_anova(fit, labels = c(instruction = "Instruction type"))
+  expect_equal(result$Effect[3], "Instruction type × Inference")
+
+  # Custom column formats, in F tables and likelihood ratio tables
+  cf <- column_formats()
+  cf$p@header <- "*p*-value"
+  expect_true("*p*-value" %in% colnames(apa_anova(fit, column_formats = cf)))
+  fit_s <- suppressMessages(afex::mixed(
+    response ~ instruction * inference + (1 | id),
+    data = d,
+    method = "S",
+    progress = FALSE
+  ))
+  expect_true("*p*-value" %in% colnames(apa_anova(fit_s, column_formats = cf)))
 })
 
 test_that("apa_anova() gives likelihood ratio tests of generalized afex::mixed() models", {

@@ -199,10 +199,10 @@ apa7_bib_entries <- function() {
 #'   "Egger et al., 1997" (for use inside parentheses)
 #' @keywords internal
 #' @noRd
-citation_text <- function(key, narrative = FALSE) {
+citation_text <- function(key, narrative = FALSE, call = rlang::caller_env()) {
   entry <- apa7_bib_entries()[[key]]
   if (is.null(entry)) {
-    cli::cli_abort("Unknown citation key {.val {key}}.", .internal = TRUE) # nocov
+    cli::cli_abort("Unknown citation key {.val {key}}.", .internal = TRUE, call = call) # nocov
   }
   a <- entry$authors
   names <- if (length(a) == 1) {
@@ -313,7 +313,7 @@ quarto_bib_files <- function(input_dir) {
 #' @param citations `"auto"`, `"keys"`, or `"text"`
 #' @keywords internal
 #' @noRd
-resolve_citations <- function(sentences, citations = "auto") {
+resolve_citations <- function(sentences, citations = "auto", call = rlang::caller_env()) {
   pattern <- "<<(cite|citet):([^>]+)>>"
   if (!any(grepl(pattern, sentences))) {
     return(sentences)
@@ -337,9 +337,9 @@ resolve_citations <- function(sentences, citations = "auto") {
         }
       } else {
         if (narrative) {
-          paste(vapply(keys, citation_text, "", narrative = TRUE), collapse = ", ")
+          paste(vapply(keys, citation_text, "", narrative = TRUE, call = call), collapse = ", ")
         } else {
-          paste0("(", paste(vapply(keys, citation_text, ""), collapse = "; "), ")")
+          paste0("(", paste(vapply(keys, citation_text, "", call = call), collapse = "; "), ")")
         }
       }
       s <- sub(m[1], replacement, s, fixed = TRUE)

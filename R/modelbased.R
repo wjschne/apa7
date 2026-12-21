@@ -253,7 +253,7 @@ apa_slopes <- function(
 #' and below it
 #' @keywords internal
 #' @noRd
-modelbased_call <- function(x, fun, variable_args, ...) {
+modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env()) {
   args <- rlang::enquos(...)
   # Variable arguments that were given
   variable_args <- Filter(\(q) !rlang::quo_is_null(q), variable_args)
@@ -262,10 +262,11 @@ modelbased_call <- function(x, fun, variable_args, ...) {
     # variable names cannot be found without the model's data
     if ((length(args) > 0 || length(variable_args) > 0) && inherits(x, fun)) {
       cli::cli_warn(
-        "Arguments in {.arg ...} are ignored because {.arg fit} is already output of {.fn modelbased::{fun}}."
+        "Arguments in {.arg ...} are ignored because {.arg fit} is already output of {.fn modelbased::{fun}}.",
+        call = call
       )
     }
-    return(modelbased_estimates(x, fun))
+    return(modelbased_estimates(x, fun, call = call))
   }
   data <- tryCatch(
     insight::get_data(x, verbose = FALSE),
@@ -286,14 +287,14 @@ modelbased_call <- function(x, fun, variable_args, ...) {
   # marginaleffects computes wrong standard errors (0 or NA) when variable
   # names are not syntactic (e.g., `Partner Status`), so the model is refit
   # with syntactic names, and the original names are restored in the table
-  renamed <- modelbased_syntactic_model(x, data)
+  renamed <- modelbased_syntactic_model(x, data, call = call)
   if (!is.null(renamed)) {
     x <- renamed$model
     for (arg in intersect(c("by", "contrast", "trend"), names(values))) {
       values[[arg]] <- modelbased_rename_specs(values[[arg]], renamed$names)
     }
   }
-  out <- do.call(modelbased_estimates, c(list(x, fun), values))
+  out <- do.call(modelbased_estimates, c(list(x, fun), values, list(call = call)))
   if (!is.null(renamed)) {
     # Syntactic names, named by the original names
     attr(out, "apa7_original_names") <- stats::setNames(names(renamed$names), renamed$names)
@@ -310,7 +311,7 @@ modelbased_call <- function(x, fun, variable_args, ...) {
 #'   `names`, the syntactic names named by the original names
 #' @keywords internal
 #' @noRd
-modelbased_syntactic_model <- function(model, data) {
+modelbased_syntactic_model <- function(model, data, call = rlang::caller_env()) {
   if (is.null(data)) {
     return(NULL)
   }
@@ -341,7 +342,7 @@ modelbased_syntactic_model <- function(model, data) {
       "Variable names that are not syntactic ({.val {bad}}) can make standard errors, tests, and confidence intervals wrong, and the model could not be refit with syntactic names.",
       "i" = "Rename the variables (e.g., {.code {make.names(bad[1])}}) and fit the model again.",
       if (!is.null(reason)) c("x" = reason)
-    ))
+    ), call = call)
     NULL
   }
 
@@ -529,11 +530,12 @@ modelbased_variable_names <- function(q, variables) {
 #' @param fun name of the modelbased function (also its output class)
 #' @keywords internal
 #' @noRd
-modelbased_estimates <- function(x, fun, ...) {
+modelbased_estimates <- function(x, fun, ..., call = rlang::caller_env()) {
   if (inherits(x, fun)) {
     if (...length() > 0) {
       cli::cli_warn(
-        "Arguments in {.arg ...} are ignored because {.arg fit} is already output of {.fn modelbased::{fun}}."
+        "Arguments in {.arg ...} are ignored because {.arg fit} is already output of {.fn modelbased::{fun}}.",
+        call = call
       )
     }
     return(x)
@@ -546,12 +548,14 @@ modelbased_estimates <- function(x, fun, ...) {
   other <- intersect(names(functions), class(x))
   if (length(other) > 0) {
     cli::cli_abort(
-      "{.arg fit} is output of {.fn modelbased::{other[1]}}. Use {.fn {functions[[other[1]]]}} instead."
+      "{.arg fit} is output of {.fn modelbased::{other[1]}}. Use {.fn {functions[[other[1]]]}} instead.",
+      call = call
     )
   }
   if (is.data.frame(x)) {
     cli::cli_abort(
-      "{.arg fit} must be a model or output of {.fn modelbased::{fun}}, not a plain data frame."
+      "{.arg fit} must be a model or output of {.fn modelbased::{fun}}, not a plain data frame.",
+      call = call
     )
   }
   rlang::check_installed(
@@ -710,7 +714,8 @@ modelbased_table <- function(
   format_variable_names = TRUE,
   effect_size = FALSE,
   sd = NULL,
-  johnson_neyman = FALSE
+  johnson_neyman = FALSE,
+  call = rlang::caller_env()
 ) {
   d <- as.data.frame(x)
   a <- attributes(x)
@@ -719,7 +724,7 @@ modelbased_table <- function(
     isTRUE(info$is_bayesian) ||
       any(c("pd", "ROPE_Percentage", "BF") %in% colnames(d))
   ) {
-    cli::cli_abort("Estimates from Bayesian models are not yet supported.")
+    cli::cli_abort("Estimates from Bayesian models are not yet supported.", call = call)
   }
 
   # Original names of variables that were renamed to refit the model
@@ -741,7 +746,7 @@ modelbased_table <- function(
     colnames(d)
   )[1]
   if (is.na(coef_col)) {
-    cli::cli_abort("Cannot find the estimates in {.arg fit}.") # nocov
+    cli::cli_abort("Cannot find the estimates in {.arg fit}.", call = call) # nocov
   }
   focal <- intersect(a$focal_terms, colnames(d))
   # Labels of a variable's levels, naming shortcut values (e.g., "+1*SD*")
@@ -760,7 +765,7 @@ modelbased_table <- function(
 
   if (kind == "means") {
     if (length(focal) == 0) {
-      cli::cli_abort("Cannot find the focal variables of the means in {.arg fit}.") # nocov
+      cli::cli_abort("Cannot find the focal variables of the means in {.arg fit}.", call = call) # nocov
     }
     row_var <- focal[length(focal)]
     heading_vars <- focal[-length(focal)]

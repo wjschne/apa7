@@ -1365,9 +1365,10 @@ apa_format_columns <- function(
 #' @param old,new old and new argument names
 #' @param fn function name
 #' @noRd
-warn_renamed_arg <- function(old, new, fn) {
+warn_renamed_arg <- function(old, new, fn, call = rlang::caller_env()) {
   cli::cli_warn(
     "The {.arg {old}} argument of {.fn {fn}} is deprecated. Use {.arg {new}} instead.",
+    call = call,
     .frequency = "regularly",
     .frequency_id = paste0("apa7_", fn, "_", old)
   )
@@ -2785,8 +2786,7 @@ the$columns <- list(
     name = "Kendalls_W",
     header = "Kendall's *W*",
     latex = "Kendall's $W$",
-    formatter = the$trim_leading_zero,
-    abbreviation = "Kendall's coefficient of concordance"
+    formatter = the$trim_leading_zero
   ),
   h2 = column_format(
     name = "h2",

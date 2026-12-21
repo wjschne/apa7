@@ -53,6 +53,19 @@ test_that("one-way analyses of variance with equal variances give the exact eta 
   expect_equal(as_num(omega$`*&omega;*^2^`), round(es_omega$Omega2_partial, 2))
   epsilon <- apa_htest(d_groups, len ~ dose, test = "oneway", effect_size = "epsilon_squared")
   expect_true("*&epsilon;*^2^" %in% colnames(epsilon))
+  # The short names of apa_anova() work too
+  expect_identical(
+    apa_htest(d_groups, len ~ dose, test = "oneway", var_equal = TRUE, effect_size = "omega"),
+    omega
+  )
+  expect_identical(apa_htest(d_groups, len ~ dose, test = "oneway", effect_size = "epsilon"), epsilon)
+  expect_error(
+    apa_htest(d_groups, len ~ dose, test = "kruskal", effect_size = "eta"),
+    class = "rlang_error",
+    regexp = "rank_epsilon_squared"
+  )
+  err <- rlang::catch_cnd(apa_htest(d_groups, len ~ dose, test = "oneway", effect_size = "d"))
+  expect_identical(rlang::call_name(err$call), "apa_htest")
   none <- apa_htest(d_groups, len ~ dose, test = "oneway", effect_size = "none", descriptives = FALSE)
   expect_equal(colnames(none), c("Variable", "*F*", "*df*~1~", "*df*~2~", "*p*"))
 })
@@ -124,7 +137,8 @@ test_that("Friedman tests match friedman.test(), with Kendall's W", {
   note <- apa_note(result)
   expect_match(note, "Friedman test compares the conditions of Dose within Id.", fixed = TRUE)
   expect_match(note, "The test uses the levels of Id observed in every condition.", fixed = TRUE)
-  expect_match(note, "Kendall's coefficient of concordance", fixed = TRUE)
+  # Named statistics are not abbreviations (TAB-5)
+  expect_no_match(note, "Kendall's coefficient of concordance", fixed = TRUE)
 })
 
 test_that("Friedman tests drop incomplete blocks and check the formula and the data", {

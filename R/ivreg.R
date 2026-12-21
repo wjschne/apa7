@@ -345,7 +345,7 @@ iv_model_endogenous <- function(fit) {
 #' @param metrics tests to show
 #' @keywords internal
 #' @noRd
-iv_tests_table <- function(tests, metrics, column_formats = NULL) {
+iv_tests_table <- function(tests, metrics, column_formats = NULL, call = rlang::caller_env()) {
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -356,7 +356,7 @@ iv_tests_table <- function(tests, metrics, column_formats = NULL) {
   tests <- tests[tests$test %in% metrics, , drop = FALSE]
   tests <- tests[order(match(tests$test, metrics)), , drop = FALSE]
   if (nrow(tests) == 0) {
-    cli::cli_warn("The tests of the instruments could not be computed for this model.")
+    cli::cli_warn("The tests of the instruments could not be computed for this model.", call = call)
     out <- tibble::tibble(Test = character(0), Statistic = character(0), `*df*` = character(0), `*p*` = character(0))
     attr(out, "apa_note") <- list(table = "iv_tests", tests = character(0))
     return(as_apa7_tbl(out))

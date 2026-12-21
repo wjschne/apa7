@@ -10,16 +10,17 @@
 #'   *p*-value adjustment)
 #' @keywords internal
 #' @noRd
-correlation_parts <- function(x) {
+correlation_parts <- function(x, call = rlang::caller_env()) {
   if ("Group" %in% colnames(x)) {
     cli::cli_abort(c(
       "{.fn apa_cor} does not yet support correlations computed by group.",
       i = "Make one table for each group, e.g., with {.fn correlation::correlation} on each group's data."
-    ))
+    ), call = call)
   }
   if (!("p" %in% colnames(x))) {
     cli::cli_abort(
-      "{.fn apa_cor} needs correlations with {.emph p}-values. Bayesian correlations are not yet supported."
+      "{.fn apa_cor} needs correlations with {.emph p}-values. Bayesian correlations are not yet supported.",
+      call = call
     )
   }
   estimate <- attr(x, "coefficient_name")
@@ -27,7 +28,7 @@ correlation_parts <- function(x) {
     estimate <- intersect(c("r", "rho", "tau"), colnames(x))[1]
   }
   if (is.na(estimate)) {
-    cli::cli_abort("Cannot find the correlations in {.arg data}.") # nocov
+    cli::cli_abort("Cannot find the correlations in {.arg data}.", call = call) # nocov
   }
 
   vars <- unique(c(x$Parameter1, x$Parameter2))
@@ -36,7 +37,7 @@ correlation_parts <- function(x) {
     cli::cli_abort(c(
       "{.fn apa_cor} needs the correlations among every pair of variables.",
       i = "Correlations between two sets of variables (e.g., {.code correlation(x, y)}) are not supported."
-    ))
+    ), call = call)
   }
   i <- match(x$Parameter1, vars)
   j <- match(x$Parameter2, vars)
@@ -144,7 +145,7 @@ correlation_from_data <- function(
     cli::cli_warn(c(
       "{.arg adjust} is deprecated in {.fn apa_cor}; use {.arg p_adjust} instead.",
       i = "{.fn apa_cor} now computes correlations with {.fn correlation::correlation}."
-    ))
+    ), call = call)
     p_adjust <- dots$adjust
     dots$adjust <- NULL
   }
@@ -157,7 +158,7 @@ correlation_from_data <- function(
     cli::cli_warn(c(
       "{.arg use} is deprecated in {.fn apa_cor}.",
       i = "Correlations use all pairwise complete observations. For listwise deletion, remove incomplete rows first (e.g., with {.fn stats::na.omit})."
-    ))
+    ), call = call)
   }
   if ("y" %in% names(dots)) {
     cli::cli_abort(

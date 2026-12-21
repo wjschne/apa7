@@ -87,8 +87,10 @@ test_that("apa_anova computes Type 2 and 3 sums of squares with car", {
   # effectsize reminds users about contrasts for Type 3 tests
   t3 <- suppressMessages(apa_anova(fit, type = 3))
   expect_false(identical(t2$`*SS*`, t3$`*SS*`))
-  # car::Anova tables can be passed directly, and type is then ignored
-  expect_equal(as.data.frame(apa_anova(ca)), as.data.frame(t2))
+  # car::Anova tables can be passed directly, and type is then ignored;
+  # they have no data, so their notes give no N (NOTE-6)
+  expect_equal(as.data.frame(apa_anova(ca)), as.data.frame(t2), ignore_attr = "apa_note")
+  expect_identical(attr(apa_anova(ca), "apa_note")$n, NULL)
   expect_warning(apa_anova(ca, type = 3), "ignored")
   expect_error(apa_anova(fit, type = 4), "1, 2, or 3")
 })
@@ -97,7 +99,8 @@ test_that("apa_anova accepts stats::anova tables", {
   fit <- lm(mpg ~ cyl * am, data = d_anova)
   expect_equal(
     as.data.frame(apa_anova(stats::anova(fit))),
-    as.data.frame(apa_anova(fit))
+    as.data.frame(apa_anova(fit)),
+    ignore_attr = "apa_note"
   )
 })
 
@@ -204,6 +207,7 @@ test_that("apa_note describes aov tables", {
     notes,
     c(
       "Sums of squares are sequential (Type I).",
+      "*N*\u00A0=\u00A032.",
       "*&eta;*^2^~p~\u00A0=\u00A0partial eta squared."
     )
   )
@@ -222,7 +226,7 @@ test_that("apa_note describes aov tables", {
   )
   expect_equal(
     apa_note(apa_anova(fit, effect_size = NULL)),
-    "Sums of squares are sequential (Type I)."
+    "Sums of squares are sequential (Type I). *N*\u00A0=\u00A032."
   )
 
   # Stars and bold
@@ -285,8 +289,10 @@ test_that("apa_note describes afex tables and sphericity corrections", {
       "Geisser corrected (Greenhouse & Geisser, 1959)."
     )
   )
+  # 16 subjects, each with a mean in each of the 15 cells of Phase x Hour
+  expect_equal(notes[3], "*N*\u00A0=\u00A0240 observations (Id: 16 clusters).")
   expect_equal(
-    notes[3],
+    notes[4],
     "*MSE*\u00A0=\u00A0mean square error; *&eta;*^2^~G~\u00A0=\u00A0generalized eta squared (Olejnik & Algina, 2003)."
   )
 
@@ -424,4 +430,39 @@ test_that("apa_anova() rejects generalized linear mixed models", {
     family = binomial
   )
   expect_error(apa_anova(fit), "apa_parameters")
+})
+
+test_that("apa_anova() notes give N, with clusters for repeated measures (NOTE-6)", {
+  # Repeated-measures aov: observations and the subjects' stratum
+  fit_rm <- aov(yield ~ N + Error(block), data = npk)
+  expect_match(
+    apa_note(apa_anova(fit_rm)),
+    "*N*\u00A0=\u00A024 observations (Block: 6 clusters).",
+    fixed = TRUE
+  )
+  skip_if_not_installed("afex")
+  data(obk.long, package = "afex")
+  # afex: subjects alone for between-subjects designs
+  fit_between <- suppressMessages(afex::aov_ez(
+    "id", "value", obk.long,
+    between = "treatment", fun_aggregate = mean
+  ))
+  expect_match(apa_note(apa_anova(fit_between)), "*N*\u00A0=\u00A016.", fixed = TRUE)
+  # afex: the cells of the within-subjects design, averaged
+  fit_within <- suppressMessages(afex::aov_ez(
+    "id", "value", obk.long,
+    between = "treatment", within = "phase", fun_aggregate = mean
+  ))
+  expect_match(
+    apa_note(apa_anova(fit_within)),
+    "*N*\u00A0=\u00A048 observations (Id: 16 clusters).",
+    fixed = TRUE
+  )
+  skip_if_not_installed("lmerTest")
+  fit_lmer <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
+  expect_match(
+    apa_note(apa_anova(fit_lmer, ddf = "Satterthwaite")),
+    "*N*\u00A0=\u00A0180 observations (Subject: 18 clusters).",
+    fixed = TRUE
+  )
 })

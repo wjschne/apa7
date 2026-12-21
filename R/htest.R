@@ -71,7 +71,9 @@
 #'   \eqn{\phi}{phi} or the odds ratio (`"oddsratio"`, for 2 \eqn{\times}{x} 2
 #'   tables, from [effectsize::oddsratio()]), one-way analyses of variance can show
 #'   \eqn{\omega^2}{omega-squared} (`"omega_squared"`) or
-#'   \eqn{\epsilon^2}{epsilon-squared} (`"epsilon_squared"`), and
+#'   \eqn{\epsilon^2}{epsilon-squared} (`"epsilon_squared"`) (the short
+#'   names of [apa_anova()], `"eta"`, `"omega"`, and `"epsilon"`, also work),
+#'   and
 #'   Kruskal--Wallis tests can show rank \eqn{\eta^2}{eta-squared}
 #'   (`"rank_eta_squared"`). Use `"none"` for no effect size. Correlation
 #'   tests show the correlation itself.
@@ -373,7 +375,7 @@ apa_htest <- function(
   # Test results that were already computed
   if (inherits(data, "htest") || is_htest_list(data)) {
     tests <- if (inherits(data, "htest")) list(data) else data
-    kinds <- purrr::map_chr(tests, htest_kind)
+    kinds <- vapply(tests, htest_kind, character(1), call = rlang::current_env())
     # Different kinds of tests are stacked in one table
     if (length(unique(kinds)) > 1) {
       return(htest_stack_objects(tests, kinds, effect_size, ci, starred, bolded, column_formats))
@@ -734,7 +736,7 @@ htest_es_columns <- c(
 #' Check and resolve the effect_size argument of apa_htest()
 #' @keywords internal
 #' @noRd
-htest_effect_size <- function(test, effect_size, paired = FALSE) {
+htest_effect_size <- function(test, effect_size, paired = FALSE, call = rlang::caller_env()) {
   allowed <- switch(
     test,
     t = if (paired) {
@@ -755,7 +757,7 @@ htest_effect_size <- function(test, effect_size, paired = FALSE) {
     return(if (length(allowed) > 0) allowed[1] else "none")
   }
   if (!is.character(effect_size) || length(effect_size) != 1) {
-    cli::cli_abort("{.arg effect_size} must be a single string or {.code NULL}.")
+    cli::cli_abort("{.arg effect_size} must be a single string or {.code NULL}.", call = call)
   }
   if (effect_size == "none") {
     return("none")
@@ -764,11 +766,16 @@ htest_effect_size <- function(test, effect_size, paired = FALSE) {
     cli::cli_abort(c(
       "Correlation tests show the correlation as the effect size.",
       i = "Use {.code effect_size = NULL} or {.code effect_size = \"none\"}."
-    ))
+    ), call = call)
+  }
+  # The short names of apa_anova() also work for one-way analyses (ARG-2)
+  if (test == "oneway" && effect_size %in% c("eta", "omega", "epsilon")) {
+    effect_size <- paste0(effect_size, "_squared")
   }
   if (!(effect_size %in% allowed)) {
     cli::cli_abort(
-      "For {.code test = \"{test}\"}, {.arg effect_size} must be {.or {.val {c(allowed, 'none')}}}, not {.val {effect_size}}."
+      "For {.code test = \"{test}\"}, {.arg effect_size} must be {.or {.val {c(allowed, 'none')}}}, not {.val {effect_size}}.",
+      call = call
     )
   }
   if (paired) {
@@ -785,7 +792,7 @@ htest_effect_size <- function(test, effect_size, paired = FALSE) {
 #'   character vectors for `Pair()` terms
 #' @keywords internal
 #' @noRd
-htest_outcomes <- function(lhs) {
+htest_outcomes <- function(lhs, call = rlang::caller_env()) {
   split_plus <- function(e) {
     if (is.call(e) && identical(e[[1]], as.name("+")) && length(e) == 3) {
       c(split_plus(e[[2]]), list(e[[3]]))
@@ -799,21 +806,21 @@ htest_outcomes <- function(lhs) {
     cli::cli_abort(c(
       "{.arg formula} can't mix {.fn Pair} terms with single outcomes.",
       i = "Make one table of paired tests and another of the other tests."
-    ))
+    ), call = call)
   }
   if (all(is_pair)) {
     pair_error <- "{.fn Pair} takes two variable names, as in {.code Pair(pre, post)}."
     return(purrr::map(terms, \(e) {
       args <- as.list(e)[-1]
       if (length(args) != 2 || !all(purrr::map_lgl(args, is.name))) {
-        cli::cli_abort(pair_error)
+        cli::cli_abort(pair_error, call = call)
       }
       purrr::map_chr(args, as.character)
     }))
   }
   outcomes <- all.vars(lhs)
   if (length(outcomes) == 0) {
-    cli::cli_abort("{.arg formula} needs at least one outcome variable on the left.")
+    cli::cli_abort("{.arg formula} needs at least one outcome variable on the left.", call = call)
   }
   outcomes
 }
@@ -821,10 +828,10 @@ htest_outcomes <- function(lhs) {
 #' Headings for the first and second variables of paired tests
 #' @keywords internal
 #' @noRd
-htest_pair_labels <- function(pair_labels, pairs, formatter) {
+htest_pair_labels <- function(pair_labels, pairs, formatter, call = rlang::caller_env()) {
   if (!is.null(pair_labels)) {
     if (!is.character(pair_labels) || length(pair_labels) != 2) {
-      cli::cli_abort("{.arg pair_labels} must be a character vector of length 2.")
+      cli::cli_abort("{.arg pair_labels} must be a character vector of length 2.", call = call)
     }
     return(pair_labels)
   }

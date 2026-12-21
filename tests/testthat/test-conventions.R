@@ -197,6 +197,62 @@ test_that("CODE-2: errors, warnings, and messages use cli", {
   }
 })
 
+test_that("CODE-2: conditions raised in helpers name the user's function", {
+  exported <- getNamespaceExports(ns)
+  methods <- ls(ns[[".__S3MethodsTable__."]], all.names = TRUE)
+  # cli_abort() and cli_warn() calls in a function body
+  conditions <- function(e) {
+    out <- list()
+    walk <- function(x) {
+      if (is.call(x)) {
+        fn <- x[[1]]
+        name <- if (is.call(fn) && identical(fn[[1]], as.name("::"))) {
+          as.character(fn[[3]])
+        } else if (is.name(fn)) {
+          as.character(fn)
+        } else {
+          ""
+        }
+        if (name %in% c("cli_abort", "cli_warn")) {
+          out[[length(out) + 1]] <<- x
+        }
+        for (a in as.list(x)[-1]) {
+          if (!missing(a)) walk(a)
+        }
+      }
+    }
+    walk(e)
+    out
+  }
+  # Exported functions and methods are the user's call already
+  for (f in setdiff(ls(ns, all.names = TRUE), c(exported, methods))) {
+    obj <- get(f, ns)
+    if (!is.function(obj)) next
+    for (cnd in conditions(body(obj))) {
+      expect_true("call" %in% names(cnd), label = paste(f, deparse1(cnd[[2]])))
+    }
+  }
+})
+
+test_that("CODE-2: helper errors and warnings name the exported function", {
+  # Verbose, so the once-in-a-while warning is not used up for other tests
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  w <- rlang::catch_cnd(apa_p_star_note(x = 0.05), "warning")
+  expect_identical(rlang::call_name(w$call), "apa_p_star_note")
+  e <- rlang::catch_cnd(apa_htest(list(t.test(1:10), shapiro.test(c(2, 4, 3, 7, 5)))), "error")
+  expect_match(conditionMessage(e), "does not support this test")
+  expect_identical(rlang::call_name(e$call), "apa_htest")
+  e <- rlang::catch_cnd(
+    apa_reliability(data.frame(a = 1:2, b = 2:1, c = 1:2), scales = list(s = c("a", "b", "c"))),
+    "error"
+  )
+  expect_identical(rlang::call_name(e$call), "apa_reliability")
+  fit <- lm(mpg ~ wt, data = mtcars)
+  class(fit) <- c("my_lm", class(fit))
+  w <- rlang::catch_cnd(apa_parameters(fit), "warning")
+  expect_identical(rlang::call_name(w$call), "apa_parameters")
+})
+
 test_that("TAB-7: every kind of model with default rows is in the apa_parameters() Details", {
   code <- paste(deparse(get("list_row_defaults", ns)), collapse = " ")
   calls <- regmatches(code, gregexpr("all_of_class[(][^)]*[)]", code))[[1]]
