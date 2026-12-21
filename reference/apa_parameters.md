@@ -150,6 +150,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  ci = 0.95,
   ...,
   labels = NULL
 )
@@ -836,6 +837,23 @@ apa_parameters(
   section for the thresholds of ordinal indicators is added (`FALSE` by
   default).
 
+- ci:
+
+  for quantile regression
+  ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
+  `lavaan`, generalized estimating equation
+  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
+  robust linear
+  ([`estimatr::lm_robust`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)),
+  survey-weighted ordinal
+  ([`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html)), and
+  pooled (`mice`: `mira` and `mipo`) models, the confidence level of the
+  intervals shown when `predictor_parameters` includes `"CI"` (default
+  .95). For `mediation` objects, the level is set by `conf.level` in
+  [`mediation::mediate()`](https://rdrr.io/pkg/mediation/man/mediate.html).
+  For other models, pass `ci` in `...` to
+  [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
+
 - stage:
 
   for instrumental-variable models (`ivreg`, and `fixest` models with
@@ -849,21 +867,6 @@ apa_parameters(
   ([`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html)), which terms to
   show: `"all"` (default) for the parametric terms and the smooth terms
   under their own headings, `"parametric"`, or `"smooth"`
-
-- ci:
-
-  for quantile regression
-  ([`quantreg::rq`](https://rdrr.io/pkg/quantreg/man/rq.html)),
-  `lavaan`, generalized estimating equation
-  ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
-  survey-weighted ordinal
-  ([`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html)), and
-  pooled (`mice`: `mira` and `mipo`) models, the confidence level of the
-  intervals shown when `predictor_parameters` includes `"CI"` (default
-  .95). For `mediation` objects, the level is set by `conf.level` in
-  [`mediation::mediate()`](https://rdrr.io/pkg/mediation/man/mediate.html).
-  For other models, pass `ci` in `...` to
-  [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
 
 - correlation_rows:
 
@@ -1122,11 +1125,11 @@ For linear models with robust standard errors fit with
 [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html),
 the table shows the coefficients with the standard errors, degrees of
 freedom, and *p*-values that estimatr computed, and confidence intervals
-at the level of `ci` (`0.95` by default, passed in `...`). The type of
-standard errors is set when fitting the model (`se_type`), so `vcov` is
-ignored. With clustered standard errors of type CR2 (estimatr's default
-for clustered data), each coefficient's *t* test has its own
-Bell-McCaffrey degrees of freedom, so the *df* are shown in a column.
+at the level of `ci` (`0.95` by default). The type of standard errors is
+set when fitting the model (`se_type`), so `vcov` is ignored. With
+clustered standard errors of type CR2 (estimatr's default for clustered
+data), each coefficient's *t* test has its own Bell-McCaffrey degrees of
+freedom, so the *df* are shown in a column.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 names the type of standard errors, the clustering variable and its
 number of clusters, the absorbed fixed effects, and the weights. In

@@ -80,7 +80,7 @@ apa_htest(
 
 - test:
 
-  type of test:
+  type of test (default `"t"`):
 
   - `"t"`: *t* test comparing the means of two groups (Welch's test
     unless `var_equal = TRUE`), a paired *t* test, or a one-sample *t*
@@ -151,7 +151,7 @@ apa_htest(
 - ci:
 
   confidence level of the effect size interval (for correlation tests,
-  the interval of Pearson's *r*). Intervals are two-sided.
+  the interval of Pearson's *r*), default .95. Intervals are two-sided.
 
 - var_equal:
 
@@ -205,11 +205,12 @@ apa_htest(
 
 - starred:
 
-  columns to star with significant *p*-values (e.g., `"t"`)
+  columns to star with significant *p*-values (e.g., `"t"`). Default
+  `NA` (none).
 
 - bolded:
 
-  columns to bold, if significant
+  columns to bold, if significant. Default `NA` (none).
 
 - column_formats:
 

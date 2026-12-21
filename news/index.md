@@ -543,6 +543,33 @@
 
 ### Other improvements and bug fixes
 
+- Lists of
+  [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+  models with the same absorbed fixed effects now say in the note that
+  the first model is tested against a model with only the fixed effects.
+  Before, the note said “a model with only a constant”, though the test
+  was right.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  of
+  [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+  models takes `ci` as a documented argument. It worked before, through
+  `...`.
+
+- Errors from
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  (e.g., a grouping variable with one group, or an odds ratio of a
+  larger table) and from the effect sizes of mixed models in
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  name the function you called. Before, they named an internal function,
+  and
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  errors came wrapped in a purrr message.
+
+- [`apa_supported_models()`](https://wjschne.github.io/apa7/reference/apa_supported_models.md)
+  says that `censReg` panel models and lists of Tobit models are not
+  supported.
+
 - `apa_htest(effect_size = "cohens_w")` asks effectsize for the
   unadjusted Cohen’s *w*, as it does for Cramér’s *V* and *φ*. The next
   version of effectsize corrects *w* for small-sample bias by default,

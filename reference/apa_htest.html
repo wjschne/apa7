@@ -132,7 +132,7 @@ the right, separated by <code>|</code>, as in <code><a href="https://rdrr.io/r/s
 
 
 <dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
-<dd><p>type of test:</p><ul><li><p><code>"t"</code>: <em>t</em> test comparing the means of two groups (Welch's test unless
+<dd><p>type of test (default <code>"t"</code>):</p><ul><li><p><code>"t"</code>: <em>t</em> test comparing the means of two groups (Welch's test unless
 <code>var_equal = TRUE</code>), a paired <em>t</em> test, or a one-sample <em>t</em> test
 comparing a mean with <code>mu</code></p></li>
 <li><p><code>"wilcoxon"</code>: Wilcoxon rank-sum test comparing two groups, or a Wilcoxon
@@ -186,7 +186,8 @@ variables), and Hedges' <em>g</em> versions with a small-sample correction
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
 <dd><p>confidence level of the effect size interval (for correlation
-tests, the interval of Pearson's <em>r</em>). Intervals are two-sided.</p></dd>
+tests, the interval of Pearson's <em>r</em>), default .95. Intervals are
+two-sided.</p></dd>
 
 
 <dt id="arg-var-equal">var_equal<a class="anchor" aria-label="anchor" href="#arg-var-equal"></a></dt>
@@ -239,11 +240,12 @@ replace them for the variables they name. Not used for <code>htest</code> object
 
 
 <dt id="arg-starred">starred<a class="anchor" aria-label="anchor" href="#arg-starred"></a></dt>
-<dd><p>columns to star with significant <em>p</em>-values (e.g., <code>"t"</code>)</p></dd>
+<dd><p>columns to star with significant <em>p</em>-values (e.g., <code>"t"</code>).
+Default <code>NA</code> (none).</p></dd>
 
 
 <dt id="arg-bolded">bolded<a class="anchor" aria-label="anchor" href="#arg-bolded"></a></dt>
-<dd><p>columns to bold, if significant</p></dd>
+<dd><p>columns to bold, if significant. Default <code>NA</code> (none).</p></dd>
 
 
 <dt id="arg-column-formats">column_formats<a class="anchor" aria-label="anchor" href="#arg-column-formats"></a></dt>

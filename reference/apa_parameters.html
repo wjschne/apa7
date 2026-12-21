@@ -202,6 +202,7 @@
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -808,6 +809,16 @@ and hurdle models (<code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" cl
 <dd><p>for ordinal models, if <code>TRUE</code> (default), threshold (cutpoint) rows are displayed below the predictors. For <code>lavaan</code> models, if <code>TRUE</code>, a section for the thresholds of ordinal indicators is added (<code>FALSE</code> by default).</p></dd>
 
 
+<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
+<dd><p>for quantile regression (<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq</a></code>), <code>lavaan</code>,
+generalized estimating equation (<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code>), robust linear
+(<code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust</a></code>), survey-weighted ordinal (<code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr</a></code>), and
+pooled (<code>mice</code>: <code>mira</code> and <code>mipo</code>) models, the confidence level of the intervals shown when <code>predictor_parameters</code>
+includes <code>"CI"</code> (default .95). For <code>mediation</code> objects, the level is set
+by <code>conf.level</code> in <code><a href="https://rdrr.io/pkg/mediation/man/mediate.html" class="external-link">mediation::mediate()</a></code>. For other models, pass <code>ci</code> in
+<code>...</code> to <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code>.</p></dd>
+
+
 <dt id="arg-stage">stage<a class="anchor" aria-label="anchor" href="#arg-stage"></a></dt>
 <dd><p>for instrumental-variable models (<code>ivreg</code>, and <code>fixest</code>
 models with instruments), which regressions to show: <code>"second"</code>
@@ -820,15 +831,6 @@ other predictors.</p></dd>
 <dd><p>for generalized additive models (<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code>), which terms to
 show: <code>"all"</code> (default) for the parametric terms and the smooth terms
 under their own headings, <code>"parametric"</code>, or <code>"smooth"</code></p></dd>
-
-
-<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>for quantile regression (<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq</a></code>), <code>lavaan</code>,
-generalized estimating equation (<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code>), survey-weighted
-ordinal (<code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr</a></code>), and pooled (<code>mice</code>: <code>mira</code> and <code>mipo</code>) models, the confidence level of the intervals shown when <code>predictor_parameters</code>
-includes <code>"CI"</code> (default .95). For <code>mediation</code> objects, the level is set
-by <code>conf.level</code> in <code><a href="https://rdrr.io/pkg/mediation/man/mediate.html" class="external-link">mediation::mediate()</a></code>. For other models, pass <code>ci</code> in
-<code>...</code> to <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code>.</p></dd>
 
 
 <dt id="arg-correlation-rows">correlation_rows<a class="anchor" aria-label="anchor" href="#arg-correlation-rows"></a></dt>
@@ -986,7 +988,7 @@ supported.</p>
 <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code>, the table shows the coefficients with the
 standard errors, degrees of freedom, and <em>p</em>-values that estimatr
 computed, and confidence intervals at the level of <code>ci</code> (<code>0.95</code> by
-default, passed in <code>...</code>). The type of standard errors is set when
+default). The type of standard errors is set when
 fitting the model (<code>se_type</code>), so <code>vcov</code> is ignored. With clustered
 standard errors of type CR2 (estimatr's default for clustered data), each
 coefficient's <em>t</em> test has its own Bell-McCaffrey degrees of freedom, so

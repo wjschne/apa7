@@ -262,7 +262,10 @@ apa_anova(
 
   effect size to display: `"eta"` (\\\eta^2\\, default), `"omega"`
   (\\\omega^2\\), or `"epsilon"` (\\\epsilon^2\\). If `NULL`, no effect
-  size is computed.
+  size is computed. For linear mixed models (from lme4, lmerTest, or
+  [`afex::mixed()`](https://rdrr.io/pkg/afex/man/mixed.html)), the
+  default is `NULL`, and partial effect sizes are computed from *F* and
+  its degrees of freedom on request; survey-weighted models have none.
 
 - partial:
 

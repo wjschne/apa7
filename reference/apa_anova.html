@@ -289,7 +289,7 @@
 
 
 <dt id="arg-effect-size">effect_size<a class="anchor" aria-label="anchor" href="#arg-effect-size"></a></dt>
-<dd><p>effect size to display: <code>"eta"</code> (\(\eta^2\), default), <code>"omega"</code> (\(\omega^2\)), or <code>"epsilon"</code> (\(\epsilon^2\)). If <code>NULL</code>, no effect size is computed.</p></dd>
+<dd><p>effect size to display: <code>"eta"</code> (\(\eta^2\), default), <code>"omega"</code> (\(\omega^2\)), or <code>"epsilon"</code> (\(\epsilon^2\)). If <code>NULL</code>, no effect size is computed. For linear mixed models (from lme4, lmerTest, or <code><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">afex::mixed()</a></code>), the default is <code>NULL</code>, and partial effect sizes are computed from <em>F</em> and its degrees of freedom on request; survey-weighted models have none.</p></dd>
 
 
 <dt id="arg-partial">partial<a class="anchor" aria-label="anchor" href="#arg-partial"></a></dt>
