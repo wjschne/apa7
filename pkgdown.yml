@@ -14,10 +14,11 @@ articles:
   articles/mediation: mediation.html
   articles/meta-analysis: meta-analysis.html
   articles/multilevel: multilevel.html
+  articles/posthoc: posthoc.html
   articles/regression: regression.html
   articles/reliability: reliability.html
   articles/summarize: summarize.html
-last_built: 2026-12-21T19:04Z
+last_built: 2026-12-21T21:24Z
 urls:
   reference: https://wjschne.github.io/apa7/reference
   article: https://wjschne.github.io/apa7/articles

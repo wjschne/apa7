@@ -50,6 +50,12 @@
     *t* statistics and their *df*, so apa7 computes them with WRS2’s
     formulas.
 
+  A new article, “Post Hoc Comparisons”, follows each omnibus test of
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  with its
+  [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
+  table and explains the choice of `p_adjust`.
+
 ### New models
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
@@ -225,6 +231,17 @@
   change in fit (e.g., “*F* = Wald test of the change in fit from the
   previous model”), and explains the stars when `starred` is used.
   Before, it gave an error.
+
+### Other improvements and bug fixes
+
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  no longer warns “NaNs produced” for Cox models when the survey package
+  is loaded. It now asks performance only for the metrics Cox
+  comparisons show (*AIC*, *AICc*, *BIC*, and *R*²), as
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  does, so the residual *SD* that survey’s
+  [`deviance()`](https://rdrr.io/r/stats/deviance.html) method for
+  `coxph` made NaN is no longer computed.
 
 ## apa7 0.4.0 *2026-12-21*
 
