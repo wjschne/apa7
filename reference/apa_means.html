@@ -248,10 +248,21 @@ those of marginaleffects, which uses the normal distribution (<em>z</em>) even f
 the estimates were averaged over, the values at which other predictors were
 held, and whether standard errors are robust. Cohen's <em>d</em> is added only for
 differences between levels of categorical variables, unless
-<code>effect_size = TRUE</code> or <code>sd</code> is given. Ratios, elasticities, transformed
-estimates, estimates for each outcome category (e.g., ordinal models),
-joint tests, equivalence tests, and the intervals of <code>inferences()</code> are not
-supported. Models with variable names that are not
+<code>effect_size = TRUE</code> or <code>sd</code> is given.</p>
+<p>Ratios from marginaleffects go in <code>apa_contrasts()</code>: risk ratios (<em>RR</em>) and
+other ratios of averages
+(<code>comparison = "lnratioavg", transform = "exp"</code>), odds ratios
+(<code>comparison = "lnoravg", transform = "exp"</code>, or
+<code>type = "link", transform = "exp"</code> for models with a logit link), and
+ratios of predictions (<code>hypothesis = ratio ~ pairwise</code>). With
+<code>comparison = "ratio"</code>, marginaleffects tests whether ratios are 0, not 1,
+so the table leaves out those tests, with a warning. The categories of the
+outcome of ordinal and multinomial models (e.g., <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>,
+<code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code>, and <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>) get heading rows, or label the
+rows when there is nothing else to label them. Elasticities, other
+transformed estimates, models with several outcomes, joint tests,
+equivalence tests, and the intervals of <code>inferences()</code> are not supported.
+Models with variable names that are not
 syntactic (e.g., <code>`Partner Status`</code>) give an error, because
 marginaleffects computes wrong standard errors for them.</p>
 <p>Rows are labeled by the levels of the last focal variable (in
@@ -372,11 +383,19 @@ comparisons, 1948–1983</em> (pp. 1–300). Chapman &amp; Hall.</p>
 <span class="r-in"><span>  <span class="va">predictions</span> <span class="op">&lt;-</span> <span class="fu">marginaleffects</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/marginaleffects/man/predictions.html" class="external-link">avg_predictions</a></span><span class="op">(</span><span class="va">fit</span>, by <span class="op">=</span> <span class="st">"vs"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_means</span><span class="op">(</span><span class="va">predictions</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="fu">marginaleffects</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/marginaleffects/man/hypotheses.html" class="external-link">hypotheses</a></span><span class="op">(</span><span class="va">predictions</span>, <span class="op">~</span><span class="va">pairwise</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="co"># Risk ratios</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="fu">marginaleffects</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/marginaleffects/man/comparisons.html" class="external-link">avg_comparisons</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">fit</span>,</span></span>
+<span class="r-in"><span>    variables <span class="op">=</span> <span class="st">"vs"</span>,</span></span>
+<span class="r-in"><span>    comparison <span class="op">=</span> <span class="st">"lnratioavg"</span>,</span></span>
+<span class="r-in"><span>    transform <span class="op">=</span> <span class="st">"exp"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Vs    Difference `*SE*` `95% CI`   `*z*` `*p*`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 1 − 0 .17        .09    [.00, .33] 1.96  .05  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Vs    `*RR*` `95% CI`     `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 1 / 0 0.53   [0.34, 0.84] .007 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

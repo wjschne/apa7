@@ -207,11 +207,25 @@ says so, and also which cases the estimates were averaged over, the
 values at which other predictors were held, and whether standard errors
 are robust. Cohen's *d* is added only for differences between levels of
 categorical variables, unless `effect_size = TRUE` or `sd` is given.
-Ratios, elasticities, transformed estimates, estimates for each outcome
-category (e.g., ordinal models), joint tests, equivalence tests, and the
-intervals of `inferences()` are not supported. Models with variable
-names that are not syntactic (e.g., `` `Partner Status` ``) give an
-error, because marginaleffects computes wrong standard errors for them.
+
+Ratios from marginaleffects go in `apa_contrasts()`: risk ratios (*RR*)
+and other ratios of averages
+(`comparison = "lnratioavg", transform = "exp"`), odds ratios
+(`comparison = "lnoravg", transform = "exp"`, or
+`type = "link", transform = "exp"` for models with a logit link), and
+ratios of predictions (`hypothesis = ratio ~ pairwise`). With
+`comparison = "ratio"`, marginaleffects tests whether ratios are 0, not
+1, so the table leaves out those tests, with a warning. The categories
+of the outcome of ordinal and multinomial models (e.g.,
+[`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html), and
+[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html)) get
+heading rows, or label the rows when there is nothing else to label
+them. Elasticities, other transformed estimates, models with several
+outcomes, joint tests, equivalence tests, and the intervals of
+`inferences()` are not supported. Models with variable names that are
+not syntactic (e.g., `` `Partner Status` ``) give an error, because
+marginaleffects computes wrong standard errors for them.
 
 Rows are labeled by the levels of the last focal variable (in
 `apa_means()`), by the levels compared (in `apa_contrasts()`, e.g., "6
@@ -345,9 +359,17 @@ if (requireNamespace("marginaleffects", quietly = TRUE)) {
   predictions <- marginaleffects::avg_predictions(fit, by = "vs")
   apa_means(predictions)
   apa_contrasts(marginaleffects::hypotheses(predictions, ~pairwise))
+
+  # Risk ratios
+  apa_contrasts(marginaleffects::avg_comparisons(
+    fit,
+    variables = "vs",
+    comparison = "lnratioavg",
+    transform = "exp"
+  ))
 }
-#> # A tibble: 1 × 6
-#>   Vs    Difference `*SE*` `95% CI`   `*z*` `*p*`
-#>   <chr> <chr>      <chr>  <chr>      <chr> <chr>
-#> 1 1 − 0 .17        .09    [.00, .33] 1.96  .05  
+#> # A tibble: 1 × 4
+#>   Vs    `*RR*` `95% CI`     `*p*`
+#>   <chr> <chr>  <chr>        <chr>
+#> 1 1 / 0 0.53   [0.34, 0.84] .007 
 ```

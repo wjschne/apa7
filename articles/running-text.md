@@ -240,7 +240,7 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 |:---|:---|
 | `apa_text(tbl_tests, c("t", "mpg"))` | *t*(18.33) = −3.77, *p* = .001, Cohen’s *d* = −1.41, 95% CI \[−2.26, −0.53\] |
 | `apa_text(tbl_tests, c("cor", "mpg"))` | *r*(30) = −.87, *p* \< .001, 95% CI \[−.93, −.74\] |
-| `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.75, .87\] |
+| `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.75, .88\] |
 
 `apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and
 `apa_slopes`. Tables of other models (e.g., ordinal regression) are not

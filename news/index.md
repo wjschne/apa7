@@ -337,10 +337,14 @@
   is set.
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
   says what was averaged and over which cases, the values at which other
-  predictors were held, and whether standard errors are robust. Ratios
-  are not supported yet. Models with variable names that are not
-  syntactic (e.g., `` `Partner Status` ``) give an error, because
-  marginaleffects computes wrong standard errors for them.
+  predictors were held, and whether standard errors are robust. Risk
+  ratios (*RR*), odds ratios (*OR*), and other ratios are shown with
+  tests of whether they differ from 1; tests of whether a ratio is 0,
+  the default of `comparison = "ratio"`, are left out with a warning.
+  Ordinal and multinomial models have estimates for each category of the
+  outcome. Models with variable names that are not syntactic (e.g.,
+  `` `Partner Status` ``) give an error, because marginaleffects
+  computes wrong standard errors for them.
 
 - [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   and
