@@ -2342,6 +2342,13 @@ apa_parameters.list <- function(
     record$performance_starred <- TRUE
   }
   attr(d_fit, "apa_note") <- record
+  # bind_rows() keeps the first model's values, which are not the list's (RET-3)
+  attr(d_fit, "apa7_text") <- text_parts(
+    names(fit),
+    purrr::map(model_tables, \(x) attr(x, "apa7_text", exact = TRUE)),
+    n_rows = nrow(d_fit),
+    fit = if (show_performance) list_fit_text(fit, comparison, column_formats)
+  )
   as_apa7_tbl(d_fit)
 }
 
@@ -2514,8 +2521,11 @@ apa_performance.list <- function(
   records <- purrr::map(tables, \(x) attr(x, "apa_note", exact = TRUE))
   d <- purrr::map(tables, tibble::as_tibble) |>
     dplyr::bind_rows(.id = "Model")
-  # The first model's values, which are not those of the list (RET-3)
-  attr(d, "apa7_text") <- NULL
+  # bind_rows() keeps the first model's values, which are not the list's (RET-3)
+  fits <- purrr::map(tables, \(x) attr(x, "apa7_text", exact = TRUE))
+  attr(d, "apa7_text") <- if (length(fits) > 0 && !any(purrr::map_lgl(fits, is.null))) {
+    text_parts(names(fit), NULL, nrow(d), fit = purrr::map(unname(fits), \(x) list(text = x, i = 1L)))
+  }
 
   # Each model was aligned separately; re-align values across models
   value_columns <- setdiff(colnames(d), "Model")

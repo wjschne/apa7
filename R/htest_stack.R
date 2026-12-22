@@ -127,6 +127,7 @@ htest_stack_objects <- function(
     )
     raw <- attr(tbl, "apa7_htest_raw", exact = TRUE)
     raw$order <- idx
+    raw$text <- attr(tbl, "apa7_text", exact = TRUE)
     raw
   })
   htest_check_effect_size_used(effect_size, used)
@@ -180,6 +181,7 @@ htest_stack_formulas <- function(data, formulas, test, effect_size, args, call =
     )
     raw <- attr(tbl, "apa7_htest_raw", exact = TRUE)
     raw$order <- offset + seq_len(nrow(raw$d))
+    raw$text <- attr(tbl, "apa7_text", exact = TRUE)
     offset <<- offset + nrow(raw$d)
     raw
   })
@@ -212,7 +214,8 @@ htest_check_effect_size_used <- function(effect_size, used, call = rlang::caller
 #' kinds differ), its value, and its confidence interval. Correlations show
 #' *r* (with *df*) rather than their *t* statistic. Descriptive statistics
 #' are left out, since they differ by kind.
-#' @param blocks list of htest_raw() lists, each with `order` (row positions)
+#' @param blocks list of htest_raw() lists, each with `order` (row
+#'   positions) and `text` (values for `apa_text()`)
 #' @keywords internal
 #' @noRd
 htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = NULL) {
@@ -347,7 +350,16 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
   )
   # Every column is already formatted
   attr(out, "no_format_columns") <- colnames(out)
-  as_apa7_tbl(labels_formatted(out))
+  out <- as_apa7_tbl(labels_formatted(out))
+  test_labels <- purrr::map_chr(blocks, \(b) unname(htest_stack_test_labels[[b$kind]]))
+  attr(out, "apa7_text") <- text_parts(
+    test_labels,
+    purrr::map(blocks, "text"),
+    n_rows = nrow(out),
+    # As in `apa_htest(test = )` (e.g., "chisq")
+    names = purrr::map_chr(blocks, \(b) sub("_.*$", "", b$kind))
+  )
+  out
 }
 
 #' Note sentences of a stacked table of hypothesis tests

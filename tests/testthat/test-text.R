@@ -329,10 +329,106 @@ test_that("apa_text() reports rank and partial correlations", {
 
 test_that("apa_text() names the tables it supports", {
   expect_error(apa_text(mtcars), "apa_parameters")
-  expect_error(apa_text(apa_performance(list(fit, fit))), "not a table")
-  expect_error(apa_text(apa_performance(list(fit))), "not a table")
-  expect_error(apa_text(apa_parameters(list(fit, fit)), "wt"), "not a table")
-  expect_error(apa_text(apa_htest(mtcars, list(mpg ~ am, wt ~ am)), "mpg"), "not a table")
+  # Mixed models, alone or in lists
+  skip_if_not_installed("lme4")
+  mixed <- lme4::lmer(mpg ~ wt + (1 | id), data = cars) |> suppressMessages()
+  expect_error(apa_text(apa_parameters(list(mixed, mixed)), "Model 2"), "not a table") |> suppressMessages()
+  expect_error(apa_text(apa_performance(list(mixed, mixed)), "Model 2"), "not a table") |> suppressMessages()
   expect_error(apa_text(apa_parameters(fit), "hp"), "Constant")
   expect_error(apa_text(apa_parameters(fit), 2), "must be the name")
+})
+
+steps <- list(
+  lm(mpg ~ wt, data = mtcars),
+  lm(mpg ~ wt + hp, data = mtcars),
+  lm(mpg ~ wt + hp + qsec, data = mtcars)
+)
+
+test_that("apa_text() reports coefficients of lists of models", {
+  tbl <- apa_parameters(steps, labels = c(wt = "Weight"))
+  for (i in 1:3) {
+    # As in the table of the model alone
+    expect_identical(
+      apa_text(tbl, c(paste("Model", i), "wt")),
+      apa_text(apa_parameters(steps[[i]]), "wt")
+    )
+  }
+  expect_identical(apa_text(tbl, c("Model 2", "Weight")), apa_text(tbl, c("Model 2", "wt")))
+  # A variable in one model does not need the model
+  expect_identical(apa_text(tbl, "qsec"), apa_text(tbl, c("Model 3", "qsec")))
+  expect_error(apa_text(tbl, "wt"), "names 3 results")
+  expect_error(apa_text(tbl), "needed")
+  expect_error(apa_text(tbl, c("Model 4", "wt")), "no model named")
+  expect_error(apa_text(tbl, c("Model 1", "hp")), "no result named")
+  expect_error(apa_text(tbl, 2), "must be the name")
+  # Rows can be removed, but not added
+  expect_identical(apa_text(tbl[1:3, ], c("Model 2", "wt")), apa_text(tbl, c("Model 2", "wt")))
+  expect_error(apa_text(rbind(tbl, tbl), "Model 2"), "more rows")
+})
+
+test_that("apa_text() reports the change in fit of models in lists", {
+  a <- do.call(anova, steps)
+  for (layout in c("rows", "columns")) {
+    tbl <- apa_parameters(rlang::set_names(steps, c("A", "B", "C")), performance_layout = layout)
+    b <- said(tbl, "B")
+    expect_match(b, paste0("*F*(1, 28) = ", sprintf("%.2f", a$F[2])), fixed = TRUE)
+    expect_match(b, "^&Delta;")
+    expect_identical(apa_text(tbl, "C"), apa_text(do.call(apa_performance_comparison, list(steps)), "Model 3"))
+    # The first model is tested against a model with only a constant
+    expect_identical(apa_text(tbl, "A"), apa_text(apa_performance(steps[[1]])))
+  }
+  # The values are those of the rows of the table
+  tbl <- apa_parameters(steps)
+  shown <- cell(tbl[[3]][tbl$Variable == "&Delta;*R*^2^"])
+  expect_match(said(tbl, "Model 2"), paste("=", shown[1]), fixed = TRUE)
+  expect_match(said(tbl, "Model 3"), paste("=", shown[2]), fixed = TRUE)
+  expect_error(apa_text(apa_parameters(steps, performance_parameters = NULL), "Model 2"), "no fit statistics")
+
+  logistic <- list(glm(am ~ wt, binomial, mtcars), glm(am ~ wt + hp, binomial, mtcars))
+  chi2 <- anova(logistic[[1]], logistic[[2]], test = "Chisq")$Deviance[2]
+  expect_match(
+    said(apa_parameters(logistic), "Model 2"),
+    paste0("*&chi;*^2^(1) = ", sprintf("%.2f", chi2)),
+    fixed = TRUE
+  )
+})
+
+test_that("a name of a model and a variable is taken as the model", {
+  tbl <- apa_parameters(list(wt = steps[[1]], hp = steps[[2]]))
+  expect_match(apa_text(tbl, "hp"), "^&Delta;")
+  expect_match(apa_text(tbl, c("hp", "hp")), "^\\*B\\*")
+})
+
+test_that("apa_text() reports the whole-model test of each model in a list", {
+  tbl <- apa_performance(steps)
+  expect_identical(apa_text(tbl, "Model 2"), apa_text(apa_performance(steps[[2]])))
+  expect_error(apa_text(tbl), "3 models")
+  expect_error(apa_text(tbl, "Model 4"), "no model named")
+  expect_error(apa_text(tbl, c("Model 1", "wt")), "only their fit")
+  expect_identical(apa_text(apa_performance(steps[1])), apa_text(apa_performance(steps[[1]])))
+})
+
+test_that("apa_text() reports tests of different kinds in one table", {
+  tbl <- apa_htest(cars, list(t = mpg + hp ~ am, cor = mpg ~ wt, kruskal = qsec ~ cyl))
+  # As in the tables of one kind of test
+  t <- apa_htest(cars, mpg + hp ~ am)
+  expect_identical(apa_text(tbl, c("t", "mpg")), apa_text(t, "mpg"))
+  expect_identical(apa_text(tbl, c("Welch's t", "mpg")), apa_text(t, "mpg"))
+  expect_identical(apa_text(tbl, "hp"), apa_text(t, "hp"))
+  expect_identical(apa_text(tbl, c("cor", "mpg")), apa_text(apa_htest(cars, mpg ~ wt, test = "cor")))
+  # (The interval is bootstrapped, so it is compared with this table's)
+  expect_match(said(tbl, "qsec"), "^\\*&chi;\\*\\^2\\^\\(2\\) = 10.16, \\*p\\* = .006")
+  expect_identical(cell(sub("^.*CI", "", said(tbl, "qsec"))), cell(tbl$`95% CI`[4]))
+  # Values of the table
+  expect_match(said(tbl, "hp"), paste("=", cell(tbl$Statistic)[2]), fixed = TRUE)
+  expect_match(said(tbl, "hp"), paste("=", cell(tbl$Value)[2]), fixed = TRUE)
+  expect_error(apa_text(tbl, "mpg"), "names 2 results")
+  expect_error(apa_text(tbl), "needed")
+  expect_error(apa_text(tbl, c("fisher", "mpg")), "no test named")
+
+  # Tests that were already computed
+  objects <- apa_htest(list(t.test(mpg ~ am, mtcars), chisq.test(table(mtcars$cyl, mtcars$am)))) |>
+    suppressWarnings()
+  expect_match(said(objects, c("t", objects$Variable[1])), "^\\*t\\*\\(18.33\\)")
+  expect_match(said(objects, c("chisq", objects$Variable[2])), "^\\*&chi;")
 })

@@ -118,6 +118,35 @@ tbl_steps <- apa_performance_comparison(
 
 With three or more models, every *F* test uses the error term of the largest model, as in `anova`, so the tests share their error degrees of freedom.
 
+# Several Models in One Table
+
+An `apa_parameters` table of several models has both the coefficients and the changes in fit. Give the model first, and then the variable:
+
+```{r}
+#| label: make-list
+tbl_list <- list(
+  lm(mpg ~ wt, data = mtcars),
+  lm(mpg ~ wt + hp, data = mtcars)
+) |>
+  apa_parameters(labels = c(wt = "Weight", hp = "Horsepower"))
+```
+
+```{r}
+#| label: tbl-list
+#| tbl-cap: "Hierarchical Regression Predicting Gas Mileage"
+tbl_list
+```
+
+The model alone gives its change from the model before it:
+
+| Code | Text |
+|:-----|:-----|
+| `apa_text(tbl_list, c("Model 2", "wt"))` | `r apa_text(tbl_list, c("Model 2", "wt"))` |
+| `apa_text(tbl_list, "Model 2")` | `r apa_text(tbl_list, "Model 2")` |
+| `apa_text(tbl_list, "Model 1")` | `r apa_text(tbl_list, "Model 1")` |
+
+The first model has no model before it, so its text is *R*^2^ and the test against a model with only a constant.
+
 # Correlations
 
 For `apa_cor`, `row` names two variables, in either order:
@@ -151,4 +180,17 @@ tbl_pairs <- apa_pairwise(d, mpg + wt ~ cyl)
 
 In the last table, each outcome has a heading with the same comparisons below it, so `row` gives the heading and then the comparison.
 
-`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and `apa_slopes`. It does not yet support `apa_parameters` tables of several models, tables that combine different kinds of tests, or models other than `lm` and `glm`; these give an error.
+In an `apa_htest` table that combines different kinds of tests, a variable with more than one test needs the name of the test first:
+
+```{r}
+#| label: combined
+tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl))
+```
+
+| Code | Text |
+|:-----|:-----|
+| `apa_text(tbl_tests, c("t", "mpg"))` | `r apa_text(tbl_tests, c("t", "mpg"))` |
+| `apa_text(tbl_tests, c("cor", "mpg"))` | `r apa_text(tbl_tests, c("cor", "mpg"))` |
+| `apa_text(tbl_tests, "hp")` | `r apa_text(tbl_tests, "hp")` |
+
+`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and `apa_slopes`. It does not yet support models other than `lm` and `glm` (e.g., mixed models), which give an error.

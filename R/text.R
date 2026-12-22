@@ -5,11 +5,10 @@
 #' R Markdown document. The numbers are those of the table, with the same
 #' rounding, so the text and the table agree.
 #'
-#' @param x a table made by [apa_parameters()] or [apa_performance()] from one
-#'   linear or generalized linear model (`lm`, `glm`), by
-#'   [apa_performance_comparison()] from several, or by [apa_anova()],
-#'   [apa_htest()] with one kind of test, [apa_means()], [apa_contrasts()],
-#'   [apa_slopes()], [apa_pairwise()], or [apa_cor()]
+#' @param x a table made by [apa_parameters()], [apa_performance()], or
+#'   [apa_performance_comparison()] from linear or generalized linear models
+#'   (`lm`, `glm`), or by [apa_anova()], [apa_htest()], [apa_means()],
+#'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], or [apa_cor()]
 #' @param row the result to report: the name of a variable, model term, or
 #'   comparison, either as in the model (e.g., `"wt"`, `"cyl6"`, or
 #'   `"wt:cyl6"`) or as shown in the table (e.g., `"Weight"` or `"4 - 6"`).
@@ -18,7 +17,8 @@
 #'   `c("mpg", "4 - 6")`). For [apa_performance_comparison()], the name of a
 #'   model, which is tested against the one before it (e.g., `"Model 2"`). For
 #'   [apa_cor()], the names of two variables (e.g., `c("mpg", "wt")`), in
-#'   either order.
+#'   either order. For tables of several models or several kinds of tests, see
+#'   Details.
 #' @param statistics names of the statistics to include, in order (e.g.,
 #'   `c("t", "p")`). If `NULL` (default), the usual ones for the kind of table
 #'   (see Details).
@@ -59,11 +59,24 @@
 #' with a fixed dispersion (e.g., logistic regression). The table does not
 #' show it.
 #'
+#' In an [apa_parameters()] table of a list of models, a coefficient is named
+#' by its model and its variable (e.g., `c("Model 2", "wt")`), or by its
+#' variable alone if only one model has it. The name of a model alone (e.g.,
+#' `"Model 2"`) gives its fit, with the statistics of
+#' `apa_performance_comparison()`: the change from the model before it, or, for
+#' the first model, *R*^2^ and the test against a model with only a constant.
+#' A name that is both a model's and a variable's is taken as the model's. In
+#' an [apa_performance()] table of a list of models, the name of a model gives
+#' the test of that whole model, not its change.
+#'
+#' In an [apa_htest()] table of several kinds of tests, a variable with more
+#' than one test is named after its test, either as in the `test` argument
+#' (e.g., `c("chisq", "cyl")`) or as shown in the table.
+#'
 #' The values are stored when the table is made. Filtering rows or removing
 #' columns does not change them, and neither do edits of the table's cells.
-#' [apa_parameters()] and [apa_performance()] tables of several models, tables
-#' of several kinds of tests, tables of other models, and tables with added
-#' rows are not supported and give an error.
+#' Tables of other models and tables with added rows are not supported and give
+#' an error.
 #' @returns a character string of markdown. In PDF documents, Greek letters are
 #'   written as math symbols, because the default font of LaTeX lacks them.
 #' @export
@@ -91,6 +104,12 @@
 #' apa_performance_comparison(lm(mpg ~ wt, data = mtcars), fit) |>
 #'   apa_text()
 #'
+#' # A coefficient and the change in fit, from a table of several models
+#' steps <- list(lm(mpg ~ wt, data = mtcars), lm(mpg ~ wt + hp, data = mtcars))
+#' tbl_steps <- apa_parameters(steps)
+#' apa_text(tbl_steps, c("Model 2", "wt"))
+#' apa_text(tbl_steps, "Model 2")
+#'
 #' # The correlation of two variables
 #' apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>
 #'   apa_text(c("mpg", "wt"))
@@ -99,7 +118,7 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
   if (is.null(text)) {
     cli::cli_abort(c(
       "{.arg x} is not a table that {.fn apa_text} supports.",
-      i = "Use a table made by {.fn apa_parameters} or {.fn apa_performance} (from one {.cls lm} or {.cls glm} model), {.fn apa_performance_comparison} (of {.cls lm} or {.cls glm} models), {.fn apa_anova}, {.fn apa_htest} (with one kind of test), {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, or {.fn apa_cor}."
+      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from {.cls lm} or {.cls glm} models), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, or {.fn apa_cor}."
     ))
   }
   if (nrow(x) > text$n_rows) {
@@ -111,7 +130,13 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
   if (!is.null(statistics) && (!is.character(statistics) || length(statistics) == 0 || anyNA(statistics))) {
     cli::cli_abort("{.arg statistics} must be {.code NULL} or a character vector of names.")
   }
-  i <- if (is.null(text$pairs)) text_row(text, row) else text_pair(text, row)
+  if (!is.null(text$headings)) {
+    found <- text_in_parts(text, row)
+    text <- found$text
+    i <- found$i
+  } else {
+    i <- if (is.null(text$pairs)) text_row(text, row) else text_pair(text, row)
+  }
   out <- text_statistics(text, i, statistics)
   if (knitr::is_latex_output()) text_greek_math(out) else out
 }
@@ -280,6 +305,52 @@ comparison_text <- function(d, column_formats, labels) {
   text_record(d, column_formats, list(kind = "comparison"), labels = labels)
 }
 
+#' Values of a table with parts: several models, or several kinds of tests
+#'
+#' Each part keeps its own record, because the parts can differ in their
+#' statistics and headers.
+#' @param headings names of the parts, as shown
+#' @param parts records of the parts (or NULL, when only fit is reported)
+#' @param n_rows rows of the table
+#' @param names other names of the parts (e.g., `"chisq"`)
+#' @param fit for models, a list of `text` (a record) and `i` (its row), which
+#'   is reported when only the model is named
+#' @returns the record, or NULL when a part has none
+#' @keywords internal
+#' @noRd
+text_parts <- function(headings, parts, n_rows, names = NULL, fit = NULL) {
+  if (any(vapply(parts, is.null, logical(1)))) {
+    return(NULL)
+  }
+  list(
+    headings = unname(as.character(headings)),
+    heading_names = names,
+    parts = unname(parts),
+    fit = fit,
+    n_rows = n_rows
+  )
+}
+
+#' Fit of each model in a list: the first model's test against a model with
+#' only a constant, and then the changes, as in the rows of the table (TAB-7)
+#' @param comparison table of `apa_performance_comparison()`
+#' @keywords internal
+#' @noRd
+list_fit_text <- function(models, comparison, column_formats) {
+  if (!all(vapply(models, is_lm_or_glm, logical(1)))) {
+    return(NULL)
+  }
+  first <- attr(apa_performance(models[[1]], column_formats = column_formats), "apa7_text", exact = TRUE)
+  changes <- attr(comparison, "apa7_text", exact = TRUE)
+  if (is.null(first) || (length(models) > 1 && is.null(changes))) {
+    return(NULL)
+  }
+  c(
+    list(list(text = first, i = 1L)),
+    lapply(seq_along(models)[-1], \(i) list(text = changes, i = i))
+  )
+}
+
 #' Is x of a class whose fit statistics and tests `apa_text()` was checked for?
 #' @keywords internal
 #' @noRd
@@ -331,16 +402,11 @@ correlation_text <- function(pairs, names, labels, digits, column_formats) {
 #' @keywords internal
 #' @noRd
 text_row <- function(text, row, call = rlang::caller_env()) {
-  has_values <- Reduce(`|`, lapply(text$values[text_default(text)], \(v) !is.na(v)))
-  # Rows without a test (e.g., the error row of an ANOVA) are not results
-  if (text$kind %in% c("anova", "comparison")) {
-    has_values <- !is.na((text$values$F %||% text$values$Chi2))
-  }
-  rows <- which(has_values)
+  rows <- text_results(text)
   # A fit table has one model, and a comparison of two models has one test,
   # but the fit of the first model can be asked for by name
   if (text$kind == "comparison" && !is.null(row)) {
-    rows <- seq_along(has_values)
+    rows <- seq_along(text$parameters)
   }
   if (text$kind == "fit") {
     if (is.null(row)) {
@@ -394,6 +460,110 @@ text_row <- function(text, row, call = rlang::caller_env()) {
     ), call = call)
   }
   found
+}
+
+#' Rows that are results
+#' @keywords internal
+#' @noRd
+text_results <- function(text) {
+  # Rows without a test (e.g., the error row of an ANOVA) are not results
+  if (text$kind %in% c("anova", "comparison")) {
+    return(which(!is.na((text$values$F %||% text$values$Chi2))))
+  }
+  which(Reduce(`|`, lapply(text$values[text_default(text)], \(v) !is.na(v))))
+}
+
+#' The part of a table (a model or a kind of test) and the row that `row` names
+#' @returns list of `text` (the part's record) and `i` (the row in it)
+#' @keywords internal
+#' @noRd
+text_in_parts <- function(text, row, call = rlang::caller_env()) {
+  models <- !is.null(text$fit)
+  if (!is.null(row) && (!is.character(row) || !(length(row) %in% 1:2) || anyNA(row))) {
+    cli::cli_abort(
+      "{.arg row} must be the name of one result, or a model or test and a name (e.g., {.code c(\"{text$headings[1]}\", \"name\")}).",
+      call = call
+    )
+  }
+  # Every result, one row each
+  results <- dplyr::bind_rows(lapply(seq_along(text$parts), \(k) {
+    i <- text_results(text$parts[[k]])
+    tibble::tibble(part = rep(k, length(i)), i = i, label = text$parts[[k]]$labels[i])
+  }))
+  describe <- function(k, i) {
+    paste0(text$headings[k], ": ", vapply(seq_along(k), \(j) text$parts[[k[j]]]$labels[i[j]], character(1)))
+  }
+  headings <- list(text$headings, text$heading_names)
+
+  # A model by itself is its fit
+  if (is.null(text$parts) || (models && length(row) == 1)) {
+    if (length(row) == 2) {
+      cli::cli_abort("{.arg row} must be the name of one model, because the table has only their fit.", call = call)
+    }
+    k <- if (is.null(row)) seq_along(text$headings) else text_match(row, headings, seq_along(text$headings))
+    if (length(k) == 1) {
+      return(text$fit[[k]])
+    }
+    if (length(k) > 1 && !is.null(row)) {
+      cli::cli_abort("{.val {row}} names {length(k)} models. Give each model its own name.", call = call)
+    }
+    if (is.null(text$parts)) {
+      cli::cli_abort(c(
+        if (is.null(row)) {
+          "{.arg row} is needed, because the table has {length(k)} models."
+        } else {
+          "The table has no model named {.val {row}}."
+        },
+        i = "Choose one of {.val {text$headings}}."
+      ), call = call)
+    }
+  }
+  if (is.null(row)) {
+    if (nrow(results) == 1 && !models) {
+      return(list(text = text$parts[[results$part]], i = results$i))
+    }
+    cli::cli_abort(c(
+      "{.arg row} is needed, because the table has {nrow(results)} results.",
+      i = "Choose one of {.val {describe(results$part, results$i)}}, with the {if (is.null(text$heading_names)) 'model' else 'test'} first (e.g., {.code row = c(\"{text$headings[1]}\", \"{results$label[1]}\")})."
+    ), call = call)
+  }
+
+  parts <- seq_along(text$parts)
+  if (length(row) == 2) {
+    parts <- text_match(row[1], headings, parts)
+    if (length(parts) == 0) {
+      cli::cli_abort(c(
+        "The table has no {if (is.null(text$heading_names)) 'model' else 'test'} named {.val {row[1]}}.",
+        i = "Choose one of {.val {unique(text$headings)}}."
+      ), call = call)
+    }
+  }
+  name <- row[length(row)]
+  found <- lapply(parts, \(k) {
+    text_match(name, text$parts[[k]][c("parameters", "names", "labels")], text_results(text$parts[[k]]))
+  })
+  part <- rep(parts, lengths(found))
+  i <- unlist(found)
+  if (length(i) == 0) {
+    choices <- results[results$part %in% parts, ]
+    # The tables of models without fit statistics have no changes to report
+    no_fit <- !models && is.null(text$heading_names) && length(row) == 1 && name %in% text$headings
+    cli::cli_abort(c(
+      if (no_fit) {
+        "The table has no fit statistics of {.val {name}}."
+      } else {
+        "The table has no result named {.val {name}}."
+      },
+      i = "Choose one of {.val {describe(choices$part, choices$i)}}."
+    ), call = call)
+  }
+  if (length(i) > 1) {
+    cli::cli_abort(c(
+      "{.val {name}} names {length(i)} results: {.val {describe(part, i)}}.",
+      i = "Give the {if (is.null(text$heading_names)) 'model' else 'test'} first (e.g., {.code row = c(\"{text$headings[part[1]]}\", \"{name}\")})."
+    ), call = call)
+  }
+  list(text = text$parts[[part]], i = i)
 }
 
 #' Position of the correlation of the two variables that `row` names

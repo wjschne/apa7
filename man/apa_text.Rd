@@ -7,11 +7,10 @@
 apa_text(x, row = NULL, statistics = NULL)
 }
 \arguments{
-\item{x}{a table made by \code{\link[=apa_parameters]{apa_parameters()}} or \code{\link[=apa_performance]{apa_performance()}} from one
-linear or generalized linear model (\code{lm}, \code{glm}), by
-\code{\link[=apa_performance_comparison]{apa_performance_comparison()}} from several, or by \code{\link[=apa_anova]{apa_anova()}},
-\code{\link[=apa_htest]{apa_htest()}} with one kind of test, \code{\link[=apa_means]{apa_means()}}, \code{\link[=apa_contrasts]{apa_contrasts()}},
-\code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, or \code{\link[=apa_cor]{apa_cor()}}}
+\item{x}{a table made by \code{\link[=apa_parameters]{apa_parameters()}}, \code{\link[=apa_performance]{apa_performance()}}, or
+\code{\link[=apa_performance_comparison]{apa_performance_comparison()}} from linear or generalized linear models
+(\code{lm}, \code{glm}), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
+\code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, or \code{\link[=apa_cor]{apa_cor()}}}
 
 \item{row}{the result to report: the name of a variable, model term, or
 comparison, either as in the model (e.g., \code{"wt"}, \code{"cyl6"}, or
@@ -21,7 +20,8 @@ appears under several headings, give the heading first (e.g.,
 \code{c("mpg", "4 - 6")}). For \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}, the name of a
 model, which is tested against the one before it (e.g., \code{"Model 2"}). For
 \code{\link[=apa_cor]{apa_cor()}}, the names of two variables (e.g., \code{c("mpg", "wt")}), in
-either order.}
+either order. For tables of several models or several kinds of tests, see
+Details.}
 
 \item{statistics}{names of the statistics to include, in order (e.g.,
 \code{c("t", "p")}). If \code{NULL} (default), the usual ones for the kind of table
@@ -74,11 +74,24 @@ an estimated dispersion), or the likelihood ratio \emph{χ}^2^ test of GLMs
 with a fixed dispersion (e.g., logistic regression). The table does not
 show it.
 
+In an \code{\link[=apa_parameters]{apa_parameters()}} table of a list of models, a coefficient is named
+by its model and its variable (e.g., \code{c("Model 2", "wt")}), or by its
+variable alone if only one model has it. The name of a model alone (e.g.,
+\code{"Model 2"}) gives its fit, with the statistics of
+\code{apa_performance_comparison()}: the change from the model before it, or, for
+the first model, \emph{R}^2^ and the test against a model with only a constant.
+A name that is both a model's and a variable's is taken as the model's. In
+an \code{\link[=apa_performance]{apa_performance()}} table of a list of models, the name of a model gives
+the test of that whole model, not its change.
+
+In an \code{\link[=apa_htest]{apa_htest()}} table of several kinds of tests, a variable with more
+than one test is named after its test, either as in the \code{test} argument
+(e.g., \code{c("chisq", "cyl")}) or as shown in the table.
+
 The values are stored when the table is made. Filtering rows or removing
 columns does not change them, and neither do edits of the table's cells.
-\code{\link[=apa_parameters]{apa_parameters()}} and \code{\link[=apa_performance]{apa_performance()}} tables of several models, tables
-of several kinds of tests, tables of other models, and tables with added
-rows are not supported and give an error.
+Tables of other models and tables with added rows are not supported and give
+an error.
 }
 \examples{
 fit <- lm(mpg ~ wt * factor(cyl), data = mtcars)
@@ -103,6 +116,12 @@ apa_pairwise(mtcars, mpg ~ cyl) |>
 apa_text(apa_performance(fit))
 apa_performance_comparison(lm(mpg ~ wt, data = mtcars), fit) |>
   apa_text()
+
+# A coefficient and the change in fit, from a table of several models
+steps <- list(lm(mpg ~ wt, data = mtcars), lm(mpg ~ wt + hp, data = mtcars))
+tbl_steps <- apa_parameters(steps)
+apa_text(tbl_steps, c("Model 2", "wt"))
+apa_text(tbl_steps, "Model 2")
 
 # The correlation of two variables
 apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>

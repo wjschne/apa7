@@ -1159,6 +1159,8 @@ test_that("backticked variable names give no insight warning and the same result
   syntactic_list <- tibble::as_tibble(apa_parameters(list(m1, m2)))
   tbl_list <- tibble::as_tibble(tbl_list)
   tbl_list$Variable <- sub("SAT-", "SAT", tbl_list$Variable)
+  # The values stored for apa_text() have the original names
+  attr(tbl_list, "apa7_text") <- attr(syntactic_list, "apa7_text") <- NULL
   expect_identical(tbl_list, syntactic_list)
   expect_identical(tibble::as_tibble(tbl_perf), tibble::as_tibble(apa_performance(m2)))
   expect_identical(

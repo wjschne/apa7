@@ -197,6 +197,8 @@ the `kind` of table, to `format_apa_parameters()`; if it adds rows or an
 effect size afterward, it updates the record (`n_rows`,
 `text_effect_size()`). Tables made in other ways build the record
 themselves (`fit_text()`, `comparison_text()`, `correlation_text()`).
+Tables that combine others (lists of models, several kinds of tests) keep
+each part's record (`text_parts()`), and `row` names the part first.
 Without a record, `apa_text()` gives an error, so a
 table is not supported until its text has been checked with a test. Values
 are never computed a second time. A statistic that text needs but the table
