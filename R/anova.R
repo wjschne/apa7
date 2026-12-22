@@ -10,7 +10,7 @@
 #' @param partial if `TRUE` (default), partial effect sizes (e.g., \eqn{\eta^2_p}{eta^2_p}) are displayed. For one-way designs, partial and non-partial effect sizes are the same.
 #' @param generalized if `TRUE`, generalized \eqn{\eta^2}{eta^2} (\eqn{\eta^2_G}{eta^2_G}) is displayed instead, which is comparable across between- and within-subjects designs. Only for `effect_size = "eta"`.
 #' @param type type of sums of squares for `aov` and `lm` models: `1` (sequential, default, as in [stats::anova()]), `2`, or `3`. Types 2 and 3 are computed with `car::Anova()`. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., `contr.sum`) and covariates are centered. For linear mixed models, the type of hypothesis tests: `3` (default, as in lmerTest), `2`, or `1`. For survey-weighted models, `2` (default) or `3`. Ignored for ANOVA tables and `afex` models, which already have a type.
-#' @param ci confidence level for the effect size interval, shown if `anova_parameters` includes `"CI"`. Intervals are two-sided, so a 90% interval excludes 0 when the *F* test is significant at \eqn{\alpha}{alpha} = .05, and its lower bound is 0 otherwise. Intervals are not shown for generalized \eqn{\eta^2}{eta^2}, because those computed by `effectsize` can exclude the point estimate.
+#' @param ci confidence level for the effect size interval, shown if `anova_parameters` includes `"CI"`. Intervals are two-sided, so a 90% interval excludes 0 when the *F* test is significant at \eqn{\alpha}{alpha} = .05, and its lower bound is 0 otherwise. Intervals are not shown for generalized \eqn{\eta^2}{eta^2}, because those computed by `effectsize` can exclude the point estimate. Nor are they shown for non-partial effect sizes (`partial = FALSE`) in designs with more than one effect or with repeated measures, because `effectsize` counts the other effects (or the differences between subjects) as error, which makes the intervals too wide.
 #' @param residual_label label for residual (error) rows
 #' @param starred columns to star with significant *p*-values (e.g., `"F"`)
 #' @param bolded columns to bold, if significant
@@ -396,6 +396,14 @@ apa_anova.afex_aov <- function(
       d_es$CI <- ci
     }
     d <- dplyr::left_join(d, d_es, by = dplyr::join_by(Parameter))
+  }
+
+  if (show_ci && !isTRUE(partial)) {
+    anova_parameters <- drop_nonpartial_ci(
+      anova_parameters,
+      d$Parameter,
+      repeated = length(attr(fit, "within")) > 0
+    )
   }
 
   es_col <- intersect(colnames(d), anova_es_columns)[1]
@@ -1207,6 +1215,9 @@ apa_anova_table <- function(
   }
 
   # Effect size and its confidence interval
+  if (show_ci && !isTRUE(partial)) {
+    anova_parameters <- drop_nonpartial_ci(anova_parameters, d$Parameter, repeated = has_strata, call = call)
+  }
   es_col <- intersect(colnames(d), anova_es_columns)[1]
   if (is.na(es_col)) {
     anova_parameters <- setdiff(anova_parameters, c("Effect_Size", "CI"))
@@ -1338,6 +1349,26 @@ drop_generalized_ci <- function(anova_parameters, generalized, call = rlang::cal
     cli::cli_warn(c(
       "Confidence intervals are not shown for generalized eta squared, because those computed by effectsize can exclude the point estimate.",
       i = "Use {.code generalized = FALSE} for intervals of partial eta squared."
+    ), call = call)
+    anova_parameters <- setdiff(anova_parameters, "CI")
+  }
+  anova_parameters
+}
+
+#' effectsize computes the intervals of non-partial effect sizes as if the
+#' other effects were error, so they are shown only when there are none
+#' (easystats/effectsize#770)
+#' @param effects names of the rows of the ANOVA table
+#' @param repeated whether there are repeated measures, whose differences
+#'   between subjects are also counted as error
+#' @keywords internal
+#' @noRd
+drop_nonpartial_ci <- function(anova_parameters, effects, repeated = FALSE, call = rlang::caller_env()) {
+  effects <- setdiff(effects, c("Residuals", "(Intercept)"))
+  if (length(effects) > 1 || repeated) {
+    cli::cli_warn(c(
+      "Confidence intervals are not shown for non-partial effect sizes in this design, because those computed by effectsize are too wide.",
+      i = "Use {.code partial = TRUE} for intervals of partial effect sizes."
     ), call = call)
     anova_parameters <- setdiff(anova_parameters, "CI")
   }

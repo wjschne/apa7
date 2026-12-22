@@ -492,3 +492,43 @@ test_that("Type 3 notes name contrasts that do not sum to zero", {
   # Multivariate models
   expect_match(note(lm(cbind(mpg, hp) ~ cyl * am, d), type = 3), "The contrasts of Cyl and Am do not sum to zero", fixed = TRUE)
 })
+
+test_that("intervals of non-partial effect sizes are shown only for one-way between-subjects designs", {
+  columns <- c("F", "p", "Effect_Size", "CI")
+  has_ci <- function(tbl) "95% CI" %in% colnames(tbl)
+  two_way <- aov(len ~ supp * factor(dose), data = ToothGrowth)
+  for (es in c("eta", "omega", "epsilon")) {
+    expect_warning(
+      result <- apa_anova(two_way, columns, effect_size = es, partial = FALSE),
+      "not shown for non-partial effect sizes"
+    )
+    expect_false(has_ci(result))
+  }
+  expect_no_warning(result <- apa_anova(two_way, columns))
+  expect_true(has_ci(result))
+  # Without the CI column, there is nothing to warn about
+  expect_no_warning(apa_anova(two_way, partial = FALSE))
+
+  one_way <- aov(len ~ supp, data = ToothGrowth)
+  expect_no_warning(result <- apa_anova(one_way, columns, partial = FALSE))
+  expect_true(has_ci(result))
+  partial <- apa_anova(one_way, columns)
+  expect_equal(result$`95% CI`, partial$`95% CI`)
+
+  # One effect, but with differences between subjects
+  repeated <- aov(extra ~ group + Error(ID / group), data = sleep)
+  expect_warning(result <- apa_anova(repeated, columns, partial = FALSE), "not shown")
+  expect_false(has_ci(result))
+})
+
+test_that("afex tables leave out the intervals of non-partial effect sizes", {
+  skip_if_not_installed("afex")
+  columns <- c("F", "p", "Effect_Size", "CI")
+  within <- suppressMessages(afex::aov_ez("ID", "extra", sleep, within = "group"))
+  expect_warning(result <- apa_anova(within, columns, partial = FALSE, generalized = FALSE), "not shown")
+  expect_false("95% CI" %in% colnames(result))
+  teeth <- transform(ToothGrowth, id = seq_along(len))
+  between <- suppressMessages(afex::aov_ez("id", "len", teeth, between = "supp"))
+  expect_no_warning(result <- apa_anova(between, columns, partial = FALSE, generalized = FALSE))
+  expect_true("95% CI" %in% colnames(result))
+})

@@ -235,7 +235,7 @@ apa_anova(
 
 \item{type}{type of sums of squares for \code{aov} and \code{lm} models: \code{1} (sequential, default, as in \code{\link[stats:anova]{stats::anova()}}), \code{2}, or \code{3}. Types 2 and 3 are computed with \code{car::Anova()}. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., \code{contr.sum}) and covariates are centered. For linear mixed models, the type of hypothesis tests: \code{3} (default, as in lmerTest), \code{2}, or \code{1}. For survey-weighted models, \code{2} (default) or \code{3}. Ignored for ANOVA tables and \code{afex} models, which already have a type.}
 
-\item{ci}{confidence level for the effect size interval, shown if \code{anova_parameters} includes \code{"CI"}. Intervals are two-sided, so a 90\% interval excludes 0 when the \emph{F} test is significant at \eqn{\alpha}{alpha} = .05, and its lower bound is 0 otherwise. Intervals are not shown for generalized \eqn{\eta^2}{eta^2}, because those computed by \code{effectsize} can exclude the point estimate.}
+\item{ci}{confidence level for the effect size interval, shown if \code{anova_parameters} includes \code{"CI"}. Intervals are two-sided, so a 90\% interval excludes 0 when the \emph{F} test is significant at \eqn{\alpha}{alpha} = .05, and its lower bound is 0 otherwise. Intervals are not shown for generalized \eqn{\eta^2}{eta^2}, because those computed by \code{effectsize} can exclude the point estimate. Nor are they shown for non-partial effect sizes (\code{partial = FALSE}) in designs with more than one effect or with repeated measures, because \code{effectsize} counts the other effects (or the differences between subjects) as error, which makes the intervals too wide.}
 
 \item{residual_label}{label for residual (error) rows}
 

@@ -4,6 +4,8 @@
 
 * `apa_performance_comparison()` compares every model when models of S4 classes (e.g., `lme4::lmer()` fits) are given as separate arguments (`apa_performance_comparison(m1, m2)`). Before, the table showed only the first model's fit, without tests; a list of models (`apa_performance_comparison(list(m1, m2))`) was not affected.
 
+* `apa_anova(partial = FALSE)` leaves out the confidence intervals of *&eta;*^2^, *&omega;*^2^, and *&epsilon;*^2^, with a warning, in designs with more than one effect or with repeated measures. effectsize computes them as if the other effects were error, so they were too wide and could include 0 when the *F* test was clearly significant (e.g., [.00, .21] for an effect with *p* < .001). The effect sizes were correct and have not changed. Partial effect sizes (the default) and one-way between-subjects designs keep their intervals.
+
 * Lists of Cox models (`survival::coxph()`) in `apa_parameters()` define the first model's test as a test "from a model with no predictors", since Cox models have no constant. Before, the note said "from a model with only a constant".
 
 * *p*-values are rounded correctly. Before, `apa_p()`, which formats the *p*-values of every table, rounded twice, so about 1 in 20 was off by one in the last digit shown (e.g., *p* = .00253 was shown as .002 on Windows, and *p* = .27456 as .28), and some were shown differently on Windows than on other platforms. Halves are now rounded up everywhere (.0025 is .003). Stars and bold were correct, because they use the *p*-values before rounding.

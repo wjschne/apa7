@@ -144,3 +144,14 @@ test_that("parameters still fails for the priors of rstanarm negative binomial m
   # these models
   expect_error(suppressWarnings(parameters::model_parameters(fit)))
 })
+
+test_that("effectsize's intervals of non-partial eta squared still count other effects as error", {
+  skip_on_cran()
+  # Checked with effectsize 1.0.3 (easystats/effectsize#770). Workaround:
+  # drop_nonpartial_ci() (R/anova.R) leaves out the CI, with a warning, when
+  # apa_anova(partial = FALSE) is asked for it.
+  fit <- aov(len ~ supp * factor(dose), data = ToothGrowth)
+  es <- as.data.frame(effectsize::eta_squared(fit, partial = FALSE, alternative = "two.sided", verbose = FALSE))
+  expect_lt(anova(fit)["supp", "Pr(>F)"], .001)
+  expect_equal(es$CI_low[es$Parameter == "supp"], 0)
+})
