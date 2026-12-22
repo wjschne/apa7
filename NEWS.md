@@ -48,6 +48,8 @@
 
 ## Other improvements and bug fixes
 
+* Tables with confidence intervals render in PDF documents made with xelatex or lualatex (e.g., Quarto's `pdf` format). LaTeX read the opening bracket of an interval as options of the font command that flextable writes before it, so the document stopped with the error `Argument of \fontspec has an extra }` or the interval could disappear. This applies to every flextable styled by `apa_flextable()` or `apa_style()`, including text in brackets that you add yourself.
+
 * `apa_performance_comparison()` no longer warns "NaNs produced" for Cox models when the survey package is loaded. It now asks performance only for the metrics Cox comparisons show (*AIC*, *AICc*, *BIC*, and *R*^2^), as `apa_performance()` does, so the residual *SD* that survey's `deviance()` method for `coxph` made NaN is no longer computed.
 
 # apa7 0.4.0 _2026-12-21_

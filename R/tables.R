@@ -3343,6 +3343,8 @@ apa_style <- function(
   if (x$col_keys[1] == "Variable" || x$col_keys[1] == "Predictor") {
     x <- flextable::align(x, j = 1, align = "left", part = "body")
   }
+  # Printed by knit_print.apaflextable()
+  class(x) <- unique(c("apaflextable", class(x)))
   x
 }
 

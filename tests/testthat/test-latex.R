@@ -23,3 +23,57 @@ test_that("matrix_display() prints when Hmisc, with its own latex class, is load
   skip_if_not("Hmisc" %in% loadedNamespaces())
   expect_output(print(matrix_display(diag(2))), "\\begin{array}", fixed = TRUE)
 })
+
+# Brackets after font commands ----
+
+# The LaTeX of a flextable, as in a PDF document made with xelatex
+print_latex <- function(ft) {
+  old <- knitr::opts_knit$get(c("rmarkdown.pandoc.to", "rmarkdown.pandoc.args"))
+  on.exit(knitr::opts_knit$set(old))
+  knitr::opts_knit$set(
+    rmarkdown.pandoc.to = "latex",
+    rmarkdown.pandoc.args = c("--pdf-engine", "xelatex")
+  )
+  knitr::knit_print(ft)
+}
+unprotected <- "\\\\fontspec\\{[^{}]*\\}\\s*\\["
+
+test_that("brackets are protected from the font command before them", {
+  expect_equal(
+    protect_latex_brackets("{\\fontspec{Times New Roman} [0.12,}"),
+    "{\\fontspec{Times New Roman} {}[0.12,}"
+  )
+  # Other text, and other brackets, are unchanged
+  other <- c("{\\fontspec{Arial} 0.12 [a]}", "\\cmidrule[0.5pt]{1-2}", "{\\fontspec{Arial} \\textit{[}}")
+  expect_equal(protect_latex_brackets(other), other)
+})
+
+test_that("tables with intervals print LaTeX without unprotected brackets", {
+  skip_on_cran()
+  ft <- lm(mpg ~ wt, data = mtcars) |>
+    apa_parameters(predictor_parameters = c("Parameter", "Coefficient", "CI")) |>
+    apa_flextable()
+  out <- print_latex(ft)
+  expect_match(out, "{}[", fixed = TRUE)
+  expect_no_match(out, unprotected)
+  # The LaTeX packages the table needs are kept
+  expect_s3_class(out, "knit_asis")
+  expect_gt(length(attr(out, "knit_meta")), 0)
+
+  # Tables made by hand, and text added after apa_flextable()
+  d <- data.frame(Term = "a", Interval = "[0.12, 0.48]")
+  expect_no_match(print_latex(apa_style(flextable::flextable(d))), unprotected)
+  changed <- flextable::compose(apa_flextable(d), i = 1, j = 1, value = flextable::as_paragraph("[b]"))
+  expect_no_match(print_latex(changed), unprotected)
+
+  # Tables whose notes cite references
+  cited <- apa_flextable(d, note = paste("[1]", cite("holmSimpleSequentiallyRejective1979")))
+  expect_no_match(print_latex(cited), unprotected)
+})
+
+test_that("flextable still leaves brackets unprotected after \\fontspec (knit_print.apaflextable())", {
+  # Checked with flextable 0.10.5. When this fails, remove the workaround
+  # (TEST-7)
+  skip_on_cran()
+  expect_match(print_latex(flextable::flextable(data.frame(a = "[1, 2]"))), unprotected)
+})

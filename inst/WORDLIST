@@ -293,6 +293,7 @@ lme
 lmer
 lmerTest
 lmerTest's
+lualatex
 marginaleffects
 metadat
 metafor
@@ -351,6 +352,7 @@ varimax
 von
 winsorized
 winsorizing
+xelatex
 yaml
 Δ
 ΔELPD

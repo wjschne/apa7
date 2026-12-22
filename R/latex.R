@@ -12,6 +12,41 @@ print.apa7_latex <- function(x, ...) {
   invisible(x)
 }
 
+#' Print a flextable made by apa7
+#'
+#' In PDF documents made with xelatex or lualatex, flextable writes the font
+#' of each piece of text just before the text (e.g.,
+#' `\\fontspec{Times New Roman} [0.12,`). LaTeX reads a bracket there as the
+#' start of the font's options, so confidence intervals disappeared or stopped
+#' the document from rendering. An empty group before the bracket prevents
+#' this and prints nothing. It is added to the printed table, not to the
+#' text of its cells, so that it also applies to changes made with flextable
+#' functions after `apa_flextable()`.
+#' @param x a flextable made by [apa_flextable()] or [apa_style()]
+#' @param ... passed to [knitr::knit_print()]
+#' @returns the printed flextable
+#' @keywords internal
+#' @noRd
+#' @exportS3Method knitr::knit_print
+knit_print.apaflextable <- function(x, ...) {
+  class(x) <- setdiff(class(x), "apaflextable")
+  out <- knitr::knit_print(x, ...)
+  if (!is.character(out) || !knitr::is_latex_output()) {
+    return(out)
+  }
+  # Keeps the attributes (e.g., the LaTeX packages the table needs)
+  out[] <- protect_latex_brackets(out)
+  out
+}
+
+#' Put an empty group between a font and a bracket that follows it
+#' @param x character vector of LaTeX
+#' @keywords internal
+#' @noRd
+protect_latex_brackets <- function(x) {
+  gsub("(\\\\fontspec\\{[^{}]*\\})\\s*\\[", "\\1 {}[", x)
+}
+
 #' Display latex matrices
 #'
 #' @param x a matrix
