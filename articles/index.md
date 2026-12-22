@@ -18,6 +18,8 @@
   Tables](https://wjschne.github.io/apa7/articles/lavaan.md):
 - [Estimated Marginal Means, Contrasts, and Simple
   Slopes](https://wjschne.github.io/apa7/articles/marginal-means.md):
+- [Average Slopes, Risk Ratios, and Predictions From
+  marginaleffects](https://wjschne.github.io/apa7/articles/marginaleffects.md):
 - [Mediation](https://wjschne.github.io/apa7/articles/mediation.md):
 - [Meta-Analysis
   Tables](https://wjschne.github.io/apa7/articles/meta-analysis.md):

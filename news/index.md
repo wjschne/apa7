@@ -321,14 +321,24 @@
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   and
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
-  take the output of the marginaleffects package: `slopes()` and
-  `avg_slopes()` in
+  take the output of the marginaleffects package:
+  [`slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html) and
+  [`avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html)
+  in
   [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
-  `comparisons()` and `avg_comparisons()` in
+  [`comparisons()`](https://rdrr.io/pkg/marginaleffects/man/comparisons.html)
+  and
+  [`avg_comparisons()`](https://rdrr.io/pkg/marginaleffects/man/comparisons.html)
+  in
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
-  and `predictions()` and `avg_predictions()` in
+  and
+  [`predictions()`](https://rdrr.io/pkg/marginaleffects/man/predictions.html)
+  and
+  [`avg_predictions()`](https://rdrr.io/pkg/marginaleffects/man/predictions.html)
+  in
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md).
-  Tests of hypotheses, computed with a `hypothesis` or `hypotheses()`,
+  Tests of hypotheses, computed with a `hypothesis` or
+  [`hypotheses()`](https://rdrr.io/pkg/marginaleffects/man/hypotheses.html),
   go in
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   with the adjustment for multiple comparisons in the note. The

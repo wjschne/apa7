@@ -127,6 +127,8 @@ scales.](reference/figures/README-reliability-1.png)
   models](https://wjschne.github.io/apa7/articles/multilevel.html),
   [ANOVA](https://wjschne.github.io/apa7/articles/anova.html), [marginal
   means](https://wjschne.github.io/apa7/articles/marginal-means.html),
+  [marginaleffects
+  output](https://wjschne.github.io/apa7/articles/marginaleffects.html),
   [hypothesis
   tests](https://wjschne.github.io/apa7/articles/htest.html),
   [descriptive
@@ -355,6 +357,8 @@ Other Functions
   Tables](https://wjschne.github.io/apa7/articles/lavaan.md):
 - [Estimated Marginal Means, Contrasts, and Simple
   Slopes](https://wjschne.github.io/apa7/articles/marginal-means.md):
+- [Average Slopes, Risk Ratios, and Predictions From
+  marginaleffects](https://wjschne.github.io/apa7/articles/marginaleffects.md):
 - [Mediation](https://wjschne.github.io/apa7/articles/mediation.md):
 - [Meta-Analysis
   Tables](https://wjschne.github.io/apa7/articles/meta-analysis.md):

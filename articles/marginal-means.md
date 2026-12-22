@@ -271,6 +271,10 @@ contrasts. Because emmeans output does not include the model, Cohen’s
 than
 [`emmeans::emtrends`](https://rvlenth.github.io/emmeans/reference/emtrends.html).
 
+The three functions also take the output of the marginaleffects package
+(see [*Average Slopes, Risk Ratios, and Predictions From
+marginaleffects*](https://wjschne.github.io/apa7/articles/marginaleffects.md)).
+
 ## Simple Slopes
 
 A moderation analysis asks whether the effect of one predictor depends

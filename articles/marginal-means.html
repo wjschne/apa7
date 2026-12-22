@@ -47,6 +47,7 @@
     <li><a class="dropdown-item" href="../articles/htest.html">Hypothesis Tests</a></li>
     <li><a class="dropdown-item" href="../articles/lavaan.html">Structural Equation Model Tables</a></li>
     <li><a class="dropdown-item" href="../articles/marginal-means.html">Estimated Marginal Means, Contrasts, and Simple Slopes</a></li>
+    <li><a class="dropdown-item" href="../articles/marginaleffects.html">Average Slopes, Risk Ratios, and Predictions From marginaleffects</a></li>
     <li><a class="dropdown-item" href="../articles/mediation.html">Mediation</a></li>
     <li><a class="dropdown-item" href="../articles/meta-analysis.html">Meta-Analysis Tables</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel.html">Multilevel Model Tables</a></li>
@@ -377,7 +378,7 @@
 <span>              contrast <span class="op">=</span> <span class="va">Authoritarianism</span>, </span>
 <span>              p_adjust <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div id="tbl-contrasts-authoritarianism" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
+<div id="tbl-contrasts-authoritarianism" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-contrasts-authoritarianism-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 4</p>
 </div>
@@ -455,7 +456,7 @@
   Please rename your variables (e.g., `Partner.Status` instead of `Partner
   Status`) and fit the model again.</code></pre>
 </div>
-<div id="tbl-contrasts-by" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
+<div id="tbl-contrasts-by" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-contrasts-by-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 5</p>
 </div>
@@ -686,6 +687,7 @@
 <p>emmeans adjusts pairwise comparisons with Tukey’s method by default, separately within each level of the variables after <code>|</code>, and it adjusts the confidence intervals as well as the <em>p</em>-values. The note says so. The two adjustments can differ: with <code>adjust = "holm"</code>, emmeans uses the Bonferroni correction for the intervals, and the note names both.</p>
 </div>
 <p>With <code>emmeans(fit, pairwise ~ Authoritarianism)</code>, which gives both means and contrasts, <code>apa_means</code> takes the means and <code>apa_contrasts</code> takes the contrasts. Because emmeans output does not include the model, Cohen’s <em>d</em> is shown only when its standard deviation is given (e.g., <code>sd = sigma(fit)</code>). For slopes, use <code>apa_slopes</code> with the model rather than <code><a href="https://rvlenth.github.io/emmeans/reference/emtrends.html" class="external-link">emmeans::emtrends</a></code>.</p>
+<p>The three functions also take the output of the marginaleffects package (see <a href="marginaleffects.html"><em>Average Slopes, Risk Ratios, and Predictions From marginaleffects</em></a>).</p>
 </section></section><section class="section level2"><h2 id="simple-slopes">Simple Slopes<a class="anchor" aria-label="anchor" href="#simple-slopes"></a>
 </h2>
 <p>A moderation analysis asks whether the effect of one predictor depends on another. The <code>globalWarm</code> data set in the psychTools package, from <span class="citation" data-cites="hayesIntroductionMediationModeration2022">Hayes (<a href="#ref-hayesIntroductionMediationModeration2022" role="doc-biblioref">2022</a>)</span>, has survey answers from 815 U.S. adults. Does the effect of negative emotions about climate change on support for government action to address it depend on age?</p>
@@ -1108,7 +1110,7 @@
 <span></span>
 <span><span class="fu"><a href="../reference/apa_means.html">apa_contrasts</a></span><span class="op">(</span><span class="va">fit_protest</span>, contrast <span class="op">=</span> <span class="va">Protest</span>, by <span class="op">=</span> <span class="va">Sexism</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div id="tbl-contrasts-sd" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
+<div id="tbl-contrasts-sd" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-contrasts-sd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 13</p>
 </div>
