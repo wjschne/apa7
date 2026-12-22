@@ -9,7 +9,8 @@
 #' tests that follow an omnibus test of three or more groups in
 #' [apa_htest()]: *t* tests after a one-way analysis of variance
 #' (`test = "oneway"`), Wilcoxon tests after a Kruskal–Wallis or Friedman
-#' test (`test = "kruskal"` or `"friedman"`), and Yuen's tests of trimmed
+#' test (`test = "kruskal"` or `"friedman"`), Dunn's tests after a
+#' Kruskal–Wallis test, and Yuen's tests of trimmed
 #' means after a robust analysis of variance (`test = "t1way"` or
 #' `"rmanova"`).
 #'
@@ -29,13 +30,17 @@
 #'   * `"yuen"`: Yuen's *t* tests of trimmed means, as in [WRS2::lincon()]
 #'     for independent groups and [WRS2::rmmcp()] for conditions in the same
 #'     blocks (requires WRS2)
+#'   * `"dunn"`: Dunn's tests of the mean ranks of independent groups,
+#'     ranking all the groups together, as the Kruskal–Wallis test does
+#'     (Dunn, 1964)
 #' @param effect_size effect size of each pair, or `"none"`. `NULL`
 #'   (default) gives the first choice for the test:
 #'   * `"t"`: `"cohens_d"` or `"hedges_g"` for independent groups; for
 #'     conditions in the same blocks, `"d_av"` (default), `"d_z"`, `"d_rm"`,
 #'     or their small-sample corrections `"g_av"`, `"g_z"`, `"g_rm"`, as in
 #'     [apa_htest()]
-#'   * `"wilcoxon"`: `"rank_biserial"`, the rank-biserial correlation
+#'   * `"wilcoxon"` and `"dunn"`: `"rank_biserial"`, the rank-biserial
+#'     correlation
 #'   * `"yuen"`: `"akp"`, the robust standardized difference *d*~R~ of
 #'     Algina et al. (2005), with a percentile bootstrap confidence interval
 #' @param var_equal if `TRUE`, independent groups are compared with
@@ -61,6 +66,16 @@
 #' Wilcoxon tests have no difference column: each row shows the test
 #' statistic (*W* for independent groups, *V* for conditions in the same
 #' blocks), its *p*-value, and the rank-biserial correlation.
+#'
+#' Dunn's tests rank all the observations together, once, and compare the
+#' mean ranks of each pair of groups with a *z* test whose standard error
+#' is corrected for ties (Dunn, 1964). Unlike Wilcoxon rank-sum tests, which
+#' rank each pair's observations separately, they use the ranks on which
+#' the Kruskal–Wallis test is based. Each row shows *z* (positive when the
+#' first group has the higher mean rank), its *p*-value, and the
+#' rank-biserial correlation of the two groups. Dunn's tests compare
+#' independent groups only; for conditions in the same blocks, use
+#' `test = "wilcoxon"`.
 #'
 #' For Yuen's tests of independent groups, each difference is the first group's trimmed mean
 #' minus the second's, tested with Yuen's *t* test, which does not assume
@@ -99,6 +114,9 @@
 #' confidence interval in the two independent groups case. *Psychological
 #' Methods, 10*(3), 317--328. \doi{10.1037/1082-989X.10.3.317}
 #'
+#' Dunn, O. J. (1964). Multiple comparisons using rank sums.
+#' *Technometrics, 6*(3), 241--252. \doi{10.1080/00401706.1964.10490181}
+#'
 #' Hochberg, Y. (1988). A sharper Bonferroni procedure for multiple tests of
 #' significance. *Biometrika, 75*(4), 800--802. \doi{10.1093/biomet/75.4.800}
 #'
@@ -122,6 +140,10 @@
 #'
 #'   # Kruskal-Wallis test, then Wilcoxon rank-sum tests
 #'   apa_pairwise(d_tooth, len ~ dose, test = "wilcoxon", p_adjust = "holm")
+#'
+#'   # Kruskal-Wallis test, then Dunn's tests
+#'   apa_htest(d_tooth, len ~ dose, test = "kruskal")
+#'   apa_pairwise(d_tooth, len ~ dose, test = "dunn")
 #'
 #'   # Robust one-way analysis of variance, then Yuen's tests
 #'   set.seed(1)
@@ -149,7 +171,7 @@
 apa_pairwise <- function(
   data,
   formula,
-  test = c("t", "wilcoxon", "yuen"),
+  test = c("t", "wilcoxon", "yuen", "dunn"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
@@ -216,6 +238,12 @@ apa_pairwise <- function(
   }
   user_call <- rlang::current_env()
   paired <- !is.null(block)
+  if (paired && test == "dunn") {
+    cli::cli_abort(c(
+      "Dunn's tests compare independent groups, not conditions in the same blocks.",
+      i = "Use {.code test = \"wilcoxon\"} for Wilcoxon signed-rank tests of each pair of conditions."
+    ))
+  }
   effect_size <- pairwise_effect_size(test, effect_size, paired, call = user_call)
   if (test == "yuen") {
     rlang::check_installed("WRS2", reason = "for robust comparisons of trimmed means.")
@@ -257,7 +285,8 @@ apa_pairwise <- function(
         test,
         t = pairwise_t(y, data[[predictor]], groups, var_equal, ci, effect_size),
         wilcoxon = pairwise_wilcoxon(y, data[[predictor]], groups, ci, effect_size),
-        yuen = pairwise_yuen(y, data[[predictor]], groups, trim, ci, effect_size)
+        yuen = pairwise_yuen(y, data[[predictor]], groups, trim, ci, effect_size),
+        dunn = pairwise_dunn(y, data[[predictor]], groups, ci, effect_size)
       )
     }
     d$p <- stats::p.adjust(d$p, method = p_adjust)
@@ -299,7 +328,7 @@ apa_pairwise <- function(
   es_header <- if (!is.null(es_col)) {
     if (is.null(cf[[es_col]])) es_col else cf[[es_col]]@header
   }
-  stat_col <- intersect(c("t", "W", "V"), colnames(d_b))
+  stat_col <- intersect(c("t", "W", "V", "z"), colnames(d_b))
   same_df <- "df_error" %in% colnames(d_b) && length(unique(round(stats::na.omit(d_b$df_error), 8))) == 1
   tbl <- format_apa_parameters(
     d_b,
@@ -342,10 +371,14 @@ apa_pairwise <- function(
 
 #' Check and resolve the effect_size argument of apa_pairwise()
 #'
-#' The choices of t and Wilcoxon tests are those of apa_htest() (ARG-2).
+#' The choices of t and Wilcoxon tests are those of apa_htest() (ARG-2);
+#' Dunn's tests have those of Wilcoxon tests.
 #' @keywords internal
 #' @noRd
 pairwise_effect_size <- function(test, effect_size, paired, call = rlang::caller_env()) {
+  if (test == "dunn") {
+    return(htest_effect_size("wilcoxon", effect_size, paired = paired, call = call))
+  }
   if (test != "yuen") {
     return(htest_effect_size(test, effect_size, paired = paired, call = call))
   }
@@ -584,6 +617,35 @@ pairwise_wilcoxon_blocks <- function(complete, groups, ci, effect_size) {
   }))
 }
 
+#' Dunn's tests of the mean ranks of independent groups, with all the
+#' groups ranked together and the standard error corrected for ties
+#' @keywords internal
+#' @noRd
+pairwise_dunn <- function(y, x, groups, ci, effect_size) {
+  xs <- pairwise_split(y, x, groups)
+  n <- lengths(xs)
+  big_n <- sum(n)
+  ranks <- split(rank(unlist(xs, use.names = FALSE)), rep(seq_along(xs), n))
+  mean_rank <- vapply(ranks, mean, numeric(1))
+  ties <- table(unlist(xs, use.names = FALSE))
+  variance <- big_n * (big_n + 1) / 12 - sum(ties^3 - ties) / (12 * (big_n - 1))
+  pairs <- pairwise_pairs(groups)
+  dplyr::bind_rows(lapply(seq_len(ncol(pairs)), \(i) {
+    j <- pairs[1, i]
+    k <- pairs[2, i]
+    z <- (mean_rank[j] - mean_rank[k]) / sqrt(variance * (1 / n[j] + 1 / n[k]))
+    row <- tibble::tibble(
+      pair = pairwise_label(groups, j, k),
+      z = unname(z),
+      p = 2 * stats::pnorm(abs(unname(z)), lower.tail = FALSE)
+    )
+    if (effect_size != "none") {
+      row <- dplyr::bind_cols(row, pairwise_es_row(htest_es(effectsize::rank_biserial, xs[[j]], xs[[k]], ci = ci)))
+    }
+    row
+  }))
+}
+
 # Yuen's comparisons ----
 
 #' Winsorized variance, as WRS2's winvar()
@@ -766,6 +828,17 @@ pairwise_note_sentences <- function(test, outcome, predictor, block, trim, var_e
       },
       if (!is.null(es_header)) {
         paste0("Confidence intervals for ", es_header, " are not adjusted for multiple comparisons.")
+      }
+    ),
+    dunn = c(
+      paste0(
+        "Each pair of groups of ", predictor, " is compared on the mean ranks of ", outcome,
+        " with Dunn's test ", cite("dunnMultipleComparisonsUsing1964"),
+        ", which ranks all the groups together, with the standard error corrected for ties."
+      ),
+      "Positive *z* values mean that the first group has the higher mean rank.",
+      if (!is.null(es_header)) {
+        paste0(es_header, " uses only the two groups' observations, and its confidence intervals are not adjusted for multiple comparisons.")
       }
     ),
     yuen = if (!paired) {

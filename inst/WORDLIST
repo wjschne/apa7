@@ -20,6 +20,7 @@ Biserial
 Blomqvist's
 Boeckel
 Bonferroni
+Bonferroni's
 Borenstein
 Branscombe
 Braun
@@ -181,6 +182,7 @@ Speckman
 Speeded
 Stata
 TLI
+Technometrics
 Tetrachoric
 Therneau
 Tian
@@ -263,6 +265,7 @@ et
 exponentiating
 extraversion
 extraverted
+familywise
 fixest
 flextable
 flextable's
@@ -311,6 +314,7 @@ overidentifying
 pbkrtest
 plm
 plm's
+posttest
 psychTools
 purrr
 quantile's
@@ -345,6 +349,7 @@ unrotated
 varimax
 von
 winsorized
+winsorizing
 yaml
 Δ
 ΔELPD

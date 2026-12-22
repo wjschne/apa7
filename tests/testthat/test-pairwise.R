@@ -43,7 +43,7 @@ test_that("p_adjust adjusts the p-values of each pair", {
   expect_error(apa_pairwise(d_tooth, len ~ dose, test = "yuen", p_adjust = "tukey"), "p_adjust")
   expect_error(apa_pairwise(d_tooth, Pair(len, len) ~ dose), "Pair")
   expect_error(apa_pairwise(d_tooth, len + supp ~ dose), "supp")
-  expect_error(apa_pairwise(d_tooth, len ~ dose, test = "dunn"), "test")
+  expect_error(apa_pairwise(d_tooth, len ~ dose, test = "tukey"), "test")
 })
 
 test_that("conditions in the same blocks are compared by their differences, as rmmcp() does", {
@@ -165,6 +165,33 @@ test_that("Wilcoxon tests show W or V with rank-biserial correlations", {
   expect_equal(colnames(paired), c("Condition", "*V*", "*p*"))
   expect_match(apa_note(paired), "Wilcoxon signed-rank test, using the levels of Id observed in every condition.", fixed = TRUE)
   expect_no_match(apa_note(paired), "Confidence intervals", fixed = TRUE)
+})
+
+test_that("Dunn's tests compare the mean ranks of all the groups ranked together", {
+  tbl <- apa_pairwise(d_tooth, len ~ dose, test = "dunn", p_adjust = "none")
+  expect_equal(colnames(tbl), c("Dose", "*z*", "*p*", "*r*~rb~", "95% CI for *r*~rb~"))
+  # |z| from PMCMRplus::kwAllPairsDunnTest(len ~ dose, data = d_tooth), version 1.9.12
+  expect_equal(unpad(tbl$`*z*`), num(c(-3.554911, -6.362612, -2.807701)))
+  expect_equal(unpad(tbl$`*p*`[3]), ".005")
+  rb <- effectsize::rank_biserial(len ~ dose, data = droplevels(d_tooth[d_tooth$dose != "Low", ]))
+  expect_equal(unpad(tbl$`*r*~rb~`[3]), sub("0\\.", ".", num(rb$r_rank_biserial)))
+  note <- apa_note(tbl)
+  expect_match(note, "Each pair of groups of Dose is compared on the mean ranks of Len with Dunn's test (Dunn, 1964), which ranks all the groups together, with the standard error corrected for ties. Positive *z* values mean that the first group has the higher mean rank.", fixed = TRUE)
+  expect_match(note, "*r*~rb~ uses only the two groups' observations", fixed = TRUE)
+
+  # With two groups, z squared is the Kruskal-Wallis statistic (with ties,
+  # unequal groups, and missing values)
+  d <- d_tooth[-(1:3), ]
+  d$len[5] <- NA
+  two <- droplevels(d[d$dose != "High", ])
+  z <- apa_pairwise(two, len ~ dose, test = "dunn", effect_size = "none", p_adjust = "none")
+  expect_equal(colnames(z), c("Dose", "*z*", "*p*"))
+  kw <- stats::kruskal.test(len ~ dose, data = two)
+  expect_equal(unpad(z$`*z*`), num(-sqrt(kw$statistic)))
+  expect_equal(pairwise_dunn(two$len, two$dose, levels(two$dose), 0.95, "none")$p, kw$p.value)
+
+  expect_error(apa_pairwise(d_rm, recall ~ condition | id, test = "dunn"), "independent groups")
+  expect_error(apa_pairwise(d_tooth, len ~ dose, test = "dunn", effect_size = "akp"), "effect_size")
 })
 
 test_that("several outcomes each get a heading row, with p-values adjusted within each", {

@@ -7,7 +7,7 @@
 apa_pairwise(
   data,
   formula,
-  test = c("t", "wilcoxon", "yuen"),
+  test = c("t", "wilcoxon", "yuen", "dunn"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
@@ -40,6 +40,9 @@ of conditions in the same blocks
 \item \code{"yuen"}: Yuen's \emph{t} tests of trimmed means, as in \code{\link[WRS2:lincon]{WRS2::lincon()}}
 for independent groups and \code{\link[WRS2:rmmcp]{WRS2::rmmcp()}} for conditions in the same
 blocks (requires WRS2)
+\item \code{"dunn"}: Dunn's tests of the mean ranks of independent groups,
+ranking all the groups together, as the Kruskal–Wallis test does
+(Dunn, 1964)
 }}
 
 \item{effect_size}{effect size of each pair, or \code{"none"}. \code{NULL}
@@ -49,7 +52,8 @@ blocks (requires WRS2)
 conditions in the same blocks, \code{"d_av"} (default), \code{"d_z"}, \code{"d_rm"},
 or their small-sample corrections \code{"g_av"}, \code{"g_z"}, \code{"g_rm"}, as in
 \code{\link[=apa_htest]{apa_htest()}}
-\item \code{"wilcoxon"}: \code{"rank_biserial"}, the rank-biserial correlation
+\item \code{"wilcoxon"} and \code{"dunn"}: \code{"rank_biserial"}, the rank-biserial
+correlation
 \item \code{"yuen"}: \code{"akp"}, the robust standardized difference \emph{d}~R~ of
 Algina et al. (2005), with a percentile bootstrap confidence interval
 }}
@@ -100,7 +104,8 @@ for multiple comparisons, and an effect size. These are the post hoc
 tests that follow an omnibus test of three or more groups in
 \code{\link[=apa_htest]{apa_htest()}}: \emph{t} tests after a one-way analysis of variance
 (\code{test = "oneway"}), Wilcoxon tests after a Kruskal–Wallis or Friedman
-test (\code{test = "kruskal"} or \code{"friedman"}), and Yuen's tests of trimmed
+test (\code{test = "kruskal"} or \code{"friedman"}), Dunn's tests after a
+Kruskal–Wallis test, and Yuen's tests of trimmed
 means after a robust analysis of variance (\code{test = "t1way"} or
 \code{"rmanova"}).
 }
@@ -115,6 +120,16 @@ sizes are not adjusted for multiple comparisons; only the \emph{p}-values are.
 Wilcoxon tests have no difference column: each row shows the test
 statistic (\emph{W} for independent groups, \emph{V} for conditions in the same
 blocks), its \emph{p}-value, and the rank-biserial correlation.
+
+Dunn's tests rank all the observations together, once, and compare the
+mean ranks of each pair of groups with a \emph{z} test whose standard error
+is corrected for ties (Dunn, 1964). Unlike Wilcoxon rank-sum tests, which
+rank each pair's observations separately, they use the ranks on which
+the Kruskal–Wallis test is based. Each row shows \emph{z} (positive when the
+first group has the higher mean rank), its \emph{p}-value, and the
+rank-biserial correlation of the two groups. Dunn's tests compare
+independent groups only; for conditions in the same blocks, use
+\code{test = "wilcoxon"}.
 
 For Yuen's tests of independent groups, each difference is the first group's trimmed mean
 minus the second's, tested with Yuen's \emph{t} test, which does not assume
@@ -160,6 +175,10 @@ if (requireNamespace("WRS2", quietly = TRUE) && requireNamespace("effectsize", q
   # Kruskal-Wallis test, then Wilcoxon rank-sum tests
   apa_pairwise(d_tooth, len ~ dose, test = "wilcoxon", p_adjust = "holm")
 
+  # Kruskal-Wallis test, then Dunn's tests
+  apa_htest(d_tooth, len ~ dose, test = "kruskal")
+  apa_pairwise(d_tooth, len ~ dose, test = "dunn")
+
   # Robust one-way analysis of variance, then Yuen's tests
   set.seed(1)
   apa_htest(d_tooth, len ~ dose, test = "t1way")
@@ -189,6 +208,9 @@ Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
 Cohen's standardized mean difference effect size: A robust parameter and
 confidence interval in the two independent groups case. \emph{Psychological
 Methods, 10}(3), 317--328. \doi{10.1037/1082-989X.10.3.317}
+
+Dunn, O. J. (1964). Multiple comparisons using rank sums.
+\emph{Technometrics, 6}(3), 241--252. \doi{10.1080/00401706.1964.10490181}
 
 Hochberg, Y. (1988). A sharper Bonferroni procedure for multiple tests of
 significance. \emph{Biometrika, 75}(4), 800--802. \doi{10.1093/biomet/75.4.800}

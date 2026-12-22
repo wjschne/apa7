@@ -49,7 +49,7 @@ Each kind of comparison follows one of the omnibus tests of `apa_htest` (see [Hy
 | Omnibus test in `apa_htest` | Comparisons in `apa_pairwise` | Default effect size |
 |---|---|---|
 | One-way analysis of variance (`test = "oneway"`) | Welch's or Student's *t* tests (`test = "t"`, the default) | Cohen's *d* |
-| Kruskal–Wallis test (`test = "kruskal"`) | Wilcoxon rank-sum tests (`test = "wilcoxon"`) | Rank-biserial *r* |
+| Kruskal–Wallis test (`test = "kruskal"`) | Wilcoxon rank-sum tests (`test = "wilcoxon"`) or Dunn's tests (`test = "dunn"`) | Rank-biserial *r* |
 | Friedman test (`test = "friedman"`) | Wilcoxon signed-rank tests (`test = "wilcoxon"`) | Rank-biserial *r* |
 | Repeated-measures analysis of variance (e.g., with [`apa_anova`](anova.html)) | Paired *t* tests (`test = "t"`) | *d*~av~ |
 | Robust analysis of variance (`test = "t1way"` or `"rmanova"`) | Yuen's tests of trimmed means (`test = "yuen"`) | Robust *d*~R~ |
@@ -133,6 +133,22 @@ tbl_wilcoxon
 ```
 
 A rank-biserial correlation is the proportion of pairs of people in which the person from the first group has the higher score, minus the proportion in which the person from the second group does. Positive values mean that the first group tended to be higher. People felt far more negative after the sad film and the horror film than after the neutral film and the comedy.
+
+Dunn's tests [@dunnMultipleComparisonsUsing1964] are the other common choice after a Kruskal–Wallis test. Wilcoxon tests rank each pair's scores separately, but Dunn's tests rank everyone's scores together, once, as the Kruskal–Wallis test does, and compare each pair's mean ranks with a *z* test. Positive *z* values mean that the first group has the higher mean rank.
+
+```{r}
+#| label: make-pairwise-dunn
+tbl_dunn <- apa_pairwise(d_films, `Negative Affect` ~ Film, test = "dunn")
+```
+
+```{r}
+#| label: tbl-pairwise-dunn
+#| tbl-cap: "Dunn's Tests Comparing Negative Affect After Each Pair of Films"
+#| apa-note: !expr 'apa_note(tbl_dunn)'
+tbl_dunn
+```
+
+Because the ranks come from all the groups, a pair's *z* depends a little on the other groups, and the rank-biserial correlation, which uses only the two groups' scores, need not match it exactly. Choose one kind of test before looking at the results, and report it.
 
 ## Several outcomes
 

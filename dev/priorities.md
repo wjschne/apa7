@@ -24,7 +24,8 @@ Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, b
 - [x] **Post hoc tables: `apa_pairwise()`** (done 2026-12-21: `test = "t"` (default) and `"wilcoxon"`, with the effect sizes of `apa_htest()`, unadjusted CIs, and only the blocks observed in every condition; one row per pair, laid out like `apa_contrasts()`; `test = "yuen"` with `lincon()` intervals for independent groups and `rmmcp()` intervals for conditions in the same blocks; *t* and *df* computed with WRS2's formulas; `p_adjust` defaulting to `"hochberg"`, recorded in ARG-2; AKP's robust *d* per pair with a bootstrap CI, computed by apa7 for paired data because WRS2's `dep.effect()` gives only 95% intervals; intervals with infinite limits are left out and explained).
   - Article "Post Hoc Comparisons" (`vignettes/articles/posthoc.qmd`, done 2026-12-21), linked from the hypothesis tests article.
   - Several outcomes per table (done 2026-12-21): a heading row per outcome with its pairs indented, as `mlm` with `outcomes = "rows"`; *p*-values adjusted within each outcome; one *N*, or one per outcome when they differ.
-- [ ] Dunn's post hoc comparisons after Kruskal–Wallis tests and Cochran's *Q* (idea, 2026-12-20; both need a new dependency or own code, so wait for a request; Dunn's tests would be a `test` of `apa_pairwise()`)
+- [x] **Dunn's tests after Kruskal–Wallis tests** (done 2026-12-22): `apa_pairwise(test = "dunn")`, computed by apa7 (no new dependency) and checked against `PMCMRplus::kwAllPairsDunnTest()`; *z* (first group minus second), adjusted *p*, and the rank-biserial correlation of each pair; independent groups only. Shown in the "Post Hoc Comparisons" article.
+- [ ] Post hoc comparisons after Cochran's *Q* (idea, 2026-12-20; needs a new dependency or own code, so wait for a request)
 
 ### 5. After CRAN
 
