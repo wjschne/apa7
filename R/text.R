@@ -356,6 +356,12 @@ list_fit_text <- function(models, comparison, column_formats) {
 #' @noRd
 is_lm_or_glm <- function(x) class(x)[1] %in% c("lm", "aov", "glm", "negbin")
 
+#' @keywords internal
+#' @noRd
+is_mixed_model <- function(x) {
+  inherits(x, c("lmerMod", "glmerMod", "glmmTMB", "lme")) && !inherits(x, "glmmPQL")
+}
+
 #' Values of a correlation table, one per pair of variables
 #' @param pairs from `correlation_parts()`
 #' @param names,labels variables, as in the data and as shown

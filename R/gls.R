@@ -208,7 +208,15 @@ ml_refit_gls <- function(models) {
 #' @keywords internal
 #' @noRd
 gls_lr_tests <- function(models) {
-  ml <- ml_refit_gls(models)
+  likelihood_tests(ml_refit_gls(models))
+}
+
+#' Likelihood ratio tests of models fit by maximum likelihood, each against
+#' the one before
+#' @param ml list of models fit by maximum likelihood
+#' @keywords internal
+#' @noRd
+likelihood_tests <- function(ml) {
   ll <- purrr::map(ml, stats::logLik)
   value <- purrr::map_dbl(ll, as.numeric)
   df <- purrr::map_dbl(ll, \(x) attr(x, "df"))

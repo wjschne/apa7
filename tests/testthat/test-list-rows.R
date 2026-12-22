@@ -137,3 +137,75 @@ test_that("F tests of three or more models show the error df they use", {
   # In either order
   expect_equal(apa_performance_comparison(m2, m1, metrics = c("F", "df"))$`*df*`[2], "(1, 29)")
 })
+
+test_that("mixed models fit by REML are refit for likelihood ratio tests", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("pbkrtest")
+  d <- nlme::Orthodont
+  m1 <- lme4::lmer(distance ~ age + (1 | Subject), data = d)
+  m2 <- lme4::lmer(distance ~ age * Sex + (1 | Subject), data = d)
+  m3 <- lme4::lmer(distance ~ age * Sex + (age | Subject), data = d)
+  a <- anova(m1, m2, m3)
+  tests <- pairwise_tests(list(m1, m2, m3), "chisq")
+  expect_equal(tests$statistic, a$Chisq, tolerance = 1e-5)
+  expect_equal(tests$df1, a$Df)
+  expect_equal(tests$p, a$`Pr(>Chisq)`, tolerance = 1e-4)
+
+  # The same values in both kinds of table
+  chisq <- sprintf("%.2f", a$Chisq[2])
+  strip <- function(x) sub("\\^.*$", "", gsub("[\u2000-\u200B ]", "", x))
+  tbl <- apa_performance_comparison(m1, m2)
+  expect_equal(strip(tbl$`*&chi;*^2^`)[2], chisq)
+  tbl <- apa_parameters(list(m1, m2))
+  expect_equal(strip(tbl[["*B*"]])[endsWith(tbl$Variable, "*&chi;*^2^(2)")], chisq)
+
+  # nlme and glmmTMB models, whose data are found inside a function
+  others <- local({
+    dd <- d
+    list(
+      nlme::lme(distance ~ age, random = ~ 1 | Subject, data = dd),
+      nlme::lme(distance ~ age * Sex, random = ~ 1 | Subject, data = dd),
+      glmmTMB::glmmTMB(distance ~ age + (1 | Subject), data = dd, REML = TRUE),
+      glmmTMB::glmmTMB(distance ~ age * Sex + (1 | Subject), data = dd, REML = TRUE)
+    )
+  })
+  expect_equal(pairwise_tests(others[1:2], "chisq")$statistic[2], a$Chisq[2], tolerance = 1e-5)
+  expect_equal(pairwise_tests(others[3:4], "chisq")$statistic[2], a$Chisq[2], tolerance = 1e-5)
+  # The first model against a model with only a constant
+  null <- lme4::lmer(distance ~ 1 + (1 | Subject), data = d, REML = FALSE)
+  first <- 2 * as.numeric(logLik(lme4::refitML(m2)) - logLik(null))
+  expect_equal(null_test(m2, "chisq")$statistic, first, tolerance = 1e-5)
+  expect_equal(null_test(others[[4]], "chisq")$statistic, first, tolerance = 1e-5)
+
+  # nlme models with the same fixed effects are compared by REML, as in anova()
+  same <- list(
+    nlme::lme(distance ~ age, random = ~ 1 | Subject, data = d),
+    nlme::lme(distance ~ age, random = ~ age | Subject, data = d)
+  )
+  expect_equal(
+    pairwise_tests(same, "chisq")$statistic[2],
+    2 * as.numeric(logLik(same[[2]]) - logLik(same[[1]]))
+  )
+  # but not when one of them was fit by maximum likelihood
+  same_ml <- lapply(same, lme_refit)
+  expect_equal(
+    pairwise_tests(list(same[[1]], same_ml[[2]]), "chisq")$statistic[2],
+    2 * as.numeric(logLik(same_ml[[2]]) - logLik(same_ml[[1]])),
+    tolerance = 1e-5
+  )
+
+  # A refit that fails leaves the tests empty, and the table is still made
+  local_mocked_bindings(ml_refit_mixed = function(fit) stop("no convergence"))
+  expect_warning(tests <- mixed_lr_tests(list(m1, m2)), "no convergence")
+  expect_true(all(is.na(tests$Chi2)))
+  expect_warning(tbl <- apa_performance_comparison(m1, m2), "could not be refit")
+  expect_equal(nrow(tbl), 2)
+
+  # Models fit by maximum likelihood are not refit
+  ml <- list(lme4::refitML(m1), lme4::refitML(m2))
+  expect_false(is_reml_list(ml))
+  expect_equal(pairwise_tests(ml, "chisq")$statistic[2], a$Chisq[2], tolerance = 1e-5)
+}) |>
+  suppressMessages()

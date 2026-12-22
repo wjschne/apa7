@@ -201,6 +201,8 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
           t <- gls_lr_tests(models)
         } else if (all(purrr::map_lgl(models, \(m) inherits(m, "coxme")))) {
           t <- coxme_lr_tests(models)
+        } else if (is_reml_list(models)) {
+          t <- mixed_lr_tests(models)
         } else {
           t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
             do.call(
@@ -285,12 +287,9 @@ null_test <- function(fit, test, se = "nid", vcov = NULL, vcov_args = NULL) {
 #' @keywords internal
 #' @noRd
 null_lrt <- function(null_fit, fit) {
-  if (inherits(fit, "merMod") && lme4::isREML(fit)) {
-    fit <- lme4::refitML(fit)
-    null_fit <- lme4::refitML(null_fit)
-  }
-  if (inherits(fit, "lme") && identical(fit$method, "REML")) {
-    fit <- lme_refit(fit)
+  if (is_mixed_model(fit)) {
+    fit <- ml_refit_mixed(fit)
+    null_fit <- ml_refit_mixed(null_fit)
   }
   if (inherits(fit, "gls") && identical(fit$method, "REML")) {
     fit <- gls_refit(fit)
@@ -451,6 +450,10 @@ null_model <- function(fit) {
     paste(response, "~", paste(c("1", bars), collapse = " + ")),
     env = environment(f)
   )
+  if (inherits(fit, "glmmTMB") && isTRUE(fit$modelInfo$REML)) {
+    # By maximum likelihood, because its fixed effects differ from the model's
+    return(stats::update(fit, formula. = new_formula, data = data, REML = FALSE))
+  }
   stats::update(fit, formula. = new_formula, data = data)
 }
 
@@ -578,7 +581,96 @@ lme_refit <- function(fit, fixed = NULL) {
   if (!is.null(fixed)) {
     cl$fixed <- fixed
   }
+  env <- environment(stats::formula(fit))
+  tryCatch(
+    eval(cl, env),
+    error = function(e) {
+      # The other optimizer of nlme often converges when nlminb() does not
+      cl$control <- nlme::lmeControl(opt = "optim", maxIter = 200, msMaxIter = 500)
+      eval(cl, env)
+    }
+  )
+}
+
+#' Was a mixed model fit by restricted maximum likelihood?
+#' @keywords internal
+#' @noRd
+is_reml <- function(fit) {
+  if (inherits(fit, "merMod")) {
+    return(lme4::isREML(fit))
+  }
+  if (inherits(fit, "glmmTMB")) {
+    return(isTRUE(fit$modelInfo$REML))
+  }
+  inherits(fit, "lme") && identical(fit$method, "REML")
+}
+
+#' Are these mixed models, at least one of which was fit by REML?
+#' @keywords internal
+#' @noRd
+is_reml_list <- function(models) {
+  length(models) > 0 && all(purrr::map_lgl(models, is_mixed_model)) && any(purrr::map_lgl(models, is_reml))
+}
+
+#' Refit a mixed model by maximum likelihood if it was fit by REML
+#' @keywords internal
+#' @noRd
+ml_refit_mixed <- function(fit) {
+  if (!is_reml(fit)) {
+    return(fit)
+  }
+  if (inherits(fit, "merMod")) {
+    return(lme4::refitML(fit))
+  }
+  if (inherits(fit, "lme")) {
+    return(lme_refit(fit))
+  }
+  cl <- fit$call
+  cl[[1]] <- quote(glmmTMB::glmmTMB)
+  cl$REML <- FALSE
+  # Where the formula was written, so that data in a function are found
   eval(cl, environment(stats::formula(fit)))
+}
+
+#' Likelihood ratio tests of nested mixed models, some of them fit by REML
+#'
+#' REML likelihoods of models with different fixed effects cannot be compared,
+#' so the models are refit by maximum likelihood. When the fixed effects are the
+#' same, lme4 models are also refit, but the REML likelihoods of nlme and
+#' glmmTMB models are compared, as each package's anova() does. A refit that
+#' does not converge leaves the tests empty, with a warning.
+#' performance::test_likelihoodratio() (0.20.0) evaluates the likelihood at the
+#' REML estimates instead, and compares the REML likelihoods of glmmTMB models.
+#' @returns as `gls_lr_tests()`
+#' @keywords internal
+#' @noRd
+mixed_lr_tests <- function(models, call = rlang::caller_env()) {
+  models <- unname(models)
+  fixed <- lapply(models, \(m) {
+    d <- insight::get_parameters(m, effects = "fixed")
+    sort(paste(d[["Component"]], d$Parameter))
+  })
+  # (REML and maximum likelihoods cannot be compared with each other, either)
+  refit <- length(unique(fixed)) > 1 ||
+    any(purrr::map_lgl(models, \(m) inherits(m, "merMod"))) ||
+    !all(purrr::map_lgl(models, is_reml))
+  if (!refit) {
+    return(likelihood_tests(models))
+  }
+  ml <- tryCatch(lapply(models, ml_refit_mixed), error = function(e) e)
+  if (inherits(ml, "error")) {
+    cli::cli_warn(
+      c(
+        "The likelihood ratio tests are left out, because a model could not be refit by maximum likelihood.",
+        x = "{conditionMessage(ml)}",
+        i = "Fit the models by maximum likelihood (e.g., {.code method = \"ML\"} or {.code REML = FALSE})."
+      ),
+      call = call
+    )
+    empty <- rep(NA_real_, length(models))
+    return(tibble::tibble(df = empty, df_diff = empty, Chi2 = empty, p = empty))
+  }
+  likelihood_tests(ml)
 }
 
 #' The estimator argument of performance::test_likelihoodratio() for a list

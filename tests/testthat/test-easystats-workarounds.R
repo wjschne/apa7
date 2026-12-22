@@ -87,3 +87,17 @@ test_that("insight's data of coxme models with nested clusters still warn", {
   )
   expect_true(any(grepl("not meaningful for factors", warnings, fixed = TRUE)))
 })
+
+test_that("performance still tests REML models without refitting them", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  # Checked with performance 0.20.0. test_likelihoodratio(estimator = "ML")
+  # evaluates the likelihood at the REML estimates, so the statistic differs
+  # from anova(), which refits the models by maximum likelihood.
+  # Workaround: mixed_lr_tests() (R/list_rows.R) refits them.
+  m1 <- lme4::lmer(distance ~ age + (1 | Subject), data = nlme::Orthodont)
+  m2 <- lme4::lmer(distance ~ age * Sex + (1 | Subject), data = nlme::Orthodont)
+  chi2 <- performance::test_likelihoodratio(m1, m2, estimator = "ML")$Chi2[2]
+  expected <- suppressMessages(anova(m1, m2))$Chisq[2]
+  expect_gt(abs(chi2 - expected), .001)
+})
