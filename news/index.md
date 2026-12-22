@@ -103,6 +103,45 @@
   have comparisons of two models listed from smaller to larger. Check
   the degrees of freedom of comparisons you have reported.
 
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  compares meta-analyses (metafor) with likelihood ratio tests, as
+  metafor’s [`anova()`](https://rdrr.io/r/stats/anova.html) does. The
+  *F* tests it gave before were not valid for these models. Models fit
+  by REML are refit by maximum likelihood when their moderators differ.
+  The table also has *τ*², the heterogeneity explained by the
+  moderators, *AIC*, and *BIC*. Lists of meta-analyses in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  have the same tests, and can include a model without moderators.
+
+- When mixed models and `gls` models fit by REML are refit by maximum
+  likelihood for likelihood ratio tests, *AIC* and *BIC* are now from
+  the refit models too, as in
+  [`anova()`](https://rdrr.io/r/stats/anova.html), and the note says so.
+  Before, they were from the likelihood at the REML estimates, which
+  differs slightly.
+
+- *AIC* and *BIC* of a single `gls` model fit by REML are from its
+  restricted likelihood, as in
+  [`AIC()`](https://rdrr.io/r/stats/AIC.html) and as for mixed models.
+
+- *BIC* and *AICc* of Cox models use the number of events as the sample
+  size, not the number of cases, as
+  [`BIC()`](https://rdrr.io/r/stats/AIC.html) does and as apa7 does for
+  mixed-effects Cox models.
+
+- Notes of
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  tables with adjusted *p*-values say whether the confidence intervals
+  are adjusted, and how. They are not with the default backend of
+  modelbased, and are with its emmeans backend.
+
+- Notes of
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  tables with `type = 3` say when factors have contrasts that do not sum
+  to zero (e.g., R’s default contrasts), because effects that are part
+  of an interaction with them are then not tested as averages over their
+  levels.
+
 ### New table functions
 
 - [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)

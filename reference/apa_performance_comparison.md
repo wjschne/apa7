@@ -163,11 +163,28 @@ likelihood for these tests when their fixed effects differ, because REML
 likelihoods cannot compare such models. When only the random effects or
 the residual structure differ, `lme4` models are also refit, and the
 REML likelihoods of `lme` and `glmmTMB` models are compared, as
-[`anova()`](https://rdrr.io/r/stats/anova.html) does for each. `R2` is
-the marginal *R*^2^ (variance explained by the fixed effects), and by
-default the conditional *R*^2^ (fixed and random effects) and its change
-(`R2_conditional`, `deltaR2_conditional`) are shown too, because adding
-random effects changes the conditional but not the marginal *R*^2^.
+[`anova()`](https://rdrr.io/r/stats/anova.html) does for each. The
+information criteria (e.g., `AIC`) are those of the models that the
+tests compare. `R2` is the marginal *R*^2^ (variance explained by the
+fixed effects), and by default the conditional *R*^2^ (fixed and random
+effects) and its change (`R2_conditional`, `deltaR2_conditional`) are
+shown too, because adding random effects changes the conditional but not
+the marginal *R*^2^.
+
+Meta-analyses
+([`metafor::rma`](https://wviechtb.github.io/metafor/reference/rma.uni.html)
+and
+[`metafor::rma.mv`](https://wviechtb.github.io/metafor/reference/rma.mv.html))
+are compared with likelihood ratio tests, as in metafor's
+[`anova()`](https://rdrr.io/r/stats/anova.html). When their moderators
+differ, models fit by REML (metafor's default) or with an estimator that
+has no likelihood are refit by maximum likelihood for the tests and the
+information criteria. The default metrics are \\\tau^2\\ (`"tau2"`) and
+the proportion of heterogeneity explained by the moderators (`"R2"`),
+both from the models as they were fit (not for `rma.mv` models),
+`"AIC"`, `"BIC"`, and the test (`"Chi2"`, `"df"`, and `"p"`). `"k"`,
+`"I2"`, and `"AICc"` are also available. Models fit to different effect
+sizes are shown without tests, with a warning.
 
 Nested `lavaan` models (e.g., the configural, metric, and scalar models
 of a measurement invariance analysis) are compared each with the one

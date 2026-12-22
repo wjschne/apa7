@@ -268,7 +268,7 @@ apa_parameters(list(sleep0, sleep1, sleep2))
 |         |  Residual            |    41.11       |       |       |        |        |
 |         | R2marginal           |      .00       |       |       |        |        |
 |         | R2conditional        |      .49       |       |       |        |        |
-|         | AIC                  | 1,523.13       |       |       |        |        |
+|         | AIC                  | 1,523.10       |       |       |        |        |
 | Model 2 |                      |                |       |       |        |        |
 |         | Fixed effects        |                |       |       |        |        |
 |         |  Constant            |   267.97       | 10.87 | 24.65 |  22.15 | \<.001 |
@@ -280,7 +280,7 @@ apa_parameters(list(sleep0, sleep1, sleep2))
 |         | R2marginal           |      .21       |       |       |        |        |
 |         | R2conditional        |      .73       |       |       |        |        |
 |         | χ2(1)                |    78.61\*\*\* |       |       |        |        |
-|         | AIC                  | 1,446.51       |       |       |        |        |
+|         | AIC                  | 1,446.49       |       |       |        |        |
 | Model 3 |                      |                |       |       |        |        |
 |         | Fixed effects        |                |       |       |        |        |
 |         |  Constant            |   267.97       |  8.27 | 32.42 |  17.00 | \<.001 |
@@ -294,7 +294,7 @@ apa_parameters(list(sleep0, sleep1, sleep2))
 |         | R2marginal           |      .21       |       |       |        |        |
 |         | R2conditional        |      .81       |       |       |        |        |
 |         | χ2(2)                |    25.33\*\*\* |       |       |        |        |
-|         | AIC                  | 1,425.20       |       |       |        |        |
+|         | AIC                  | 1,425.16       |       |       |        |        |
 
 Table 7
 

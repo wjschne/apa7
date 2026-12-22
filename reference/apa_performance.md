@@ -635,8 +635,10 @@ For Cox proportional hazards models
 is Nagelkerke's pseudo-*R*^2^ and `Concordance` is the concordance index
 (Harrell's *C*): the proportion of pairs of cases in which the case with
 the higher predicted risk had the event sooner. The default metrics are
-`R2`, `Concordance`, and `AIC`. Nested models are compared with
-likelihood ratio tests in
+`R2`, `Concordance`, and `AIC`. `BIC` and `AICc` use the number of
+events as the sample size, as
+[`stats::BIC()`](https://rdrr.io/r/stats/AIC.html) does. Nested models
+are compared with likelihood ratio tests in
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
 
 For parametric survival models

@@ -1172,6 +1172,7 @@ of model are:
 | `zeroinfl`, `hurdle` |  | likelihood ratio \\\chi^2\\ | *AIC* |
 | Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
 | `coxph`, `clogit`, `survreg`, `psm` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \\\chi^2\\ (Cox models: the first model against a model with no predictors) | *AIC* |
+| Meta-analyses ([`metafor::rma`](https://wviechtb.github.io/metafor/reference/rma.uni.html) and `rma.mv`) | \\R^2\\, the proportion of heterogeneity explained by the moderators (not for `rma.mv`) | likelihood ratio \\\chi^2\\ (models with different moderators are refit by maximum likelihood) | *AIC* |
 | Mixed-effects Cox models (`coxme`) |  | likelihood ratio \\\chi^2\\ of the integrated partial likelihoods (the first model against a model with only the random effects) | *AIC* |
 | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
 | `lmrob` | robust *R*^2^ and its change | robust Wald \\\chi^2\\ |  |
