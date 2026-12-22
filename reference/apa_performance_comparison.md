@@ -51,7 +51,10 @@ Nested models are compared with *F* tests
 unless every model is a GLM with a fixed dispersion parameter, in which
 case likelihood ratio tests
 ([`performance::test_likelihoodratio()`](https://easystats.github.io/performance/reference/test_performance.html))
-are used. For GLMs, `R2` is the pseudo-*R*^2^ that
+are used. The *F* tests of GLMs with an estimated dispersion parameter
+(e.g., Gamma and quasi families) are those of `anova(test = "F")`, with
+the dispersion of the largest model. For GLMs, `R2` is the pseudo-*R*^2^
+that
 [`performance::r2()`](https://easystats.github.io/performance/reference/r2.html)
 selects for the model family, and the header names it (e.g.,
 *R*^2^~Tjur~).

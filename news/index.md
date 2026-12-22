@@ -50,6 +50,31 @@
   `glmmTMB` models. Models fit by maximum likelihood, including
   generalized linear mixed models, are not affected.
 
+- Generalized linear models
+  ([`glm()`](https://rdrr.io/r/stats/glm.html)) have the *p*-values,
+  tests, and information criteria of
+  [`summary()`](https://rdrr.io/r/base/summary.html),
+  [`anova()`](https://rdrr.io/r/stats/anova.html), and
+  [`AIC()`](https://rdrr.io/r/stats/AIC.html). Models with a fixed
+  dispersion and a 0/1 outcome, and Poisson models, were not affected.
+  Before:
+
+  - With an estimated dispersion (Gamma, inverse Gaussian, Gaussian, and
+    quasi families),
+    [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+    showed *t* with its degrees of freedom but took *p* from the normal
+    distribution, so *p* was too small in small samples (e.g., .06
+    instead of .08 with *N* = 15).
+  - The *F* tests that compare such models (except Gaussian ones) used
+    another estimate of the dispersion (e.g., *F* = 3.82 instead of
+    3.39), and those of quasi-binomial models were left out.
+  - Binomial models of counts with the failures computed from a number,
+    such as `cbind(k, 8 - k)`, had an infinite or wrong *AIC* and *BIC*
+    and no likelihood ratio test.
+  - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+    stopped with an error for binomial models of counts, which have no
+    *R*².
+
 - Partial correlations in `apa_cor(partial = TRUE)` are tested with
   degrees of freedom that count the control variables (*N* - 2 - *k*),
   so a partial Pearson correlation has the *p*-value of the coefficient
