@@ -58,9 +58,8 @@ apa_slopes(
   (for `apa_contrasts()`), or
   [`modelbased::estimate_slopes()`](https://easystats.github.io/modelbased/reference/estimate_slopes.html)
   (for `apa_slopes()`). `apa_means()` and `apa_contrasts()` also take
-  `emmGrid` objects from the emmeans package, and `apa_contrasts()` and
-  `apa_slopes()` take `comparisons` and `slopes` objects from the
-  marginaleffects package (see Details).
+  `emmGrid` objects from the emmeans package, and all three take the
+  output of the marginaleffects package (see Details).
 
 - by:
 
@@ -183,28 +182,36 @@ and
 [`emmeans::eff_size()`](https://rvlenth.github.io/emmeans/reference/eff_size.html),
 one-sided tests, and equivalence tests are not supported.
 
-`apa_slopes()` takes the output of `slopes()` and `avg_slopes()` from
-the [marginaleffects](https://marginaleffects.com/) package, and
-`apa_contrasts()` takes that of `comparisons()` and `avg_comparisons()`.
-Comparisons are in parentheses after the variable when the table has
-several variables (e.g., "Treatment (1 \\-\\ 0)"). Variables in `by` or
-`datagrid()` get heading rows, except that slopes of a single variable
-are labeled by the values of the last one. The estimates and tests are
-those of marginaleffects, which uses the normal distribution (*z*) even
-for [`lm()`](https://rdrr.io/r/stats/lm.html) models, unless the degrees
-of freedom are set (e.g., `avg_slopes(fit, df = insight::get_df(fit))`
-gives *t* tests, as in `apa_slopes(fit, trend = "x")`).
+The functions also take the output of the
+[marginaleffects](https://marginaleffects.com/) package: `predictions()`
+and `avg_predictions()` in `apa_means()`, `comparisons()` and
+`avg_comparisons()` in `apa_contrasts()`, and `slopes()` and
+`avg_slopes()` in `apa_slopes()`. Tests of hypotheses go in
+`apa_contrasts()`: estimates computed with a `hypothesis` (e.g.,
+`hypothesis = ~pairwise`), and the output of `hypotheses()`, which can
+also adjust the tests for multiple comparisons (e.g.,
+`hypotheses(x, multcomp = "holm")`). The names of `hypothesis` label its
+equations. In equations such as `"b1 = b2"`, the table names the
+estimates only when they are tested with `hypotheses()`, which keeps
+them. Comparisons are in parentheses after the variable when the table
+has several variables (e.g., "Treatment (1 \\-\\ 0)"). Variables in `by`
+or `datagrid()` get heading rows, except that slopes of a single
+variable are labeled by the values of the last one. The estimates and
+tests are those of marginaleffects, which uses the normal distribution
+(*z*) even for [`lm()`](https://rdrr.io/r/stats/lm.html) models, unless
+the degrees of freedom are set (e.g.,
+`avg_slopes(fit, df = insight::get_df(fit))` gives *t* tests, as in
+`apa_slopes(fit, trend = "x")`).
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 says so, and also which cases the estimates were averaged over, the
 values at which other predictors were held, and whether standard errors
 are robust. Cohen's *d* is added only for differences between levels of
 categorical variables, unless `effect_size = TRUE` or `sd` is given.
-Predictions, hypothesis tests, ratios, elasticities, transformed
-estimates, estimates for each outcome category (e.g., ordinal models),
-equivalence tests, and the intervals of `inferences()` are not
-supported. Models with variable names that are not syntactic (e.g.,
-`` `Partner Status` ``) give an error, because marginaleffects computes
-wrong standard errors for them.
+Ratios, elasticities, transformed estimates, estimates for each outcome
+category (e.g., ordinal models), joint tests, equivalence tests, and the
+intervals of `inferences()` are not supported. Models with variable
+names that are not syntactic (e.g., `` `Partner Status` ``) give an
+error, because marginaleffects computes wrong standard errors for them.
 
 Rows are labeled by the levels of the last focal variable (in
 `apa_means()`), by the levels compared (in `apa_contrasts()`, e.g., "6
@@ -333,9 +340,14 @@ if (requireNamespace("marginaleffects", quietly = TRUE)) {
   fit <- glm(am ~ wt + vs, family = binomial, data = mtcars)
   apa_slopes(marginaleffects::avg_slopes(fit))
   apa_contrasts(marginaleffects::avg_comparisons(fit, variables = "vs"))
+
+  # Predictions, and tests of the differences between them
+  predictions <- marginaleffects::avg_predictions(fit, by = "vs")
+  apa_means(predictions)
+  apa_contrasts(marginaleffects::hypotheses(predictions, ~pairwise))
 }
 #> # A tibble: 1 × 6
-#>   Vs    Difference `*SE*` `95% CI`     `*z*` `*p*`
-#>   <chr> <chr>      <chr>  <chr>        <chr> <chr>
-#> 1 1 − 0 −.25       .09    [−.43, −.07] −2.76 .006 
+#>   Vs    Difference `*SE*` `95% CI`   `*z*` `*p*`
+#>   <chr> <chr>      <chr>  <chr>      <chr> <chr>
+#> 1 1 − 0 .17        .09    [.00, .33] 1.96  .05  
 ```

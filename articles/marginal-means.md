@@ -90,6 +90,11 @@ apa_means(fit, by = Authoritarianism) |>
   apa_flextable(note = TRUE)
 ```
 
+    Warning: Looks like you are using syntactically invalid variable names, quoted in
+      backticks: `Partner Status`. This may result in unexpected behaviour.
+      Please rename your variables (e.g., `Partner.Status` instead of `Partner
+      Status`) and fit the model again.
+
 | Authoritarianism | M | SE | 95% CI |
 |----|----|----|----|
 | Low | 13.15 | 1.25 | \[10.61, 15.69\] |
@@ -110,12 +115,17 @@ apa_means(fit, by = c(`Partner Status`, Authoritarianism)) |>
   apa_flextable(note = TRUE)
 ```
 
+    Warning: Looks like you are using syntactically invalid variable names, quoted in
+      backticks: `Partner Status`. This may result in unexpected behaviour.
+      Please rename your variables (e.g., `Partner.Status` instead of `Partner
+      Status`) and fit the model again.
+
 | Authoritarianism | M | SE | 95% CI |
 |----|----|----|----|
 | Partner Status: Low |  |  |  |
 |  Low |  8.90 | 1.45 | \[ 5.97, 11.83\] |
 |  Medium |  7.25 | 2.29 | \[ 2.62, 11.88\] |
-|  High | 12.62 | 1.62 | \[ 9.35, 15.90\] |
+|  High | 12.63 | 1.62 | \[ 9.35, 15.90\] |
 | Partner Status: High |  |  |  |
 |  Low | 17.40 | 2.05 | \[13.26, 21.54\] |
 |  Medium | 14.27 | 1.38 | \[11.48, 17.07\] |
@@ -164,6 +174,11 @@ apa_contrasts(fit,
               p_adjust = "holm") |>
   apa_flextable(note = TRUE)
 ```
+
+    Warning: Looks like you are using syntactically invalid variable names, quoted in
+      backticks: `Partner Status`. This may result in unexpected behaviour.
+      Please rename your variables (e.g., `Partner.Status` instead of `Partner
+      Status`) and fit the model again.
 
 | Authoritarianism | Difference | SE | 95% CI | d | 95% CI for d | t(39) | p |
 |----|----|----|----|----|----|----|----|
@@ -401,6 +416,11 @@ apa_slopes(fit_mod, trend = `Negative Emotions`, by = Age) |>
   apa_flextable(note = TRUE)
 ```
 
+    Warning: Looks like you are using syntactically invalid variable names, quoted in
+      backticks: `Negative Emotions`. This may result in unexpected behaviour.
+      Please rename your variables (e.g., `Negative.Emotions` instead of
+      `Negative Emotions`) and fit the model again.
+
 | Age | Slope | SE | 95% CI | t(811) | p |
 |----|----|----|----|----|----|
 | −1SD (33.20) | 0.38 | 0.04 | \[0.31, 0.46\] | 10.13 | \<.001 |
@@ -521,6 +541,11 @@ fit_logistic <- glm(
 apa_means(fit_logistic, by = Treatment) |>
   apa_flextable(note = TRUE)
 ```
+
+    Warning: Looks like you are using syntactically invalid variable names, quoted in
+      backticks: `Weight Gain`. This may result in unexpected behaviour.
+      Please rename your variables (e.g., `Weight.Gain` instead of `Weight
+      Gain`) and fit the model again.
 
 | Treatment | Probability | 95% CI |
 |----|----|----|

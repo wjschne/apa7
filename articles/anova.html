@@ -1167,6 +1167,12 @@
 <div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_means.html">apa_contrasts</a></span><span class="op">(</span><span class="va">fit_moore</span>, contrast <span class="op">=</span> <span class="va">`Partner Status`</span>, by <span class="op">=</span> <span class="va">Authoritarianism</span>, effect_size <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Looks like you are using syntactically invalid variable names, quoted in
+  backticks: `Partner Status`. This may result in unexpected behaviour.
+  Please rename your variables (e.g., `Partner.Status` instead of `Partner
+  Status`) and fit the model again.</code></pre>
+</div>
 <div id="tbl-moorecontrast" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-moorecontrast-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 13</p>
@@ -1249,7 +1255,7 @@
 </h2>
 <p>An analysis of covariance (ANCOVA) is an ANOVA with one or more continuous covariates. Fit it with <code>lm</code> or <code>aov</code>. Here, partner status is tested while controlling for participants’ authoritarianism scores. Type 2 sums of squares adjust each effect for the other, regardless of the order of the terms.</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_ancova</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">conformity</span> <span class="op">~</span> <span class="va">`Authoritarianism Score`</span> <span class="op">+</span> <span class="va">`Partner Status`</span>, data <span class="op">=</span> <span class="va">d_moore</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_ancova</span>, type <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-ancova" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
@@ -1313,7 +1319,7 @@
 </h2>
 <p>A multivariate analysis of variance (MANOVA) tests effects on several outcomes at once. In the <code>Baumann</code> data set from the carData package, 66 children were randomly assigned to one of three methods of teaching reading comprehension, and their comprehension was measured with three tests after instruction <span class="citation" data-cites="baumannEffectThinkAloudInstruction1992">(<a href="#ref-baumannEffectThinkAloudInstruction1992" role="doc-biblioref">Baumann et al., 1992</a>)</span>. Fit the model with <code><a href="https://rdrr.io/r/stats/manova.html" class="external-link">manova()</a></code>, with the outcomes in <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind()</a></code>:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_baumann</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Baumann.html" class="external-link">Baumann</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>    Method <span class="op">=</span> <span class="va">group</span>,</span>
@@ -1370,7 +1376,7 @@
 <p>The table shows Pillai’s trace (<em>V</em>), the default in <code><a href="https://rdrr.io/r/stats/summary.manova.html" class="external-link">summary.manova()</a></code> and <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>, with its approximate <em>F</em> test and partial <em>η</em><sup>2</sup>. Use <code>test = "Wilks"</code>, <code>"Hotelling-Lawley"</code>, or <code>"Roy"</code> for the other statistics. The note names the statistic and the outcomes:</p>
 </div>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb25" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb26" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_manova</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre data-cap-location="top"><code>[1] "Multivariate tests of Error Detection, Comprehension Questions, and Cloze Test, with approximate *F* tests. *N* = 66. *&amp;eta;*^2^~p~ is computed from the approximate *F* and its degrees of freedom. Sums of squares are sequential (Type I). *V* = Pillai's trace [@pillaiNewTestCriteria1955]; *&amp;eta;*^2^~p~ = partial eta squared."</code></pre>
@@ -1380,7 +1386,7 @@
 </h3>
 <p>To control for a covariate, fit the model with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>. As with univariate models, <code>type = 2</code> or <code>type = 3</code> gives tests from <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code>, and <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code> tables can be passed to <code><a href="../reference/apa_anova.html">apa_anova()</a></code> directly:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_mancova</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">`Error Detection`</span>, <span class="va">`Comprehension Questions`</span>, <span class="va">`Cloze Test`</span><span class="op">)</span> <span class="op">~</span> <span class="va">Method</span> <span class="op">+</span> <span class="va">Pretest</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">d_baumann</span></span>
@@ -1438,7 +1444,7 @@
 <p><code><a href="../reference/apa_parameters.html">apa_parameters()</a></code> gives the coefficients of each outcome’s regression, under a heading for each outcome (or side by side, with <code>outcomes = "columns"</code>). The coefficients and their tests are those of separate regressions, so the note says that they do not take the correlations among the outcomes into account:</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_mancova</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-mancova-coefficients" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mancova-coefficients-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
@@ -1593,7 +1599,7 @@
 <p>Lists of nested multivariate models are compared with multivariate tests of the added terms: the approximate <em>F</em> of Pillai’s trace, from <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>. Here, the instructional method is added to a model with only the pretest:</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_pretest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">`Error Detection`</span>, <span class="va">`Comprehension Questions`</span>, <span class="va">`Cloze Test`</span><span class="op">)</span> <span class="op">~</span> <span class="va">Pretest</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">d_baumann</span></span>
@@ -1916,7 +1922,7 @@
 <p><code><a href="../reference/apa_performance.html">apa_performance()</a></code> gives each outcome’s <em>R</em><sup>2</sup>:</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="va">fit_mancova</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-mancova-performance" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mancova-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
@@ -1967,7 +1973,7 @@
 </h3>
 <p>With <code>univariate = TRUE</code>, the table shows the ANOVA of each outcome under its own heading. These tests are not protected by the multivariate test, so control their error rate yourself (e.g., by testing each at .05 / 3).</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_manova</span>, univariate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-manova-univariate" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-manova-univariate-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
@@ -2087,7 +2093,7 @@
 </h3>
 <p>In the <code>obk.long</code> data set from the afex package <span class="citation" data-cites="obrienMANOVAMethodAnalyzing1985">(<a href="#ref-obrienMANOVAMethodAnalyzing1985" role="doc-biblioref">O’Brien &amp; Kaiser, 1985</a>)</span>, 16 participants in three treatment groups were measured before treatment, after treatment, and at follow-up. Each phase had five measurements, which we average here.</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb32" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb33" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_obk</span> <span class="op">&lt;-</span> <span class="va">obk.long</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>phase <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">phase</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pre"</span>, <span class="st">"post"</span>, <span class="st">"fup"</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Post"</span>, <span class="st">"Follow-Up"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>         treatment <span class="op">=</span> <span class="fu"><a href="https://forcats.tidyverse.org/reference/fct_relabel.html" class="external-link">fct_relabel</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="fu">stringr</span><span class="fu">::</span><span class="va"><a href="https://stringr.tidyverse.org/reference/case.html" class="external-link">str_to_title</a></span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -2095,7 +2101,7 @@
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span>Treatment <span class="op">=</span> <span class="va">treatment</span>, Phase <span class="op">=</span> <span class="va">phase</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell fig-cap-location-top FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb33" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb34" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_obk</span> <span class="op">|&gt;</span> </span>
 <span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">Phase</span>, <span class="va">value</span>, color <span class="op">=</span> <span class="va">Treatment</span> <span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="co"># geom_violin() +</span></span>
@@ -2126,7 +2132,7 @@
 <p>In base R, a mixed design with a between-subjects factor (treatment) and a within-subjects factor (phase) is fit with <code>aov</code> and an <code>Error</code> term. Each error stratum has its own error term. <code>apa_anova</code> introduces each stratum with a heading row and indents its effects.</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_obk_aov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">value</span> <span class="op">~</span> <span class="va">Treatment</span> <span class="op">*</span> <span class="va">Phase</span> <span class="op">+</span> <span class="fu">Error</span><span class="op">(</span><span class="va">id</span> <span class="op">/</span> <span class="va">Phase</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">d_obk</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_obk_aov</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-obk-aov" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
@@ -2229,7 +2235,7 @@
 </h3>
 <p>The afex package fits repeated-measures ANOVAs with Type 3 sums of squares and corrects the degrees of freedom of within-subjects effects for violations of sphericity (Greenhouse–Geisser by default). In afex models, each effect has its own error term, so the table shows the degrees of freedom of each effect and its error term (<em>df</em><sub>effect</sub> and <em>df</em><sub>error</sub>) and the mean squared error (<em>MSE</em>), as afex’s <code>nice</code> function does. As in afex, generalized <em>η</em><sup>2</sup> is the default effect size.</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_obk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/afex/man/aov_car.html" class="external-link">aov_ez</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"id"</span>,</span>
 <span>  dv <span class="op">=</span> <span class="st">"value"</span>,</span>
@@ -2299,7 +2305,7 @@
 <p>The degrees of freedom of the within-subjects effects are not whole numbers because they have been corrected for sphericity. To report partial <em>η</em><sup>2</sup> with confidence intervals instead:</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit_obk</span>,</span>
 <span>  generalized <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -2372,7 +2378,7 @@
 </h3>
 <p>Repeated-measures ANOVAs need complete data from every participant, and they average over repeated measurements within each cell. Linear mixed models fit with <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer</a></code> have neither requirement. Here the same O’Brien and Kaiser data are analyzed without averaging the five measurements within each phase, with a random intercept for each participant:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_obk_trials</span> <span class="op">&lt;-</span> <span class="va">obk.long</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>phase <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">phase</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pre"</span>, <span class="st">"post"</span>, <span class="st">"fup"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span>Treatment <span class="op">=</span> <span class="va">treatment</span>, Phase <span class="op">=</span> <span class="va">phase</span><span class="op">)</span></span>
@@ -2435,7 +2441,7 @@
 <p>The <em>F</em> tests come from the <a href="https://cran.r-project.org/package=lmerTest" class="external-link">lmerTest</a> package, which must be installed. Models fit with <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer</a></code> are converted for lmerTest automatically, and models fit with <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer</a></code> are used as they are. Mixed models have no simple error terms, so each test’s denominator degrees of freedom (<em>df</em><sub>error</sub>) are approximated. By default, the approximation is Kenward–Roger’s (which requires the pbkrtest package), as in <code>apa_parameters</code>, so tables of the same model’s <em>F</em> tests and coefficients use the same approximation. Satterthwaite’s approximation, lmerTest’s default, is faster for large data sets:</p>
 </div>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb38" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb39" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_obk_lmer</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_obk_lmer</span>, ddf <span class="op">=</span> <span class="st">"Satterthwaite"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_obk_lmer</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -2445,7 +2451,7 @@
 <p>Tests are Type 3 by default, as in lmerTest. lmerTest’s Type 3 tests do not depend on how factors are coded, so sum-to-zero contrasts are not needed. Use <code>type = 2</code> or <code>type = 1</code> for other types.</p>
 <p>Sums of squares and effect sizes have no agreed-upon definitions in mixed models, so they are not shown by default. When a partial effect size is requested, it is computed from <em>F</em> and its degrees of freedom (e.g., <code><a href="https://easystats.github.io/effectsize/reference/F_to_eta2.html" class="external-link">effectsize::F_to_eta2</a></code>), and the note says that it only approximates the effect size:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit_obk_lmer</span>,</span>
 <span>  effect_size <span class="op">=</span> <span class="st">"eta"</span>,</span>
@@ -2519,7 +2525,7 @@
 </h3>
 <p><code><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">afex::mixed</a></code> fits the same models and tests each effect with its own choice of method. <code>apa_anova</code> reads the type and method of the tests from the model, so set them when fitting it. With afex’s default, Satterthwaite’s approximation (<code>method = "S"</code>), or with Kenward–Roger’s (<code>method = "KR"</code>), the table is the same as for lmerTest models:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_obk_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">mixed</a></span><span class="op">(</span></span>
 <span>  <span class="va">value</span> <span class="op">~</span> <span class="va">Treatment</span> <span class="op">*</span> <span class="va">Phase</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">d_obk_trials</span>,</span>
@@ -2581,7 +2587,7 @@
 <p>With likelihood ratio tests (<code>method = "LRT"</code>), each effect is tested by comparing the model with a model without that effect, and the table shows <em>χ</em><sup>2</sup>, its <em>df</em>, and <em>p</em>. Likelihood ratio tests and parametric bootstrap tests (<code>method = "PB"</code>, whose note gives the number of bootstrap samples) are also the methods afex offers for generalized linear mixed models (e.g., <code>family = binomial</code>):</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_obk_lrt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/afex/man/mixed.html" class="external-link">mixed</a></span><span class="op">(</span></span>
 <span>  <span class="va">value</span> <span class="op">~</span> <span class="va">Treatment</span> <span class="op">*</span> <span class="va">Phase</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">d_obk_trials</span>,</span>
@@ -2645,7 +2651,7 @@
 </h3>
 <p>The table does not say which type of sums of squares or which sphericity correction was used, so say so in a table note. <code>apa_anova</code> records how the table was made, and <code>apa_note</code> turns that record into note text:</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb43" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb44" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_moore</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_moore</span>, type <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_moore</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -2654,7 +2660,7 @@
 </div>
 <p>The note says which type of sums of squares was used and defines the effect size. For afex models, it also says which effects have sphericity-corrected degrees of freedom. afex corrects only effects that involve a within-subjects factor with more than two levels, so the note names those factors:</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb45" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb46" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_obk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_obk</span>, starred <span class="op">=</span> <span class="st">"F"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_obk</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -2664,12 +2670,12 @@
 <p>When stars or bold values are used, the note explains them, after the general notes as APA style requires. The text is in markdown, and it does not start with “<em>Note</em>.” because apaquarto adds that.</p>
 <p>With <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>, use <code>apa_note</code> in the <code>apa-note</code> chunk option with <code>!expr</code>. Chunk options are evaluated before the chunk runs, so make the table in an earlier chunk (as <code>tbl_obk</code> was made above) and display it in the chunk with the note. Write it as <code><a href="../reference/apa_note.html">apa7::apa_note</a></code>, because in documents with cached chunks, chunk options can be evaluated before <code><a href="https://github.com/wjschne/apa7" class="external-link">library(apa7)</a></code> takes effect:</p>
 <div class="cell FigureWithNote" data-apa-note="Type III sums of squares. Degrees of freedom and *p*-values for effects involving Phase are Greenhouse–Geisser corrected [@greenhouseMethodsAnalysisProfile1959]. *N* = 48 observations (Id: 16 clusters). *MSE* = mean square error; *η*^2^~G~ = generalized eta squared [@olejnikGeneralizedEtaOmega2003]. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-obk</span></span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Mixed ANOVA of Treatment and Phase</span></span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_obk)</span></span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>tbl_obk</span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-obk</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Mixed ANOVA of Treatment and Phase</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_obk)</span></span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>tbl_obk</span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <div id="tbl-obk" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa-note="Type III sums of squares. Degrees of freedom and *p*-values for effects involving Phase are Greenhouse–Geisser corrected [@greenhouseMethodsAnalysisProfile1959]. *N* = 48 observations (Id: 16 clusters). *MSE* = mean square error; *η*^2^~G~ = generalized eta squared [@olejnikGeneralizedEtaOmega2003]. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="083008e4">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-obk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 28</p>
@@ -2739,7 +2745,7 @@
 <p>Code-like variable names are split into words in sentence case (e.g., <code>reading_comp</code> would become Reading comp, and <code>correct</code> would become Correct), and names that are already written for display are kept. For better labels, rename the variables before fitting the model, as was done for the Moore data above. Because the output is a tibble, you can also change the labels afterward.</p>
 <p>Further formatting is available with <code>apa_flextable</code>.</p>
 <div class="cell FigureWithoutNote" data-apa7-width="landscape" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_adler</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-flextable" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">

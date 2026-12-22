@@ -308,24 +308,30 @@
 
 ### New models
 
-- [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+- [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   and
-  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   take the output of the marginaleffects package: `slopes()` and
   `avg_slopes()` in
   [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
-  and `comparisons()` and `avg_comparisons()` in
-  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md).
-  The estimates and tests are those of marginaleffects, which uses *z*
-  tests even for [`lm()`](https://rdrr.io/r/stats/lm.html) models unless
-  `df` is set.
+  `comparisons()` and `avg_comparisons()` in
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and `predictions()` and `avg_predictions()` in
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md).
+  Tests of hypotheses, computed with a `hypothesis` or `hypotheses()`,
+  go in
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  with the adjustment for multiple comparisons in the note. The
+  estimates and tests are those of marginaleffects, which uses *z* tests
+  even for [`lm()`](https://rdrr.io/r/stats/lm.html) models unless `df`
+  is set.
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
   says what was averaged and over which cases, the values at which other
-  predictors were held, and whether standard errors are robust. Only
-  slopes and differences are supported so far. Models with variable
-  names that are not syntactic (e.g., `` `Partner Status` ``) give an
-  error, because marginaleffects computes wrong standard errors for
-  them.
+  predictors were held, and whether standard errors are robust. Ratios
+  are not supported yet. Models with variable names that are not
+  syntactic (e.g., `` `Partner Status` ``) give an error, because
+  marginaleffects computes wrong standard errors for them.
 
 - [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   and
@@ -519,6 +525,14 @@
   Before, it gave an error.
 
 ### Other improvements and bug fixes
+
+- [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  show each level of a numeric variable that the model’s formula makes a
+  factor (e.g., `by = "cyl"` for `lm(mpg ~ factor(cyl) + wt)`). Before,
+  they gave an error, because they set the variable to its mean and 1
+  *SD* above and below it.
 
 - `apa_cor(include_factors = TRUE)` names the indicators of factors by
   their variables. Before, it showed names that apa7 uses internally

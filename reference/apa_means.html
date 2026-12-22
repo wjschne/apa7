@@ -116,9 +116,8 @@ probe a moderation effect), computed with the
 <code>apa_means()</code>), <code><a href="https://easystats.github.io/modelbased/reference/estimate_contrasts.html" class="external-link">modelbased::estimate_contrasts()</a></code> (for
 <code>apa_contrasts()</code>), or <code><a href="https://easystats.github.io/modelbased/reference/estimate_slopes.html" class="external-link">modelbased::estimate_slopes()</a></code> (for
 <code>apa_slopes()</code>). <code>apa_means()</code> and <code>apa_contrasts()</code> also take
-<code>emmGrid</code> objects from the emmeans package, and <code>apa_contrasts()</code> and
-<code>apa_slopes()</code> take <code>comparisons</code> and <code>slopes</code> objects from the
-marginaleffects package (see Details).</p></dd>
+<code>emmGrid</code> objects from the emmeans package, and all three take the output
+of the marginaleffects package (see Details).</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
@@ -227,9 +226,17 @@ shown only when <code>sd</code> is given, and variables are labeled only by <cod
 (not by the <code>"label"</code> attributes of the data). Output of
 <code><a href="https://rvlenth.github.io/emmeans/reference/emtrends.html" class="external-link">emmeans::emtrends()</a></code> and <code><a href="https://rvlenth.github.io/emmeans/reference/eff_size.html" class="external-link">emmeans::eff_size()</a></code>, one-sided tests, and
 equivalence tests are not supported.</p>
-<p><code>apa_slopes()</code> takes the output of <code>slopes()</code> and <code>avg_slopes()</code> from the
-<a href="https://marginaleffects.com/" class="external-link">marginaleffects</a> package, and
-<code>apa_contrasts()</code> takes that of <code>comparisons()</code> and <code>avg_comparisons()</code>.
+<p>The functions also take the output of the
+<a href="https://marginaleffects.com/" class="external-link">marginaleffects</a> package: <code>predictions()</code>
+and <code>avg_predictions()</code> in <code>apa_means()</code>, <code>comparisons()</code> and
+<code>avg_comparisons()</code> in <code>apa_contrasts()</code>, and <code>slopes()</code> and <code>avg_slopes()</code>
+in <code>apa_slopes()</code>. Tests of hypotheses go in <code>apa_contrasts()</code>: estimates
+computed with a <code>hypothesis</code> (e.g., <code>hypothesis = ~pairwise</code>), and the
+output of <code>hypotheses()</code>, which can also adjust the tests for multiple
+comparisons (e.g., <code>hypotheses(x, multcomp = "holm")</code>). The names of
+<code>hypothesis</code> label its equations. In equations such as <code>"b1 = b2"</code>, the
+table names the estimates only when they are tested with <code>hypotheses()</code>,
+which keeps them.
 Comparisons are in parentheses after the variable when the table has
 several variables (e.g., "Treatment (1 \(-\) 0)"). Variables in <code>by</code>
 or <code>datagrid()</code> get heading rows, except that slopes of a single variable
@@ -241,10 +248,10 @@ those of marginaleffects, which uses the normal distribution (<em>z</em>) even f
 the estimates were averaged over, the values at which other predictors were
 held, and whether standard errors are robust. Cohen's <em>d</em> is added only for
 differences between levels of categorical variables, unless
-<code>effect_size = TRUE</code> or <code>sd</code> is given. Predictions, hypothesis tests,
-ratios, elasticities, transformed estimates, estimates for each outcome
-category (e.g., ordinal models), equivalence tests, and the intervals of
-<code>inferences()</code> are not supported. Models with variable names that are not
+<code>effect_size = TRUE</code> or <code>sd</code> is given. Ratios, elasticities, transformed
+estimates, estimates for each outcome category (e.g., ordinal models),
+joint tests, equivalence tests, and the intervals of <code>inferences()</code> are not
+supported. Models with variable names that are not
 syntactic (e.g., <code>`Partner Status`</code>) give an error, because
 marginaleffects computes wrong standard errors for them.</p>
 <p>Rows are labeled by the levels of the last focal variable (in
@@ -360,11 +367,16 @@ comparisons, 1948–1983</em> (pp. 1–300). Chapman &amp; Hall.</p>
 <span class="r-in"><span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">am</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">vs</span>, family <span class="op">=</span> <span class="va">binomial</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_slopes</span><span class="op">(</span><span class="fu">marginaleffects</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/marginaleffects/man/slopes.html" class="external-link">avg_slopes</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="fu">marginaleffects</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/marginaleffects/man/comparisons.html" class="external-link">avg_comparisons</a></span><span class="op">(</span><span class="va">fit</span>, variables <span class="op">=</span> <span class="st">"vs"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="co"># Predictions, and tests of the differences between them</span></span></span>
+<span class="r-in"><span>  <span class="va">predictions</span> <span class="op">&lt;-</span> <span class="fu">marginaleffects</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/marginaleffects/man/predictions.html" class="external-link">avg_predictions</a></span><span class="op">(</span><span class="va">fit</span>, by <span class="op">=</span> <span class="st">"vs"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_means</span><span class="op">(</span><span class="va">predictions</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="fu">marginaleffects</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/marginaleffects/man/hypotheses.html" class="external-link">hypotheses</a></span><span class="op">(</span><span class="va">predictions</span>, <span class="op">~</span><span class="va">pairwise</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Vs    Difference `*SE*` `95% CI`     `*z*` `*p*`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 1 − 0 −.25       .09    [−.43, −.07] −2.76 .006 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Vs    Difference `*SE*` `95% CI`   `*z*` `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 1 − 0 .17        .09    [.00, .33] 1.96  .05  </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

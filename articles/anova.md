@@ -540,6 +540,11 @@ apa_contrasts(fit_moore, contrast = `Partner Status`, by = Authoritarianism, eff
   apa_flextable(note = TRUE)
 ```
 
+    Warning: Looks like you are using syntactically invalid variable names, quoted in
+      backticks: `Partner Status`. This may result in unexpected behaviour.
+      Please rename your variables (e.g., `Partner.Status` instead of `Partner
+      Status`) and fit the model again.
+
 | Partner Status | Difference | SE | 95% CI | t(39) | p |
 |----|----|----|----|----|----|
 | Authoritarianism: Low |  |  |  |  |  |
