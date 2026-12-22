@@ -212,7 +212,24 @@ marginaleffects_estimates <- function(x, fun, call = rlang::caller_env()) {
   } else {
     tryCatch(insight::model_info(parts$model, verbose = FALSE), error = function(e) list())
   }
-  check_marginaleffects(read, info, call = call)
+  category <- marginaleffects_category(read, info)
+  if (!is.null(category)) {
+    # The categories of the outcome, which marginaleffects calls "group"
+    name_category <- function(rows) {
+      if ("group" %in% colnames(rows)) {
+        rows[[category]] <- as.character(rows$group)
+        rows$group <- NULL
+      }
+      rows
+    }
+    s <- name_category(s)
+    read$s <- s
+    if (!is.null(read$source)) {
+      read$source <- name_category(read$source)
+    }
+  }
+  ratio <- marginaleffects_ratio(read, info, call = call)
+  check_marginaleffects(read, ratio, info, call = call)
 
   # Variables whose values define the rows
   averaged <- !isFALSE(parts$by)
@@ -222,6 +239,9 @@ marginaleffects_estimates <- function(x, fun, call = rlang::caller_env()) {
     parts$grid_variables
   }
   variables <- if (is.null(variables)) character(0) else variables
+  if (!is.null(category)) {
+    variables <- setdiff(variables, "group")
+  }
   focal <- intersect(variables, colnames(s))
   cases <- marginaleffects_cases(parts, read$class)
   # One case with typical values (e.g., newdata = "mean")
@@ -237,16 +257,19 @@ marginaleffects_estimates <- function(x, fun, call = rlang::caller_env()) {
     )
   }
 
+  # Categories are values of the outcome, so they do not say what the values
+  # of the predictors are
+  focal <- c(intersect(category, colnames(s)), focal)
   if (tested) {
     contrasts <- list(terms = names(parts$variables), numeric = logical(0), crossed = parts$cross, levels = FALSE)
-    rows <- marginaleffects_hypotheses(read, setdiff(variables, focal), call = call)
+    rows <- marginaleffects_hypotheses(read, setdiff(c(category, variables), focal), ratio, category, call = call)
     key <- rows$label
   } else if (kind == "means") {
     contrasts <- list(terms = character(0), numeric = logical(0), crossed = FALSE, levels = FALSE)
     rows <- NULL
     key <- rep("", nrow(s))
   } else {
-    contrasts <- marginaleffects_contrasts(s, parts)
+    contrasts <- marginaleffects_contrasts(s, parts, ratio)
     rows <- NULL
     key <- contrasts$key
   }
@@ -261,8 +284,11 @@ marginaleffects_estimates <- function(x, fun, call = rlang::caller_env()) {
     )
   }
 
-  on_link <- identical(parts$type, "link") || read$class == "model"
-  coef_name <- if (kind == "means") {
+  # Ratios computed on the link scale are ratios of what is on the response scale
+  on_link <- (identical(parts$type, "link") && is.null(ratio)) || read$class == "model"
+  coef_name <- if (!is.null(ratio)) {
+    ratio$name
+  } else if (kind == "means") {
     if (on_link) "Estimate" else if (is_probability_model(info)) "Probability" else "Mean"
   } else if (tested) {
     if (rows$pairs) "Difference" else "Estimate"
@@ -275,7 +301,7 @@ marginaleffects_estimates <- function(x, fun, call = rlang::caller_env()) {
   }
   d <- s[focal]
   d$apa7_estimate <- s$estimate
-  if (kind == "contrasts") {
+  if (kind == "contrasts" && is.null(ratio)) {
     # contrast_effect_sizes() reads this column
     d$Difference <- s$estimate
   }
@@ -287,6 +313,14 @@ marginaleffects_estimates <- function(x, fun, call = rlang::caller_env()) {
     df <- if (is.null(s$df)) read$df else s$df
     d$df <- if (is.numeric(df)) as.numeric(df) else Inf
     d$p <- s$p.value
+  } else if (!is.null(ratio) && !is.null(s$p.value)) {
+    # Exponentiated estimates have no test statistics
+    df <- if (is.null(s$df)) read$df else s$df
+    d$df <- if (is.numeric(df)) as.numeric(df) else Inf
+    d$p <- s$p.value
+  }
+  if (!is.null(ratio) && !ratio$tests_1) {
+    d[c("t", "df", "p")] <- NULL
   }
   ci <- if (is.null(parts$conf_level)) 0.95 else parts$conf_level
 
@@ -295,7 +329,7 @@ marginaleffects_estimates <- function(x, fun, call = rlang::caller_env()) {
     coef_name = coef_name,
     focal_terms = focal,
     ci = ci,
-    response = marginaleffects_response(parts),
+    response = if (is.null(category)) marginaleffects_response(parts) else category,
     predict = if (on_link) "link" else "response",
     p_adjust = if (is.null(read$multcomp)) "none" else read$multcomp,
     model = parts$model,
@@ -304,6 +338,8 @@ marginaleffects_estimates <- function(x, fun, call = rlang::caller_env()) {
       class = read$class,
       contrasts = contrasts,
       rows = rows,
+      ratio = ratio,
+      category = category,
       variables = variables,
       averaged = averaged,
       cases = cases,
@@ -312,7 +348,7 @@ marginaleffects_estimates <- function(x, fun, call = rlang::caller_env()) {
       vcov = read$vcov,
       type = parts$type,
       # Differences between slopes, and coefficients, can exceed 1
-      unbounded = tested && read$class %in% c("slopes", "model"),
+      unbounded = !is.null(ratio) || (tested && read$class %in% c("slopes", "model")),
       ci_adjust = marginaleffects_ci_adjustment(d, ci, read$multcomp),
       # Models whose own tests are t tests
       normal = isTRUE(info$is_linear) && !isTRUE(info$is_mixed) &&
@@ -325,7 +361,177 @@ marginaleffects_estimates <- function(x, fun, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 is_probability_model <- function(info) {
-  isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli)
+  isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli) || has_outcome_categories(info)
+}
+
+#' Does a model have probabilities of several outcome categories?
+#' @keywords internal
+#' @noRd
+has_outcome_categories <- function(info) {
+  isTRUE(info$is_ordinal) || isTRUE(info$is_multinomial) || isTRUE(info$is_categorical)
+}
+
+#' The outcome whose categories have estimates of their own
+#' @param read output of `marginaleffects_read()`
+#' @param info model information
+#' @returns name of the outcome of an ordinal or multinomial model, or `NULL`
+#'   for other models
+#' @keywords internal
+#' @noRd
+marginaleffects_category <- function(read, info) {
+  if (read$class == "model" || !has_outcome_categories(info)) {
+    return(NULL)
+  }
+  if (is.null(read$hypothesis) && !("group" %in% colnames(read$s))) {
+    return(NULL)
+  }
+  response <- read$parts$response
+  if (length(response) == 1) response else "Outcome"
+}
+
+#' Which kind of ratio marginaleffects estimates are
+#'
+#' marginaleffects tests ratios against 0 rather than 1 by default, so
+#' `tests_1` says whether the tests are of no difference. Exponentiated log
+#' ratios are tested before they are exponentiated.
+#' @param read output of `marginaleffects_read()`
+#' @param info model information
+#' @returns `NULL` when the estimates are not ratios; otherwise a list with
+#'   the `name` of the estimate, whether it was exponentiated (`log`) from a
+#'   difference on the link scale (`link`), and `tests_1`
+#' @keywords internal
+#' @noRd
+marginaleffects_ratio <- function(read, info, call = rlang::caller_env()) {
+  parts <- read$parts
+  comparison <- if (is.null(parts$comparison)) "" else parts$comparison
+  probability <- is_probability_model(info)
+  on_response <- isTRUE(parts$type %in% c("response", "probs", "prob", "invlink(link)"))
+  risk <- probability && on_response && !has_outcome_categories(info)
+  null <- if (is.null(read$null)) 0 else as.numeric(read$null)
+
+  out <- NULL
+  if (is_ratio_formula(read$hypothesis)) {
+    if (comparison %in% c("", "difference", "differenceavg", "dydx", "dydxavg") && is.null(parts$transform)) {
+      name <- if (risk && read$class == "predictions") "Risk ratio" else "Ratio"
+      out <- list(name = name, log = FALSE, link = FALSE)
+    }
+  } else if (is.null(read$hypothesis) && read$class == "comparisons") {
+    odds <- comparison %in% c("lnor", "lnoravg")
+    if (comparison %in% c("ratio", "ratioavg") && is.null(parts$transform) && on_response) {
+      out <- list(name = if (risk) "Risk ratio" else "Ratio", log = FALSE, link = FALSE)
+    } else if (!is.null(parts$transform)) {
+      if ((comparison %in% c("lnratio", "lnratioavg") || (odds && probability)) && on_response) {
+        out <- list(
+          name = if (odds) "Odds ratio" else if (risk) "Risk ratio" else "Ratio",
+          log = TRUE,
+          link = FALSE
+        )
+      } else if (comparison %in% c("difference", "differenceavg") && identical(parts$type, "link") &&
+        isTRUE(info$link_function %in% c("log", "logit"))) {
+        logit <- identical(info$link_function, "logit")
+        out <- list(
+          name = if (logit) "Odds ratio" else if (probability) "Risk ratio" else "Ratio",
+          log = TRUE,
+          link = TRUE
+        )
+      }
+    }
+  }
+  if (is.null(out)) {
+    return(NULL)
+  }
+  if (!is.null(read$multcomp) && !identical(null, 1)) {
+    cli::cli_abort(
+      c(
+        "The adjusted tests in {.arg fit} compare the ratios with 0 rather than with 1, so they do not test whether the values differ.",
+        i = "For ratios of predictions, give both arguments at once (e.g., {.code hypotheses(predictions, ratio ~ pairwise, multcomp = \"holm\")})."
+      ),
+      call = call
+    )
+  }
+  if (out$log) {
+    if (!identical(null, 0)) {
+      cli::cli_abort(
+        c(
+          "The tests in {.arg fit} compare the logarithms of the ratios with {null}.",
+          i = "Leave out {.arg hypothesis} to test whether the ratios differ from 1."
+        ),
+        call = call
+      )
+    }
+    if (!is_exponentiated(read)) {
+      if (is.symbol(parts$transform) && !identical(parts$transform, quote(exp))) {
+        cli::cli_abort(
+          c(
+            "Cannot tell how the estimates were transformed, because {.arg fit} has only the name {.val {as.character(parts$transform)}}.",
+            i = "Write {.code transform = \"exp\"} in the call for ratios."
+          ),
+          call = call
+        )
+      }
+      return(NULL)
+    }
+    out$tests_1 <- TRUE
+    return(out)
+  }
+  out$tests_1 <- identical(null, 1)
+  if (identical(null, 0) && !is.null(read$s$p.value)) {
+    cli::cli_warn(
+      c(
+        "Tests are not shown, because those in {.arg fit} compare the ratios with 0 rather than with 1.",
+        i = "Use {.code comparison = \"lnratioavg\", transform = \"exp\"} for tests of whether the ratios differ from 1."
+      ),
+      call = call
+    )
+  }
+  out
+}
+
+#' Is a hypothesis a formula for ratios (e.g., `ratio ~ pairwise`)?
+#' @keywords internal
+#' @noRd
+is_ratio_formula <- function(hypothesis) {
+  inherits(hypothesis, "formula") && length(hypothesis) == 3 && identical(hypothesis[[2]], quote(ratio))
+}
+
+#' Were the estimates exponentiated?
+#'
+#' The transformation is stored as the user wrote it: `exp`, its name, or a
+#' function that is tried here. Because `exp` could be the name of another
+#' function, the *p*-values are also compared with those that the estimates
+#' and confidence limits have if they were exponentiated.
+#' @keywords internal
+#' @noRd
+is_exponentiated <- function(read) {
+  s <- read$s
+  transform <- read$parts$transform
+  if (is.call(transform)) {
+    # Only a function written in the call, not one that a call returns
+    transform <- if (identical(transform[[1]], quote(`function`))) {
+      tryCatch(eval(transform, baseenv()), error = function(e) NULL)
+    } else if (identical(transform, quote(base::exp))) {
+      exp
+    }
+  }
+  values <- c(-2, -0.5, 0, 1, 3)
+  exponentiates <- identical(transform, "exp") || identical(transform, quote(exp)) ||
+    (is.function(transform) && isTRUE(tryCatch(all.equal(transform(values), exp(values)), error = function(e) FALSE)))
+  if (!exponentiates || is.null(s$p.value) || is.null(s$conf.low)) {
+    return(exponentiates)
+  }
+  limits <- c(s$estimate, s$conf.low, s$conf.high)
+  if (any(limits < 0, na.rm = TRUE)) {
+    return(FALSE)
+  }
+  ci <- if (is.null(read$parts$conf_level)) 0.95 else read$parts$conf_level
+  df <- if (is.null(s$df)) read$df else s$df
+  df <- if (is.numeric(df)) df else Inf
+  se <- (log(s$conf.high) - log(s$conf.low)) / (2 * stats::qt((1 + ci) / 2, df))
+  expected <- abs(log(s$estimate)) / se
+  observed <- stats::qt(s$p.value / 2, df, lower.tail = FALSE)
+  # p-values can be too small to have an exact test statistic
+  usable <- is.finite(expected) & is.finite(observed)
+  all(abs(expected[usable] - observed[usable]) < 0.001 * (1 + expected[usable]))
 }
 
 #' How the confidence intervals of adjusted tests were adjusted
@@ -391,10 +597,11 @@ check_marginaleffects_kind <- function(read, fun, call = rlang::caller_env()) {
 #' Stop when marginaleffects output has no table (yet), or wrong standard
 #' errors
 #' @param read output of `marginaleffects_read()`
+#' @param ratio output of `marginaleffects_ratio()`
 #' @param info model information
 #' @keywords internal
 #' @noRd
-check_marginaleffects <- function(read, info, call = rlang::caller_env()) {
+check_marginaleffects <- function(read, ratio, info, call = rlang::caller_env()) {
   s <- read$s
   parts <- read$parts
   if (isTRUE(info$is_bayesian)) {
@@ -410,11 +617,13 @@ check_marginaleffects <- function(read, info, call = rlang::caller_env()) {
       call = call
     )
   }
-  not_supported <- "Only differences and slopes are supported so far, not ratios, elasticities, or transformed estimates."
-  if (inherits(read$hypothesis, "formula") && identical(as.numeric(read$null), 1)) {
+  not_supported <- "Only differences, slopes, ratios, and odds ratios are supported, not elasticities or other transformed estimates."
+  if (is.null(ratio) && is_ratio_formula(read$hypothesis)) {
     cli::cli_abort(not_supported, call = call)
   }
-  if ("p.value.equiv" %in% colnames(s) || !(is.null(read$null) || identical(as.numeric(read$null), 0)) ||
+  null <- if (is.null(read$null)) 0 else as.numeric(read$null)
+  known_null <- identical(null, 0) || (!is.null(ratio) && identical(null, 1))
+  if ("p.value.equiv" %in% colnames(s) || !known_null ||
     !(is.null(read$direction) || identical(read$direction, "="))) {
     cli::cli_abort(
       "One-sided tests, equivalence tests, and tests against values other than 0 are not supported for {.pkg marginaleffects} output.",
@@ -423,18 +632,27 @@ check_marginaleffects <- function(read, info, call = rlang::caller_env()) {
   }
   if ("group" %in% colnames(s) && !("group" %in% parts$predictors)) {
     cli::cli_abort(
-      "Models with estimates for each outcome category (e.g., ordinal and multinomial models) are not yet supported for {.pkg marginaleffects} output.",
+      "Models with several outcomes are not yet supported for {.pkg marginaleffects} output.",
       call = call
     )
   }
   differences <- c("difference", "differenceavg", "dydx", "dydxavg")
+  if (isTRUE(parts$comparison %in% c("lnratio", "lnratioavg", "lnor", "lnoravg")) && is.null(parts$transform)) {
+    cli::cli_abort(
+      c(
+        "Logarithms of ratios are not supported.",
+        i = "Use {.code transform = \"exp\"} for ratios."
+      ),
+      call = call
+    )
+  }
   # Transformed estimates have no standard errors
-  if ((!is.null(parts$transform) && is.null(s$std.error)) ||
-    (read$class %in% c("slopes", "comparisons") && !isTRUE(parts$comparison %in% differences))) {
+  if (is.null(ratio) && ((!is.null(parts$transform) && is.null(s$std.error)) ||
+    (read$class %in% c("slopes", "comparisons") && !isTRUE(parts$comparison %in% differences)))) {
     cli::cli_abort(not_supported, call = call)
   }
   # Quantities that the note cannot describe (e.g., survival probabilities)
-  known_types <- c("response", "link", "probs", "invlink(link)")
+  known_types <- c("response", "link", "probs", "prob", "invlink(link)")
   if (!is.null(parts$type) && !isTRUE(parts$type %in% known_types)) {
     cli::cli_abort(
       "Estimates with {.code type = {.str {parts$type}}} are not yet supported for {.pkg marginaleffects} output.",
@@ -466,16 +684,18 @@ check_marginaleffects <- function(read, info, call = rlang::caller_env()) {
 #'
 #' @param read output of `marginaleffects_read()`
 #' @param compared variables whose values are compared
+#' @param ratio output of `marginaleffects_ratio()`
+#' @param category output of `marginaleffects_category()`
 #' @returns list with, for each row, the `label` as marginaleffects writes
 #'   it (or the user, with a name), and `pairs`, whether all rows are
-#'   differences between two estimates; `first` and `second` are the two
+#'   differences between two estimates, or ratios of them; `first` and `second` are the two
 #'   sides of pairs. `equations` is whether rows are equations, and
 #'   `contrast` whether there is a hypothesis (not only coefficients). `source`
 #'   has the values of `variables` for each estimate that labels such as
 #'   `b1` count, if they are known.
 #' @keywords internal
 #' @noRd
-marginaleffects_hypotheses <- function(read, compared, call = rlang::caller_env()) {
+marginaleffects_hypotheses <- function(read, compared, ratio = NULL, category = NULL, call = rlang::caller_env()) {
   s <- read$s
   label <- unname(as.character(if (is.null(s$hypothesis)) s$term else s$hypothesis))
   # Equations as written, with their spaces, unless they were named
@@ -484,7 +704,22 @@ marginaleffects_hypotheses <- function(read, compared, call = rlang::caller_env(
   if (is.character(read$hypothesis) && length(written) == length(label)) {
     label <- unname(ifelse(squash(written) == squash(label), written, label))
   }
-  pattern <- "^\\((.*)\\) - \\((.*)\\)$"
+  # The number of an estimate is enough, without its outcome category
+  categories <- if (!is.null(category) && !is.null(read$source)) read$source[[category]]
+  for (i in seq_along(categories)) {
+    counts <- paste0("b", i)
+    for (known in paste(categories[i], c(counts, categories[i]))) {
+      label <- gsub(paste0("(", known, ")"), paste0("(", counts, ")"), label, fixed = TRUE)
+    }
+  }
+  # So that comparisons are labeled as in other tables
+  if (all(c("term", "contrast") %in% colnames(read$source))) {
+    known <- paste(read$source$term, read$source$contrast)
+    for (i in which(!duplicated(known))) {
+      label <- gsub(paste0("(", known[i], ")"), paste0("(b", i, ")"), label, fixed = TRUE)
+    }
+  }
+  pattern <- if (is.null(ratio)) "^\\((.*)\\) - \\((.*)\\)$" else "^\\((.*)\\) / \\((.*)\\)$"
   pairs <- inherits(read$hypothesis, "formula") && all(grepl(pattern, label))
   counted <- grepl("\\bb[0-9]+\\b", label)
   if (is.null(read$source) && read$class != "model" && any(counted)) {
@@ -499,6 +734,9 @@ marginaleffects_hypotheses <- function(read, compared, call = rlang::caller_env(
   list(
     label = label,
     pairs = pairs,
+    ratio = !is.null(ratio),
+    # Slopes and comparisons are named by their variables
+    terms = if (read$class %in% c("slopes", "comparisons")) names(read$parts$variables),
     first = if (pairs) sub(pattern, "\\1", label),
     second = if (pairs) sub(pattern, "\\2", label),
     equations = is.character(read$hypothesis) && any(grepl("=", label, fixed = TRUE)),
@@ -532,6 +770,7 @@ marginaleffects_response <- function(parts) {
 }
 
 #' What each row compares
+#' @param ratio output of `marginaleffects_ratio()`
 #' @returns list with, for each row, the variables (`term`), the labels of
 #'   the comparisons (`label`, `NA` for slopes), whether it is a slope
 #'   (`slope`), whether all rows compare two values (`pairs`) or levels of
@@ -540,7 +779,8 @@ marginaleffects_response <- function(parts) {
 #'   comparisons. `changes` has the kinds of changes in numeric variables.
 #' @keywords internal
 #' @noRd
-marginaleffects_contrasts <- function(s, parts) {
+marginaleffects_contrasts <- function(s, parts, ratio = NULL) {
+  between <- if (is.null(ratio)) " \u2212 " else " / "
   if (parts$cross) {
     columns <- grep("^contrast_", colnames(s), value = TRUE)
     terms <- sub("^contrast_", "", columns)
@@ -560,10 +800,13 @@ marginaleffects_contrasts <- function(s, parts) {
   parsed <- lapply(seq_along(columns), \(i) {
     term <- if (is.null(terms)) s$term else rep(terms[i], nrow(s))
     contrast <- as.character(s[[columns[i]]])
+    if (!is.null(ratio) && !ratio$link) {
+      contrast <- marginaleffects_ratio_contrast(contrast)
+    }
     slope <- contrast == "dY/dX"
     labels <- vapply(
       seq_along(contrast),
-      \(j) marginaleffects_contrast_label(contrast[j], values_of(term[j])),
+      \(j) marginaleffects_contrast_label(contrast[j], values_of(term[j]), ratio),
       character(1)
     )
     labels[slope] <- NA
@@ -581,19 +824,37 @@ marginaleffects_contrasts <- function(s, parts) {
     crossed = parts$cross,
     slope = parsed[[1]]$slope,
     changes = changes,
-    pairs = all(grepl(" \u2212 ", all_of("label"), fixed = TRUE)),
+    pairs = all(grepl(between, all_of("label"), fixed = TRUE)),
     levels = all(!parsed[[1]]$slope) && !any(numeric_terms),
     key = do.call(paste, c(as.data.frame(all_of("term")), as.data.frame(all_of("label")), sep = "\r"))
   )
 }
 
-#' Label of a comparison (e.g., "6 \u2212 4", "+1*SD*")
+#' Comparison without the functions that marginaleffects writes for ratios
+#'
+#' For example, "ln(mean(6) / mean(4))" becomes "mean(6) / mean(4)" (see
+#' `marginaleffects_contrast_label()` for the rest), and an increase has the
+#' same name as in differences.
+#' @keywords internal
+#' @noRd
+marginaleffects_ratio_contrast <- function(contrast) {
+  contrast <- sub("^ln\\((.*)\\)$", "\\1", contrast)
+  contrast <- sub("^(mean|odds)\\((\\+[^ ]*)\\)$", "\\2", contrast)
+  value <- "(?:mean|odds)?\\(*x %s sd%s\\)*"
+  for (width in c("/2", "")) {
+    pattern <- paste0("^", sprintf(value, "\\+", width), " / ", sprintf(value, "-", width), "$")
+    contrast[grepl(pattern, contrast, perl = TRUE)] <- paste0("(x + sd", width, ") - (x - sd", width, ")")
+  }
+  contrast
+}
+
+#' Label of a comparison (e.g., "6 \u2212 4", "6 / 4", "+1*SD*")
 #' @param contrast label in marginaleffects (e.g., `"6 - 4"`)
 #' @param values values of the variable, which tell the minus sign from
 #'   hyphens in the names of the levels
 #' @keywords internal
 #' @noRd
-marginaleffects_contrast_label <- function(contrast, values) {
+marginaleffects_contrast_label <- function(contrast, values, ratio = NULL) {
   known <- c(
     "(x + sd/2) - (x - sd/2)" = "+1*SD*",
     "(x + sd) - (x - sd)" = "+2*SD*",
@@ -602,16 +863,20 @@ marginaleffects_contrast_label <- function(contrast, values) {
   if (is.numeric(values) && contrast %in% names(known)) {
     return(known[[contrast]])
   }
-  positions <- gregexpr(" - ", contrast, fixed = TRUE)[[1]]
+  divided <- !is.null(ratio) && !ratio$link
+  separator <- if (divided) " / " else " - "
+  # The averages (or odds) that are divided are named in the note
+  value <- function(side) if (divided) sub("^(mean|odds)\\((.*)\\)$", "\\2", side) else side
+  positions <- gregexpr(separator, contrast, fixed = TRUE)[[1]]
   if (positions[1] == -1) {
     return(contrast)
   }
   if (length(positions) > 1) {
-    # The hyphen that has a level on both sides
+    # The separator that has a level on both sides
     levels <- unique(c(as.character(values), levels(values)))
     both <- vapply(
       positions,
-      \(p) substring(contrast, 1, p - 1) %in% levels && substring(contrast, p + 3) %in% levels,
+      \(p) value(substring(contrast, 1, p - 1)) %in% levels && value(substring(contrast, p + 3)) %in% levels,
       logical(1)
     )
     if (sum(both) != 1) {
@@ -619,7 +884,17 @@ marginaleffects_contrast_label <- function(contrast, values) {
     }
     positions <- positions[both]
   }
-  paste0(substring(contrast, 1, positions - 1), " \u2212 ", substring(contrast, positions + 3))
+  sides <- c(value(substring(contrast, 1, positions - 1)), value(substring(contrast, positions + 3)))
+  if (is.numeric(values)) {
+    sides <- sub("^Q([13])$", "*Q*~\\1~", sides)
+  }
+  if (is.null(ratio)) {
+    return(paste(sides, collapse = " \u2212 "))
+  }
+  # A slash in the name of a level is not a division
+  slash <- grepl("/", sides, fixed = TRUE)
+  sides[slash] <- paste0("(", sides[slash], ")")
+  paste(sides, collapse = " / ")
 }
 
 #' The cases that estimates are averaged over
@@ -767,6 +1042,16 @@ marginaleffects_hypothesis_layout <- function(rows, variables, focal, label) {
       }
       if (is.null(terms)) named else paste0(terms, ", ", named)
     }
+    # Estimates that marginaleffects names itself (e.g., "wt dY/dX", "am 1 - 0")
+    for (term in rows$terms) {
+      own <- startsWith(x, paste0(term, " "))
+      rest <- substring(x[own], nchar(term) + 2)
+      x[own] <- ifelse(
+        startsWith(rest, "dY/dX"),
+        paste0(label(term), substring(rest, 6)),
+        paste0(label(term), " (", gsub(" - ", " \u2212 ", rest, fixed = TRUE), ")")
+      )
+    }
     # From the last, so that b1 is not replaced in b10
     for (i in rev(seq_along(known))) {
       x <- gsub(paste0("\\bb", i, "\\b"), gsub("\\", "\\\\", known[i], fixed = TRUE), x)
@@ -782,10 +1067,10 @@ marginaleffects_hypothesis_layout <- function(rows, variables, focal, label) {
       first <- paste0("(", first, ")")
       second <- paste0("(", second, ")")
     }
-    row_label <- paste0(first, " \u2212 ", second)
+    row_label <- paste0(first, if (rows$ratio) " / " else " \u2212 ", second)
   } else {
     # "(4) - Mean" has no need of parentheses
-    row_label <- names_of(minus(sub("^\\(([^()]*)\\)( - Mean.*)$", "\\1\\2", rows$label)), TRUE)
+    row_label <- names_of(minus(sub("^\\(([^()]*)\\)( [-/] Mean.*)$", "\\1\\2", rows$label)), TRUE)
   }
   list(
     row_label = row_label,
@@ -805,7 +1090,9 @@ marginaleffects_note_sentences <- function(record) {
   probability <- isTRUE(record$probability_outcome)
   average <- if (me$averaged) "average " else ""
   response <- if (is.null(record$response)) "the outcome" else record$response
-  outcome <- if (probability) {
+  outcome <- if (!is.null(me$category)) {
+    paste0("the predicted probability of each category of ", response)
+  } else if (probability) {
     paste0("the predicted probability of ", response)
   } else if (!identical(record$link, "identity") && identical(record$predict, "link")) {
     paste0("the ", link_name(record$link), " of ", response)
@@ -825,7 +1112,9 @@ marginaleffects_note_sentences <- function(record) {
     "(the rate of change in ", outcome, " per unit of ",
     if (one_term) me$terms else "the predictor", ")"
   )
-  sentences <- if (me$class == "predictions") {
+  sentences <- if (!is.null(me$ratio)) {
+    paste0("Values are ", marginaleffects_ratio_quantity(record, response, outcome), groups, ".")
+  } else if (me$class == "predictions") {
     paste0("Values are ", marginaleffects_quantity(record, outcome), groups, ".")
   } else if (all(slopes)) {
     paste0("Values are ", average, "slopes", if (one_term) paste0(" of ", me$terms), " ", rate, groups, ".")
@@ -861,6 +1150,32 @@ marginaleffects_note_sentences <- function(record) {
   c(sentences, marginaleffects_method_sentences(record, probability))
 }
 
+#' Name of the ratios that are shown
+#' @keywords internal
+#' @noRd
+marginaleffects_ratio_quantity <- function(record, response, outcome) {
+  me <- record$marginaleffects
+  average <- if (me$averaged) "average " else ""
+  divided <- if (me$contrasts$pairs) " (the first value divided by the second)" else ""
+  odds <- record$coef_name == "Odds ratio"
+  if (me$ratio$link) {
+    return(paste0(
+      if (odds) "odds ratios for " else "ratios of predicted values of ", response, divided,
+      ", computed from ", average, "differences in the ", link_name(record$link)
+    ))
+  }
+  predicted <- if (isTRUE(record$probability_outcome)) {
+    paste0(average, sub("^the predicted probability", "predicted probabilities", outcome))
+  } else {
+    paste0(average, "predicted values of ", outcome)
+  }
+  if (odds) {
+    paste0("odds ratios", divided, ", computed from ", predicted)
+  } else {
+    paste0("ratios of ", predicted, divided)
+  }
+}
+
 #' Name of the quantity that is shown or tested (e.g., "average predicted
 #' probabilities of Am")
 #' @keywords internal
@@ -892,7 +1207,9 @@ marginaleffects_hypothesis_sentences <- function(record, outcome) {
   me <- record$marginaleffects
   rows <- me$rows
   quantity <- marginaleffects_quantity(record, outcome)
-  sentences <- if (rows$pairs) {
+  sentences <- if (rows$ratio) {
+    paste0("Values are ratios ", if (rows$pairs) "(the first divided by the second) ", "of ", quantity, ".")
+  } else if (rows$pairs) {
     paste0("Values are differences (the first minus the second) between ", quantity, ".")
   } else if (rows$equations) {
     paste0("Values are the left side of each equation minus the right side, computed from ", quantity, ".")
@@ -934,6 +1251,11 @@ marginaleffects_method_sentences <- function(record, probability) {
             "Each case was given each value of ", and_list(me$cases$counterfactual),
             ", and predictions were averaged over "
           )
+        } else if (!is.null(me$ratio) && is.null(me$rows)) {
+          paste0(
+            if (me$ratio$link) "Differences" else "Predictions",
+            " were computed for each case and then averaged over "
+          )
         } else if (is.null(me$rows)) {
           "Estimates were computed for each case and then averaged over "
         } else {
@@ -944,6 +1266,9 @@ marginaleffects_method_sentences <- function(record, probability) {
           paste0(", separately for each value of ", and_list(me$variables))
         },
         if (me$weighted) ", with weights",
+        if (!is.null(me$ratio) && is.null(me$rows)) {
+          if (me$ratio$link) ", before they were exponentiated" else ", before the ratios were computed"
+        },
         "."
       ))
     }
@@ -956,7 +1281,17 @@ marginaleffects_method_sentences <- function(record, probability) {
   }
 
   # Scale
-  if (me$class == "predictions" && identical(me$type, "invlink(link)") && !identical(record$link, "identity")) {
+  if (!is.null(me$ratio)) {
+    sentences <- c(sentences, if (me$ratio$log) {
+      paste0(
+        "Ratios and their confidence intervals are back-transformed from the log scale",
+        if (!is.null(record$p_adjust)) ", on which the tests were done",
+        "."
+      )
+    } else if (!is.null(record$p_adjust)) {
+      "Tests are of whether the ratios differ from 1."
+    })
+  } else if (me$class == "predictions" && identical(me$type, "invlink(link)") && !identical(record$link, "identity")) {
     sentences <- c(sentences, paste0(
       "Estimates and confidence intervals are back-transformed from the ", link_name(record$link), " scale."
     ))
@@ -972,7 +1307,7 @@ marginaleffects_method_sentences <- function(record, probability) {
     sentences,
     marginaleffects_vcov_sentence(me),
     if (me$normal) {
-      paste0(if (record$kind == "means") "Confidence" else "Tests and confidence", " intervals are based on the normal distribution.")
+      paste0(if (record$kind == "means" || is.null(record$p_adjust)) "Confidence" else "Tests and confidence", " intervals are based on the normal distribution.")
     },
     effect_size_sentence(record$effect_size),
     if (!is.null(record$p_adjust) && !identical(record$p_adjust, "none")) {

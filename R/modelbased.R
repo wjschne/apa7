@@ -53,10 +53,22 @@
 #' the estimates were averaged over, the values at which other predictors were
 #' held, and whether standard errors are robust. Cohen's *d* is added only for
 #' differences between levels of categorical variables, unless
-#' `effect_size = TRUE` or `sd` is given. Ratios, elasticities, transformed
-#' estimates, estimates for each outcome category (e.g., ordinal models),
-#' joint tests, equivalence tests, and the intervals of `inferences()` are not
-#' supported. Models with variable names that are not
+#' `effect_size = TRUE` or `sd` is given.
+#'
+#' Ratios from marginaleffects go in `apa_contrasts()`: risk ratios (*RR*) and
+#' other ratios of averages
+#' (`comparison = "lnratioavg", transform = "exp"`), odds ratios
+#' (`comparison = "lnoravg", transform = "exp"`, or
+#' `type = "link", transform = "exp"` for models with a logit link), and
+#' ratios of predictions (`hypothesis = ratio ~ pairwise`). With
+#' `comparison = "ratio"`, marginaleffects tests whether ratios are 0, not 1,
+#' so the table leaves out those tests, with a warning. The categories of the
+#' outcome of ordinal and multinomial models (e.g., `MASS::polr()`,
+#' `ordinal::clm()`, and `nnet::multinom()`) get heading rows, or label the
+#' rows when there is nothing else to label them. Elasticities, other
+#' transformed estimates, models with several outcomes, joint tests,
+#' equivalence tests, and the intervals of `inferences()` are not supported.
+#' Models with variable names that are not
 #' syntactic (e.g., `` `Partner Status` ``) give an error, because
 #' marginaleffects computes wrong standard errors for them.
 #'
@@ -227,6 +239,14 @@
 #'   predictions <- marginaleffects::avg_predictions(fit, by = "vs")
 #'   apa_means(predictions)
 #'   apa_contrasts(marginaleffects::hypotheses(predictions, ~pairwise))
+#'
+#'   # Risk ratios
+#'   apa_contrasts(marginaleffects::avg_comparisons(
+#'     fit,
+#'     variables = "vs",
+#'     comparison = "lnratioavg",
+#'     transform = "exp"
+#'   ))
 #' }
 apa_means <- function(
   fit,
@@ -792,6 +812,7 @@ modelbased_estimate_header <- function(coef_name, kind) {
       c(header = "*M*", latex = "$M$", abbreviation = NA)
     },
     Median = c(header = "*Mdn*", latex = "$Mdn$", abbreviation = "median"),
+    "Risk ratio" = c(header = "*RR*", latex = "$RR$", abbreviation = "risk ratio"),
     "Odds ratio" = c(header = "*OR*", latex = "$OR$", abbreviation = "odds ratio"),
     c(header = coef_name, latex = coef_name, abbreviation = NA)
   )
@@ -992,7 +1013,7 @@ modelbased_table <- function(
   }
   cf$Parameter@formatter <- \(x, ...) x
   # Probabilities and differences between them have no leading zero
-  probability <- (isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli)) &&
+  probability <- (isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli) || !is.null(me$category)) &&
     !identical(a$predict, "link") &&
     kind != "slopes" &&
     !isTRUE(me$unbounded)
@@ -1136,7 +1157,9 @@ modelbased_table <- function(
 
   record$table <- "modelbased"
   if (!is.null(me)) {
-    me$focal <- if (length(focal) > 0) label(focal)
+    groups <- setdiff(focal, me$category)
+    me$focal <- if (length(groups) > 0) label(groups)
+    me$category <- if (!is.null(me$category)) label(me$category)
     me$n <- nrow(d)
     me$variables <- if (length(me$variables) > 0) label(me$variables)
     me$compared <- if (length(me$rows$compared) > 0) label(me$rows$compared)
@@ -1150,7 +1173,7 @@ modelbased_table <- function(
     # Not the matrix or function itself
     me$vcov <- if (is.character(me$vcov) || is.logical(me$vcov) || is.null(me$vcov)) me$vcov else 0
     record$marginaleffects <- me
-    record$probability_outcome <- (isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli)) &&
+    record$probability_outcome <- is_probability_model(info) &&
       !identical(a$predict, "link")
   }
   record$abbreviations <- combine_abbreviations(

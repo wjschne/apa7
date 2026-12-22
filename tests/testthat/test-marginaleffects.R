@@ -176,11 +176,10 @@ test_that("unsupported marginaleffects output gives clear errors", {
   expect_error(apa_slopes(predictions), "apa_means")
   expect_error(apa_means(marginaleffects::avg_predictions(fit, by = "vs", hypothesis = ~pairwise)), "apa_contrasts")
   expect_error(apa_means(marginaleffects::hypotheses(predictions, multcomp = "holm")), "against 0")
-  expect_error(apa_contrasts(marginaleffects::avg_predictions(fit, by = "vs", hypothesis = ratio ~ pairwise)), "not ratios")
   expect_error(apa_contrasts(marginaleffects::hypotheses(fit, joint = TRUE)), "Joint tests")
   expect_error(apa_parameters(predictions), "apa_means")
   expect_error(apa_means(marginaleffects::predictions(fit)), "each case")
-  expect_error(apa_contrasts(marginaleffects::avg_comparisons(fit, comparison = "ratio")), "not ratios")
+  expect_error(apa_contrasts(marginaleffects::avg_comparisons(fit, comparison = "lift")), "not elasticities")
   expect_error(apa_slopes(marginaleffects::avg_slopes(fit, slope = "eyex")), "elasticities")
   expect_error(apa_slopes(marginaleffects::avg_slopes(fit, hypothesis = 0.5)), "other than 0")
   expect_error(apa_slopes(marginaleffects::avg_slopes(fit, equivalence = c(-1, 1))), "quivalence")
@@ -188,9 +187,8 @@ test_that("unsupported marginaleffects output gives clear errors", {
   expect_error(apa_slopes(simulated), "inferences")
   survival <- survival::coxph(survival::Surv(time, status) ~ age, data = survival::lung)
   expect_error(apa_slopes(suppressWarnings(marginaleffects::avg_slopes(survival))), "survival")
-  skip_if_not_installed("MASS")
-  ordinal <- MASS::polr(factor(gear) ~ wt, data = cars, Hess = TRUE)
-  expect_error(suppressWarnings(apa_slopes(marginaleffects::avg_slopes(ordinal))), "outcome category")
+  several <- lm(cbind(mpg, hp) ~ wt, data = mtcars)
+  expect_error(apa_slopes(marginaleffects::avg_slopes(several)), "several outcomes")
 })
 
 # Predictions ----
@@ -368,4 +366,172 @@ test_that("notes are right when arguments are variables", {
   expect_match(plain(apa_note(result)), "*p*-values are adjusted for multiple comparisons.", fixed = TRUE)
   expect_no_warning(result <- apa_contrasts(adjust_with(FALSE)))
   expect_match(plain(apa_note(result)), "not adjusted for multiple comparisons", fixed = TRUE)
+})
+
+# Ratios ----
+
+ratios <- function(fit, ..., comparison = "lnratioavg", transform = "exp") {
+  # marginaleffects stores the transformation as it is written in the call
+  eval(bquote(marginaleffects::avg_comparisons(fit, ..., comparison = comparison, transform = .(transform))))
+}
+
+test_that("apa_contrasts() shows risk ratios with tests of whether they differ from 1", {
+  fit <- glm(vs ~ wt + am, family = binomial, data = mtcars)
+  result <- apa_contrasts(ratios(fit, variables = "am"))
+  expect_equal(colnames(result), c("Am", "*RR*", "95% CI", "*p*"))
+  expect_equal(result$Am, "1 / 0")
+  p <- vapply(0:1, \(value) mean(predict(fit, transform(mtcars, am = value), type = "response")), numeric(1))
+  expect_equal(number(result$`*RR*`), round(p[2] / p[1], 2))
+  note <- plain(apa_note(result))
+  expect_match(note, "Values are ratios of average predicted probabilities of Vs (the first value divided by the second).", fixed = TRUE)
+  expect_match(note, "the 32 observations in the sample, before the ratios were computed.", fixed = TRUE)
+  expect_match(note, "back-transformed from the log scale, on which the tests were done.", fixed = TRUE)
+  expect_match(note, "*RR* = risk ratio", fixed = TRUE)
+
+  several <- apa_contrasts(ratios(fit))
+  expect_setequal(several$Predictor, c("Am (1 / 0)", "Wt (+1)"))
+  sds <- apa_contrasts(ratios(fit, variables = list(wt = "sd")))
+  expect_equal(sds$Wt, "+1*SD*")
+  quartiles <- apa_contrasts(ratios(fit, variables = list(wt = "iqr")))
+  expect_equal(quartiles$Wt, "*Q*~3~ / *Q*~1~")
+  # Not probabilities
+  means <- apa_contrasts(ratios(lm(mpg ~ cyl, data = transform(mtcars, cyl = factor(cyl)))))
+  expect_true("Ratio" %in% colnames(means))
+  expect_false("*d*" %in% colnames(means))
+})
+
+test_that("a slash in the name of a level is not a division", {
+  slash <- transform(mtcars, k = c("a / b", "c")[am + 1])
+  expect_equal(apa_contrasts(ratios(lm(mpg ~ k, data = slash)))$K, "c / (a / b)")
+})
+
+test_that("apa_contrasts() shows odds ratios", {
+  fit <- glm(vs ~ wt + am, family = binomial, data = mtcars)
+  p <- vapply(0:1, \(value) mean(predict(fit, transform(mtcars, am = value), type = "response")), numeric(1))
+  marginal <- apa_contrasts(ratios(fit, variables = "am", comparison = "lnoravg"))
+  expect_equal(number(marginal$`*OR*`), round((p[2] / (1 - p[2])) / (p[1] / (1 - p[1])), 2))
+  expect_match(plain(apa_note(marginal)), "computed from average predicted probabilities of Vs", fixed = TRUE)
+
+  # On the link scale, they are those of the coefficients
+  small <- glm(vs ~ qsec, family = binomial, data = mtcars)
+  conditional <- apa_contrasts(marginaleffects::avg_comparisons(small, type = "link", transform = "exp"))
+  expect_equal(number(conditional$`*OR*`), round(exp(coef(small)[["qsec"]]), 2))
+  expect_match(plain(apa_note(conditional)), "computed from average differences in the logit", fixed = TRUE)
+})
+
+test_that("tests of whether ratios are 0 are not shown", {
+  fit <- glm(vs ~ wt + am, family = binomial, data = mtcars)
+  ratio <- \(...) marginaleffects::avg_comparisons(fit, variables = "am", comparison = "ratio", ...)
+  # When this fails, marginaleffects tests ratios against 1
+  expect_equal(marginaleffects::components(ratio(), "hypothesis_null"), 0)
+  expect_warning(result <- apa_contrasts(ratio()), "compare the ratios with 0")
+  expect_equal(colnames(result), c("Am", "*RR*", "*SE*", "95% CI"))
+  expect_no_match(plain(apa_note(result)), "Tests")
+  expect_no_warning(against_1 <- apa_contrasts(ratio(hypothesis = 1)))
+  expect_true("*p*" %in% colnames(against_1))
+  expect_match(plain(apa_note(against_1)), "Tests are of whether the ratios differ from 1.", fixed = TRUE)
+
+  # Adjusted tests are also of whether they are 0
+  adjusted <- marginaleffects::hypotheses(ratios(fit), multcomp = "holm")
+  expect_error(apa_contrasts(adjusted), "with 0 rather than with 1")
+  expect_error(apa_contrasts(ratios(fit, hypothesis = 1)), "logarithms")
+})
+
+test_that("only exponentiated log ratios are ratios", {
+  fit <- glm(vs ~ wt + am, family = binomial, data = mtcars)
+  shown <- apa_contrasts(ratios(fit))
+  expect_equal(apa_contrasts(ratios(fit, transform = quote(\(x) exp(x))))$`*RR*`, shown$`*RR*`)
+  expect_error(apa_contrasts(ratios(fit, transform = quote(\(x) 10^x))), "other transformed estimates")
+  expect_error(apa_contrasts(ratios(fit, transform = NULL)), "transform = \"exp\"", fixed = TRUE)
+  other <- \(x) 10^x
+  unknown <- marginaleffects::avg_comparisons(fit, comparison = "lnratioavg", transform = other)
+  expect_error(apa_contrasts(unknown), "Cannot tell how")
+  # A function that has the name of another
+  exp <- \(x) 1 + x^2
+  misnamed <- marginaleffects::avg_comparisons(fit, comparison = "lnratioavg", transform = exp)
+  expect_error(apa_contrasts(misnamed), "other transformed estimates")
+})
+
+test_that("apa_contrasts() shows ratios of predictions", {
+  fit <- lm(mpg ~ factor(cyl), data = mtcars)
+  predictions <- marginaleffects::avg_predictions(fit, by = "cyl")
+  result <- apa_contrasts(marginaleffects::hypotheses(predictions, ratio ~ pairwise))
+  expect_equal(result$Cyl, c("6 / 4", "8 / 4", "8 / 6"))
+  means <- tapply(mtcars$mpg, mtcars$cyl, mean)
+  expect_equal(number(result$Ratio), round(unname(c(means[2] / means[1], means[3] / means[1], means[3] / means[2])), 2))
+  note <- plain(apa_note(result))
+  expect_match(note, "Values are ratios (the first divided by the second) of average predicted values of Mpg.", fixed = TRUE)
+  expect_match(note, "differ from 1", fixed = TRUE)
+  adjusted <- marginaleffects::hypotheses(predictions, ratio ~ pairwise, multcomp = "holm")
+  expect_match(plain(apa_note(apa_contrasts(adjusted))), "Holm", fixed = TRUE)
+})
+
+# Outcome categories ----
+
+categories_data <- function() {
+  set.seed(1)
+  n <- 300
+  d <- data.frame(x = rnorm(n), g = factor(sample(c("a", "b"), n, TRUE)))
+  d$rating <- cut(d$x + (d$g == "b") + rlogis(n), c(-Inf, -.5, 1.5, Inf), labels = c("low", "mid", "high"))
+  d
+}
+
+test_that("estimates for each category of an ordinal outcome are labeled", {
+  skip_if_not_installed("MASS")
+  d <- categories_data()
+  # update() needs the data by name
+  fit <- eval(bquote(MASS::polr(rating ~ x + g, data = .(d), Hess = TRUE)))
+  overall <- apa_means(marginaleffects::avg_predictions(fit))
+  expect_equal(colnames(overall)[1:2], c("Rating", "Probability"))
+  expect_equal(overall$Rating, c("low", "mid", "high"))
+  p <- colMeans(predict(fit, d, type = "probs"))
+  expect_equal(number(overall$Probability), unname(round(p, 2)))
+  expect_match(plain(apa_note(overall)), "average predicted probabilities of each category of Rating.", fixed = TRUE)
+
+  by_g <- apa_means(marginaleffects::avg_predictions(fit, by = "g"))
+  expect_equal(by_g$G[c(1, 4, 7)], c("Rating: low", "Rating: mid", "Rating: high"))
+  expect_match(plain(apa_note(by_g)), "separately for each value of G.", fixed = TRUE)
+
+  one <- apa_slopes(marginaleffects::avg_slopes(fit, variables = "x"))
+  expect_equal(one$Rating, c("low", "mid", "high"))
+  expect_match(plain(apa_note(one)), "the predicted probability of each category of Rating per unit of X", fixed = TRUE)
+  several <- apa_slopes(marginaleffects::avg_slopes(fit))
+  expect_equal(nrow(several), 9)
+
+  risk <- apa_contrasts(ratios(fit, variables = "g"))
+  at <- \(value) colMeans(predict(fit, transform(d, g = factor(value, levels(d$g))), type = "probs"))
+  expect_equal(number(risk$Ratio[c(2, 4, 6)]), unname(round(at("b") / at("a"), 2)))
+})
+
+test_that("categories of the outcome can be compared", {
+  skip_if_not_installed("MASS")
+  d <- categories_data()
+  fit <- eval(bquote(MASS::polr(rating ~ x + g, data = .(d), Hess = TRUE)))
+  within <- apa_contrasts(marginaleffects::avg_predictions(fit, hypothesis = ~pairwise))
+  expect_equal(within$Rating, c("mid \u2212 low", "high \u2212 low", "high \u2212 mid"))
+  tested <- apa_contrasts(marginaleffects::hypotheses(marginaleffects::avg_predictions(fit), ~pairwise))
+  expect_equal(as.data.frame(tested), as.data.frame(within), ignore_attr = TRUE)
+
+  by_g <- marginaleffects::avg_predictions(fit, by = "g")
+  each <- apa_contrasts(marginaleffects::hypotheses(by_g, ~ pairwise | group))
+  expect_equal(sub("^\u2003", "", each$G[2]), "b \u2212 a")
+  all_pairs <- apa_contrasts(marginaleffects::hypotheses(by_g, ~pairwise))
+  expect_equal(all_pairs$Contrast[1], "(low, b) \u2212 (low, a)")
+  slopes <- apa_contrasts(marginaleffects::hypotheses(marginaleffects::avg_slopes(fit), ~ pairwise | group))
+  expect_no_match(slopes$Contrast, "dY/dX", fixed = TRUE)
+})
+
+test_that("multinomial models have estimates for each category", {
+  skip_if_not_installed("nnet")
+  d <- categories_data()
+  fit <- eval(bquote(nnet::multinom(rating ~ x + g, data = .(d), trace = FALSE)))
+  result <- apa_contrasts(marginaleffects::avg_comparisons(fit, variables = "g"))
+  expect_equal(result$G[c(1, 3, 5)], c("Rating: low", "Rating: mid", "Rating: high"))
+  expect_equal(sum(number(result$Difference[c(2, 4, 6)])), 0, tolerance = .02)
+  expect_error(apa_slopes(marginaleffects::avg_slopes(fit, type = "latent")), "latent")
+})
+
+test_that("tests of slopes are labeled by the variables", {
+  slopes <- marginaleffects::avg_slopes(logit_fit(), hypothesis = ~pairwise)
+  expect_no_match(apa_contrasts(slopes)$Contrast, "dY/dX| - ")
 })

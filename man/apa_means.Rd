@@ -162,10 +162,22 @@ those of marginaleffects, which uses the normal distribution (\emph{z}) even for
 the estimates were averaged over, the values at which other predictors were
 held, and whether standard errors are robust. Cohen's \emph{d} is added only for
 differences between levels of categorical variables, unless
-\code{effect_size = TRUE} or \code{sd} is given. Ratios, elasticities, transformed
-estimates, estimates for each outcome category (e.g., ordinal models),
-joint tests, equivalence tests, and the intervals of \code{inferences()} are not
-supported. Models with variable names that are not
+\code{effect_size = TRUE} or \code{sd} is given.
+
+Ratios from marginaleffects go in \code{apa_contrasts()}: risk ratios (\emph{RR}) and
+other ratios of averages
+(\verb{comparison = "lnratioavg", transform = "exp"}), odds ratios
+(\verb{comparison = "lnoravg", transform = "exp"}, or
+\verb{type = "link", transform = "exp"} for models with a logit link), and
+ratios of predictions (\code{hypothesis = ratio ~ pairwise}). With
+\code{comparison = "ratio"}, marginaleffects tests whether ratios are 0, not 1,
+so the table leaves out those tests, with a warning. The categories of the
+outcome of ordinal and multinomial models (e.g., \code{MASS::polr()},
+\code{ordinal::clm()}, and \code{nnet::multinom()}) get heading rows, or label the
+rows when there is nothing else to label them. Elasticities, other
+transformed estimates, models with several outcomes, joint tests,
+equivalence tests, and the intervals of \code{inferences()} are not supported.
+Models with variable names that are not
 syntactic (e.g., \code{`Partner Status`}) give an error, because
 marginaleffects computes wrong standard errors for them.
 
@@ -265,6 +277,14 @@ if (requireNamespace("marginaleffects", quietly = TRUE)) {
   predictions <- marginaleffects::avg_predictions(fit, by = "vs")
   apa_means(predictions)
   apa_contrasts(marginaleffects::hypotheses(predictions, ~pairwise))
+
+  # Risk ratios
+  apa_contrasts(marginaleffects::avg_comparisons(
+    fit,
+    variables = "vs",
+    comparison = "lnratioavg",
+    transform = "exp"
+  ))
 }
 }
 \references{
