@@ -307,7 +307,7 @@
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>confidence level for the effect size interval, shown if <code>anova_parameters</code> includes <code>"CI"</code>. Intervals are two-sided, so a 90% interval excludes 0 when the <em>F</em> test is significant at \(\alpha\) = .05, and its lower bound is 0 otherwise. Intervals are not shown for generalized \(\eta^2\), because those computed by <code>effectsize</code> can exclude the point estimate.</p></dd>
+<dd><p>confidence level for the effect size interval, shown if <code>anova_parameters</code> includes <code>"CI"</code>. Intervals are two-sided, so a 90% interval excludes 0 when the <em>F</em> test is significant at \(\alpha\) = .05, and its lower bound is 0 otherwise. Intervals are not shown for generalized \(\eta^2\), because those computed by <code>effectsize</code> can exclude the point estimate. Nor are they shown for non-partial effect sizes (<code>partial = FALSE</code>) in designs with more than one effect or with repeated measures, because <code>effectsize</code> counts the other effects (or the differences between subjects) as error, which makes the intervals too wide.</p></dd>
 
 
 <dt id="arg-residual-label">residual_label<a class="anchor" aria-label="anchor" href="#arg-residual-label"></a></dt>

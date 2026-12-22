@@ -299,7 +299,11 @@ apa_anova(
   interval excludes 0 when the *F* test is significant at \\\alpha\\ =
   .05, and its lower bound is 0 otherwise. Intervals are not shown for
   generalized \\\eta^2\\, because those computed by `effectsize` can
-  exclude the point estimate.
+  exclude the point estimate. Nor are they shown for non-partial effect
+  sizes (`partial = FALSE`) in designs with more than one effect or with
+  repeated measures, because `effectsize` counts the other effects (or
+  the differences between subjects) as error, which makes the intervals
+  too wide.
 
 - residual_label:
 

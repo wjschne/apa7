@@ -12,6 +12,15 @@
   list of models (`apa_performance_comparison(list(m1, m2))`) was not
   affected.
 
+- `apa_anova(partial = FALSE)` leaves out the confidence intervals of
+  *η*², *ω*², and *ε*², with a warning, in designs with more than one
+  effect or with repeated measures. effectsize computes them as if the
+  other effects were error, so they were too wide and could include 0
+  when the *F* test was clearly significant (e.g., \[.00, .21\] for an
+  effect with *p* \< .001). The effect sizes were correct and have not
+  changed. Partial effect sizes (the default) and one-way
+  between-subjects designs keep their intervals.
+
 - Lists of Cox models
   ([`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html))
   in
