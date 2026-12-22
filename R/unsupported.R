@@ -203,6 +203,15 @@ check_model_class <- function(fit, generic, method, call = rlang::caller_env()) 
 #' @noRd
 stop_no_method <- function(fit, generic, call = rlang::caller_env()) {
   cls <- class(fit)[1]
+  if (is_emmeans_output(fit)) {
+    cli::cli_abort(
+      c(
+        "{.fn {generic}} has no table for objects of class {.cls {cls}}.",
+        i = "Use {.fn apa_means} for means and {.fn apa_contrasts} for contrasts from {.pkg emmeans}."
+      ),
+      call = call
+    )
+  }
   # The easystats function that the fallback uses works for the model (this
   # runs only when apa7 has no table, so trying it costs nothing otherwise)
   easystats_fun <- switch(

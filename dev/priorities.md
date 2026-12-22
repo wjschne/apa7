@@ -34,6 +34,8 @@ Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, b
 Roughly in order of how often they appear in APA-style papers. Models of other classes give a clear error (or, if they inherit a method that was not checked for them, a warning; TAB-9) until they are supported. Bayesian models wait until the rest are more or less complete.
 
 - [ ] Other regression families via `parameters`
+- [x] **emmeans output in `apa_means()` and `apa_contrasts()`** (done 2026-12-22: `emmGrid` and `emm_list` objects, read by `R/emmeans.R` into the form of modelbased output; pairs, other contrasts, interaction contrasts, and combined sets; ratios and odds ratios with `type = "response"`; the adjustments of *p*-values and intervals that emmeans used, from the messages of its summary; Cohen's *d* only with `sd`, because contrasts keep neither the model nor its residual *SD*). Shown in the marginal means article.
+  - Not included: `emmeans::emtrends()` (errors point to `apa_slopes()`), `emmeans::eff_size()`, `emmeans::joint_tests()`, one-sided and equivalence tests, and Bayesian models.
 
 ### Workarounds for easystats bugs
 
@@ -48,7 +50,7 @@ Bugs in easystats packages that apa7 works around. Each has a test in `tests/tes
 
 ## Models supported by parameters
 
-The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 61 that apa7 supports checked (recounted 2026-12-21). A test (`test-supported-models.R`) checks this list against `apa_supported_models()`. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
+The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 62 that apa7 supports checked (recounted 2026-12-22). A test (`test-supported-models.R`) checks this list against `apa_supported_models()`. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).
 
 - [ ] `aareg`
 - [x] `afex_aov`: `apa_anova()`, `apa_parameters()`
@@ -113,7 +115,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `drc`
 - [ ] `eglm`
 - [ ] `elm`
-- [ ] `emmGrid`
+- [x] `emmGrid`: `apa_means()`, `apa_contrasts()`
 - [ ] `epi.2by2`
 - [ ] `ergm`
 - [x] `estimate_contrasts`: `apa_contrasts()`

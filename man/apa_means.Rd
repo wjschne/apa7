@@ -48,7 +48,8 @@ apa_slopes(
 \item{fit}{a model, or output of \code{\link[modelbased:estimate_means]{modelbased::estimate_means()}} (for
 \code{apa_means()}), \code{\link[modelbased:estimate_contrasts]{modelbased::estimate_contrasts()}} (for
 \code{apa_contrasts()}), or \code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}} (for
-\code{apa_slopes()})}
+\code{apa_slopes()}). \code{apa_means()} and \code{apa_contrasts()} also take
+\code{emmGrid} objects from the emmeans package (see Details).}
 
 \item{by}{variables whose levels (or values) the estimates are computed at
 (e.g., \code{by = Species}, \code{by = c(am, cyl)}, \code{by = "hp=[sd]"}, or
@@ -93,7 +94,8 @@ when it cannot be computed.}
 
 \item{sd}{in \code{apa_contrasts()}, the standard deviation that differences are
 divided by to compute Cohen's \emph{d}. If \code{NULL} (default), the model's
-residual standard deviation is used (not for mixed models).}
+residual standard deviation is used (not for mixed models or emmeans
+output).}
 
 \item{trend}{predictor whose slopes are estimated (e.g., \code{trend = wt}),
 quoted or unquoted. Passed to \code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}}.}
@@ -119,6 +121,23 @@ With a model, \code{by}, \code{contrast}, \code{trend}, and the arguments in \co
 \code{p_adjust}) are passed to the modelbased function, so
 \code{apa_contrasts(fit, contrast = "group", p_adjust = "holm")} is the same as
 \code{apa_contrasts(modelbased::estimate_contrasts(fit, contrast = "group", p_adjust = "holm"))}.
+
+\code{apa_means()} and \code{apa_contrasts()} also take the output of the
+\href{https://rvlenth.github.io/emmeans/}{emmeans} package:
+\code{emmeans::emmeans()} for means, and \code{pairs()} or \code{emmeans::contrast()} for
+contrasts. From \code{emmeans::emmeans(fit, pairwise ~ group)}, which has both,
+each function takes its part. The table keeps the choices made in emmeans:
+the scale (\code{type = "response"} gives contrasts of models with a log or
+logit link as ratios or odds ratios), the confidence level, and the
+adjustment for multiple comparisons, which emmeans applies to the
+confidence intervals as well as the \emph{p}-values. \code{\link[=apa_note]{apa_note()}} names the
+methods that were used, which can differ from the one asked for (e.g.,
+with Holm's method, emmeans adjusts the intervals with the Bonferroni
+correction). emmeans output does not include the model, so Cohen's \emph{d} is
+shown only when \code{sd} is given, and variables are labeled only by \code{labels}
+(not by the \code{"label"} attributes of the data). Output of
+\code{emmeans::emtrends()} and \code{emmeans::eff_size()}, one-sided tests, and
+equivalence tests are not supported.
 
 Rows are labeled by the levels of the last focal variable (in
 \code{apa_means()}), by the levels compared (in \code{apa_contrasts()}, e.g.,
@@ -196,6 +215,14 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
   modelbased::estimate_contrasts(fit, contrast = "Species") |>
     apa_contrasts() |>
     apa_note()
+}
+
+# The output of emmeans works, too
+if (requireNamespace("emmeans", quietly = TRUE)) {
+  fit <- lm(Sepal.Width ~ Species + Sepal.Length, data = iris)
+  means <- emmeans::emmeans(fit, "Species")
+  apa_means(means)
+  apa_contrasts(pairs(means))
 }
 }
 \references{

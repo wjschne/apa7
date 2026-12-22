@@ -14,6 +14,23 @@
 #' `apa_contrasts(fit, contrast = "group", p_adjust = "holm")` is the same as
 #' `apa_contrasts(modelbased::estimate_contrasts(fit, contrast = "group", p_adjust = "holm"))`.
 #'
+#' `apa_means()` and `apa_contrasts()` also take the output of the
+#' [emmeans](https://rvlenth.github.io/emmeans/) package:
+#' `emmeans::emmeans()` for means, and `pairs()` or `emmeans::contrast()` for
+#' contrasts. From `emmeans::emmeans(fit, pairwise ~ group)`, which has both,
+#' each function takes its part. The table keeps the choices made in emmeans:
+#' the scale (`type = "response"` gives contrasts of models with a log or
+#' logit link as ratios or odds ratios), the confidence level, and the
+#' adjustment for multiple comparisons, which emmeans applies to the
+#' confidence intervals as well as the *p*-values. [apa_note()] names the
+#' methods that were used, which can differ from the one asked for (e.g.,
+#' with Holm's method, emmeans adjusts the intervals with the Bonferroni
+#' correction). emmeans output does not include the model, so Cohen's *d* is
+#' shown only when `sd` is given, and variables are labeled only by `labels`
+#' (not by the `"label"` attributes of the data). Output of
+#' `emmeans::emtrends()` and `emmeans::eff_size()`, one-sided tests, and
+#' equivalence tests are not supported.
+#'
 #' Rows are labeled by the levels of the last focal variable (in
 #' `apa_means()`), by the levels compared (in `apa_contrasts()`, e.g.,
 #' "6 \eqn{-}{-} 4"), or by the levels of the moderator (in `apa_slopes()`).
@@ -75,7 +92,8 @@
 #' @param fit a model, or output of [modelbased::estimate_means()] (for
 #'   `apa_means()`), [modelbased::estimate_contrasts()] (for
 #'   `apa_contrasts()`), or [modelbased::estimate_slopes()] (for
-#'   `apa_slopes()`)
+#'   `apa_slopes()`). `apa_means()` and `apa_contrasts()` also take
+#'   `emmGrid` objects from the emmeans package (see Details).
 #' @param by variables whose levels (or values) the estimates are computed at
 #'   (e.g., `by = Species`, `by = c(am, cyl)`, `by = "hp=[sd]"`, or
 #'   `by = list(hp = "[sd]")`). Variable
@@ -107,7 +125,8 @@
 #'   when it cannot be computed.
 #' @param sd in `apa_contrasts()`, the standard deviation that differences are
 #'   divided by to compute Cohen's *d*. If `NULL` (default), the model's
-#'   residual standard deviation is used (not for mixed models).
+#'   residual standard deviation is used (not for mixed models or emmeans
+#'   output).
 #' @param format_variable_names if `TRUE` (default), variable names are
 #'   formatted (e.g., `"Sepal.Length"` becomes "Sepal length"). Factor levels
 #'   are shown as they are.
@@ -158,6 +177,14 @@
 #'   modelbased::estimate_contrasts(fit, contrast = "Species") |>
 #'     apa_contrasts() |>
 #'     apa_note()
+#' }
+#'
+#' # The output of emmeans works, too
+#' if (requireNamespace("emmeans", quietly = TRUE)) {
+#'   fit <- lm(Sepal.Width ~ Species + Sepal.Length, data = iris)
+#'   means <- emmeans::emmeans(fit, "Species")
+#'   apa_means(means)
+#'   apa_contrasts(pairs(means))
 #' }
 apa_means <- function(
   fit,
@@ -257,6 +284,16 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
   args <- rlang::enquos(...)
   # Variable arguments that were given
   variable_args <- Filter(\(q) !rlang::quo_is_null(q), variable_args)
+  if (is_emmeans_output(x)) {
+    if (length(args) > 0 || length(variable_args) > 0) {
+      ignored <- c(names(variable_args), names(args)[nzchar(names(args))])
+      cli::cli_warn(
+        "{cli::qty(length(ignored))}Argument{?s} {.arg {ignored}} {?is/are} ignored because {.arg fit} is already output of {.pkg emmeans}.",
+        call = call
+      )
+    }
+    return(emmeans_estimates(x, fun, call = call))
+  }
   if (inherits(x, "data.frame")) {
     # modelbased output: the arguments are not evaluated, because unquoted
     # variable names cannot be found without the model's data
@@ -697,6 +734,7 @@ modelbased_estimate_header <- function(coef_name, kind) {
       c(header = "*M*", latex = "$M$", abbreviation = NA)
     },
     Median = c(header = "*Mdn*", latex = "$Mdn$", abbreviation = "median"),
+    "Odds ratio" = c(header = "*OR*", latex = "$OR$", abbreviation = "odds ratio"),
     c(header = coef_name, latex = coef_name, abbreviation = NA)
   )
 }
@@ -720,6 +758,8 @@ modelbased_table <- function(
   d <- as.data.frame(x)
   a <- attributes(x)
   info <- a$model_info
+  # What only emmeans output has, or NULL
+  emm <- a$emmeans
   if (
     isTRUE(info$is_bayesian) ||
       any(c("pd", "ROPE_Percentage", "BF") %in% colnames(d))
@@ -745,9 +785,13 @@ modelbased_table <- function(
     c(a$coef_name, "Mean", "Probability", "Difference", "Slope", "Median", "Coefficient", "Ratio"),
     colnames(d)
   )[1]
+  if (!is.null(emm)) {
+    coef_col <- a$coef_name
+  }
   if (is.na(coef_col)) {
     cli::cli_abort("Cannot find the estimates in {.arg fit}.", call = call) # nocov
   }
+  estimates <- d[[if (is.null(emm)) coef_col else "apa7_estimate"]]
   focal <- intersect(a$focal_terms, colnames(d))
   # Labels of a variable's levels, naming shortcut values (e.g., "+1*SD*")
   shortcuts <- character(0)
@@ -774,7 +818,12 @@ modelbased_table <- function(
   } else if (kind == "contrasts") {
     contrast_names <- trimws(sub("=.*$", "", contrast_vars))
     heading_vars <- setdiff(focal, contrast_names)
-    row_label <- paste0(d$Level1, " \u2212 ", d$Level2)
+    ratio <- coef_col %in% c("Odds ratio", "Ratio")
+    row_label <- if (is.null(emm$row_label)) {
+      paste0(d$Level1, if (ratio) " / " else " \u2212 ", d$Level2)
+    } else {
+      emm$row_label
+    }
     first_header <- if (length(contrast_vars) == 1) label(contrast_names) else "Contrast"
     # Values set with a shortcut (e.g., "x=[sd]") are named (e.g., "*M* \u2212 \u22121*SD*")
     if (length(contrast_vars) == 1) {
@@ -804,7 +853,7 @@ modelbased_table <- function(
   }
 
   # Unformatted columns, named as in apa_parameters()
-  d_b <- tibble::tibble(Parameter = row_label, Estimate = d[[coef_col]])
+  d_b <- tibble::tibble(Parameter = row_label, Estimate = estimates)
   if ("SE" %in% colnames(d) && !all(is.na(d$SE))) {
     d_b$SE <- d$SE
   }
@@ -891,7 +940,8 @@ modelbased_table <- function(
   if (kind == "contrasts" && !isFALSE(effect_size)) {
     es <- contrast_effect_sizes(
       d,
-      model = a$model,
+      # Not a$model, which would match model_info when there is no model
+      model = a[["model"]],
       info = info,
       probability = probability,
       sd = sd,
@@ -921,7 +971,7 @@ modelbased_table <- function(
     moderator <- setdiff(focal, trend)
     if (length(moderator) == 1 && is.numeric(d[[moderator]])) {
       jn <- johnson_neyman(
-        a$model,
+        a[["model"]],
         trend,
         moderator,
         ci = ci,
@@ -948,7 +998,11 @@ modelbased_table <- function(
       sep <- if (is.numeric(d[[v]])) " = " else ": "
       paste0(label(v), sep, modelbased_values(d[[v]]))
     })
-    key <- do.call(paste, c(keys, sep = ", "))
+    key <- if (is.null(emm)) {
+      do.call(paste, c(keys, sep = ", "))
+    } else {
+      emmeans_heading_keys(keys, d[heading_vars])
+    }
     ord <- order(match(key, unique(key)))
     tbl <- tbl[ord, , drop = FALSE]
     key <- key[ord]
@@ -969,7 +1023,7 @@ modelbased_table <- function(
   colnames(tbl)[1] <- first_header
 
   # Predictors held constant
-  model <- a$model
+  model <- a[["model"]]
   adjusted <- setdiff(stats::na.omit(a$adjusted_for), c(trend, focal))
   if (isTRUE(info$is_mixed) && !is.null(model)) {
     random <- tryCatch(
@@ -1013,6 +1067,11 @@ modelbased_table <- function(
   record$contrast_vars <- if (kind == "contrasts") label(contrast_names) else NULL
   record$contrast_values <- contrast_values
   record$johnson_neyman <- jn
+  if (!is.null(emm)) {
+    record$emmeans <- emm[c("pairwise", "ci_adjust", "cross_adjust", "regrid")]
+    record$emmeans$by <- if (length(emm$by) > 0) label(emm$by)
+    record$emmeans$covariates <- stats::setNames(emm$covariates, label(names(emm$covariates)))
+  }
   record$effect_size <- if (!is.null(es)) list(sd = attr(es, "sd"), source = attr(es, "source"), ci = ci)
 
   attr(tbl, "apa_note") <- record
@@ -1037,8 +1096,17 @@ p_adjust_names <- function() c(
   sidak = "the \u0160id\u00e1k correction",
   scheffe = "Scheff\u00e9's method",
   mvt = "the multivariate *t* method",
+  dunnettx = "an approximation of Dunnett's method",
   esarey = "Esarey and Sumner's method"
 )
+
+#' Name of one method, as written in notes
+#' @keywords internal
+#' @noRd
+p_adjust_name <- function(method) {
+  names_written <- p_adjust_names()
+  if (method %in% names(names_written)) names_written[[method]] else paste0("the ", method, " method")
+}
 
 #' @keywords internal
 #' @noRd
@@ -1054,10 +1122,14 @@ modelbased_note_sentences <- function(record) {
     switch(
       record$kind,
       means = paste0("Values are ", estimates, of, "."),
-      contrasts = paste0(
-        "Values are differences between ", estimates, of,
-        " (the first level minus the second)."
-      ),
+      contrasts = if (is.null(record$emmeans)) {
+        paste0(
+          "Values are differences between ", estimates, of,
+          " (the first level minus the second)."
+        )
+      } else {
+        emmeans_contrast_sentence(record, estimates, of)
+      },
       slopes = paste0(
         if (length(record$moderators) > 0) "Values are simple slopes of " else "The estimate is the average slope of ",
         record$trend,
@@ -1113,8 +1185,21 @@ modelbased_note_sentences <- function(record) {
     )
   }
 
+  sentences <- c(sentences, emmeans_covariate_sentence(record$emmeans$covariates))
+
   # Scale of estimates from models with a link function
-  if (!identical(record$link, "identity")) {
+  if (record$coef_name %in% c("Odds ratio", "Ratio")) {
+    scale <- if (record$coef_name == "Ratio") link_name(record$link) else "log odds ratio"
+    sentences <- c(
+      sentences,
+      paste0(
+        "Ratios and their confidence intervals are back-transformed from the ",
+        scale, " scale, on which the tests were done."
+      )
+    )
+  } else if (isTRUE(record$emmeans$regrid)) {
+    sentences <- c(sentences, "Estimates are on the response scale.")
+  } else if (!identical(record$link, "identity")) {
     link <- link_name(record$link)
     what <- switch(record$kind, means = "Estimates", contrasts = "Differences", slopes = "Slopes")
     # Whether predictions are averaged (over observations or factor levels),
@@ -1123,7 +1208,7 @@ modelbased_note_sentences <- function(record) {
     averages <- averaged_obs || length(averaged) > 0
     if (identical(record$predict, "link")) {
       sentences <- c(sentences, paste0(what, " are on the ", link, " scale."))
-    } else if (identical(record$predict, "response") && averages) {
+    } else if (identical(record$predict, "response") && averages && is.null(record$emmeans)) {
       # modelbased >= 0.19 default for estimate = "average" or "population"
       sentences <- c(
         sentences,
@@ -1170,14 +1255,16 @@ modelbased_note_sentences <- function(record) {
   }
 
   # p-value adjustment
-  if (!is.null(record$p_adjust)) {
+  if (!is.null(record$emmeans)) {
+    sentences <- c(sentences, emmeans_adjustment_sentence(record))
+  } else if (!is.null(record$p_adjust)) {
     adj <- record$p_adjust
     if (identical(adj, "none")) {
       if (record$kind == "contrasts") {
         sentences <- c(sentences, "*p*-values are not adjusted for multiple comparisons.")
       }
     } else {
-      method <- if (adj %in% names(p_adjust_names())) p_adjust_names()[[adj]] else paste0("the ", adj, " method")
+      method <- p_adjust_name(adj)
       sentences <- c(
         sentences,
         paste0("*p*-values are adjusted for multiple comparisons with ", method, ".")

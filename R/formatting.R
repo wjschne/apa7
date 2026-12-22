@@ -1840,7 +1840,11 @@ with_attribute_labels <- function(base, data = NULL) {
 #' @keywords internal
 #' @noRd
 model_data <- function(fit) {
-  if (!isTRUE(getOption("apa7.label_attributes", TRUE)) || is.null(fit) || is.list(fit) && !is.object(fit)) {
+  if (
+    !isTRUE(getOption("apa7.label_attributes", TRUE)) || is.null(fit) || is.list(fit) && !is.object(fit) ||
+      # emmeans output does not keep the data
+      is_emmeans_output(fit)
+  ) {
     return(NULL)
   }
   tryCatch(

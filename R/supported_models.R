@@ -20,8 +20,8 @@
 #'    are listed with `supported = FALSE` and the reason in `note`.
 #' 3. Objects that are not models but that table functions take (e.g.,
 #'    `htest` objects in [apa_htest()], `psych::fa()` results in
-#'    [apa_loadings()], and `modelbased::estimate_means()` output in
-#'    [apa_means()]) are added with `method = NA`.
+#'    [apa_loadings()], and `modelbased::estimate_means()` or
+#'    `emmeans::emmeans()` output in [apa_means()]) are added with `method = NA`.
 #'
 #' Lists of models are accepted wherever their models are
 #' ([apa_parameters()] and [apa_performance_comparison()]).
@@ -141,6 +141,10 @@ other_supported_inputs <- tibble::tribble(
   "estimate_means", "apa_means", "From `modelbased::estimate_means()`.",
   "estimate_contrasts", "apa_contrasts", "From `modelbased::estimate_contrasts()`.",
   "estimate_slopes", "apa_slopes", "From `modelbased::estimate_slopes()`.",
+  "emmGrid", "apa_means", "From `emmeans::emmeans()`.",
+  "emmGrid", "apa_contrasts", "From `pairs()` or `emmeans::contrast()`, not `emmeans::emtrends()` or `emmeans::eff_size()`.",
+  "emm_list", "apa_means", "The means from `emmeans::emmeans(fit, pairwise ~ x)`.",
+  "emm_list", "apa_contrasts", "The contrasts from `emmeans::emmeans(fit, pairwise ~ x)`.",
   "easycorrelation", "apa_cor", "From `correlation::correlation()`.",
   "fa", "apa_loadings", "From `psych::fa()`.",
   "fa", "apa_factor_cor", "From `psych::fa()`.",

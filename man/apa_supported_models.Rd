@@ -38,8 +38,8 @@ and classes known to get a wrong table from a method they inherit,
 are listed with \code{supported = FALSE} and the reason in \code{note}.
 \item Objects that are not models but that table functions take (e.g.,
 \code{htest} objects in \code{\link[=apa_htest]{apa_htest()}}, \code{psych::fa()} results in
-\code{\link[=apa_loadings]{apa_loadings()}}, and \code{modelbased::estimate_means()} output in
-\code{\link[=apa_means]{apa_means()}}) are added with \code{method = NA}.
+\code{\link[=apa_loadings]{apa_loadings()}}, and \code{modelbased::estimate_means()} or
+\code{emmeans::emmeans()} output in \code{\link[=apa_means]{apa_means()}}) are added with \code{method = NA}.
 }
 
 Lists of models are accepted wherever their models are

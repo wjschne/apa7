@@ -57,6 +57,7 @@ Suggests:
     censReg,
     conflicted,
     coxme,
+    emmeans,
     fixest,
     forcats,
     gee,
