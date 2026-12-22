@@ -1093,13 +1093,17 @@ With a logit or log link, their exponentiated posterior medians are shown
 too (<code>exponentiate</code>), labeled as for <code>glm</code> models (e.g., <em>OR</em>); add
 <code>"Exp_CI"</code> for their credible intervals. Since exponentiating is monotonic,
 these are the medians and limits of the exponentiated posterior.</p>
+<p>Ordinal models (<code><a href="https://mc-stan.org/rstanarm/reference/stan_polr.html" class="external-link">rstanarm::stan_polr()</a></code> and <code><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">brms::cumulative()</a></code>) show their
+thresholds after the predictors, without <em>pd</em> or odds ratios. If a <code>brms</code>
+model has predictors of other parameters (e.g., of <code>sigma</code>), the note says
+that their coefficients are not shown.</p>
 <p>For Bayesian mixed models (e.g., <code><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">rstanarm::stan_lmer()</a></code>, or <code>brms</code> models
 with group-level terms), the random effects are shown below the fixed
 effects as for <code>lme4</code> models (<code>random</code>, <code>effect_headings</code>, and
 <code>random_scale</code>), with the posterior median and credible interval of each
 standard deviation and correlation (and of the residual standard deviation
-of linear models). With <code>random_scale = "variance"</code>, variances keep their
-intervals (squared limits), but covariances have none. The convergence
+of linear models), or, with <code>random_scale = "variance"</code>, of each variance
+and covariance. The convergence
 check covers the random effects too, and <em>N</em> gives the number of clusters.</p>
 <p>For beta regression models (<code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg</a></code>), which model outcomes
 between 0 and 1 (e.g., proportions), the mean model and the precision

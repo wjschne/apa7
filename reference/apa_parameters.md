@@ -1238,16 +1238,24 @@ are shown too (`exponentiate`), labeled as for `glm` models (e.g.,
 is monotonic, these are the medians and limits of the exponentiated
 posterior.
 
+Ordinal models
+([`rstanarm::stan_polr()`](https://mc-stan.org/rstanarm/reference/stan_polr.html)
+and
+[`brms::cumulative()`](https://paulbuerkner.com/brms/reference/brmsfamily.html))
+show their thresholds after the predictors, without *pd* or odds ratios.
+If a `brms` model has predictors of other parameters (e.g., of `sigma`),
+the note says that their coefficients are not shown.
+
 For Bayesian mixed models (e.g.,
 [`rstanarm::stan_lmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html),
 or `brms` models with group-level terms), the random effects are shown
 below the fixed effects as for `lme4` models (`random`,
 `effect_headings`, and `random_scale`), with the posterior median and
 credible interval of each standard deviation and correlation (and of the
-residual standard deviation of linear models). With
-`random_scale = "variance"`, variances keep their intervals (squared
-limits), but covariances have none. The convergence check covers the
-random effects too, and *N* gives the number of clusters.
+residual standard deviation of linear models), or, with
+`random_scale = "variance"`, of each variance and covariance. The
+convergence check covers the random effects too, and *N* gives the
+number of clusters.
 
 For beta regression models
 ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)),
