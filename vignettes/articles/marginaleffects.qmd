@@ -1,0 +1,213 @@
+---
+title: "Average Slopes, Risk Ratios, and Predictions From marginaleffects"
+format: html
+knitr:
+  opts_chunk:
+    fig-cap-location: top
+---
+
+```{r}
+#| label: web-font
+#| include: false
+# Open Sans, from Google Fonts, so that tables look the same in every browser
+gdtools::register_gfont("Open Sans", subset = c("latin", "latin-ext", "greek"))
+knitr::knit_meta_add(list(gdtools::gfontHtmlDependency("Open Sans", subset = c("latin", "latin-ext", "greek"))))
+```
+
+```{r}
+#| label: setup
+#| include: false
+library(apa7)
+library(marginaleffects)
+library(dplyr)
+apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
+```
+
+```{r}
+#| label: setup2
+#| eval: false
+<<setup>>
+```
+
+The coefficients of a logistic or ordinal regression are hard to interpret, because they are on a scale (log odds) that few readers think in. The [marginaleffects](https://marginaleffects.com/) package [@arel-bundockHowInterpretStatistical2024] turns such models into quantities that are easier to explain: how much the probability of an outcome changes with a predictor, how many times as likely one group is as another, and what the model predicts for each group. Three apa7 functions put its output in APA-style tables:
+
+| Function | Table | marginaleffects functions |
+|---|---|---|
+| `apa_slopes` | Slopes, and differences for categorical predictors | `avg_slopes`, `slopes` |
+| `apa_contrasts` | Differences, ratios, and tests of hypotheses | `avg_comparisons`, `comparisons`, `hypotheses` |
+| `apa_means` | Predicted probabilities and means | `avg_predictions`, `predictions` |
+
+These are the same functions that make tables from a model or from the modelbased and emmeans packages (see [*Estimated Marginal Means, Contrasts, and Simple Slopes*](marginal-means.html)). The note of each table says what the values are, which cases they were averaged over, and which scale the tests were done on.
+
+# Logistic Regression
+
+In the `Cowles` data from the carData package [@cowlesSubjectMatterPsychology1987], 1,421 students were asked to volunteer for a psychological study. Is volunteering related to gender, extraversion, and neuroticism?
+
+```{r}
+#| label: fit-volunteer
+d_volunteer <- carData::Cowles |>
+  transmute(
+    Volunteered = as.numeric(volunteer == "yes"),
+    Gender = factor(sex,
+                    levels = c("male", "female"),
+                    labels = c("Men", "Women")),
+    Extraversion = extraversion,
+    Neuroticism = neuroticism
+  )
+
+fit_volunteer <- glm(
+  Volunteered ~ Gender + Extraversion + Neuroticism,
+  data = d_volunteer,
+  family = binomial
+)
+```
+
+## Average slopes
+
+An average slope is how much the predicted probability changes per unit of a predictor, averaged over everyone in the sample. For a categorical predictor, it is the difference between two groups:
+
+```{r}
+#| label: tbl-slopes
+#| tbl-cap: "Average Slopes of Predictors of Volunteering"
+avg_slopes(fit_volunteer) |>
+  apa_slopes() |>
+  apa_flextable(note = TRUE)
+```
+
+Women's probability of volunteering was about 6 percentage points higher than that of men with the same personality scores. The probability also rose by about 2 percentage points with each point of extraversion.
+
+## Risk ratios
+
+Differences in probability say how many more people volunteer. Ratios say how many times as likely they are to volunteer. To compute risk ratios, ask `avg_comparisons` for the logarithm of the ratio, and transform it back with `"exp"`:
+
+```{r}
+#| label: tbl-risk-ratios
+#| tbl-cap: "Risk Ratios of Predictors of Volunteering"
+avg_comparisons(
+  fit_volunteer,
+  comparison = "lnratioavg",
+  transform = "exp"
+) |>
+  apa_contrasts() |>
+  apa_flextable(note = TRUE)
+```
+
+Women were 1.14 times as likely as men to volunteer. The same ratio can come from a small or a large difference (e.g., .57 vs. .50, or .057 vs. .050), so it is good practice to report the probabilities or their difference, too.
+
+::: {.callout-important}
+## Use log ratios for tests
+
+With `comparison = "ratio"`, marginaleffects tests whether each ratio is 0. No difference between groups is a ratio of 1, so those *p*-values do not say whether the groups differ. For example, the risk ratio of neuroticism above is 1.00, with *p* = .57. With `comparison = "ratio"`, its *p*-value would be less than .001. `apa_contrasts` therefore leaves out these tests, with a warning. Use `comparison = "lnratioavg"` with `transform = "exp"`, as above.
+:::
+
+## Odds ratios
+
+With `type = "link"`, the ratios are the odds ratios of the model, which hold the other predictors constant:
+
+```{r}
+#| label: tbl-odds-ratios
+#| tbl-cap: "Odds Ratios of Predictors of Volunteering"
+avg_comparisons(fit_volunteer, type = "link", transform = "exp") |>
+  apa_contrasts() |>
+  apa_flextable(note = TRUE)
+```
+
+For a model without interactions, these are the exponentiated coefficients, which `apa_parameters(fit_volunteer, exponentiate = TRUE)` also shows. An odds ratio is not a risk ratio: when an outcome is common, as here, the odds ratio is farther from 1.
+
+With `comparison = "lnoravg"`, odds ratios are instead computed from the average predicted probabilities. The two kinds of odds ratios generally differ, and the note says which one a table has.
+
+# Comparing Groups
+
+The `anorexia` data set in the MASS package [@handHandbookSmallData1994] has the weights of 72 young women with anorexia before and after cognitive behavioral therapy, family therapy, or no therapy (control). What would the probability of gaining weight be if everyone had received each treatment? The `variables` argument of `avg_predictions` gives every case each treatment in turn, keeping the case's own weight before treatment:
+
+```{r}
+#| label: tbl-predictions
+#| tbl-cap: "Average Predicted Probabilities of Gaining Weight by Treatment"
+d_anorexia <- MASS::anorexia |>
+  transmute(
+    Gained = as.integer(Postwt > Prewt),
+    Treatment = factor(Treat,
+                       levels = c("Cont", "CBT", "FT"),
+                       labels = c("Control", "Cognitive behavioral", "Family")),
+    Baseline = Prewt
+  )
+
+fit_gain <- glm(
+  Gained ~ Treatment + Baseline,
+  data = d_anorexia,
+  family = binomial
+)
+
+predicted <- avg_predictions(fit_gain, variables = "Treatment")
+
+apa_means(predicted) |>
+  apa_flextable(note = TRUE)
+```
+
+With `by = "Treatment"` instead, the predictions for each treatment are averaged over only the women who received it.
+
+To test the differences between the treatments, give the predictions to `hypotheses`, which can also adjust the tests for multiple comparisons:
+
+```{r}
+#| label: tbl-pairwise
+#| apa7-width: landscape
+#| tbl-cap: "Differences in the Probability of Gaining Weight Between Treatments"
+#| column: page-right
+hypotheses(predicted, ~ pairwise, multcomp = "holm") |>
+  apa_contrasts() |>
+  apa_flextable(note = TRUE)
+```
+
+The probability of gaining weight was higher after family therapy than without therapy. The other differences were not significant. The note names the adjustment of the *p*-values and says that the confidence intervals are adjusted with a different method.
+
+# Ordinal Outcomes
+
+Models of ordinal and multinomial outcomes, such as `MASS::polr`, `ordinal::clm`, and `nnet::multinom`, predict a probability for each category of the outcome. In the `WVS` data from the carData package, 5,381 people in four countries said whether their government was doing too little, about the right amount, or too much for people in poverty [@foxEffectDisplaysMultinomial2006]. Each category gets a heading:
+
+```{r}
+#| label: tbl-ordinal-means
+#| tbl-cap: "Average Predicted Probabilities of Opinions About Government Action on Poverty by Country"
+d_poverty <- carData::WVS |>
+  transmute(
+    Opinion = poverty,
+    Country = country,
+    Decades = age / 10,
+    Degree = factor(degree, labels = c("No", "Yes"))
+  )
+
+fit_poverty <- MASS::polr(
+  Opinion ~ Country + Decades + Degree,
+  data = d_poverty,
+  Hess = TRUE
+)
+
+avg_predictions(fit_poverty, variables = "Country") |>
+  apa_means() |>
+  apa_flextable(note = TRUE)
+```
+
+Most people in Norway and Sweden thought that their government was doing too little, compared with about a third of people in the United States.
+
+A single coefficient for age describes the whole model, but its slope differs across the categories. The slopes sum to 0, because people who are less likely to choose one category are more likely to choose another:
+
+```{r}
+#| label: tbl-ordinal-slopes
+#| tbl-cap: "Average Slopes of Age for Each Opinion About Government Action on Poverty"
+avg_slopes(fit_poverty, variables = "Decades") |>
+  apa_slopes(labels = c(Decades = "Age in Decades")) |>
+  apa_flextable(note = TRUE)
+```
+
+Older people were less likely to think that their government was doing too little.
+
+# Options and Limits
+
+* **Variable names:** marginaleffects computes wrong standard errors for models with variable names that contain spaces or other special characters (e.g., `` `Partner Status` ``), so apa7 stops with an error. Fit the model with simple names, and give the names for the table with `labels`, as in @tbl-ordinal-slopes.
+* ***t* tests:** marginaleffects uses the normal distribution (*z*) even for `lm` models. Set the degrees of freedom to get *t* tests (e.g., `avg_slopes(fit, df = insight::get_df(fit))`).
+* **Robust standard errors:** the `vcov` argument works as usual (e.g., `avg_slopes(fit, vcov = "HC3")`), and the note says which standard errors were used.
+* **Not supported:** Bayesian models, elasticities, equivalence tests, joint tests, bootstrap intervals from `inferences`, and models with several outcomes.
+
+# References
+
+::: {#refs}
+:::

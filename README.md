@@ -133,6 +133,8 @@ alt="A table of reliability coefficients for five personality scales." />
   models](https://wjschne.github.io/apa7/articles/multilevel.html),
   [ANOVA](https://wjschne.github.io/apa7/articles/anova.html), [marginal
   means](https://wjschne.github.io/apa7/articles/marginal-means.html),
+  [marginaleffects
+  output](https://wjschne.github.io/apa7/articles/marginaleffects.html),
   [hypothesis
   tests](https://wjschne.github.io/apa7/articles/htest.html),
   [descriptive

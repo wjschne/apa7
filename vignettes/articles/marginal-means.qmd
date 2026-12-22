@@ -154,6 +154,8 @@ emmeans adjusts pairwise comparisons with Tukey's method by default, separately 
 
 With `emmeans(fit, pairwise ~ Authoritarianism)`, which gives both means and contrasts, `apa_means` takes the means and `apa_contrasts` takes the contrasts. Because emmeans output does not include the model, Cohen's *d* is shown only when its standard deviation is given (e.g., `sd = sigma(fit)`). For slopes, use `apa_slopes` with the model rather than `emmeans::emtrends`.
 
+The three functions also take the output of the marginaleffects package (see [*Average Slopes, Risk Ratios, and Predictions From marginaleffects*](marginaleffects.html)).
+
 # Simple Slopes
 
 A moderation analysis asks whether the effect of one predictor depends on another. The `globalWarm` data set in the psychTools package, from @hayesIntroductionMediationModeration2022, has survey answers from 815 U.S. adults. Does the effect of negative emotions about climate change on support for government action to address it depend on age?

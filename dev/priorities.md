@@ -34,7 +34,7 @@ Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, b
 Roughly in order of how often they appear in APA-style papers. Models of other classes give a clear error (or, if they inherit a method that was not checked for them, a warning; TAB-9) until they are supported. Bayesian models wait until the rest are more or less complete.
 
 - [ ] Other regression families via `parameters`
-- [ ] **Website example of marginaleffects output** in `apa_slopes()`, `apa_contrasts()`, and `apa_means()` (e.g., average slopes and risk ratios of a logistic regression, and an ordinal outcome)
+- [x] **Website example of marginaleffects output** (done 2026-12-22: `marginaleffects.qmd`, with average slopes, risk ratios, odds ratios, group comparisons, and an ordinal outcome)
 - [x] **emmeans output in `apa_means()` and `apa_contrasts()`** (done 2026-12-22: `emmGrid` and `emm_list` objects, read by `R/emmeans.R` into the form of modelbased output; pairs, other contrasts, interaction contrasts, and combined sets; ratios and odds ratios with `type = "response"`; the adjustments of *p*-values and intervals that emmeans used, from the messages of its summary; Cohen's *d* only with `sd`, because contrasts keep neither the model nor its residual *SD*). Shown in the marginal means article.
   - Not included: `emmeans::emtrends()` (errors point to `apa_slopes()`), `emmeans::eff_size()`, `emmeans::joint_tests()`, one-sided and equivalence tests, and Bayesian models.
 
