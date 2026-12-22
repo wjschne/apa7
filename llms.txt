@@ -201,6 +201,13 @@ Convert objects to flextables
 - [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)
   : Collinearity diagnostics table
 
+## Report results in text
+
+Write the statistics of a table in a sentence
+
+- [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md) :
+  Statistics for running text
+
 ## Style flextables
 
 Alter the look of a flextable previously created
@@ -359,5 +366,7 @@ Other Functions
   Tables](https://wjschne.github.io/apa7/articles/regression.md):
 - [Reliability and Item Analysis
   Tables](https://wjschne.github.io/apa7/articles/reliability.md):
+- [Statistics in Running
+  Text](https://wjschne.github.io/apa7/articles/running-text.md):
 - [Building Tables by
   Hand](https://wjschne.github.io/apa7/articles/summarize.md):

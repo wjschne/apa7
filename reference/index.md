@@ -45,6 +45,13 @@ Convert objects to flextables
 - [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)
   : Collinearity diagnostics table
 
+## Report results in text
+
+Write the statistics of a table in a sentence
+
+- [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md) :
+  Statistics for running text
+
 ## Style flextables
 
 Alter the look of a flextable previously created

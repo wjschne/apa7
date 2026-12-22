@@ -17,8 +17,9 @@ articles:
   articles/posthoc: posthoc.html
   articles/regression: regression.html
   articles/reliability: reliability.html
+  articles/running-text: running-text.html
   articles/summarize: summarize.html
-last_built: 2026-12-22T06:17Z
+last_built: 2026-12-22T09:35Z
 urls:
   reference: https://wjschne.github.io/apa7/reference
   article: https://wjschne.github.io/apa7/articles

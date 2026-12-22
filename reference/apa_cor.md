@@ -176,6 +176,18 @@ kind of correlation: `apa_cor()` gives the variables internal names
 while the correlations are computed. Logical columns are correlated as 0
 and 1.
 
+Partial correlations are tested with *N* - 2 - *k* degrees of freedom,
+where *k* is the number of control variables, so that a partial Pearson
+correlation has the same *p*-value as the coefficient of the predictor
+in a regression with the same control variables. Through version 0.8.8,
+[`correlation::correlation()`](https://easystats.github.io/correlation/reference/correlation.html)
+itself uses *N* - 2, so `apa_cor()` computes the tests again, also when
+its output is given as `data`. This applies to correlations tested with
+*t* (Pearson, winsorized, biweight, and percentage bend correlations).
+Partial rank correlations (e.g., Spearman and Kendall) and multilevel
+correlations keep the tests of the correlation package, which do not
+take the number of control variables into account.
+
 The output of
 [`correlation::correlation()`](https://easystats.github.io/correlation/reference/correlation.html)
 can also be passed as `data`. The table shows its correlations and

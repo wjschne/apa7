@@ -33,6 +33,7 @@
     <li><a class="dropdown-item" href="../articles/posthoc.html">Post Hoc Comparisons</a></li>
     <li><a class="dropdown-item" href="../articles/regression.html">Regression Analysis Tables</a></li>
     <li><a class="dropdown-item" href="../articles/reliability.html">Reliability and Item Analysis Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/running-text.html">Statistics in Running Text</a></li>
     <li><a class="dropdown-item" href="../articles/summarize.html">Building Tables by Hand</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -211,6 +212,16 @@ names of <code>data</code> are the variable names in the table (see
 spaces and symbols (e.g., <code>"Reading comprehension"</code>) for every kind of
 correlation: <code>apa_cor()</code> gives the variables internal names while the
 correlations are computed. Logical columns are correlated as 0 and 1.</p>
+<p>Partial correlations are tested with <em>N</em> - 2 - <em>k</em> degrees of freedom, where
+<em>k</em> is the number of control variables, so that a partial Pearson
+correlation has the same <em>p</em>-value as the coefficient of the predictor in a
+regression with the same control variables. Through version 0.8.8,
+<code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> itself uses <em>N</em> - 2, so <code>apa_cor()</code> computes
+the tests again, also when its output is given as <code>data</code>. This applies to correlations tested with <em>t</em>
+(Pearson, winsorized, biweight, and percentage bend correlations). Partial
+rank correlations (e.g., Spearman and Kendall) and multilevel correlations
+keep the tests of the correlation package, which do not take the number of
+control variables into account.</p>
 <p>The output of <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> can also be passed as <code>data</code>.
 The table shows its correlations and <em>p</em>-values, and the summary columns
 are computed from the data that <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> keeps with

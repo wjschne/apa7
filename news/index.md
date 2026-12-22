@@ -20,6 +20,34 @@
   predictors”, since Cox models have no constant. Before, the note said
   “from a model with only a constant”.
 
+- Partial correlations in `apa_cor(partial = TRUE)` are tested with
+  degrees of freedom that count the control variables (*N* - 2 - *k*),
+  so a partial Pearson correlation has the *p*-value of the coefficient
+  in the corresponding regression. Before, the *p*-values were those of
+  [`correlation::correlation()`](https://easystats.github.io/correlation/reference/correlation.html),
+  which (through version 0.8.8) uses *N* - 2 whatever the number of
+  control variables, so they were too small (e.g., .122 instead of .135
+  for `mpg` and `cyl` in `mtcars[1:4]`), most of all with many variables
+  and few cases. The correlations have not changed, but some stars may.
+  Output of `correlation::correlation(partial = TRUE)` given to
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) is
+  corrected too. Partial rank correlations (e.g., Spearman) and
+  multilevel correlations keep the tests of the correlation package. Too
+  few cases to test the partial correlations give an error.
+
+- The *F* tests of three or more nested linear models show the error
+  degrees of freedom that the tests use: those of the largest model,
+  whose residual mean square is the error term of every test, as in
+  [`anova()`](https://rdrr.io/r/stats/anova.html). Before,
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  tables with a `df` column, and the test rows of lists of models in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  showed each model’s own residual degrees of freedom (e.g., *F*(1, 29)
+  instead of *F*(1, 27)). GLMs with an estimated dispersion are also
+  affected. *F* and *p* were correct and have not changed, and neither
+  have comparisons of two models listed from smaller to larger. Check
+  the degrees of freedom of comparisons you have reported.
+
 ### New table functions
 
 - [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
@@ -60,6 +88,35 @@
   with its
   [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
   table and explains the choice of `p_adjust`.
+
+### Statistics in running text
+
+- The new function
+  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
+  writes one result of a table as APA-style text for a sentence (e.g.,
+  `apa_text(tbl, "wt")` gives “*t*(26) = −4.15, *p* \< .001” with the
+  coefficient and its interval), with the numbers and rounding of the
+  table. It reads tables of one `lm` or `glm` model from
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  (*R*² with the test of the whole model), comparisons of such models
+  from
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  (Δ*R*² with its test), correlations of two variables from
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
+  and the tables of
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  (one kind of test),
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md).
+  Results are found by variable name or by label, and `statistics`
+  chooses what to report. Other tables give an error. The new article
+  “Statistics in Running Text” shows it with each kind of table.
 
 ### New models
 
@@ -255,6 +312,21 @@
   Before, it gave an error.
 
 ### Other improvements and bug fixes
+
+- `apa_cor(include_factors = TRUE)` names the indicators of factors by
+  their variables. Before, it showed names that apa7 uses internally
+  (e.g., “Apa7var4 6”).
+
+- Tables with confidence intervals render in PDF documents made with
+  xelatex or lualatex (e.g., Quarto’s `pdf` format). LaTeX read the
+  opening bracket of an interval as options of the font command that
+  flextable writes before it, so the document stopped with the error
+  `Argument of \fontspec has an extra }` or the interval could
+  disappear. This applies to every flextable styled by
+  [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
+  or
+  [`apa_style()`](https://wjschne.github.io/apa7/reference/apa_style.md),
+  including text in brackets that you add yourself.
 
 - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   no longer warns “NaNs produced” for Cox models when the survey package

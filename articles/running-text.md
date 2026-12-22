@@ -1,0 +1,165 @@
+# Statistics in Running Text
+
+``` r
+
+library(dplyr)
+library(apa7)
+library(tidyr)
+
+apa7_defaults(font_family = my_font, line_spacing = 1.5)
+```
+
+A results section reports statistics in its tables and in its sentences.
+The `apa_text` function writes a result of an apa7 table as APA-style
+text, with the numbers and rounding of the table, so the two always
+agree, even after the data change.
+
+## Reporting a Result
+
+Make a table, and keep it in a variable:
+
+``` r
+
+fit <- lm(mpg ~ wt + factor(cyl), data = mtcars)
+tbl <- apa_parameters(fit, labels = c(wt = "Weight", cyl = "Cylinders"))
+```
+
+``` r
+
+tbl
+```
+
+| Variable    | B     | SE   | β    | t(28) | p      |
+|-------------|-------|------|------|-------|--------|
+| Constant    | 33.99 | 1.89 |      | 18.01 | \<.001 |
+| Weight      | −3.21 | 0.75 | −.52 | −4.25 | \<.001 |
+| Cylinders–6 | −4.26 | 1.39 | −.30 | −3.07 |  .005  |
+| Cylinders–8 | −6.07 | 1.65 | −.51 | −3.67 | \<.001 |
+
+Table 1
+
+Predictors of Gas Mileage
+
+Then name the row to report in inline code. This sentence
+
+``` markdown
+Heavier cars had lower gas mileage, `r apa_text(tbl, "wt")`.
+```
+
+is rendered as
+
+> Heavier cars had lower gas mileage, *B* = −3.21, 95% CI \[−4.75,
+> −1.66\], *t*(28) = −4.25, *p* \< .001.
+
+A row can be named as in the model (`"wt"` or `"factor(cyl)6"`) or as in
+the table (`"Weight"`). If no row or more than one has the name, an
+error lists the names to choose from.
+
+The interval is reported even though this table does not show it. The
+values are stored when the table is made, so filtering its rows,
+removing columns, or editing its cells does not change the text.
+
+## Choosing Statistics
+
+The `statistics` argument selects what to report, in order, by the names
+used in `column_formats`:
+
+``` r
+
+apa_text(tbl, "wt", statistics = c("Std_Coefficient", "p"))
+```
+
+    [1] "&beta; = −.52, *p* < .001"
+
+> Weight was the strongest predictor (β = −.52, *p* \< .001).
+
+For logistic regression, odds ratios and their intervals can replace the
+coefficients. The table must be made with them:
+
+``` r
+
+tbl_logistic <- glm(am ~ wt, data = mtcars, family = binomial) |>
+  apa_parameters(
+    predictor_parameters = c("Parameter", "Exp_Coefficient", "Exp_CI", "z", "p")
+  )
+```
+
+> Heavier cars were less likely to have manual transmissions,
+> *OR* = 0.02, 95% CI \[4.53×10⁻⁴, 0.16\], *z* = −2.80, *p* = .005.
+
+## Model Fit
+
+The text of an `apa_performance` table is *R*² and the test of the whole
+model, which the table itself does not show:
+
+``` r
+
+tbl_fit <- apa_performance(fit)
+```
+
+> Weight and cylinders explained most of the variance in gas mileage,
+> *R*² = .84, *F*(3, 28) = 48.08, *p* \< .001.
+
+For hierarchical regression, `apa_performance_comparison` gives the
+change from the previous model and its test. Name the model, unless
+there are only two:
+
+``` r
+
+tbl_steps <- apa_performance_comparison(
+  list(
+    Weight = lm(mpg ~ wt, data = mtcars),
+    Cylinders = fit,
+    Horsepower = update(fit, . ~ . + hp)
+  )
+)
+```
+
+> Adding cylinders improved the model, Δ*R*² = .08, *F*(2, 27) = 8.00,
+> *p* = .002, but adding horsepower did not improve it significantly,
+> Δ*R*² = .02, *F*(1, 27) = 3.74, *p* = .06.
+
+With three or more models, every *F* test uses the error term of the
+largest model, as in `anova`, so the tests share their error degrees of
+freedom.
+
+## Correlations
+
+For `apa_cor`, `row` names two variables, in either order:
+
+``` r
+
+tbl_cor <- apa_cor(mtcars[, c("mpg", "wt", "hp")])
+```
+
+> Gas mileage was negatively correlated with weight, *r*(30) = −.87,
+> *p* \< .001, 95% CI \[−.93, −.74\].
+
+## Other Tables
+
+Each kind of table has its own default statistics. A table with one
+result does not need a row.
+
+``` r
+
+d <- mutate(mtcars, cyl = factor(cyl))
+tbl_anova <- apa_anova(lm(mpg ~ cyl * am, data = d))
+tbl_t <- apa_htest(d, mpg ~ am)
+tbl_r <- apa_htest(d, mpg ~ wt, test = "cor")
+tbl_pairs <- apa_pairwise(d, mpg + wt ~ cyl)
+```
+
+| Code | Text |
+|:---|:---|
+| `apa_text(tbl_anova, "cyl")` | *F*(2, 26) = 44.85, *p* \< .001, *η*²_(p) = .78 |
+| `apa_text(tbl_t)` | *t*(18.33) = −3.77, *p* = .001, Cohen’s *d* = −1.41, 95% CI \[−2.26, −0.53\] |
+| `apa_text(tbl_r)` | *r*(30) = −.87, *p* \< .001, 95% CI \[−.93, −.74\] |
+| `apa_text(tbl_pairs, c("mpg", "4 - 6"))` | difference = 6.92, 95% CI \[3.75, 10.09\], *t*(12.96) = 4.72, *p* \< .001, Cohen’s *d* = 2.07, 95% CI \[0.88, 3.21\] |
+
+In the last table, each outcome has a heading with the same comparisons
+below it, so `row` gives the heading and then the comparison.
+
+`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and
+`apa_slopes`. It does not yet support `apa_parameters` tables of several
+models, tables that combine different kinds of tests, or models other
+than `lm` and `glm`; these give an error.

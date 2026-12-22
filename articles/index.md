@@ -29,5 +29,7 @@
   Tables](https://wjschne.github.io/apa7/articles/regression.md):
 - [Reliability and Item Analysis
   Tables](https://wjschne.github.io/apa7/articles/reliability.md):
+- [Statistics in Running
+  Text](https://wjschne.github.io/apa7/articles/running-text.md):
 - [Building Tables by
   Hand](https://wjschne.github.io/apa7/articles/summarize.md):

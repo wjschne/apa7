@@ -1,0 +1,146 @@
+# Statistics for running text
+
+Writes one result of an apa7 table as APA-style text (e.g., "*t*(26) =
+-4.15, *p* \< .001"), to use in a sentence of a Quarto or R Markdown
+document. The numbers are those of the table, with the same rounding, so
+the text and the table agree.
+
+## Usage
+
+``` r
+apa_text(x, row = NULL, statistics = NULL)
+```
+
+## Arguments
+
+- x:
+
+  a table made by
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  or
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  from one linear or generalized linear model (`lm`, `glm`), by
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  from several, or by
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  with one kind of test,
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md),
+  or [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
+
+- row:
+
+  the result to report: the name of a variable, model term, or
+  comparison, either as in the model (e.g., `"wt"`, `"cyl6"`, or
+  `"wt:cyl6"`) or as shown in the table (e.g., `"Weight"` or `"4 - 6"`).
+  Not needed when the table has only one result. When the same label
+  appears under several headings, give the heading first (e.g.,
+  `c("mpg", "4 - 6")`). For
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+  the name of a model, which is tested against the one before it (e.g.,
+  `"Model 2"`). For
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
+  the names of two variables (e.g., `c("mpg", "wt")`), in either order.
+
+- statistics:
+
+  names of the statistics to include, in order (e.g., `c("t", "p")`). If
+  `NULL` (default), the usual ones for the kind of table (see Details).
+
+## Value
+
+a character string of markdown. In PDF documents, Greek letters are
+written as math symbols, because the default font of LaTeX lacks them.
+
+## Details
+
+The default statistics are:
+
+|  |  |
+|----|----|
+| Table | Statistics |
+| [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md) | `"Coefficient"`, `"CI"`, `"t"` or `"z"`, `"p"` |
+| [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md) | `"R2"`, `"F"` or `"Chi2"`, `"p"` |
+| [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md) | `"deltaR2"`, `"F"` or `"Chi2"`, `"p"` (`"R2"` for the first model) |
+| [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) | the correlation (`"r"`, `"rho"`, or `"tau"`), `"p"`, `"CI"` |
+| [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md) | `"F"` (or `"Chi2"`), `"p"`, `"Effect_Size"`, `"CI"` |
+| [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md) | the test statistic (e.g., `"t"`, `"Chi2"`, `"W"`), `"p"`, `"Effect_Size"`, `"CI"` |
+| `apa_htest(test = "cor")` | the correlation (e.g., `"r"`), `"p"`, `"CI"` |
+| [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md) | `"Estimate"`, `"CI"` |
+| [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md), [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md), [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md) | `"Estimate"`, `"CI"`, `"t"` or `"z"` (or `"W"` or `"V"`), `"p"`, `"Effect_Size"`, `"Effect_Size_CI"` |
+
+Statistics that the table's results do not have are left out. Others can
+be requested by the names used in
+[`column_formats()`](https://wjschne.github.io/apa7/reference/column_formats.md)
+(e.g., `"SE"`, `"Std_Coefficient"`, or `"Exp_Coefficient"` for odds
+ratios), even when the table does not show them. An error lists the
+statistics available. Standardized coefficients, exponentiated
+coefficients and their intervals (`"Exp_CI"`), and the intervals of
+ANOVA effect sizes are available only when the table was made with them.
+
+An interval that does not follow its own estimate says what it is for.
+For example, `"CI"` after `"Std_Coefficient"` is "95% CI for *B*",
+because the interval is that of the unstandardized coefficient.
+
+Degrees of freedom are part of the test statistic (e.g., *F*(2, 26)),
+and the statistic of a chi-squared test of a contingency table includes
+the sample size (e.g., *χ*^2^(2, *N* = 32)).
+
+With
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
+the test is that of the whole model against a model with only a
+constant: the overall *F* test of linear models (and of GLMs with an
+estimated dispersion), or the likelihood ratio *χ*^2^ test of GLMs with
+a fixed dispersion (e.g., logistic regression). The table does not show
+it.
+
+The values are stored when the table is made. Filtering rows or removing
+columns does not change them, and neither do edits of the table's cells.
+[`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+and
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+tables of several models, tables of several kinds of tests, tables of
+other models, and tables with added rows are not supported and give an
+error.
+
+## Examples
+
+``` r
+fit <- lm(mpg ~ wt * factor(cyl), data = mtcars)
+tbl <- apa_parameters(fit)
+apa_text(tbl, "wt")
+#> [1] "*B* = −5.65, 95% CI [−8.44, −2.85], *t*(26) = −4.15, *p* < .001"
+apa_text(tbl, "wt", statistics = c("Std_Coefficient", "p"))
+#> [1] "&beta; = −.92, *p* < .001"
+
+# In the text of a Quarto or R Markdown document:
+# Heavier cars had lower mileage, `r apa_text(tbl, "wt")`.
+
+apa_anova(fit) |>
+  apa_text("wt")
+#> [1] "*F*(1, 26) = 141.39, *p* < .001, *&eta;*^2^~p~ = .84"
+
+# A table with one result does not need a row
+apa_htest(mtcars, mpg ~ am) |>
+  apa_text()
+#> [1] "*t*(18.33) = −3.77, *p* = .001, Cohen's *d* = −1.41, 95% CI [−2.26, −0.53]"
+
+apa_pairwise(mtcars, mpg ~ cyl) |>
+  apa_text("4 - 6")
+#> [1] "difference = 6.92, 95% CI [3.75, 10.09], *t*(12.96) = 4.72, *p* < .001, Cohen's *d* = 2.07, 95% CI [0.88, 3.21]"
+
+# Model fit, and its change from the previous model
+apa_text(apa_performance(fit))
+#> [1] "*R*^2^ = .86, *F*(5, 26) = 32.36, *p* < .001"
+apa_performance_comparison(lm(mpg ~ wt, data = mtcars), fit) |>
+  apa_text()
+#> [1] "&Delta;*R*^2^ = .11, *F*(4, 26) = 5.11, *p* = .004"
+
+# The correlation of two variables
+apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>
+  apa_text(c("mpg", "wt"))
+#> [1] "*r*(30) = −.87, *p* < .001, 95% CI [−.93, −.74]"
+```
