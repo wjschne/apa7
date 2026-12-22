@@ -367,6 +367,8 @@ APA 7 section 6.36. Their formats use `the$trim_leading_zero`.
 
 **FMT-4: *p*-values** are formatted by `apa_p()`: three decimals at most,
 no leading zero, and "<.001" below .001.
+They are rounded once from the unrounded value, with halves up, so that
+every platform shows the same digits.
 
 **FMT-5: A result is significant when *p* ≤ α.** Stars mark *p* ≤ each
 value of `alpha`, as superscripts, and bold marks *p* ≤ .05. Every note

@@ -287,7 +287,7 @@ test_that("apa_text() reports model comparisons", {
 
   logit1 <- glm(am ~ wt, family = binomial, data = mtcars)
   logit2 <- glm(am ~ wt + hp, family = binomial, data = mtcars)
-  expect_match(said(apa_performance_comparison(logit1, logit2)), "*&chi;*^2^(1) = 9.12, *p* = .002", fixed = TRUE)
+  expect_match(said(apa_performance_comparison(logit1, logit2)), "*&chi;*^2^(1) = 9.12, *p* = .003", fixed = TRUE)
 })
 
 test_that("apa_text() reports correlations of two variables", {
@@ -319,7 +319,7 @@ test_that("apa_text() reports correlations of two variables", {
 test_that("apa_text() reports rank and partial correlations", {
   d <- mtcars[1:4]
   expect_match(said(apa_cor(d, method = "spearman"), c("mpg", "hp")), paste0("^&rho; = ", minus))
-  expect_match(said(apa_cor(d, partial = TRUE), c("mpg", "cyl")), paste0("^\\*r\\*\\(28\\) = ", minus, "\\.28, \\*p\\* = \\.14"))
+  expect_match(said(apa_cor(d, partial = TRUE), c("mpg", "cyl")), paste0("^\\*r\\*\\(28\\) = ", minus, "\\.28, \\*p\\* = \\.13"))
   # An adjustment that is not of stats::p.adjust() cannot be computed again, so
   # the df, which would ignore the control variables, are left out
   x <- correlation::correlation(d, partial = TRUE, p_adjust = "none")

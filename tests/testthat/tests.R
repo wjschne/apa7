@@ -273,3 +273,17 @@ testthat::test_that("add_star_note", {
   # The note says p <= alpha because a p-value equal to a threshold is starred
   expect_equal(apa7::p2stars(c(.05, .01, .001)), c("\\*", "\\*\\*", "\\*\\*\\*"))
 })
+
+test_that("apa_p() rounds once, and halves up", {
+  # These were rounded to one more digit first (e.g., .00253, .0025, .002)
+  expect_equal(apa_p(c(.00253, .00346, .00854)), c(".003", ".003", ".009"))
+  expect_equal(apa_p(c(.27456, .49548, .0549, .0149)), c(".27", ".50", ".05", ".01"))
+  # Halves, which platforms round differently, and some of which are stored as
+  # slightly less than a half
+  expect_equal(apa_p(c(.0025, .0035, .0045, .0085)), c(".003", ".004", ".005", ".009"))
+  expect_equal(apa_p(c(.025, .285, .575)), c(".03", ".29", ".58"))
+  p <- seq(.0101, .9949, by = .0001)
+  expect_lte(max(abs(as.numeric(apa_p(p)) - p)), .005 + 1e-9)
+  p <- seq(.001, .0094, by = .00001)
+  expect_lte(max(abs(as.numeric(apa_p(p)) - p)), .0005 + 1e-9)
+})

@@ -271,7 +271,10 @@ apa_p <- function(
     if (is.na(pp)) {
       return(NA)
     }
-    formatC(round(pp, dd + 1), digits = dd, format = "f")
+    # Rounded once, with halves up (e.g., .0025 is .003). formatC() alone rounds
+    # halves differently on Windows than on other platforms. The small number
+    # keeps a half that is stored as slightly less (e.g., .285) a half.
+    formatC(floor(pp * 10^dd + 0.5 + 1e-9) / 10^dd, digits = dd, format = "f")
   })
 
   p_formatted <- sub(x = p_formatted, pattern = "^0\\.", replacement = ".")
