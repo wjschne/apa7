@@ -209,3 +209,108 @@ test_that("mixed models fit by REML are refit for likelihood ratio tests", {
   expect_equal(pairwise_tests(ml, "chisq")$statistic[2], a$Chisq[2], tolerance = 1e-5)
 }) |>
   suppressMessages()
+
+# Generalized linear models, checked against stats ----
+
+glm_test_data <- function() {
+  set.seed(5)
+  d <- data.frame(z = rnorm(40), x = rnorm(40), g = gl(3, 1, 40))
+  d$n <- rpois(40, exp(.5 + .4 * d$z))
+  d$e <- exp(.3 * d$z + .2 * d$x + rnorm(40, 0, .6))
+  d$b <- rbinom(40, 1, plogis(.5 * d$z))
+  d$k <- rbinom(40, 8, plogis(.4 * d$z))
+  d
+}
+
+# Without the spaces that align the numbers
+no_padding <- function(x) gsub("[\\s\\p{Zs}]", "", x, perl = TRUE)
+
+test_that("GLMs with an estimated dispersion have p-values from t", {
+  d <- glm_test_data()
+  d <- d[1:15, ]
+  fits <- list(
+    glm(e ~ z + x, Gamma("log"), d),
+    glm(n ~ z + x, quasipoisson, d),
+    glm(e ~ z + x, gaussian, d),
+    glm(cbind(k, 8 - k) ~ z + x, quasibinomial, d)
+  )
+  for (fit in fits) {
+    expect_equal(
+      no_padding(apa_parameters(fit)$`*p*`),
+      no_padding(apa_p(summary(fit)$coefficients[, 4]))
+    )
+  }
+  # Robust standard errors and adjusted p-values are kept
+  robust <- parameters::model_parameters(fits[[1]], vcov = "HC3")
+  expect_equal(
+    no_padding(apa_parameters(fits[[1]], vcov = "HC3")$`*p*`),
+    no_padding(apa_p(2 * pt(-abs(robust$t), 12)))
+  )
+  expect_equal(
+    no_padding(apa_parameters(fits[[1]], p_adjust = "bonferroni")$`*p*`),
+    no_padding(apa_p(p.adjust(summary(fits[[1]])$coefficients[, 4], "bonferroni")))
+  )
+  # A method that the user chooses is used
+  expect_equal(
+    no_padding(apa_parameters(fits[[1]], ci_method = "normal")$`*p*`),
+    no_padding(apa_p(2 * pnorm(-abs(summary(fits[[1]])$coefficients[, 3]))))
+  )
+})
+
+test_that("nested GLMs with an estimated dispersion are tested as in anova()", {
+  d <- glm_test_data()
+  cases <- list(
+    list("e", Gamma("log")),
+    list("n", quasipoisson()),
+    list("b", quasibinomial()),
+    list("e", gaussian())
+  )
+  for (case in cases) {
+    m <- lapply(c("z", "z + x", "z + x + g"), \(rhs) {
+      glm(as.formula(paste(case[[1]], "~", rhs)), family = case[[2]], data = d)
+    })
+    expected <- anova(m[[1]], m[[2]], m[[3]], test = "F")
+    tests <- pairwise_tests(m, "F")
+    expect_equal(tests$statistic, expected$F)
+    expect_equal(tests$p, expected$`Pr(>F)`)
+    expect_equal(tests$df1, expected$Df)
+    expect_equal(unique(tests$df2), expected$`Resid. Df`[3])
+    tbl <- suppressMessages(apa_performance_comparison(m, metrics = c("F", "df", "p")))
+    expect_equal(as.numeric(tbl$`*F*`[2:3]), round(expected$F[2:3], 2))
+    expect_equal(no_padding(tbl$`*p*`[2:3]), no_padding(apa_p(expected$`Pr(>F)`[2:3])))
+  }
+  # Models that are not nested are still an error
+  expect_error(
+    suppressMessages(apa_performance_comparison(
+      glm(b ~ z, quasibinomial, d),
+      glm(b ~ x, quasibinomial, d)
+    )),
+    "nested"
+  )
+})
+
+test_that("binomial models of counts have the AIC and tests of stats", {
+  # performance says that these models have no R2
+  suppress_all <- function(x) suppressWarnings(suppressMessages(x))
+  d <- glm_test_data()
+  d$size <- 8
+  # The same model, with the total as a number and as a variable
+  for (f in c("cbind(k, 8 - k) ~ z", "cbind(k, size - k) ~ z")) {
+    m1 <- glm(as.formula(f), binomial, d)
+    m2 <- update(m1, . ~ . + x)
+    expected <- anova(m1, m2, test = "Chisq")
+    fit <- suppress_all(apa_performance(m1, metrics = c("AIC", "BIC")))
+    expect_equal(as.numeric(fit$`*AIC*`), round(AIC(m1), 2))
+    expect_equal(as.numeric(fit$`*BIC*`), round(BIC(m1), 2))
+    # These models have no R2, so the comparison has no change in R2
+    tbl <- suppress_all(apa_performance_comparison(m1, m2))
+    expect_named(tbl, c("Model", "*&chi;*^2^", "*df*", "*p*"))
+    expect_equal(as.numeric(tbl$`*&chi;*^2^`[2]), round(expected$Deviance[2], 2))
+    expect_equal(pairwise_tests(list(m1, m2), "chisq")$p[2], expected$`Pr(>Chi)`[2])
+  }
+  # A likelihood that would be finite but wrong
+  d$one <- d$b
+  m <- glm(cbind(one, 2 - one) ~ z, binomial, d)
+  fit <- suppress_all(apa_performance(m, metrics = "AIC"))
+  expect_equal(as.numeric(fit$`*AIC*`), round(AIC(m), 2))
+})

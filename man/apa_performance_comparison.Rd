@@ -27,7 +27,7 @@ apa_performance_comparison(
 format model comparison metrics in APA style
 }
 \details{
-Nested models are compared with \emph{F} tests (\code{\link[performance:test_wald]{performance::test_wald()}}) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests (\code{\link[performance:test_likelihoodratio]{performance::test_likelihoodratio()}}) are used. For GLMs, \code{R2} is the pseudo-\emph{R}^2^ that \code{\link[performance:r2]{performance::r2()}} selects for the model family, and the header names it (e.g., \emph{R}^2^~Tjur~).
+Nested models are compared with \emph{F} tests (\code{\link[performance:test_wald]{performance::test_wald()}}) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests (\code{\link[performance:test_likelihoodratio]{performance::test_likelihoodratio()}}) are used. The \emph{F} tests of GLMs with an estimated dispersion parameter (e.g., Gamma and quasi families) are those of \code{anova(test = "F")}, with the dispersion of the largest model. For GLMs, \code{R2} is the pseudo-\emph{R}^2^ that \code{\link[performance:r2]{performance::r2()}} selects for the model family, and the header names it (e.g., \emph{R}^2^~Tjur~).
 
 Robust regression models fit with \code{robustbase::lmrob} are compared with robust Wald tests (\code{\link[robustbase:anova.lmrob]{robustbase::anova.lmrob()}}), and \code{R2} is the robust \emph{R}^2^; robust GLMs (\code{robustbase::glmrob}) are compared with robust Wald tests only (\code{\link[robustbase:anova.glmrob]{robustbase::anova.glmrob()}}), because they have no likelihood; models fit with \code{MASS::rlm} are compared by the robust residual scale, without tests.
 

@@ -1501,6 +1501,19 @@ glm_parameters_table <- function(
     tibble::as_tibble() |>
     dplyr::mutate(Parameter = parameters::format_parameters(fit))
 
+  # With an estimated dispersion, the statistic is t, but with its default
+  # profile intervals parameters takes p from the normal distribution
+  dots <- list(...)
+  if (has_estimated_dispersion(fit) && is.null(dots$ci_method)) {
+    dots$ci <- NULL
+    d_b$p <- rlang::inject(parameters::model_parameters(
+      fit,
+      !!!dots,
+      ci = NULL,
+      ci_method = "residual"
+    ))$p
+  }
+
   if (exponentiate) {
     d_b <- add_exp_columns(d_b, predictor_parameters)
     # Label exponentiated coefficients by link
@@ -2565,7 +2578,7 @@ apa_performance.list <- function(
 #' @param metrics performance metrics. If `NULL` (default), R2, deltaR2, F, and p for models with an estimated dispersion parameter (e.g., `lm`, Gaussian or quasi-family `glm`), and R2, deltaR2, Chi2, df, and p for GLMs with a fixed dispersion parameter (binomial, Poisson, negative binomial); the defaults of other kinds of models are given in Details. Use "all" for all available metrics.
 #' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
 #' @details
-#' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
+#' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. The *F* tests of GLMs with an estimated dispersion parameter (e.g., Gamma and quasi families) are those of `anova(test = "F")`, with the dispersion of the largest model. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
 #'
 #' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; robust GLMs (`robustbase::glmrob`) are compared with robust Wald tests only ([robustbase::anova.glmrob()]), because they have no likelihood; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
 #'
@@ -2918,7 +2931,8 @@ apa_performance_comparison <- function(
       ...,
       metrics = if (is_cox) c("AIC", "AICc", "BIC", "R2") else "all"
     )) |>
-      tibble::as_tibble()
+      tibble::as_tibble() |>
+      correct_count_criteria(models)
     # Multinomial models report McFadden's R2 as R2, and beta regression
     # models report Ferrari and Cribari-Neto's pseudo-R2 as R2
     if (all(purrr::map_lgl(models, \(m) inherits(m, "multinom"))) && "R2" %in% colnames(cp)) {
@@ -2942,6 +2956,8 @@ apa_performance_comparison <- function(
       dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), gls_lr_tests(models))
     } else if (is_reml_list(models)) {
       dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), mixed_lr_tests(models))
+    } else if (is_glm_test_list(models)) {
+      dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), glm_change_tests(models))
     } else if (use_lrt) {
       if (length(lrt_estimator(models)) > 0) {
         muffle_backtick_warning(performance::test_likelihoodratio(..., estimator = "ML"))
@@ -2957,7 +2973,8 @@ apa_performance_comparison <- function(
       t_nested$df <- wald_error_df(t_nested$df)
     }
 
-    if ("deltaR2" %in% metrics) {
+    # Some models have no R2 (e.g., binomial models of counts)
+    if ("deltaR2" %in% metrics && "R2" %in% colnames(cp)) {
       cp <- cp |>
         dplyr::mutate(deltaR2 = ifelse(is.na(dplyr::lag(R2)), R2, R2 - dplyr::lag(R2)))
     }
@@ -3601,7 +3618,8 @@ performance_table <- function(
   names(metrics) <- NULL
 
   d <- muffle_backtick_warning(performance::model_performance(fit, metrics = "all")) |>
-    tibble::as_tibble()
+    tibble::as_tibble() |>
+    correct_count_criteria(list(fit))
   # Multinomial models report McFadden's R2 as R2
   if (inherits(fit, "multinom") && "R2" %in% colnames(d)) {
     d <- dplyr::rename(d, R2_McFadden = "R2")

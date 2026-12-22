@@ -203,6 +203,8 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
           t <- coxme_lr_tests(models)
         } else if (is_reml_list(models)) {
           t <- mixed_lr_tests(models)
+        } else if (is_glm_test_list(models)) {
+          t <- glm_change_tests(models)
         } else {
           t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
             do.call(
@@ -213,9 +215,13 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
         }
         tibble::tibble(statistic = t$Chi2, df1 = abs(t$df_diff), df2 = NA_real_, p = t$p)
       } else {
-        t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
-          do.call(performance::test_wald, unname(models))
-        )))
+        t <- if (is_glm_test_list(models)) {
+          glm_change_tests(models)
+        } else {
+          tibble::as_tibble(suppressMessages(muffle_backtick_warning(
+            do.call(performance::test_wald, unname(models))
+          )))
+        }
         t$df <- wald_error_df(t$df)
         tibble::tibble(statistic = t$F, df1 = abs(t$df_diff), df2 = t$df, p = t$p)
       }
@@ -686,4 +692,104 @@ lrt_estimator <- function(models) {
     return(list(estimator = "ML"))
   }
   list()
+}
+
+# Tests of generalized linear models ----
+
+#' Is a model a `glm` whose dispersion is estimated (e.g., Gamma, quasi)?
+#' @keywords internal
+#' @noRd
+has_estimated_dispersion <- function(fit) {
+  class(fit)[1] == "glm" && !has_fixed_dispersion(fit)
+}
+
+#' Is a model a binomial `glm` of counts of successes and failures?
+#' @keywords internal
+#' @noRd
+is_count_binomial <- function(fit) {
+  class(fit)[1] == "glm" &&
+    stats::family(fit)$family == "binomial" &&
+    is.matrix(stats::model.response(stats::model.frame(fit)))
+}
+
+#' Are these GLMs that performance does not test as anova() does?
+#'
+#' With an estimated dispersion, performance::test_wald() (0.20.0) divides by
+#' the deviance of the largest model over its df instead of the Pearson
+#' estimate that summary() and anova() use, and gives no F tests of
+#' quasi-binomial models. For counts of successes and failures, insight
+#' (1.8.0) gets the likelihood wrong when the failures are computed in the
+#' formula with a number (e.g., `cbind(k, 8 - k)`).
+#' @keywords internal
+#' @noRd
+is_glm_test_list <- function(models) {
+  if (length(models) < 2) {
+    return(FALSE)
+  }
+  if (all(purrr::map_lgl(models, is_count_binomial))) {
+    return(TRUE)
+  }
+  all(purrr::map_lgl(models, has_estimated_dispersion)) &&
+    length(unique(purrr::map_chr(models, \(m) stats::family(m)$family))) == 1
+}
+
+#' Tests of nested GLMs, as stats::anova() computes them
+#'
+#' performance tests the models first, because it stops with an error when
+#' they are not nested or have different data.
+#' @param models models for which `is_glm_test_list()` is `TRUE`
+#' @returns tibble like that of `likelihood_tests()`, or with `F` in place of
+#'   `Chi2` for models with an estimated dispersion
+#' @keywords internal
+#' @noRd
+glm_change_tests <- function(models) {
+  models <- unname(models)
+  if (is_count_binomial(models[[1]])) {
+    suppressMessages(muffle_backtick_warning(
+      do.call(performance::test_likelihoodratio, models)
+    ))
+    return(likelihood_tests(models))
+  }
+  suppressMessages(muffle_backtick_warning(
+    do.call(performance::test_wald, models)
+  ))
+  df <- purrr::map_dbl(models, stats::df.residual)
+  largest <- which.min(df)
+  df_diff <- c(NA_real_, -diff(df))
+  df_diff[!is.na(df_diff) & df_diff == 0] <- NA_real_
+  change <- c(NA_real_, -diff(purrr::map_dbl(models, stats::deviance)))
+  f <- change / df_diff / summary(models[[largest]])$dispersion
+  tibble::tibble(
+    df = df[largest],
+    df_diff = df_diff,
+    F = f,
+    p = stats::pf(f, abs(df_diff), df[largest], lower.tail = FALSE)
+  )
+}
+
+#' Information criteria of binomial models of counts
+#'
+#' Replaces the AIC, AICc, and BIC of performance, which are infinite or wrong
+#' for some of these models (see `is_glm_test_list()`), by those of stats.
+#' @param d tibble with one row per model
+#' @param models list of the models
+#' @returns `d` with the corrected columns
+#' @keywords internal
+#' @noRd
+correct_count_criteria <- function(d, models) {
+  for (i in which(purrr::map_lgl(models, is_count_binomial))) {
+    fit <- models[[i]]
+    aic <- stats::AIC(fit)
+    k <- attr(stats::logLik(fit), "df")
+    n <- stats::nobs(fit)
+    values <- list(
+      AIC = aic,
+      AICc = aic + 2 * k * (k + 1) / (n - k - 1),
+      BIC = stats::BIC(fit)
+    )
+    for (column in intersect(names(values), colnames(d))) {
+      d[[column]][i] <- values[[column]]
+    }
+  }
+  d
 }

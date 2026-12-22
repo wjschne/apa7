@@ -101,3 +101,34 @@ test_that("performance still tests REML models without refitting them", {
   expected <- suppressMessages(anova(m1, m2))$Chisq[2]
   expect_gt(abs(chi2 - expected), .001)
 })
+
+test_that("parameters still takes p of GLMs with t statistics from the normal distribution", {
+  skip_on_cran()
+  # Checked with parameters 0.32.0. Workaround: glm_parameters_table()
+  # (R/tables.R) takes p from ci_method = "residual".
+  fit <- glm(mpg ~ wt, Gamma, data = mtcars[1:10, ])
+  p <- parameters::model_parameters(fit)$p
+  expect_equal(p, unname(2 * pnorm(-abs(summary(fit)$coefficients[, 3]))))
+})
+
+test_that("performance still tests GLMs with another dispersion than anova()", {
+  skip_on_cran()
+  # Checked with performance 0.20.0. Workaround: glm_change_tests()
+  # (R/list_rows.R).
+  m1 <- glm(mpg ~ wt, Gamma, data = mtcars)
+  m2 <- glm(mpg ~ wt + hp, Gamma, data = mtcars)
+  f <- suppressMessages(performance::test_wald(m1, m2))$F[2]
+  expect_gt(abs(f - anova(m1, m2, test = "F")$F[2]), .001)
+})
+
+test_that("insight still gets the likelihood of cbind(k, 8 - k) wrong", {
+  skip_on_cran()
+  # Checked with insight 1.8.0. Workarounds: correct_count_criteria() and
+  # glm_change_tests() (R/list_rows.R).
+  d <- data.frame(k = c(2, 3, 5, 4, 6, 7), x = 1:6)
+  fit <- glm(cbind(k, 8 - k) ~ x, binomial, d)
+  expect_false(isTRUE(all.equal(
+    as.numeric(suppressWarnings(insight::get_loglikelihood(fit))),
+    as.numeric(logLik(fit))
+  )))
+})

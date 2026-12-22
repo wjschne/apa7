@@ -278,7 +278,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   covariance matrix of `vcov`, with the number of clusters minus 1 as the
   denominator *df* when standard errors are clustered), the pooled Wald *F* (`mice::D1()`) for `mira` models,
   likelihood ratio *&chi;*^2^ from models refit by ML for `gls` and for mixed
-  models fit by REML (as each package's `anova()` does), likelihood
+  models fit by REML (as each package's `anova()` does), the *F* of
+  `anova(test = "F")` for GLMs with an estimated dispersion, likelihood
   ratio *&chi;*^2^ of the integrated partial likelihoods for `coxme` (whose
   `logLik()` is the penalized likelihood), and none
   where nested tests are not valid (GAMs, `rlm`) or not used (Bayesian
