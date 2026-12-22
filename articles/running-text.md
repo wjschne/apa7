@@ -123,6 +123,55 @@ With three or more models, every *F* test uses the error term of the
 largest model, as in `anova`, so the tests share their error degrees of
 freedom.
 
+## Several Models in One Table
+
+An `apa_parameters` table of several models has both the coefficients
+and the changes in fit. Give the model first, and then the variable:
+
+``` r
+
+tbl_list <- list(
+  lm(mpg ~ wt, data = mtcars),
+  lm(mpg ~ wt + hp, data = mtcars)
+) |>
+  apa_parameters(labels = c(wt = "Weight", hp = "Horsepower"))
+```
+
+``` r
+
+tbl_list
+```
+
+| Model   | Variable   | B            | SE   | β    | t     | df  | p      |
+|---------|------------|--------------|------|------|-------|-----|--------|
+| Model 1 |            |              |      |      |       |     |        |
+|         | Constant   | 37.29        | 1.88 |      | 19.86 | 30  | \<.001 |
+|         | Weight     | −5.34        | 0.56 | −.87 | −9.56 | 30  | \<.001 |
+|         | R2         |   .75        |      |      |       |     |        |
+|         | F(1, 30)   | 91.38\*\*\*  |      |      |       |     |        |
+| Model 2 |            |              |      |      |       |     |        |
+|         | Constant   | 37.23        | 1.60 |      | 23.28 | 29  | \<.001 |
+|         | Weight     | −3.88        | 0.63 | −.63 | −6.13 | 29  | \<.001 |
+|         | Horsepower | −0.03        | 0.01 | −.36 | −3.52 | 29  |  .001  |
+|         | R2         |   .83        |      |      |       |     |        |
+|         | ΔR2        |   .07        |      |      |       |     |        |
+|         | F(1, 29)   | 12.38\*\*    |      |      |       |     |        |
+
+Table 2
+
+Hierarchical Regression Predicting Gas Mileage
+
+The model alone gives its change from the model before it:
+
+| Code | Text |
+|:---|:---|
+| `apa_text(tbl_list, c("Model 2", "wt"))` | *B* = −3.88, 95% CI \[−5.17, −2.58\], *t*(29) = −6.13, *p* \< .001 |
+| `apa_text(tbl_list, "Model 2")` | Δ*R*² = .07, *F*(1, 29) = 12.38, *p* = .001 |
+| `apa_text(tbl_list, "Model 1")` | *R*² = .75, *F*(1, 30) = 91.38, *p* \< .001 |
+
+The first model has no model before it, so its text is *R*² and the test
+against a model with only a constant.
+
 ## Correlations
 
 For `apa_cor`, `row` names two variables, in either order:
@@ -159,7 +208,20 @@ tbl_pairs <- apa_pairwise(d, mpg + wt ~ cyl)
 In the last table, each outcome has a heading with the same comparisons
 below it, so `row` gives the heading and then the comparison.
 
+In an `apa_htest` table that combines different kinds of tests, a
+variable with more than one test needs the name of the test first:
+
+``` r
+
+tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl))
+```
+
+| Code | Text |
+|:---|:---|
+| `apa_text(tbl_tests, c("t", "mpg"))` | *t*(18.33) = −3.77, *p* = .001, Cohen’s *d* = −1.41, 95% CI \[−2.26, −0.53\] |
+| `apa_text(tbl_tests, c("cor", "mpg"))` | *r*(30) = −.87, *p* \< .001, 95% CI \[−.93, −.74\] |
+| `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.75, .87\] |
+
 `apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and
-`apa_slopes`. It does not yet support `apa_parameters` tables of several
-models, tables that combine different kinds of tests, or models other
-than `lm` and `glm`; these give an error.
+`apa_slopes`. It does not yet support models other than `lm` and `glm`
+(e.g., mixed models), which give an error.

@@ -571,7 +571,7 @@ apa_anova(fit_ancova, type = 2)
 | Source                 | SS       | df  | MS     | F    | p    | η2p |
 |------------------------|----------|-----|--------|------|------|-----|
 | Authoritarianism Score |     0.63 |  1  |   0.63 | 0.03 | .87  | .00 |
-| Partner Status         |   204.83 |  1  | 204.83 | 8.57 | .005 | .17 |
+| Partner Status         |   204.83 |  1  | 204.83 | 8.57 | .006 | .17 |
 | Error                  | 1,004.24 | 42  |  23.91 |      |      |     |
 
 Table 14
@@ -690,7 +690,7 @@ apa_parameters(fit_mancova)
 |  Pretest                |  0.15 | 0.10 | .17 |  1.55 |  .13   |
 | Cloze Test              |       |      |     |       |        |
 |  Constant               | 40.95 | 3.11 |     | 13.19 | \<.001 |
-|  Method–DRTA            |  5.69 | 1.93 | .41 |  2.95 |  .004  |
+|  Method–DRTA            |  5.69 | 1.93 | .41 |  2.95 |  .005  |
 |  Method–Strategy        |  3.24 | 1.95 | .23 |  1.66 |  .10   |
 |  Pretest                |  0.01 | 0.27 | .00 |  0.03 |  .97   |
 
@@ -740,7 +740,7 @@ apa_parameters(list(`Model 1` = fit_pretest, `Model 2` = fit_mancova)) |>
 |  |  Pretest |  0.15     | 0.10 |  .17 |  1.55 | 62 |  .13  |
 |  | Cloze Test |  |  |  |  |  |  |
 |  |  Constant | 40.95     | 3.11 |  | 13.19 | 62 | \<.001 |
-|  |  Method–DRTA |  5.69     | 1.93 |  .41 |  2.95 | 62 |  .004 |
+|  |  Method–DRTA |  5.69     | 1.93 |  .41 |  2.95 | 62 |  .005 |
 |  |  Method–Strategy |  3.24     | 1.95 |  .23 |  1.66 | 62 |  .10  |
 |  |  Pretest |  0.01     | 0.27 |  .00 |  0.03 | 62 |  .97  |
 |  | F(6, 122) |  7.09\*\*\* |  |  |  |  |  |
@@ -789,7 +789,7 @@ apa_anova(fit_manova, univariate = TRUE)
 |  Method                 |  95.12   |  2  | 47.56  | 8.41 | \<.001 | .21 |
 |  Error                  | 356.41   | 63  |  5.66  |      |        |     |
 | Cloze Test              |          |     |        |      |        |     |
-|  Method                 |   357.30 |  2  | 178.65 | 4.48 | .01    | .12 |
+|  Method                 |   357.30 |  2  | 178.65 | 4.48 | .02    | .12 |
 |  Error                  | 2,511.68 | 63  |  39.87 |      |        |     |
 
 Table 20

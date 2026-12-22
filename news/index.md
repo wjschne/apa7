@@ -20,6 +20,15 @@
   predictors”, since Cox models have no constant. Before, the note said
   “from a model with only a constant”.
 
+- *p*-values are rounded correctly. Before,
+  [`apa_p()`](https://wjschne.github.io/apa7/reference/apa_p.md), which
+  formats the *p*-values of every table, rounded twice, so about 1 in 20
+  was off by one in the last digit shown (e.g., *p* = .00253 was shown
+  as .002 on Windows, and *p* = .27456 as .28), and some were shown
+  differently on Windows than on other platforms. Halves are now rounded
+  up everywhere (.0025 is .003). Stars and bold were correct, because
+  they use the *p*-values before rounding.
+
 - Partial correlations in `apa_cor(partial = TRUE)` are tested with
   degrees of freedom that count the control variables (*N* - 2 - *k*),
   so a partial Pearson correlation has the *p*-value of the coefficient
@@ -96,7 +105,8 @@
   writes one result of a table as APA-style text for a sentence (e.g.,
   `apa_text(tbl, "wt")` gives “*t*(26) = −4.15, *p* \< .001” with the
   coefficient and its interval), with the numbers and rounding of the
-  table. It reads tables of one `lm` or `glm` model from
+  table. It reads tables of `lm` and `glm` models, alone or in lists,
+  from
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
@@ -107,16 +117,17 @@
   [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
   and the tables of
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
-  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
-  (one kind of test),
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   and
   [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md).
-  Results are found by variable name or by label, and `statistics`
-  chooses what to report. Other tables give an error. The new article
-  “Statistics in Running Text” shows it with each kind of table.
+  Results are found by variable name or by label, after the name of the
+  model or test when a table has several (e.g.,
+  `apa_text(tbl, c("Model 2", "wt"))`), and `statistics` chooses what to
+  report. Other tables give an error. The new article “Statistics in
+  Running Text” shows it with each kind of table.
 
 ### New models
 

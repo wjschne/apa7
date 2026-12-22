@@ -16,15 +16,13 @@ apa_text(x, row = NULL, statistics = NULL)
 - x:
 
   a table made by
-  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
   or
-  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
-  from one linear or generalized linear model (`lm`, `glm`), by
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
-  from several, or by
+  from linear or generalized linear models (`lm`, `glm`), or by
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
-  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
-  with one kind of test,
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
@@ -44,6 +42,7 @@ apa_text(x, row = NULL, statistics = NULL)
   `"Model 2"`). For
   [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
   the names of two variables (e.g., `c("mpg", "wt")`), in either order.
+  For tables of several models or several kinds of tests, see Details.
 
 - statistics:
 
@@ -97,14 +96,30 @@ estimated dispersion), or the likelihood ratio *χ*^2^ test of GLMs with
 a fixed dispersion (e.g., logistic regression). The table does not show
 it.
 
+In an
+[`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+table of a list of models, a coefficient is named by its model and its
+variable (e.g., `c("Model 2", "wt")`), or by its variable alone if only
+one model has it. The name of a model alone (e.g., `"Model 2"`) gives
+its fit, with the statistics of
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md):
+the change from the model before it, or, for the first model, *R*^2^ and
+the test against a model with only a constant. A name that is both a
+model's and a variable's is taken as the model's. In an
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+table of a list of models, the name of a model gives the test of that
+whole model, not its change.
+
+In an
+[`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+table of several kinds of tests, a variable with more than one test is
+named after its test, either as in the `test` argument (e.g.,
+`c("chisq", "cyl")`) or as shown in the table.
+
 The values are stored when the table is made. Filtering rows or removing
 columns does not change them, and neither do edits of the table's cells.
-[`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-and
-[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
-tables of several models, tables of several kinds of tests, tables of
-other models, and tables with added rows are not supported and give an
-error.
+Tables of other models and tables with added rows are not supported and
+give an error.
 
 ## Examples
 
@@ -138,6 +153,14 @@ apa_text(apa_performance(fit))
 apa_performance_comparison(lm(mpg ~ wt, data = mtcars), fit) |>
   apa_text()
 #> [1] "&Delta;*R*^2^ = .11, *F*(4, 26) = 5.11, *p* = .004"
+
+# A coefficient and the change in fit, from a table of several models
+steps <- list(lm(mpg ~ wt, data = mtcars), lm(mpg ~ wt + hp, data = mtcars))
+tbl_steps <- apa_parameters(steps)
+apa_text(tbl_steps, c("Model 2", "wt"))
+#> [1] "*B* = −3.88, 95% CI [−5.17, −2.58], *t*(29) = −6.13, *p* < .001"
+apa_text(tbl_steps, "Model 2")
+#> [1] "&Delta;*R*^2^ = .07, *F*(1, 29) = 12.38, *p* = .001"
 
 # The correlation of two variables
 apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>

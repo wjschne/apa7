@@ -292,7 +292,7 @@ apa_chisq(d_volunteer, Volunteered, by = Sex) |>
 | Yes | 349 |  44.7 |  | 248 |  38.7 |  |   597 |  42.0 |
 | No | 431 |  55.3 |  | 393 |  61.3 |  |   824 |  58.0 |
 | Total | 780 | 100.0 |  | 641 | 100.0 |  | 1,421 | 100.0 |
-| Note. Values are counts (n) and percentages of each column (each group of Sex). Chi-square test of independence: χ2(1, N = 1,421) = 5.05, p = .03, φ = .06. The test uses Yates’s continuity correction. |  |  |  |  |  |  |  |  |
+| Note. Values are counts (n) and percentages of each column (each group of Sex). Chi-square test of independence: χ2(1, N = 1,421) = 5.05, p = .02, φ = .06. The test uses Yates’s continuity correction. |  |  |  |  |  |  |  |  |
 
 Table 6
 

@@ -243,7 +243,7 @@ apa_parameters(
 |  Sex ↔ Age |  0.15 |  |  |  |
 | Defined parameters |  |  |  |  |
 |  Indirect | −0.02 | 0.01 | \[−0.04,  0.01\] |  .20  |
-|  Total | −0.06 | 0.05 | \[−0.14,  0.03\] |  .21  |
+|  Total | −0.06 | 0.05 | \[−0.14,  0.03\] |  .22  |
 | Note. N = 899. Estimation used maximum likelihood (ML). Standard errors are based on 1,000 bootstrap samples, and confidence intervals are bootstrap percentile intervals. CI = confidence interval. |  |  |  |  |
 
 Table 4

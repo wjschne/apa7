@@ -98,7 +98,7 @@ if (requireNamespace("metafor", quietly = TRUE) &&
 #> # A tibble: 4 × 6
 #>   Alloc      `*k*` `*RR*` `95% CI`     `*p*` `*I*^2^ (%)`
 #>   <chr>      <chr> <chr>  <chr>        <chr> <chr>       
-#> 1 alternate  2     0.58   [0.34, 1.01]  .06  82.0        
+#> 1 alternate  2     0.58   [0.34, 1.01]  .05  82.0        
 #> 2 random     7     0.38   [0.22, 0.65] <.001 89.9        
 #> 3 systematic 4     0.65   [0.32, 1.32]  .24  86.4        
 #> 4 Overall    13    0.49   [0.34, 0.70] <.001 92.2        

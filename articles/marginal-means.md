@@ -143,8 +143,8 @@ apa_contrasts(fit,
 | Authoritarianism | Difference | SE | 95% CI | d | 95% CI for d | t(39) | p |
 |----|----|----|----|----|----|----|----|
 | Medium − Low | −2.39 | 1.83 | \[−6.10, 1.32\] | −0.52 | \[−1.34, 0.30\] | −1.30 | .60 |
-| High − Low | −0.91 | 1.73 | \[−4.40, 2.58\] | −0.20 | \[−0.96, 0.56\] | −0.53 | .82 |
-| High − Medium |  1.48 | 1.79 | \[−2.13, 5.09\] |  0.32 | \[−0.47, 1.12\] |  0.83 | .82 |
+| High − Low | −0.91 | 1.73 | \[−4.40, 2.58\] | −0.20 | \[−0.96, 0.56\] | −0.53 | .83 |
+| High − Medium |  1.48 | 1.79 | \[−2.13, 5.09\] |  0.32 | \[−0.47, 1.12\] |  0.83 | .83 |
 | Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). Estimates are averaged over the levels of Partner Status. d = difference divided by the residual standard deviation of the model (4.58); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). CI = confidence interval. |  |  |  |  |  |  |  |
 
 Table 4

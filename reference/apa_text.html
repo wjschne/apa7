@@ -76,11 +76,10 @@ rounding, so the text and the table agree.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>a table made by <code><a href="apa_parameters.html">apa_parameters()</a></code> or <code><a href="apa_performance.html">apa_performance()</a></code> from one
-linear or generalized linear model (<code>lm</code>, <code>glm</code>), by
-<code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> from several, or by <code><a href="apa_anova.html">apa_anova()</a></code>,
-<code><a href="apa_htest.html">apa_htest()</a></code> with one kind of test, <code><a href="apa_means.html">apa_means()</a></code>, <code><a href="apa_means.html">apa_contrasts()</a></code>,
-<code><a href="apa_means.html">apa_slopes()</a></code>, <code><a href="apa_pairwise.html">apa_pairwise()</a></code>, or <code><a href="apa_cor.html">apa_cor()</a></code></p></dd>
+<dd><p>a table made by <code><a href="apa_parameters.html">apa_parameters()</a></code>, <code><a href="apa_performance.html">apa_performance()</a></code>, or
+<code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> from linear or generalized linear models
+(<code>lm</code>, <code>glm</code>), or by <code><a href="apa_anova.html">apa_anova()</a></code>, <code><a href="apa_htest.html">apa_htest()</a></code>, <code><a href="apa_means.html">apa_means()</a></code>,
+<code><a href="apa_means.html">apa_contrasts()</a></code>, <code><a href="apa_means.html">apa_slopes()</a></code>, <code><a href="apa_pairwise.html">apa_pairwise()</a></code>, or <code><a href="apa_cor.html">apa_cor()</a></code></p></dd>
 
 
 <dt id="arg-row">row<a class="anchor" aria-label="anchor" href="#arg-row"></a></dt>
@@ -92,7 +91,8 @@ appears under several headings, give the heading first (e.g.,
 <code>c("mpg", "4 - 6")</code>). For <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>, the name of a
 model, which is tested against the one before it (e.g., <code>"Model 2"</code>). For
 <code><a href="apa_cor.html">apa_cor()</a></code>, the names of two variables (e.g., <code>c("mpg", "wt")</code>), in
-either order.</p></dd>
+either order. For tables of several models or several kinds of tests, see
+Details.</p></dd>
 
 
 <dt id="arg-statistics">statistics<a class="anchor" aria-label="anchor" href="#arg-statistics"></a></dt>
@@ -126,11 +126,22 @@ with only a constant: the overall <em>F</em> test of linear models (and of GLMs 
 an estimated dispersion), or the likelihood ratio <em>χ</em>^2^ test of GLMs
 with a fixed dispersion (e.g., logistic regression). The table does not
 show it.</p>
+<p>In an <code><a href="apa_parameters.html">apa_parameters()</a></code> table of a list of models, a coefficient is named
+by its model and its variable (e.g., <code>c("Model 2", "wt")</code>), or by its
+variable alone if only one model has it. The name of a model alone (e.g.,
+<code>"Model 2"</code>) gives its fit, with the statistics of
+<code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>: the change from the model before it, or, for
+the first model, <em>R</em>^2^ and the test against a model with only a constant.
+A name that is both a model's and a variable's is taken as the model's. In
+an <code><a href="apa_performance.html">apa_performance()</a></code> table of a list of models, the name of a model gives
+the test of that whole model, not its change.</p>
+<p>In an <code><a href="apa_htest.html">apa_htest()</a></code> table of several kinds of tests, a variable with more
+than one test is named after its test, either as in the <code>test</code> argument
+(e.g., <code>c("chisq", "cyl")</code>) or as shown in the table.</p>
 <p>The values are stored when the table is made. Filtering rows or removing
 columns does not change them, and neither do edits of the table's cells.
-<code><a href="apa_parameters.html">apa_parameters()</a></code> and <code><a href="apa_performance.html">apa_performance()</a></code> tables of several models, tables
-of several kinds of tests, tables of other models, and tables with added
-rows are not supported and give an error.</p>
+Tables of other models and tables with added rows are not supported and give
+an error.</p>
     </div>
 
     <div class="section level2">
@@ -164,6 +175,14 @@ rows are not supported and give an error.</p>
 <span class="r-in"><span><span class="fu"><a href="apa_performance_comparison.html">apa_performance_comparison</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span>, <span class="va">fit</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_text</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "&amp;Delta;*R*^2^ = .11, *F*(4, 26) = 5.11, *p* = .004"</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A coefficient and the change in fit, from a table of several models</span></span></span>
+<span class="r-in"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">hp</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tbl_steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">apa_text</span><span class="op">(</span><span class="va">tbl_steps</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Model 2"</span>, <span class="st">"wt"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "*B* = −3.88, 95% CI [−5.17, −2.58], *t*(29) = −6.13, *p* &lt; .001"</span>
+<span class="r-in"><span><span class="fu">apa_text</span><span class="op">(</span><span class="va">tbl_steps</span>, <span class="st">"Model 2"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "&amp;Delta;*R*^2^ = .07, *F*(1, 29) = 12.38, *p* = .001"</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The correlation of two variables</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="apa_cor.html">apa_cor</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>

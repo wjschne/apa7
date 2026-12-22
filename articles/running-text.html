@@ -227,11 +227,206 @@
 <p>Adding cylinders improved the model, Δ<em>R</em><sup>2</sup> = .08, <em>F</em>(2, 27) = 8.00, <em>p</em> = .002, but adding horsepower did not improve it significantly, Δ<em>R</em><sup>2</sup> = .02, <em>F</em>(1, 27) = 3.74, <em>p</em> = .06.</p>
 </blockquote>
 <p>With three or more models, every <em>F</em> test uses the error term of the largest model, as in <code>anova</code>, so the tests share their error degrees of freedom.</p>
+</section><section class="section level2"><h2 id="several-models-in-one-table">Several Models in One Table<a class="anchor" aria-label="anchor" href="#several-models-in-one-table"></a>
+</h2>
+<p>An <code>apa_parameters</code> table of several models has both the coefficients and the changes in fit. Give the model first, and then the variable:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tbl_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">hp</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"Weight"</span>, hp <span class="op">=</span> <span class="st">"Horsepower"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tbl_list</span></span></code></pre></div>
+<div id="tbl-list" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 2</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Hierarchical Regression Predicting Gas Mileage</p>
+</div>
+</figcaption><div aria-describedby="tbl-list-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-fe4be2bd{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:4.08pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-a73bc33c{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:13.3pt;padding-right:10.3pt;line-height: 1.442;background-color:transparent;}.cl-204a6fad{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:10.9pt;padding-right:7.9pt;line-height: 1.442;background-color:transparent;}.cl-b7fd9a0d{width:1.003in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8df103b5{width:1.453in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-26ed2116{width:0.978in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9b957907{width:0.599in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b1113f27{width:0.729in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1c79d229{width:0.41in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dfaa20ee{width:1.003in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c81aeb9f{width:1.453in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a35008bb{width:0.978in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b9a8ef9b{width:0.599in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-93f54008{width:0.729in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9135278a{width:0.41in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-193404a2{width:0.729in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0b8eab65{width:1.003in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e3dda4f5{width:1.453in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-171afc08{width:0.978in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5ba37654{width:0.599in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-005003f1{width:0.729in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f5689ca3{width:0.41in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-76bb2233{width:0.729in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-b7fd9a0d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Model</span></p></th>
+<th class="cl-8df103b5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-26ed2116"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-9b957907"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-9b957907"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">β</span></p></th>
+<th class="cl-b1113f27"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">t</span></p></th>
+<th class="cl-1c79d229"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">df</span></p></th>
+<th class="cl-b1113f27"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">1</span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9">37.29    </span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.88</span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">19.86</span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">30</span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Weight</span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9">−5.34    </span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.56</span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">−.87</span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">−9.56</span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">30</span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9">  .75    </span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-a9d4540c">F</span><span class="cl-cbf2dfd9">(1,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">30)</span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9">91.38</span><span class="cl-fe4be2bd">***</span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Model</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">2</span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9">37.23    </span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.60</span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">23.28</span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">29</span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Weight</span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9">−3.88    </span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.63</span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">−.63</span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">−6.13</span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">29</span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Horsepower</span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9">−0.03    </span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.01</span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">−.36</span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">−3.52</span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">29</span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9"> .001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9">  .83    </span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-dfaa20ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-c81aeb9f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Δ</span><span class="cl-a9d4540c">R</span><span class="cl-fe4be2bd">2</span></p></td>
+<td class="cl-a35008bb"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9">  .07    </span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-b9a8ef9b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-93f54008"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9135278a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-193404a2"><p class="cl-204a6fad"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-0b8eab65"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-e3dda4f5"><p class="cl-8d7f0425"><span class="cl-a9d4540c">F</span><span class="cl-cbf2dfd9">(1,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">29)</span></p></td>
+<td class="cl-171afc08"><p class="cl-a73bc33c"><span class="cl-cbf2dfd9">12.38</span><span class="cl-fe4be2bd">**</span><span class="cl-cbf2dfd9">   </span></p></td>
+<td class="cl-5ba37654"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-5ba37654"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-005003f1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-f5689ca3"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-76bb2233"><p class="cl-204a6fad"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>The model alone gives its change from the model before it:</p>
+</div>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Code</th>
+<th style="text-align: left;">Text</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>apa_text(tbl_list, c("Model 2", "wt"))</code></td>
+<td style="text-align: left;">
+<em>B</em> = −3.88, 95% CI [−5.17, −2.58], <em>t</em>(29) = −6.13, <em>p</em> &lt; .001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>apa_text(tbl_list, "Model 2")</code></td>
+<td style="text-align: left;">Δ<em>R</em><sup>2</sup> = .07, <em>F</em>(1, 29) = 12.38, <em>p</em> = .001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>apa_text(tbl_list, "Model 1")</code></td>
+<td style="text-align: left;">
+<em>R</em><sup>2</sup> = .75, <em>F</em>(1, 30) = 91.38, <em>p</em> &lt; .001</td>
+</tr>
+</tbody>
+</table>
+<p>The first model has no model before it, so its text is <em>R</em><sup>2</sup> and the test against a model with only a constant.</p>
 </section><section class="section level2"><h2 id="correlations">Correlations<a class="anchor" aria-label="anchor" href="#correlations"></a>
 </h2>
 <p>For <code>apa_cor</code>, <code>row</code> names two variables, in either order:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_cor</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_cor.html">apa_cor</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 </div>
 <blockquote>
@@ -241,7 +436,7 @@
 </h2>
 <p>Each kind of table has its own default statistics. A table with one result does not need a row.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">mtcars</span>, cyl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_anova</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">cyl</span> <span class="op">*</span> <span class="va">am</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span><span class="op">)</span></span>
@@ -280,7 +475,39 @@
 </tbody>
 </table>
 <p>In the last table, each outcome has a heading with the same comparisons below it, so <code>row</code> gives the heading and then the comparison.</p>
-<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, and <code>apa_slopes</code>. It does not yet support <code>apa_parameters</code> tables of several models, tables that combine different kinds of tests, or models other than <code>lm</code> and <code>glm</code>; these give an error.</p>
+<p>In an <code>apa_htest</code> table that combines different kinds of tests, a variable with more than one test needs the name of the test first:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tbl_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>t <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span>, cor <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, kruskal <span class="op">=</span> <span class="va">hp</span> <span class="op">~</span> <span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Code</th>
+<th style="text-align: left;">Text</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>apa_text(tbl_tests, c("t", "mpg"))</code></td>
+<td style="text-align: left;">
+<em>t</em>(18.33) = −3.77, <em>p</em> = .001, Cohen’s <em>d</em> = −1.41, 95% CI [−2.26, −0.53]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>apa_text(tbl_tests, c("cor", "mpg"))</code></td>
+<td style="text-align: left;">
+<em>r</em>(30) = −.87, <em>p</em> &lt; .001, 95% CI [−.93, −.74]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>apa_text(tbl_tests, "hp")</code></td>
+<td style="text-align: left;">
+<em>χ</em><sup>2</sup>(2) = 25.22, <em>p</em> &lt; .001, <em>ε</em><sup>2</sup><sub>R</sub> = .81, 95% CI [.75, .87]</td>
+</tr>
+</tbody>
+</table>
+<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, and <code>apa_slopes</code>. It does not yet support models other than <code>lm</code> and <code>glm</code> (e.g., mixed models), which give an error.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

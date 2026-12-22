@@ -618,7 +618,7 @@ if (requireNamespace("carData", quietly = TRUE)) {
 #> 5  Group      " 95.12"   " 2"   "47.56"  "8.41" "<.001" ".21"       
 #> 6  Error      "356.41"   "63"   " 5.66"  ""     ""      ""          
 #> 7 Post test 3 ""         ""     ""       ""     ""      ""          
-#> 8  Group      "  357.30" " 2"   "178.65" "4.48" ".01"   ".12"       
+#> 8  Group      "  357.30" " 2"   "178.65" "4.48" ".02"   ".12"       
 #> 9  Error      "2,511.68" "63"   " 39.87" ""     ""      ""          
 # Design-based tests of each term of a survey-weighted regression
 if (requireNamespace("survey", quietly = TRUE) &&
