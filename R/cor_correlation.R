@@ -39,6 +39,7 @@ correlation_parts <- function(x, call = rlang::caller_env()) {
       i = "Correlations between two sets of variables (e.g., {.code correlation(x, y)}) are not supported."
     ), call = call)
   }
+  x <- partial_correlation_tests(x, vars, estimate, call = call)
   i <- match(x$Parameter1, vars)
   j <- match(x$Parameter2, vars)
   fill <- function(values, diagonal) {
@@ -68,6 +69,123 @@ correlation_parts <- function(x, call = rlang::caller_env()) {
       p_adjust = attr(x, "p_adjust")
     )
   )
+}
+
+# Tests of partial correlations ----
+
+#' Test partial correlations with the degrees of freedom that remain after
+#' the control variables
+#'
+#' correlation::correlation() correlates residuals, and tests them as if they
+#' were data, with *N* - 2 degrees of freedom. Each control variable takes one
+#' more, so *t*, *p*, and the interval are computed again with *N* - 2 - *k*,
+#' which gives a Pearson partial correlation the *p*-value of the regression
+#' coefficient. Only *t* tests with *N* - 2 degrees of freedom are corrected:
+#' not rank correlations, which have other tests, nor multilevel ones, whose
+#' controls include random effects.
+#' @param x an `easycorrelation` object
+#' @param vars variables of the table
+#' @param estimate column of the correlations
+#' @returns `x`, with the attribute `apa7_partial_df` if it was corrected
+#' @keywords internal
+#' @noRd
+partial_correlation_tests <- function(x, vars, estimate, call = rlang::caller_env()) {
+  p_adjust <- attr(x, "p_adjust") %||% "none"
+  too_few <- function(k) {
+    cli::cli_abort(
+      c(
+        "There are too few cases to test the partial correlations.",
+        i = "With {max(k)} control variable{?s}, at least {max(k) + 3} complete cases are needed, and there are {min(x$n_Obs)}."
+      ),
+      call = call
+    )
+  }
+  if (
+    !isTRUE(attr(x, "partial")) ||
+      isTRUE(attr(x, "multilevel")) ||
+      !all(c("t", "df_error", "n_Obs") %in% colnames(x))
+  ) {
+    return(x)
+  }
+  # Versions of correlation after 0.8.8 count the control variables
+  if (isTRUE(all(x$df_error < x$n_Obs - 2))) {
+    if (any(x$df_error < 1)) {
+      too_few(x$n_Obs - 2 - x$df_error)
+    }
+    attr(x, "apa7_partial_df") <- TRUE
+    return(x)
+  }
+  if (
+    !isTRUE(all(x$df_error == x$n_Obs - 2)) ||
+      !(p_adjust %in% stats::p.adjust.methods)
+  ) {
+    return(x)
+  }
+  data <- attr(x, "data")
+  k <- vapply(
+    seq_len(nrow(x)),
+    \(i) partial_control_df(data, vars, c(x$Parameter1[i], x$Parameter2[i])),
+    numeric(1)
+  )
+  df <- x$n_Obs - 2 - k
+  if (any(df < 1)) {
+    too_few(k)
+  }
+  # A bound of a one-sided interval is -1 or 1, which tells the direction of
+  # the test (e.g., alternative = "greater")
+  bounds <- all(c("CI_low", "CI_high") %in% colnames(x))
+  less <- bounds && isTRUE(all(x$CI_low == -1))
+  greater <- bounds && !less && isTRUE(all(x$CI_high == 1))
+  r <- x[[estimate]]
+  x$t <- r * sqrt(df / pmax(1 - r^2, 0))
+  x$df_error <- df
+  p <- if (less) {
+    stats::pt(x$t, df)
+  } else if (greater) {
+    stats::pt(x$t, df, lower.tail = FALSE)
+  } else {
+    2 * stats::pt(-abs(x$t), df)
+  }
+  x$p <- stats::p.adjust(p, method = p_adjust)
+  if (bounds) {
+    # Fisher's z, whose variance also loses a case for each control variable
+    level <- attr(x, "ci") %||% 0.95
+    margin <- ifelse(df > 1, stats::qnorm(if (less || greater) level else 1 - (1 - level) / 2) / sqrt(pmax(df - 1, 1)), NA)
+    x$CI_low <- if (less) -1 else tanh(atanh(r) - margin)
+    x$CI_high <- if (greater) 1 else tanh(atanh(r) + margin)
+  }
+  attr(x, "apa7_partial_df") <- TRUE
+  x
+}
+
+#' Degrees of freedom of the control variables of one partial correlation
+#'
+#' The rank of the controls, so that a redundant variable (e.g., the last
+#' indicator of a factor) is not counted.
+#' @param data data that the correlations were computed from, or NULL
+#' @param pair names of the two variables correlated
+#' @keywords internal
+#' @noRd
+partial_control_df <- function(data, vars, pair) {
+  controls <- setdiff(vars, pair)
+  if (length(controls) == 0) {
+    return(0)
+  }
+  if (!is.null(data)) {
+    # Factors are controls only with include_factors = TRUE, as indicators
+    # named "factor.level"
+    is_number <- vapply(data, is.numeric, logical(1))
+    indicators <- lapply(names(data)[!is_number], \(v) {
+      levels <- unique(as.character(stats::na.omit(data[[v]])))
+      stats::setNames(lapply(levels, \(l) as.numeric(data[[v]] == l)), paste0(v, ".", levels))
+    })
+    data <- c(as.list(data)[is_number], unlist(indicators, recursive = FALSE))
+  }
+  if (!all(vars %in% names(data))) {
+    return(length(controls))
+  }
+  values <- stats::na.omit(do.call(cbind, data[vars]))
+  qr(cbind(1, values[, controls, drop = FALSE]))$rank - 1
 }
 
 # Note sentences ----
@@ -178,7 +296,11 @@ correlation_from_data <- function(
   internal <- paste0("apa7var", seq_along(original))
   colnames(data) <- internal
   lookup <- stats::setNames(original, internal)
-  rename <- function(x) unname(ifelse(x %in% internal, lookup[x], x))
+  rename <- function(x) {
+    # Indicators of factors (include_factors = TRUE) are named "factor.level"
+    variable <- sub("[.].*$", "", x)
+    unname(ifelse(variable %in% internal, paste0(lookup[variable], substring(x, nchar(variable) + 1)), x))
+  }
 
   x <- do.call(
     correlation::correlation,

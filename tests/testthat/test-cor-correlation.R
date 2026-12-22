@@ -184,3 +184,87 @@ test_that("summary columns line up on the decimal point", {
   expect_true(any(startsWith(sk, "−")))
   expect_true(any(grepl("^[ - ]", sk)))
 })
+
+# The p-value of a partial correlation is that of the regression coefficient
+partial_p <- function(data, y, x, controls) {
+  summary(lm(reformulate(c(x, controls), y), data = data))$coefficients[x, 4]
+}
+cor_p <- function(tbl) attr(tbl, "cortest")$p
+
+test_that("partial correlations are tested with df that count the controls", {
+  p <- cor_p(apa_cor(d_cor, partial = TRUE))
+  expect_equal(p["mpg", "wt"], partial_p(d_cor, "mpg", "wt", c("hp", "qsec")))
+  expect_equal(p["hp", "qsec"], partial_p(d_cor, "hp", "qsec", c("mpg", "wt")))
+
+  # With missing values
+  d <- d_cor
+  d$wt[1:5] <- NA
+  d$hp[6:8] <- NA
+  expect_equal(
+    cor_p(apa_cor(d, partial = TRUE))["mpg", "qsec"],
+    partial_p(d, "mpg", "qsec", c("wt", "hp"))
+  )
+
+  # Two variables have no controls
+  expect_equal(cor_p(apa_cor(d_cor[1:2], partial = TRUE)), cor_p(apa_cor(d_cor[1:2])))
+})
+
+test_that("corrected partial correlations keep the p-value adjustment", {
+  raw <- cor_p(apa_cor(d_cor, partial = TRUE))
+  # From data and from correlation::correlation() output (Holm's method)
+  from_data <- cor_p(apa_cor(d_cor, partial = TRUE, p_adjust = "holm"))
+  from_output <- cor_p(apa_cor(correlation::correlation(d_cor, partial = TRUE)))
+  holm <- p.adjust(raw[lower.tri(raw)], "holm")
+  expect_equal(from_data[lower.tri(from_data)], holm)
+  expect_equal(from_output, from_data)
+})
+
+test_that("only variables that are controlled for count", {
+  d <- transform(mtcars[c("mpg", "disp", "hp")], gears = factor(mtcars$gear, labels = c("a", "b", "c")))
+  # correlation::correlation() ignores factors by default
+  expect_equal(cor_p(apa_cor(d, partial = TRUE))["mpg", "disp"], partial_p(d, "mpg", "disp", "hp"))
+  # and otherwise controls for their indicators, one of which is redundant
+  included <- apa_cor(d, partial = TRUE, include_factors = TRUE)
+  expect_equal(cor_p(included)["mpg", "disp"], partial_p(d, "mpg", "disp", c("hp", "gears")))
+  # The indicators are named by the variable, not by apa7's internal names
+  expect_setequal(rownames(cor_p(included))[4:6], paste0("gears.", c("a", "b", "c")))
+  expect_false(any(grepl("apa7var", included$Variable, ignore.case = TRUE)))
+})
+
+test_that("intervals of partial correlations count the controls", {
+  x <- partial_correlation_tests(correlation::correlation(d_cor, partial = TRUE), names(d_cor), "r")
+  z <- atanh(x$r[1]) + c(-1, 1) * qnorm(.975) / sqrt(nrow(d_cor) - 3 - 2)
+  expect_equal(c(x$CI_low[1], x$CI_high[1]), tanh(z))
+})
+
+test_that("partial rank correlations keep their tests, and too few cases stop", {
+  x <- correlation::correlation(d_cor, partial = TRUE, method = "spearman", p_adjust = "none")
+  expect_equal(cor_p(apa_cor(x))["mpg", "wt"], x$p[1])
+  expect_error(apa_cor(d_cor[1:4, ], partial = TRUE), "too few cases")
+})
+
+test_that("one-sided tests of partial correlations stay one-sided", {
+  two <- cor_p(apa_cor(d_cor, partial = TRUE))["mpg", "wt"]
+  # The partial correlation of mpg and wt is negative
+  less <- cor_p(apa_cor(d_cor, partial = TRUE, alternative = "less"))["mpg", "wt"]
+  greater <- cor_p(apa_cor(d_cor, partial = TRUE, alternative = "greater"))["mpg", "wt"]
+  expect_equal(less, two / 2)
+  expect_equal(greater, 1 - two / 2)
+})
+
+test_that("tests that already count the controls are kept", {
+  # As correlation does after version 0.8.8
+  corrected <- partial_correlation_tests(
+    correlation::correlation(d_cor, partial = TRUE, p_adjust = "none"),
+    names(d_cor),
+    "r"
+  )
+  attr(corrected, "apa7_partial_df") <- NULL
+  again <- partial_correlation_tests(corrected, names(d_cor), "r")
+  expect_equal(again$p, corrected$p)
+  expect_equal(again$df_error, corrected$df_error)
+  # It gives missing values when there are too few cases
+  corrected$df_error <- 0
+  corrected$p <- NA_real_
+  expect_error(apa_cor(corrected), "too few cases")
+})

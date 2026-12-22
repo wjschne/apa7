@@ -6,6 +6,8 @@
 
 * Lists of Cox models (`survival::coxph()`) in `apa_parameters()` define the first model's test as a test "from a model with no predictors", since Cox models have no constant. Before, the note said "from a model with only a constant".
 
+* Partial correlations in `apa_cor(partial = TRUE)` are tested with degrees of freedom that count the control variables (*N* - 2 - *k*), so a partial Pearson correlation has the *p*-value of the coefficient in the corresponding regression. Before, the *p*-values were those of `correlation::correlation()`, which (through version 0.8.8) uses *N* - 2 whatever the number of control variables, so they were too small (e.g., .122 instead of .135 for `mpg` and `cyl` in `mtcars[1:4]`), most of all with many variables and few cases. The correlations have not changed, but some stars may. Output of `correlation::correlation(partial = TRUE)` given to `apa_cor()` is corrected too. Partial rank correlations (e.g., Spearman) and multilevel correlations keep the tests of the correlation package. Too few cases to test the partial correlations give an error.
+
 * The *F* tests of three or more nested linear models show the error degrees of freedom that the tests use: those of the largest model, whose residual mean square is the error term of every test, as in `anova()`. Before, `apa_performance_comparison()` tables with a `df` column, and the test rows of lists of models in `apa_parameters()`, showed each model's own residual degrees of freedom (e.g., *F*(1, 29) instead of *F*(1, 27)). GLMs with an estimated dispersion are also affected. *F* and *p* were correct and have not changed, and neither have comparisons of two models listed from smaller to larger. Check the degrees of freedom of comparisons you have reported.
 
 ## New table functions
@@ -49,6 +51,8 @@
 * `apa_note()` works with `apa_performance_comparison()` tables of every kind of model, not only `lavaan` models. The note gives the sample size (one sentence that names each model's *N* when they differ), defines the abbreviated headers and the test of the change in fit (e.g., "*F* = Wald test of the change in fit from the previous model"), and explains the stars when `starred` is used. Before, it gave an error.
 
 ## Other improvements and bug fixes
+
+* `apa_cor(include_factors = TRUE)` names the indicators of factors by their variables. Before, it showed names that apa7 uses internally (e.g., "Apa7var4 6").
 
 * Tables with confidence intervals render in PDF documents made with xelatex or lualatex (e.g., Quarto's `pdf` format). LaTeX read the opening bracket of an interval as options of the font command that flextable writes before it, so the document stopped with the error `Argument of \fontspec has an extra }` or the interval could disappear. This applies to every flextable styled by `apa_flextable()` or `apa_style()`, including text in brackets that you add yourself.
 

@@ -121,6 +121,17 @@ spaces and symbols (e.g., \code{"Reading comprehension"}) for every kind of
 correlation: \code{apa_cor()} gives the variables internal names while the
 correlations are computed. Logical columns are correlated as 0 and 1.
 
+Partial correlations are tested with \emph{N} - 2 - \emph{k} degrees of freedom, where
+\emph{k} is the number of control variables, so that a partial Pearson
+correlation has the same \emph{p}-value as the coefficient of the predictor in a
+regression with the same control variables. Through version 0.8.8,
+\code{\link[correlation:correlation]{correlation::correlation()}} itself uses \emph{N} - 2, so \code{apa_cor()} computes
+the tests again, also when its output is given as \code{data}. This applies to correlations tested with \emph{t}
+(Pearson, winsorized, biweight, and percentage bend correlations). Partial
+rank correlations (e.g., Spearman and Kendall) and multilevel correlations
+keep the tests of the correlation package, which do not take the number of
+control variables into account.
+
 The output of \code{\link[correlation:correlation]{correlation::correlation()}} can also be passed as \code{data}.
 The table shows its correlations and \emph{p}-values, and the summary columns
 are computed from the data that \code{\link[correlation:correlation]{correlation::correlation()}} keeps with
