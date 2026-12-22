@@ -172,6 +172,26 @@ The model alone gives its change from the model before it:
 The first model has no model before it, so its text is *R*² and the test
 against a model with only a constant.
 
+## Mixed Models
+
+For mixed models (from `lme4`, `glmmTMB`, or `nlme`), `apa_text` reports
+the fixed effects, with the degrees of freedom of the table:
+
+``` r
+
+fit_mixed <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
+tbl_mixed <- apa_parameters(fit_mixed)
+```
+
+> Reaction times slowed with each day of sleep deprivation, *B* = 10.47,
+> 95% CI \[7.21, 13.73\], *t*(17) = 6.77, *p* \< .001.
+
+The text of `apa_performance` is the marginal *R*² (fixed effects) and
+the conditional *R*² (fixed and random effects):
+
+> The model explained most of the variance in reaction times,
+> *R*²_(marginal) = .28, *R*²_(conditional) = .80.
+
 ## Correlations
 
 For `apa_cor`, `row` names two variables, in either order:
@@ -220,8 +240,8 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 |:---|:---|
 | `apa_text(tbl_tests, c("t", "mpg"))` | *t*(18.33) = −3.77, *p* = .001, Cohen’s *d* = −1.41, 95% CI \[−2.26, −0.53\] |
 | `apa_text(tbl_tests, c("cor", "mpg"))` | *r*(30) = −.87, *p* \< .001, 95% CI \[−.93, −.74\] |
-| `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.75, .87\] |
+| `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.74, .87\] |
 
 `apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and
-`apa_slopes`. It does not yet support models other than `lm` and `glm`
-(e.g., mixed models), which give an error.
+`apa_slopes`. Tables of other models (e.g., ordinal regression) are not
+yet supported and give an error.

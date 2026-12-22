@@ -29,6 +29,27 @@
   up everywhere (.0025 is .003). Stars and bold were correct, because
   they use the *p*-values before rounding.
 
+- Likelihood ratio tests of nested mixed models fit by restricted
+  maximum likelihood (REML, the default of
+  [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and
+  [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html)) refit the
+  models by maximum likelihood first when their fixed effects differ.
+  Before, the *χ*² of
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  and of the test rows of lists of models in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  came from
+  [`performance::test_likelihoodratio()`](https://easystats.github.io/performance/reference/test_performance.html),
+  which does not refit them. The difference is small in large samples,
+  but with few clusters it can change *p* noticeably (e.g., .04 instead
+  of .03), and for `glmmTMB` models with `REML = TRUE` it was larger,
+  also in the test of the first model. Models that differ only in their
+  random effects are compared as
+  [`anova()`](https://rdrr.io/r/stats/anova.html) compares them: by
+  maximum likelihood for `lme4` models, and by REML for `lme` and
+  `glmmTMB` models. Models fit by maximum likelihood, including
+  generalized linear mixed models, are not affected.
+
 - Partial correlations in `apa_cor(partial = TRUE)` are tested with
   degrees of freedom that count the control variables (*N* - 2 - *k*),
   so a partial Pearson correlation has the *p*-value of the coefficient
@@ -105,8 +126,10 @@
   writes one result of a table as APA-style text for a sentence (e.g.,
   `apa_text(tbl, "wt")` gives “*t*(26) = −4.15, *p* \< .001” with the
   coefficient and its interval), with the numbers and rounding of the
-  table. It reads tables of `lm` and `glm` models, alone or in lists,
-  from
+  table. It reads tables of `lm`, `glm`, and mixed models (`lme4`,
+  `glmmTMB`, and
+  [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html)), alone or in
+  lists, from
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)

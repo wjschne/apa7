@@ -567,7 +567,7 @@
 </div>
 </section><section class="level2"><h3 id="comparing-models">Comparing models<a class="anchor" aria-label="anchor" href="#comparing-models"></a>
 </h3>
-<p>A list of mixed models is compared with likelihood ratio tests. The marginal and conditional <em>R</em><sup>2</sup>, the likelihood ratio <em>χ</em><sup>2</sup> of the change (starred), and <em>AIC</em> go in rows below each model’s random effects. The first model is tested against a model with only a constant and the same random effects. When the models differ in their fixed effects, the likelihood ratio test is based on maximum likelihood rather than restricted maximum likelihood (REML) estimates, as it should be.</p>
+<p>A list of mixed models is compared with likelihood ratio tests. The marginal and conditional <em>R</em><sup>2</sup>, the likelihood ratio <em>χ</em><sup>2</sup> of the change (starred), and <em>AIC</em> go in rows below each model’s random effects. The first model is tested against a model with only a constant and the same random effects. Models fit by restricted maximum likelihood (REML, the default of <code>lmer</code>) are refit by maximum likelihood for these tests, as <code>anova</code> does, because REML likelihoods cannot compare models with different fixed effects.</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">sleep0</span>, <span class="va">sleep1</span>, <span class="va">sleep2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -776,7 +776,7 @@
 <tr style="overflow-wrap:break-word;">
 <td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">χ</span><span class="cl-fe4be2bd">2</span><span class="cl-cbf2dfd9">(1)</span></p></td>
-<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   78.62</span><span class="cl-fe4be2bd">***</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   78.61</span><span class="cl-fe4be2bd">***</span></p></td>
 <td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
@@ -902,7 +902,7 @@
 <tr style="overflow-wrap:break-word;">
 <td class="cl-ef5dd167"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-aed1c0ba"><p class="cl-c0996e74"><span class="cl-a9d4540c">χ</span><span class="cl-fe4be2bd">2</span><span class="cl-cbf2dfd9">(2)</span></p></td>
-<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   25.31</span><span class="cl-fe4be2bd">***</span></p></td>
+<td class="cl-02cad053"><p class="cl-12cfcd45"><span class="cl-cbf2dfd9">   25.33</span><span class="cl-fe4be2bd">***</span></p></td>
 <td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-f57dc5a4"><p class="cl-3f36b3d6"><span class="cl-cbf2dfd9"></span></p></td>
 <td class="cl-946ee03b"><p class="cl-6ed8a257"><span class="cl-cbf2dfd9"></span></p></td>
@@ -1373,7 +1373,7 @@
 <td class="cl-7f25cd21"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.21</span></p></td>
 <td class="cl-2d223b95"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.73</span></p></td>
 <td class="cl-229a3f25"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.23</span></p></td>
-<td class="cl-5a6a0da4"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">78.62</span></p></td>
+<td class="cl-5a6a0da4"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">78.61</span></p></td>
 <td class="cl-f573179c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1</span></p></td>
 <td class="cl-5a6a0da4"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
 </tr>
@@ -1383,7 +1383,7 @@
 <td class="cl-130b93a8"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.00</span></p></td>
 <td class="cl-a45242cb"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.81</span></p></td>
 <td class="cl-563c9e07"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.08</span></p></td>
-<td class="cl-b9de4b6c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">25.31</span></p></td>
+<td class="cl-b9de4b6c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">25.33</span></p></td>
 <td class="cl-8996274f"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">2</span></p></td>
 <td class="cl-b9de4b6c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
 </tr>
@@ -1566,7 +1566,7 @@
 <td class="cl-773d3f18"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.01</span></p></td>
 <td class="cl-afd385fd"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.72</span></p></td>
 <td class="cl-f72f6eaa"><p class="cl-452885d4"><span class="cl-cbf2dfd9">−.09</span></p></td>
-<td class="cl-003b3300"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">9.64</span></p></td>
+<td class="cl-003b3300"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">9.59</span></p></td>
 <td class="cl-60e12fa0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1</span></p></td>
 <td class="cl-003b3300"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.002</span></p></td>
 </tr>

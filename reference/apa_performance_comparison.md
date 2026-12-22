@@ -154,9 +154,15 @@ Mixed models ([`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
 [`glmmTMB::glmmTMB`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html),
 [`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html), and
 [`ordinal::clmm`](https://rdrr.io/pkg/ordinal/man/clmm.html)) are
-compared with likelihood ratio tests. `R2` is the marginal *R*^2^
-(variance explained by the fixed effects), and by default the
-conditional *R*^2^ (fixed and random effects) and its change
+compared with likelihood ratio tests. Models fit by restricted maximum
+likelihood (REML, the default of `lmer` and `lme`) are refit by maximum
+likelihood for these tests when their fixed effects differ, because REML
+likelihoods cannot compare such models. When only the random effects or
+the residual structure differ, `lme4` models are also refit, and the
+REML likelihoods of `lme` and `glmmTMB` models are compared, as
+[`anova()`](https://rdrr.io/r/stats/anova.html) does for each. `R2` is
+the marginal *R*^2^ (variance explained by the fixed effects), and by
+default the conditional *R*^2^ (fixed and random effects) and its change
 (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding
 random effects changes the conditional but not the marginal *R*^2^.
 

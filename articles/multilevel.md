@@ -247,9 +247,10 @@ A list of mixed models is compared with likelihood ratio tests. The
 marginal and conditional *R*², the likelihood ratio *χ*² of the change
 (starred), and *AIC* go in rows below each model’s random effects. The
 first model is tested against a model with only a constant and the same
-random effects. When the models differ in their fixed effects, the
-likelihood ratio test is based on maximum likelihood rather than
-restricted maximum likelihood (REML) estimates, as it should be.
+random effects. Models fit by restricted maximum likelihood (REML, the
+default of `lmer`) are refit by maximum likelihood for these tests, as
+`anova` does, because REML likelihoods cannot compare models with
+different fixed effects.
 
 ``` r
 
@@ -278,7 +279,7 @@ apa_parameters(list(sleep0, sleep1, sleep2))
 |         |  Residual            |    30.22       |       |       |        |        |
 |         | R2marginal           |      .21       |       |       |        |        |
 |         | R2conditional        |      .73       |       |       |        |        |
-|         | χ2(1)                |    78.62\*\*\* |       |       |        |        |
+|         | χ2(1)                |    78.61\*\*\* |       |       |        |        |
 |         | AIC                  | 1,446.51       |       |       |        |        |
 | Model 3 |                      |                |       |       |        |        |
 |         | Fixed effects        |                |       |       |        |        |
@@ -292,7 +293,7 @@ apa_parameters(list(sleep0, sleep1, sleep2))
 |         |  Residual            |    25.53       |       |       |        |        |
 |         | R2marginal           |      .21       |       |       |        |        |
 |         | R2conditional        |      .81       |       |       |        |        |
-|         | χ2(2)                |    25.31\*\*\* |       |       |        |        |
+|         | χ2(2)                |    25.33\*\*\* |       |       |        |        |
 |         | AIC                  | 1,425.20       |       |       |        |        |
 
 Table 7
@@ -366,8 +367,8 @@ apa_performance_comparison(list(sleep0, sleep1, sleep2)) |>
 | Model   | R2marginal | ΔR2marginal | R2conditional | ΔR2conditional | χ2    | df  | p      |
 |---------|------------|-------------|---------------|----------------|-------|-----|--------|
 | Model 1 | .00        | .00         | .49           | .49            |       |     |        |
-| Model 2 | .21        | .21         | .73           | .23            | 78.62 | 1   | \<.001 |
-| Model 3 | .21        | .00         | .81           | .08            | 25.31 | 2   | \<.001 |
+| Model 2 | .21        | .21         | .73           | .23            | 78.61 | 1   | \<.001 |
+| Model 3 | .21        | .00         | .81           | .08            | 25.33 | 2   | \<.001 |
 
 Table 9
 
@@ -447,7 +448,7 @@ apa_performance_comparison(
 | Model | R2marginal | ΔR2marginal | R2conditional | ΔR2conditional | χ2 | df | p |
 |----|----|----|----|----|----|----|----|
 | Independent residuals | .21 | .21 | .81 |  .81 |  |  |  |
-| AR(1) residuals | .22 | .01 | .72 | −.09 | 9.64 | 1 | .002 |
+| AR(1) residuals | .22 | .01 | .72 | −.09 | 9.59 | 1 | .002 |
 
 Table 11
 

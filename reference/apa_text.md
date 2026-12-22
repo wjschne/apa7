@@ -20,7 +20,11 @@ apa_text(x, row = NULL, statistics = NULL)
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
   or
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
-  from linear or generalized linear models (`lm`, `glm`), or by
+  from linear or generalized linear models (`lm`, `glm`) or mixed models
+  ([`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
+  [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html),
+  [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html),
+  [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html)), or by
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
@@ -89,12 +93,12 @@ and the statistic of a chi-squared test of a contingency table includes
 the sample size (e.g., *χ*^2^(2, *N* = 32)).
 
 With
-[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
-the test is that of the whole model against a model with only a
-constant: the overall *F* test of linear models (and of GLMs with an
-estimated dispersion), or the likelihood ratio *χ*^2^ test of GLMs with
-a fixed dispersion (e.g., logistic regression). The table does not show
-it.
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+of `lm` and `glm` models, the test is that of the whole model against a
+model with only a constant: the overall *F* test of linear models (and
+of GLMs with an estimated dispersion), or the likelihood ratio *χ*^2^
+test of GLMs with a fixed dispersion (e.g., logistic regression). The
+table does not show it.
 
 In an
 [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
@@ -109,6 +113,17 @@ model's and a variable's is taken as the model's. In an
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
 table of a list of models, the name of a model gives the test of that
 whole model, not its change.
+
+For mixed models, the results are the fixed effects, with the degrees of
+freedom of the table (e.g., Kenward-Roger). Random effects have no tests
+and are not available. When a `glmmTMB` model has several parts, a
+variable in more than one is named after its part, as in the table or in
+glmmTMB (e.g., `c("Zero-inflation model", "mined")` or
+`c("zero_inflated", "minedno")`), and in a list of models, after the
+model and the part. The fit of a mixed model is its marginal and
+conditional *R*^2^ (`"R2_marginal"` and `"R2_conditional"`), without a
+test. In lists of mixed models, the change in fit has a likelihood ratio
+test, and the changes in *R*^2^ if the table shows them.
 
 In an
 [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
