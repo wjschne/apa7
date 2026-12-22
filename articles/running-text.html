@@ -438,11 +438,132 @@
 <blockquote>
 <p>The model explained most of the variance in reaction times, <em>R</em><sup>2</sup><sub>marginal</sub> = .28, <em>R</em><sup>2</sup><sub>conditional</sub> = .80.</p>
 </blockquote>
+</section><section class="section level2"><h2 id="ordinal-multinomial-and-survival-models">Ordinal, Multinomial, and Survival Models<a class="anchor" aria-label="anchor" href="#ordinal-multinomial-and-survival-models"></a>
+</h2>
+<p>These models are reported like logistic regression models. For a Cox model, <code>"Exp_Coefficient"</code> is the hazard ratio:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d_lung</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sex</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"male"</span>, <span class="st">"female"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">tbl_cox</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, data <span class="op">=</span> <span class="va">d_lung</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
+<span>    predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Exp_Coefficient"</span>, <span class="st">"Exp_CI"</span>, <span class="st">"z"</span>, <span class="st">"p"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</div>
+<blockquote>
+<p>Women had a lower hazard of death than men of the same age, <em>HR</em> = 0.60, 95% CI [0.43, 0.83], <em>z</em> = −3.06, <em>p</em> = .002.</p>
+</blockquote>
+<p>In a multinomial model, each variable has a coefficient for each outcome category, so <code>row</code> gives the category and then the variable:</p>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d_work</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Womenlf.html" class="external-link">Womenlf</a></span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>partic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/relevel.html" class="external-link">relevel</a></span><span class="op">(</span><span class="va">partic</span>, ref <span class="op">=</span> <span class="st">"not.work"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">tbl_work</span> <span class="op">&lt;-</span> <span class="fu">nnet</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">multinom</a></span><span class="op">(</span><span class="va">partic</span> <span class="op">~</span> <span class="va">hincome</span> <span class="op">+</span> <span class="va">children</span>, data <span class="op">=</span> <span class="va">d_work</span>, trace <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>hincome <span class="op">=</span> <span class="st">"Husband's income"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">tbl_work</span></span></code></pre></div>
+<div id="tbl-multinomial" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-multinomial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 3</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Multinomial Regression Predicting Women’s Labor-Force Participation</p>
+</div>
+</figcaption><div aria-describedby="tbl-multinomial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-6f8e18af{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:14.2pt;padding-right:11.2pt;line-height: 1.442;background-color:transparent;}.cl-359052f5{width:2.698in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fefd06db{width:0.819in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a6ec2dca{width:0.673in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1f278b3a{width:2.698in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9c54c1cb{width:0.819in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-563d0f51{width:0.673in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5331f9f3{width:2.698in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c4011f0e{width:0.819in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-08d47168{width:0.673in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-359052f5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-fefd06db"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-a6ec2dca"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-a6ec2dca"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">OR</span></p></th>
+<th class="cl-fefd06db"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">z</span></p></th>
+<th class="cl-fefd06db"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-1f278b3a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">fulltime</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">vs. not.work</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-1f278b3a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Constant</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"> 1.98</span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.48</span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">7.26</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"> 4.10</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-1f278b3a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Husband’s</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">income</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9">−0.10</span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.03</span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.91</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9">−3.46</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-1f278b3a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Children–Present</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9">−2.56</span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.36</span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.08</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9">−7.06</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-1f278b3a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">parttime</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">vs. not.work</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-1f278b3a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Constant</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9">−1.43</span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.59</span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.24</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9">−2.42</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"> .02 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-1f278b3a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Husband’s</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">income</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"> 0.01</span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.02</span></p></td>
+<td class="cl-563d0f51"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.01</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"> 0.29</span></p></td>
+<td class="cl-9c54c1cb"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"> .77 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-5331f9f3"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Children–Present</span></p></td>
+<td class="cl-c4011f0e"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"> 0.02</span></p></td>
+<td class="cl-08d47168"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.47</span></p></td>
+<td class="cl-08d47168"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.02</span></p></td>
+<td class="cl-c4011f0e"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"> 0.05</span></p></td>
+<td class="cl-c4011f0e"><p class="cl-6f8e18af"><span class="cl-cbf2dfd9"> .96 </span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<blockquote>
+<p>Women with higher-income husbands were less likely to work full time than not to work, <em>OR</em> = 0.91, <em>z</em> = −3.46, <em>p</em> &lt; .001, but husband’s income was not significantly related to working part time, <em>OR</em> = 1.01, <em>z</em> = 0.29, <em>p</em> = .77.</p>
+</blockquote>
+<p>In a table of several models, the model comes first (e.g., <code>c("Model 2", "fulltime", "hincome")</code>).</p>
+<p>The text of <code>apa_performance</code> is a pseudo-<em>R</em><sup>2</sup> and the likelihood ratio test of the whole model. Robust regressions (<code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code>, <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>, and <code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob</a></code>) work in the same way, with robust Wald tests where they have them.</p>
 </section><section class="section level2"><h2 id="correlations">Correlations<a class="anchor" aria-label="anchor" href="#correlations"></a>
 </h2>
 <p>For <code>apa_cor</code>, <code>row</code> names two variables, in either order:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_cor</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_cor.html">apa_cor</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 </div>
 <blockquote>
@@ -452,7 +573,7 @@
 </h2>
 <p>Each kind of table has its own default statistics. A table with one result does not need a row.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">mtcars</span>, cyl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_anova</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">cyl</span> <span class="op">*</span> <span class="va">am</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span><span class="op">)</span></span>
@@ -493,7 +614,7 @@
 <p>In the last table, each outcome has a heading with the same comparisons below it, so <code>row</code> gives the heading and then the comparison.</p>
 <p>In an <code>apa_htest</code> table that combines different kinds of tests, a variable with more than one test needs the name of the test first:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>t <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span>, cor <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, kruskal <span class="op">=</span> <span class="va">hp</span> <span class="op">~</span> <span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <table class="table caption-top">
@@ -523,7 +644,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, and <code>apa_slopes</code>. Tables of other models (e.g., ordinal regression) are not yet supported and give an error.</p>
+<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, and <code>apa_slopes</code>. Tables of other models (e.g., survey-weighted and additive models) are not yet supported and give an error.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

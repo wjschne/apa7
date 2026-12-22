@@ -78,9 +78,9 @@ rounding, so the text and the table agree.</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>a table made by <code><a href="apa_parameters.html">apa_parameters()</a></code>, <code><a href="apa_performance.html">apa_performance()</a></code>, or
-<code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> from linear or generalized linear models
-(<code>lm</code>, <code>glm</code>) or mixed models (<code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code>,
-<code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code>, <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code>), or by <code><a href="apa_anova.html">apa_anova()</a></code>, <code><a href="apa_htest.html">apa_htest()</a></code>, <code><a href="apa_means.html">apa_means()</a></code>,
+<code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> from linear, generalized linear, mixed,
+ordinal, multinomial, survival, or robust regression models (see Details
+for the functions), or by <code><a href="apa_anova.html">apa_anova()</a></code>, <code><a href="apa_htest.html">apa_htest()</a></code>, <code><a href="apa_means.html">apa_means()</a></code>,
 <code><a href="apa_means.html">apa_contrasts()</a></code>, <code><a href="apa_means.html">apa_slopes()</a></code>, <code><a href="apa_pairwise.html">apa_pairwise()</a></code>, or <code><a href="apa_cor.html">apa_cor()</a></code></p></dd>
 
 
@@ -123,11 +123,25 @@ interval is that of the unstandardized coefficient.</p>
 <p>Degrees of freedom are part of the test statistic (e.g., <em>F</em>(2, 26)), and
 the statistic of a chi-squared test of a contingency table includes the
 sample size (e.g., \(\chi^2\)(2, <em>N</em> = 32)).</p>
-<p>With <code><a href="apa_performance.html">apa_performance()</a></code> of <code>lm</code> and <code>glm</code> models, the test is that of the whole model against a model
+<p>Regression models are supported if they are fit with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, or
+<code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>; <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code>, <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code>, or
+<code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code>; <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code> or <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code>; <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>;
+<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code>, <code><a href="https://rdrr.io/pkg/survival/man/clogit.html" class="external-link">survival::clogit()</a></code>, or <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code>;
+<code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code>, <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code>, or <code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code>; or the rms
+package.</p>
+<p>With <code><a href="apa_performance.html">apa_performance()</a></code> of models without random effects, the test is that of the whole model against a model
 with only a constant: the overall <em>F</em> test of linear models (and of GLMs with
 an estimated dispersion), or the likelihood ratio \(\chi^2\) test of GLMs
-with a fixed dispersion (e.g., logistic regression). The table does not
-show it.</p>
+with a fixed dispersion (e.g., logistic regression) and of ordinal,
+multinomial, and survival models. <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code> models have a robust
+Wald test. <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code> models have neither a test nor <em>R</em>^2^, so their text
+is the robust residual standard deviation (<code>"Sigma_robust"</code>). The table does
+not show the test.</p>
+<p>A coefficient of a multinomial model is named by its outcome category and its
+variable, with the category alone or as in the table (e.g., <code>c("4", "wt")</code> or
+<code>c("4 vs. 3", "wt")</code>). In a list of models, the model comes first (e.g.,
+<code>c("Model 2", "4", "wt")</code>). Odds, hazard, and time ratios are
+<code>"Exp_Coefficient"</code>. The thresholds of ordinal models have no tests.</p>
 <p>In an <code><a href="apa_parameters.html">apa_parameters()</a></code> table of a list of models, a coefficient is named
 by its model and its variable (e.g., <code>c("Model 2", "wt")</code>), or by its
 variable alone if only one model has it. The name of a model alone (e.g.,
@@ -136,7 +150,9 @@ variable alone if only one model has it. The name of a model alone (e.g.,
 the first model, <em>R</em>^2^ and the test against a model with only a constant.
 A name that is both a model's and a variable's is taken as the model's. In
 an <code><a href="apa_performance.html">apa_performance()</a></code> table of a list of models, the name of a model gives
-the test of that whole model, not its change.</p>
+the test of that whole model, not its change. The fit of models of different
+kinds in one list (e.g., a Cox model and a parametric survival model) is not
+available.</p>
 <p>For mixed models, the results are the fixed effects, with the degrees of
 freedom of the table (e.g., Kenward-Roger). Random effects have no tests and
 are not available. When a <code>glmmTMB</code> model has several parts, a variable in
@@ -195,6 +211,12 @@ an error.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "*B* = −3.88, 95% CI [−5.17, −2.58], *t*(29) = −6.13, *p* &lt; .001"</span>
 <span class="r-in"><span><span class="fu">apa_text</span><span class="op">(</span><span class="va">tbl_steps</span>, <span class="st">"Model 2"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "&amp;Delta;*R*^2^ = .07, *F*(1, 29) = 12.38, *p* = .001"</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># An outcome category and a variable, from a multinomial model</span></span></span>
+<span class="r-in"><span><span class="fu">nnet</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">multinom</a></span><span class="op">(</span><span class="va">gear</span> <span class="op">~</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span>, trace <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_text</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"4"</span>, <span class="st">"wt"</span><span class="op">)</span>, statistics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Exp_Coefficient"</span>, <span class="st">"z"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "*OR* = 0.03, *z* = −2.52, *p* = .01"</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The correlation of two variables</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="apa_cor.html">apa_cor</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>

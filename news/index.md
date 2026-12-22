@@ -303,10 +303,12 @@
   writes one result of a table as APA-style text for a sentence (e.g.,
   `apa_text(tbl, "wt")` gives “*t*(26) = −4.15, *p* \< .001” with the
   coefficient and its interval), with the numbers and rounding of the
-  table. It reads tables of `lm`, `glm`, and mixed models (`lme4`,
+  table. It reads tables of linear, generalized linear, mixed (`lme4`,
   `glmmTMB`, and
-  [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html)), alone or in
-  lists, from
+  [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html)), ordinal
+  (`polr`, `clm`), multinomial (`multinom`), survival (`coxph`,
+  `clogit`, `survreg`), and robust (`rlm`, `lmrob`, `glmrob`) regression
+  models, alone or in lists, from
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
@@ -325,9 +327,10 @@
   [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md).
   Results are found by variable name or by label, after the name of the
   model or test when a table has several (e.g.,
-  `apa_text(tbl, c("Model 2", "wt"))`), and `statistics` chooses what to
-  report. Other tables give an error. The new article “Statistics in
-  Running Text” shows it with each kind of table.
+  `apa_text(tbl, c("Model 2", "wt"))`), or after the outcome category in
+  multinomial models (e.g., `c("fulltime", "income")`), and `statistics`
+  chooses what to report. Other tables give an error. The new article
+  “Statistics in Running Text” shows it with each kind of table.
 
 ### New models
 
@@ -557,6 +560,17 @@
   Before, it gave an error.
 
 ### Other improvements and bug fixes
+
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  shows the *R*² of rms models
+  ([`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) and
+  [`rms::orm()`](https://rdrr.io/pkg/rms/man/orm.html)) as it is shown
+  for the same models fit with
+  [`glm()`](https://rdrr.io/r/stats/glm.html) or
+  [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html), and in
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md).
+  Before, it showed an *R*² of 1 for `orm()` models, and another
+  pseudo-*R*², without its name, for `lrm()` models.
 
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   runs robust tests of trimmed means from the WRS2 package (Mair &

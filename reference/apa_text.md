@@ -20,11 +20,9 @@ apa_text(x, row = NULL, statistics = NULL)
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
   or
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
-  from linear or generalized linear models (`lm`, `glm`) or mixed models
-  ([`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
-  [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html),
-  [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html),
-  [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html)), or by
+  from linear, generalized linear, mixed, ordinal, multinomial,
+  survival, or robust regression models (see Details for the functions),
+  or by
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
@@ -92,13 +90,45 @@ Degrees of freedom are part of the test statistic (e.g., *F*(2, 26)),
 and the statistic of a chi-squared test of a contingency table includes
 the sample size (e.g., \\\chi^2\\(2, *N* = 32)).
 
+Regression models are supported if they are fit with
+[`lm()`](https://rdrr.io/r/stats/lm.html),
+[`glm()`](https://rdrr.io/r/stats/glm.html), or
+[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html);
+[`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
+[`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html),
+[`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html), or
+[`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html);
+[`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) or
+[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html);
+[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html);
+[`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
+[`survival::clogit()`](https://rdrr.io/pkg/survival/man/clogit.html), or
+[`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html);
+[`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html),
+[`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
+or
+[`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html);
+or the rms package.
+
 With
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
-of `lm` and `glm` models, the test is that of the whole model against a
-model with only a constant: the overall *F* test of linear models (and
-of GLMs with an estimated dispersion), or the likelihood ratio
-\\\chi^2\\ test of GLMs with a fixed dispersion (e.g., logistic
-regression). The table does not show it.
+of models without random effects, the test is that of the whole model
+against a model with only a constant: the overall *F* test of linear
+models (and of GLMs with an estimated dispersion), or the likelihood
+ratio \\\chi^2\\ test of GLMs with a fixed dispersion (e.g., logistic
+regression) and of ordinal, multinomial, and survival models.
+[`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
+models have a robust Wald test.
+[`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) models have
+neither a test nor *R*^2^, so their text is the robust residual standard
+deviation (`"Sigma_robust"`). The table does not show the test.
+
+A coefficient of a multinomial model is named by its outcome category
+and its variable, with the category alone or as in the table (e.g.,
+`c("4", "wt")` or `c("4 vs. 3", "wt")`). In a list of models, the model
+comes first (e.g., `c("Model 2", "4", "wt")`). Odds, hazard, and time
+ratios are `"Exp_Coefficient"`. The thresholds of ordinal models have no
+tests.
 
 In an
 [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
@@ -112,7 +142,9 @@ the test against a model with only a constant. A name that is both a
 model's and a variable's is taken as the model's. In an
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
 table of a list of models, the name of a model gives the test of that
-whole model, not its change.
+whole model, not its change. The fit of models of different kinds in one
+list (e.g., a Cox model and a parametric survival model) is not
+available.
 
 For mixed models, the results are the fixed effects, with the degrees of
 freedom of the table (e.g., Kenward-Roger). Random effects have no tests
@@ -176,6 +208,12 @@ apa_text(tbl_steps, c("Model 2", "wt"))
 #> [1] "*B* = −3.88, 95% CI [−5.17, −2.58], *t*(29) = −6.13, *p* < .001"
 apa_text(tbl_steps, "Model 2")
 #> [1] "&Delta;*R*^2^ = .07, *F*(1, 29) = 12.38, *p* = .001"
+
+# An outcome category and a variable, from a multinomial model
+nnet::multinom(gear ~ wt, data = mtcars, trace = FALSE) |>
+  apa_parameters() |>
+  apa_text(c("4", "wt"), statistics = c("Exp_Coefficient", "z", "p"))
+#> [1] "*OR* = 0.03, *z* = −2.52, *p* = .01"
 
 # The correlation of two variables
 apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>

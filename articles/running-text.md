@@ -192,6 +192,67 @@ the conditional *R*² (fixed and random effects):
 > The model explained most of the variance in reaction times,
 > *R*²_(marginal) = .28, *R*²_(conditional) = .80.
 
+## Ordinal, Multinomial, and Survival Models
+
+These models are reported like logistic regression models. For a Cox
+model, `"Exp_Coefficient"` is the hazard ratio:
+
+``` r
+
+d_lung <- survival::lung |>
+  mutate(sex = factor(sex, labels = c("male", "female")))
+tbl_cox <- survival::coxph(survival::Surv(time, status) ~ age + sex, data = d_lung) |>
+  apa_parameters(
+    predictor_parameters = c("Parameter", "Exp_Coefficient", "Exp_CI", "z", "p")
+  )
+```
+
+> Women had a lower hazard of death than men of the same age,
+> *HR* = 0.60, 95% CI \[0.43, 0.83\], *z* = −3.06, *p* = .002.
+
+In a multinomial model, each variable has a coefficient for each outcome
+category, so `row` gives the category and then the variable:
+
+``` r
+
+d_work <- carData::Womenlf |>
+  mutate(partic = relevel(partic, ref = "not.work"))
+tbl_work <- nnet::multinom(partic ~ hincome + children, data = d_work, trace = FALSE) |>
+  apa_parameters(labels = c(hincome = "Husband's income"))
+tbl_work
+```
+
+| Variable              | B     | SE   | OR   | z     | p      |
+|-----------------------|-------|------|------|-------|--------|
+| fulltime vs. not.work |       |      |      |       |        |
+|  Constant             |  1.98 | 0.48 | 7.26 |  4.10 | \<.001 |
+|  Husband’s income     | −0.10 | 0.03 | 0.91 | −3.46 | \<.001 |
+|  Children–Present     | −2.56 | 0.36 | 0.08 | −7.06 | \<.001 |
+| parttime vs. not.work |       |      |      |       |        |
+|  Constant             | −1.43 | 0.59 | 0.24 | −2.42 |  .02   |
+|  Husband’s income     |  0.01 | 0.02 | 1.01 |  0.29 |  .77   |
+|  Children–Present     |  0.02 | 0.47 | 1.02 |  0.05 |  .96   |
+
+Table 3
+
+Multinomial Regression Predicting Women’s Labor-Force Participation
+
+> Women with higher-income husbands were less likely to work full time
+> than not to work, *OR* = 0.91, *z* = −3.46, *p* \< .001, but husband’s
+> income was not significantly related to working part time,
+> *OR* = 1.01, *z* = 0.29, *p* = .77.
+
+In a table of several models, the model comes first (e.g.,
+`c("Model 2", "fulltime", "hincome")`).
+
+The text of `apa_performance` is a pseudo-*R*² and the likelihood ratio
+test of the whole model. Robust regressions
+([`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html),
+[`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
+and
+[`robustbase::glmrob`](https://rdrr.io/pkg/robustbase/man/glmrob.html))
+work in the same way, with robust Wald tests where they have them.
+
 ## Correlations
 
 For `apa_cor`, `row` names two variables, in either order:
@@ -243,5 +304,5 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 | `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.75, .87\] |
 
 `apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and
-`apa_slopes`. Tables of other models (e.g., ordinal regression) are not
-yet supported and give an error.
+`apa_slopes`. Tables of other models (e.g., survey-weighted and additive
+models) are not yet supported and give an error.
