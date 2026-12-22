@@ -534,7 +534,8 @@ test_that("performance_layout\ =\ 'rows' puts R2 and its change below each model
   expect_equal(sum(labels == "&Delta;*R*^2^"), 2)
   heading <- which(rows$Model != "")
   block2 <- labels[heading[2]:(heading[3] - 1)]
-  expect_equal(utils::tail(block2, 3), c("*R*^2^", "&Delta;*R*^2^", "*F*(1, 29)"))
+  # The error df are those of the largest model, as in anova()
+  expect_equal(utils::tail(block2, 3), c("*R*^2^", "&Delta;*R*^2^", "*F*(1, 28)"))
   # Model 1 is tested against a model with only a constant: its overall F
   overall <- summary(m1)$fstatistic
   expect_true("*F*(1, 30)" %in% labels[heading[1]:(heading[2] - 1)])

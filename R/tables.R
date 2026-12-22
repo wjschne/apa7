@@ -2914,6 +2914,9 @@ apa_performance_comparison <- function(
     }
     t_nested <- tibble::as_tibble(t_nested) |>
       dplyr::select(-dplyr::any_of("Criterion"))
+    if ("F" %in% colnames(t_nested)) {
+      t_nested$df <- wald_error_df(t_nested$df)
+    }
 
     if ("deltaR2" %in% metrics) {
       cp <- cp |>

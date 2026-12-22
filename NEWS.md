@@ -6,6 +6,8 @@
 
 * Lists of Cox models (`survival::coxph()`) in `apa_parameters()` define the first model's test as a test "from a model with no predictors", since Cox models have no constant. Before, the note said "from a model with only a constant".
 
+* The *F* tests of three or more nested linear models show the error degrees of freedom that the tests use: those of the largest model, whose residual mean square is the error term of every test, as in `anova()`. Before, `apa_performance_comparison()` tables with a `df` column, and the test rows of lists of models in `apa_parameters()`, showed each model's own residual degrees of freedom (e.g., *F*(1, 29) instead of *F*(1, 27)). GLMs with an estimated dispersion are also affected. *F* and *p* were correct and have not changed, and neither have comparisons of two models listed from smaller to larger. Check the degrees of freedom of comparisons you have reported.
+
 ## New table functions
 
 * `apa_pairwise()` makes post hoc tables: it compares every pair of groups, with one row per pair, of independent groups (`y ~ group`) or of conditions measured in the same blocks (`y ~ condition | id`). Several outcomes (`y1 + y2 ~ group`) each get a heading row with their pairs below. *p*-values are adjusted for multiple comparisons within each outcome (`p_adjust`, Hochberg's method by default, as in WRS2), and each pair has an effect size with its confidence interval. The kinds of comparisons follow the omnibus tests of `apa_htest()`:

@@ -214,6 +214,7 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
         t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
           do.call(performance::test_wald, unname(models))
         )))
+        t$df <- wald_error_df(t$df)
         tibble::tibble(statistic = t$F, df1 = abs(t$df_diff), df2 = t$df, p = t$p)
       }
     },
@@ -224,6 +225,16 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
   }
   out
 }
+
+#' Error degrees of freedom of performance::test_wald()
+#'
+#' Its *F* tests divide by the residual mean square of the largest model
+#' compared, as `anova()` does, but its `df` column has each model's own
+#' residual degrees of freedom.
+#' @param df residual degrees of freedom of the models
+#' @keywords internal
+#' @noRd
+wald_error_df <- function(df) rep(min(df, na.rm = TRUE), length(df))
 
 # Tests against the null model ----
 

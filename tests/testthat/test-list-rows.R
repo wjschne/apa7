@@ -119,3 +119,21 @@ test_that("the test row is starred and defined in the note", {
   # Stars only: no p rows
   expect_false("*p*" %in% labels)
 })
+
+test_that("F tests of three or more models show the error df they use", {
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- lm(mpg ~ wt + hp, data = mtcars)
+  m3 <- lm(mpg ~ wt + hp + cyl + disp, data = mtcars)
+  # The residual mean square is the largest model's, as in anova()
+  a <- anova(m1, m2, m3)
+  tests <- change_tests(list(m1, m2, m3), "F")
+  expect_equal(tests$df2, c(30, 27, 27))
+  expect_equal(tests$p[-1], pf(a$F[-1], a$Df[-1], 27, lower.tail = FALSE))
+  expect_equal(pf(tests$statistic, tests$df1, tests$df2, lower.tail = FALSE), tests$p)
+  labels <- apa_parameters(list(m1, m2, m3))$Variable
+  expect_true(all(c("*F*(1, 30)", "*F*(1, 27)", "*F*(2, 27)") %in% labels))
+  tbl <- apa_performance_comparison(m1, m2, m3, metrics = c("F", "df", "p"))
+  expect_equal(tbl$`*df*`, c("", "(1, 27)", "(2, 27)"))
+  # In either order
+  expect_equal(apa_performance_comparison(m2, m1, metrics = c("F", "df"))$`*df*`[2], "(1, 29)")
+})
