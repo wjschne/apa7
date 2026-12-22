@@ -90,15 +90,15 @@ because the interval is that of the unstandardized coefficient.
 
 Degrees of freedom are part of the test statistic (e.g., *F*(2, 26)),
 and the statistic of a chi-squared test of a contingency table includes
-the sample size (e.g., *χ*^2^(2, *N* = 32)).
+the sample size (e.g., \\\chi^2\\(2, *N* = 32)).
 
 With
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
 of `lm` and `glm` models, the test is that of the whole model against a
 model with only a constant: the overall *F* test of linear models (and
-of GLMs with an estimated dispersion), or the likelihood ratio *χ*^2^
-test of GLMs with a fixed dispersion (e.g., logistic regression). The
-table does not show it.
+of GLMs with an estimated dispersion), or the likelihood ratio
+\\\chi^2\\ test of GLMs with a fixed dispersion (e.g., logistic
+regression). The table does not show it.
 
 In an
 [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
