@@ -329,13 +329,11 @@ test_that("apa_text() reports rank and partial correlations", {
 
 test_that("apa_text() names the tables it supports", {
   expect_error(apa_text(mtcars), "apa_parameters")
-  # Mixed models, alone or in lists
-  skip_if_not_installed("lme4")
-  mixed <- lme4::lmer(mpg ~ wt + (1 | id), data = cars) |> suppressMessages()
-  expect_error(apa_text(apa_parameters(list(mixed, mixed)), "Model 2"), "not a table") |> suppressMessages()
-  expect_error(apa_text(apa_performance(list(mixed, mixed)), "Model 2"), "not a table") |> suppressMessages()
-  expect_error(apa_text(apa_parameters(fit), "hp"), "Constant")
-  expect_error(apa_text(apa_parameters(fit), 2), "must be the name")
+  # A kind of model that is not supported, alone or in lists
+  ordinal <- MASS::polr(cyl ~ wt, data = cars, Hess = TRUE)
+  expect_error(apa_text(apa_parameters(ordinal), "wt"), "not a table")
+  expect_error(apa_text(apa_parameters(list(ordinal, ordinal)), "Model 2"), "not a table") |> suppressMessages()
+  expect_error(apa_text(apa_performance(list(ordinal, ordinal)), "Model 2"), "not a table")
 })
 
 steps <- list(
@@ -432,3 +430,110 @@ test_that("apa_text() reports tests of different kinds in one table", {
   expect_match(said(objects, c("t", objects$Variable[1])), "^\\*t\\*\\(18.33\\)")
   expect_match(said(objects, c("chisq", objects$Variable[2])), "^\\*&chi;")
 })
+
+test_that("apa_text() reports the fixed effects of lme4 models", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("pbkrtest")
+  fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
+  tbl <- apa_parameters(fit, labels = c(Days = "Days awake"))
+  b <- summary(fit)$coefficients["Days", ]
+  # Kenward-Roger df
+  expect_match(said(tbl, "Days"), sprintf("*B* = %.2f, 95%% CI [", b[1]), fixed = TRUE)
+  expect_match(said(tbl, "Days"), sprintf("*t*(17) = %.2f, *p* < .001", b[3]), fixed = TRUE)
+  expect_identical(apa_text(tbl, "Days awake"), apa_text(tbl, "Days"))
+  # The same with and without the rows of random effects
+  expect_identical(apa_text(apa_parameters(fit, random = FALSE), "Days"), apa_text(tbl, "Days"))
+  # Random effects are not results
+  expect_error(apa_text(tbl, "Residual"), "no result named")
+
+  # Different df for each coefficient, as in the table's column
+  fit_1 <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  tbl_1 <- apa_parameters(fit_1)
+  expect_match(said(tbl_1, "(Intercept)"), "*t*(22.81)", fixed = TRUE)
+  expect_match(said(tbl_1, "Days"), "*t*(161)", fixed = TRUE)
+
+  # Logistic models have z tests, and odds ratios by request
+  logistic <- lme4::glmer(
+    cbind(incidence, size - incidence) ~ period + (1 | herd),
+    data = lme4::cbpp,
+    family = binomial
+  )
+  z <- summary(logistic)$coefficients["period2", ]
+  expect_match(said(apa_parameters(logistic), "period2"), sprintf("*z* = %s%.2f", minus, abs(z[3])), fixed = TRUE)
+  expect_match(
+    said(apa_parameters(logistic), "period2", "Exp_Coefficient"),
+    sprintf("*OR* = %.2f", exp(z[1])),
+    fixed = TRUE
+  )
+})
+
+test_that("apa_text() reports the fit of mixed models and its changes", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("pbkrtest")
+  f0 <- lme4::lmer(Reaction ~ 1 + (1 | Subject), data = lme4::sleepstudy)
+  f1 <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  r2 <- performance::r2(f1)
+  number <- function(x) sub("^0", "", sprintf("%.2f", x))
+  expect_identical(
+    said(apa_performance(f1)),
+    paste0("*R*^2^~marginal~ = ", number(r2$R2_marginal), ", *R*^2^~conditional~ = ", number(r2$R2_conditional))
+  )
+  expect_identical(apa_text(apa_performance(list(f0, f1)), "Model 2"), apa_text(apa_performance(f1)))
+
+  comparison <- apa_performance_comparison(f0, f1)
+  expect_match(said(comparison), paste0("*&chi;*^2^(1) = ", cell(comparison$`*&chi;*^2^`)[2]), fixed = TRUE)
+  expect_match(said(comparison), "^&Delta;")
+  # The first model has no change
+  expect_no_match(said(comparison, "Model 1"), "Delta|chi")
+
+  # The tests are those in the rows of the table
+  tbl <- apa_parameters(list(f1, f0))
+  shown <- cell(tbl[[3]][grepl("chi", tbl$Variable)])
+  shown <- sub("\\^.*$", "", shown)
+  expect_match(said(tbl, "Model 1"), paste0("*&chi;*^2^(1) = ", shown[1]), fixed = TRUE)
+  tbl <- apa_parameters(list(f0, f1))
+  # A model with only a constant has no test
+  expect_identical(said(tbl, "Model 1"), "*R*^2^~marginal~ = .00, *R*^2^~conditional~ = .39")
+  shown <- sub("\\^.*$", "", cell(tbl[[3]][tbl$Variable == "*&chi;*^2^(1)"]))
+  expect_match(said(tbl, "Model 2"), paste0("*&chi;*^2^(1) = ", shown), fixed = TRUE)
+  expect_identical(apa_text(tbl, c("Model 2", "Days")), apa_text(apa_parameters(f1), "Days"))
+}) |>
+  suppressMessages()
+
+test_that("apa_text() reports nlme models", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  fit <- nlme::lme(distance ~ age + Sex, random = ~ 1 | Subject, data = nlme::Orthodont)
+  t <- summary(fit)$tTable["SexFemale", ]
+  expect_match(
+    said(apa_parameters(fit), "SexFemale"),
+    sprintf("*t*(%d) = %s%.2f, *p* = .005", as.integer(t[3]), minus, abs(t[4])),
+    fixed = TRUE
+  )
+})
+
+test_that("apa_text() names the part of a glmmTMB model", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  data(Salamanders, package = "glmmTMB", envir = environment())
+  fit <- glmmTMB::glmmTMB(
+    count ~ mined + (1 | site),
+    ziformula = ~mined,
+    family = poisson,
+    data = Salamanders
+  )
+  tbl <- apa_parameters(fit)
+  b <- summary(fit)$coefficients
+  zero <- said(tbl, c("zero_inflated", "minedno"))
+  expect_match(zero, sprintf("*z* = %s%.2f", minus, abs(b$zi["minedno", 3])), fixed = TRUE)
+  expect_identical(said(tbl, c("Zero-inflation model", "minedno")), zero)
+  expect_match(said(tbl, c("conditional", "minedno")), sprintf("*z* = %.2f", b$cond["minedno", 3]), fixed = TRUE)
+  expect_error(apa_text(tbl, "minedno"), "heading first")
+  # In a list, the part is named after the model
+  tbl <- apa_parameters(list(fit, fit))
+  expect_identical(said(tbl, c("Model 2", "zero_inflated", "minedno")), zero)
+  expect_error(apa_text(tbl, c("Model 2", "minedno")), "the heading, and the name")
+}) |>
+  suppressMessages()

@@ -1694,6 +1694,7 @@ apa_parameters.merMod <- function(
 
   # Format variable names here, because random-effect labels are built below
   name_formatter <- column_formats$Parameter@formatter
+  original_names <- d_b$Parameter
   d_b$Parameter <- name_formatter(parameters::format_parameters(fit))
 
   if (is_glmm) {
@@ -1713,6 +1714,8 @@ apa_parameters.merMod <- function(
   if ("df_error" %in% colnames(d_b) && all(is.infinite(d_b$df_error))) {
     d_b$df_error <- NULL
   }
+  # Before the rows of random effects, which have no tests, are added
+  text <- fixed_effects_text(d_b, original_names, column_formats)
 
   random_abbreviations <- NULL
   if (random) {
@@ -1752,7 +1755,8 @@ apa_parameters.merMod <- function(
       random_abbreviations = random_abbreviations
     )
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 #' @details
@@ -1817,6 +1821,7 @@ apa_parameters.glmmTMB <- function(
   pretty <- attr(mp, "pretty_names")
   labels <- unname(pretty[d_b$Parameter])
   labels[is.na(labels)] <- d_b$Parameter[is.na(labels)]
+  original_names <- d_b$Parameter
   d_b$Parameter <- name_formatter(labels)
 
   # Only the conditional model is exponentiated (e.g., IRR), because the
@@ -1840,6 +1845,13 @@ apa_parameters.glmmTMB <- function(
   if ("df_error" %in% colnames(d_b) && all(is.infinite(d_b$df_error))) {
     d_b$df_error <- NULL
   }
+  component_headings <- c(
+    conditional = "Conditional model",
+    zero_inflated = "Zero-inflation model",
+    dispersion = "Dispersion model"
+  )
+  # Before the rows of random effects, which have no tests, are added
+  text <- fixed_effects_text(d_b, original_names, column_formats, headings = component_headings)
 
   d_r <- NULL
   random_abbreviations <- NULL
@@ -1905,15 +1917,10 @@ apa_parameters.glmmTMB <- function(
     )
   })
   if (length(components) > 1) {
-    headings <- c(
-      conditional = "Conditional model",
-      zero_inflated = "Zero-inflation model",
-      dispersion = "Dispersion model"
-    )
     pieces <- purrr::map2(pieces, components, \(piece, component) {
       piece$Parameter <- paste0("\u2003", piece$Parameter)
       dplyr::bind_rows(
-        tibble::tibble(Parameter = headings[[component]]),
+        tibble::tibble(Parameter = component_headings[[component]]),
         piece
       )
     })
@@ -1936,7 +1943,8 @@ apa_parameters.glmmTMB <- function(
       random_abbreviations = random_abbreviations
     )
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 # Parameter tables of nlme models ----
@@ -1996,7 +2004,11 @@ apa_parameters.lme <- function(
 
   # Format variable names here, because random-effect labels are built below
   name_formatter <- column_formats$Parameter@formatter
+  original_names <- d_b$Parameter
   d_b$Parameter <- name_formatter(parameters::format_parameters(fit))
+
+  # Before the rows of random effects, which have no tests, are added
+  text <- fixed_effects_text(d_b, original_names, column_formats)
 
   residual <- lme_residual_structures(
     fit,
@@ -2046,7 +2058,8 @@ apa_parameters.lme <- function(
       random_abbreviations = random_abbreviations
     )
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 # Parameter tables of lists of models ----
@@ -2251,6 +2264,7 @@ apa_parameters.list <- function(
     show_performance <- TRUE
   }
   note_formats <- column_formats
+  changes <- NULL
   if (show_performance) {
     comparison <- apa_performance_comparison(
       fit,
@@ -2278,17 +2292,14 @@ apa_parameters.list <- function(
       }
       tests <- NULL
       if (!is.null(row_defaults$test)) {
-        tests <- test_rows(
-          change_tests(
-            unname(fit),
-            row_defaults$test,
-            se = list(...)$se %||% "nid",
-            vcov = list(...)$vcov,
-            vcov_args = list(...)$vcov_args
-          ),
-          names(fit),
-          row_defaults$test
+        changes <- change_tests(
+          unname(fit),
+          row_defaults$test,
+          se = list(...)$se %||% "nid",
+          vcov = list(...)$vcov,
+          vcov_args = list(...)$vcov_args
         )
+        tests <- test_rows(changes, names(fit), row_defaults$test)
       }
       extra_headers <- vapply(
         row_defaults$extra,
@@ -2347,7 +2358,7 @@ apa_parameters.list <- function(
     names(fit),
     purrr::map(model_tables, \(x) attr(x, "apa7_text", exact = TRUE)),
     n_rows = nrow(d_fit),
-    fit = if (show_performance) list_fit_text(fit, comparison, column_formats)
+    fit = if (show_performance) list_fit_text(fit, comparison, column_formats, changes)
   )
   as_apa7_tbl(d_fit)
 }
@@ -2478,7 +2489,7 @@ apa_performance.merMod <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "merMod")
-  performance_table(fit, metrics = metrics, column_formats = column_formats)
+  performance_table(fit, metrics = metrics, column_formats = column_formats, text = is_mixed_model(fit))
 }
 
 #' @export
@@ -2980,7 +2991,8 @@ apa_performance_comparison <- function(
   }
 
   # For apa_text(), before stars are added
-  text <- if (length(models) > 1 && all(purrr::map_lgl(models, is_lm_or_glm))) {
+  text_supported <- all(purrr::map_lgl(models, is_lm_or_glm)) || all(purrr::map_lgl(models, is_mixed_model))
+  text <- if (length(models) > 1 && text_supported) {
     comparison_text(cp, column_formats, model_names(models))
   }
 

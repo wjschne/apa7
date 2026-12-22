@@ -7,7 +7,8 @@
 #'
 #' @param x a table made by [apa_parameters()], [apa_performance()], or
 #'   [apa_performance_comparison()] from linear or generalized linear models
-#'   (`lm`, `glm`), or by [apa_anova()], [apa_htest()], [apa_means()],
+#'   (`lm`, `glm`) or mixed models (`lme4::lmer()`, `lme4::glmer()`,
+#'   `glmmTMB::glmmTMB()`, `nlme::lme()`), or by [apa_anova()], [apa_htest()], [apa_means()],
 #'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], or [apa_cor()]
 #' @param row the result to report: the name of a variable, model term, or
 #'   comparison, either as in the model (e.g., `"wt"`, `"cyl6"`, or
@@ -53,7 +54,7 @@
 #' the statistic of a chi-squared test of a contingency table includes the
 #' sample size (e.g., *&chi;*^2^(2, *N* = 32)).
 #'
-#' With `apa_performance()`, the test is that of the whole model against a model
+#' With `apa_performance()` of `lm` and `glm` models, the test is that of the whole model against a model
 #' with only a constant: the overall *F* test of linear models (and of GLMs with
 #' an estimated dispersion), or the likelihood ratio *&chi;*^2^ test of GLMs
 #' with a fixed dispersion (e.g., logistic regression). The table does not
@@ -68,6 +69,17 @@
 #' A name that is both a model's and a variable's is taken as the model's. In
 #' an [apa_performance()] table of a list of models, the name of a model gives
 #' the test of that whole model, not its change.
+#'
+#' For mixed models, the results are the fixed effects, with the degrees of
+#' freedom of the table (e.g., Kenward-Roger). Random effects have no tests and
+#' are not available. When a `glmmTMB` model has several parts, a variable in
+#' more than one is named after its part, as in the table or in glmmTMB (e.g.,
+#' `c("Zero-inflation model", "mined")` or `c("zero_inflated", "minedno")`), and
+#' in a list of models, after the model and the part. The fit of a mixed model
+#' is its marginal and conditional *R*^2^ (`"R2_marginal"` and
+#' `"R2_conditional"`), without a test. In lists of mixed models, the change in
+#' fit has a likelihood ratio test, and the changes in *R*^2^ if the table shows
+#' them.
 #'
 #' In an [apa_htest()] table of several kinds of tests, a variable with more
 #' than one test is named after its test, either as in the `test` argument
@@ -118,7 +130,7 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
   if (is.null(text)) {
     cli::cli_abort(c(
       "{.arg x} is not a table that {.fn apa_text} supports.",
-      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from {.cls lm} or {.cls glm} models), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, or {.fn apa_cor}."
+      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from {.cls lm}, {.cls glm}, or mixed models), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, or {.fn apa_cor}."
     ))
   }
   if (nrow(x) > text$n_rows) {
@@ -211,6 +223,34 @@ text_record <- function(d, column_formats, text, labels, formatted = NULL) {
   )
 }
 
+#' Values of the fixed effects of a mixed model
+#'
+#' The table also has headings and random effects, which have no tests, so the
+#' record is made from the fixed effects alone.
+#' @param d fixed effects, before the other rows are added
+#' @param names original names of the coefficients
+#' @param headings for models with several parts, the headings of the parts,
+#'   named by the values of the `Component` column
+#' @keywords internal
+#' @noRd
+fixed_effects_text <- function(d, names, column_formats, headings = NULL) {
+  text <- list(kind = "coefficients", names = names)
+  if (length(unique(d[["Component"]])) > 1 && !is.null(headings)) {
+    text$heading <- unname(headings[d$Component])
+    text$heading_names <- d$Component
+  }
+  text_record(d, column_formats %||% the$column_formats, text, labels = d$Parameter)
+}
+
+#' Store a record in a finished table, with the number of its rows
+#' @keywords internal
+#' @noRd
+set_text <- function(tbl, text) {
+  text$n_rows <- nrow(tbl)
+  attr(tbl, "apa7_text") <- text
+  tbl
+}
+
 #' Add the effect size columns that some tables get after they are formatted
 #' @param values,intervals formatted columns of the table
 #' @param ci confidence level
@@ -269,6 +309,11 @@ text_df <- function(x) {
 fit_text <- function(fit, d, column_formats) {
   pr2 <- use_pseudo_r2(d, column_formats)
   d <- tibble::add_column(pr2$data, Parameter = "Model", .before = 1)
+  # The test of a mixed model needs a refit null model, so only the rows of
+  # lists of models have it (see list_fit_text())
+  if (is_mixed_model(fit)) {
+    return(text_record(d, pr2$column_formats, list(kind = "fit"), labels = d$Parameter))
+  }
   statistic <- if (has_fixed_dispersion(fit)) "Chi2" else "F"
   test <- stored_null_test(fit, if (statistic == "F") "F" else "chisq")
   # A model with only a constant has no test
@@ -295,8 +340,8 @@ comparison_text <- function(d, column_formats, labels) {
     d$df_diff <- NULL
   }
   # The table shows the first model's R2 as its change
-  if ("deltaR2" %in% colnames(d)) {
-    d$deltaR2[1] <- NA
+  for (change in intersect(c("deltaR2", "deltaR2_conditional"), colnames(d))) {
+    d[[change]][1] <- NA
   }
   if (length(labels) != nrow(d)) {
     labels <- paste("Model", seq_len(nrow(d)))
@@ -334,16 +379,34 @@ text_parts <- function(headings, parts, n_rows, names = NULL, fit = NULL) {
 #' Fit of each model in a list: the first model's test against a model with
 #' only a constant, and then the changes, as in the rows of the table (TAB-7)
 #' @param comparison table of `apa_performance_comparison()`
+#' @param tests tests in the rows of the table (from `change_tests()`), if any
 #' @keywords internal
 #' @noRd
-list_fit_text <- function(models, comparison, column_formats) {
-  if (!all(vapply(models, is_lm_or_glm, logical(1)))) {
+list_fit_text <- function(models, comparison, column_formats, tests = NULL) {
+  mixed <- all(vapply(models, is_mixed_model, logical(1)))
+  if (!mixed && !all(vapply(models, is_lm_or_glm, logical(1)))) {
     return(NULL)
   }
   first <- attr(apa_performance(models[[1]], column_formats = column_formats), "apa7_text", exact = TRUE)
   changes <- attr(comparison, "apa7_text", exact = TRUE)
   if (is.null(first) || (length(models) > 1 && is.null(changes))) {
     return(NULL)
+  }
+  # As in the table, whose columns are formatted for all the models together
+  for (v in grep("^R2", intersect(names(first$values), names(changes$values)), value = TRUE)) {
+    first$values[[v]] <- changes$values[[v]][1]
+  }
+  # A first model with only a constant has no test
+  if (mixed && !is.null(tests) && isTRUE(tests$df1[1] > 0) && !is.na(tests$statistic[1])) {
+    test <- text_record(
+      tibble::tibble(Parameter = "Model", Chi2 = tests$statistic[1], df = tests$df1[1], p = tests$p[1]),
+      column_formats %||% the$column_formats,
+      list(kind = "fit"),
+      labels = "Model"
+    )
+    first$values[c("Chi2", "p")] <- test$values[c("Chi2", "p")]
+    first$headers[c("Chi2", "p")] <- test$headers[c("Chi2", "p")]
+    first$df <- test$df
   }
   c(
     list(list(text = first, i = 1L)),
@@ -485,7 +548,7 @@ text_results <- function(text) {
 #' @noRd
 text_in_parts <- function(text, row, call = rlang::caller_env()) {
   models <- !is.null(text$fit)
-  if (!is.null(row) && (!is.character(row) || !(length(row) %in% 1:2) || anyNA(row))) {
+  if (!is.null(row) && (!is.character(row) || !(length(row) %in% 1:3) || anyNA(row))) {
     cli::cli_abort(
       "{.arg row} must be the name of one result, or a model or test and a name (e.g., {.code c(\"{text$headings[1]}\", \"name\")}).",
       call = call
@@ -497,13 +560,17 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
     tibble::tibble(part = rep(k, length(i)), i = i, label = text$parts[[k]]$labels[i])
   }))
   describe <- function(k, i) {
-    paste0(text$headings[k], ": ", vapply(seq_along(k), \(j) text$parts[[k[j]]]$labels[i[j]], character(1)))
+    paste0(text$headings[k], ": ", vapply(seq_along(k), \(j) {
+      part <- text$parts[[k[j]]]
+      # Parts of a model (e.g., its zero-inflation model)
+      paste0(if (!is.null(part$heading)) paste0(part$heading[i[j]], ": "), part$labels[i[j]])
+    }, character(1)))
   }
   headings <- list(text$headings, text$heading_names)
 
   # A model by itself is its fit
   if (is.null(text$parts) || (models && length(row) == 1)) {
-    if (length(row) == 2) {
+    if (length(row) > 1) {
       cli::cli_abort("{.arg row} must be the name of one model, because the table has only their fit.", call = call)
     }
     k <- if (is.null(row)) seq_along(text$headings) else text_match(row, headings, seq_along(text$headings))
@@ -535,7 +602,7 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
   }
 
   parts <- seq_along(text$parts)
-  if (length(row) == 2) {
+  if (length(row) > 1) {
     parts <- text_match(row[1], headings, parts)
     if (length(parts) == 0) {
       cli::cli_abort(c(
@@ -546,7 +613,12 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
   }
   name <- row[length(row)]
   found <- lapply(parts, \(k) {
-    text_match(name, text$parts[[k]][c("parameters", "names", "labels")], text_results(text$parts[[k]]))
+    part <- text$parts[[k]]
+    rows <- text_results(part)
+    if (length(row) == 3) {
+      rows <- text_match(row[2], list(part$heading_names, part$heading), rows)
+    }
+    text_match(name, part[c("parameters", "names", "labels")], rows)
   })
   part <- rep(parts, lengths(found))
   i <- unlist(found)
@@ -566,7 +638,11 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
   if (length(i) > 1) {
     cli::cli_abort(c(
       "{.val {name}} names {length(i)} results: {.val {describe(part, i)}}.",
-      i = "Give the {if (is.null(text$heading_names)) 'model' else 'test'} first (e.g., {.code row = c(\"{text$headings[part[1]]}\", \"{name}\")})."
+      i = if (length(row) > 1 && !is.null(text$parts[[part[1]]]$heading)) {
+        "Give the model, the heading, and the name (e.g., {.code row = c(\"{text$headings[part[1]]}\", \"{text$parts[[part[1]]]$heading[i[1]]}\", \"{name}\")})."
+      } else {
+        "Give the {if (is.null(text$heading_names)) 'model' else 'test'} first (e.g., {.code row = c(\"{text$headings[part[1]]}\", \"{name}\")})."
+      }
     ), call = call)
   }
   list(text = text$parts[[part]], i = i)
@@ -646,14 +722,16 @@ text_simplify <- function(x) {
 text_default <- function(text) {
   tests <- c("t", "z", "W", "V", "F", "Chi2")
   es <- if (is.null(text$effect_size) || is.na(text$effect_size)) NULL else text$effect_size
+  # Mixed models have two kinds of R2, of which R2 is the marginal one
+  r2 <- if ("R2_conditional" %in% names(text$values)) c("R2_marginal", "R2_conditional") else "R2"
   statistics <- switch(
     text$kind,
     coefficients = c("Coefficient", "CI", tests, "p"),
     anova = c("F", "Chi2", "p", es, "CI"),
     htest = c(tests, "p", es, "CI"),
     correlation = c(es, "p", "CI"),
-    fit = c("R2", "F", "Chi2", "p"),
-    comparison = c("deltaR2", "F", "Chi2", "p"),
+    fit = c(r2, "F", "Chi2", "p"),
+    comparison = c("deltaR2", "deltaR2_conditional", "F", "Chi2", "p"),
     estimates = c("Estimate", "CI", tests, "p", es, "Effect_Size_CI")
   )
   intersect(statistics, names(text$values))

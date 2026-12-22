@@ -147,6 +147,23 @@ The model alone gives its change from the model before it:
 
 The first model has no model before it, so its text is *R*^2^ and the test against a model with only a constant.
 
+# Mixed Models
+
+For mixed models (from `lme4`, `glmmTMB`, or `nlme`), `apa_text` reports the fixed effects, with the degrees of freedom of the table:
+
+```{r}
+#| label: mixed
+#| message: false
+fit_mixed <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
+tbl_mixed <- apa_parameters(fit_mixed)
+```
+
+> Reaction times slowed with each day of sleep deprivation, `r apa_text(tbl_mixed, "Days")`.
+
+The text of `apa_performance` is the marginal *R*^2^ (fixed effects) and the conditional *R*^2^ (fixed and random effects):
+
+> The model explained most of the variance in reaction times, `r apa_text(apa_performance(fit_mixed))`.
+
 # Correlations
 
 For `apa_cor`, `row` names two variables, in either order:
@@ -193,4 +210,4 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 | `apa_text(tbl_tests, c("cor", "mpg"))` | `r apa_text(tbl_tests, c("cor", "mpg"))` |
 | `apa_text(tbl_tests, "hp")` | `r apa_text(tbl_tests, "hp")` |
 
-`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and `apa_slopes`. It does not yet support models other than `lm` and `glm` (e.g., mixed models), which give an error.
+`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and `apa_slopes`. Tables of other models (e.g., ordinal regression) are not yet supported and give an error.

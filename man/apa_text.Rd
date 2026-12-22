@@ -9,7 +9,8 @@ apa_text(x, row = NULL, statistics = NULL)
 \arguments{
 \item{x}{a table made by \code{\link[=apa_parameters]{apa_parameters()}}, \code{\link[=apa_performance]{apa_performance()}}, or
 \code{\link[=apa_performance_comparison]{apa_performance_comparison()}} from linear or generalized linear models
-(\code{lm}, \code{glm}), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
+(\code{lm}, \code{glm}) or mixed models (\code{lme4::lmer()}, \code{lme4::glmer()},
+\code{glmmTMB::glmmTMB()}, \code{nlme::lme()}), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
 \code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, or \code{\link[=apa_cor]{apa_cor()}}}
 
 \item{row}{the result to report: the name of a variable, model term, or
@@ -68,7 +69,7 @@ Degrees of freedom are part of the test statistic (e.g., \emph{F}(2, 26)), and
 the statistic of a chi-squared test of a contingency table includes the
 sample size (e.g., \emph{χ}^2^(2, \emph{N} = 32)).
 
-With \code{apa_performance()}, the test is that of the whole model against a model
+With \code{apa_performance()} of \code{lm} and \code{glm} models, the test is that of the whole model against a model
 with only a constant: the overall \emph{F} test of linear models (and of GLMs with
 an estimated dispersion), or the likelihood ratio \emph{χ}^2^ test of GLMs
 with a fixed dispersion (e.g., logistic regression). The table does not
@@ -83,6 +84,17 @@ the first model, \emph{R}^2^ and the test against a model with only a constant.
 A name that is both a model's and a variable's is taken as the model's. In
 an \code{\link[=apa_performance]{apa_performance()}} table of a list of models, the name of a model gives
 the test of that whole model, not its change.
+
+For mixed models, the results are the fixed effects, with the degrees of
+freedom of the table (e.g., Kenward-Roger). Random effects have no tests and
+are not available. When a \code{glmmTMB} model has several parts, a variable in
+more than one is named after its part, as in the table or in glmmTMB (e.g.,
+\code{c("Zero-inflation model", "mined")} or \code{c("zero_inflated", "minedno")}), and
+in a list of models, after the model and the part. The fit of a mixed model
+is its marginal and conditional \emph{R}^2^ (\code{"R2_marginal"} and
+\code{"R2_conditional"}), without a test. In lists of mixed models, the change in
+fit has a likelihood ratio test, and the changes in \emph{R}^2^ if the table shows
+them.
 
 In an \code{\link[=apa_htest]{apa_htest()}} table of several kinds of tests, a variable with more
 than one test is named after its test, either as in the \code{test} argument
