@@ -129,6 +129,16 @@
   [`BIC()`](https://rdrr.io/r/stats/AIC.html) does and as apa7 does for
   mixed-effects Cox models.
 
+- [`str_wrap_equal()`](https://wjschne.github.io/apa7/reference/str_wrap_equal.md)
+  (and
+  [`hanging_indent()`](https://wjschne.github.io/apa7/reference/hanging_indent.md)
+  with `wrap_equal_width = TRUE`) finds the line breaks that make the
+  lines most equal in width, in as few lines as possible, so some lines
+  break in different places. Short last lines were common before. It
+  also no longer stops with an error for empty text, inserts “NA” in
+  long texts, or breaks web addresses at slashes, and it replaces every
+  line break in the text rather than the first only.
+
 - Notes of
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   tables with adjusted *p*-values say whether the confidence intervals

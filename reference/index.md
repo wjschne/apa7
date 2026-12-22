@@ -168,7 +168,7 @@ Other Functions
 
   Like
   [`stringr::str_wrap`](https://stringr.tidyverse.org/reference/str_wrap.html),
-  but attempts to create lines of equal width
+  but creates lines of roughly equal width
 
 - [`matrix_display()`](https://wjschne.github.io/apa7/reference/matrix_display.md)
   : Display latex matrices
