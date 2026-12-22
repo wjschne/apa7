@@ -67,11 +67,11 @@ interval is that of the unstandardized coefficient.
 
 Degrees of freedom are part of the test statistic (e.g., \emph{F}(2, 26)), and
 the statistic of a chi-squared test of a contingency table includes the
-sample size (e.g., \emph{χ}^2^(2, \emph{N} = 32)).
+sample size (e.g., \eqn{\chi^2}{chi-squared}(2, \emph{N} = 32)).
 
 With \code{apa_performance()} of \code{lm} and \code{glm} models, the test is that of the whole model against a model
 with only a constant: the overall \emph{F} test of linear models (and of GLMs with
-an estimated dispersion), or the likelihood ratio \emph{χ}^2^ test of GLMs
+an estimated dispersion), or the likelihood ratio \eqn{\chi^2}{chi-squared} test of GLMs
 with a fixed dispersion (e.g., logistic regression). The table does not
 show it.
 

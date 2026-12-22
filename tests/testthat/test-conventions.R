@@ -152,6 +152,14 @@ test_that("DOC-3: every exported function has examples", {
   }
 })
 
+test_that("DOC-4: help pages have no characters that the PDF manual cannot print", {
+  for (f in exported) {
+    text <- paste(as.character(rd_for(f)), collapse = "")
+    # Greek letters, arrows, and math symbols
+    expect_no_match(text, "[\u0370-\u03ff\u2190-\u22ff]", label = f)
+  }
+})
+
 test_that("DOC-5: every method cited in a note is in a help page's references", {
   skip_on_cran()
   bib <- readLines(system.file("apa7.bib", package = "apa7"), encoding = "UTF-8")

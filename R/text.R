@@ -52,11 +52,11 @@
 #'
 #' Degrees of freedom are part of the test statistic (e.g., *F*(2, 26)), and
 #' the statistic of a chi-squared test of a contingency table includes the
-#' sample size (e.g., *&chi;*^2^(2, *N* = 32)).
+#' sample size (e.g., \eqn{\chi^2}{chi-squared}(2, *N* = 32)).
 #'
 #' With `apa_performance()` of `lm` and `glm` models, the test is that of the whole model against a model
 #' with only a constant: the overall *F* test of linear models (and of GLMs with
-#' an estimated dispersion), or the likelihood ratio *&chi;*^2^ test of GLMs
+#' an estimated dispersion), or the likelihood ratio \eqn{\chi^2}{chi-squared} test of GLMs
 #' with a fixed dispersion (e.g., logistic regression). The table does not
 #' show it.
 #'

@@ -518,7 +518,10 @@ They use realistic labels, not placeholders. *Checked* (every exported
 function has examples).
 
 **DOC-4: Non-ASCII characters are written as `\u` escapes in R code**
-(R CMD check warns otherwise). Roxygen comments may contain UTF-8.
+(R CMD check warns otherwise). Roxygen comments may contain UTF-8, except
+Greek letters and math symbols, also as entities (`&chi;`): LaTeX cannot
+print them, so the PDF manual fails on CRAN. Write `\eqn{\chi^2}{chi-squared}`.
+*Checked.*
 
 **DOC-5: A function whose notes cite a method lists that reference under
 `@references`**, in APA style with a DOI where one exists. *Checked.*
