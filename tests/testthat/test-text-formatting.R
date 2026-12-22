@@ -274,7 +274,7 @@ test_that("str_wrap_equal wraps at max_width", {
     max_width = 10
   )
   lines <- strsplit(result, "\n")[[1]]
-  expect_true(all(nchar(lines) <= 15)) # some tolerance for word wrap
+  expect_equal(nchar(lines), rep(5, 6))
 })
 
 test_that("str_wrap_equal handles NA", {
@@ -292,6 +292,55 @@ test_that("str_wrap_equal is vectorized", {
     max_width = 15
   )
   expect_length(result, 2L)
+})
+
+test_that("str_wrap_equal makes the most equal lines, in the fewest lines", {
+  expect_equal(
+    str_wrap_equal("club awful strike perhaps thirty offer mind photograph fun"),
+    "club awful strike\nperhaps thirty offer\nmind photograph fun"
+  )
+  # Every way to break texts of 10 words into lines
+  set.seed(1)
+  breaks <- as.matrix(expand.grid(rep(list(c(FALSE, TRUE)), 9)))
+  for (max_width in c(12, 20, 35)) {
+    words <- strrep("a", sample(1:11, 10, replace = TRUE))
+    widths <- apply(breaks, 1, \(b) {
+      line <- cumsum(c(TRUE, b))
+      unname(tapply(nchar(words), line, \(w) sum(w) + length(w) - 1))
+    })
+    widths <- widths[vapply(widths, max, 1) <= max_width]
+    n_lines <- lengths(widths)
+    best <- min(vapply(widths[n_lines == min(n_lines)], \(w) sum(w^2), 1))
+    lines <- strsplit(str_wrap_equal(paste(words, collapse = " "), max_width), "\n")[[1]]
+    expect_equal(paste(lines, collapse = " "), paste(words, collapse = " "))
+    expect_length(lines, min(n_lines))
+    expect_lte(max(nchar(lines)), max_width)
+    expect_equal(sum(nchar(lines)^2), best)
+  }
+})
+
+test_that("str_wrap_equal handles empty text, white space, and long words", {
+  expect_equal(str_wrap_equal(c("", " \n ", "a b", NA)), c("", "", "a b", NA))
+  expect_equal(str_wrap_equal(character(0)), character(0))
+  expect_equal(str_wrap_equal("one\ntwo\r\nthree\n\nfour  five"), "one two three four five")
+  expect_equal(str_wrap_equal("a\u00a0b c", max_width = 3), "a\u00a0b\nc")
+  long <- rep("abcdefghijk", 40)
+  expect_equal(str_wrap_equal(paste(long, collapse = " "), 20), paste(long, collapse = "\n"))
+  expect_equal(str_wrap_equal("are Counterrevolutionaries here", 10), "are\nCounterrevolutionaries\nhere")
+  expect_equal(str_wrap_equal("aaaa bbbb cccc dddd", 9, sep = "<br>"), "aaaa bbbb<br>cccc dddd")
+  expect_error(str_wrap_equal("a b", max_width = 0), "max_width")
+})
+
+test_that("str_wrap_equal breaks after slashes between words only", {
+  expect_equal(
+    str_wrap_equal("reading/writing/arithmetic/spelling", 18),
+    "reading/writing/\narithmetic/\nspelling"
+  )
+  expect_equal(str_wrap_equal("reading/writing", 30), "reading/writing")
+  expect_equal(str_wrap_equal("pass / fail rates"), "pass / fail rates")
+  for (kept in c("https://doi.org/10.1000/xyz/abc", "10.1037/abcde/fghij", "www.site.org/page/name", "1/2", "n/a")) {
+    expect_equal(str_wrap_equal(paste("See", kept, "now"), 5), paste0("See\n", kept, "\nnow"))
+  }
 })
 
 # star_balance ----

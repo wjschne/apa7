@@ -29,6 +29,8 @@
 
 * *BIC* and *AICc* of Cox models use the number of events as the sample size, not the number of cases, as `BIC()` does and as apa7 does for mixed-effects Cox models.
 
+* `str_wrap_equal()` (and `hanging_indent()` with `wrap_equal_width = TRUE`) finds the line breaks that make the lines most equal in width, in as few lines as possible, so some lines break in different places. Short last lines were common before. It also no longer stops with an error for empty text, inserts "NA" in long texts, or breaks web addresses at slashes, and it replaces every line break in the text rather than the first only.
+
 * Notes of `apa_contrasts()` tables with adjusted *p*-values say whether the confidence intervals are adjusted, and how. They are not with the default backend of modelbased, and are with its emmeans backend.
 
 * Notes of `apa_anova()` tables with `type = 3` say when factors have contrasts that do not sum to zero (e.g., R's default contrasts), because effects that are part of an interaction with them are then not tested as averages over their levels.

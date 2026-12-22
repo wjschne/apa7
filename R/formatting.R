@@ -471,7 +471,19 @@ hanging_indent <- function(
     stringr::str_replace_all("\u2057", "\u2007")
 }
 
-#' Like `stringr::str_wrap`, but attempts to create lines of equal width
+#' Like `stringr::str_wrap`, but creates lines of roughly equal width
+#'
+#' Wraps text into as few lines as `max_width` allows, and chooses the line
+#' breaks that make the widths of those lines as equal as possible, so that
+#' the last line is not left with a word or two.
+#'
+#' @details
+#' Lines break at spaces, and after slashes between words (e.g.,
+#' `"reading/writing"`), but not at the slashes in web addresses, DOIs, numbers
+#' (e.g., `"1/2"`), and abbreviations (e.g., `"n/a"`). Existing line breaks and
+#' repeated spaces are replaced by single spaces, and non-breaking spaces are
+#' kept. A word that is longer than `max_width` has a line of its own. Widths
+#' are counted in characters, including any markdown markup.
 #'
 #' @param x character
 #' @param max_width maximum number of characters per line
@@ -481,55 +493,88 @@ hanging_indent <- function(
 #' @export
 #'
 #' @examples
-#' str_wrap_equal("This function attempts to split the string into lines with roughly equal width.")
+#' str_wrap_equal("This function splits the string into lines with roughly equal width.")
 str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
-  purrr::map_chr(x, \(xi) {
-    # Find overall text length
-    xlen <- stringr::str_length(xi)
-    if (is.na(xlen)) {
-      NA_character_
-    } else {
-      # Remove any line breaks and allow lines to break at forward slashes
-      xi <- stringr::str_replace(xi, "\n", " ") |>
-        stringr::str_replace("/", "/ ")
-      # Number of lines likely needed
-      k <- ceiling(xlen / max_width)
-      # Optimal line length
-      preferred_width <- xlen / k
-      # Split text into words
-      words <- stringr::str_split(xi, pattern = " ", simplify = FALSE)[[1]]
-      # Number of words in text
-      k_words <- length(words)
-      # Length of each word in text
-      word_len <- stringr::str_length(words)
-      # Create empty text lines with a few extra, if needed
-      textlines <- rep("", k + 10)
-      # Current text line
-      i <- 1
-      # Decide whether to add a word to the current line or to start a new line
-      for (w in seq(k_words)) {
-        # Width of current line before adding a new word
-        current_width <- stringr::str_length(textlines[i])
-        # Width of current line if a new word is added
-        proposed_width <- current_width + word_len[w] + 1
-        # Difference between current width and preferred width
-        current_difference <- abs(current_width - preferred_width)
-        # Difference between proposed width and preferred width
-        proposed_difference <- abs(proposed_width - preferred_width)
-        # Should we start a new line?
-        if (
-          current_difference < proposed_difference | proposed_width > max_width
-        ) {
-          i <- i + 1
-        }
-        # Add word to current line, remove spaces, and rejoin words divided by forward slashes
-        textlines[i] <- stringr::str_trim(paste(textlines[i], words[w])) |>
-          stringr::str_replace("/ ", "/")
+  if (!is.numeric(max_width) || length(max_width) != 1 || is.na(max_width) || max_width < 1) {
+    cli::cli_abort("{.arg max_width} must be a single number that is at least 1.")
+  }
+  purrr::map_chr(x, \(xi) wrap_equal_lines(as.character(xi), max_width, sep))
+}
+
+#' Wrap one string into the fewest lines, with widths as equal as possible
+#'
+#' The total width of the lines hardly depends on where they break, so the sum
+#' of their squared widths is smallest when they are most equal. The best lines
+#' for the first pieces of the text are found for each number of pieces in turn.
+#' @keywords internal
+#' @noRd
+wrap_equal_lines <- function(x, max_width, sep) {
+  if (is.na(x)) {
+    return(NA_character_)
+  }
+  # Only ordinary white space separates words (not non-breaking spaces)
+  words <- strsplit(x, "[ \t\r\n]+")[[1]]
+  words <- words[nzchar(words)]
+  if (length(words) == 0) {
+    return("")
+  }
+  pieces <- purrr::map(words, split_at_slashes)
+  # The space before each piece, if it is not the first of its line
+  space <- unlist(purrr::map(pieces, \(p) c(" ", rep("", length(p) - 1))))
+  pieces <- unlist(pieces)
+  n <- length(pieces)
+  # Position of the end of each piece in the text, and of its start
+  end <- cumsum(stringr::str_length(pieces) + nchar(space))
+  start <- end - stringr::str_length(pieces)
+
+  # For the first i pieces (element i + 1): the fewest lines, the smallest sum
+  # of squared widths, and the first piece of the last line
+  lines <- c(0, rep(Inf, n))
+  cost <- c(0, rep(Inf, n))
+  first <- integer(n)
+  for (i in seq_len(n)) {
+    for (j in i:1) {
+      width <- end[i] - start[j]
+      if (width > max_width && j < i) {
+        break
       }
-      # Collapse non-empty lines by separation character
-      paste0(textlines[stringr::str_length(textlines) > 0], collapse = sep)
+      new_lines <- lines[j] + 1
+      new_cost <- cost[j] + width^2
+      if (new_lines < lines[i + 1] || (new_lines == lines[i + 1] && new_cost < cost[i + 1])) {
+        lines[i + 1] <- new_lines
+        cost[i + 1] <- new_cost
+        first[i] <- j
+      }
     }
-  })
+  }
+
+  # From the last line to the first
+  out <- character(0)
+  i <- n
+  while (i > 0) {
+    j <- first[i]
+    space[j] <- ""
+    out <- c(paste0(space[j:i], pieces[j:i], collapse = ""), out)
+    i <- j - 1
+  }
+  paste(out, collapse = sep)
+}
+
+#' Split a word after the slashes where a line may break
+#'
+#' Slashes with at least two letters on both sides, but not those of web
+#' addresses, DOIs, and HTML tags.
+#' @keywords internal
+#' @noRd
+split_at_slashes <- function(word) {
+  if (grepl("://|www\\.|10\\.[0-9]{4,}/|<|\\.[[:alpha:]]{2,}/", word)) {
+    return(word)
+  }
+  strsplit(
+    gsub("([[:alpha:]]{2}[*_]*/)(?=[*_]*[[:alpha:]]{2})", "\\1\n", word, perl = TRUE),
+    "\n",
+    fixed = TRUE
+  )[[1]]
 }
 
 # Padding numbers ----
