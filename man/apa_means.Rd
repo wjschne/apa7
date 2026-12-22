@@ -49,9 +49,8 @@ apa_slopes(
 \code{apa_means()}), \code{\link[modelbased:estimate_contrasts]{modelbased::estimate_contrasts()}} (for
 \code{apa_contrasts()}), or \code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}} (for
 \code{apa_slopes()}). \code{apa_means()} and \code{apa_contrasts()} also take
-\code{emmGrid} objects from the emmeans package, and \code{apa_contrasts()} and
-\code{apa_slopes()} take \code{comparisons} and \code{slopes} objects from the
-marginaleffects package (see Details).}
+\code{emmGrid} objects from the emmeans package, and all three take the output
+of the marginaleffects package (see Details).}
 
 \item{by}{variables whose levels (or values) the estimates are computed at
 (e.g., \code{by = Species}, \code{by = c(am, cyl)}, \code{by = "hp=[sd]"}, or
@@ -141,9 +140,17 @@ shown only when \code{sd} is given, and variables are labeled only by \code{labe
 \code{emmeans::emtrends()} and \code{emmeans::eff_size()}, one-sided tests, and
 equivalence tests are not supported.
 
-\code{apa_slopes()} takes the output of \code{slopes()} and \code{avg_slopes()} from the
-\href{https://marginaleffects.com/}{marginaleffects} package, and
-\code{apa_contrasts()} takes that of \code{comparisons()} and \code{avg_comparisons()}.
+The functions also take the output of the
+\href{https://marginaleffects.com/}{marginaleffects} package: \code{predictions()}
+and \code{avg_predictions()} in \code{apa_means()}, \code{comparisons()} and
+\code{avg_comparisons()} in \code{apa_contrasts()}, and \code{slopes()} and \code{avg_slopes()}
+in \code{apa_slopes()}. Tests of hypotheses go in \code{apa_contrasts()}: estimates
+computed with a \code{hypothesis} (e.g., \code{hypothesis = ~pairwise}), and the
+output of \code{hypotheses()}, which can also adjust the tests for multiple
+comparisons (e.g., \code{hypotheses(x, multcomp = "holm")}). The names of
+\code{hypothesis} label its equations. In equations such as \code{"b1 = b2"}, the
+table names the estimates only when they are tested with \code{hypotheses()},
+which keeps them.
 Comparisons are in parentheses after the variable when the table has
 several variables (e.g., "Treatment (1 \eqn{-}{-} 0)"). Variables in \code{by}
 or \code{datagrid()} get heading rows, except that slopes of a single variable
@@ -155,10 +162,10 @@ those of marginaleffects, which uses the normal distribution (\emph{z}) even for
 the estimates were averaged over, the values at which other predictors were
 held, and whether standard errors are robust. Cohen's \emph{d} is added only for
 differences between levels of categorical variables, unless
-\code{effect_size = TRUE} or \code{sd} is given. Predictions, hypothesis tests,
-ratios, elasticities, transformed estimates, estimates for each outcome
-category (e.g., ordinal models), equivalence tests, and the intervals of
-\code{inferences()} are not supported. Models with variable names that are not
+\code{effect_size = TRUE} or \code{sd} is given. Ratios, elasticities, transformed
+estimates, estimates for each outcome category (e.g., ordinal models),
+joint tests, equivalence tests, and the intervals of \code{inferences()} are not
+supported. Models with variable names that are not
 syntactic (e.g., \code{`Partner Status`}) give an error, because
 marginaleffects computes wrong standard errors for them.
 
@@ -253,6 +260,11 @@ if (requireNamespace("marginaleffects", quietly = TRUE)) {
   fit <- glm(am ~ wt + vs, family = binomial, data = mtcars)
   apa_slopes(marginaleffects::avg_slopes(fit))
   apa_contrasts(marginaleffects::avg_comparisons(fit, variables = "vs"))
+
+  # Predictions, and tests of the differences between them
+  predictions <- marginaleffects::avg_predictions(fit, by = "vs")
+  apa_means(predictions)
+  apa_contrasts(marginaleffects::hypotheses(predictions, ~pairwise))
 }
 }
 \references{

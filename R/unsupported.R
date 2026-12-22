@@ -216,7 +216,7 @@ stop_no_method <- function(fit, generic, call = rlang::caller_env()) {
     cli::cli_abort(
       c(
         "{.fn {generic}} has no table for objects of class {.cls {cls}}.",
-        i = "Use {.fn apa_slopes} for slopes and {.fn apa_contrasts} for comparisons from {.pkg marginaleffects}."
+        i = "Use {.fn apa_slopes} for slopes, {.fn apa_means} for predictions, and {.fn apa_contrasts} for comparisons and tests of hypotheses from {.pkg marginaleffects}."
       ),
       call = call
     )

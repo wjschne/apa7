@@ -423,3 +423,10 @@ test_that("notes say how the intervals of adjusted contrasts are adjusted", {
     data.frame(Difference = 1, SE = .5, CI_low = .1, CI_high = 5, df = 10), "Difference", .95, "holm"
   ))
 })
+
+test_that("numeric variables that the formula makes factors keep their levels", {
+  fit <- lm(mpg ~ factor(cyl) + wt, data = mtcars)
+  expect_equal(apa_means(fit, by = "cyl")$Cyl, c("4", "6", "8"))
+  fit <- lm(mpg ~ as.factor(cyl) * wt, data = mtcars)
+  expect_equal(apa_slopes(fit, trend = "wt", by = "cyl")$Cyl, c("4", "6", "8"))
+})

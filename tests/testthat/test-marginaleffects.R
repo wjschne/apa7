@@ -160,6 +160,8 @@ test_that("marginaleffects gives wrong standard errors for non-syntactic names, 
   expect_false(isTRUE(all.equal(sort(se(fit)), sort(se(lm(mpg ~ wt * hp, data = mtcars))), tolerance = .01)))
   slopes <- suppressWarnings(marginaleffects::avg_slopes(fit))
   expect_error(apa_slopes(slopes), "wrong standard errors")
+  predictions <- suppressWarnings(marginaleffects::avg_predictions(fit, by = "cyl"))
+  expect_error(apa_means(predictions), "wrong standard errors")
 })
 
 test_that("unsupported marginaleffects output gives clear errors", {
@@ -170,7 +172,14 @@ test_that("unsupported marginaleffects output gives clear errors", {
   expect_error(apa_parameters(slopes), "apa_slopes")
   expect_error(apa_slopes(slopes, johnson_neyman = TRUE), "Johnson-Neyman")
   expect_error(apa_slopes(marginaleffects::slopes(fit)), "each case")
-  expect_error(apa_means(marginaleffects::avg_predictions(fit)), "not yet supported")
+  predictions <- marginaleffects::avg_predictions(fit, by = "vs")
+  expect_error(apa_slopes(predictions), "apa_means")
+  expect_error(apa_means(marginaleffects::avg_predictions(fit, by = "vs", hypothesis = ~pairwise)), "apa_contrasts")
+  expect_error(apa_means(marginaleffects::hypotheses(predictions, multcomp = "holm")), "against 0")
+  expect_error(apa_contrasts(marginaleffects::avg_predictions(fit, by = "vs", hypothesis = ratio ~ pairwise)), "not ratios")
+  expect_error(apa_contrasts(marginaleffects::hypotheses(fit, joint = TRUE)), "Joint tests")
+  expect_error(apa_parameters(predictions), "apa_means")
+  expect_error(apa_means(marginaleffects::predictions(fit)), "each case")
   expect_error(apa_contrasts(marginaleffects::avg_comparisons(fit, comparison = "ratio")), "not ratios")
   expect_error(apa_slopes(marginaleffects::avg_slopes(fit, slope = "eyex")), "elasticities")
   expect_error(apa_slopes(marginaleffects::avg_slopes(fit, hypothesis = 0.5)), "other than 0")
@@ -182,4 +191,181 @@ test_that("unsupported marginaleffects output gives clear errors", {
   skip_if_not_installed("MASS")
   ordinal <- MASS::polr(factor(gear) ~ wt, data = cars, Hess = TRUE)
   expect_error(suppressWarnings(apa_slopes(marginaleffects::avg_slopes(ordinal))), "outcome category")
+})
+
+# Predictions ----
+
+test_that("apa_means() shows average predictions", {
+  fit <- logit_fit()
+  predictions <- marginaleffects::avg_predictions(fit, by = "vs")
+  result <- apa_means(predictions)
+  expect_equal(colnames(result), c("Vs", "Probability", "*SE*", "95% CI"))
+  expect_equal(result$Vs, c("0", "1"))
+  expect_equal(number(result$Probability), round(predictions$estimate, 2))
+  note <- plain(apa_note(result))
+  expect_match(note, "Values are average predicted probabilities of Am.", fixed = TRUE)
+  expect_match(note, "the 32 observations in the sample, separately for each value of Vs.", fixed = TRUE)
+
+  overall <- apa_means(marginaleffects::avg_predictions(lm_fit()))
+  expect_equal(overall$Prediction, "Overall")
+  expect_equal(number(overall$`*M*`), round(mean(cars$mpg), 2))
+  expect_match(plain(apa_note(overall)), "*M* = predicted mean", fixed = TRUE)
+})
+
+test_that("counterfactual predictions count each case once", {
+  result <- apa_means(marginaleffects::avg_predictions(logit_fit(), variables = "vs"))
+  expect_match(
+    plain(apa_note(result)),
+    "Each case was given each value of Vs, and predictions were averaged over the 32 observations in the sample.",
+    fixed = TRUE
+  )
+})
+
+test_that("predictions at chosen values are back-transformed, without standard errors", {
+  fit <- logit_fit()
+  grid <- marginaleffects::datagrid(model = fit, wt = c(2, 3), vs = 0:1)
+  predictions <- marginaleffects::predictions(fit, newdata = grid)
+  result <- apa_means(predictions)
+  expect_equal(colnames(result), c("Vs", "Probability", "95% CI"))
+  expect_equal(result$Vs, c("Wt = 2", paste0(em, 0:1), "Wt = 3", paste0(em, 0:1)))
+  expect_equal(number(result$Probability[-c(1, 4)]), round(predictions$estimate, 2))
+  expect_match(plain(apa_note(result)), "back-transformed from the logit scale", fixed = TRUE)
+})
+
+test_that("predictions for one typical case are shown", {
+  result <- apa_means(marginaleffects::predictions(lm_fit(), newdata = "mean"))
+  expect_equal(result$Prediction, "Overall")
+  expect_match(plain(apa_note(result)), "Predictors held constant: Wt = 3.22", fixed = TRUE)
+})
+
+test_that("rows that marginaleffects adds for missing levels are not counted", {
+  four <- cars[cars$cyl == "4", ]
+  result <- apa_means(marginaleffects::avg_predictions(lm_fit(), newdata = four))
+  expect_match(plain(apa_note(result)), "averaged over the 11 selected cases.", fixed = TRUE)
+})
+
+# Tests of hypotheses ----
+
+test_that("apa_contrasts() shows differences between predictions", {
+  fit <- lm_fit()
+  pairs <- marginaleffects::avg_predictions(fit, by = "cyl", hypothesis = ~pairwise)
+  result <- apa_contrasts(pairs)
+  expect_equal(colnames(result)[1:2], c("Cyl", "Difference"))
+  expect_equal(result$Cyl, paste0(c(6, 8, 8), " ", minus, " ", c(4, 4, 6)))
+  expect_equal(number(result$Difference), round(pairs$estimate, 2))
+  expect_match(
+    plain(apa_note(result)),
+    "Values are differences (the first minus the second) between average predicted values of Mpg.",
+    fixed = TRUE
+  )
+  # hypotheses() labels the rows (b2) - (b1), and so on
+  tested <- marginaleffects::hypotheses(marginaleffects::avg_predictions(fit, by = "cyl"), ~pairwise)
+  expect_equal(apa_contrasts(tested), result, ignore_attr = TRUE)
+})
+
+test_that("differences within groups and between combinations are labeled", {
+  fit <- lm_fit()
+  grouped <- marginaleffects::avg_predictions(fit, by = c("cyl", "vs"), hypothesis = ~ sequential | vs)
+  result <- apa_contrasts(grouped)
+  expect_equal(result$Cyl[1:2], c("Vs = 0", paste0(em, "6 ", minus, " 4")))
+  predictions <- marginaleffects::avg_predictions(fit, by = c("cyl", "vs"))
+  result <- apa_contrasts(marginaleffects::hypotheses(predictions, ~pairwise))
+  expect_equal(result$Contrast[1], paste0("(4, 1) ", minus, " (4, 0)"))
+  expect_equal(nrow(result), 10)
+  expect_match(plain(apa_note(result)), "those of Cyl and Vs, in that order.", fixed = TRUE)
+})
+
+test_that("adjusted tests keep the labels of the estimates", {
+  fit <- lm_fit()
+  # hypotheses() alters the object it is given, so each test has its own
+  compare <- function() {
+    marginaleffects::avg_comparisons(fit, variables = list(cyl = "pairwise"), vcov = "HC3")
+  }
+  comparisons <- compare()
+  holm <- marginaleffects::hypotheses(comparisons, multcomp = "holm")
+  result <- apa_contrasts(holm)
+  expect_equal(result$Cyl, apa_contrasts(comparisons)$Cyl)
+  expect_equal(number(result$Difference), round(comparisons$estimate, 2))
+  note <- plain(apa_note(result))
+  expect_match(note, "adjusted for multiple comparisons with Holm's method", fixed = TRUE)
+  expect_match(note, "Confidence intervals are simultaneous", fixed = TRUE)
+  expect_match(note, "HC3", fixed = TRUE)
+  expect_no_match(note, "not adjusted for multiple comparisons")
+  expect_match(note, "Confidence intervals for *d* are not adjusted.", fixed = TRUE)
+
+  bonferroni <- marginaleffects::hypotheses(compare(), multcomp = "bonferroni")
+  expect_match(plain(apa_note(apa_contrasts(bonferroni))), "adjusted with the same method", fixed = TRUE)
+  pairs <- marginaleffects::avg_predictions(fit, by = "cyl", hypothesis = ~pairwise)
+  result <- apa_contrasts(marginaleffects::hypotheses(pairs, multcomp = "holm"))
+  expect_equal(result$Cyl, apa_contrasts(pairs)$Cyl)
+  slopes <- marginaleffects::avg_slopes(logit_fit())
+  result <- apa_slopes(marginaleffects::hypotheses(slopes, multcomp = "holm"))
+  # hypotheses() removes the class of the object it was given
+  expect_equal(result$Predictor, apa_slopes(slopes)$Predictor)
+  expect_error(apa_contrasts(slopes), "apa_slopes")
+})
+
+test_that("equations name the estimates that they count", {
+  withr::local_options(marginaleffects_safe = FALSE)
+  fit <- lm_fit()
+  predictions <- marginaleffects::avg_predictions(fit, by = "cyl")
+  result <- apa_contrasts(marginaleffects::hypotheses(predictions, c("b1 = b2", "b1 - 20 = 0")))
+  expect_equal(result$Hypothesis, c("Cyl 4 = Cyl 6", paste0("Cyl 4 ", minus, " 20 = 0")))
+  expect_match(plain(apa_note(result)), "left side of each equation minus the right side", fixed = TRUE)
+  # Without the estimates, the equation is shown as written, with a warning
+  counted <- marginaleffects::avg_predictions(fit, by = "cyl", hypothesis = "b1 = b2")
+  expect_warning(result <- apa_contrasts(counted), "Name the hypotheses")
+  expect_equal(result$Hypothesis, "b1 = b2")
+  named <- marginaleffects::avg_predictions(fit, by = "cyl", hypothesis = c("Four vs. six" = "b1 = b2"))
+  expect_no_warning(result <- apa_contrasts(named))
+  expect_equal(result$Hypothesis, "Four vs. six")
+})
+
+test_that("tests of coefficients and of slopes are described", {
+  result <- apa_contrasts(marginaleffects::hypotheses(lm_fit(), "wt = hp"))
+  expect_equal(result$Hypothesis, "wt = hp")
+  expect_match(plain(apa_note(result)), "computed from the model's coefficients", fixed = TRUE)
+  coefficients <- marginaleffects::hypotheses(logit_fit(), multcomp = "holm")
+  result <- apa_contrasts(coefficients)
+  expect_equal(number(result$Estimate), round(unname(coef(logit_fit())), 2))
+  expect_match(plain(apa_note(result)), "on the logit scale", fixed = TRUE)
+  slopes <- marginaleffects::avg_slopes(logit_fit(), variables = "wt", by = "vs", hypothesis = ~pairwise)
+  # Differences between slopes can exceed 1, so they keep leading zeros
+  expect_match(apa_contrasts(slopes)$Difference, "0.", fixed = TRUE)
+  expect_match(plain(apa_note(apa_contrasts(slopes))), "between average slopes of Wt", fixed = TRUE)
+})
+
+test_that("notes are right when arguments are variables", {
+  # marginaleffects keeps the names of the variables, not their values
+  fit <- lm_fit()
+  variable <- "gearbox"
+  result <- apa_means(marginaleffects::avg_predictions(fit, variables = variable))
+  expect_match(
+    plain(apa_note(result)),
+    "Each case was given each value of Gearbox, and predictions were averaged over the 32 observations in the sample.",
+    fixed = TRUE
+  )
+  slopes_with <- function(newdata = NULL) {
+    marginaleffects::avg_slopes(fit, variables = "wt", newdata = newdata)
+  }
+  expect_match(plain(apa_note(apa_slopes(slopes_with()))), "the 32 observations in the sample", fixed = TRUE)
+  expect_match(plain(apa_note(apa_slopes(slopes_with(cars)))), "the 32 observations in the sample", fixed = TRUE)
+  expect_match(plain(apa_note(apa_slopes(slopes_with(cars[1:9, ])))), "the 9 selected cases", fixed = TRUE)
+  typical <- "mean"
+  result <- apa_slopes(marginaleffects::slopes(fit, variables = "wt", newdata = typical))
+  expect_match(plain(apa_note(result)), "Predictors held constant", fixed = TRUE)
+  compare_with <- function(transform = NULL) {
+    marginaleffects::avg_comparisons(fit, variables = "gearbox", transform = transform)
+  }
+  expect_s3_class(apa_contrasts(compare_with()), "apa7_tbl")
+  expect_error(apa_contrasts(compare_with("exp")), "transformed")
+
+  adjust_with <- function(method) {
+    pairs <- marginaleffects::avg_predictions(fit, by = "cyl", hypothesis = ~pairwise)
+    marginaleffects::hypotheses(pairs, multcomp = method)
+  }
+  expect_warning(result <- apa_contrasts(adjust_with("holm")), "cannot name the adjustment")
+  expect_match(plain(apa_note(result)), "*p*-values are adjusted for multiple comparisons.", fixed = TRUE)
+  expect_no_warning(result <- apa_contrasts(adjust_with(FALSE)))
+  expect_match(plain(apa_note(result)), "not adjusted for multiple comparisons", fixed = TRUE)
 })

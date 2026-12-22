@@ -75,7 +75,7 @@
 
 ## New models
 
-* `apa_slopes()` and `apa_contrasts()` take the output of the marginaleffects package: `slopes()` and `avg_slopes()` in `apa_slopes()`, and `comparisons()` and `avg_comparisons()` in `apa_contrasts()`. The estimates and tests are those of marginaleffects, which uses *z* tests even for `lm()` models unless `df` is set. `apa_note()` says what was averaged and over which cases, the values at which other predictors were held, and whether standard errors are robust. Only slopes and differences are supported so far. Models with variable names that are not syntactic (e.g., `` `Partner Status` ``) give an error, because marginaleffects computes wrong standard errors for them.
+* `apa_slopes()`, `apa_contrasts()`, and `apa_means()` take the output of the marginaleffects package: `slopes()` and `avg_slopes()` in `apa_slopes()`, `comparisons()` and `avg_comparisons()` in `apa_contrasts()`, and `predictions()` and `avg_predictions()` in `apa_means()`. Tests of hypotheses, computed with a `hypothesis` or `hypotheses()`, go in `apa_contrasts()`, with the adjustment for multiple comparisons in the note. The estimates and tests are those of marginaleffects, which uses *z* tests even for `lm()` models unless `df` is set. `apa_note()` says what was averaged and over which cases, the values at which other predictors were held, and whether standard errors are robust. Ratios are not supported yet. Models with variable names that are not syntactic (e.g., `` `Partner Status` ``) give an error, because marginaleffects computes wrong standard errors for them.
 
 * `apa_means()` and `apa_contrasts()` take the output of the emmeans package: `emmeans::emmeans()` for means, `pairs()` and `emmeans::contrast()` for contrasts, and `emmeans::emmeans(fit, pairwise ~ group)` for both. They gave a misleading error before. The tables look like those made from a model, and keep the scale, confidence level, and adjustment chosen in emmeans. Contrasts of models with a log or logit link and `type = "response"` are ratios or odds ratios (*OR*). `apa_note()` names the adjustments that emmeans used for the *p*-values and for the confidence intervals, which can differ (e.g., Holm's method and the Bonferroni correction). Cohen's *d* is added when `sd` is given.
 
@@ -106,6 +106,8 @@
 * `apa_note()` works with `apa_performance_comparison()` tables of every kind of model, not only `lavaan` models. The note gives the sample size (one sentence that names each model's *N* when they differ), defines the abbreviated headers and the test of the change in fit (e.g., "*F* = Wald test of the change in fit from the previous model"), and explains the stars when `starred` is used. Before, it gave an error.
 
 ## Other improvements and bug fixes
+
+* `apa_means()` and `apa_slopes()` show each level of a numeric variable that the model's formula makes a factor (e.g., `by = "cyl"` for `lm(mpg ~ factor(cyl) + wt)`). Before, they gave an error, because they set the variable to its mean and 1 *SD* above and below it.
 
 * `apa_cor(include_factors = TRUE)` names the indicators of factors by their variables. Before, it showed names that apa7 uses internally (e.g., "Apa7var4 6").
 

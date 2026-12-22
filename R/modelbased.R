@@ -31,9 +31,17 @@
 #' `emmeans::emtrends()` and `emmeans::eff_size()`, one-sided tests, and
 #' equivalence tests are not supported.
 #'
-#' `apa_slopes()` takes the output of `slopes()` and `avg_slopes()` from the
-#' [marginaleffects](https://marginaleffects.com/) package, and
-#' `apa_contrasts()` takes that of `comparisons()` and `avg_comparisons()`.
+#' The functions also take the output of the
+#' [marginaleffects](https://marginaleffects.com/) package: `predictions()`
+#' and `avg_predictions()` in `apa_means()`, `comparisons()` and
+#' `avg_comparisons()` in `apa_contrasts()`, and `slopes()` and `avg_slopes()`
+#' in `apa_slopes()`. Tests of hypotheses go in `apa_contrasts()`: estimates
+#' computed with a `hypothesis` (e.g., `hypothesis = ~pairwise`), and the
+#' output of `hypotheses()`, which can also adjust the tests for multiple
+#' comparisons (e.g., `hypotheses(x, multcomp = "holm")`). The names of
+#' `hypothesis` label its equations. In equations such as `"b1 = b2"`, the
+#' table names the estimates only when they are tested with `hypotheses()`,
+#' which keeps them.
 #' Comparisons are in parentheses after the variable when the table has
 #' several variables (e.g., "Treatment (1 \eqn{-}{-} 0)"). Variables in `by`
 #' or `datagrid()` get heading rows, except that slopes of a single variable
@@ -45,10 +53,10 @@
 #' the estimates were averaged over, the values at which other predictors were
 #' held, and whether standard errors are robust. Cohen's *d* is added only for
 #' differences between levels of categorical variables, unless
-#' `effect_size = TRUE` or `sd` is given. Predictions, hypothesis tests,
-#' ratios, elasticities, transformed estimates, estimates for each outcome
-#' category (e.g., ordinal models), equivalence tests, and the intervals of
-#' `inferences()` are not supported. Models with variable names that are not
+#' `effect_size = TRUE` or `sd` is given. Ratios, elasticities, transformed
+#' estimates, estimates for each outcome category (e.g., ordinal models),
+#' joint tests, equivalence tests, and the intervals of `inferences()` are not
+#' supported. Models with variable names that are not
 #' syntactic (e.g., `` `Partner Status` ``) give an error, because
 #' marginaleffects computes wrong standard errors for them.
 #'
@@ -114,9 +122,8 @@
 #'   `apa_means()`), [modelbased::estimate_contrasts()] (for
 #'   `apa_contrasts()`), or [modelbased::estimate_slopes()] (for
 #'   `apa_slopes()`). `apa_means()` and `apa_contrasts()` also take
-#'   `emmGrid` objects from the emmeans package, and `apa_contrasts()` and
-#'   `apa_slopes()` take `comparisons` and `slopes` objects from the
-#'   marginaleffects package (see Details).
+#'   `emmGrid` objects from the emmeans package, and all three take the output
+#'   of the marginaleffects package (see Details).
 #' @param by variables whose levels (or values) the estimates are computed at
 #'   (e.g., `by = Species`, `by = c(am, cyl)`, `by = "hp=[sd]"`, or
 #'   `by = list(hp = "[sd]")`). Variable
@@ -215,6 +222,11 @@
 #'   fit <- glm(am ~ wt + vs, family = binomial, data = mtcars)
 #'   apa_slopes(marginaleffects::avg_slopes(fit))
 #'   apa_contrasts(marginaleffects::avg_comparisons(fit, variables = "vs"))
+#'
+#'   # Predictions, and tests of the differences between them
+#'   predictions <- marginaleffects::avg_predictions(fit, by = "vs")
+#'   apa_means(predictions)
+#'   apa_contrasts(marginaleffects::hypotheses(predictions, ~pairwise))
 #' }
 apa_means <- function(
   fit,
@@ -351,7 +363,7 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
     values[[arg]] <- modelbased_spec_strings(values[[arg]])
   }
   if (!is.null(values$by)) {
-    values$by <- modelbased_numeric_by(data, values$by)
+    values$by <- modelbased_numeric_by(data, values$by, factors = model_factors(x))
   }
   # marginaleffects computes wrong standard errors (0 or NA) when variable
   # names are not syntactic (e.g., `Partner Status`), so the model is refit
@@ -637,9 +649,10 @@ modelbased_estimates <- function(x, fun, ..., call = rlang::caller_env()) {
 
 #' Set numeric variables named in by without values (e.g., "x") to their
 #' mean and 1 SD above and below it ("x=[sd]")
+#' @param factors numeric variables that the model treats as factors
 #' @keywords internal
 #' @noRd
-modelbased_numeric_by <- function(data, by) {
+modelbased_numeric_by <- function(data, by, factors = character(0)) {
   if (is.null(data) || !is.character(by)) {
     return(by)
   }
@@ -647,6 +660,7 @@ modelbased_numeric_by <- function(data, by) {
     by,
     \(v) {
       v %in% colnames(data) &&
+        !(v %in% factors) &&
         is.numeric(data[[v]]) &&
         length(unique(stats::na.omit(data[[v]]))) > 2
     },
@@ -654,6 +668,18 @@ modelbased_numeric_by <- function(data, by) {
   )
   by[continuous] <- paste0(by[continuous], "=[sd]")
   by
+}
+
+#' Variables that the model's formula makes factors (e.g., `factor(cyl)`)
+#' @keywords internal
+#' @noRd
+model_factors <- function(model) {
+  terms <- tryCatch(insight::find_terms(model, flatten = TRUE), error = function(e) NULL)
+  pattern <- "^(base::)?(as\\.)?(factor|ordered)\\("
+  terms <- terms[grepl(pattern, terms)]
+  unique(unlist(lapply(terms, \(term) {
+    tryCatch(all.vars(str2lang(term)), error = function(e) NULL)
+  })))
 }
 
 # Shortcut labels ----
@@ -958,6 +984,9 @@ modelbased_table <- function(
     est@header <- estimate_header[["header"]]
     est@latex <- estimate_header[["latex"]]
     abbreviation <- estimate_header[["abbreviation"]]
+    if (!is.null(me) && coef_col == "Mean") {
+      abbreviation <- "predicted mean"
+    }
     est@abbreviation <- if (is.na(abbreviation)) character(0) else abbreviation
     cf$Estimate <- est
   }
@@ -965,7 +994,8 @@ modelbased_table <- function(
   # Probabilities and differences between them have no leading zero
   probability <- (isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli)) &&
     !identical(a$predict, "link") &&
-    kind != "slopes"
+    kind != "slopes" &&
+    !isTRUE(me$unbounded)
   if (probability) {
     bounded <- \(x, accuracy = the$accuracy, ...) {
       align_chr(x, accuracy = accuracy, trim_leading_zeros = TRUE, format_integers = TRUE)
@@ -1107,7 +1137,11 @@ modelbased_table <- function(
   record$table <- "modelbased"
   if (!is.null(me)) {
     me$focal <- if (length(focal) > 0) label(focal)
-    me$terms <- label(me$contrasts$terms)
+    me$n <- nrow(d)
+    me$variables <- if (length(me$variables) > 0) label(me$variables)
+    me$compared <- if (length(me$rows$compared) > 0) label(me$rows$compared)
+    me$cases$counterfactual <- if (length(me$cases$counterfactual) > 0) label(me$cases$counterfactual)
+    me$terms <- if (length(me$contrasts$terms) > 0) label(me$contrasts$terms)
     me$held <- stats::setNames(
       vapply(me$held, modelbased_values, character(1)),
       label(names(me$held))
