@@ -208,6 +208,13 @@ mediate_note_sentences <- function(fit, conditions = "average") {
     ", comparing ", name(fit$treat), " = ", value(fit$treat.value),
     " with ", value(fit$control.value), "."
   )
+  # Effects at given values of the covariates (moderated mediation)
+  if (length(fit$covariates) > 0) {
+    at <- purrr::imap_chr(fit$covariates, \(v, k) {
+      paste0(name(k), " = ", value(if (is.factor(v)) as.character(v) else v))
+    })
+    sentences <- c(sentences, paste0("Effects are for cases with ", and_list(unname(at)), "."))
+  }
   sentences <- c(
     sentences,
     "The indirect effect is the average causal mediation effect (ACME), and the direct effect is the average direct effect (ADE)."

@@ -568,18 +568,7 @@ fit_note_sentences <- function(record) {
     )
   }
   # Models that were refit for the tests and information criteria
-  if (length(record$refit) > 0) {
-    has_test <- "Chi2" %in% record$refit
-    has_criteria <- length(setdiff(record$refit, "Chi2")) > 0
-    what <- c(if (has_test) "likelihood ratio tests", if (has_criteria) "information criteria")
-    sentences <- c(
-      sentences,
-      paste0(
-        toupper(substring(what[1], 1, 1)), substring(and_list(what), 2),
-        " are from the models refit by maximum likelihood."
-      )
-    )
-  }
+  sentences <- c(sentences, refit_sentence(record$refit))
   # Stars on the tests of comparisons of models
   c(sentences, probability_note_sentences(starred = isTRUE(record$starred)))
 }

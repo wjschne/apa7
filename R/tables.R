@@ -2364,7 +2364,10 @@ apa_parameters.list <- function(
   }
 
   record <- merge_parameters_note_records(
-    purrr::map(model_tables, \(x) attr(x, "apa_note", exact = TRUE)),
+    label_prior_sentences(
+      purrr::map(model_tables, \(x) attr(x, "apa_note", exact = TRUE)),
+      names(fit)
+    ),
     performance = if (show_performance) performance_parameters,
     performance_starred = show_performance && any(starred %in% performance_parameters),
     column_formats = note_formats
@@ -2383,6 +2386,9 @@ apa_parameters.list <- function(
       )
     )
     record$performance_starred <- TRUE
+  }
+  if (show_performance) {
+    record$refit <- list_refit(fit, comparison, changes)
   }
   attr(d_fit, "apa_note") <- record
   # bind_rows() keeps the first model's values, which are not the list's (RET-3)
@@ -2991,10 +2997,17 @@ apa_performance_comparison <- function(
       mixed_comparison_fits(models)
     }
     refit <- !is.null(fits) && !identical(unname(fits), unname(models))
-    cp <- muffle_backtick_warning(performance::compare_performance(
-      ...,
-      metrics = if (is_cox) c("AIC", "AICc", "BIC", "R2") else "all"
-    )) |>
+    cp <- if (any(purrr::map_lgl(models, bayes_is_multivariate))) {
+      # (With an R2 for each outcome, these models have no R2 to compare)
+      dplyr::bind_rows(purrr::map(models, \(m) bayes_multivariate_fit(m)[c("ELPD", "LOOIC")])) |>
+        tibble::add_column(Name = paste("Model", seq_along(models)), Model = "brmsfit", .before = 1)
+    } else {
+      muffle_backtick_warning(performance::compare_performance(
+        ...,
+        metrics = if (is_cox) c("AIC", "AICc", "BIC", "R2") else "all"
+      ))
+    }
+    cp <- cp |>
       tibble::as_tibble() |>
       correct_criteria(models, fits)
     # Multinomial models report McFadden's R2 as R2, and beta regression
@@ -4235,7 +4248,7 @@ mixed_effect_sections <- function(
 #'   (e.g., "*r* (Constant, Days)").
 #' @returns tibble with `Parameter` and `Coefficient` (formatted), with
 #'   `CI_low` and `CI_high` on the same scale when `d_r` has them (e.g.,
-#'   credible intervals of Bayesian models; covariances get none), and a
+#'   credible intervals of Bayesian models; covariances only from draws), and a
 #'   `kinds` attribute: the kinds of statistics in the rows (`"spread"` for
 #'   SDs or variances, `"association"` for correlations or covariances)
 #' @keywords internal
@@ -4268,7 +4281,12 @@ random_effect_rows <- function(d_r, formatter, accuracy, scale = "sd", symbols_i
           k <- which(!is_cor & group == group[i] & inner == term)
           if (length(k) == 0) NA_real_ else value[k[1]]
         }
-        out_value[i] <- value[i] * sd_of(parts[1]) * sd_of(parts[2])
+        # (Bayesian models have the covariance's own median)
+        out_value[i] <- if (is.null(d_r[["Covariance"]])) {
+          value[i] * sd_of(parts[1]) * sd_of(parts[2])
+        } else {
+          d_r[["Covariance"]][i]
+        }
       } else {
         out_value[i] <- value[i]^2
       }
@@ -4277,14 +4295,14 @@ random_effect_rows <- function(d_r, formatter, accuracy, scale = "sd", symbols_i
 
   # Interval limits on the same scale. Squaring keeps the limits of an SD's
   # interval (SDs are positive), but a covariance's limits cannot be found
-  # from those of the correlation and SDs.
+  # from those of the correlation and SDs, only from posterior draws.
   has_ci <- all(c("CI_low", "CI_high") %in% colnames(d_r))
   if (has_ci) {
     ci_low <- d_r$CI_low
     ci_high <- d_r$CI_high
     if (scale == "variance") {
-      ci_low <- ifelse(is_cor, NA_real_, ci_low^2)
-      ci_high <- ifelse(is_cor, NA_real_, ci_high^2)
+      ci_low <- ifelse(is_cor, d_r[["Covariance_low"]] %||% NA_real_, ci_low^2)
+      ci_high <- ifelse(is_cor, d_r[["Covariance_high"]] %||% NA_real_, ci_high^2)
     }
   }
 

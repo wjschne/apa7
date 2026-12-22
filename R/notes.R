@@ -839,6 +839,34 @@ threshold_sentence <- function(link) {
   )
 }
 
+#' Which statistics are from models refit by maximum likelihood
+#'
+#' @param refit `"Chi2"` for the likelihood ratio tests, `"Chi2_first"` if only
+#'   the first model's test (against its null model) is from refits, and the
+#'   names of the information criteria
+#' @keywords internal
+#' @noRd
+refit_sentence <- function(refit) {
+  what <- c(
+    if ("Chi2" %in% refit) {
+      "likelihood ratio tests"
+    } else if ("Chi2_first" %in% refit) {
+      "likelihood ratio tests of the first model"
+    },
+    if (any(c("AIC", "AICc", "BIC") %in% refit)) "information criteria"
+  )
+  if (length(what) == 0) {
+    return(NULL)
+  }
+  if (identical(refit, "Chi2_first")) {
+    return("The likelihood ratio test of the first model is from the models refit by maximum likelihood.")
+  }
+  paste0(
+    toupper(substring(what[1], 1, 1)), substring(and_list(what), 2),
+    " are from the models refit by maximum likelihood."
+  )
+}
+
 #' @keywords internal
 #' @noRd
 parameters_note_sentences <- function(record) {
@@ -915,6 +943,9 @@ parameters_note_sentences <- function(record) {
       "Dispersion coefficients are on the log scale."
     )
   }
+
+  # Models of a list that were refit for the tests and information criteria
+  sentences <- c(sentences, refit_sentence(record$refit))
 
   # Abbreviations, in column order
   sentences <- c(sentences, abbreviation_sentence(record$abbreviations))

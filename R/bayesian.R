@@ -19,13 +19,18 @@
 #' `"Exp_CI"` for their credible intervals. Since exponentiating is monotonic,
 #' these are the medians and limits of the exponentiated posterior.
 #'
+#' Ordinal models (`rstanarm::stan_polr()` and `brms::cumulative()`) show their
+#' thresholds after the predictors, without *pd* or odds ratios. If a `brms`
+#' model has predictors of other parameters (e.g., of `sigma`), the note says
+#' that their coefficients are not shown.
+#'
 #' For Bayesian mixed models (e.g., `rstanarm::stan_lmer()`, or `brms` models
 #' with group-level terms), the random effects are shown below the fixed
 #' effects as for `lme4` models (`random`, `effect_headings`, and
 #' `random_scale`), with the posterior median and credible interval of each
 #' standard deviation and correlation (and of the residual standard deviation
-#' of linear models). With `random_scale = "variance"`, variances keep their
-#' intervals (squared limits), but covariances have none. The convergence
+#' of linear models), or, with `random_scale = "variance"`, of each variance
+#' and covariance. The convergence
 #' check covers the random effects too, and *N* gives the number of clusters.
 #' @references
 #' Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models
@@ -156,6 +161,9 @@ apa_performance.brmsfit <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "brmsfit")
+  if (bayes_is_multivariate(fit)) {
+    return(bayes_multivariate_performance(fit, metrics, column_formats))
+  }
   muffle_backtick_warning(suppressMessages(
     performance_table(fit, metrics = metrics, column_formats = column_formats)
   ))
@@ -186,8 +194,12 @@ bayes_parameters <- function(
   }
   names(predictor_parameters) <- NULL
   tests <- c("pd", if ("ROPE_Percentage" %in% predictor_parameters) "rope")
+  # parameters stops with an error for the priors of negative binomial models,
+  # and gives a prior on R2 as if it were a coefficient
+  own_priors <- inherits(fit, "stanreg") && bayes_needs_own_priors(fit)
   d_b <- muffle_backtick_warning(suppressMessages(parameters::model_parameters(
     fit,
+    priors = inherits(fit, "stanreg") && !own_priors,
     centrality = "median",
     ci_method = "eti",
     test = tests,
@@ -197,11 +209,23 @@ bayes_parameters <- function(
     ...
   ))) |>
     tibble::as_tibble()
+  d_b <- d_b[!bayes_is_auxiliary(fit, d_b$Parameter), , drop = FALSE]
+  if (own_priors) {
+    d_b <- bayes_stanreg_priors(fit, d_b)
+  }
+  is_threshold <- bayes_is_threshold(fit, d_b$Parameter)
   d_b$Parameter <- bayes_parameter_names(fit, d_b$Parameter)
   # parameters gives the priors of rstanarm models but not of brms models
   if (inherits(fit, "brmsfit") && !"Prior_Distribution" %in% colnames(d_b)) {
     d_b <- bayes_brms_priors(fit, d_b)
   }
+  # Predictors first, then thresholds, whose signs are not of interest
+  d_b$pd[is_threshold] <- NA
+  if ("ROPE_Percentage" %in% colnames(d_b)) {
+    d_b$ROPE_Percentage[is_threshold] <- NA
+  }
+  d_b <- d_b[order(is_threshold), , drop = FALSE]
+  is_threshold <- sort(is_threshold)
   ci <- if ("CI" %in% colnames(d_b)) d_b$CI[1] else 0.95
 
   # Intervals are credible intervals
@@ -211,13 +235,20 @@ bayes_parameters <- function(
 
   # Exponentiated medians and interval limits are the medians and limits of
   # the exponentiated posterior, because exp() is monotonic
-  link <- tryCatch(stats::family(fit)$link, error = function(e) NULL)
+  link <- bayes_family(fit)$link
   if (is.null(exponentiate)) {
     exponentiate <- length(link) == 1 && link %in% c("logit", "log")
   }
   if (isTRUE(exponentiate)) {
     d_b <- bayes_exp_columns(d_b, predictor_parameters)
-    column_formats <- label_exp_columns(column_formats, exp_coefficient_label(fit))
+    exp_columns <- intersect(c("Exp_Coefficient", "Exp_CI_low", "Exp_CI_high"), colnames(d_b))
+    d_b[is_threshold, exp_columns] <- NA
+    exp_label <- if (any(is_threshold) && identical(link, "logit")) {
+      c(header = "*OR*", latex = "$OR$", abbreviation = "cumulative odds ratio")
+    } else {
+      exp_coefficient_label(fit, bayes_family(fit))
+    }
+    column_formats <- label_exp_columns(column_formats, exp_label)
     column_formats$Exp_CI@header <- sub("% CI for", "% CrI for", column_formats$Exp_CI@header, fixed = TRUE)
     column_formats$Exp_CI@latex <- sub("% CI for", "% CrI for", column_formats$Exp_CI@latex, fixed = TRUE)
     column_formats$Exp_CI@abbreviation <- c(CrI = "credible interval")
@@ -276,6 +307,7 @@ bayes_parameters <- function(
         random_shown = is_mixed && random,
         call = call
       ),
+      thresholds = if (any(is_threshold)) link,
       random_abbreviations = random_abbreviations
     )
   )
@@ -304,18 +336,37 @@ bayes_parameter_names <- function(fit, raw) {
     return(ifelse(is.na(out), raw, out))
   }
   out <- sub("^b_", "", raw)
+  # Thresholds of ordinal models (e.g., "Intercept[1]") are named by the
+  # levels they separate, as in the tables of other ordinal models
+  k <- as.integer(stringr::str_match(out, "^Intercept\\[(\\d+)\\]$")[, 2])
+  if (any(!is.na(k))) {
+    y <- tryCatch(insight::get_response(fit, verbose = FALSE), error = function(e) NULL)
+    levels <- if (is.factor(y)) levels(y) else as.character(seq_len(max(k, na.rm = TRUE) + 1))
+    out <- ifelse(is.na(k) | k >= length(levels), out, paste0(levels[k], "|", levels[k + 1]))
+  }
   out[out == "Intercept"] <- "(Intercept)"
   # Factor levels, from the data
   data <- tryCatch(insight::get_data(fit, verbose = FALSE), error = function(e) NULL)
-  for (v in colnames(data)) {
-    if (is.factor(data[[v]]) || is.character(data[[v]])) {
-      levels <- unique(as.character(data[[v]]))
-      # brms drops characters that Stan names cannot have
-      clean <- gsub("[^A-Za-z0-9_.]", "", levels)
-      k <- match(out, paste0(v, clean))
-      out[!is.na(k)] <- paste0(v, " [", levels[k[!is.na(k)]], "]")
+  label_levels <- function(x) {
+    for (v in colnames(data)) {
+      if (is.factor(data[[v]]) || is.character(data[[v]])) {
+        levels <- unique(as.character(data[[v]]))
+        # brms drops characters that Stan names cannot have
+        clean <- gsub("[^A-Za-z0-9_.]", "", levels)
+        k <- match(x, paste0(v, clean))
+        x[!is.na(k)] <- paste0(v, " [", levels[k[!is.na(k)]], "]")
+      }
     }
+    x
   }
+  # The terms of an interaction are named separately, and joined as
+  # parameters joins them
+  is_interaction <- grepl(":", out, fixed = TRUE) & !grepl("|", out, fixed = TRUE)
+  out[!is_interaction] <- label_levels(out[!is_interaction])
+  out[is_interaction] <- purrr::map_chr(
+    strsplit(out[is_interaction], ":", fixed = TRUE),
+    \(x) paste(label_levels(x), collapse = " \u00D7 ")
+  )
   out
 }
 
@@ -387,8 +438,8 @@ bayes_random_draws <- function(fit) {
   draws <- as.data.frame(fit)
   is_brms <- inherits(fit, "brmsfit")
   intercept <- \(x) ifelse(x %in% c("(Intercept)", "Intercept"), "Intercept", x)
-  entry <- function(x, label, type, terms, variable) {
-    structure(x, label = label, type = type, terms = terms, variable = variable)
+  entry <- function(x, label, type, terms, variable, covariance = NULL) {
+    structure(x, label = label, type = type, terms = terms, variable = variable, covariance = covariance)
   }
   clusters <- bayes_clusters(fit)
   out <- list()
@@ -406,7 +457,10 @@ bayes_random_draws <- function(fit) {
       for (ij in pairs) {
         v <- paste0("cor_", g, "__", terms[ij[1]], "__", terms[ij[2]])
         if (v %in% colnames(draws)) {
-          out[[length(out) + 1]] <- entry(draws[[v]], label, "Cor", intercept(terms[ij]), v)
+          covariance <- draws[[v]] *
+            draws[[paste0("sd_", g, "__", terms[ij[1]])]] *
+            draws[[paste0("sd_", g, "__", terms[ij[2]])]]
+          out[[length(out) + 1]] <- entry(draws[[v]], label, "Cor", intercept(terms[ij]), v, covariance)
         }
       }
     } else {
@@ -429,7 +483,7 @@ bayes_random_draws <- function(fit) {
         b <- terms[ij[2]]
         s <- sigma(b, a)
         if (!is.null(s) && !is.null(sds[[a]]) && !is.null(sds[[b]])) {
-          out[[length(out) + 1]] <- entry(s$x / (sds[[a]] * sds[[b]]), label, "Cor", intercept(terms[ij]), s$variable)
+          out[[length(out) + 1]] <- entry(s$x / (sds[[a]] * sds[[b]]), label, "Cor", intercept(terms[ij]), s$variable, s$x)
         }
       }
     }
@@ -457,13 +511,25 @@ bayes_random_effects <- function(fit, ci = 0.95) {
         paste0("Cor (", paste(terms, collapse = "~"), ")")
       },
       Group = attr(x, "label"),
+      # Covariances, for tables of variances
+      covariance = list(attr(x, "covariance")),
       Coefficient = stats::median(as.numeric(x)),
       CI_low = interval$CI_low,
       CI_high = interval$CI_high,
       .variable = attr(x, "variable")
     )
   })
-  dplyr::bind_rows(rows)
+  d_r <- dplyr::bind_rows(rows)
+  if (nrow(d_r) > 0) {
+    # Medians and intervals of the draws, because they are not the products of
+    # those of the correlations and SDs
+    summarize <- \(f) purrr::map_dbl(d_r$covariance, \(x) if (is.null(x)) NA_real_ else f(x))
+    d_r$Covariance <- summarize(stats::median)
+    d_r$Covariance_low <- summarize(\(x) bayestestR::eti(x, ci = ci)$CI_low)
+    d_r$Covariance_high <- summarize(\(x) bayestestR::eti(x, ci = ci)$CI_high)
+    d_r$covariance <- NULL
+  }
+  d_r
 }
 
 #' R-hat and tail ESS of the random-effect parameters, named by cluster
@@ -508,13 +574,26 @@ bayes_package <- function(fit) {
 #' @keywords internal
 #' @noRd
 bayes_model_kind <- function(fit) {
+  if (bayes_is_multivariate(fit)) {
+    return("multivariate regression")
+  }
   info <- tryCatch(insight::model_info(fit, verbose = FALSE), error = function(e) NULL)
-  family <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
+  family <- bayes_family(fit)$family
+  link <- bayes_family(fit)$link
   if (isTRUE(info$is_linear)) {
     "linear regression"
-  } else if (isTRUE(info$is_logit) || isTRUE(info$is_binomial)) {
-    "logistic regression"
-  } else if (isTRUE(info$is_negbin)) {
+  } else if (isTRUE(info$is_beta)) {
+    "beta regression"
+  } else if (isTRUE(info$is_binomial) || isTRUE(info$is_ordinal)) {
+    ordinal <- isTRUE(info$is_ordinal)
+    if (length(link) != 1 || link == "logit") {
+      paste0(if (ordinal) "ordinal ", "logistic regression")
+    } else if (link == "probit") {
+      paste0(if (ordinal) "ordinal ", "probit regression")
+    } else {
+      paste0(if (ordinal) "ordinal" else "binomial", " regression with a ", link_name(link), " link")
+    }
+  } else if (isTRUE(info$is_negbin) || (length(family) == 1 && grepl("neg_?binom", family))) {
     "negative binomial regression"
   } else if (isTRUE(info$is_poisson)) {
     "Poisson regression"
@@ -561,13 +640,13 @@ bayes_note_sentences <- function(
 
   # Priors of the coefficients (not of the random effects)
   fixed <- if (".formatted" %in% colnames(d_b)) d_b[is.na(d_b$.formatted), ] else d_b
-  prior <- bayes_prior_sentence(fixed)
+  prior <- c(bayes_r2_prior_sentence(fit), bayes_prior_sentence(fixed))
   if (!is.null(prior)) {
     sentences <- c(sentences, prior)
   }
 
   # Link scale
-  link <- tryCatch(stats::family(fit)$link, error = function(e) NULL)
+  link <- bayes_family(fit)$link
   if (length(link) == 1 && !identical(link, "identity")) {
     sentences <- c(sentences, paste0(
       "Coefficients are on the ", link_name(link), " scale",
@@ -585,7 +664,8 @@ bayes_note_sentences <- function(
       cite("makowskiIndicesEffectExistence2019"),
       "."
     ),
-    bayes_convergence_sentence(d_b, call = call)
+    bayes_convergence_sentence(d_b, call = call),
+    bayes_omitted_sentence(fit)
   )
 
   if (isTRUE(insight::is_mixed_model(fit)) && !random_shown) {
@@ -598,6 +678,13 @@ bayes_note_sentences <- function(
 #' @keywords internal
 #' @noRd
 bayes_prior_sentence <- function(d_b) {
+  # Priors that are not known are left out
+  if ("Prior_known" %in% colnames(d_b)) {
+    d_b <- d_b[d_b$Prior_known %in% TRUE, , drop = FALSE]
+  }
+  if (nrow(d_b) == 0) {
+    return(NULL)
+  }
   needed <- c("Prior_Distribution", "Prior_Location", "Prior_Scale")
   if (!all(needed %in% colnames(d_b))) {
     return(NULL)
@@ -664,6 +751,9 @@ bayes_brms_priors <- function(fit, d_b) {
   priors$Parameter <- bayes_parameter_names(fit, priors$Parameter)
   flat <- priors$Prior_Distribution %in% "uniform" & is.na(priors$Prior_Location)
   priors$Prior_Distribution[flat] <- NA
+  # Each threshold has a row for every row of its class of priors
+  priors <- priors[order(is.na(priors$Prior_Distribution)), , drop = FALSE]
+  priors <- priors[!duplicated(priors$Parameter), , drop = FALSE]
   keep <- intersect(
     c("Parameter", "Prior_Distribution", "Prior_Location", "Prior_Scale", "Prior_df"),
     colnames(priors)
@@ -738,4 +828,228 @@ bayes_elpd_differences <- function(models, call = rlang::caller_env()) {
   )
   out$ELPD_diff_SE[out$ELPD_diff == 0] <- NA_real_
   out
+}
+
+# Kinds of models that need their own handling ----
+
+#' The family of a Bayesian model
+#'
+#' The family of `rstanarm::stan_polr()` models is only the name of the
+#' distribution of the latent variable.
+#' @returns list with `family` and `link` (`NULL` if unknown)
+#' @keywords internal
+#' @noRd
+bayes_family <- function(fit) {
+  family <- tryCatch(stats::family(fit), error = function(e) NULL)
+  if (is.character(family) && length(family) == 1) {
+    link <- if (family == "logistic") "logit" else family
+    return(list(family = "cumulative", link = link))
+  }
+  if (is.list(family) && is.character(family$family)) {
+    return(list(family = family$family, link = family$link))
+  }
+  list(family = NULL, link = NULL)
+}
+
+#' @keywords internal
+#' @noRd
+bayes_is_multivariate <- function(fit) {
+  inherits(fit, "brmsfit") && inherits(fit$formula, "mvbrmsformula")
+}
+
+#' Rows that are not coefficients: predictions, dispersions, and the
+#' parameters of a prior on R2 (rstanarm)
+#' @keywords internal
+#' @noRd
+bayes_is_auxiliary <- function(fit, raw) {
+  if (!inherits(fit, "stanreg")) {
+    return(rep(FALSE, length(raw)))
+  }
+  coefficients <- names(stats::coef(fit))
+  is.na(raw) | (
+    !raw %in% coefficients &
+      grepl("^(mean_PPD.*|log-fit_ratio|R2|reciprocal_dispersion|log-posterior)$", raw)
+  )
+}
+
+#' Rows that are the thresholds of an ordinal model
+#' @keywords internal
+#' @noRd
+bayes_is_threshold <- function(fit, raw) {
+  if (inherits(fit, "brmsfit")) {
+    return(grepl("^b_Intercept\\[.*\\]$", raw))
+  }
+  if (inherits(fit, "polr")) raw %in% names(fit$zeta) else rep(FALSE, length(raw))
+}
+
+#' Must the priors come from rstanarm::prior_summary()?
+#' @keywords internal
+#' @noRd
+bayes_needs_own_priors <- function(fit) {
+  has_r2 <- identical(rstanarm::prior_summary(fit)$prior$dist, "R2")
+  has_r2 || inherits(fit, "polr") || grepl("neg_?binom", paste(bayes_family(fit)$family, collapse = ""))
+}
+
+#' Add the priors of an rstanarm model, as parameters names them
+#' @keywords internal
+#' @noRd
+bayes_stanreg_priors <- function(fit, d_b) {
+  priors <- rstanarm::prior_summary(fit)
+  terms <- names(if (is.null(fit$glmod)) stats::coef(fit) else rstanarm::fixef(fit))
+  slopes <- setdiff(terms, "(Intercept)")
+  one <- function(prior, terms) {
+    n <- length(terms)
+    if (n == 0 || is.null(prior) || identical(prior$dist, "R2")) {
+      return(NULL)
+    }
+    # A flat prior has no distribution
+    value <- \(x) rep_len(as.numeric(x %||% NA_real_), n)
+    tibble::tibble(
+      Parameter = terms,
+      Prior_Distribution = rep_len(as.character(prior$dist %||% NA), n),
+      Prior_Location = value(prior$location),
+      Prior_Scale = value(prior$adjusted_scale %||% prior$scale),
+      Prior_df = value(prior$df),
+      Prior_known = TRUE
+    )
+  }
+  table <- dplyr::bind_rows(
+    one(priors$prior_intercept, intersect("(Intercept)", terms)),
+    one(priors$prior, slopes)
+  )
+  if (nrow(table) == 0) {
+    d_b$Prior_known <- FALSE
+    return(d_b)
+  }
+  dplyr::left_join(d_b, table, by = "Parameter")
+}
+
+#' Sentence on a prior on R2, which is a prior on all the coefficients
+#' @keywords internal
+#' @noRd
+bayes_r2_prior_sentence <- function(fit) {
+  if (!inherits(fit, "stanreg")) {
+    return(NULL)
+  }
+  prior <- tryCatch(rstanarm::prior_summary(fit)$prior, error = function(e) NULL)
+  if (!identical(prior$dist, "R2")) {
+    return(NULL)
+  }
+  what <- if (identical(prior$what, "log")) "mean of its logarithm" else prior$what
+  value <- signs::signs(prior$location, accuracy = the$accuracy, trim_leading_zeros = what %in% c("mode", "mean", "median"))
+  paste0(
+    "The prior of the coefficients is a beta prior on *R*^2^ with a ", what, " of ",
+    trimws(value), "."
+  )
+}
+
+#' Sentence on the predictors of other parameters (brms), which the table
+#' leaves out
+#' @keywords internal
+#' @noRd
+bayes_omitted_sentence <- function(fit) {
+  if (!inherits(fit, "brmsfit")) {
+    return(NULL)
+  }
+  formulas <- if (bayes_is_multivariate(fit)) fit$formula$forms else list(fit$formula)
+  # (Parameters of nonlinear formulas are in the table)
+  parts <- unique(unlist(lapply(formulas, \(f) {
+    if (isTRUE(attr(f$formula, "nl"))) NULL else names(f$pforms)
+  })))
+  if (length(parts) == 0) {
+    return(NULL)
+  }
+  known <- c(
+    sigma = "the residual *SD*",
+    zi = "the zero-inflation probability",
+    hu = "the hurdle probability",
+    phi = "the precision",
+    shape = "the shape parameter",
+    nu = "the degrees of freedom of the *t* distribution",
+    disc = "the discrimination"
+  )
+  names <- ifelse(parts %in% names(known), known[parts], parts)
+  paste0("The model also has predictors of ", and_list(unname(names)), ", whose coefficients are not shown.")
+}
+
+#' Fit statistics of a brms model with several outcomes
+#'
+#' performance::model_performance() stops with an error for these models,
+#' because they have an R2 for each outcome.
+#' @returns one-row tibble: `R2_` columns (one for each outcome), `ELPD`, and
+#'   `LOOIC`
+#' @keywords internal
+#' @noRd
+bayes_multivariate_fit <- function(fit) {
+  rlang::check_installed("loo", reason = "for the ELPD of models with several outcomes.")
+  r2 <- brms::bayes_R2(fit, summary = FALSE)
+  colnames(r2) <- sub("^R2", "R2_", colnames(r2))
+  estimates <- suppressWarnings(loo::loo(fit))$estimates
+  tibble::as_tibble(as.list(apply(r2, 2, stats::median))) |>
+    dplyr::mutate(
+      ELPD = estimates["elpd_loo", "Estimate"],
+      LOOIC = estimates["looic", "Estimate"]
+    )
+}
+
+#' Give each outcome's R2 a column format, and name them in `metrics`
+#' @keywords internal
+#' @noRd
+bayes_multivariate_performance <- function(fit, metrics, column_formats = NULL, call = rlang::caller_env()) {
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  if (any(metrics == "all")) {
+    metrics <- c("R2", "ELPD", "LOOIC")
+  }
+  d <- bayes_multivariate_fit(fit)
+  r2 <- grep("^R2_", colnames(d), value = TRUE)
+  metrics <- unlist(lapply(unname(metrics), \(m) if (m == "R2") r2 else m))
+  unavailable <- setdiff(metrics, colnames(d))
+  if (length(unavailable) > 0) {
+    cli::cli_warn(
+      "Models with several outcomes do not have {.val {unavailable}} in {.fn apa_performance}.",
+      call = call
+    )
+  }
+  out <- format_performance(d, setdiff(metrics, r2), column_formats)
+  shown <- intersect(metrics, colnames(d))
+  columns <- lapply(shown, \(m) {
+    if (m %in% r2) column_formats$R2@formatter(d[[m]]) else out[[column_formats[[m]]@header]]
+  })
+  names(columns) <- vapply(shown, \(m) {
+    if (m %in% r2) {
+      paste0(column_formats$R2@header, " (", variable_name_formatter(sub("^R2_", "", m)), ")")
+    } else {
+      column_formats[[m]]@header
+    }
+  }, character(1))
+  as_apa7_tbl(tibble::as_tibble(columns))
+}
+
+#' Say which model each set of priors is for, when they differ in a list
+#' @param records note records of the models' tables
+#' @param labels names of the models
+#' @keywords internal
+#' @noRd
+label_prior_sentences <- function(records, labels) {
+  is_prior <- \(x) grepl("^(Priors: |The prior of the coefficients is )", x)
+  priors <- lapply(records, \(r) r$model_sentences[is_prior(r$model_sentences)])
+  if (length(unique(priors)) <= 1) {
+    return(records)
+  }
+  labeled <- unlist(Map(\(p, label) {
+    p <- sub("^Priors: ", paste0("Priors of ", label, ": "), p)
+    sub("^The prior of the coefficients is ", paste0("The prior of the coefficients of ", label, " is "), p)
+  }, priors, labels), use.names = FALSE)
+  # Together, where the first model with priors has them
+  first <- which(lengths(priors) > 0)[1]
+  for (i in seq_along(records)) {
+    s <- records[[i]]$model_sentences
+    at <- which(is_prior(s))
+    if (length(at) == 0) next
+    s <- s[-at]
+    records[[i]]$model_sentences <- if (i == first) append(s, labeled, after = at[1] - 1) else s
+  }
+  records
 }

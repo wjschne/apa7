@@ -354,3 +354,35 @@ test_that("BIC of Cox models uses the number of events, as BIC() does", {
     round(c(BIC(c0), BIC(c1)), 2)
   )
 })
+
+test_that("notes of lists say which statistics are from maximum likelihood refits", {
+  refit <- function(...) attr(apa_parameters(list(...)), "apa_note")$refit
+  note <- function(...) apa_note(apa_parameters(list(...)))
+  sentence <- "Likelihood ratio tests and information criteria are from the models refit by maximum likelihood."
+  m0 <- lme4::lmer(Reaction ~ 1 + (1 | Subject), lme4::sleepstudy)
+  m1 <- lme4::lmer(Reaction ~ Days + (1 | Subject), lme4::sleepstudy)
+  expect_match(note(m0, m1), sentence, fixed = TRUE)
+  ml <- lapply(list(m0, m1), lme4::refitML)
+  expect_null(refit(ml[[1]], ml[[2]]))
+  # Without tests, only the information criteria shown
+  expect_equal(
+    attr(apa_parameters(list(m0, m1), performance_layout = "columns", performance_parameters = "AIC"), "apa_note")$refit,
+    "AIC"
+  )
+
+  # REML likelihoods compare models with the same fixed effects, but not the
+  # first model with its null model
+  skip_if_not_installed("nlme")
+  l1 <- nlme::lme(distance ~ age, random = ~ 1 | Subject, data = nlme::Orthodont)
+  l2 <- nlme::lme(distance ~ age, random = ~ age | Subject, data = nlme::Orthodont)
+  expect_equal(refit(l1, l2), "Chi2_first")
+  expect_match(note(l1, l2), "The likelihood ratio test of the first model is from the models refit", fixed = TRUE)
+
+  skip_if_not_installed("metafor")
+  skip_if_not_installed("metadat")
+  d <- metafor::escalc("RR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = metadat::dat.bcg)
+  r <- function(...) metafor::rma(yi, vi, data = d, ...)
+  expect_match(note(r(), r(mods = ~ablat)), sentence, fixed = TRUE)
+  expect_null(refit(r(method = "ML"), r(mods = ~ablat, method = "ML")))
+  expect_null(refit(r(method = "FE"), r(mods = ~ablat, method = "FE")))
+})

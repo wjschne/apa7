@@ -132,3 +132,15 @@ test_that("insight still gets the likelihood of cbind(k, 8 - k) wrong", {
     as.numeric(logLik(fit))
   )))
 })
+
+test_that("parameters still fails for the priors of rstanarm negative binomial models", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  withr::local_package("rstanarm")
+  fit <- suppressMessages(suppressWarnings(
+    stan_glm.nb(carb ~ wt, data = mtcars, chains = 1, iter = 300, refresh = 0, seed = 1)
+  ))
+  # If this fails, the bug is fixed: bayes_needs_own_priors() can leave out
+  # these models
+  expect_error(suppressWarnings(parameters::model_parameters(fit)))
+})

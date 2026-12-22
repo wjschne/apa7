@@ -23,13 +23,25 @@
 
 * `apa_performance_comparison()` compares meta-analyses (metafor) with likelihood ratio tests, as metafor's `anova()` does. The *F* tests it gave before were not valid for these models. Models fit by REML are refit by maximum likelihood when their moderators differ. The table also has *&tau;*^2^, the heterogeneity explained by the moderators, *AIC*, and *BIC*. Lists of meta-analyses in `apa_parameters()` have the same tests, and can include a model without moderators.
 
-* When mixed models and `gls` models fit by REML are refit by maximum likelihood for likelihood ratio tests, *AIC* and *BIC* are now from the refit models too, as in `anova()`, and the note says so. Before, they were from the likelihood at the REML estimates, which differs slightly.
+* When mixed models and `gls` models fit by REML are refit by maximum likelihood for likelihood ratio tests, *AIC* and *BIC* are now from the refit models too, as in `anova()`, and the note says so. Before, they were from the likelihood at the REML estimates, which differs slightly. Notes of lists of models in `apa_parameters()` say so, too.
 
 * *AIC* and *BIC* of a single `gls` model fit by REML are from its restricted likelihood, as in `AIC()` and as for mixed models.
 
 * *BIC* and *AICc* of Cox models use the number of events as the sample size, not the number of cases, as `BIC()` does and as apa7 does for mixed-effects Cox models.
 
 * `str_wrap_equal()` (and `hanging_indent()` with `wrap_equal_width = TRUE`) finds the line breaks that make the lines most equal in width, in as few lines as possible, so some lines break in different places. Short last lines were common before. It also no longer stops with an error for empty text, inserts "NA" in long texts, or breaks web addresses at slashes, and it replaces every line break in the text rather than the first only.
+
+* `apa_htest()` tables of one-sample and paired Bayes factor *t* tests (`BayesFactor::ttestBF()`) measure *&delta;* from the mean under the null hypothesis (`mu`). Before, *&delta;* and its credible interval were measured from 0 whatever mean was tested, so they were wrong unless `mu` was 0. The Bayes factors were correct.
+
+* `apa_htest()` labels inverted Bayes factors (e.g., `1 / ttestBF(x, y)`) BF~01~, and shows the effect's posterior. Before, they were labeled BF~10~, with an effect of 0. A Bayes factor that compares two alternative hypotheses gives an error.
+
+* Tables of Bayesian models have only coefficients and thresholds. Before, `apa_parameters()` repeated the thresholds of `brms` ordinal models, had extra rows for `rstanarm::stan_polr()` and for `rstanarm` models with a prior on *R*^2^, and stopped with an error for `rstanarm::stan_glm.nb()`. Thresholds are named by the levels they separate, follow the predictors, and have no *pd* or odds ratio, as in other ordinal tables.
+
+* Covariances of random effects in Bayesian models (`random_scale = "variance"`) are the medians of their posterior draws, with credible intervals. Before, they were computed from the medians of the correlation and *SD*s, without intervals.
+
+* Notes of Bayesian tables name probit, ordinal, and beta regressions correctly, say which model has which priors in lists of models, and say when a `brms` model has predictors (e.g., of the residual *SD*) that are not shown. `apa_performance()` supports `brms` models with several outcomes, with an *R*^2^ for each.
+
+* Notes of mediation tables give the values of the covariates when effects are for given values (the `covariates` argument of `mediation::mediate()`).
 
 * `p2stars()` and `add_star_column()` give the right stars for *p*-values that are text (e.g., formatted by `apa_p()`). They gave most of them three stars before.
 

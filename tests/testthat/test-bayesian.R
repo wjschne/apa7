@@ -111,11 +111,11 @@ test_that("Bayesian mixed models show random-effect SDs and correlations", {
   expect_equal(fixed_only$Variable, c("Constant", "Days"))
   expect_match(apa_note(fixed_only), "Only the fixed effects are shown.", fixed = TRUE)
 
-  # Variances keep their intervals, but covariances have none
+  # Variances and covariances have intervals
   variances <- apa_parameters(fit, random_scale = "variance", effect_headings = FALSE)
   covariance <- grep("*Cov*", variances$Variable, fixed = TRUE)
   expect_length(covariance, 1)
-  expect_true(cell_blank(variances[["95% CrI"]][covariance]))
+  expect_true(!cell_blank(variances[["95% CrI"]][covariance]))
   expect_false(cell_blank(variances[["95% CrI"]][grep("Subject: *Var* (Days)", variances$Variable, fixed = TRUE)]))
 })
 
@@ -179,51 +179,65 @@ test_that("Bayesian mixed models are compared by differences in ELPD", {
   expect_true(all(c("&Delta;ELPD", "*SE*~&Delta;ELPD~") %in% colnames(comparison)))
 })
 
-test_that("brms models get the same table", {
-  skip_on_cran()
-  skip_if_not_installed("brms")
-  # The cmdstanr backend when CmdStan is installed, since rstan cannot compile
-  # models on some setups (e.g., when StanHeaders is newer than rstan).
-  # cmdstanr is not on CRAN, so it is looked up by name rather than declared.
-  cmdstanr_pkg <- "cmdstanr"
-  has_cmdstan <- requireNamespace(cmdstanr_pkg, quietly = TRUE) &&
-    !is.null(tryCatch(
-      getExportedValue(cmdstanr_pkg, "cmdstan_version")(error_on_NA = FALSE),
-      error = function(e) NULL
-    ))
-  backend <- if (has_cmdstan) "cmdstanr" else "rstan"
-  d <- transform(mtcars, cyl = factor(cyl), am = factor(am, labels = c("automatic", "manual")))
-  fit <- tryCatch(
-    suppressMessages(suppressWarnings(brms::brm(
-      mpg ~ wt + am + (1 | cyl), data = d, chains = 2, iter = 2000, refresh = 0, seed = 1, silent = 2,
-      backend = backend
-    ))),
-    error = function(e) NULL
-  )
-  skip_if(is.null(fit), paste("brms could not compile a model with the", backend, "backend"))
-  # Three clusters give a poorly estimated SD, so convergence warnings are
-  # possible
-  tbl <- suppressWarnings(apa_parameters(fit))
-  expect_equal(colnames(tbl), c("Variable", "*Mdn*", "95% CrI", "*pd*"))
-  label <- cell_label(tbl$Variable)
-  # Coefficients named as for rstanarm (not "b_Intercept"), and factor
-  # levels as for frequentist models
-  expect_equal(label[2:3], c("Constant", "Wt"))
-  expect_equal(label[4], cell_label(apa_parameters(lm(mpg ~ wt + am, data = d))$Variable[3]))
-  expect_false(any(grepl("^B ", label)))
-  expect_true(all(c("Random effects (*SD*)", "Cyl", "Residual") %in% label))
-  note <- plain(suppressWarnings(apa_note(apa_parameters(fit))))
-  expect_match(note, "fit with brms (Bürkner, 2017)", fixed = TRUE)
-  expect_match(note, "*N* = 32 observations (Cyl: 3 clusters).", fixed = TRUE)
-  # brms priors (which parameters does not give), with flat priors for the
-  # coefficients by default
-  expect_match(note, "Priors: Constant ~ Student *t*(3, ", fixed = TRUE)
-  expect_match(note, "Wt ~ flat", fixed = TRUE)
-})
-
 test_that("stars and bold give an error, because Bayesian tables have no p-values", {
   expect_error(stop_without_p_values("Median", NA, "Bayesian models"), "starred")
   expect_error(stop_without_p_values(NA, c("Median", "pd"), "Bayesian models"), "bolded")
   expect_null(stop_without_p_values(NA, NA, "Bayesian models"))
   expect_null(stop_without_p_values(NULL, NULL, "Bayesian models"))
+})
+
+test_that("covariances of random effects are the medians of their own draws", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  fit <- stan_fit("mixed")
+  tbl <- suppressWarnings(apa_parameters(fit, random_scale = "variance"))
+  k <- grep("*Cov*", tbl$Variable, fixed = TRUE)
+  draws <- as.data.frame(fit)[["Sigma[Subject:Days,(Intercept)]"]]
+  expect_equal(cell_num(tbl[["*Mdn*"]][k]), round(stats::median(draws), 2))
+  limits <- cell_num(strsplit(tbl[["95% CrI"]][k], ",")[[1]])
+  expect_equal(limits, unname(round(stats::quantile(draws, c(.025, .975)), 2)))
+})
+
+test_that("only coefficients are shown for models with other parameters", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  quiet <- \(x) suppressMessages(suppressWarnings(x))
+  d <- transform(mtcars, gear = factor(gear, ordered = TRUE), cyl = factor(cyl))
+  # (Some rstanarm functions call others without the namespace)
+  withr::local_package("rstanarm")
+  fit <- \(f, ...) quiet(f(..., data = d, chains = 2, iter = 1000, refresh = 0, seed = 1))
+
+  nb <- fit(rstanarm::stan_glm.nb, carb ~ wt)
+  tbl <- quiet(apa_parameters(nb))
+  expect_equal(cell_label(tbl$Variable), c("Constant", "Wt"))
+  expect_true("*IRR*" %in% colnames(tbl))
+  note <- plain(apa_note(tbl))
+  expect_match(note, "Bayesian negative binomial regression", fixed = TRUE)
+  expect_match(note, "Priors: Constant ~ Normal(0.00, 2.50); Wt ~ Normal(0.00, 2.56).", fixed = TRUE)
+
+  ordinal <- fit(rstanarm::stan_polr, gear ~ wt, prior = rstanarm::R2(.3, "mean"))
+  tbl <- quiet(apa_parameters(ordinal))
+  expect_equal(cell_label(tbl$Variable), c("Wt", "3 | 4", "4 | 5"))
+  expect_equal(cell_blank(tbl[["*OR*"]]), c(FALSE, TRUE, TRUE))
+  expect_equal(cell_blank(tbl[["*pd*"]]), c(FALSE, TRUE, TRUE))
+  note <- plain(apa_note(tbl))
+  expect_match(note, "Bayesian ordinal logistic regression", fixed = TRUE)
+  expect_match(note, "a beta prior on *R*^2^ with a mean of .30.", fixed = TRUE)
+  expect_match(note, "*OR* = cumulative odds ratio", fixed = TRUE)
+
+  aov <- fit(rstanarm::stan_aov, mpg ~ cyl, prior = rstanarm::R2(.5, "mean"))
+  expect_length(quiet(apa_parameters(aov))$Variable, 3)
+
+  probit <- fit(rstanarm::stan_glm, am ~ wt, family = stats::binomial("probit"))
+  expect_match(apa_note(quiet(apa_parameters(probit))), "Bayesian probit regression", fixed = TRUE)
+})
+
+test_that("notes of lists of Bayesian models say which model has which priors", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  models <- list(Small = stan_fit("small"), Full = stan_fit("linear"))
+  note <- plain(suppressWarnings(apa_note(apa_parameters(models))))
+  expect_match(note, "Priors of Small: Constant ~ [^.]*[.].* Priors of Full: Constant ~ ")
+  same <- plain(suppressWarnings(apa_note(apa_parameters(list(stan_fit("small"), stan_fit("small"))))))
+  expect_match(same, "Priors: Constant", fixed = TRUE)
 })

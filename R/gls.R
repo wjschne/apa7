@@ -117,15 +117,7 @@ gls_note_sentences <- function(fit) {
   } else {
     "restricted maximum likelihood (REML)"
   }
-  sentences <- paste0("Estimates are from generalized least squares, fit by ", method, ".")
-  # In a list of models, the tests of the change compare ML refits
-  if (isTRUE(the$in_model_list) && !identical(fit$method, "ML")) {
-    sentences <- c(
-      sentences,
-      "Likelihood ratio tests compare the models refit by maximum likelihood, since REML likelihoods cannot compare different fixed effects."
-    )
-  }
-  sentences
+  paste0("Estimates are from generalized least squares, fit by ", method, ".")
 }
 
 #' The N sentence of a gls table, with the number of clusters of its

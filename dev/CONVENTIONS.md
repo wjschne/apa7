@@ -305,8 +305,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   their first model is tested against a model with no predictors.
 * *Also*: *AIC* where there is no change statistic, or no test. *AIC* and
   *BIC* are those of base R (`AIC()`, `BIC()`) for the models that the test
-  compares: the ML refits when models are refit, as the note of an
-  `apa_performance_comparison()` table says, and with the number of events as
+  compares: the ML refits when models are refit, as the note says
+  (`refit_sentence()`), and with the number of events as
   the sample size for Cox models.
 * The note defines the test (`test_row_definition()`) and explains the stars.
   `apa_performance_comparison()` tables define their test the same way, in

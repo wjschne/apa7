@@ -123,3 +123,13 @@ test_that("the note names bias-corrected and accelerated bootstrap intervals", {
     fixed = TRUE
   )
 })
+
+test_that("the note gives the covariate values of moderated mediation", {
+  skip_if_not_installed("mediation")
+  d <- transform(mtcars, vs = factor(vs, labels = c("V", "straight")))
+  m <- lm(wt ~ am * hp + vs, data = d)
+  y <- lm(mpg ~ am * hp + wt + vs, data = d)
+  set.seed(1)
+  fit <- mediation::mediate(m, y, treat = "am", mediator = "wt", sims = 20, covariates = list(hp = 120, vs = "straight"))
+  expect_match(gsub("\u00A0", " ", apa_note(apa_parameters(fit))), "Effects are for cases with Hp = 120 and Vs = straight.", fixed = TRUE)
+})

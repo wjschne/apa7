@@ -113,9 +113,10 @@ test_that("apa_note describes mixed models", {
   # The models share N, so it is given once
   expect_equal(notes[2], "*N*\u00A0=\u00A0180 observations (Subject: 18 clusters).")
   notes <- notes[-2]
-  expect_match(notes[2], "^[*]SD[*]\u00A0=\u00A0standard deviation; [*]r[*]\u00A0=\u00A0correlation; [*]R[*]\\^2\\^~marginal~\u00A0=\u00A0variance explained by fixed effects [(]Nakagawa & Schielzeth, 2013[)];")
-  expect_match(notes[2], "variance explained by fixed and random effects", fixed = TRUE)
-  expect_equal(notes[3], star_note)
+  expect_match(notes[2], "are from the models refit by maximum likelihood", fixed = TRUE)
+  expect_match(notes[3], "^[*]SD[*]\u00A0=\u00A0standard deviation; [*]r[*]\u00A0=\u00A0correlation; [*]R[*]\\^2\\^~marginal~\u00A0=\u00A0variance explained by fixed effects [(]Nakagawa & Schielzeth, 2013[)];")
+  expect_match(notes[3], "variance explained by fixed and random effects", fixed = TRUE)
+  expect_equal(notes[4], star_note)
 })
 
 test_that("apa_note describes satterthwaite df", {

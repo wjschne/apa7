@@ -90,3 +90,38 @@ test_that("stars and bold give an error, because Bayes factor tables have no p-v
   expect_error(apa_htest(bt, bolded = "BF"), "bolded")
   expect_true("90% CrI" %in% colnames(apa_htest(bt, ci = 0.9)))
 })
+
+test_that("delta is measured from the mean under the null hypothesis", {
+  skip_if_not_installed("BayesFactor")
+  # The posterior of delta, from the noncentral t distribution
+  delta <- function(x, mu, limits = c(-8, 8)) {
+    t <- unname(stats::t.test(x, mu = mu)$statistic)
+    grid <- seq(limits[1], limits[2], length.out = 20000)
+    w <- suppressWarnings(stats::dt(t, length(x) - 1, grid * sqrt(length(x)))) * stats::dcauchy(grid, 0, sqrt(2) / 2)
+    w[!is.finite(w)] <- 0
+    grid[which(cumsum(w) / sum(w) >= .5)[1]]
+  }
+  set.seed(1)
+  tbl <- apa_htest(BayesFactor::ttestBF(sleep$extra, mu = 5))
+  expect_lt(abs(bf_num(tbl[["*&delta;*"]]) - delta(sleep$extra, 5)), .03)
+  expect_match(plain_note(apa_note(tbl)), "difference from the mean under the null hypothesis (5).", fixed = TRUE)
+  one_sided <- apa_htest(BayesFactor::ttestBF(sleep$extra, mu = 5, nullInterval = c(0, Inf)))
+  expect_lt(abs(bf_num(one_sided[["*&delta;*"]]) - delta(sleep$extra, 5, c(0, 8))), .03)
+  expect_no_match(apa_note(apa_htest(BayesFactor::ttestBF(sleep$extra))), "difference from the mean")
+})
+
+test_that("inverted Bayes factors are evidence for the null hypothesis", {
+  skip_if_not_installed("BayesFactor")
+  set.seed(1)
+  bf <- BayesFactor::ttestBF(sleep$extra[1:10], sleep$extra[11:20])
+  tbl <- apa_htest(1 / bf)
+  expect_equal(colnames(tbl), c("Variable", "*&delta;*", "95% CrI", "BF~01~"))
+  expect_equal(bf_num(tbl[["BF~01~"]]), round(1 / BayesFactor::extractBF(bf)$bf, 2))
+  expect_lt(abs(bf_num(tbl[["*&delta;*"]]) - bf_num(apa_htest(bf)[["*&delta;*"]])), .05)
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "(BF~01~) compare the null hypothesis (*&delta;* = 0) with the alternative hypothesis", fixed = TRUE)
+  expect_match(note, "scale 0.71", fixed = TRUE)
+  expect_error(apa_htest(list(bf, 1 / bf)), "different directions")
+  parts <- BayesFactor::ttestBF(sleep$extra, nullInterval = c(0, Inf))
+  expect_error(apa_htest(parts[1] / parts[2]), "null hypothesis")
+})

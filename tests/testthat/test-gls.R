@@ -70,7 +70,7 @@ test_that("lists and comparisons of gls models use likelihood ratio tests of ML 
   # Each model shows its own residual correlation
   expect_length(grep("Residual correlation", tbl$Variable, fixed = TRUE), 2)
   note <- apa_note(tbl)
-  expect_match(note, "compare the models refit by maximum likelihood", fixed = TRUE)
+  expect_match(note, "Likelihood ratio tests and information criteria are from the models refit by maximum likelihood.", fixed = TRUE)
   # The structures are described once
   expect_equal(lengths(regmatches(note, gregexpr("compound-symmetric", note, fixed = TRUE))), 1)
 

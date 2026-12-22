@@ -591,6 +591,53 @@ test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, firs
   )
 }
 
+#' Which statistics of a list of models are from refits by maximum likelihood
+#' (see `refit_sentence()`)
+#' @param comparison the list's `apa_performance_comparison()` table
+#' @param changes the tests from `change_tests()`, or `NULL` if none are shown
+#' @keywords internal
+#' @noRd
+list_refit <- function(models, comparison, changes = NULL) {
+  refit <- attr(comparison, "apa_note", exact = TRUE)$refit
+  if (is.null(changes)) {
+    return(refit)
+  }
+  shown <- !is.na(changes$statistic)
+  # The null model has different fixed effects, so its test always refits
+  # models that were fit by REML
+  first <- shown[1] && fit_by_reml(models[[1]])
+  others <- any(shown[-1]) && list_is_refit(models)
+  c(if (others) "Chi2" else if (first) "Chi2_first", setdiff(refit, "Chi2"))
+}
+
+#' Are models refit for the tests of their changes in fit?
+#' @keywords internal
+#' @noRd
+list_is_refit <- function(models) {
+  models <- unname(models)
+  if (all(purrr::map_lgl(models, \(m) inherits(m, "rma")))) {
+    return(suppressWarnings(meta_comparison_fits(models))$refit)
+  }
+  if (all(purrr::map_lgl(models, \(m) inherits(m, "gls")))) {
+    return(any(purrr::map_lgl(models, fit_by_reml)))
+  }
+  is_reml_list(models) &&
+    !identical(suppressWarnings(mixed_comparison_fits(models)), models)
+}
+
+#' Was a model fit by REML, or another method without a maximum likelihood?
+#' @keywords internal
+#' @noRd
+fit_by_reml <- function(fit) {
+  if (inherits(fit, "rma")) {
+    return(!fit$method %in% c("ML", "FE", "EE", "CE"))
+  }
+  if (inherits(fit, "gls")) {
+    return(identical(fit$method, "REML"))
+  }
+  is_mixed_model(fit) && is_reml(fit)
+}
+
 # Refitting nlme models ----
 
 #' Refit an nlme::lme model by maximum likelihood, optionally with other

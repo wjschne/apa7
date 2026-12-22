@@ -1010,13 +1010,18 @@ too (\code{exponentiate}), labeled as for \code{glm} models (e.g., \emph{OR}); a
 \code{"Exp_CI"} for their credible intervals. Since exponentiating is monotonic,
 these are the medians and limits of the exponentiated posterior.
 
+Ordinal models (\code{rstanarm::stan_polr()} and \code{brms::cumulative()}) show their
+thresholds after the predictors, without \emph{pd} or odds ratios. If a \code{brms}
+model has predictors of other parameters (e.g., of \code{sigma}), the note says
+that their coefficients are not shown.
+
 For Bayesian mixed models (e.g., \code{rstanarm::stan_lmer()}, or \code{brms} models
 with group-level terms), the random effects are shown below the fixed
 effects as for \code{lme4} models (\code{random}, \code{effect_headings}, and
 \code{random_scale}), with the posterior median and credible interval of each
 standard deviation and correlation (and of the residual standard deviation
-of linear models). With \code{random_scale = "variance"}, variances keep their
-intervals (squared limits), but covariances have none. The convergence
+of linear models), or, with \code{random_scale = "variance"}, of each variance
+and covariance. The convergence
 check covers the random effects too, and \emph{N} gives the number of clusters.
 
 For beta regression models (\code{betareg::betareg}), which model outcomes
