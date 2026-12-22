@@ -126,6 +126,7 @@ test_that("pooled models are compared with pooled Wald tests (D1)", {
 })
 
 test_that("terms with spaces are kept (parameters drops them from pooled models)", {
+  skip_on_cran()
   skip_if_not_installed("mice")
   skip_if_not_installed("mitml")
   d <- mice::nhanes2

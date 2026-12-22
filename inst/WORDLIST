@@ -5,6 +5,7 @@ ANCOVA
 APA
 APA's
 Algina
+Apa
 BMJ
 Bassett
 BayesFactor
@@ -57,6 +58,7 @@ ELPD
 Econometrica
 Egger
 Egger's
+Elasticities
 Ellemers
 Erlbaum
 Eurosceptic
@@ -239,6 +241,7 @@ bolds
 brms
 bsicons
 bslib
+callout
 camelCase
 carData
 citeproc
@@ -259,6 +262,7 @@ duvalTrimFillSimple
 easystats
 edf
 effectsize
+elasticities
 emmeans
 estimatr
 estimatr's

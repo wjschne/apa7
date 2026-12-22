@@ -82,6 +82,7 @@ test_that("apa_cor tibble output has one row per variable", {
 # apa_parameters ----
 
 test_that("apa_parameters.lm returns a tibble-like object", {
+  skip_on_cran()
   fit <- lm(mpg ~ cyl + wt, data = mtcars)
   result <- apa_parameters(fit, starred = "t", bolded = "t")
   expect_true(is.data.frame(result))
@@ -111,6 +112,7 @@ test_that("apa_parameters.glm reports odds ratios and z for logistic models", {
 })
 
 test_that("apa_parameters.glm labels exponentiated coefficients by link", {
+  skip_on_cran()
   skip_if_not_installed("MASS")
   pois <- glm(carb ~ wt, data = mtcars, family = poisson)
   expect_true("*IRR*" %in% colnames(apa_parameters(pois)))
@@ -185,6 +187,7 @@ test_that("apa_parameters.list handles lists of glm models", {
 # apa_performance ----
 
 test_that("apa_performance.lm returns a data frame", {
+  skip_on_cran()
   fit <- lm(mpg ~ cyl + wt, data = mtcars)
   result <- apa_performance(fit)
   expect_true(is.data.frame(result))
@@ -1061,6 +1064,7 @@ test_that("random effects can be shown as variances and covariances", {
 })
 
 test_that("variance-scale nlme residual structures are squared or doubled", {
+  skip_on_cran()
   skip_if_not_installed("nlme")
   fit <- nlme::lme(
     distance ~ age + Sex,
@@ -1233,6 +1237,7 @@ test_that("apa_flextable adds the note of a list of models", {
 # apa_performance_comparison notes ----
 
 test_that("comparisons of models have a note record (N, abbreviations, test, stars)", {
+  skip_on_cran()
   m1 <- lm(mpg ~ cyl, data = mtcars)
   m2 <- lm(mpg ~ cyl + wt, data = mtcars)
   tbl <- apa_performance_comparison(m1, m2)

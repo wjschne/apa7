@@ -1194,6 +1194,13 @@ modelbased_table <- function(
   if (kind == "contrasts" && !own_estimate && !is.null(record$p_adjust) && !identical(record$p_adjust, "none")) {
     record$ci_adjust <- contrast_ci_adjustment(d, coef_col, ci, record$p_adjust)
   }
+  # The number of cases (NOTE-6), unless the note says how many were averaged.
+  # emmeans output does not have the model.
+  clustered <- isTRUE(info$is_mixed)
+  counted <- !is.null(me) && me$averaged && identical(me$cases$kind, "sample") && !is.null(me$cases$n)
+  record$n <- if (!is.null(model) && (clustered || !counted)) {
+    tryCatch(model_n_sentence(model, label), error = function(e) NULL)
+  }
   record$trend <- if (is.null(trend)) NULL else label(trend)
   record$moderators <- if (kind == "slopes") label(setdiff(focal, trend)) else NULL
   record$contrast_vars <- if (kind == "contrasts" && is.null(me)) label(contrast_names) else NULL

@@ -1235,7 +1235,7 @@ marginaleffects_method_sentences <- function(record, probability) {
   # Which cases, and at which values
   if (me$averaged) {
     n <- me$cases$n
-    count <- if (is.null(n)) "" else paste0(n, " ")
+    count <- if (is.null(n)) "" else paste0(format(n, big.mark = ","), " ")
     over <- switch(
       me$cases$kind,
       sample = paste0("the ", count, "observations in the sample"),
@@ -1349,7 +1349,7 @@ marginaleffects_vcov_sentence <- function(me) {
     return(paste0("Standard errors are cluster-robust (clustered by ", and_list(me$clusters), ")."))
   }
   if (is.character(vcov) && tolower(vcov[1]) %in% c("satterthwaite", "kenward-roger")) {
-    method <- c(satterthwaite = "Satterthwaite", "kenward-roger" = "Kenward-Roger")[[tolower(vcov[1])]]
+    method <- c(satterthwaite = "Satterthwaite", "kenward-roger" = "Kenward\u2013Roger")[[tolower(vcov[1])]]
     return(paste0("Degrees of freedom are from the ", method, " approximation."))
   }
   describe_vcov(vcov)

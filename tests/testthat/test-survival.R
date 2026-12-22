@@ -32,6 +32,7 @@ test_that("apa_performance() gives Nagelkerke's R2, the concordance, and AIC", {
 })
 
 test_that("nested Cox models are compared with likelihood ratio tests", {
+  skip_on_cran()
   comparison <- apa_performance_comparison(cox1, cox2)
   expect_true(all(c("*&chi;*^2^", "*df*", "*p*") %in% colnames(comparison)))
   lrt <- stats::anova(cox1, cox2)
@@ -100,6 +101,7 @@ test_that("parametric survival models get fit statistics and likelihood ratio te
 })
 
 test_that("log-normal survreg models are compared by their log-likelihoods", {
+  skip_on_cran()
   skip_if_not_installed("survival")
   d <- survival::lung[!is.na(survival::lung$ph.ecog), ]
   m1 <- survival::survreg(survival::Surv(time, status) ~ age, data = d, dist = "lognormal")
@@ -118,6 +120,7 @@ test_that("log-normal survreg models are compared by their log-likelihoods", {
 # Comparison notes of survival models ----
 
 test_that("comparison notes give the cases and events, not nobs()", {
+  skip_on_cran()
   # nobs() of a Cox model is its number of events
   note <- apa_note(apa_performance_comparison(cox1, cox2))
   expect_match(note, "*N*\u00A0=\u00A0432, with 114 events.", fixed = TRUE)
@@ -163,6 +166,7 @@ test_that("the clogit note names the matched sets, observations, and cases", {
 })
 
 test_that("clogit models get fit statistics and likelihood ratio comparisons", {
+  skip_on_cran()
   perf <- apa_performance(clogit2)
   expect_equal(colnames(perf), c("*R*^2^~Nagelkerke~", "*C*", "*AIC*"))
   cmp <- apa_performance_comparison(clogit1, clogit2)

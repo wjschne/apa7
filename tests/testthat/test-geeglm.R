@@ -54,6 +54,7 @@ test_that("the GEE note names the link, correlation, SEs, and clusters", {
 })
 
 test_that("unstructured correlations are shown only on request", {
+  skip_on_cran()
   fit <- geepack::geeglm(resp ~ age, id = id, data = ohio_data(), family = binomial, corstr = "unstructured")
   expect_false(any(grepl("Working correlation", apa_parameters(fit)$Variable)))
   labels <- strip(apa_parameters(fit, correlation_rows = TRUE)$Variable)

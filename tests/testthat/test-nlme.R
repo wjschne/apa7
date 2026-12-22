@@ -49,6 +49,7 @@ test_that("residual correlation structures get rows and a note", {
 })
 
 test_that("variance functions get rows and a note", {
+  skip_on_cran()
   skip_if_not_installed("nlme")
   fit_ident <- nlme::lme(
     distance ~ age + Sex,

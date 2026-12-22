@@ -14,6 +14,7 @@ anova_rm_data <- function() {
 }
 
 test_that("apa_anova makes a source table for aov models", {
+  skip_on_cran()
   fit <- aov(mpg ~ cyl * am, data = d_anova)
   result <- apa_anova(fit)
   expect_s3_class(result, "apa7_tbl")
@@ -141,6 +142,7 @@ test_that("apa_anova names effects of multiple within-subjects strata", {
 })
 
 test_that("apa_anova reports afex models with per-effect error terms", {
+  skip_on_cran()
   skip_if_not_installed("afex")
   data(obk.long, package = "afex")
   fit <- suppressMessages(
@@ -178,6 +180,7 @@ test_that("apa_anova reports afex models with per-effect error terms", {
 })
 
 test_that("apa_parameters returns ANOVA tables for aov models", {
+  skip_on_cran()
   fit <- aov(mpg ~ cyl * am, data = d_anova)
   expect_equal(apa_parameters(fit), apa_anova(fit))
   expect_equal(
@@ -361,6 +364,7 @@ lmer_data <- function() {
 }
 
 test_that("apa_anova() gives F tests of lmer fixed effects with Kenward-Roger df", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("lmerTest")
   skip_if_not_installed("pbkrtest")
@@ -382,6 +386,7 @@ test_that("apa_anova() gives F tests of lmer fixed effects with Kenward-Roger df
 })
 
 test_that("apa_anova() offers Satterthwaite df, other types, and effect sizes from F", {
+  skip_on_cran()
   skip_if_not_installed("lmerTest")
   fit <- lmerTest::lmer(Reaction ~ Days * Group + (Days | Subject), data = lmer_data())
   result <- apa_anova(
@@ -437,6 +442,7 @@ test_that("apa_anova() rejects generalized linear mixed models", {
 })
 
 test_that("apa_anova() notes give N, with clusters for repeated measures (NOTE-6)", {
+  skip_on_cran()
   # Repeated-measures aov: observations and the subjects' stratum
   fit_rm <- aov(yield ~ N + Error(block), data = npk)
   expect_match(
@@ -472,6 +478,7 @@ test_that("apa_anova() notes give N, with clusters for repeated measures (NOTE-6
 })
 
 test_that("Type 3 notes name contrasts that do not sum to zero", {
+  skip_on_cran()
   skip_if_not_installed("car")
   note <- function(fit, ...) apa_note(suppressMessages(apa_anova(fit, ...)))
   d <- transform(mtcars, cyl = factor(cyl), am = factor(am))
@@ -494,6 +501,7 @@ test_that("Type 3 notes name contrasts that do not sum to zero", {
 })
 
 test_that("intervals of non-partial effect sizes are shown only for one-way between-subjects designs", {
+  skip_on_cran()
   columns <- c("F", "p", "Effect_Size", "CI")
   has_ci <- function(tbl) "95% CI" %in% colnames(tbl)
   two_way <- aov(len ~ supp * factor(dose), data = ToothGrowth)

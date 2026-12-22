@@ -218,3 +218,11 @@ test_that("several outcomes each get a heading row, with p-values adjusted withi
   expect_match(apa_note(wil), "*N*\u00A0=\u00A0150.", fixed = TRUE)
   expect_s3_class(apa_flextable(wil), "flextable")
 })
+
+test_that("notes say what paired standardized differences are divided by", {
+  skip_on_cran()
+  note <- \(es) apa_note(apa_pairwise(d_rm, recall ~ condition | id, effect_size = es))
+  expect_match(note("d_av"), "*d*~av~ divides the mean difference by the average of the two conditions' standard deviations (Lakens, 2013).", fixed = TRUE)
+  expect_match(note("d_rm"), "corrected for the correlation between the conditions (Lakens, 2013).", fixed = TRUE)
+  expect_match(note("g_av"), "standard deviations, with a small-sample correction (Lakens, 2013).", fixed = TRUE)
+})

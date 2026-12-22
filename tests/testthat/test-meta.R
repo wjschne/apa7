@@ -204,6 +204,7 @@ test_that("unsupported metafor models give a clear error", {
 meta_cells <- function(x) gsub("[^0-9.<\u2212]", "", x)
 
 test_that("comparisons of meta-analyses match metafor's likelihood ratio tests", {
+  skip_on_cran()
   skip_if_not_installed("metafor")
   d <- metafor::escalc("RR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = metadat::dat.bcg)
   fit <- function(f, method) metafor::rma(yi, vi, mods = f, data = d, method = method)
@@ -268,6 +269,7 @@ test_that("meta-analyses that cannot be compared are shown without tests, with a
 })
 
 test_that("lists of meta-analyses have likelihood ratio tests", {
+  skip_on_cran()
   skip_if_not_installed("metafor")
   d <- metafor::escalc("RR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = metadat::dat.bcg)
   m0 <- metafor::rma(yi, vi, data = d)

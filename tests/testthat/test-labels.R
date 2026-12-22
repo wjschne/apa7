@@ -116,6 +116,7 @@ test_that("default labels reach model tables, and the call's labels override the
 })
 
 test_that("lists of models pass their labels to each model", {
+  skip_on_cran()
   models <- list(A = lm(mpg ~ wt, data = d_lab), B = lm(mpg ~ wt + cyl, data = d_lab))
   v <- apa_parameters(models, labels = lab)$Variable
   expect_true(all(c("Weight", "Cylinders–6") %in% v))
@@ -145,6 +146,7 @@ test_that("apa_anova() names sources by their labels", {
 })
 
 test_that("apa_means() uses labels in headings and notes, even without formatting", {
+  skip_on_cran()
   skip_if_not_installed("modelbased")
   fit <- lm(mpg ~ cyl + wt + am, data = d_lab)
   m <- apa_means(fit, by = am, labels = lab)

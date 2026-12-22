@@ -81,6 +81,7 @@ test_that("lists of quantile regressions are compared by R1, AIC, and Wald tests
 })
 
 test_that("lists of quantile regressions in rows have Wald F tests of the change", {
+  skip_on_cran()
   null <- rq_fit(ACT ~ 1, tau = .5)
   small <- rq_fit(ACT ~ education, tau = .5)
   tbl <- apa_parameters(list(small, median_fit))

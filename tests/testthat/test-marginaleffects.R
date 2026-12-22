@@ -21,6 +21,7 @@ lm_fit <- function() lm(mpg ~ wt * hp + cyl + gearbox, data = cars)
 logit_fit <- function() glm(am ~ wt * vs, family = binomial, data = cars)
 
 test_that("apa_slopes() shows average slopes", {
+  skip_on_cran()
   slopes <- marginaleffects::avg_slopes(logit_fit())
   result <- apa_slopes(slopes)
   expect_s3_class(result, "apa7_tbl")
@@ -55,6 +56,7 @@ test_that("slopes with the model's degrees of freedom match apa_slopes() with th
 })
 
 test_that("variables in by and datagrid() label rows and headings", {
+  skip_on_cran()
   fit <- lm_fit()
   slopes <- marginaleffects::avg_slopes(fit, variables = "wt", by = c("gearbox", "cyl"))
   result <- apa_slopes(slopes)
@@ -120,6 +122,7 @@ test_that("crossed comparisons name each variable", {
 })
 
 test_that("the note names robust standard errors, weights, and the scale", {
+  skip_on_cran()
   fit <- lm_fit()
   note <- function(...) plain(apa_note(apa_slopes(marginaleffects::avg_slopes(fit, variables = "wt", ...))))
   expect_match(note(vcov = "HC3"), "heteroskedasticity-consistent (HC3)", fixed = TRUE)
@@ -153,6 +156,7 @@ test_that("labels and column options apply to marginaleffects output", {
 })
 
 test_that("marginaleffects gives wrong standard errors for non-syntactic names, so they stop", {
+  skip_on_cran()
   spaced <- stats::setNames(mtcars, sub("^wt$", "Car weight", names(mtcars)))
   se <- function(fit) suppressWarnings(as.data.frame(marginaleffects::avg_slopes(fit)))$std.error
   fit <- lm(mpg ~ `Car weight` * hp, data = spaced)
@@ -165,6 +169,7 @@ test_that("marginaleffects gives wrong standard errors for non-syntactic names, 
 })
 
 test_that("unsupported marginaleffects output gives clear errors", {
+  skip_on_cran()
   fit <- logit_fit()
   slopes <- marginaleffects::avg_slopes(fit)
   expect_error(apa_contrasts(slopes), "apa_slopes")
@@ -274,6 +279,7 @@ test_that("differences within groups and between combinations are labeled", {
 })
 
 test_that("adjusted tests keep the labels of the estimates", {
+  skip_on_cran()
   fit <- lm_fit()
   # hypotheses() alters the object it is given, so each test has its own
   compare <- function() {
@@ -320,6 +326,7 @@ test_that("equations name the estimates that they count", {
 })
 
 test_that("tests of coefficients and of slopes are described", {
+  skip_on_cran()
   result <- apa_contrasts(marginaleffects::hypotheses(lm_fit(), "wt = hp"))
   expect_equal(result$Hypothesis, "wt = hp")
   expect_match(plain(apa_note(result)), "computed from the model's coefficients", fixed = TRUE)
@@ -334,6 +341,7 @@ test_that("tests of coefficients and of slopes are described", {
 })
 
 test_that("notes are right when arguments are variables", {
+  skip_on_cran()
   # marginaleffects keeps the names of the variables, not their values
   fit <- lm_fit()
   variable <- "gearbox"
@@ -376,6 +384,7 @@ ratios <- function(fit, ..., comparison = "lnratioavg", transform = "exp") {
 }
 
 test_that("apa_contrasts() shows risk ratios with tests of whether they differ from 1", {
+  skip_on_cran()
   fit <- glm(vs ~ wt + am, family = binomial, data = mtcars)
   result <- apa_contrasts(ratios(fit, variables = "am"))
   expect_equal(colnames(result), c("Am", "*RR*", "95% CI", "*p*"))
@@ -420,6 +429,7 @@ test_that("apa_contrasts() shows odds ratios", {
 })
 
 test_that("tests of whether ratios are 0 are not shown", {
+  skip_on_cran()
   fit <- glm(vs ~ wt + am, family = binomial, data = mtcars)
   ratio <- \(...) marginaleffects::avg_comparisons(fit, variables = "am", comparison = "ratio", ...)
   # When this fails, marginaleffects tests ratios against 1
@@ -477,6 +487,7 @@ categories_data <- function() {
 }
 
 test_that("estimates for each category of an ordinal outcome are labeled", {
+  skip_on_cran()
   skip_if_not_installed("MASS")
   d <- categories_data()
   # update() needs the data by name
@@ -504,6 +515,7 @@ test_that("estimates for each category of an ordinal outcome are labeled", {
 })
 
 test_that("categories of the outcome can be compared", {
+  skip_on_cran()
   skip_if_not_installed("MASS")
   d <- categories_data()
   fit <- eval(bquote(MASS::polr(rating ~ x + g, data = .(d), Hess = TRUE)))
@@ -534,4 +546,36 @@ test_that("multinomial models have estimates for each category", {
 test_that("tests of slopes are labeled by the variables", {
   slopes <- marginaleffects::avg_slopes(logit_fit(), hypothesis = ~pairwise)
   expect_no_match(apa_contrasts(slopes)$Contrast, "dY/dX| - ")
+})
+
+test_that("notes give the number of cases once, with a comma", {
+  set.seed(1)
+  d_large <- data.frame(x = rnorm(1200))
+  d_large$y <- d_large$x + rnorm(1200)
+  fit <- lm(y ~ x, data = d_large)
+  averaged <- plain(apa_note(apa_slopes(marginaleffects::avg_slopes(fit))))
+  expect_match(averaged, "averaged over the 1,200 observations", fixed = TRUE)
+  expect_no_match(averaged, "*N*", fixed = TRUE)
+  typical <- marginaleffects::predictions(fit, newdata = marginaleffects::datagrid(x = 0:1))
+  expect_match(plain(apa_note(apa_means(typical))), "*N* = 1,200.", fixed = TRUE)
+})
+
+test_that("the note describes grids and approximate degrees of freedom", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + factor(cyl), data = mtcars)
+  grid <- marginaleffects::datagrid(cyl = c(4, 6, 8), model = fit)
+  slopes <- marginaleffects::avg_slopes(fit, variables = "wt", newdata = grid)
+  expect_match(plain(apa_note(apa_slopes(slopes))), "averaged over a grid of predictor values.", fixed = TRUE)
+
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("lmerTest")
+  skip_if_not_installed("pbkrtest")
+  mixed <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  note <- function(vcov) {
+    grid <- marginaleffects::datagrid(Days = 2, model = mixed)
+    x <- suppressWarnings(marginaleffects::slopes(mixed, variables = "Days", newdata = grid, vcov = vcov))
+    plain(apa_note(apa_slopes(x)))
+  }
+  expect_match(note("satterthwaite"), "from the Satterthwaite approximation. *N* = 180 observations (Subject: 18 clusters).", fixed = TRUE)
+  expect_match(note("kenward-roger"), "from the Kenward\u2013Roger approximation.", fixed = TRUE)
 })

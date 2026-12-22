@@ -18,6 +18,7 @@ cars <- transform(
 fit <- lm(mpg ~ wt * cyl, data = cars)
 
 test_that("apa_text() reports the coefficients of linear models", {
+  skip_on_cran()
   tbl <- apa_parameters(fit)
   expect_identical(
     said(tbl, "wt"),
@@ -95,6 +96,7 @@ test_that("apa_text() chooses statistics and names those available", {
 })
 
 test_that("apa_text() names the estimate of an interval that does not follow it", {
+  skip_on_cran()
   tbl <- apa_parameters(fit)
   expect_match(said(tbl, "wt", c("Std_Coefficient", "CI")), "95% CI for *B* [", fixed = TRUE)
   expect_match(said(tbl, "wt", c("Coefficient", "Std_Coefficient", "CI")), "95% CI for *B* [", fixed = TRUE)
@@ -160,6 +162,7 @@ test_that("apa_text() stops when the error degrees of freedom are unknown", {
 })
 
 test_that("apa_text() reports hypothesis tests", {
+  skip_on_cran()
   tt <- t.test(mpg ~ am, data = mtcars)
   expect_match(
     gsub(minus, "-", said(apa_htest(mtcars, mpg ~ am))),
@@ -201,6 +204,7 @@ test_that("apa_text() reports pairwise comparisons", {
 })
 
 test_that("apa_text() needs a heading when labels repeat", {
+  skip_on_cran()
   tbl <- apa_pairwise(cars, mpg + wt ~ cyl)
   expect_error(apa_text(tbl, "4 - 6"), "names 2 results")
   expect_identical(apa_text(tbl, c("mpg", "4 - 6")), apa_text(apa_pairwise(cars, mpg ~ cyl), "4 - 6"))
@@ -210,6 +214,7 @@ test_that("apa_text() needs a heading when labels repeat", {
 })
 
 test_that("apa_text() reports means, contrasts, and slopes", {
+  skip_on_cran()
   skip_if_not_installed("modelbased")
   skip_if_not_installed("marginaleffects")
   expect_match(said(apa_means(lm(mpg ~ cyl, cars), by = "cyl"), "6"), "^\\*M\\* = 19\\.74, 95% CI \\[17\\.25, 22\\.23\\]$")
@@ -266,6 +271,7 @@ test_that("apa_text() reports the likelihood ratio test of logistic models", {
 })
 
 test_that("apa_text() reports model comparisons", {
+  skip_on_cran()
   m1 <- lm(mpg ~ wt, mtcars)
   m2 <- lm(mpg ~ wt + hp, mtcars)
   m3 <- lm(mpg ~ wt + hp + cyl + disp, mtcars)
@@ -291,6 +297,7 @@ test_that("apa_text() reports model comparisons", {
 })
 
 test_that("apa_text() reports correlations of two variables", {
+  skip_on_cran()
   d <- mtcars[1:4]
   d$cyl[1:5] <- NA
   tbl <- apa_cor(d, labels = c(hp = "Horsepower"))
@@ -317,6 +324,7 @@ test_that("apa_text() reports correlations of two variables", {
 })
 
 test_that("apa_text() reports rank and partial correlations", {
+  skip_on_cran()
   d <- mtcars[1:4]
   expect_match(said(apa_cor(d, method = "spearman"), c("mpg", "hp")), paste0("^&rho; = ", minus))
   expect_match(said(apa_cor(d, partial = TRUE), c("mpg", "cyl")), paste0("^\\*r\\*\\(28\\) = ", minus, "\\.28, \\*p\\* = \\.13"))
@@ -328,6 +336,7 @@ test_that("apa_text() reports rank and partial correlations", {
 })
 
 test_that("apa_text() names the tables it supports", {
+  skip_on_cran()
   expect_error(apa_text(mtcars), "apa_parameters")
   # A kind of model that is not supported, alone or in lists
   ordinal <- MASS::polr(cyl ~ wt, data = cars, Hess = TRUE)
@@ -343,6 +352,7 @@ steps <- list(
 )
 
 test_that("apa_text() reports coefficients of lists of models", {
+  skip_on_cran()
   tbl <- apa_parameters(steps, labels = c(wt = "Weight"))
   for (i in 1:3) {
     # As in the table of the model alone
@@ -365,6 +375,7 @@ test_that("apa_text() reports coefficients of lists of models", {
 })
 
 test_that("apa_text() reports the change in fit of models in lists", {
+  skip_on_cran()
   a <- do.call(anova, steps)
   for (layout in c("rows", "columns")) {
     tbl <- apa_parameters(rlang::set_names(steps, c("A", "B", "C")), performance_layout = layout)
@@ -392,12 +403,14 @@ test_that("apa_text() reports the change in fit of models in lists", {
 })
 
 test_that("a name of a model and a variable is taken as the model", {
+  skip_on_cran()
   tbl <- apa_parameters(list(wt = steps[[1]], hp = steps[[2]]))
   expect_match(apa_text(tbl, "hp"), "^&Delta;")
   expect_match(apa_text(tbl, c("hp", "hp")), "^\\*B\\*")
 })
 
 test_that("apa_text() reports the whole-model test of each model in a list", {
+  skip_on_cran()
   tbl <- apa_performance(steps)
   expect_identical(apa_text(tbl, "Model 2"), apa_text(apa_performance(steps[[2]])))
   expect_error(apa_text(tbl), "3 models")
@@ -407,6 +420,7 @@ test_that("apa_text() reports the whole-model test of each model in a list", {
 })
 
 test_that("apa_text() reports tests of different kinds in one table", {
+  skip_on_cran()
   tbl <- apa_htest(cars, list(t = mpg + hp ~ am, cor = mpg ~ wt, kruskal = qsec ~ cyl))
   # As in the tables of one kind of test
   t <- apa_htest(cars, mpg + hp ~ am)

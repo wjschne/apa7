@@ -47,6 +47,7 @@ test_that("apa_means() shows means, SE, and CI, and says what was held constant"
 })
 
 test_that("apa_contrasts() labels differences and names the p-value adjustment", {
+  skip_on_cran()
   fit <- iris_fit()
   result <- apa_contrasts(fit, contrast = "Species", p_adjust = "holm")
   expect_equal(
@@ -85,6 +86,7 @@ test_that("other variables in by become heading rows", {
 })
 
 test_that("apa_slopes() shows simple slopes at moderator values, or one average slope", {
+  skip_on_cran()
   fit <- iris_fit()
   result <- apa_slopes(fit, trend = "Sepal.Length", by = "Species")
   expect_equal(colnames(result)[1:2], c("Species", "Slope"))
@@ -106,6 +108,7 @@ test_that("apa_slopes() shows simple slopes at moderator values, or one average 
 })
 
 test_that("logistic models give probabilities without leading zeros and z tests", {
+  skip_on_cran()
   d <- cars_data()
   fit <- glm(am ~ cyl + wt, data = d, family = binomial)
 
@@ -141,7 +144,9 @@ test_that("grouping factors of mixed models are not called predictors held const
   fit <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
   result <- apa_means(fit, by = "Days=c(0,5,9)")
   expect_equal(result$Days, c("0", "5", "9"))
-  expect_no_match(apa_note(result), "Subject", fixed = TRUE)
+  note <- gsub("\u00A0", " ", apa_note(result))
+  expect_no_match(note, "held at|averaged over")
+  expect_match(note, "*N* = 180 observations (Subject: 18 clusters).", fixed = TRUE)
 })
 
 test_that("inputs are checked", {
@@ -405,6 +410,7 @@ test_that("mixed models with non-syntactic names are refit", {
 })
 
 test_that("notes say how the intervals of adjusted contrasts are adjusted", {
+  skip_on_cran()
   skip_if_not_installed("modelbased")
   skip_if_not_installed("marginaleffects")
   skip_if_not_installed("emmeans")
@@ -429,4 +435,9 @@ test_that("numeric variables that the formula makes factors keep their levels", 
   expect_equal(apa_means(fit, by = "cyl")$Cyl, c("4", "6", "8"))
   fit <- lm(mpg ~ as.factor(cyl) * wt, data = mtcars)
   expect_equal(apa_slopes(fit, trend = "wt", by = "cyl")$Cyl, c("4", "6", "8"))
+})
+
+test_that("notes give the number of cases (NOTE-6)", {
+  fit <- lm(mpg ~ factor(cyl), data = mtcars)
+  expect_match(gsub("\u00A0", " ", apa_note(apa_means(fit, by = "cyl"))), "*N* = 32.", fixed = TRUE)
 })

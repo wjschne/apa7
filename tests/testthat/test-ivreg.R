@@ -23,6 +23,7 @@ iv_models <- function() {
 }
 
 test_that("ivreg tables have lm columns and name the instruments in the note", {
+  skip_on_cran()
   skip_if_not_installed("ivreg")
   m <- iv_models()
   tbl <- apa_parameters(m$m2)

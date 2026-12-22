@@ -253,3 +253,10 @@ test_that("tables of emmeans output render", {
   result <- apa_contrasts(pairs(emmeans::emmeans(wool_fit(), ~ tension | wool)))
   expect_equal(apa_flextable(result, note = TRUE)$body$dataset[[1]], result$Tension)
 })
+
+test_that("exponentiated contrasts that are not pairs are described", {
+  fit <- glm(carb ~ factor(cyl), family = poisson, data = mtcars)
+  means <- emmeans::emmeans(fit, "cyl", type = "response")
+  note <- plain(apa_note(apa_contrasts(emmeans::contrast(means, "eff"))))
+  expect_match(note, "Values are exponentiated contrasts of estimated marginal means of Carb.", fixed = TRUE)
+})

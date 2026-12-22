@@ -22,6 +22,7 @@ test_that("apa_supported_models() lists every registered class (TAB-9)", {
 })
 
 test_that("apa_supported_models() names exported functions and existing methods", {
+  skip_on_cran()
   m <- apa_supported_models()
   expect_true(all(m$apa_function %in% getNamespaceExports("apa7")))
   with_method <- m[!is.na(m$method), ]

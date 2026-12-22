@@ -140,3 +140,13 @@ test_that("glmrob methods other than Mqle give an error", {
   expect_error(apa_parameters(fit), "method = \"BY\"", fixed = TRUE)
   expect_error(apa_performance_comparison(fit, fit), "not supported yet")
 })
+
+test_that("notes of robust GLMs write out the names of links", {
+  skip_on_cran()
+  skip_if_not_installed("robustbase")
+  set.seed(1)
+  d_count <- data.frame(x = rnorm(200))
+  d_count$y <- rpois(200, (1.5 + .2 * d_count$x)^2)
+  fit <- robustbase::glmrob(y ~ x, family = poisson(link = "sqrt"), data = d_count, start = c(1.5, .2))
+  expect_match(apa_note(apa_parameters(fit)), "Poisson regression with a square root link", fixed = TRUE)
+})

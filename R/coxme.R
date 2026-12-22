@@ -140,7 +140,7 @@ apa_performance.coxme <- function(
   format_performance(coxme_fit_statistics(fit), metrics, column_formats)
 }
 
-# Helpers for mixed-effects Cox models ----
+# Random effects and fit statistics of mixed-effects Cox models ----
 
 #' Random-effect parameters of a coxme model, as for lme4 models
 #'

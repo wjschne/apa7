@@ -10,6 +10,7 @@ statistic_rows <- function(tbl, statistics) {
 }
 
 test_that("linear models get R2, its change, and an F test of the change", {
+  skip_on_cran()
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + hp, data = mtcars)
   rows <- statistic_rows(apa_parameters(list(m1, m2)), c("*R*^2^", "&Delta;*R*^2^"))
@@ -32,6 +33,7 @@ test_that("logistic regressions get a pseudo-R2, a likelihood ratio test, and AI
 })
 
 test_that("Gaussian GLMs are tested like linear models", {
+  skip_on_cran()
   g1 <- glm(mpg ~ wt, data = mtcars)
   g2 <- glm(mpg ~ wt + hp, data = mtcars)
   labels <- strip(apa_parameters(list(g1, g2))$Variable)
@@ -86,6 +88,7 @@ test_that("mixed models get both R2, a likelihood ratio test, and AIC", {
 })
 
 test_that("models without valid nested tests get no test row", {
+  skip_on_cran()
   skip_if_not_installed("MASS")
   r1 <- MASS::rlm(mpg ~ wt, data = mtcars)
   r2 <- MASS::rlm(mpg ~ wt + hp, data = mtcars)
@@ -107,6 +110,7 @@ test_that("lists of different kinds of models keep R2 and its change", {
 })
 
 test_that("the test row is starred and defined in the note", {
+  skip_on_cran()
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + hp, data = mtcars)
   tbl <- apa_parameters(list(m1, m2))
@@ -121,6 +125,7 @@ test_that("the test row is starred and defined in the note", {
 })
 
 test_that("F tests of three or more models show the error df they use", {
+  skip_on_cran()
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + hp, data = mtcars)
   m3 <- lm(mpg ~ wt + hp + cyl + disp, data = mtcars)
@@ -226,6 +231,7 @@ glm_test_data <- function() {
 no_padding <- function(x) gsub("[\\s\\p{Zs}]", "", x, perl = TRUE)
 
 test_that("GLMs with an estimated dispersion have p-values from t", {
+  skip_on_cran()
   d <- glm_test_data()
   d <- d[1:15, ]
   fits <- list(
@@ -258,6 +264,7 @@ test_that("GLMs with an estimated dispersion have p-values from t", {
 })
 
 test_that("nested GLMs with an estimated dispersion are tested as in anova()", {
+  skip_on_cran()
   d <- glm_test_data()
   cases <- list(
     list("e", Gamma("log")),
@@ -290,6 +297,7 @@ test_that("nested GLMs with an estimated dispersion are tested as in anova()", {
 })
 
 test_that("binomial models of counts have the AIC and tests of stats", {
+  skip_on_cran()
   # performance says that these models have no R2
   suppress_all <- function(x) suppressWarnings(suppressMessages(x))
   d <- glm_test_data()
@@ -316,6 +324,7 @@ test_that("binomial models of counts have the AIC and tests of stats", {
 })
 
 test_that("AIC and BIC of REML models are those of the models that are tested", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("nlme")
   number <- function(x) as.numeric(gsub("[^0-9.]", "", x))
@@ -356,6 +365,7 @@ test_that("BIC of Cox models uses the number of events, as BIC() does", {
 })
 
 test_that("notes of lists say which statistics are from maximum likelihood refits", {
+  skip_on_cran()
   refit <- function(...) attr(apa_parameters(list(...)), "apa_note")$refit
   note <- function(...) apa_note(apa_parameters(list(...)))
   sentence <- "Likelihood ratio tests and information criteria are from the models refit by maximum likelihood."
@@ -385,4 +395,69 @@ test_that("notes of lists say which statistics are from maximum likelihood refit
   expect_match(note(r(), r(mods = ~ablat)), sentence, fixed = TRUE)
   expect_null(refit(r(method = "ML"), r(mods = ~ablat, method = "ML")))
   expect_null(refit(r(method = "FE"), r(mods = ~ablat, method = "FE")))
+})
+
+# Tables of two nested models, fit with the outcome `y` (code) or with the same
+# values as a variable
+outcome_tables <- function(fit_model, y, data) {
+  data$outcome <- eval(str2lang(y), data)
+  tables <- function(y) {
+    models <- lapply(c("x", "x + z"), \(terms) fit_model(as.formula(paste(y, "~", terms)), data))
+    suppressWarnings(suppressMessages(lapply(
+      list(
+        apa_performance(models[[2]], metrics = c("AIC", "BIC")),
+        apa_performance_comparison(models[[1]], models[[2]]),
+        apa_parameters(models)
+      ),
+      as.data.frame
+    )))
+  }
+  list(computed = tables(y), variable = tables("outcome"))
+}
+outcome_data <- function() {
+  set.seed(1)
+  d <- data.frame(x = rnorm(80), z = rnorm(80), id = rep(1:8, 10))
+  d$status <- 1 + rbinom(80, 1, plogis(d$x))
+  d$k <- rpois(80, exp(.3 * d$x + 1))
+  d$size <- 10 + 2 * d$x + rnorm(80)
+  d
+}
+
+test_that("GLMs have the same fit and tests when the outcome is computed in the formula", {
+  # The likelihood is that of the outcome, not of the variable in it
+  d <- outcome_data()
+  fit <- glm(status == 2 ~ x, family = binomial, data = d)
+  result <- apa_performance(fit, metrics = "AIC")
+  expect_equal(as.numeric(result$`*AIC*`), round(AIC(fit), 2))
+
+  skip_on_cran()
+  # (do.call() keeps the data in the call, where insight can find it)
+  fit_glm <- function(family) \(f, d) do.call(glm, list(f, family = family, data = d))
+  for (y in c("status == 2", "factor(status)", "ifelse(status == 2, 1, 0)", "status != 2")) {
+    tables <- outcome_tables(fit_glm("binomial"), y, d)
+    expect_equal(tables$computed, tables$variable, info = y)
+  }
+  # Without the correction, these would be finite but wrong
+  tables <- outcome_tables(fit_glm("poisson"), "k + 1", d)
+  expect_equal(tables$computed, tables$variable)
+  tables <- outcome_tables(fit_glm("Gamma"), "size / 10", d)
+  expect_equal(tables$computed, tables$variable)
+  # The R2 of these was wrong, too
+  for (family in c("gaussian", "inverse.gaussian")) {
+    tables <- outcome_tables(fit_glm(family), "size / 10", d)
+    expect_equal(tables$computed, tables$variable, info = family)
+  }
+})
+
+test_that("GAMs and mixed models have the same tables when the outcome is computed", {
+  skip_on_cran()
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("lme4")
+  d <- outcome_data()
+  tables <- outcome_tables(\(f, d) do.call(mgcv::gam, list(f, family = "binomial", data = d)), "status == 2", d)
+  expect_equal(tables$computed, tables$variable)
+  mixed <- \(f, d) do.call(lme4::glmer, list(update(f, . ~ . + (1 | id)), family = "binomial", data = d))
+  tables <- outcome_tables(mixed, "status == 2", d)
+  expect_equal(tables$computed, tables$variable)
+  expect_equal(sum(startsWith(tables$computed[[3]]$Variable, "*&chi;*^2^")), 2)
 })

@@ -163,7 +163,7 @@ apa_note <- function(x, collapse = " ", citations = NULL) {
   if (is.null(record)) {
     cli::cli_abort(c(
       "{.arg x} has no table note information.",
-      i = "{.fn apa_note} works with tables made by {.fn apa_anova}, {.fn apa_htest}, {.fn apa_pairwise}, {.fn apa_parameters}, {.fn apa_loadings}, {.fn apa_factor_cor}, {.fn apa_n_factors}, {.fn apa_clusters}, {.fn apa_reliability}, {.fn apa_collinearity}, {.fn apa_publication_bias}, {.fn apa_subgroups}, {.fn apa_descriptives}, {.fn apa_chisq}, {.fn apa_cor}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_performance} (for lavaan, metafor, and instrumental-variable models), and {.fn apa_performance_comparison}.",
+      i = "{.fn apa_note} works with tables made by {.fn {note_functions()}} (for lavaan, metafor, and instrumental-variable models).",
       i = "The information is stored in an attribute that some operations (e.g., {.fn dplyr::bind_rows} and joins) drop. Call {.fn apa_note} on the table before changing it."
     ))
   }
@@ -202,6 +202,38 @@ apa_note <- function(x, collapse = " ", citations = NULL) {
     return(sentences)
   }
   paste(sentences, collapse = collapse)
+}
+
+#' Table functions whose tables have notes, for error messages
+#'
+#' `apa_performance()` is last, because only its tables of some models do.
+#' @keywords internal
+#' @noRd
+note_functions <- function() {
+  functions <- c(
+    "apa_anova",
+    "apa_htest",
+    "apa_pairwise",
+    "apa_parameters",
+    "apa_loadings",
+    "apa_factor_cor",
+    "apa_n_factors",
+    "apa_clusters",
+    "apa_reliability",
+    "apa_collinearity",
+    "apa_publication_bias",
+    "apa_subgroups",
+    "apa_descriptives",
+    "apa_chisq",
+    "apa_cor",
+    "apa_means",
+    "apa_contrasts",
+    "apa_slopes",
+    "apa_performance_comparison",
+    "apa_performance"
+  )
+  # cli shortens long lists
+  cli::cli_vec(functions, list("vec-trunc" = Inf))
 }
 
 # ANOVA table note records ----
@@ -975,7 +1007,7 @@ note_text <- function(data, note, call = rlang::caller_env()) {
   if (isTRUE(note)) {
     if (is.null(attr(data, "apa_note", exact = TRUE))) {
       cli::cli_abort(c(
-        "{.code note = TRUE} needs a table made by {.fn apa_anova}, {.fn apa_htest}, {.fn apa_pairwise}, {.fn apa_parameters}, {.fn apa_loadings}, {.fn apa_factor_cor}, {.fn apa_reliability}, {.fn apa_collinearity}, {.fn apa_publication_bias}, {.fn apa_subgroups}, {.fn apa_descriptives}, {.fn apa_chisq}, {.fn apa_cor}, {.fn apa_means}, {.fn apa_contrasts}, or {.fn apa_slopes}.",
+        "{.code note = TRUE} needs a table with a note, which are those made by {.fn {note_functions()}} (for lavaan, metafor, and instrumental-variable models).",
         i = "The information for the note is stored in an attribute that some operations (e.g., {.fn dplyr::bind_rows} and joins) drop.",
         i = "To write your own note, pass it as text (e.g., {.code note = \"Data are from ...\"})."
       ), call = call)
@@ -1093,7 +1125,7 @@ n_sentence <- function(n, details = "") {
 #' (Subject: 18 clusters)."
 #' @keywords internal
 #' @noRd
-model_n_sentence <- function(fit) {
+model_n_sentence <- function(fit, formatter = the$variable_name_formatter) {
   # Meta-analyses: studies, or effect sizes, which may be several per study
   if (inherits(fit, "rma")) {
     return(paste0(
@@ -1113,7 +1145,7 @@ model_n_sentence <- function(fit) {
   if (length(clusters) == 0) {
     return(n_sentence(n))
   }
-  labels <- purrr::map_chr(names(clusters), \(g) cluster_label(g, the$variable_name_formatter))
+  labels <- purrr::map_chr(names(clusters), \(g) cluster_label(g, formatter))
   n_sentence(
     n,
     paste0(

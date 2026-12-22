@@ -463,7 +463,8 @@ null_model <- function(fit) {
   # response (e.g., factor(gear)) and any weights are found as in the model
   data <- tryCatch(
     {
-      original <- eval(fit$call$data, environment(f))
+      # (lme4 models are S4 objects, which have no fit$call)
+      original <- eval(stats::getCall(fit)$data, environment(f))
       original[rownames(used), , drop = FALSE]
     },
     error = function(e) NULL
@@ -784,33 +785,26 @@ has_estimated_dispersion <- function(fit) {
   class(fit)[1] == "glm" && !has_fixed_dispersion(fit)
 }
 
-#' Is a model a binomial `glm` of counts of successes and failures?
-#' @keywords internal
-#' @noRd
-is_count_binomial <- function(fit) {
-  class(fit)[1] == "glm" &&
-    stats::family(fit)$family == "binomial" &&
-    is.matrix(stats::model.response(stats::model.frame(fit)))
-}
-
 #' Are these GLMs that performance does not test as anova() does?
 #'
 #' With an estimated dispersion, performance::test_wald() (0.20.0) divides by
 #' the deviance of the largest model over its df instead of the Pearson
 #' estimate that summary() and anova() use, and gives no F tests of
-#' quasi-binomial models. For counts of successes and failures, insight
-#' (1.8.0) gets the likelihood wrong when the failures are computed in the
-#' formula with a number (e.g., `cbind(k, 8 - k)`).
+#' quasi-binomial models. With a fixed dispersion, insight (1.8.0) gets the
+#' likelihood wrong when the outcome is computed in the formula (e.g.,
+#' `status == 2`, `factor(status)`, `I(k + 1)`, or `cbind(k, 8 - k)`), because
+#' it reads the variable instead of the outcome.
 #' @keywords internal
 #' @noRd
 is_glm_test_list <- function(models) {
   if (length(models) < 2) {
     return(FALSE)
   }
-  if (all(purrr::map_lgl(models, is_count_binomial))) {
-    return(TRUE)
+  if (!all(purrr::map_lgl(models, \(m) class(m)[1] == "glm"))) {
+    return(FALSE)
   }
-  all(purrr::map_lgl(models, has_estimated_dispersion)) &&
+  # All with a fixed dispersion, or all with an estimated one
+  length(unique(purrr::map_lgl(models, has_fixed_dispersion))) == 1 &&
     length(unique(purrr::map_chr(models, \(m) stats::family(m)$family))) == 1
 }
 
@@ -825,7 +819,7 @@ is_glm_test_list <- function(models) {
 #' @noRd
 glm_change_tests <- function(models) {
   models <- unname(models)
-  if (is_count_binomial(models[[1]])) {
+  if (has_fixed_dispersion(models[[1]])) {
     suppressMessages(muffle_backtick_warning(
       do.call(performance::test_likelihoodratio, models)
     ))
@@ -850,10 +844,12 @@ glm_change_tests <- function(models) {
 
 #' Information criteria as stats computes them
 #'
-#' Replaces the AIC, AICc, and BIC of performance for some models:
+#' Replaces the AIC, AICc, and BIC of performance for some models (and the
+#' *R*^2^ of Gaussian and inverse Gaussian GLMs, which is wrong when the outcome is computed in the
+#' formula):
 #'
-#' - binomial models of counts, for which they are infinite or wrong (see
-#'   `is_glm_test_list()`)
+#' - GLMs and GAMs, for which they are infinite or wrong when the outcome is
+#'   computed in the formula (see `is_glm_test_list()`)
 #' - `gls` models fit by REML, for which performance uses the maximum
 #'   likelihood of one model but the restricted likelihood of mixed models
 #' - Cox models, for which BIC (and AICc) use the number of cases rather than
@@ -869,7 +865,7 @@ glm_change_tests <- function(models) {
 #' @noRd
 correct_criteria <- function(d, models, fits = NULL) {
   as_stats <- purrr::map_lgl(models, \(m) {
-    is_count_binomial(m) || inherits(m, "gls") ||
+    class(m)[1] %in% c("glm", "gam") || inherits(m, "gls") ||
       (inherits(m, "coxph") && !inherits(m, "svycoxph"))
   })
   if (!is.null(fits)) {
@@ -887,6 +883,20 @@ correct_criteria <- function(d, models, fits = NULL) {
     )
     for (column in intersect(names(values), colnames(d))) {
       d[[column]][i] <- values[[column]]
+    }
+    if ("R2" %in% colnames(d) && class(fit)[1] == "glm" && stats::family(fit)$family %in% c("gaussian", "inverse.gaussian")) {
+      y <- stats::model.response(stats::model.frame(fit))
+      d$R2[i] <- 1 - sum((y - stats::fitted(fit))^2) / sum((y - mean(y))^2)
+    }
+  }
+  # The weights of the models follow from the corrected values
+  if (any(as_stats)) {
+    for (column in intersect(c("AIC", "AICc", "BIC"), colnames(d))) {
+      weight <- paste0(column, "_wt")
+      if (weight %in% colnames(d)) {
+        relative <- exp(-(d[[column]] - min(d[[column]])) / 2)
+        d[[weight]] <- relative / sum(relative)
+      }
     }
   }
   d

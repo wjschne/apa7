@@ -59,6 +59,7 @@ rd_section <- function(rd, tag) {
 }
 
 test_that("ARG-1: the first argument of a table function is fit or data", {
+  skip_on_cran()
   for (f in table_functions) {
     expect_true(arg_names(f)[1] %in% c("fit", "data", "..."), label = f)
   }
@@ -152,6 +153,7 @@ test_that("DOC-3: every exported function has examples", {
 })
 
 test_that("DOC-5: every method cited in a note is in a help page's references", {
+  skip_on_cran()
   bib <- readLines(system.file("apa7.bib", package = "apa7"), encoding = "UTF-8")
   # Citation keys in the package code (strings passed to cite())
   code <- unlist(lapply(ls(ns, all.names = TRUE), \(f) {
@@ -201,6 +203,7 @@ test_that("CODE-2: errors, warnings, and messages use cli", {
 })
 
 test_that("CODE-2: conditions raised in helpers name the user's function", {
+  skip_on_cran()
   exported <- getNamespaceExports(ns)
   methods <- ls(ns[[".__S3MethodsTable__."]], all.names = TRUE)
   # cli_abort() and cli_warn() calls in a function body

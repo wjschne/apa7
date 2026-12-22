@@ -342,16 +342,18 @@ robust_note_sentences <- function(fit) {
 #' @noRd
 glmrob_note_sentences <- function(fit) {
   fam <- stats::family(fit)
+  link <- link_name(fam$link)
+  with_link <- paste0(if (grepl("^[aeiou]", link)) " with an " else " with a ", link, " link")
   model <- switch(fam$family,
     binomial = switch(fam$link,
       logit = "logistic regression",
       probit = "probit regression",
-      paste0("binomial regression with a ", fam$link, " link")
+      paste0("binomial regression", with_link)
     ),
-    poisson = if (fam$link == "log") "Poisson regression" else paste0("Poisson regression with a ", fam$link, " link"),
-    Gamma = paste0("gamma regression with a ", fam$link, " link"),
-    gaussian = if (fam$link == "identity") "linear regression" else paste0("normal regression with a ", fam$link, " link"),
-    paste0("generalized linear model (", fam$family, " family, ", fam$link, " link)")
+    poisson = if (fam$link == "log") "Poisson regression" else paste0("Poisson regression", with_link),
+    Gamma = paste0("gamma regression", with_link),
+    gaussian = if (fam$link == "identity") "linear regression" else paste0("normal regression", with_link),
+    paste0("generalized linear model (", fam$family, " family, ", link, " link)")
   )
   article <- if (grepl("^[aeiou]", model)) "an" else "a"
   on_x <- fit$call$weights.on.x

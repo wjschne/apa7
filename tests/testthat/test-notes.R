@@ -5,6 +5,7 @@ fit_lm <- lm(mpg ~ cyl + wt, data = mtcars)
 star_note <- paste0(apa_p_star_note(), ".")
 
 test_that("apa_note describes lm tables", {
+  skip_on_cran()
   expect_equal(
     apa_note(apa_parameters(fit_lm)),
     "*N*\u00A0=\u00A032. &beta;\u00A0=\u00A0standardized coefficient."
@@ -203,7 +204,12 @@ test_that("apa_flextable adds no note by default or when there is nothing to say
 
 test_that("apa_flextable note errors are informative", {
   skip_on_cran()
-  expect_error(apa_flextable(mtcars[1:3, 1:3], note = TRUE), "needs a table made by")
+  expect_error(apa_flextable(mtcars[1:3, 1:3], note = TRUE), "needs a table with a note")
+  # Both errors list every function whose tables have notes
+  for (f in c("apa_n_factors", "apa_clusters", "apa_performance_comparison")) {
+    expect_error(apa_flextable(mtcars[1:3, 1:3], note = TRUE), f)
+    expect_error(apa_note(mtcars[1:3, 1:3]), f)
+  }
   expect_error(apa_flextable(apa_parameters(fit_lm), note = 3), "must be")
 })
 

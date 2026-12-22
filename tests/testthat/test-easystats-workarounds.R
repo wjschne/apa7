@@ -121,16 +121,21 @@ test_that("performance still tests GLMs with another dispersion than anova()", {
   expect_gt(abs(f - anova(m1, m2, test = "F")$F[2]), .001)
 })
 
-test_that("insight still gets the likelihood of cbind(k, 8 - k) wrong", {
+test_that("insight still gets the likelihood of outcomes computed in the formula wrong", {
   skip_on_cran()
   # Checked with insight 1.8.0. Workarounds: correct_criteria() and
   # glm_change_tests() (R/list_rows.R).
   d <- data.frame(k = c(2, 3, 5, 4, 6, 7), x = 1:6)
-  fit <- glm(cbind(k, 8 - k) ~ x, binomial, d)
-  expect_false(isTRUE(all.equal(
-    as.numeric(suppressWarnings(insight::get_loglikelihood(fit))),
-    as.numeric(logLik(fit))
-  )))
+  wrong <- function(fit) {
+    !isTRUE(all.equal(
+      as.numeric(suppressWarnings(insight::get_loglikelihood(fit))),
+      as.numeric(logLik(fit))
+    ))
+  }
+  expect_true(wrong(glm(cbind(k, 8 - k) ~ x, binomial, d)))
+  d$status <- c(1, 2, 1, 1, 2, 2)
+  expect_true(wrong(glm(status == 2 ~ x, binomial, d)))
+  expect_true(wrong(glm(I(k + 1) ~ x, poisson, d)))
 })
 
 test_that("parameters still fails for the priors of rstanarm negative binomial models", {

@@ -65,6 +65,7 @@ test_that("apa_anova() gives the F tests of afex::mixed() with Satterthwaite df"
 })
 
 test_that("apa_anova() gives Kenward-Roger df and effect sizes of afex::mixed()", {
+  skip_on_cran()
   skip_if_not_installed("afex")
   skip_if_not_installed("pbkrtest")
   d <- mixed_data()
@@ -92,6 +93,7 @@ test_that("apa_anova() gives Kenward-Roger df and effect sizes of afex::mixed()"
 })
 
 test_that("apa_anova() gives likelihood ratio tests of afex::mixed()", {
+  skip_on_cran()
   skip_if_not_installed("afex")
   d <- mixed_data()
   fit <- suppressMessages(afex::mixed(

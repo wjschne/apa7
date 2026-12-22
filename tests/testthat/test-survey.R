@@ -88,6 +88,7 @@ test_that("survey-weighted models are in the registry of checked classes", {
 })
 
 test_that("lists of survey-weighted models have design-based Wald tests in their rows", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   d <- svy_designs()
   m1 <- survey::svyglm(api00 ~ ell, design = d$strat)
@@ -144,6 +145,7 @@ svy_olr_models <- function() {
 }
 
 test_that("survey-weighted ordinal models have design-based t tests, odds ratios, and thresholds", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   m <- svy_olr_models()
   tbl <- apa_parameters(m$m2)
@@ -170,6 +172,7 @@ test_that("survey-weighted ordinal models have design-based t tests, odds ratios
 })
 
 test_that("survey-weighted ordinal models have McFadden's R2, term tests, and Wald comparisons", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   skip_if_not_installed("car")
   m <- svy_olr_models()

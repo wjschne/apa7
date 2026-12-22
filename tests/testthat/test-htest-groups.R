@@ -38,6 +38,7 @@ test_that("Welch's one-way analyses of variance match oneway.test(), with eta sq
 })
 
 test_that("one-way analyses of variance with equal variances give the exact eta squared", {
+  skip_on_cran()
   result <- apa_htest(d_groups, len ~ dose, test = "oneway", var_equal = TRUE)
   ot <- oneway.test(len ~ dose, data = d_groups, var.equal = TRUE)
   expect_equal(as_num(result$`*F*`), round(unname(ot$statistic), 2))

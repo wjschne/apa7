@@ -12,10 +12,11 @@
 
 * Likelihood ratio tests of nested mixed models fit by restricted maximum likelihood (REML, the default of `lme4::lmer()` and `nlme::lme()`) refit the models by maximum likelihood first when their fixed effects differ. Before, the *&chi;*^2^ of `apa_performance_comparison()` and of the test rows of lists of models in `apa_parameters()` came from `performance::test_likelihoodratio()`, which does not refit them. The difference is small in large samples, but with few clusters it can change *p* noticeably (e.g., .04 instead of .03), and for `glmmTMB` models with `REML = TRUE` it was larger, also in the test of the first model. Models that differ only in their random effects are compared as `anova()` compares them: by maximum likelihood for `lme4` models, and by REML for `lme` and `glmmTMB` models. Models fit by maximum likelihood, including generalized linear mixed models, are not affected.
 
-* Generalized linear models (`glm()`) have the *p*-values, tests, and information criteria of `summary()`, `anova()`, and `AIC()`. Models with a fixed dispersion and a 0/1 outcome, and Poisson models, were not affected. Before:
+* Generalized linear models (`glm()`) have the *p*-values, tests, and information criteria of `summary()`, `anova()`, and `AIC()`. Models with a fixed dispersion (e.g., logistic and Poisson regression) were affected only if the outcome was computed in the formula. Before:
 
   * With an estimated dispersion (Gamma, inverse Gaussian, Gaussian, and quasi families), `apa_parameters()` showed *t* with its degrees of freedom but took *p* from the normal distribution, so *p* was too small in small samples (e.g., .06 instead of .08 with *N* = 15).
   * The *F* tests that compare such models (except Gaussian ones) used another estimate of the dispersion (e.g., *F* = 3.82 instead of 3.39), and those of quasi-binomial models were left out.
+  * Models whose outcome is computed in the formula (e.g., `status == 2 ~ age`, `factor(status) ~ age`, or `I(k + 1) ~ age`) could have an infinite or wrong *AIC* and *BIC*, and a wrong likelihood ratio test or none. *AIC* and *BIC* of GAMs (`mgcv::gam()`) with such outcomes were wrong in the same way, and so was the *R*^2^ of Gaussian and inverse Gaussian GLMs.
   * Binomial models of counts with the failures computed from a number, such as `cbind(k, 8 - k)`, had an infinite or wrong *AIC* and *BIC* and no likelihood ratio test.
   * `apa_performance_comparison()` stopped with an error for binomial models of counts, which have no *R*^2^.
 
@@ -61,6 +62,8 @@
 
 * Notes of `apa_anova()` tables with `type = 3` say when factors have contrasts that do not sum to zero (e.g., R's default contrasts), because effects that are part of an interaction with them are then not tested as averages over their levels.
 
+* The first model of a list of `lme4::glmer()` or `lme4::lmer()` models in `apa_parameters()` is tested when the outcome is computed in the formula (e.g., `status == 2`). Before, it had no test.
+
 ## New table functions
 
 * `apa_pairwise()` makes post hoc tables: it compares every pair of groups, with one row per pair, of independent groups (`y ~ group`) or of conditions measured in the same blocks (`y ~ condition | id`). Several outcomes (`y1 + y2 ~ group`) each get a heading row with their pairs below. *p*-values are adjusted for multiple comparisons within each outcome (`p_adjust`, Hochberg's method by default, as in WRS2), and each pair has an effect size with its confidence interval. The kinds of comparisons follow the omnibus tests of `apa_htest()`:
@@ -97,17 +100,19 @@
 
 * Parametric survival models fit with `rms::psm()` get the table of `survival::survreg()` models, without the warning they got before, and with the Log(scale) row they lacked.
 
-## Robust tests in `apa_htest()`
-
-* `apa_htest()` runs robust tests of trimmed means from the WRS2 package (Mair & Wilcox, 2020): `test = "yuen"` for Yuen's *t* test of two groups (`y ~ group`) or of two paired variables (`Pair(y1, y2) ~ 1`), `test = "t1way"` for a robust one-way analysis of variance, and `test = "rmanova"` for a robust repeated-measures analysis of variance (`y ~ condition | id`, as for Friedman tests). The new `trim` argument (default .2) sets the trimming of the tests and of the trimmed means the table shows (*M*~t~). The effect size is the explanatory measure *&xi;* (Wilcox & Tian, 2011), with a bootstrap confidence interval except for paired variables, or, for two groups, `effect_size = "akp"`: the robust standardized difference *d*~R~ of Algina et al. (2005). Yuen's *t* has the sign of the difference in trimmed means, which WRS2 does not print. These tests stack with the other kinds (e.g., `list(t1way = y ~ group, oneway = y ~ group)`). WRS2 joins Suggests.
-
 ## Table notes and citations
+
+* Notes of `apa_means()`, `apa_contrasts()`, and `apa_slopes()` give the sample size (e.g., "*N* = 45."), with the number of clusters for mixed models. emmeans output does not include the model, so its notes give no *N*.
+
+* Notes of robust GLMs (`robustbase::glmrob()`) write out the names of links (e.g., "square root" instead of "sqrt").
 
 * The sample-size sentence of `apa_performance_comparison()` notes gives the cases and events of survival models (e.g., "*N* = 432, with 114 events."), as the notes of their coefficient tables do, not the number of events from `nobs()`.
 
 * `apa_note()` works with `apa_performance_comparison()` tables of every kind of model, not only `lavaan` models. The note gives the sample size (one sentence that names each model's *N* when they differ), defines the abbreviated headers and the test of the change in fit (e.g., "*F* = Wald test of the change in fit from the previous model"), and explains the stars when `starred` is used. Before, it gave an error.
 
 ## Other improvements and bug fixes
+
+* `apa_htest()` runs robust tests of trimmed means from the WRS2 package (Mair & Wilcox, 2020): `test = "yuen"` for Yuen's *t* test of two groups (`y ~ group`) or of two paired variables (`Pair(y1, y2) ~ 1`), `test = "t1way"` for a robust one-way analysis of variance, and `test = "rmanova"` for a robust repeated-measures analysis of variance (`y ~ condition | id`, as for Friedman tests). The new `trim` argument (default .2) sets the trimming of the tests and of the trimmed means the table shows (*M*~t~). The effect size is the explanatory measure *&xi;* (Wilcox & Tian, 2011), with a bootstrap confidence interval except for paired variables, or, for two groups, `effect_size = "akp"`: the robust standardized difference *d*~R~ of Algina et al. (2005). Yuen's *t* has the sign of the difference in trimmed means, which WRS2 does not print. These tests stack with the other kinds (e.g., `list(t1way = y ~ group, oneway = y ~ group)`). WRS2 joins Suggests.
 
 * `apa_means()` and `apa_slopes()` show each level of a numeric variable that the model's formula makes a factor (e.g., `by = "cyl"` for `lm(mpg ~ factor(cyl) + wt)`). Before, they gave an error, because they set the variable to its mean and 1 *SD* above and below it.
 
@@ -372,7 +377,3 @@ These change the output of code that worked with apa7 0.2.0.
 # apa7 0.0.0.9000
 
 * Initial development version
-
-
-
-

@@ -66,6 +66,7 @@ test_that("category labels instead of headings, CIs, and no exponentiation", {
 })
 
 test_that("performance and comparisons of multinomial models use McFadden's R2 and LR tests", {
+  skip_on_cran()
   d <- womenlf()
   fit1 <- nnet::multinom(partic ~ hincome, data = d, trace = FALSE)
   fit2 <- nnet::multinom(partic ~ hincome + children, data = d, trace = FALSE)

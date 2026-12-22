@@ -25,7 +25,7 @@ For a new table function (or a new method of an existing one):
 - [ ] Column names have entries in `column_formats()` where the column is new ([TAB-5](#tables))
 - [ ] Note sentences cite methods through `inst/apa7.bib` ([NOTE](#table-notes-and-citations)), and the help page lists them under `@references` ([DOC-5](#documentation))
 - [ ] Help page: description, Details for anything with several steps, examples that run ([DOC](#documentation))
-- [ ] Listed in the `apa7_tbl` help page, in `apa_note()`'s error message, and in `_pkgdown.yml`
+- [ ] Listed in the `apa7_tbl` help page, in `note_functions()` (R/notes.R) if its tables have notes, and in `_pkgdown.yml`
 - [ ] Lists of models: default rows in `list_row_defaults()`, model 1's test, and the table in the Details of `apa_parameters()` ([TAB-7](#tables))
 - [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
 - [ ] Tests, including note text and missing-package skips ([TEST](#tests))
@@ -485,7 +485,10 @@ sentence per model. Repeated-measures ANOVAs give their observations and
 subjects as mixed models do ("*N* = 48 observations (Id: 16
 clusters)."). Exception: ANOVA tables passed to `apa_anova()` directly
 (from `anova()` or `car::Anova()`) have no data, so their notes give no
-*N*.
+*N*, and neither do those of emmeans output, which does not include the
+model. Notes that say how many observations marginaleffects estimates were
+averaged over do not repeat it as *N*, except for mixed models, whose *N*
+sentence gives the clusters.
 
 **NOTE-7: Comparison signs in notes have non-breaking spaces on both
 sides.** `apa_note()` passes its sentences through `nbsp_comparisons()`
@@ -739,3 +742,16 @@ helper's errors and warnings pass `call`, which also fixed the errors of 20
 helpers the review had missed, and a test checks this), and 33 (the afex
 `mixed()` tests added).
 
+Found in the release review of 2026-12-22 (the work since 0.4.0: rms, plm,
+gee, glmrob, coxme, clogit, and penalized Cox models, WRS2 tests,
+`apa_pairwise()`, `apa_text()`, and emmeans and marginaleffects output), and
+resolved the same day: 34 (82 more tests skipped on CRAN, TEST-6), 35 (the
+tests that marginaleffects still has the behavior apa7 guards against are
+skipped on CRAN and listed in `dev/priorities.md`, TEST-7), 36 (numbers of
+cases in marginaleffects notes have commas), 37 (*N* added to the notes of
+`apa_means()`, `apa_contrasts()`, and `apa_slopes()`; its exceptions
+recorded under NOTE-6), 38 (`glmrob` notes use `link_name()`, NOTE-5), 39
+(the errors for tables without notes share `note_functions()`), 40 (the
+NEWS entry on robust tests moved under a listed heading, NEWS-1), 41
+(heading in `R/coxme.R` renamed, CODE-4), 42 (`inst/WORDLIST` updated,
+TEST-5), and 43 (missing tests of note sentences added, TEST-1).

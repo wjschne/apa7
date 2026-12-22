@@ -115,6 +115,7 @@ test_that("sensitivity tables take their headers and definitions from column for
 })
 
 test_that("the note names bias-corrected and accelerated bootstrap intervals", {
+  skip_on_cran()
   med <- med_fits(boot = TRUE)
   med$boot.ci.type <- "bca"
   expect_match(

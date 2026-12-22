@@ -30,6 +30,7 @@ test_that("is_numeric_like treats empty string as acceptable", {
 # variable_name_formatter ----
 
 test_that("variable_name_formatter renders exponents as superscripts", {
+  skip_on_cran()
   vnf <- apa7:::variable_name_formatter
   # I(x^2) terms are labeled "x^2" by parameters
   expect_equal(vnf(c("Days^2", "x^3", "x^2^", "x^12")), c("Days^2^", "X^3^", "X^2^", "X^12^"))
@@ -743,6 +744,7 @@ test_that("star columns follow the order of the data and keep empty cells empty"
 })
 
 test_that("add_break_columns() can be used more than once", {
+  skip_on_cran()
   d <- add_break_columns(add_break_columns(data.frame(a = 1, b = 2, c = 3), a), b)
   expect_equal(colnames(d), c("a", "apa7breakcolumn1", "b", "apa7breakcolumn2", "c"))
   expect_s3_class(apa_flextable(d), "flextable")
