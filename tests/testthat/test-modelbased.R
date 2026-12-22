@@ -403,3 +403,23 @@ test_that("mixed models with non-syntactic names are refit", {
   se <- as.numeric(unpad(result$`*SE*`))
   expect_true(all(!is.na(se) & se > 0.1))
 })
+
+test_that("notes say how the intervals of adjusted contrasts are adjusted", {
+  skip_if_not_installed("modelbased")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("emmeans")
+  fit <- lm(mpg ~ cyl, transform(mtcars, cyl = factor(cyl)))
+  note <- function(p_adjust, backend) {
+    apa_note(apa_contrasts(modelbased::estimate_contrasts(
+      fit, "cyl", p_adjust = p_adjust, backend = backend
+    )))
+  }
+  expect_match(note("holm", "marginaleffects"), "Confidence intervals are not adjusted.", fixed = TRUE)
+  expect_match(note("holm", "emmeans"), "Confidence intervals are adjusted with the Bonferroni correction.", fixed = TRUE)
+  expect_match(note("tukey", "emmeans"), "Confidence intervals are adjusted with the same method. Confidence intervals for *d* are not adjusted.", fixed = TRUE)
+  expect_no_match(note("none", "marginaleffects"), "Confidence intervals are")
+  # Intervals that are not symmetric do not show their adjustment
+  expect_null(contrast_ci_adjustment(
+    data.frame(Difference = 1, SE = .5, CI_low = .1, CI_high = 5, df = 10), "Difference", .95, "holm"
+  ))
+})

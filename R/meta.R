@@ -99,6 +99,11 @@ apa_parameters.rma <- function(
   }
   int_only <- isTRUE(fit$int.only)
   if (is.null(studies)) {
+    # Lists of models compare coefficients, so a model without moderators has
+    # its constant on the scale of the other models' coefficients
+    if (isTRUE(the$in_model_list)) {
+      int_only <- FALSE
+    }
     studies <- int_only
   }
   if (isTRUE(studies) && !int_only) {
@@ -167,7 +172,7 @@ apa_parameters.rma <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(meta = meta_record(fit, info, studies = FALSE))
+    note = list(meta = meta_record(fit, info, studies = FALSE, int_only = int_only))
   ) |>
     labels_formatted()
 }
@@ -534,7 +539,7 @@ meta_study_table <- function(fit, info, weights = TRUE, column_formats = NULL) {
 #' What the note of a meta-analysis table needs
 #' @keywords internal
 #' @noRd
-meta_record <- function(fit, info, studies, weights = FALSE) {
+meta_record <- function(fit, info, studies, weights = FALSE, int_only = isTRUE(fit$int.only)) {
   pi <- NULL
   multilevel <- meta_multilevel(fit)
   random <- if (inherits(fit, "rma.mv")) !is.null(multilevel) else !(fit$method %in% c("EE", "FE", "CE"))
@@ -561,7 +566,7 @@ meta_record <- function(fit, info, studies, weights = FALSE) {
     method = fit$method,
     multilevel = if (!is.null(multilevel)) multilevel[c("labels", "nlevels")],
     t_test = meta_t_test(fit),
-    int_only = isTRUE(fit$int.only),
+    int_only = int_only,
     pooled = list(
       stat = fit$zval[1],
       df = if (meta_t_test(fit)) fit$ddf[1],
@@ -801,4 +806,188 @@ meta_fit_note_sentences <- function(record) {
     CI = if (any(c("tau2_CI", "I2_CI", "sigma2_CI") %in% metrics)) "confidence interval"
   )
   c(sentences, abbreviation_sentence(unlist(abbreviations)))
+}
+
+# Comparisons of nested models ----
+
+#' Refit a meta-analysis by maximum likelihood
+#'
+#' As metafor's anova(refit = TRUE) does: `rma.uni` models from their stored
+#' effect sizes, and `rma.mv` models from their call, with the data they store
+#' (so that data in a function are found).
+#' @param null if `TRUE`, without the moderators
+#' @keywords internal
+#' @noRd
+meta_refit <- function(fit, null = FALSE) {
+  if (!null && fit$method %in% c("ML", "FE", "EE", "CE")) {
+    return(fit)
+  }
+  method <- if (fit$method %in% c("FE", "EE", "CE")) fit$method else "ML"
+  if (inherits(fit, "rma.mv")) {
+    cl <- fit$call
+    cl[[1]] <- quote(metafor::rma.mv)
+    cl$method <- method
+    if (!is.null(fit$data)) {
+      cl$data <- fit$data
+    }
+    if (null) {
+      cl$mods <- NULL
+      # Moderators may be in the formula of the effect sizes (yi ~ x)
+      if (inherits(fit$formula.yi, "formula")) {
+        cl$yi <- fit$formula.yi[[2]]
+      }
+    }
+    random <- fit$random
+    env <- if (is.list(random)) environment(random[[1]]) else environment(random)
+    return(eval(cl, env %||% globalenv()))
+  }
+  args <- list(
+    yi = as.vector(fit$yi),
+    vi = fit$vi,
+    weights = fit$weights,
+    mods = if (null) NULL else fit$X,
+    intercept = null,
+    method = method,
+    weighted = fit$weighted,
+    test = fit$test,
+    level = fit$level,
+    tau2 = if (isTRUE(fit$tau2.fix)) fit$tau2 else NA,
+    control = fit$control
+  )
+  # metafor does not accept NULL for arguments that were not used
+  args <- purrr::compact(args)
+  # The model matrix has its own constant, which metafor points out
+  suppressWarnings(do.call(metafor::rma.uni, args))
+}
+
+#' The models whose likelihoods compare a list of meta-analyses
+#'
+#' REML likelihoods can be compared only when the moderators are the same, so
+#' the models are refit by maximum likelihood when they are not (or when an
+#' estimator has no likelihood), as metafor's anova(refit = TRUE) does.
+#' @returns list of `fits` (`NULL` when the models cannot be compared) and
+#'   `refit` (were the models refit?)
+#' @keywords internal
+#' @noRd
+meta_comparison_fits <- function(models, call = rlang::caller_env()) {
+  models <- unname(models)
+  same <- function(f) length(unique(lapply(models, f))) == 1
+  is_mv <- purrr::map_lgl(models, \(m) inherits(m, "rma.mv"))
+  special <- c("rma.ls", "rma.uni.selmodel", "robust.rma", "rma.gen")
+  problem <- if (any(purrr::map_lgl(models, \(m) inherits(m, special)))) {
+    "apa7 does not test location-scale models, selection models, or models with robust standard errors."
+  } else if (length(unique(is_mv)) > 1) {
+    "The models are not all from {.fn metafor::rma} or all from {.fn metafor::rma.mv}."
+  } else if (
+    !same(\(m) as.vector(m$yi)) || !same(\(m) unname(as.matrix(if (is_mv[1]) m$V else m$vi)))
+  ) {
+    "The models are not fit to the same effect sizes. Studies with missing moderators may have been dropped."
+  }
+  fits <- NULL
+  refit <- FALSE
+  if (is.null(problem)) {
+    refit <- !same(\(m) unname(m$X)) || !same(\(m) m$method) || !(models[[1]]$method %in% c("REML", "ML", "FE", "EE", "CE"))
+    fits <- if (refit) {
+      tryCatch(lapply(models, meta_refit), error = function(e) NULL)
+    } else {
+      models
+    }
+    if (is.null(fits)) {
+      problem <- "A model could not be refit by maximum likelihood."
+    }
+  }
+  if (!is.null(problem)) {
+    cli::cli_warn(c("The meta-analyses are shown without likelihood ratio tests.", i = problem), call = call)
+    return(list(fits = NULL, refit = FALSE))
+  }
+  for (i in seq_along(fits)[-1]) {
+    if (!meta_nested(fits[[i - 1]]$X, fits[[i]]$X)) {
+      cli::cli_warn(
+        "Models {i - 1} and {i} do not appear to be nested, so their likelihood ratio test may not be valid.",
+        call = call
+      )
+    }
+  }
+  # (Models refit from ML or equal-effects fits are the same models)
+  list(fits = fits, refit = refit && any(!purrr::map_chr(models, "method") %in% c("ML", "FE", "EE", "CE")))
+}
+
+#' Does one of two model matrices contain all the columns of the other (or
+#' combinations of them)?
+#' @keywords internal
+#' @noRd
+meta_nested <- function(x1, x2) {
+  both <- qr(cbind(unname(x1), unname(x2)))$rank
+  both == max(qr(x1)$rank, qr(x2)$rank)
+}
+
+#' Likelihood ratio tests of nested meta-analyses
+#' @param comparison output of `meta_comparison_fits()`
+#' @returns as `likelihood_tests()`
+#' @keywords internal
+#' @noRd
+meta_lr_tests <- function(models, comparison = meta_comparison_fits(models)) {
+  if (is.null(comparison$fits)) {
+    empty <- rep(NA_real_, length(models))
+    return(tibble::tibble(df = empty, df_diff = empty, Chi2 = empty, p = empty))
+  }
+  likelihood_tests(comparison$fits)
+}
+
+#' Fit statistics of meta-analyses for tables that compare them
+#'
+#' Heterogeneity is from the models as they were fit. The information criteria
+#' are from the models that the tests compare.
+#' @keywords internal
+#' @noRd
+meta_comparison_statistics <- function(models, comparison) {
+  rlang::check_installed("metafor", reason = "for comparisons of meta-analyses.")
+  # Loaded for its logLik(), AIC(), and BIC() methods
+  loadNamespace("metafor")
+  purrr::map2(models, comparison$fits %||% models, \(m, f) {
+    # (The tau2 of a location-scale model differs between studies)
+    random <- !inherits(m, c("rma.mv", "rma.ls")) && !(m$method %in% c("EE", "FE", "CE"))
+    ll <- stats::logLik(f)
+    tibble::tibble(
+      k = m$k,
+      tau2 = if (random) m$tau2 else NA_real_,
+      I2 = if (random) m$I2 / 100 else NA_real_,
+      R2 = if (random && !isTRUE(m$int.only)) (m$R2 %||% NA_real_) / 100 else NA_real_,
+      AIC = stats::AIC(f),
+      AICc = stats::AIC(f, correct = TRUE),
+      BIC = stats::BIC(f),
+      logLik = as.numeric(ll)
+    )
+  }) |>
+    dplyr::bind_rows()
+}
+
+#' Column formats for comparisons of meta-analyses
+#' @keywords internal
+#' @noRd
+meta_comparison_formats <- function(column_formats) {
+  column_formats$k <- column_format(
+    "k",
+    header = "*k*",
+    latex = "$k$",
+    formatter = \(x, ...) as.character(x)
+  )
+  column_formats$tau2 <- column_format(
+    "tau2",
+    header = "*&tau;*^2^",
+    latex = "$\\tau^2$",
+    formatter = \(x, ...) align_chr(x, accuracy = the$accuracy)
+  )
+  column_formats$I2 <- column_format(
+    "I2",
+    header = "*I*^2^",
+    latex = "$I^2$",
+    formatter = \(x, ...) align_chr(x, accuracy = the$accuracy, trim_leading_zeros = TRUE)
+  )
+  column_formats$tau2@abbreviation <- "variance of the true effects"
+  column_formats$I2@abbreviation <- "proportion of total variability due to heterogeneity"
+  if (!is.null(column_formats$R2) && length(column_formats$R2@abbreviation) == 0) {
+    column_formats$R2@abbreviation <- "proportion of heterogeneity explained by the moderators"
+  }
+  column_formats
 }

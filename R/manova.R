@@ -112,7 +112,8 @@ apa_anova.mlm <- function(
     ci = ci,
     starred = starred,
     bolded = bolded,
-    column_formats = column_formats
+    column_formats = column_formats,
+    contrasts_sentence = type3_contrasts_sentence(fit, type)
   )
 }
 
@@ -293,6 +294,7 @@ apa_manova_table <- function(
   starred,
   bolded,
   column_formats,
+  contrasts_sentence = NULL,
   call = rlang::caller_env()
 ) {
   if (is.null(column_formats)) {
@@ -377,6 +379,7 @@ apa_manova_table <- function(
 
   attr(d_new, "apa_note") <- anova_note_record(
     ss_type = ss_type,
+    contrasts_sentence = contrasts_sentence,
     abbreviations = attr(d_new, "apa_note", exact = TRUE)$abbreviations,
     starred = anova_marked(starred, anova_parameters),
     bolded = anova_marked(bolded, anova_parameters),

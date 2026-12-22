@@ -960,6 +960,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{zeroinfl}, \code{hurdle} \tab  \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    Mixed models (\code{lme4}, \code{glmmTMB}, \code{nlme}, \code{clmm}) \tab marginal and conditional \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{coxph}, \code{clogit}, \code{survreg}, \code{psm} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \eqn{\chi^2}{chi^2} (Cox models: the first model against a model with no predictors) \tab \emph{AIC} \cr
+   Meta-analyses (\code{metafor::rma} and \code{rma.mv}) \tab \eqn{R^2}{R^2}, the proportion of heterogeneity explained by the moderators (not for \code{rma.mv}) \tab likelihood ratio \eqn{\chi^2}{chi^2} (models with different moderators are refit by maximum likelihood) \tab \emph{AIC} \cr
    Mixed-effects Cox models (\code{coxme}) \tab  \tab likelihood ratio \eqn{\chi^2}{chi^2} of the integrated partial likelihoods (the first model against a model with only the random effects) \tab \emph{AIC} \cr
    \code{tobit} \tab Nagelkerke's \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr

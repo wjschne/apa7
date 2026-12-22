@@ -1273,6 +1273,7 @@ apa_flextable <- function(
 #' | `zeroinfl`, `hurdle` | | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `coxph`, `clogit`, `survreg`, `psm` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \eqn{\chi^2}{chi^2} (Cox models: the first model against a model with no predictors) | *AIC* |
+#' | Meta-analyses (`metafor::rma` and `rma.mv`) | \eqn{R^2}{R^2}, the proportion of heterogeneity explained by the moderators (not for `rma.mv`) | likelihood ratio \eqn{\chi^2}{chi^2} (models with different moderators are refit by maximum likelihood) | *AIC* |
 #' | Mixed-effects Cox models (`coxme`) | | likelihood ratio \eqn{\chi^2}{chi^2} of the integrated partial likelihoods (the first model against a model with only the random effects) | *AIC* |
 #' | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `lmrob` | robust *R*^2^ and its change | robust Wald \eqn{\chi^2}{chi^2} | |
@@ -2588,7 +2589,9 @@ apa_performance.list <- function(
 #'
 #' Conditional logistic regressions (`survival::clogit`) and penalized Cox models (`coxph.penal`) are compared like Cox models, from their conditional or penalized partial likelihoods. Mixed-effects Cox models (`coxme::coxme`) are compared by *AIC*, *BIC*, and likelihood ratio tests of their integrated partial likelihoods. Parametric survival models (`survival::survreg` and `rms::psm`) are compared like Cox models, and Tobit models (`AER::tobit`) by Nagelkerke's *R*^2^ and likelihood ratio tests. Generalized estimating equations (`geepack::geeglm` and `gee::gee`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`, or, for `gee` models, from the robust covariance matrix of the larger model). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009). Linear models with robust standard errors (`estimatr::lm_robust()`) are compared by *R*^2^ and its change and robust Wald *F* tests of the added coefficients, from each model's covariance matrix (with the number of clusters minus 1 as the denominator degrees of freedom when standard errors are clustered). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Panel regressions (`plm::plm()`) are compared by *R*^2^ (and the within *R*^2^ for fixed-effects models) and Wald *F* tests of the coefficients each model adds, from plm's ordinary covariance matrices, when they have the same estimator and effects (in lists given to [apa_parameters()], the tests use the covariance matrix that `vcov` gives). Models of a class that [apa_performance()] has no table for give an error.
 #'
-#' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. Models fit by restricted maximum likelihood (REML, the default of `lmer` and `lme`) are refit by maximum likelihood for these tests when their fixed effects differ, because REML likelihoods cannot compare such models. When only the random effects or the residual structure differ, `lme4` models are also refit, and the REML likelihoods of `lme` and `glmmTMB` models are compared, as `anova()` does for each. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
+#' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. Models fit by restricted maximum likelihood (REML, the default of `lmer` and `lme`) are refit by maximum likelihood for these tests when their fixed effects differ, because REML likelihoods cannot compare such models. When only the random effects or the residual structure differ, `lme4` models are also refit, and the REML likelihoods of `lme` and `glmmTMB` models are compared, as `anova()` does for each. The information criteria (e.g., `AIC`) are those of the models that the tests compare. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
+#'
+#' Meta-analyses (`metafor::rma` and `metafor::rma.mv`) are compared with likelihood ratio tests, as in metafor's `anova()`. When their moderators differ, models fit by REML (metafor's default) or with an estimator that has no likelihood are refit by maximum likelihood for the tests and the information criteria. The default metrics are \eqn{\tau^2}{tau^2} (`"tau2"`) and the proportion of heterogeneity explained by the moderators (`"R2"`), both from the models as they were fit (not for `rma.mv` models), `"AIC"`, `"BIC"`, and the test (`"Chi2"`, `"df"`, and `"p"`). `"k"`, `"I2"`, and `"AICc"` are also available. Models fit to different effect sizes are shown without tests, with a warning.
 #'
 #' Nested `lavaan` models (e.g., the configural, metric, and scalar models of a measurement invariance analysis) are compared each with the one before it, so they should be listed from the least to the most constrained. Each row shows the fit of the model (any of the metrics of [apa_performance.lavaan()]), followed, under a "Change from previous model" spanner, by the chi-square difference test from [lavaan::lavTestLRT()] (`"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`) and the changes in fit indices (`"deltaCFI"`, `"deltaTLI"`, `"deltaRMSEA"`, `"deltaSRMR"`), shown with three decimals. The default metrics are `"Chi2"`, `"Chi2_df"`, `"CFI"`, `"RMSEA"`, `"RMSEA_CI"`, `"SRMR"`, `"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`, `"deltaCFI"`, and `"deltaRMSEA"`. With a robust estimator (e.g., MLR or WLSMV), the difference test is scaled (e.g., the Satorra-Bentler scaled difference test), and the changes in fit indices are computed from their robust versions. [apa_note()] names the difference test. `starred` is ignored for `lavaan` models.
 #'
@@ -2741,6 +2744,24 @@ apa_performance_comparison <- function(
   if (is_coxme && (is.null(metrics) || any(metrics == "all"))) {
     metrics <- c("AIC", "BIC", "Chi2", "df", "p")
   }
+  # Meta-analyses: heterogeneity, AIC, BIC, and likelihood ratio tests
+  is_meta <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rma")))
+  if (is_meta) {
+    purrr::walk(models, meta_check_class)
+    # Models with several variance components, and equal-effects models, have
+    # no single tau2
+    has_tau2 <- any(purrr::map_lgl(models, \(m) !inherits(m, "rma.mv") && !(m$method %in% c("EE", "FE", "CE"))))
+    has_r2 <- has_tau2 && any(purrr::map_lgl(models, \(m) !isTRUE(m$int.only)))
+    heterogeneity <- c(if (has_tau2) "tau2", if (has_r2) "R2")
+    if (is.null(metrics)) {
+      metrics <- c(heterogeneity, "AIC", "BIC", "Chi2", "df", "p")
+    } else if (any(metrics == "all")) {
+      metrics <- c("k", if (has_tau2) c("tau2", "I2"), if (has_r2) "R2", "AIC", "AICc", "BIC", "Chi2", "df", "p")
+    } else if (!has_r2) {
+      metrics <- setdiff(metrics, c("R2", "deltaR2"))
+    }
+    column_formats <- meta_comparison_formats(column_formats)
+  }
   # Generalized least squares: AIC, BIC, and likelihood ratio tests
   is_gls <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gls")))
   if (is_gls) {
@@ -2848,7 +2869,24 @@ apa_performance_comparison <- function(
     )
   }
 
-  if (is_rq) {
+  # Were the models refit by maximum likelihood for the tests?
+  refit <- FALSE
+
+  if (is_meta) {
+    comparison <- if (length(models) > 1) meta_comparison_fits(models) else list(fits = NULL, refit = FALSE)
+    refit <- comparison$refit
+    if (is.null(comparison$fits)) {
+      metrics <- setdiff(metrics, c("Chi2", "df", "p"))
+    }
+    cp <- dplyr::bind_cols(
+      meta_comparison_statistics(models, comparison),
+      meta_lr_tests(models, comparison)
+    )
+    if ("deltaR2" %in% metrics) {
+      cp$deltaR2 <- c(cp$R2[1], diff(dplyr::coalesce(cp$R2, 0)))
+    }
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
+  } else if (is_rq) {
     cp <- dplyr::bind_cols(
       dplyr::bind_rows(purrr::map(models, rq_performance)),
       rq_wald_tests(models)
@@ -2927,12 +2965,20 @@ apa_performance_comparison <- function(
     # gives NaN warnings when survey is loaded, because survey's deviance()
     # method for coxph is negative
     is_cox <- all(purrr::map_lgl(models, \(m) inherits(m, "coxph")))
+    # Likelihoods of REML models with different fixed effects cannot be
+    # compared, so the tests and the information criteria are those of refits
+    fits <- if (is_gls) {
+      ml_refit_gls(models)
+    } else if (is_reml_list(models)) {
+      mixed_comparison_fits(models)
+    }
+    refit <- !is.null(fits) && !identical(unname(fits), unname(models))
     cp <- muffle_backtick_warning(performance::compare_performance(
       ...,
       metrics = if (is_cox) c("AIC", "AICc", "BIC", "R2") else "all"
     )) |>
       tibble::as_tibble() |>
-      correct_count_criteria(models)
+      correct_criteria(models, fits)
     # Multinomial models report McFadden's R2 as R2, and beta regression
     # models report Ferrari and Cribari-Neto's pseudo-R2 as R2
     if (all(purrr::map_lgl(models, \(m) inherits(m, "multinom"))) && "R2" %in% colnames(cp)) {
@@ -2950,12 +2996,14 @@ apa_performance_comparison <- function(
     # (none for GAMs, whose nested tests are not well defined)
     t_nested <- if (is_gam || is_bayes) {
       tibble::tibble(Name = cp$Name, Model = cp$Model)
-    } else if (is_gls) {
-      # From the log-likelihoods of ML refits (REML likelihoods cannot compare
-      # different fixed effects)
-      dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), gls_lr_tests(models))
+    } else if (!is.null(fits)) {
+      dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), likelihood_tests(fits))
     } else if (is_reml_list(models)) {
-      dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), mixed_lr_tests(models))
+      # A model could not be refit
+      tibble::tibble(
+        Name = cp$Name, Model = cp$Model,
+        df = NA_real_, df_diff = NA_real_, Chi2 = NA_real_, p = NA_real_
+      )
     } else if (is_glm_test_list(models)) {
       dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), glm_change_tests(models))
     } else if (use_lrt) {
@@ -3089,7 +3137,7 @@ apa_performance_comparison <- function(
     "wald"
   } else if (is_rlm || is_bayes || length(models) < 2) {
     NULL
-  } else if (is_gls || is_coxme || use_lrt) {
+  } else if (is_gls || is_coxme || is_meta || use_lrt) {
     "chisq"
   } else {
     "F"
@@ -3099,7 +3147,8 @@ apa_performance_comparison <- function(
     model_labels,
     test = if (any(c("F", "Chi2") %in% shown)) test,
     abbreviations = column_abbreviations(shown, column_formats),
-    starred = length(starred) > 0
+    starred = length(starred) > 0,
+    refit = if (refit) intersect(c("Chi2", "AIC", "AICc", "BIC"), shown)
   )
   attr(out, "apa7_text") <- text
   out
@@ -3619,7 +3668,7 @@ performance_table <- function(
 
   d <- muffle_backtick_warning(performance::model_performance(fit, metrics = "all")) |>
     tibble::as_tibble() |>
-    correct_count_criteria(list(fit))
+    correct_criteria(list(fit))
   # Multinomial models report McFadden's R2 as R2
   if (inherits(fit, "multinom") && "R2" %in% colnames(d)) {
     d <- dplyr::rename(d, R2_McFadden = "R2")
@@ -4773,9 +4822,11 @@ use_pseudo_r2 <- function(data, column_formats) {
 #' first model), and whether stars were added.
 #' @param test the kind of test (as in `test_row_definition()`), or NULL
 #'   when no test is shown
+#' @param refit names of the shown columns that are from models refit by
+#'   maximum likelihood (`"Chi2"`, `"AIC"`, `"AICc"`, `"BIC"`)
 #' @keywords internal
 #' @noRd
-comparison_note_record <- function(models, model_labels, test = NULL, abbreviations = character(0), starred = FALSE) {
+comparison_note_record <- function(models, model_labels, test = NULL, abbreviations = character(0), starred = FALSE, refit = NULL) {
   by_model <- purrr::map_chr(models, \(m) {
     s <- tryCatch(model_n_sentence(m), error = function(e) NULL)
     if (length(s) == 1) s else NA_character_
@@ -4793,6 +4844,9 @@ comparison_note_record <- function(models, model_labels, test = NULL, abbreviati
   record <- fit_note_record(abbreviations = c(abbreviations, definition))
   record$n_text <- n_text
   record$starred <- isTRUE(starred) && !is.null(test)
+  # Which of the test and information criteria are from maximum likelihood
+  # refits
+  record$refit <- refit
   record
 }
 

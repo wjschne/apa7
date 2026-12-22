@@ -21,6 +21,18 @@
 
 * The *F* tests of three or more nested linear models show the error degrees of freedom that the tests use: those of the largest model, whose residual mean square is the error term of every test, as in `anova()`. Before, `apa_performance_comparison()` tables with a `df` column, and the test rows of lists of models in `apa_parameters()`, showed each model's own residual degrees of freedom (e.g., *F*(1, 29) instead of *F*(1, 27)). GLMs with an estimated dispersion are also affected. *F* and *p* were correct and have not changed, and neither have comparisons of two models listed from smaller to larger. Check the degrees of freedom of comparisons you have reported.
 
+* `apa_performance_comparison()` compares meta-analyses (metafor) with likelihood ratio tests, as metafor's `anova()` does. The *F* tests it gave before were not valid for these models. Models fit by REML are refit by maximum likelihood when their moderators differ. The table also has *&tau;*^2^, the heterogeneity explained by the moderators, *AIC*, and *BIC*. Lists of meta-analyses in `apa_parameters()` have the same tests, and can include a model without moderators.
+
+* When mixed models and `gls` models fit by REML are refit by maximum likelihood for likelihood ratio tests, *AIC* and *BIC* are now from the refit models too, as in `anova()`, and the note says so. Before, they were from the likelihood at the REML estimates, which differs slightly.
+
+* *AIC* and *BIC* of a single `gls` model fit by REML are from its restricted likelihood, as in `AIC()` and as for mixed models.
+
+* *BIC* and *AICc* of Cox models use the number of events as the sample size, not the number of cases, as `BIC()` does and as apa7 does for mixed-effects Cox models.
+
+* Notes of `apa_contrasts()` tables with adjusted *p*-values say whether the confidence intervals are adjusted, and how. They are not with the default backend of modelbased, and are with its emmeans backend.
+
+* Notes of `apa_anova()` tables with `type = 3` say when factors have contrasts that do not sum to zero (e.g., R's default contrasts), because effects that are part of an interaction with them are then not tested as averages over their levels.
+
 ## New table functions
 
 * `apa_pairwise()` makes post hoc tables: it compares every pair of groups, with one row per pair, of independent groups (`y ~ group`) or of conditions measured in the same blocks (`y ~ condition | id`). Several outcomes (`y1 + y2 ~ group`) each get a heading row with their pairs below. *p*-values are adjusted for multiple comparisons within each outcome (`p_adjust`, Hochberg's method by default, as in WRS2), and each pair has an effect size with its confidence interval. The kinds of comparisons follow the omnibus tests of `apa_htest()`:

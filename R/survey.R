@@ -650,6 +650,7 @@ svy_anova_sentences <- function(fit, type) {
       cite("lumleyAnalysisComplexSurvey2004"),
       "."
     ),
+    type3_contrasts_sentence(fit, type),
     svy_design_sentence(design),
     paste0(
       "The tests use the ",

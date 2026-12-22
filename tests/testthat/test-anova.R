@@ -470,3 +470,25 @@ test_that("apa_anova() notes give N, with clusters for repeated measures (NOTE-6
     fixed = TRUE
   )
 })
+
+test_that("Type 3 notes name contrasts that do not sum to zero", {
+  skip_if_not_installed("car")
+  note <- function(fit, ...) apa_note(suppressMessages(apa_anova(fit, ...)))
+  d <- transform(mtcars, cyl = factor(cyl), am = factor(am))
+  expect_match(
+    note(lm(mpg ~ cyl * am, d), type = 3),
+    "The contrasts of Cyl and Am do not sum to zero, so tests of effects that are part of an interaction with them are not averaged over their levels.",
+    fixed = TRUE
+  )
+  one <- lm(mpg ~ cyl * am, d, contrasts = list(cyl = "contr.sum"))
+  expect_match(note(one, type = 3), "The contrasts of Am do not sum to zero, so tests of effects that are part of an interaction with it", fixed = TRUE)
+  # Contrasts given as a matrix
+  matrices <- lm(mpg ~ cyl * am, d, contrasts = list(cyl = contr.sum(3), am = contr.helmert(2)))
+  expect_no_match(note(matrices, type = 3), "contrasts")
+  # Without an interaction, and for the other types, the tests do not depend
+  # on the contrasts
+  expect_no_match(note(lm(mpg ~ cyl + am, d), type = 3), "contrasts")
+  expect_no_match(note(lm(mpg ~ cyl * am, d), type = 2), "contrasts")
+  # Multivariate models
+  expect_match(note(lm(cbind(mpg, hp) ~ cyl * am, d), type = 3), "The contrasts of Cyl and Am do not sum to zero", fixed = TRUE)
+})

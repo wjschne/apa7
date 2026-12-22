@@ -209,8 +209,9 @@ apa_parameters.coxph.penal <- function(
 #' Nagelkerke's pseudo-*R*^2^ and `Concordance` is the concordance index
 #' (Harrell's *C*): the proportion of pairs of cases in which the case with
 #' the higher predicted risk had the event sooner. The default metrics are
-#' `R2`, `Concordance`, and `AIC`. Nested models are compared with likelihood
-#' ratio tests in [apa_performance_comparison()].
+#' `R2`, `Concordance`, and `AIC`. `BIC` and `AICc` use the number of events
+#' as the sample size, as [stats::BIC()] does. Nested models are compared with
+#' likelihood ratio tests in [apa_performance_comparison()].
 #' @export
 #' @rdname apa_performance
 apa_performance.coxph <- function(
@@ -232,7 +233,8 @@ apa_performance.coxph <- function(
   d <- muffle_backtick_warning(
     performance::model_performance(fit, metrics = c("AIC", "AICc", "BIC", "R2"))
   ) |>
-    tibble::as_tibble()
+    tibble::as_tibble() |>
+    correct_criteria(list(fit))
   d$Concordance <- unname(fit$concordance[["concordance"]])
   format_performance(d, metrics, column_formats)
 }

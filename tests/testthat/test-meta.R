@@ -198,3 +198,89 @@ test_that("unsupported metafor models give a clear error", {
   expect_error(apa_parameters(fit), "not yet supported")
   expect_error(apa_performance(fit), "not yet supported")
 })
+
+# Comparisons of nested models ----
+
+meta_cells <- function(x) gsub("[^0-9.<\u2212]", "", x)
+
+test_that("comparisons of meta-analyses match metafor's likelihood ratio tests", {
+  skip_if_not_installed("metafor")
+  d <- metafor::escalc("RR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = metadat::dat.bcg)
+  fit <- function(f, method) metafor::rma(yi, vi, mods = f, data = d, method = method)
+  for (method in c("REML", "ML", "EE")) {
+    m0 <- fit(~1, method)
+    m1 <- fit(~ablat, method)
+    expected <- anova(m1, m0, refit = TRUE)
+    tbl <- apa_performance_comparison(m0, m1)
+    expect_equal(as.numeric(meta_cells(tbl$`*&chi;*^2^`[2])), round(expected$LRT, 2), info = method)
+    expect_equal(as.numeric(meta_cells(tbl$`*df*`[2])), 1, info = method)
+    aic <- c(expected$fit.stats.r[["AIC"]], expected$fit.stats.f[["AIC"]])
+    bic <- c(expected$fit.stats.r[["BIC"]], expected$fit.stats.f[["BIC"]])
+    expect_equal(as.numeric(meta_cells(tbl$`*AIC*`)), round(aic, 2), info = method)
+    expect_equal(as.numeric(meta_cells(tbl$`*BIC*`)), round(bic, 2), info = method)
+    expect_equal(grepl("refit by maximum likelihood", apa_note(tbl)), method == "REML", info = method)
+  }
+  # An estimator without a likelihood is also refit
+  expect_equal(
+    apa_performance_comparison(fit(~1, "DL"), fit(~ablat, "DL"))$`*&chi;*^2^`,
+    apa_performance_comparison(fit(~1, "ML"), fit(~ablat, "ML"))$`*&chi;*^2^`
+  )
+  # Heterogeneity is from the models as they were fit
+  tbl <- apa_performance_comparison(fit(~1, "REML"), fit(~ablat, "REML"), metrics = "all")
+  expect_equal(as.numeric(meta_cells(tbl$`*&tau;*^2^`)), c(.31, .08))
+  expect_equal(meta_cells(tbl$`*R*^2^`)[2], ".76")
+  expect_match(apa_note(tbl), "^\\*k\\*.=.13.studies\\.")
+})
+
+test_that("comparisons of multilevel meta-analyses match metafor, also in a function", {
+  skip_if_not_installed("metafor")
+  fits <- (function() {
+    local_data <- metadat::dat.konstantopoulos2011
+    list(
+      metafor::rma.mv(yi, vi, random = ~ 1 | district, data = local_data),
+      metafor::rma.mv(yi, vi, random = ~ 1 | district / school, data = local_data),
+      metafor::rma.mv(yi, vi, mods = ~year, random = ~ 1 | district / school, data = local_data)
+    )
+  })()
+  ml <- lapply(fits, meta_refit)
+  tbl <- apa_performance_comparison(fits[2:3])
+  expect_equal(as.numeric(meta_cells(tbl$`*&chi;*^2^`[2])), round(anova(ml[[3]], ml[[2]])$LRT, 2))
+  expect_false(any(grepl("tau|R", colnames(tbl))))
+  # The same moderators: restricted likelihoods, without refitting
+  tbl <- apa_performance_comparison(fits[1:2])
+  expect_equal(as.numeric(meta_cells(tbl$`*&chi;*^2^`[2])), round(anova(fits[[2]], fits[[1]])$LRT, 2))
+  expect_false(grepl("refit", apa_note(tbl)))
+})
+
+test_that("meta-analyses that cannot be compared are shown without tests, with a warning", {
+  skip_if_not_installed("metafor")
+  d <- metafor::escalc("RR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = metadat::dat.bcg)
+  m0 <- metafor::rma(yi, vi, data = d)
+  m1 <- metafor::rma(yi, vi, mods = ~ablat, data = d)
+  fewer <- metafor::rma(yi, vi, mods = ~ablat, data = d[-1, ])
+  expect_warning(tbl <- apa_performance_comparison(m0, fewer), "same effect sizes")
+  expect_false("*p*" %in% colnames(tbl))
+  expect_match(apa_note(tbl), "13 studies (Model 1) and 12 studies (Model 2)", fixed = TRUE)
+  scale <- metafor::rma(yi, vi, scale = ~ablat, data = d)
+  expect_warning(apa_performance_comparison(m0, scale), "location-scale")
+  other <- metafor::rma(yi, vi, mods = ~ year + alloc, data = d)
+  expect_warning(apa_performance_comparison(m1, other), "nested")
+})
+
+test_that("lists of meta-analyses have likelihood ratio tests", {
+  skip_if_not_installed("metafor")
+  d <- metafor::escalc("RR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = metadat::dat.bcg)
+  m0 <- metafor::rma(yi, vi, data = d)
+  m1 <- metafor::rma(yi, vi, mods = ~ablat, data = d)
+  chisq <- round(anova(m1, m0, refit = TRUE)$LRT, 2)
+  with_null <- apa_parameters(list(m0, m1))
+  rows <- grepl("chi", with_null$Variable)
+  expect_equal(sum(rows), 1)
+  expect_match(with_null$`*B*`[rows], format(chisq), fixed = TRUE)
+  # The constant is on the scale of the coefficients
+  expect_match(with_null$`*B*`[2], "0.71", fixed = TRUE)
+  # The first model is tested against a model without moderators
+  m2 <- metafor::rma(yi, vi, mods = ~ ablat + year, data = d)
+  tbl <- apa_parameters(list(m1, m2))
+  expect_match(tbl$`*B*`[grepl("chi", tbl$Variable)][1], format(chisq), fixed = TRUE)
+})

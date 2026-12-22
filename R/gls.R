@@ -222,6 +222,10 @@ likelihood_tests <- function(ml) {
   df <- purrr::map_dbl(ll, \(x) attr(x, "df"))
   chisq <- c(NA_real_, abs(2 * diff(value)))
   df_diff <- c(NA_real_, abs(diff(df)))
+  # Models with the same number of parameters are not nested
+  same <- !is.na(df_diff) & df_diff == 0
+  df_diff[same] <- NA_real_
+  chisq[same] <- NA_real_
   tibble::tibble(
     df = df,
     df_diff = df_diff,

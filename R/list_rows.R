@@ -52,6 +52,13 @@ list_row_defaults <- function(models) {
   if (all_of_class("gls")) {
     return(list(fit = character(0), test = "chisq", extra = "AIC"))
   }
+  # Meta-analyses: likelihood ratio tests (refit by ML when the moderators
+  # differ) and AIC
+  if (all_of_class("rma")) {
+    # (R2 is the proportion of tau2 explained, which rma.mv models do not have)
+    r2 <- if (all_of_class("rma.mv")) character(0) else "R2"
+    return(list(fit = r2, test = "chisq", extra = "AIC"))
+  }
   # Mixed-effects Cox models: likelihood ratio tests of the integrated
   # partial likelihoods, and AIC
   if (all_of_class("coxme")) {
@@ -201,6 +208,9 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
           t <- gls_lr_tests(models)
         } else if (all(purrr::map_lgl(models, \(m) inherits(m, "coxme")))) {
           t <- coxme_lr_tests(models)
+        } else if (all(purrr::map_lgl(models, \(m) inherits(m, "rma")))) {
+          # The table of fit statistics has given any warnings
+          t <- suppressWarnings(meta_lr_tests(models))
         } else if (is_reml_list(models)) {
           t <- mixed_lr_tests(models)
         } else if (is_glm_test_list(models)) {
@@ -299,6 +309,9 @@ null_lrt <- function(null_fit, fit) {
   }
   if (inherits(fit, "gls") && identical(fit$method, "REML")) {
     fit <- gls_refit(fit)
+  }
+  if (inherits(fit, "rma")) {
+    fit <- meta_refit(fit)
   }
   loglik <- if (inherits(fit, "coxme")) coxme_loglik else stats::logLik
   ll1 <- loglik(fit)
@@ -426,6 +439,14 @@ stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid
 null_model <- function(fit) {
   if (inherits(fit, "coxme")) {
     return(coxme_null_model(fit))
+  }
+  if (inherits(fit, "rma")) {
+    # Without moderators, by maximum likelihood (none for models that have no
+    # moderators, or that apa7 does not test)
+    if (isTRUE(fit$int.only) || inherits(fit, c("rma.ls", "rma.uni.selmodel", "robust.rma", "rma.gen"))) {
+      return(NULL)
+    }
+    return(meta_refit(fit, null = TRUE))
   }
   if (inherits(fit, "gls")) {
     # By maximum likelihood, with the same correlation and variance structures
@@ -651,6 +672,20 @@ ml_refit_mixed <- function(fit) {
 #' @keywords internal
 #' @noRd
 mixed_lr_tests <- function(models, call = rlang::caller_env()) {
+  fits <- mixed_comparison_fits(models, call = call)
+  if (is.null(fits)) {
+    empty <- rep(NA_real_, length(models))
+    return(tibble::tibble(df = empty, df_diff = empty, Chi2 = empty, p = empty))
+  }
+  likelihood_tests(fits)
+}
+
+#' The mixed models whose likelihoods the tests compare: the models as they
+#' were fit, or refit by maximum likelihood (see `mixed_lr_tests()`)
+#' @returns list of models, or `NULL` (with a warning) if a refit fails
+#' @keywords internal
+#' @noRd
+mixed_comparison_fits <- function(models, call = rlang::caller_env()) {
   models <- unname(models)
   fixed <- lapply(models, \(m) {
     d <- insight::get_parameters(m, effects = "fixed")
@@ -661,7 +696,7 @@ mixed_lr_tests <- function(models, call = rlang::caller_env()) {
     any(purrr::map_lgl(models, \(m) inherits(m, "merMod"))) ||
     !all(purrr::map_lgl(models, is_reml))
   if (!refit) {
-    return(likelihood_tests(models))
+    return(models)
   }
   ml <- tryCatch(lapply(models, ml_refit_mixed), error = function(e) e)
   if (inherits(ml, "error")) {
@@ -673,10 +708,9 @@ mixed_lr_tests <- function(models, call = rlang::caller_env()) {
       ),
       call = call
     )
-    empty <- rep(NA_real_, length(models))
-    return(tibble::tibble(df = empty, df_diff = empty, Chi2 = empty, p = empty))
+    return(NULL)
   }
-  likelihood_tests(ml)
+  ml
 }
 
 #' The estimator argument of performance::test_likelihoodratio() for a list
@@ -767,18 +801,35 @@ glm_change_tests <- function(models) {
   )
 }
 
-#' Information criteria of binomial models of counts
+#' Information criteria as stats computes them
 #'
-#' Replaces the AIC, AICc, and BIC of performance, which are infinite or wrong
-#' for some of these models (see `is_glm_test_list()`), by those of stats.
+#' Replaces the AIC, AICc, and BIC of performance for some models:
+#'
+#' - binomial models of counts, for which they are infinite or wrong (see
+#'   `is_glm_test_list()`)
+#' - `gls` models fit by REML, for which performance uses the maximum
+#'   likelihood of one model but the restricted likelihood of mixed models
+#' - Cox models, for which BIC (and AICc) use the number of cases rather than
+#'   the number of events (Volinsky & Raftery, 2000), as `BIC()` and coxme do
+#' - REML models that were refit by maximum likelihood for the tests of a
+#'   table, for which performance evaluates the likelihood at the REML
+#'   estimates
 #' @param d tibble with one row per model
 #' @param models list of the models
+#' @param fits list of the models that the tests of the table compare
 #' @returns `d` with the corrected columns
 #' @keywords internal
 #' @noRd
-correct_count_criteria <- function(d, models) {
-  for (i in which(purrr::map_lgl(models, is_count_binomial))) {
-    fit <- models[[i]]
+correct_criteria <- function(d, models, fits = NULL) {
+  as_stats <- purrr::map_lgl(models, \(m) {
+    is_count_binomial(m) || inherits(m, "gls") ||
+      (inherits(m, "coxph") && !inherits(m, "svycoxph"))
+  })
+  if (!is.null(fits)) {
+    as_stats[] <- TRUE
+  }
+  for (i in which(as_stats)) {
+    fit <- (fits %||% models)[[i]]
     aic <- stats::AIC(fit)
     k <- attr(stats::logLik(fit), "df")
     n <- stats::nobs(fit)

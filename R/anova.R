@@ -164,7 +164,11 @@ apa_anova.lm <- function(
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
-    note = list(ss_type = type, n = model_n_sentence(fit)),
+    note = list(
+      ss_type = type,
+      n = model_n_sentence(fit),
+      contrasts = type3_contrasts_sentence(fit, type)
+    ),
     ...
   )
 }
@@ -1040,6 +1044,56 @@ anova_ss_type <- function(type, call = rlang::caller_env()) {
   as.integer(type)
 }
 
+#' Sentence about contrasts that make Type III tests hard to interpret
+#'
+#' In a Type III test, an effect that is part of an interaction is tested
+#' where the contrasts of the other factors in the interaction are 0. That is
+#' the average over their levels only with sum-to-zero contrasts; with R's
+#' default, `contr.treatment`, it is their reference level.
+#' @param fit fitted model with terms and factors
+#' @param type 1, 2, or 3
+#' @returns a sentence, or `NULL` when it does not apply
+#' @keywords internal
+#' @noRd
+type3_contrasts_sentence <- function(fit, type) {
+  if (type != 3) {
+    return(NULL)
+  }
+  variables <- tryCatch(uncentered_factors(fit), error = function(e) character(0))
+  if (length(variables) == 0) {
+    return(NULL)
+  }
+  labels <- purrr::map_chr(variables, variable_name_formatter)
+  paste0(
+    "The contrasts of ", and_list(labels), " do not sum to zero, so tests of effects that are part of an interaction with ",
+    if (length(labels) > 1) "them" else "it",
+    " are not averaged over ",
+    if (length(labels) > 1) "their" else "its",
+    " levels."
+  )
+}
+
+#' Factors that are part of an interaction and whose contrasts do not sum to
+#' zero
+#' @keywords internal
+#' @noRd
+uncentered_factors <- function(fit) {
+  terms <- stats::terms(fit)
+  in_terms <- attr(terms, "factors")
+  interactions <- in_terms[, colSums(in_terms > 0) > 1, drop = FALSE]
+  involved <- rownames(interactions)[rowSums(interactions > 0) > 0]
+  used <- attr(stats::model.matrix(fit), "contrasts")
+  frame <- stats::model.frame(fit)
+  purrr::keep(intersect(gsub("`", "", involved, fixed = TRUE), gsub("`", "", names(used), fixed = TRUE)), \(v) {
+    contrast <- used[[which(gsub("`", "", names(used), fixed = TRUE) == v)]]
+    if (is.character(contrast)) {
+      n_levels <- nlevels(as.factor(frame[[v]]))
+      contrast <- get(contrast, mode = "function")(n_levels)
+    }
+    any(abs(colSums(as.matrix(contrast))) > 1e-8)
+  })
+}
+
 #' Effect size column names from effectsize
 #' @keywords internal
 #' @noRd
@@ -1212,7 +1266,8 @@ apa_anova_table <- function(
     abbreviations = abbreviations,
     starred = anova_marked(starred, anova_parameters),
     bolded = anova_marked(bolded, anova_parameters),
-    n = note$n
+    n = note$n,
+    contrasts_sentence = note$contrasts
   )
 
   as_apa7_tbl(d_new)

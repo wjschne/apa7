@@ -258,7 +258,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   pseudo-*R*^2^ are not what the test examines; the residual *SD* for
   instrumental-variable models, which have no valid *R*^2^, *R*^2^ with
   the within *R*^2^ for linear `fixest` models, and pooled *R*^2^ with its
-  change for `mira` models of `lm` analyses). Survey-weighted GLMs follow
+  change for `mira` models of `lm` analyses, and the proportion of
+  *&tau;*^2^ explained, alone, for `rma` models). Survey-weighted GLMs follow
   the same rule: *R*^2^ and &Delta;*R*^2^ for Gaussian models, Nagelkerke's
   pseudo-*R*^2^ alone otherwise. Bayesian models show the Bayesian *R*^2^.
 * *Test*: the test of the change from the previous model, one row per model,
@@ -278,7 +279,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   covariance matrix of `vcov`, with the number of clusters minus 1 as the
   denominator *df* when standard errors are clustered), the pooled Wald *F* (`mice::D1()`) for `mira` models,
   likelihood ratio *&chi;*^2^ from models refit by ML for `gls` and for mixed
-  models fit by REML (as each package's `anova()` does), the *F* of
+  models fit by REML (as each package's `anova()` does) and for
+  meta-analyses (`rma`, `rma.mv`) with different moderators, the *F* of
   `anova(test = "F")` for GLMs with an estimated dispersion, likelihood
   ratio *&chi;*^2^ of the integrated partial likelihoods for `coxme` (whose
   `logLik()` is the penalized likelihood), and none
@@ -301,7 +303,11 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   model that already has only a constant has no test row. Cox models
   (including `clogit` and `coxph.penal`) have no constant, so the note says
   their first model is tested against a model with no predictors.
-* *Also*: *AIC* where there is no change statistic, or no test.
+* *Also*: *AIC* where there is no change statistic, or no test. *AIC* and
+  *BIC* are those of base R (`AIC()`, `BIC()`) for the models that the test
+  compares: the ML refits when models are refit, as the note of an
+  `apa_performance_comparison()` table says, and with the number of events as
+  the sample size for Cox models.
 * The note defines the test (`test_row_definition()`) and explains the stars.
   `apa_performance_comparison()` tables define their test the same way, in
   their own note record, without the test of the first model (which they do

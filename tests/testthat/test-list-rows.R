@@ -314,3 +314,43 @@ test_that("binomial models of counts have the AIC and tests of stats", {
   fit <- suppress_all(apa_performance(m, metrics = "AIC"))
   expect_equal(as.numeric(fit$`*AIC*`), round(AIC(m), 2))
 })
+
+test_that("AIC and BIC of REML models are those of the models that are tested", {
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("nlme")
+  number <- function(x) as.numeric(gsub("[^0-9.]", "", x))
+  data <- as.data.frame(nlme::Orthodont)
+  m0 <- lme4::lmer(distance ~ age + (1 | Subject), data)
+  m1 <- lme4::lmer(distance ~ age + Sex + (1 | Subject), data)
+  expected <- suppressMessages(anova(m0, m1))
+  tbl <- apa_performance_comparison(m0, m1, metrics = c("AIC", "BIC", "Chi2", "p"))
+  expect_equal(number(tbl$`*AIC*`), round(expected$AIC, 2))
+  expect_equal(number(tbl$`*BIC*`), round(expected$BIC, 2))
+  expect_match(apa_note(tbl), "Likelihood ratio tests and information criteria are from the models refit", fixed = TRUE)
+
+  # The same fixed effects: lme compares restricted likelihoods
+  l0 <- nlme::lme(distance ~ age, random = ~ 1 | Subject, data = data)
+  l1 <- nlme::lme(distance ~ age, random = ~ age | Subject, data = data)
+  tbl <- apa_performance_comparison(l0, l1, metrics = c("AIC", "Chi2", "p"))
+  expect_equal(number(tbl$`*AIC*`), round(anova(l0, l1)$AIC, 2))
+  expect_false(grepl("refit", apa_note(tbl)))
+
+  # A single gls model, as for mixed models
+  g <- nlme::gls(distance ~ age + Sex, data, correlation = nlme::corCompSymm(form = ~ 1 | Subject))
+  alone <- apa_performance(g)
+  expect_equal(number(alone$`*AIC*`), round(AIC(g), 2))
+  expect_equal(number(alone$`*BIC*`), round(BIC(g), 2))
+})
+
+test_that("BIC of Cox models uses the number of events, as BIC() does", {
+  skip_if_not_installed("survival")
+  number <- function(x) as.numeric(gsub("[^0-9.]", "", x))
+  lung <- survival::lung
+  c0 <- survival::coxph(survival::Surv(time, status) ~ age, lung)
+  c1 <- survival::coxph(survival::Surv(time, status) ~ age + sex, lung)
+  expect_equal(number(apa_performance(c1, metrics = "BIC")$`*BIC*`), round(BIC(c1), 2))
+  expect_equal(
+    number(apa_performance_comparison(c0, c1, metrics = "BIC")$`*BIC*`),
+    round(c(BIC(c0), BIC(c1)), 2)
+  )
+})

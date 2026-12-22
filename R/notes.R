@@ -209,6 +209,8 @@ apa_note <- function(x, collapse = " ", citations = NULL) {
 #' Record what an ANOVA table's note needs
 #'
 #' @param ss_type 1, 2, 3, or NA
+#' @param contrasts_sentence sentence about the contrasts of Type III tests, from
+#'   `type3_contrasts_sentence()`
 #' @param es_column effect size column shown in the table (or NULL)
 #' @param column_formats column_formats used for the table
 #' @param starred,bolded whether stars or bolding were applied
@@ -230,13 +232,15 @@ anova_note_record <- function(
   df_method = NA,
   effect_size_header = NULL,
   model_sentences = NULL,
-  n = NULL
+  n = NULL,
+  contrasts_sentence = NULL
 ) {
   list(
     table = "anova",
     model_sentences = model_sentences,
     n = n,
     ss_type = ss_type,
+    contrasts_sentence = contrasts_sentence,
     correction = correction,
     corrected_factors = corrected_factors,
     mixed = mixed,
@@ -334,6 +338,7 @@ anova_note_sentences <- function(record) {
       )
     )
   }
+  sentences <- c(sentences, record$contrasts_sentence)
 
   # Denominator degrees of freedom of mixed models
   if (isTRUE(record$mixed) && isTRUE(record$df_method %in% c("kenward", "satterthwaite"))) {
@@ -792,7 +797,9 @@ combined_n_sentence <- function(sentences, model_names) {
   keep <- !is.na(sentences)
   sentences <- sentences[keep]
   model_names <- model_names[keep]
-  values <- sub("[.]$", "", sub("^[*]N[*] = ", "", sentences))
+  # (*k* for meta-analyses)
+  symbol <- if (all(startsWith(sentences, "*k* = "))) "*k*" else "*N*"
+  values <- sub("[.]$", "", sub("^[*][Nk][*] = ", "", sentences))
   groups <- unique(values)
   who <- purrr::map_chr(groups, \(v) model_series(model_names[values == v]))
   items <- ifelse(
@@ -807,7 +814,7 @@ combined_n_sentence <- function(sentences, model_names) {
   } else {
     and_list(items)
   }
-  paste0("*N* = ", joined, ".")
+  paste0(symbol, " = ", joined, ".")
 }
 
 #' "Model 1", "Models 1 and 2", or "A and B"
@@ -1056,6 +1063,13 @@ n_sentence <- function(n, details = "") {
 #' @keywords internal
 #' @noRd
 model_n_sentence <- function(fit) {
+  # Meta-analyses: studies, or effect sizes, which may be several per study
+  if (inherits(fit, "rma")) {
+    return(paste0(
+      "*k* = ", fit$k,
+      if (inherits(fit, "rma.mv")) " effect sizes." else " studies."
+    ))
+  }
   # nobs() of survival models is the number of events
   if (inherits(fit, c("coxph", "survreg", "coxme")) && !inherits(fit, "svycoxph")) {
     return(survival_n_sentence(fit))

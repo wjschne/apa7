@@ -1066,6 +1066,9 @@ modelbased_table <- function(
   record$link <- if (is.null(info$link_function)) "identity" else info$link_function
   record$predict <- a$predict
   record$p_adjust <- if ("p" %in% colnames(d)) a$p_adjust else NULL
+  if (kind == "contrasts" && is.null(emm) && !is.null(record$p_adjust) && !identical(record$p_adjust, "none")) {
+    record$ci_adjust <- contrast_ci_adjustment(d, coef_col, ci, record$p_adjust)
+  }
   record$trend <- if (is.null(trend)) NULL else label(trend)
   record$moderators <- if (kind == "slopes") label(setdiff(focal, trend)) else NULL
   record$contrast_vars <- if (kind == "contrasts") label(contrast_names) else NULL
@@ -1083,6 +1086,48 @@ modelbased_table <- function(
   text$n_rows <- nrow(tbl)
   attr(tbl, "apa7_text") <- text
   as_apa7_tbl(labels_formatted(tbl))
+}
+
+#' How the confidence intervals of modelbased contrasts were adjusted
+#'
+#' modelbased does not say: with its marginaleffects backend the intervals are
+#' not adjusted, and with its emmeans backend they are, by the Bonferroni
+#' method when the *p*-values have a method without intervals (e.g., Holm's).
+#' The intervals themselves show it: their half-widths divided by the standard
+#' errors are the critical values.
+#' @param d data frame of contrasts
+#' @param estimate name of the estimate column
+#' @param ci confidence level
+#' @param p_adjust adjustment of the *p*-values
+#' @returns `"none"`, `"bonferroni"`, `"same"` (as the *p*-values), or `NULL`
+#'   when the intervals do not show it (e.g., back-transformed intervals)
+#' @keywords internal
+#' @noRd
+contrast_ci_adjustment <- function(d, estimate, ci, p_adjust) {
+  if (!all(c(estimate, "SE", "CI_low", "CI_high") %in% colnames(d)) || length(ci) != 1) {
+    return(NULL)
+  }
+  df <- d[[intersect(c("df", "df_error"), colnames(d))[1]]]
+  if (is.null(df)) {
+    df <- rep(Inf, nrow(d))
+  }
+  below <- (d[[estimate]] - d$CI_low) / d$SE
+  above <- (d$CI_high - d[[estimate]]) / d$SE
+  if (anyNA(c(below, above, df)) || !isTRUE(all.equal(below, above, tolerance = 1e-4))) {
+    return(NULL)
+  }
+  if (isTRUE(all.equal(above, stats::qt((1 + ci) / 2, df), tolerance = 1e-4))) {
+    return("none")
+  }
+  # The number of comparisons that a Bonferroni correction would imply
+  k <- (1 - ci) / (2 * stats::pt(-above, df))
+  if (p_adjust == "bonferroni") {
+    return("same")
+  }
+  if (all(k > 1.5) && isTRUE(all.equal(k, round(k), tolerance = 1e-4))) {
+    return("bonferroni")
+  }
+  if (p_adjust %in% c("tukey", "sidak", "scheffe", "mvt", "dunnettx")) "same"
 }
 
 # Note sentences ----
@@ -1273,7 +1318,16 @@ modelbased_note_sentences <- function(record) {
       method <- p_adjust_name(adj)
       sentences <- c(
         sentences,
-        paste0("*p*-values are adjusted for multiple comparisons with ", method, ".")
+        paste0("*p*-values are adjusted for multiple comparisons with ", method, "."),
+        switch(
+          if (is.null(record$ci_adjust)) "unknown" else record$ci_adjust,
+          none = "Confidence intervals are not adjusted.",
+          bonferroni = "Confidence intervals are adjusted with the Bonferroni correction.",
+          same = "Confidence intervals are adjusted with the same method."
+        ),
+        if (isTRUE(record$ci_adjust %in% c("bonferroni", "same")) && length(es) > 0) {
+          "Confidence intervals for *d* are not adjusted."
+        }
       )
     }
   }

@@ -560,8 +560,9 @@ For Cox proportional hazards models (\code{survival::coxph}), \code{R2} is
 Nagelkerke's pseudo-\emph{R}^2^ and \code{Concordance} is the concordance index
 (Harrell's \emph{C}): the proportion of pairs of cases in which the case with
 the higher predicted risk had the event sooner. The default metrics are
-\code{R2}, \code{Concordance}, and \code{AIC}. Nested models are compared with likelihood
-ratio tests in \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
+\code{R2}, \code{Concordance}, and \code{AIC}. \code{BIC} and \code{AICc} use the number of events
+as the sample size, as \code{\link[stats:BIC]{stats::BIC()}} does. Nested models are compared with
+likelihood ratio tests in \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
 
 For parametric survival models (\code{survival::survreg}), \code{R2} is
 Nagelkerke's pseudo-\emph{R}^2^ and \code{Concordance} is the concordance index

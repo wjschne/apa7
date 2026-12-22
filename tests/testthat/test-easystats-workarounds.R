@@ -123,7 +123,7 @@ test_that("performance still tests GLMs with another dispersion than anova()", {
 
 test_that("insight still gets the likelihood of cbind(k, 8 - k) wrong", {
   skip_on_cran()
-  # Checked with insight 1.8.0. Workarounds: correct_count_criteria() and
+  # Checked with insight 1.8.0. Workarounds: correct_criteria() and
   # glm_change_tests() (R/list_rows.R).
   d <- data.frame(k = c(2, 3, 5, 4, 6, 7), x = 1:6)
   fit <- glm(cbind(k, 8 - k) ~ x, binomial, d)
