@@ -21,9 +21,9 @@ sci_md(x, digits = 2, lb = 0.0095, ub = 99.5, align = FALSE)
 
 - lb, ub:
 
-  numbers at or below `lb` or at or above `ub` are written in scientific
-  notation (e.g., 2.46 × 10^7^); numbers between them are written as
-  usual
+  numbers whose size (ignoring the sign) is at or below `lb` or at or
+  above `ub` are written in scientific notation (e.g., 2.46 × 10^7^); 0
+  and numbers between them are written as usual
 
 - align:
 

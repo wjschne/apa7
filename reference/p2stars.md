@@ -19,7 +19,9 @@ p2stars(
 
 - p:
 
-  vector of numbers
+  vector of *p*-values: numbers, or text as
+  [`apa_p()`](https://wjschne.github.io/apa7/reference/apa_p.md) writes
+  it (e.g., `".04"` and `"<.001"`)
 
 - alpha:
 

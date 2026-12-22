@@ -139,6 +139,42 @@
   long texts, or breaks web addresses at slashes, and it replaces every
   line break in the text rather than the first only.
 
+- [`p2stars()`](https://wjschne.github.io/apa7/reference/p2stars.md) and
+  [`add_star_column()`](https://wjschne.github.io/apa7/reference/add_star_column.md)
+  give the right stars for *p*-values that are text (e.g., formatted by
+  [`apa_p()`](https://wjschne.github.io/apa7/reference/apa_p.md)). They
+  gave most of them three stars before.
+
+- [`add_star_column()`](https://wjschne.github.io/apa7/reference/add_star_column.md)
+  puts each star column next to its own column when the columns are
+  selected in a different order from the data. With `merge = TRUE`,
+  empty cells stay empty instead of showing “NA”, and stars that are not
+  superscripts are balanced at full size. Its `star` argument now has an
+  effect.
+
+- [`apa_p()`](https://wjschne.github.io/apa7/reference/apa_p.md) keeps
+  the bound of text such as `"<.05"`, which it changed to \<.001, and
+  returns `NA` for a missing value with `inline = TRUE`.
+  [`apa_p_star_note()`](https://wjschne.github.io/apa7/reference/apa_p_star_note.md)
+  shows thresholds below .001, which it showed as 0.
+
+- [`align_chr()`](https://wjschne.github.io/apa7/reference/align_chr.md)
+  leaves room for the missing decimal point of values such as “10” in a
+  column with “11.5”, so that they line up. Its `center` can be any
+  text, including `"("` and `"+"`.
+
+- [`sci_md()`](https://wjschne.github.io/apa7/reference/sci_md.md)
+  writes negative numbers by the same rules as positive ones, with a
+  minus sign, and writes 0 and infinite values without a power of 10.
+
+- [`add_break_columns()`](https://wjschne.github.io/apa7/reference/add_break_columns.md)
+  can be used more than once on a table,
+  [`separate_star_column()`](https://wjschne.github.io/apa7/reference/separate_star_column.md)
+  accepts several columns, and
+  [`matrix_display()`](https://wjschne.github.io/apa7/reference/matrix_display.md)
+  makes valid LaTeX with `include_names = FALSE` and accepts
+  `bracket = ""`.
+
 - Notes of
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   tables with adjusted *p*-values say whether the confidence intervals

@@ -19,7 +19,8 @@ apa_p(
 
 - p:
 
-  probability
+  probability (numeric, or text such as `".04"` and `"<.001"`). Text
+  with an inequality keeps it (e.g., `"<.05"` stays \<.05).
 
 - inline:
 

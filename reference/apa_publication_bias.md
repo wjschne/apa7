@@ -116,6 +116,6 @@ if (requireNamespace("metafor", quietly = TRUE) &&
 #>   <chr>                   <chr>     <chr> <chr> <chr>           <chr>         
 #> 1 Egger's regression test *z*       −0.80 ".42" "0.60"          "[0.33, 1.10]"
 #> 2 Rank correlation test   *&tau;*     .03 ".95" ""              ""            
-#> 3 Trim and fill           *k*~0~     1    ""    "0.52"          "[0.37, 0.74]"
+#> 3 Trim and fill           *k*~0~     1    ""    "0.52"          "[0.37, 0.74]"
 # }
 ```

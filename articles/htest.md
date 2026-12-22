@@ -992,9 +992,9 @@ apa_htest(
 |----|----|----|----|----|----|----|----|
 | Height (cm) | Welch’s t | −12.92 | 192.70 | \<.001 | Cohen’s d | −1.79 | \[−2.11, −1.46\] |
 | Pulse (beats per minute) | Welch’s t |   1.14 | 188.70 |  .26  | Cohen’s d |  0.16 | \[−0.12,  0.45\] |
-| Writing hand | χ2 |   0.24 |   1   |  .63  | Cramér’s V |   .05 | \[  .00,   .18\] |
-| Smoker | χ2 |   1.79 |   1   |  .18  | Cramér’s V |   .10 | \[  .00,   .23\] |
-| Pulse (beats per minute) | Pearson’s r |  | 190   |  .10  | r |  −.12 | \[ −.26,   .02\] |
+| Writing hand | χ2 |   0.24 |   1    |  .63  | Cramér’s V |   .05 | \[  .00,   .18\] |
+| Smoker | χ2 |   1.79 |   1    |  .18  | Cramér’s V |   .10 | \[  .00,   .23\] |
+| Pulse (beats per minute) | Pearson’s r |  | 190    |  .10  | r |  −.12 | \[ −.26,   .02\] |
 | Note. Welch’s t tests compare the groups of Sex without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. Chi-square tests of independence with Sex. 2 × 2 tables use Yates’s continuity correction. Pearson correlation with Age. CI = confidence interval for the effect size. |  |  |  |  |  |  |  |
 
 Table 20

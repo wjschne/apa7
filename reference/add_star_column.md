@@ -31,7 +31,9 @@ add_star_column(
 
 - p:
 
-  Column name or tidyselect function. Select p-value column name
+  Column name or tidyselect function. Select p-value column name. The
+  column may have numbers or text formatted by
+  [`apa_p()`](https://wjschne.github.io/apa7/reference/apa_p.md).
 
 - merge:
 
@@ -43,7 +45,7 @@ add_star_column(
 
 - star:
 
-  text for making stars
+  text for each star. If it is not the default, `prefix` is not used.
 
 - alpha:
 
