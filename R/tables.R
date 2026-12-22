@@ -2489,7 +2489,7 @@ apa_performance.lm <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "lm")
-  performance_table(fit, metrics = metrics, column_formats = column_formats, text = is_lm_or_glm(fit))
+  performance_table(fit, metrics = metrics, column_formats = column_formats, text = has_fit_text(fit))
 }
 
 #' @details
@@ -2504,7 +2504,7 @@ apa_performance.glm <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "glm")
-  performance_table(fit, metrics = metrics, column_formats = column_formats, text = is_lm_or_glm(fit))
+  performance_table(fit, metrics = metrics, column_formats = column_formats, text = has_fit_text(fit))
 }
 
 #' @export
@@ -2696,7 +2696,14 @@ apa_performance_comparison <- function(
     models <- fixest_multi_models(models[[1]])
   }
   # rms models are refit as the models whose tables apa7 makes
-  models <- rms_refits(models)
+  if (any(purrr::map_lgl(models, \(m) inherits(m, c("ols", "lrm", "orm"))))) {
+    return(apa_performance_comparison(
+      rms_refits(models),
+      metrics = metrics,
+      starred = starred,
+      column_formats = column_formats
+    ))
+  }
   purrr::walk(models, stop_glmrob_method)
   # Classes that would inherit methods that do not fit them
   unsupported <- purrr::keep(models, is_unsupported_model)
@@ -3087,7 +3094,7 @@ apa_performance_comparison <- function(
   }
 
   # For apa_text(), before stars are added
-  text_supported <- all(purrr::map_lgl(models, is_lm_or_glm)) || all(purrr::map_lgl(models, is_mixed_model))
+  text_supported <- have_comparison_text(models) || all(purrr::map_lgl(models, is_mixed_model))
   text <- if (length(models) > 1 && text_supported) {
     comparison_text(cp, column_formats, model_names(models))
   }
@@ -4036,7 +4043,8 @@ apa_parameters_ordinal <- function(
       n = model_n_sentence(fit),
       vcov = describe_vcov(list(...)$vcov),
       thresholds = if (thresholds && any(is_threshold)) link
-    )
+    ),
+    text = list(kind = "coefficients")
   )
 }
 

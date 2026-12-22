@@ -6,9 +6,9 @@
 #' rounding, so the text and the table agree.
 #'
 #' @param x a table made by [apa_parameters()], [apa_performance()], or
-#'   [apa_performance_comparison()] from linear or generalized linear models
-#'   (`lm`, `glm`) or mixed models (`lme4::lmer()`, `lme4::glmer()`,
-#'   `glmmTMB::glmmTMB()`, `nlme::lme()`), or by [apa_anova()], [apa_htest()], [apa_means()],
+#'   [apa_performance_comparison()] from linear, generalized linear, mixed,
+#'   ordinal, multinomial, survival, or robust regression models (see Details
+#'   for the functions), or by [apa_anova()], [apa_htest()], [apa_means()],
 #'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], or [apa_cor()]
 #' @param row the result to report: the name of a variable, model term, or
 #'   comparison, either as in the model (e.g., `"wt"`, `"cyl6"`, or
@@ -54,11 +54,27 @@
 #' the statistic of a chi-squared test of a contingency table includes the
 #' sample size (e.g., \eqn{\chi^2}{chi-squared}(2, *N* = 32)).
 #'
-#' With `apa_performance()` of `lm` and `glm` models, the test is that of the whole model against a model
+#' Regression models are supported if they are fit with `lm()`, `glm()`, or
+#' `MASS::glm.nb()`; `lme4::lmer()`, `lme4::glmer()`, `glmmTMB::glmmTMB()`, or
+#' `nlme::lme()`; `MASS::polr()` or `ordinal::clm()`; `nnet::multinom()`;
+#' `survival::coxph()`, `survival::clogit()`, or `survival::survreg()`;
+#' `MASS::rlm()`, `robustbase::lmrob()`, or `robustbase::glmrob()`; or the rms
+#' package.
+#'
+#' With `apa_performance()` of models without random effects, the test is that of the whole model against a model
 #' with only a constant: the overall *F* test of linear models (and of GLMs with
 #' an estimated dispersion), or the likelihood ratio \eqn{\chi^2}{chi-squared} test of GLMs
-#' with a fixed dispersion (e.g., logistic regression). The table does not
-#' show it.
+#' with a fixed dispersion (e.g., logistic regression) and of ordinal,
+#' multinomial, and survival models. `robustbase::lmrob()` models have a robust
+#' Wald test. `MASS::rlm()` models have neither a test nor *R*^2^, so their text
+#' is the robust residual standard deviation (`"Sigma_robust"`). The table does
+#' not show the test.
+#'
+#' A coefficient of a multinomial model is named by its outcome category and its
+#' variable, with the category alone or as in the table (e.g., `c("4", "wt")` or
+#' `c("4 vs. 3", "wt")`). In a list of models, the model comes first (e.g.,
+#' `c("Model 2", "4", "wt")`). Odds, hazard, and time ratios are
+#' `"Exp_Coefficient"`. The thresholds of ordinal models have no tests.
 #'
 #' In an [apa_parameters()] table of a list of models, a coefficient is named
 #' by its model and its variable (e.g., `c("Model 2", "wt")`), or by its
@@ -68,7 +84,9 @@
 #' the first model, *R*^2^ and the test against a model with only a constant.
 #' A name that is both a model's and a variable's is taken as the model's. In
 #' an [apa_performance()] table of a list of models, the name of a model gives
-#' the test of that whole model, not its change.
+#' the test of that whole model, not its change. The fit of models of different
+#' kinds in one list (e.g., a Cox model and a parametric survival model) is not
+#' available.
 #'
 #' For mixed models, the results are the fixed effects, with the degrees of
 #' freedom of the table (e.g., Kenward-Roger). Random effects have no tests and
@@ -122,6 +140,11 @@
 #' apa_text(tbl_steps, c("Model 2", "wt"))
 #' apa_text(tbl_steps, "Model 2")
 #'
+#' # An outcome category and a variable, from a multinomial model
+#' nnet::multinom(gear ~ wt, data = mtcars, trace = FALSE) |>
+#'   apa_parameters() |>
+#'   apa_text(c("4", "wt"), statistics = c("Exp_Coefficient", "z", "p"))
+#'
 #' # The correlation of two variables
 #' apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>
 #'   apa_text(c("mpg", "wt"))
@@ -130,7 +153,7 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
   if (is.null(text)) {
     cli::cli_abort(c(
       "{.arg x} is not a table that {.fn apa_text} supports.",
-      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from {.cls lm}, {.cls glm}, or mixed models), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, or {.fn apa_cor}."
+      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from one of the regression models listed in {.code ?apa_text}), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, or {.fn apa_cor}."
     ))
   }
   if (nrow(x) > text$n_rows) {
@@ -300,9 +323,10 @@ text_df <- function(x) {
 
 #' Values of a fit table of one model, with the test of the whole model
 #'
-#' The test (*F* for linear models, or the likelihood ratio *&chi;*^2^ of
+#' The test (e.g., *F* for linear models, or the likelihood ratio *&chi;*^2^ of
 #' GLMs with a fixed dispersion) is not a column of the table, but is reported
-#' with *R*^2^ in text. It is the test of the first model in a list of models.
+#' with *R*^2^ in text. It is the test of the first model in a list of models
+#' (`null_test()`), of the kind that lists of such models have (TAB-7).
 #' @param d fit statistics
 #' @keywords internal
 #' @noRd
@@ -314,8 +338,9 @@ fit_text <- function(fit, d, column_formats) {
   if (is_mixed_model(fit)) {
     return(text_record(d, pr2$column_formats, list(kind = "fit"), labels = d$Parameter))
   }
-  statistic <- if (has_fixed_dispersion(fit)) "Chi2" else "F"
-  test <- stored_null_test(fit, if (statistic == "F") "F" else "chisq")
+  kind <- list_row_defaults(list(fit))$test
+  test <- if (!is.null(kind)) null_test(fit, kind)
+  statistic <- if (identical(kind, "F")) "F" else "Chi2"
   # A model with only a constant has no test
   if (!is.null(test) && isTRUE(test$df1 > 0)) {
     d[[statistic]] <- test$statistic
@@ -324,6 +349,30 @@ fit_text <- function(fit, d, column_formats) {
     d$p <- test$p
   }
   text_record(d, pr2$column_formats, list(kind = "fit"), labels = d$Parameter)
+}
+
+#' Store the values of a fit table, if its text was checked
+#' @keywords internal
+#' @noRd
+add_fit_text <- function(tbl, fit, d, column_formats) {
+  if (has_fit_text(fit)) {
+    attr(tbl, "apa7_text") <- fit_text(fit, d, column_formats)
+  }
+  tbl
+}
+
+#' Values of a test of a whole model alone, for models without fit statistics
+#' in the table or whose test is only in lists
+#' @param test one row of `change_tests()`, or `null_test()`
+#' @keywords internal
+#' @noRd
+model_test_text <- function(test, column_formats) {
+  text_record(
+    tibble::tibble(Parameter = "Model", Chi2 = test$statistic[1], df = test$df1[1], p = test$p[1]),
+    column_formats %||% the$column_formats,
+    list(kind = "fit"),
+    labels = "Model"
+  )
 }
 
 #' Values of a comparison of nested models
@@ -384,26 +433,26 @@ text_parts <- function(headings, parts, n_rows, names = NULL, fit = NULL) {
 #' @noRd
 list_fit_text <- function(models, comparison, column_formats, tests = NULL) {
   mixed <- all(vapply(models, is_mixed_model, logical(1)))
-  if (!mixed && !all(vapply(models, is_lm_or_glm, logical(1)))) {
+  if (!mixed && !have_comparison_text(models)) {
     return(NULL)
   }
-  first <- attr(apa_performance(models[[1]], column_formats = column_formats), "apa7_text", exact = TRUE)
+  first <- if (inherits(models[[1]], "glmrob")) {
+    # Robust GLMs have no fit statistics, only tests
+    model_test_text(null_test(models[[1]], "wald"), column_formats)
+  } else {
+    attr(apa_performance(models[[1]], column_formats = column_formats), "apa7_text", exact = TRUE)
+  }
   changes <- attr(comparison, "apa7_text", exact = TRUE)
   if (is.null(first) || (length(models) > 1 && is.null(changes))) {
     return(NULL)
   }
   # As in the table, whose columns are formatted for all the models together
-  for (v in grep("^R2", intersect(names(first$values), names(changes$values)), value = TRUE)) {
+  for (v in grep("^(R2|Sigma_robust)", intersect(names(first$values), names(changes$values)), value = TRUE)) {
     first$values[[v]] <- changes$values[[v]][1]
   }
   # A first model with only a constant has no test
   if (mixed && !is.null(tests) && isTRUE(tests$df1[1] > 0) && !is.na(tests$statistic[1])) {
-    test <- text_record(
-      tibble::tibble(Parameter = "Model", Chi2 = tests$statistic[1], df = tests$df1[1], p = tests$p[1]),
-      column_formats %||% the$column_formats,
-      list(kind = "fit"),
-      labels = "Model"
-    )
+    test <- model_test_text(tests, column_formats)
     first$values[c("Chi2", "p")] <- test$values[c("Chi2", "p")]
     first$headers[c("Chi2", "p")] <- test$headers[c("Chi2", "p")]
     first$df <- test$df
@@ -414,10 +463,48 @@ list_fit_text <- function(models, comparison, column_formats, tests = NULL) {
   )
 }
 
+#' Family of the models that x can be compared with in text, or NA for classes
+#' whose fit statistics and tests `apa_text()` was not checked for
+#'
+#' Tests of models of different families (e.g., a Cox and a parametric survival
+#' model) do not mean anything, even where a statistic can be computed.
+#' @keywords internal
+#' @noRd
+text_family <- function(x) {
+  switch(
+    class(x)[1],
+    lm = ,
+    aov = ,
+    glm = ,
+    negbin = "lm",
+    # A frailty model is compared with the Cox model without it
+    coxph = ,
+    coxph.penal = "coxph",
+    survreg = ,
+    psm = "survreg",
+    polr = ,
+    clm = ,
+    multinom = ,
+    clogit = ,
+    rlm = ,
+    lmrob = ,
+    glmrob = class(x)[1],
+    NA_character_
+  )
+}
+
 #' Is x of a class whose fit statistics and tests `apa_text()` was checked for?
 #' @keywords internal
 #' @noRd
-is_lm_or_glm <- function(x) class(x)[1] %in% c("lm", "aov", "glm", "negbin")
+has_fit_text <- function(x) !is.na(text_family(x))
+
+#' Can `apa_text()` report the changes in fit of a list of models?
+#' @keywords internal
+#' @noRd
+have_comparison_text <- function(models) {
+  families <- vapply(models, text_family, character(1))
+  !anyNA(families) && length(unique(families)) == 1
+}
 
 #' @keywords internal
 #' @noRd
@@ -537,6 +624,10 @@ text_row <- function(text, row, call = rlang::caller_env()) {
 text_results <- function(text) {
   # Rows without a test (e.g., the error row of an ANOVA) are not results
   if (text$kind %in% c("anova", "comparison")) {
+    # Robust linear models (rlm) are compared without tests
+    if (text$kind == "comparison" && !any(c("F", "Chi2") %in% names(text$values))) {
+      return(seq_along(text$parameters))
+    }
     return(which(!is.na((text$values$F %||% text$values$Chi2))))
   }
   which(Reduce(`|`, lapply(text$values[text_default(text)], \(v) !is.na(v))))
@@ -734,7 +825,9 @@ text_default <- function(text) {
     comparison = c("deltaR2", "deltaR2_conditional", "F", "Chi2", "p"),
     estimates = c("Estimate", "CI", tests, "p", es, "Effect_Size_CI")
   )
-  intersect(statistics, names(text$values))
+  statistics <- intersect(statistics, names(text$values))
+  # Robust linear models (rlm) have neither an R2 nor a test
+  if (length(statistics) == 0) intersect("Sigma_robust", names(text$values)) else statistics
 }
 
 #' The statistics of one row, separated by commas
@@ -760,6 +853,9 @@ text_statistics <- function(text, i, statistics = NULL, call = rlang::caller_env
         i = "It has {.val {available}}."
       ), call = call)
     }
+  }
+  if (length(statistics) == 0) {
+    cli::cli_abort("The result has no statistics to report.", call = call)
   }
   pieces <- vapply(
     seq_along(statistics),

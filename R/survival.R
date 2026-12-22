@@ -51,6 +51,7 @@ apa_parameters.coxph <- function(
   check_model_class(fit, "apa_parameters", "coxph")
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble()
+  text <- list(kind = "coefficients", names = d_b$Parameter)
   d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
   cox_parameters_table(
     d_b,
@@ -64,7 +65,8 @@ apa_parameters.coxph <- function(
     note = list(
       vcov = describe_vcov(list(...)$vcov),
       model_sentences = cox_note_sentences(fit)
-    )
+    ),
+    text = text
   )
 }
 
@@ -112,6 +114,7 @@ apa_parameters.clogit <- function(
   check_model_class(fit, "apa_parameters", "clogit")
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble()
+  text <- list(kind = "coefficients", names = d_b$Parameter)
   d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
   cox_parameters_table(
     d_b,
@@ -125,7 +128,8 @@ apa_parameters.clogit <- function(
     note = list(
       vcov = describe_vcov(list(...)$vcov),
       model_sentences = clogit_note_sentences(fit)
-    )
+    ),
+    text = text
   )
 }
 
@@ -200,7 +204,8 @@ apa_parameters.coxph.penal <- function(
     t_with_df = t_with_df,
     exponentiate = exponentiate,
     exp_label = c(header = "*HR*", latex = "$HR$", abbreviation = "hazard ratio"),
-    note = list(model_sentences = cox_penal_note_sentences(fit, terms))
+    note = list(model_sentences = cox_penal_note_sentences(fit, terms)),
+    text = list(kind = "coefficients", names = raw)
   )
 }
 
@@ -236,7 +241,8 @@ apa_performance.coxph <- function(
     tibble::as_tibble() |>
     correct_criteria(list(fit))
   d$Concordance <- unname(fit$concordance[["concordance"]])
-  format_performance(d, metrics, column_formats)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Parametric survival model tables ----
@@ -357,7 +363,8 @@ apa_performance.survreg <- function(
   ) |>
     tibble::as_tibble()
   d$Concordance <- unname(survival::concordance(fit)$concordance)
-  format_performance(d, metrics, column_formats)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Cox model note sentences ----
@@ -475,7 +482,8 @@ cox_parameters_table <- function(
   t_with_df,
   exponentiate,
   exp_label,
-  note
+  note,
+  text = NULL
 ) {
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -496,7 +504,8 @@ cox_parameters_table <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = note
+    note = note,
+    text = text
   )
 }
 
@@ -675,6 +684,7 @@ survreg_parameters_table <- function(
     tibble::as_tibble()
   is_scale <- d_b$Parameter == "Log(scale)"
   is_constant <- d_b$Parameter == "(Intercept)"
+  text <- list(kind = "coefficients", names = d_b$Parameter)
   # Format variable names here, so that the scale row keeps its label
   name_formatter <- column_formats$Parameter@formatter
   d_b$Parameter <- name_formatter(pretty_parameter_names(fit, d_b$Parameter))
@@ -719,7 +729,8 @@ survreg_parameters_table <- function(
     note = list(
       vcov = describe_vcov(list(...)$vcov),
       model_sentences = survreg_note_sentences(fit)
-    )
+    ),
+    text = text
   ) |>
     labels_formatted()
 }

@@ -339,10 +339,22 @@ test_that("apa_text() names the tables it supports", {
   skip_on_cran()
   expect_error(apa_text(mtcars), "apa_parameters")
   # A kind of model that is not supported, alone or in lists
-  ordinal <- MASS::polr(cyl ~ wt, data = cars, Hess = TRUE)
-  expect_error(apa_text(apa_parameters(ordinal), "wt"), "not a table")
-  expect_error(apa_text(apa_parameters(list(ordinal, ordinal)), "Model 2"), "not a table") |> suppressMessages()
-  expect_error(apa_text(apa_performance(list(ordinal, ordinal)), "Model 2"), "not a table")
+  skip_if_not_installed("betareg")
+  beta <- betareg::betareg(I(mpg / 40) ~ wt, data = cars)
+  expect_error(apa_text(apa_parameters(beta), "wt"), "not a table")
+  expect_error(apa_text(apa_parameters(list(beta, beta)), "Model 2"), "not a table") |> suppressMessages()
+  expect_error(apa_text(apa_performance(list(beta, beta)), "Model 2"), "not a table")
+})
+
+test_that("apa_text() does not read models that share code with supported ones", {
+  skip_on_cran()
+  skip_if_not_installed("AER")
+  skip_if_not_installed("survey")
+  tobit <- AER::tobit(carb ~ wt, left = 1, data = cars)
+  expect_error(apa_text(apa_parameters(tobit), "wt"), "not a table")
+  design <- survey::svydesign(~1, weights = ~1, data = survival::lung)
+  cox <- survey::svycoxph(survival::Surv(time, status) ~ age, design = design)
+  expect_error(apa_text(apa_parameters(cox), "age"), "not a table")
 })
 
 steps <- list(
@@ -551,3 +563,209 @@ test_that("apa_text() names the part of a glmmTMB model", {
   expect_error(apa_text(tbl, c("Model 2", "minedno")), "the heading, and the name")
 }) |>
   suppressMessages()
+
+# Ordinal, multinomial, survival, and robust models ----
+
+cars$gear_o <- factor(cars$gear, ordered = TRUE)
+lung <- na.omit(survival::lung[c("time", "status", "age", "sex", "inst")])
+lung$sex <- factor(lung$sex, labels = c("m", "f"))
+
+# "b = , z = " from R's own output (no CI, whose methods differ)
+b_test <- function(b, statistic, symbol = "*z*") {
+  sprintf("*B* = %.2f, %s = %.2f", b, symbol, statistic)
+}
+hyphens <- function(x) gsub(minus, "-", x)
+# "chi2(df) = value" from a likelihood ratio
+lr_text <- function(large, small, df) {
+  sprintf("*&chi;*^2^(%d) = %.2f", df, 2 * as.numeric(logLik(large) - logLik(small)))
+}
+# Text of a list, a comparison, and each model must agree
+expect_same_fit_text <- function(m1, m2, ...) {
+  tbl <- suppressMessages(apa_parameters(list(m1, m2)))
+  comparison <- suppressMessages(apa_performance_comparison(m1, m2))
+  s <- c("Chi2", "p")
+  expect_identical(said(tbl, "Model 2", s), said(comparison, "Model 2", s))
+  expect_identical(said(tbl, "Model 1"), said(apa_performance(m1)))
+  expect_identical(
+    suppressMessages(said(apa_performance(list(m1, m2)), "Model 2")),
+    said(apa_performance(m2))
+  )
+  tbl
+}
+
+test_that("apa_text() reports ordinal models", {
+  skip_on_cran()
+  m0 <- MASS::polr(gear_o ~ 1, data = cars, Hess = TRUE)
+  m1 <- MASS::polr(gear_o ~ wt, data = cars, Hess = TRUE)
+  m2 <- MASS::polr(gear_o ~ wt + hp, data = cars, Hess = TRUE)
+  tbl <- apa_parameters(m2, labels = c(wt = "Weight"))
+  b <- summary(m2)$coefficients
+  expect_identical(
+    hyphens(said(tbl, "wt", c("Coefficient", "z"))),
+    b_test(b["wt", 1], b["wt", 3])
+  )
+  expect_match(said(tbl, "wt"), "95% CI [", fixed = TRUE)
+  expect_identical(said(tbl, "Weight"), said(tbl, "wt"))
+  expect_identical(said(tbl, "wt", "Exp_Coefficient"), sprintf("*OR* = %.2f", exp(b["wt", 1])))
+  # Thresholds have no test
+  expect_match(hyphens(said(tbl, "3|4")), sprintf("^\\*B\\* = %.2f, 95%% CI \\[[^]]+\\]$", b["3|4", 1]))
+  expect_identical(said(tbl, "3 | 4"), said(tbl, "3|4"))
+
+  steps <- expect_same_fit_text(m1, m2)
+  expect_identical(said(steps, "Model 1", "Chi2"), lr_text(m1, m0, 1))
+  expect_identical(said(steps, "Model 2", "Chi2"), lr_text(m2, m1, 1))
+  expect_identical(said(apa_performance(m2), statistics = "Chi2"), lr_text(m2, m0, 2))
+
+  skip_if_not_installed("ordinal")
+  c1 <- ordinal::clm(gear_o ~ wt, data = cars)
+  c2 <- ordinal::clm(gear_o ~ wt + hp, data = cars)
+  b <- summary(c2)$coefficients
+  expect_identical(
+    hyphens(said(apa_parameters(c2), "wt", c("Coefficient", "z"))),
+    b_test(b["wt", 1], b["wt", 3])
+  )
+  expect_identical(said(expect_same_fit_text(c1, c2), "Model 2"), said(steps, "Model 2"))
+})
+
+test_that("apa_text() names multinomial coefficients by category and variable", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  m0 <- nnet::multinom(gear_o ~ 1, data = cars, trace = FALSE)
+  m1 <- nnet::multinom(gear_o ~ wt, data = cars, trace = FALSE)
+  m2 <- nnet::multinom(gear_o ~ wt + hp, data = cars, trace = FALSE)
+  s <- summary(m2)
+  tbl <- apa_parameters(m2, labels = c(wt = "Weight"))
+  flat <- apa_parameters(m2, category_headings = FALSE)
+  for (category in c("4", "5")) {
+    b <- s$coefficients[category, "wt"]
+    expected <- b_test(b, b / s$standard.errors[category, "wt"])
+    stats <- c("Coefficient", "z")
+    expect_identical(hyphens(said(tbl, c(category, "wt"), stats)), expected)
+    expect_identical(hyphens(said(tbl, c(paste(category, "vs. 3"), "Weight"), stats)), expected)
+    expect_identical(hyphens(said(flat, c(category, "wt"), stats)), expected)
+    expect_identical(hyphens(said(flat, paste0(category, ": Wt"), stats)), expected)
+  }
+  expect_error(apa_text(tbl, "wt"), "names 2 results")
+  expect_error(apa_text(tbl, c("6", "wt")))
+
+  steps <- expect_same_fit_text(m1, m2)
+  expect_identical(said(steps, c("Model 2", "5", "wt")), said(tbl, c("5", "wt")))
+  expect_identical(said(steps, "Model 1", "Chi2"), lr_text(m1, m0, 2))
+  expect_identical(said(steps, "Model 2", "Chi2"), lr_text(m2, m1, 2))
+
+  # With one category compared, the variable is enough
+  two <- nnet::multinom(am ~ wt, data = cars, trace = FALSE)
+  expect_match(said(apa_parameters(two), "wt"), "^\\*B\\* = ")
+})
+
+test_that("apa_text() reports Cox models", {
+  skip_on_cran()
+  Surv <- survival::Surv
+  m1 <- survival::coxph(Surv(time, status) ~ age, data = lung)
+  m2 <- survival::coxph(Surv(time, status) ~ age + sex, data = lung)
+  tbl <- apa_parameters(m2)
+  b <- summary(m2)$coefficients["sexf", ]
+  expect_identical(hyphens(said(tbl, "sexf", c("Coefficient", "z"))), b_test(b[1], b[4]))
+  expect_identical(said(tbl, "sexf", "Exp_Coefficient"), sprintf("*HR* = %.2f", b[2]))
+  steps <- expect_same_fit_text(m1, m2)
+  expect_identical(said(steps, "Model 1", "Chi2"), sprintf("*&chi;*^2^(1) = %.2f", summary(m1)$logtest[1]))
+  expect_identical(said(steps, "Model 2", "Chi2"), lr_text(m2, m1, 1))
+  expect_identical(
+    said(apa_performance(m2), statistics = "Chi2"),
+    sprintf("*&chi;*^2^(2) = %.2f", summary(m2)$logtest[1])
+  )
+
+  # Conditional logistic regression (clogit() looks for coxph() here)
+  coxph <- survival::coxph
+  fit <- survival::clogit(case ~ spontaneous + induced + survival::strata(stratum), data = infert)
+  b <- summary(fit)$coefficients["induced", ]
+  expect_identical(
+    said(apa_parameters(fit), "induced", c("Coefficient", "z", "Exp_Coefficient")),
+    paste0(b_test(b[1], b[4]), sprintf(", *OR* = %.2f", b[2]))
+  )
+
+  # Penalized models, with their own table
+  frail <- survival::coxph(Surv(time, status) ~ age + sex + survival::frailty(inst), data = lung)
+  b <- summary(frail)$coefficients["sexf", ]
+  expect_identical(
+    hyphens(said(apa_parameters(frail), "sexf", "Coefficient")),
+    sprintf("*B* = %.2f", b[["coef"]])
+  )
+})
+
+test_that("apa_text() reports parametric survival models", {
+  skip_on_cran()
+  Surv <- survival::Surv
+  m1 <- survival::survreg(Surv(time, status) ~ age, data = lung)
+  m2 <- survival::survreg(Surv(time, status) ~ age + sex, data = lung)
+  tbl <- apa_parameters(m2)
+  b <- summary(m2)$table
+  expect_identical(said(tbl, "sexf", c("Coefficient", "z")), b_test(b["sexf", 1], b["sexf", 3]))
+  expect_identical(said(tbl, "sexf", "Exp_Coefficient"), sprintf("*TR* = %.2f", exp(b["sexf", 1])))
+  expect_identical(
+    hyphens(said(tbl, "Log(scale)", c("Coefficient", "z"))),
+    b_test(b["Log(scale)", 1], b["Log(scale)", 3])
+  )
+  steps <- expect_same_fit_text(m1, m2)
+  expect_identical(said(steps, "Model 1", "Chi2"), sprintf("*&chi;*^2^(1) = %.2f", summary(m1)$chi))
+  expect_identical(said(steps, "Model 2", "Chi2"), lr_text(m2, m1, 1))
+})
+
+test_that("apa_text() reports robust regressions", {
+  skip_on_cran()
+  r1 <- MASS::rlm(mpg ~ wt, data = mtcars)
+  r2 <- MASS::rlm(mpg ~ wt + hp, data = mtcars)
+  b <- summary(r2)$coefficients["wt", ]
+  expect_identical(
+    hyphens(said(apa_parameters(r2), "wt", c("Coefficient", "t"))),
+    b_test(b[1], b[3], "*t*(29)")
+  )
+  # M-estimation has neither an R2 nor a test of the model
+  scale <- sprintf("*s*~robust~ = %.2f", c(r1$s, r2$s))
+  expect_identical(said(apa_performance(r2)), scale[2])
+  steps <- apa_parameters(list(r1, r2))
+  comparison <- apa_performance_comparison(r1, r2)
+  for (i in 1:2) {
+    expect_identical(said(steps, paste("Model", i)), scale[i])
+    expect_identical(said(comparison, paste("Model", i)), scale[i])
+  }
+
+  skip_if_not_installed("robustbase")
+  r1 <- robustbase::lmrob(mpg ~ wt, data = mtcars)
+  r2 <- robustbase::lmrob(mpg ~ wt + hp, data = mtcars)
+  b <- summary(r2)$coefficients["wt", ]
+  expect_identical(
+    hyphens(said(apa_parameters(r2), "wt", c("Coefficient", "t"))),
+    b_test(b[1], b[3], "*t*(29)")
+  )
+  steps <- expect_same_fit_text(r1, r2)
+  expect_identical(
+    said(steps, "Model 2", "Chi2"),
+    sprintf("*&chi;*^2^(1) = %.2f", anova(r2, r1)$Test.Stat[2])
+  )
+  expect_match(said(apa_performance(r2)), "^\\*R\\*\\^2\\^~robust~ = \\.83, \\*&chi;\\*\\^2\\^\\(2\\)")
+
+  g1 <- robustbase::glmrob(am ~ wt, family = binomial, data = mtcars)
+  g2 <- robustbase::glmrob(am ~ wt + qsec, family = binomial, data = mtcars) |> suppressWarnings()
+  b <- summary(g1)$coefficients["wt", ]
+  expect_identical(
+    hyphens(said(apa_parameters(g1), "wt", c("Coefficient", "z"))),
+    b_test(b[1], b[3])
+  )
+  steps <- suppressWarnings(apa_parameters(list(g1, g2)))
+  # One coefficient: the Wald chi-squared is the square of its z
+  expect_match(said(steps, "Model 1"), sprintf("*&chi;*^2^(1) = %.2f, *p* = ", b[3]^2), fixed = TRUE)
+  expect_match(said(steps, "Model 2"), "^\\*&chi;\\*\\^2\\^\\(1\\) = ")
+})
+
+test_that("apa_text() does not report tests of models of different kinds", {
+  skip_on_cran()
+  Surv <- survival::Surv
+  cox <- survival::coxph(Surv(time, status) ~ age, data = lung)
+  aft <- survival::survreg(Surv(time, status) ~ age + sex, data = lung)
+  # (The table's own test of these models may give NaN)
+  tbl <- suppressWarnings(suppressMessages(apa_parameters(list(cox, aft))))
+  expect_error(apa_text(tbl, "Model 2"), "no fit statistics")
+  # Their coefficients are available
+  expect_identical(said(tbl, c("Model 1", "age")), said(apa_parameters(cox), "age"))
+})

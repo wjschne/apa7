@@ -8,9 +8,9 @@ apa_text(x, row = NULL, statistics = NULL)
 }
 \arguments{
 \item{x}{a table made by \code{\link[=apa_parameters]{apa_parameters()}}, \code{\link[=apa_performance]{apa_performance()}}, or
-\code{\link[=apa_performance_comparison]{apa_performance_comparison()}} from linear or generalized linear models
-(\code{lm}, \code{glm}) or mixed models (\code{lme4::lmer()}, \code{lme4::glmer()},
-\code{glmmTMB::glmmTMB()}, \code{nlme::lme()}), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
+\code{\link[=apa_performance_comparison]{apa_performance_comparison()}} from linear, generalized linear, mixed,
+ordinal, multinomial, survival, or robust regression models (see Details
+for the functions), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
 \code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, or \code{\link[=apa_cor]{apa_cor()}}}
 
 \item{row}{the result to report: the name of a variable, model term, or
@@ -69,11 +69,27 @@ Degrees of freedom are part of the test statistic (e.g., \emph{F}(2, 26)), and
 the statistic of a chi-squared test of a contingency table includes the
 sample size (e.g., \eqn{\chi^2}{chi-squared}(2, \emph{N} = 32)).
 
-With \code{apa_performance()} of \code{lm} and \code{glm} models, the test is that of the whole model against a model
+Regression models are supported if they are fit with \code{lm()}, \code{glm()}, or
+\code{MASS::glm.nb()}; \code{lme4::lmer()}, \code{lme4::glmer()}, \code{glmmTMB::glmmTMB()}, or
+\code{nlme::lme()}; \code{MASS::polr()} or \code{ordinal::clm()}; \code{nnet::multinom()};
+\code{survival::coxph()}, \code{survival::clogit()}, or \code{survival::survreg()};
+\code{MASS::rlm()}, \code{robustbase::lmrob()}, or \code{robustbase::glmrob()}; or the rms
+package.
+
+With \code{apa_performance()} of models without random effects, the test is that of the whole model against a model
 with only a constant: the overall \emph{F} test of linear models (and of GLMs with
 an estimated dispersion), or the likelihood ratio \eqn{\chi^2}{chi-squared} test of GLMs
-with a fixed dispersion (e.g., logistic regression). The table does not
-show it.
+with a fixed dispersion (e.g., logistic regression) and of ordinal,
+multinomial, and survival models. \code{robustbase::lmrob()} models have a robust
+Wald test. \code{MASS::rlm()} models have neither a test nor \emph{R}^2^, so their text
+is the robust residual standard deviation (\code{"Sigma_robust"}). The table does
+not show the test.
+
+A coefficient of a multinomial model is named by its outcome category and its
+variable, with the category alone or as in the table (e.g., \code{c("4", "wt")} or
+\code{c("4 vs. 3", "wt")}). In a list of models, the model comes first (e.g.,
+\code{c("Model 2", "4", "wt")}). Odds, hazard, and time ratios are
+\code{"Exp_Coefficient"}. The thresholds of ordinal models have no tests.
 
 In an \code{\link[=apa_parameters]{apa_parameters()}} table of a list of models, a coefficient is named
 by its model and its variable (e.g., \code{c("Model 2", "wt")}), or by its
@@ -83,7 +99,9 @@ variable alone if only one model has it. The name of a model alone (e.g.,
 the first model, \emph{R}^2^ and the test against a model with only a constant.
 A name that is both a model's and a variable's is taken as the model's. In
 an \code{\link[=apa_performance]{apa_performance()}} table of a list of models, the name of a model gives
-the test of that whole model, not its change.
+the test of that whole model, not its change. The fit of models of different
+kinds in one list (e.g., a Cox model and a parametric survival model) is not
+available.
 
 For mixed models, the results are the fixed effects, with the degrees of
 freedom of the table (e.g., Kenward-Roger). Random effects have no tests and
@@ -134,6 +152,11 @@ steps <- list(lm(mpg ~ wt, data = mtcars), lm(mpg ~ wt + hp, data = mtcars))
 tbl_steps <- apa_parameters(steps)
 apa_text(tbl_steps, c("Model 2", "wt"))
 apa_text(tbl_steps, "Model 2")
+
+# An outcome category and a variable, from a multinomial model
+nnet::multinom(gear ~ wt, data = mtcars, trace = FALSE) |>
+  apa_parameters() |>
+  apa_text(c("4", "wt"), statistics = c("Exp_Coefficient", "z", "p"))
 
 # The correlation of two variables
 apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>

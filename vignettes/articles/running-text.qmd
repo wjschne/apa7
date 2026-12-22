@@ -164,6 +164,40 @@ The text of `apa_performance` is the marginal *R*^2^ (fixed effects) and the con
 
 > The model explained most of the variance in reaction times, `r apa_text(apa_performance(fit_mixed))`.
 
+# Ordinal, Multinomial, and Survival Models
+
+These models are reported like logistic regression models. For a Cox model, `"Exp_Coefficient"` is the hazard ratio:
+
+```{r}
+#| label: cox
+d_lung <- survival::lung |>
+  mutate(sex = factor(sex, labels = c("male", "female")))
+tbl_cox <- survival::coxph(survival::Surv(time, status) ~ age + sex, data = d_lung) |>
+  apa_parameters(
+    predictor_parameters = c("Parameter", "Exp_Coefficient", "Exp_CI", "z", "p")
+  )
+```
+
+> Women had a lower hazard of death than men of the same age, `r apa_text(tbl_cox, "sexfemale", c("Exp_Coefficient", "Exp_CI", "z", "p"))`.
+
+In a multinomial model, each variable has a coefficient for each outcome category, so `row` gives the category and then the variable:
+
+```{r}
+#| label: tbl-multinomial
+#| tbl-cap: "Multinomial Regression Predicting Women's Labor-Force Participation"
+d_work <- carData::Womenlf |>
+  mutate(partic = relevel(partic, ref = "not.work"))
+tbl_work <- nnet::multinom(partic ~ hincome + children, data = d_work, trace = FALSE) |>
+  apa_parameters(labels = c(hincome = "Husband's income"))
+tbl_work
+```
+
+> Women with higher-income husbands were less likely to work full time than not to work, `r apa_text(tbl_work, c("fulltime", "hincome"), c("Exp_Coefficient", "z", "p"))`, but husband's income was not significantly related to working part time, `r apa_text(tbl_work, c("parttime", "hincome"), c("Exp_Coefficient", "z", "p"))`.
+
+In a table of several models, the model comes first (e.g., `c("Model 2", "fulltime", "hincome")`).
+
+The text of `apa_performance` is a pseudo-*R*^2^ and the likelihood ratio test of the whole model. Robust regressions (`MASS::rlm`, `robustbase::lmrob`, and `robustbase::glmrob`) work in the same way, with robust Wald tests where they have them.
+
 # Correlations
 
 For `apa_cor`, `row` names two variables, in either order:
@@ -210,4 +244,4 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 | `apa_text(tbl_tests, c("cor", "mpg"))` | `r apa_text(tbl_tests, c("cor", "mpg"))` |
 | `apa_text(tbl_tests, "hp")` | `r apa_text(tbl_tests, "hp")` |
 
-`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and `apa_slopes`. Tables of other models (e.g., ordinal regression) are not yet supported and give an error.
+`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and `apa_slopes`. Tables of other models (e.g., survey-weighted and additive models) are not yet supported and give an error.

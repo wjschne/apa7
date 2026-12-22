@@ -58,6 +58,7 @@ apa_parameters.rlm <- function(
 
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble()
+  text <- list(kind = "coefficients", names = d_b$Parameter)
   d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
 
   format_apa_parameters(
@@ -70,7 +71,8 @@ apa_parameters.rlm <- function(
     note = list(
       model_sentences = robust_note_sentences(fit),
       robust_low = sum(robust_weights(fit) < .1, na.rm = TRUE)
-    )
+    ),
+    text = text
   )
 }
 
@@ -204,7 +206,9 @@ apa_performance.lmrob <- function(
   if (any(metrics == "all")) {
     metrics <- c("R2", "R2_adjusted", "Sigma_robust")
   }
-  format_performance(robust_performance(fit), metrics, column_formats)
+  d <- robust_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 #' @export
@@ -224,7 +228,9 @@ apa_performance.rlm <- function(
   if (any(metrics == "all")) {
     metrics <- "Sigma_robust"
   }
-  format_performance(robust_performance(fit), metrics, column_formats)
+  d <- robust_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 #' Fit statistics of a robust regression model

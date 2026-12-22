@@ -112,3 +112,28 @@ test_that("models whose data are gone give a clear error", {
   }
   expect_error(apa_parameters(make_fit()), "could not be refit")
 })
+
+test_that("comparisons of rms models have the fit statistics of their refits", {
+  skip_on_cran()
+  metrics <- c("R2", "deltaR2", "AIC", "BIC", "Chi2", "df", "p")
+  orms <- apa_performance_comparison(
+    rms::orm(gear_o ~ wt, data = d_rms), rms::orm(gear_o ~ wt + hp, data = d_rms),
+    metrics = metrics
+  )
+  clms <- apa_performance_comparison(
+    ordinal::clm(gear_o ~ wt, data = d_rms), ordinal::clm(gear_o ~ wt + hp, data = d_rms),
+    metrics = metrics
+  )
+  expect_equal(orms, clms, ignore_attr = TRUE)
+  # rms's own R2 is not Tjur's
+  lrms <- apa_performance_comparison(
+    list(rms::lrm(am ~ wt, data = d_rms), rms::lrm(am ~ wt + hp, data = d_rms)),
+    metrics = metrics
+  )
+  glms <- apa_performance_comparison(
+    glm(am ~ wt, family = binomial, data = d_rms), glm(am ~ wt + hp, family = binomial, data = d_rms),
+    metrics = metrics
+  )
+  expect_equal(lrms, glms, ignore_attr = TRUE)
+  expect_identical(apa_text(orms, "Model 2"), apa_text(clms, "Model 2"))
+})

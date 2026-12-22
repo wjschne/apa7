@@ -62,6 +62,8 @@ apa_parameters.multinom <- function(
   pretty <- attr(mp, "pretty_names")
   labels <- unname(pretty[d_b$Parameter])
   labels[is.na(labels)] <- d_b$Parameter[is.na(labels)]
+  # For apa_text(): original names, and the category of each coefficient
+  d_b$text_name <- d_b$Parameter
   d_b$Parameter <- name_formatter(labels)
 
   if (isTRUE(exponentiate)) {
@@ -90,6 +92,7 @@ apa_parameters.multinom <- function(
   if (!("Response" %in% colnames(d_b))) {
     d_b$Response <- categories[2]
   }
+  d_b$text_category <- as.character(d_b$Response)
   compared <- unique(d_b$Response)
   if (category_headings) {
     pieces <- purrr::map(compared, \(category) {
@@ -106,6 +109,16 @@ apa_parameters.multinom <- function(
     d_b$Parameter <- paste0(d_b$Response, ": ", d_b$Parameter)
     d_b$Response <- NULL
   }
+
+  comparison <- paste0(d_b$text_category, " vs. ", reference)
+  comparison[is.na(d_b$text_category)] <- NA
+  text <- list(
+    kind = "coefficients",
+    names = d_b$text_name,
+    heading = comparison,
+    heading_names = d_b$text_category
+  )
+  d_b$text_name <- d_b$text_category <- NULL
 
   # Names were formatted above
   column_formats$Parameter@formatter <- \(x, ...) x
@@ -126,7 +139,8 @@ apa_parameters.multinom <- function(
         exponentiated = isTRUE(exponentiate) &&
           "Exp_Coefficient" %in% predictor_parameters
       )
-    )
+    ),
+    text = text
   ) |>
     labels_formatted()
 }
@@ -144,7 +158,7 @@ apa_performance.multinom <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "multinom")
-  performance_table(fit, metrics = metrics, column_formats = column_formats)
+  performance_table(fit, metrics = metrics, column_formats = column_formats, text = has_fit_text(fit))
 }
 
 # Note sentence ----
