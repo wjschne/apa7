@@ -78,13 +78,12 @@ align_chr <- function(
   ) {
     pad_font <- the$font_family
   }
-  center1 <- center
-  if (center1 == ".") {
-    center1 <- "\\."
-  }
-
   if (is.null(accuracy)) {
     accuracy <- the$accuracy
+  }
+
+  if (length(x) == 0) {
+    return(character(0))
   }
 
   # Use xx to make changes, keep x pristine
@@ -133,7 +132,7 @@ align_chr <- function(
 
     # Make split on only on the first instance of center
     splitter <- "apa7replacecharacter"
-    xx <- stringr::str_replace(xx, center1, splitter)
+    xx <- stringr::str_replace(xx, stringr::fixed(center), splitter)
 
     left_x <- stringr::str_split_i(
       xx,
@@ -146,6 +145,11 @@ align_chr <- function(
       pattern = splitter,
       i = 2
     )
+
+    # The center goes with the text after it, so that values without it (e.g.,
+    # "10" in a column with "11.5") are padded for its width, too
+    has_center <- stringr::str_detect(xx, stringr::fixed(splitter)) %in% TRUE
+    right_x <- ifelse(has_center, paste0(center, right_x), "")
 
     if (side != "right") {
       left_x <- num_pad(
@@ -166,17 +170,9 @@ align_chr <- function(
       )
     }
 
-    # Make middle text equal to center
-    middle <- paste0(center, rep("", length(xx)))
-
-    # Remove center text if splitter is not detected
-    middle[!stringr::str_detect(xx, splitter)] <- ""
-
-    # Remove center text if xx is NA
-    middle[is.na(xx)] <- ""
-
-    # combine left, middle, and right text
-    xx <- paste0(left_x, middle, right_x)
+    # Combine the text before and after the center
+    left_x[is.na(left_x)] <- ""
+    xx <- paste0(left_x, right_x)
   }
 
   # Make NA if original x is NA, zero-length, or empty
@@ -189,7 +185,7 @@ align_chr <- function(
 
 #' p-value in APA format
 #'
-#' @param p probability
+#' @param p probability (numeric, or text such as `".04"` and `"<.001"`). Text with an inequality keeps it (e.g., `"<.05"` stays <.05).
 #' @param inline if `TRUE`, the symbol and relation are included (e.g., *p* = .04 or *p* < .001), for use in running text (one *p*-value at a time). If `FALSE` (default), only the number is returned (e.g., .04 or <.001), for use in tables.
 #' @param markdown if `TRUE` (default), the output is markdown (e.g., `*p*` in italics). If `FALSE`, it is plain text, which can be used in LaTeX.
 #' @param min_digits minimum number of digits to round to. Default is 2.
@@ -226,6 +222,10 @@ apa_p <- function(
   max_digits = 3,
   align = FALSE
 ) {
+  if (length(p) == 0) {
+    return(character(0))
+  }
+  max_digits <- max(max_digits, min_digits)
   min_p <- 10^(-max_digits)
   min_p_chr <- signs::signs(
     min_p,
@@ -233,19 +233,23 @@ apa_p <- function(
     accuracy = min_p
   )
 
+  # Text with an inequality (e.g., "<.05") says only that p is below (or above)
+  # a bound
+  bound <- rep(NA_character_, length(p))
+  relation <- bound
   if (is.character(p)) {
-    p <- stringr::str_trim(p)
-    less_than <- stringr::str_detect(
-      string = p,
-      pattern = stringr::fixed("<",
-                               ignore_case = TRUE))
-    p <- stringr::str_remove(p, "^<") |> as.numeric()
-    p[less_than] <- 10^(-max_digits - 1)
+    parsed <- parse_p_text(p)
+    p <- parsed$p
+    relation <- parsed$relation
+    bound <- parsed$bound
   }
 
   if (inline) {
     if (length(p) > 1) {
       cli::cli_abort("With {.code inline = TRUE}, {.arg p} must be a single value.")
+    }
+    if (is.na(p)) {
+      return(NA_character_)
     }
 
     if (p < min_p) {
@@ -289,6 +293,11 @@ apa_p <- function(
   )
   sep <- ifelse(markdown, "\u00A0", " ")
 
+  # Bounds that are within the range of p-values shown as numbers
+  bounded <- !is.na(relation) & !is.na(p) & p >= min_p & p < max_p_threshold
+  operator[bounded] <- ifelse(relation[bounded] == "<", "<", gt_symbol)
+  p_formatted[bounded] <- paste0(if (inline) "" else operator[bounded], bound[bounded])
+
   prefix <- paste0(p_symbol, sep, operator, sep)
   if (inline) {
     p_formatted[p < min_p] <- min_p_chr
@@ -304,6 +313,31 @@ apa_p <- function(
     pv <- align_chr(pv, format_numeric_character = FALSE)
   }
   pv
+}
+
+#' Numbers from the text of p-values
+#'
+#' @param p character vector (e.g., ".04", "<.001", "> .99", as `apa_p()`
+#'   writes them)
+#' @returns list of `p` (numbers; just below or above the bound for text with
+#'   an inequality), `relation` (`"<"`, `">"`, or `NA`), and `bound` (its text,
+#'   without a leading zero)
+#' @keywords internal
+#' @noRd
+parse_p_text <- function(p) {
+  text <- stringr::str_remove_all(p, "[\\\\\\s]")
+  text[text %in% c("", "NA")] <- NA_character_
+  relation <- stringr::str_extract(text, "^[<>]")
+  bound <- stringr::str_remove(text, "^[<>]")
+  value <- as.numeric(bound)
+  shift <- ifelse(is.na(relation), 0, ifelse(relation == "<", -1, 1))
+  # (Above a bound such as .99, p is taken to be at least .995)
+  value <- ifelse(
+    shift > 0 & value >= .99,
+    (1 + value) / 2,
+    value * (1 + shift * 1e-6)
+  )
+  list(p = value, relation = relation, bound = sub("^0\\.", ".", bound))
 }
 
 #' Make star notes for p-values
@@ -339,19 +373,22 @@ apa_p_star_note <- function(
       add_trailing_space = TRUE
     ),
     "*p*\u00A0\u2264\u00A0",
-    signs::signs(
-      x,
-      trim_leading_zeros = TRUE,
-      drop0trailing = TRUE,
-      accuracy = 0.001
-    ),
+    # With as many decimals as each threshold needs
+    sub("^0\\.", ".", format_each(x)),
     collapse = ". "
   )
 }
 
+#' Numbers as text, each with the decimals it needs, not in scientific notation
+#' @keywords internal
+#' @noRd
+format_each <- function(x) {
+  vapply(x, \(v) format(v, scientific = FALSE, digits = 7, trim = TRUE), "", USE.NAMES = FALSE)
+}
+
 #' Convert p-values to stars
 #'
-#' @param p vector of numbers
+#' @param p vector of *p*-values: numbers, or text as [apa_p()] writes it (e.g., `".04"` and `"<.001"`)
 #' @param alpha vector of thresholds
 #' @param first_alpha_marginal if TRUE, the first alpha value is treated as marginal and gets a dagger instead of a star
 #' @param prefix usually backslashes to prevent markdown from interpreting asterisks as bullets or italics
@@ -372,6 +409,13 @@ p2stars <- function(
   add_trailing_space = FALSE,
   prefix = "\\"
 ) {
+  # Text would be compared with the thresholds alphabetically
+  if (is.factor(p)) {
+    p <- as.character(p)
+  }
+  if (is.character(p)) {
+    p <- parse_p_text(p)$p
+  }
   pstars <- purrr::map_chr(p, \(pp) {
     if (is.na(pp)) {
       return("")
@@ -418,7 +462,7 @@ p2stars <- function(
 #' @examples
 #' # Starred values get one figure space per star on the left,
 #' # so that the numbers line up when the column is centered
-#' star_balance(c(".32", ".04\\^\\*\\^", ".005\\^\\*\\*\\^"))
+#' star_balance(c(".32", ".04^\\*^", ".005^\\*\\*^"))
 star_balance <- function(x, star = "\\*", superscript = TRUE) {
   k <- stringr::str_count(x, star)
   ss <- strrep(ifelse(superscript, "^", ""), (k > 0) * 1)
@@ -637,11 +681,11 @@ num_pad <- function(
 
   if (width_aware) {
     w <- md_text_width(x, font_family)
-    pad_chr <- space_fill(max(w) - w, font_family)
+    pad_chr <- space_fill(max(w, 0) - w, font_family)
   } else {
     nch <- nchar(md_visible_text(x))
     nch[is.na(x)] <- 0
-    pad_chr <- strrep(padding_character, max(nch) - nch)
+    pad_chr <- strrep(padding_character, max(nch, 0) - nch)
   }
 
   x[is.na(x)] <- NA_value
@@ -659,7 +703,7 @@ num_pad <- function(
 #'
 #' @param x numeric vector
 #' @param digits number of decimal places (of the mantissa, for numbers in scientific notation)
-#' @param lb,ub numbers at or below `lb` or at or above `ub` are written in scientific notation (e.g., 2.46 × 10^7^); numbers between them are written as usual
+#' @param lb,ub numbers whose size (ignoring the sign) is at or below `lb` or at or above `ub` are written in scientific notation (e.g., 2.46 × 10^7^); 0 and numbers between them are written as usual
 #' @param align if `TRUE`, the numbers are aligned on the decimal point with [align_chr()]
 #'
 #' @returns A character vector
@@ -674,15 +718,17 @@ sci_md <- function(x, digits = 2, lb = 0.0095, ub = 99.5, align = FALSE) {
     as.numeric() |>
     signs::signs()
 
-  x_md <- formatC(x, digits = digits, format = "f")
+  x_md <- trimws(formatC(x, digits = digits, format = "f"))
 
-  out_range <- which(x >= ub | x <= lb)
+  # By size, so that negative numbers are written like positive ones
+  out_range <- which(abs(x) >= ub | abs(x) <= lb)
   x_sci_right[out_range] <- paste0("\u00D7", "10^", x_sci_right[out_range], "^")
 
   # Values within the bounds use fixed notation, not the mantissa alone
-  in_range <- !is.na(x) & x > lb & x < ub
+  in_range <- !is.na(x) & ((abs(x) > lb & abs(x) < ub) | x == 0 | is.infinite(x))
   x_sci_md <- paste0(x_sci_left, x_sci_right)
   x_sci_md[in_range] <- x_md[in_range]
+  x_sci_md <- sub("^-", "\u2212", x_sci_md)
   x_sci_md[is.na(x)] <- NA
 
   if (align) {
@@ -713,7 +759,8 @@ sci_md <- function(x, digits = 2, lb = 0.0095, ub = 99.5, align = FALSE) {
 #' header_md("Level 1")
 #' header_md("Level 2", 2)
 tagger <- function(x, tag = "<span>", right_tag = gsub("^<", "</", tag)) {
-  y <- paste0(tag, x, right_tag)
+  x <- as.character(x)
+  y <- paste0(tag, x, right_tag, recycle0 = TRUE)
   y[is.na(x)] <- NA
   y[!nzchar(x)] <- ""
   y

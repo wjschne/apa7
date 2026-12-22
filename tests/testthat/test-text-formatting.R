@@ -672,3 +672,92 @@ test_that("column_formats warns that intercept_text and starred_columns have no 
   expect_warning(column_formats(starred_columns = "p"), "no effect")
   expect_false(any(c("intercept_text", "starred_columns") %in% S7::prop_names(column_formats())))
 })
+
+# Unusual input ----
+
+test_that("p-values written as text get the right stars", {
+  p <- c(.04, .2, .0001, .6, .999, NA, .01)
+  expect_equal(p2stars(apa_p(p)), p2stars(p))
+  expect_equal(p2stars(apa_p(p, align = TRUE)), p2stars(p))
+  expect_equal(p2stars(factor(c(".04", "0.20"))), p2stars(c(.04, .20)))
+  expect_equal(p2stars(c("<.05", "< .01", ">.05")), c("\\*", "\\*\\*", ""))
+  d <- data.frame(b = 1:3, p = c(.04, .2, .0001))
+  text <- transform(d, p = apa_p(p))
+  expect_equal(add_star_column(text, b)$bapa7starcolumn, add_star_column(d, b)$bapa7starcolumn)
+})
+
+test_that("apa_p() keeps the bounds of p-values written as text", {
+  expect_equal(
+    apa_p(c("<.05", "< 0.01", "<.001", "<.0001", ">.05", "\\>.99", ".04", "", NA)),
+    c("<.05", "<.01", "<.001", "<.001", "\\>.05", "\\>.99", ".04", NA, NA)
+  )
+  expect_equal(apa_p("<.05", inline = TRUE), "*p*\u00a0<\u00a0.05")
+  expect_equal(apa_p(NA, inline = TRUE), NA_character_)
+  expect_equal(apa_p(c(.0123, .00042), min_digits = 4), c(".0123", ".0004"))
+})
+
+test_that("apa_p_star_note() shows small thresholds", {
+  note <- apa_p_star_note(c(.1, .05, .0025, .0001))
+  for (a in c(".1.", ".05.", ".0025.", ".0001")) {
+    expect_match(note, paste0("\u2264\u00a0", a), fixed = TRUE)
+  }
+})
+
+test_that("align_chr() pads for a missing center, which can be any text", {
+  old <- apa7_defaults(width_aware_padding = FALSE)
+  withr::defer(options(apa7.width_aware_padding = NULL))
+  sp <- "\u2007"
+  expect_equal(align_chr(c("10", "1.5")), c(paste0("10", sp, sp), paste0(sp, "1.5")))
+  expect_equal(align_chr(c("1 (2)", "10 (20)"), center = "("), c(paste0(sp, "1 (2)", sp), "10 (20)"))
+  expect_equal(align_chr(c("a|b", "aa|b"), center = "|"), c(paste0(sp, "a|b"), "aa|b"))
+})
+
+test_that("text functions return nothing for empty input", {
+  expect_no_warning({
+    expect_length(align_chr(character(0)), 0)
+    expect_length(align_chr(numeric(0)), 0)
+    expect_length(num_pad(character(0)), 0)
+    expect_length(num_pad(character(0), font_family = "Times New Roman"), 0)
+    expect_length(apa_p(numeric(0)), 0)
+    expect_length(bold_md(character(0)), 0)
+  })
+  expect_equal(bold_md(factor(c("a", ""))), c("**a**", ""))
+})
+
+test_that("sci_md() handles negative numbers, zero, and infinity", {
+  expect_equal(
+    sci_md(c(-5, 0, Inf, -Inf, -1e6, -.001, 5)),
+    c("\u22125.00", "0.00", "Inf", "\u2212Inf", "\u22121.00\u00d710^6^", "\u22121.00\u00d710^\u22123^", "5.00")
+  )
+})
+
+test_that("star columns follow the order of the data and keep empty cells empty", {
+  d <- data.frame(a = c(1, NA), p = c(.04, .001), b = 1:2)
+  out <- add_star_column(d, b, a)
+  expect_equal(colnames(out), c("a", "aapa7starcolumn", "p", "b", "bapa7starcolumn"))
+  expect_equal(out$aapa7starcolumn, c("^\\*^", ""))
+  merged <- add_star_column(d, a, merge = TRUE)
+  expect_equal(merged$a, c("^&numsp;^1^\\*^", NA))
+  expect_equal(add_star_column(d, b, merge = TRUE, superscript = FALSE)$b[1], "&numsp;1\\*")
+  expect_equal(add_star_column(d, b, star = "+")$bapa7starcolumn, c("^+^", "^+++^"))
+})
+
+test_that("add_break_columns() can be used more than once", {
+  d <- add_break_columns(add_break_columns(data.frame(a = 1, b = 2, c = 3), a), b)
+  expect_equal(colnames(d), c("a", "apa7breakcolumn1", "b", "apa7breakcolumn2", "c"))
+  expect_s3_class(apa_flextable(d), "flextable")
+})
+
+test_that("separate_star_column() takes several columns", {
+  d <- data.frame(x = c("1*", "2"), y = c("3", "4**"), z = 1:2)
+  expect_equal(separate_star_column(d, x, y), separate_star_column(d, c(x, y)))
+})
+
+test_that("matrix_display() without names or brackets is valid LaTeX", {
+  tex <- unclass(matrix_display(diag(2), include_names = FALSE))
+  expect_match(tex, "\\left[\n\\begin{array}", fixed = TRUE)
+  expect_match(tex, "\\end{array}\n\\right]", fixed = TRUE)
+  tex <- unclass(matrix_display(diag(2), bracket = ""))
+  expect_match(tex, "\\left.", fixed = TRUE)
+  expect_match(tex, "\\right.", fixed = TRUE)
+})

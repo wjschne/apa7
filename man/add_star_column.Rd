@@ -22,13 +22,13 @@ add_star_column(
 
 \item{...}{Column name or tidyselect function. Select columns}
 
-\item{p}{Column name or tidyselect function. Select p-value column name}
+\item{p}{Column name or tidyselect function. Select p-value column name. The column may have numbers or text formatted by \code{\link[=apa_p]{apa_p()}}.}
 
 \item{merge}{merge and balance columns (default: \code{FALSE})}
 
 \item{superscript}{make as superscript}
 
-\item{star}{text for making stars}
+\item{star}{text for each star. If it is not the default, \code{prefix} is not used.}
 
 \item{alpha}{vector of thresholds}
 

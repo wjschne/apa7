@@ -22,5 +22,5 @@ Prefix text with figure spaces to balance star text
 \examples{
 # Starred values get one figure space per star on the left,
 # so that the numbers line up when the column is centered
-star_balance(c(".32", ".04\\\\^\\\\*\\\\^", ".005\\\\^\\\\*\\\\*\\\\^"))
+star_balance(c(".32", ".04^\\\\*^", ".005^\\\\*\\\\*^"))
 }

@@ -65,9 +65,13 @@ matrix_display <- function(
   bracket = c("[", "(", "|", ""),
   include_names = TRUE
 ) {
-  bracket <- match.arg(bracket)
+  # (match.arg() does not match "")
+  if (!identical(bracket, "")) {
+    bracket <- match.arg(bracket)
+  }
   if (bracket == "") {
-    rbracket <- ""
+    # An invisible delimiter
+    bracket <- rbracket <- "."
   } else {
     rbracket <- switch(bracket, `[` = "]", `(` = ")", `|` = "|")
   }
@@ -107,7 +111,12 @@ matrix_display <- function(
       apply(x, MARGIN = 1, FUN = paste0, collapse = " & "),
       collapse = "\\\\\n"
     )
-    M <- paste0("\\left", bracket, " \n", M, "\n\\right", rbracket)
+    M <- paste0(
+      "\\left", bracket, "\n",
+      "\\begin{array} {@{} ", paste0(rep("c", ncol(x)), collapse = " "), " @{}}\n",
+      M,
+      "\n\\end{array}\n\\right", rbracket
+    )
   }
   # M <- paste0("\\begin{", bracket, "}\n", M, "\n\\end{", bracket, "}")
   # A class of apa7's own, so that methods for other packages' "latex" class

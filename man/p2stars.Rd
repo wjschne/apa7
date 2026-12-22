@@ -14,7 +14,7 @@ p2stars(
 )
 }
 \arguments{
-\item{p}{vector of numbers}
+\item{p}{vector of \emph{p}-values: numbers, or text as \code{\link[=apa_p]{apa_p()}} writes it (e.g., \code{".04"} and \code{"<.001"})}
 
 \item{alpha}{vector of thresholds}
 

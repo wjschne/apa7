@@ -13,7 +13,7 @@ test_that("matrix_display() returns LaTeX with apa7's own class", {
 
 test_that("matrix_display() works without names", {
   out <- matrix_display(diag(2), bracket = "(", include_names = FALSE)
-  expect_equal(unclass(out), "\\left( \n1 & 0\\\\\n0 & 1\n\\right)")
+  expect_equal(unclass(out), "\\left(\n\\begin{array} {@{} c c @{}}\n1 & 0\\\\\n0 & 1\n\\end{array}\n\\right)")
 })
 
 test_that("matrix_display() prints when Hmisc, with its own latex class, is loaded", {

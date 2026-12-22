@@ -75,7 +75,10 @@ add_break_columns <- function(
     return(data)
   }
 
-  blank_names <- paste0("apa7breakcolumn", seq_along(where_names))
+  # Numbered after any break columns that the data already have
+  existing <- grep("^apa7breakcolumn[0-9]+$", colnames(data), value = TRUE)
+  last <- max(0, as.integer(sub("^apa7breakcolumn", "", existing)))
+  blank_names <- paste0("apa7breakcolumn", last + seq_along(where_names))
 
   where_numbers <- seq(1, ncol(data))[colnames(data) %in% where_names]
   shifter <- 1L - .before * 1L
@@ -158,9 +161,9 @@ add_list_column <- function(
 #'
 #' @param data data.frame or tibble
 #' @param ... Column name or tidyselect function. Select columns
-#' @param p Column name or tidyselect function. Select p-value column name
+#' @param p Column name or tidyselect function. Select p-value column name. The column may have numbers or text formatted by [apa_p()].
 #' @param merge merge and balance columns (default: `FALSE`)
-#' @param star text for making stars
+#' @param star text for each star. If it is not the default, `prefix` is not used.
 #' @inheritParams p2stars
 #'
 #' @return data.frame
@@ -193,6 +196,8 @@ add_star_column <- function(
     cli::cli_abort("{.arg ...} must select at least one column of {.arg data}.") # nocov
   }
 
+  # In the order of the data, however they were selected
+  where_names <- colnames(data)[colnames(data) %in% where_names]
   star_names <- paste0(where_names, "apa7starcolumn")
 
   where_numbers <- seq(1, ncol(data))[colnames(data) %in% where_names]
@@ -210,6 +215,12 @@ add_star_column <- function(
     prefix = prefix
   )
 
+  one_star <- paste0(prefix, "*")
+  if (star != "\\*") {
+    p_stars <- gsub(one_star, star, p_stars, fixed = TRUE)
+    one_star <- star
+  }
+
   for (wn in where_names) {
     sn <- paste0(wn, "apa7starcolumn")
     data[, sn] <- ifelse(data[[wn]] == "" | is.na(data[[wn]]), "", p_stars)
@@ -220,9 +231,14 @@ add_star_column <- function(
   if (merge) {
     for (wn in where_names) {
       sn <- paste0(wn, "apa7starcolumn")
-      data[, wn] <- star_balance(
-        paste0(data[[wn]], data[[sn]])
-      )
+      stars <- data[[sn]]
+      # One figure space for each star (or dagger)
+      k <- stringr::str_count(stars, stringr::fixed(one_star)) +
+        stringr::str_count(stars, stringr::fixed("\u2020")) * (one_star != "\u2020")
+      script <- ifelse(superscript & k > 0, "^", "")
+      merged <- paste0(script, strrep("&numsp;", k), script, data[[wn]], stars, recycle0 = TRUE)
+      merged[is.na(data[[wn]])] <- NA
+      data[[wn]] <- merged
       data[sn] <- NULL
     }
   }
@@ -252,19 +268,21 @@ separate_star_column <- function(
   star = "\\*",
   star_replace = "\\\\*"
 ) {
-  .dots <- rlang::expr(...)
   apa7rownumber <- apa7starvalue <- apa7starname <- apa7starcolumn <- NULL
 
-  if (missing(.dots)) {
-    .dots <- colnames(data)
+  selection <- rlang::enquos(...)
+  .dots <- if (length(selection) == 0) {
+    colnames(data)
+  } else {
+    names(tidyselect::eval_select(rlang::expr(c(!!!selection)), data, allow_rename = FALSE))
   }
   ss <- ifelse(superscript, "^", "")
 
   d <- data |>
-    dplyr::mutate(dplyr::across({{ .dots }}, as.character)) |>
+    dplyr::mutate(dplyr::across(dplyr::all_of(.dots), as.character)) |>
     dplyr::mutate(apa7rownumber = dplyr::row_number()) |>
     tidyr::pivot_longer(
-      cols = c({{ .dots }}, -apa7rownumber),
+      cols = dplyr::all_of(.dots),
       names_to = "apa7starname",
       values_to = "apa7starvalue"
     ) |>

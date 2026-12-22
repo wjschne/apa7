@@ -31,6 +31,18 @@
 
 * `str_wrap_equal()` (and `hanging_indent()` with `wrap_equal_width = TRUE`) finds the line breaks that make the lines most equal in width, in as few lines as possible, so some lines break in different places. Short last lines were common before. It also no longer stops with an error for empty text, inserts "NA" in long texts, or breaks web addresses at slashes, and it replaces every line break in the text rather than the first only.
 
+* `p2stars()` and `add_star_column()` give the right stars for *p*-values that are text (e.g., formatted by `apa_p()`). They gave most of them three stars before.
+
+* `add_star_column()` puts each star column next to its own column when the columns are selected in a different order from the data. With `merge = TRUE`, empty cells stay empty instead of showing "NA", and stars that are not superscripts are balanced at full size. Its `star` argument now has an effect.
+
+* `apa_p()` keeps the bound of text such as `"<.05"`, which it changed to <.001, and returns `NA` for a missing value with `inline = TRUE`. `apa_p_star_note()` shows thresholds below .001, which it showed as 0.
+
+* `align_chr()` leaves room for the missing decimal point of values such as "10" in a column with "11.5", so that they line up. Its `center` can be any text, including `"("` and `"+"`.
+
+* `sci_md()` writes negative numbers by the same rules as positive ones, with a minus sign, and writes 0 and infinite values without a power of 10.
+
+* `add_break_columns()` can be used more than once on a table, `separate_star_column()` accepts several columns, and `matrix_display()` makes valid LaTeX with `include_names = FALSE` and accepts `bracket = ""`.
+
 * Notes of `apa_contrasts()` tables with adjusted *p*-values say whether the confidence intervals are adjusted, and how. They are not with the default backend of modelbased, and are with its emmeans backend.
 
 * Notes of `apa_anova()` tables with `type = 3` say when factors have contrasts that do not sum to zero (e.g., R's default contrasts), because effects that are part of an interaction with them are then not tested as averages over their levels.

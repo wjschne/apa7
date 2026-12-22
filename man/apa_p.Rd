@@ -14,7 +14,7 @@ apa_p(
 )
 }
 \arguments{
-\item{p}{probability}
+\item{p}{probability (numeric, or text such as \code{".04"} and \code{"<.001"}). Text with an inequality keeps it (e.g., \code{"<.05"} stays <.05).}
 
 \item{inline}{if \code{TRUE}, the symbol and relation are included (e.g., \emph{p} = .04 or \emph{p} < .001), for use in running text (one \emph{p}-value at a time). If \code{FALSE} (default), only the number is returned (e.g., .04 or <.001), for use in tables.}
 
