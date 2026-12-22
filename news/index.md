@@ -308,6 +308,25 @@
 
 ### New models
 
+- [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  and
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  take the output of the marginaleffects package: `slopes()` and
+  `avg_slopes()` in
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and `comparisons()` and `avg_comparisons()` in
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md).
+  The estimates and tests are those of marginaleffects, which uses *z*
+  tests even for [`lm()`](https://rdrr.io/r/stats/lm.html) models unless
+  `df` is set.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  says what was averaged and over which cases, the values at which other
+  predictors were held, and whether standard errors are robust. Only
+  slopes and differences are supported so far. Models with variable
+  names that are not syntactic (e.g., `` `Partner Status` ``) give an
+  error, because marginaleffects computes wrong standard errors for
+  them.
+
 - [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   and
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)

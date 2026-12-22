@@ -103,7 +103,7 @@ can display.
 ``` r
 models <- apa_supported_models()
 models
-#> # A tibble: 158 × 5
+#> # A tibble: 160 × 5
 #>    class     apa_function    method    supported note 
 #>    <chr>     <chr>           <chr>     <lgl>     <chr>
 #>  1 afex_aov  apa_anova       afex_aov  TRUE      NA   
@@ -116,7 +116,7 @@ models
 #>  8 aovlist   apa_anova       aovlist   TRUE      NA   
 #>  9 aovlist   apa_parameters  aov       TRUE      NA   
 #> 10 bam       apa_parameters  gam       TRUE      NA   
-#> # ℹ 148 more rows
+#> # ℹ 150 more rows
 
 # Is a class supported, and by which functions?
 models[models$class == "lmerMod", ]

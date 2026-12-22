@@ -58,7 +58,9 @@ apa_slopes(
   (for `apa_contrasts()`), or
   [`modelbased::estimate_slopes()`](https://easystats.github.io/modelbased/reference/estimate_slopes.html)
   (for `apa_slopes()`). `apa_means()` and `apa_contrasts()` also take
-  `emmGrid` objects from the emmeans package (see Details).
+  `emmGrid` objects from the emmeans package, and `apa_contrasts()` and
+  `apa_slopes()` take `comparisons` and `slopes` objects from the
+  marginaleffects package (see Details).
 
 - by:
 
@@ -181,6 +183,29 @@ and
 [`emmeans::eff_size()`](https://rvlenth.github.io/emmeans/reference/eff_size.html),
 one-sided tests, and equivalence tests are not supported.
 
+`apa_slopes()` takes the output of `slopes()` and `avg_slopes()` from
+the [marginaleffects](https://marginaleffects.com/) package, and
+`apa_contrasts()` takes that of `comparisons()` and `avg_comparisons()`.
+Comparisons are in parentheses after the variable when the table has
+several variables (e.g., "Treatment (1 \\-\\ 0)"). Variables in `by` or
+`datagrid()` get heading rows, except that slopes of a single variable
+are labeled by the values of the last one. The estimates and tests are
+those of marginaleffects, which uses the normal distribution (*z*) even
+for [`lm()`](https://rdrr.io/r/stats/lm.html) models, unless the degrees
+of freedom are set (e.g., `avg_slopes(fit, df = insight::get_df(fit))`
+gives *t* tests, as in `apa_slopes(fit, trend = "x")`).
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+says so, and also which cases the estimates were averaged over, the
+values at which other predictors were held, and whether standard errors
+are robust. Cohen's *d* is added only for differences between levels of
+categorical variables, unless `effect_size = TRUE` or `sd` is given.
+Predictions, hypothesis tests, ratios, elasticities, transformed
+estimates, estimates for each outcome category (e.g., ordinal models),
+equivalence tests, and the intervals of `inferences()` are not
+supported. Models with variable names that are not syntactic (e.g.,
+`` `Partner Status` ``) give an error, because marginaleffects computes
+wrong standard errors for them.
+
 Rows are labeled by the levels of the last focal variable (in
 `apa_means()`), by the levels compared (in `apa_contrasts()`, e.g., "6
 \\-\\ 4"), or by the levels of the moderator (in `apa_slopes()`). Any
@@ -302,4 +327,15 @@ if (requireNamespace("emmeans", quietly = TRUE)) {
 #> 1 setosa − versicolor    0.98       0.07   [ 0.81, 1.15] 13.64      <.001
 #> 2 setosa − virginica     1.01       0.09   [ 0.79, 1.23] 10.80      <.001
 #> 3 versicolor − virginica 0.02       0.07   [−0.13, 0.18]  0.37       .93 
+
+# Average slopes and comparisons from marginaleffects
+if (requireNamespace("marginaleffects", quietly = TRUE)) {
+  fit <- glm(am ~ wt + vs, family = binomial, data = mtcars)
+  apa_slopes(marginaleffects::avg_slopes(fit))
+  apa_contrasts(marginaleffects::avg_comparisons(fit, variables = "vs"))
+}
+#> # A tibble: 1 × 6
+#>   Vs    Difference `*SE*` `95% CI`     `*z*` `*p*`
+#>   <chr> <chr>      <chr>  <chr>        <chr> <chr>
+#> 1 1 − 0 −.25       .09    [−.43, −.07] −2.76 .006 
 ```
