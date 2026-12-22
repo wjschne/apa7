@@ -50,6 +50,13 @@ Bugs in easystats packages that apa7 works around. Each has a test in `tests/tes
 
 Not from easystats: flextable 0.10.5 writes `\fontspec{font} ` directly before text that starts with `[`, which LaTeX reads as font options, so tables with intervals fail in xelatex and lualatex. `knit_print.apaflextable()` (R/latex.R) puts `{}` before the bracket. The test "flextable still leaves brackets unprotected after \fontspec" in `test-latex.R` fails once flextable fixes it.
 
+### Statistics in running text
+
+- [x] **`apa_text()`** (done 2026-12-22): one result of a finished table as APA-style markdown, from values stored in the table (RET-3); `lm` and `glm` parameters, `apa_anova()`, `apa_htest()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()`, `apa_pairwise()`, `apa_performance()` (with the test of the whole model), `apa_performance_comparison()`, and `apa_cor()`. Shown in the "Statistics in Running Text" article.
+  - Not yet: lists of models, stacked `apa_htest()` tables, and the other models of `apa_parameters()` and `apa_performance()`.
+- [x] **Tests of partial correlations in `apa_cor()`** (done 2026-12-22): *N* - 2 - *k* degrees of freedom for the correlations tested with *t* (`partial_correlation_tests()`), because correlation 0.8.8 uses *N* - 2; checked against regression coefficients and `ppcor::pcor()`.
+  - Fixed in the development version of correlation (easystats/correlation#401, merged 2026-12-02) with the same rule. apa7 keeps tests that already count the controls, so nothing needs to change when it is released. Once apa7 requires that version, remove `partial_correlation_tests()`. Partial Spearman and Kendall correlations (of residuals, with their own tests) are not corrected in either package (for Spearman, see easystats/correlation#431).
+
 ## Models supported by parameters
 
 The 252 model classes that `parameters::model_parameters()` supports (`parameters::supported_models()`, parameters 0.30.0, listed 2026-11-29), with the 62 that apa7 supports checked (recounted 2026-12-22). A test (`test-supported-models.R`) checks this list against `apa_supported_models()`. A class is checked when an apa7 function has a method for it, or when it reaches one by inheritance (e.g., `lmerMod` through `merMod`) and tests cover it. Classes that reach an apa7 method by inheritance without tests are left unchecked with a remark. apa7 also supports classes that are not in this list: `bam` and `MASS::glm.nb` models, ANOVA tables from `stats::anova()` and `car::Anova()` (`apa_anova()`), `parameters::n_factors()` output (`apa_n_factors()`), `psych::fa()` and `psych::principal()` (`apa_loadings()`, `apa_factor_cor()`), and `correlation::correlation()` output (`apa_cor()`).

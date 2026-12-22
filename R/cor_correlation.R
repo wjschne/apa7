@@ -62,6 +62,14 @@ correlation_parts <- function(x, call = rlang::caller_env()) {
     ct = ct,
     vars = vars,
     data = data,
+    # One row per pair, for apa_text()
+    pairs = list(
+      estimate = estimate,
+      # Partial correlations whose df ignore the control variables
+      uncorrected = isTRUE(attr(x, "partial")) && !isTRUE(attr(x, "apa7_partial_df")),
+      ci = attr(x, "ci"),
+      d = as.data.frame(x)
+    ),
     sentences = correlation_note_sentences(
       method = attr(x, "method"),
       method_label = unique(x$Method),

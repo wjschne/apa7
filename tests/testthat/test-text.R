@@ -1,0 +1,338 @@
+library(apa7)
+library(testthat)
+
+minus <- "\u2212"
+# Non-breaking spaces as spaces
+plain <- function(x) gsub("\u00A0", " ", x)
+said <- function(...) plain(apa_text(...))
+# Table cells without the spaces that align them
+cell <- function(x) gsub("[\u2000-\u200B ]", "", x)
+
+cars <- transform(
+  mtcars,
+  am = factor(am),
+  cyl = factor(cyl),
+  id = factor(rep(1:8, 4)),
+  cond = factor(rep(1:4, each = 8))
+)
+fit <- lm(mpg ~ wt * cyl, data = cars)
+
+test_that("apa_text() reports the coefficients of linear models", {
+  tbl <- apa_parameters(fit)
+  expect_identical(
+    said(tbl, "wt"),
+    paste0(
+      "*B* = ", minus, "5.65, 95% CI [", minus, "8.44, ", minus, "2.85], ",
+      "*t*(26) = ", minus, "4.15, *p* < .001"
+    )
+  )
+  # Checked against R, not only against the table
+  b <- summary(fit)$coefficients["wt", ]
+  ci <- confint(fit)["wt", ]
+  expect_identical(
+    gsub(minus, "-", said(tbl, "wt")),
+    sprintf("*B* = %.2f, 95%% CI [%.2f, %.2f], *t*(26) = %.2f, *p* < .001", b[1], ci[1], ci[2], b[3])
+  )
+  expect_match(said(apa_parameters(fit, ci = .90), "wt"), "90% CI [", fixed = TRUE)
+})
+
+test_that("apa_text() values are those shown in the table", {
+  tbl <- apa_parameters(fit, starred = "Coefficient", bolded = "p")
+  plain_tbl <- apa_parameters(fit)
+  for (i in seq_len(nrow(tbl))) {
+    text <- said(tbl, tbl$Variable[i], c("Coefficient", "SE", "t", "p"))
+    p <- cell(plain_tbl$`*p*`[i])
+    p <- if (startsWith(p, "<")) sub("<", "< ", p) else paste("=", p)
+    expect_identical(
+      text,
+      paste0(
+        "*B* = ", cell(plain_tbl$`*B*`[i]), ", *SE* = ", cell(plain_tbl$`*SE*`[i]),
+        ", *t*(26) = ", cell(plain_tbl$`*t*(26)`[i]), ", *p* ", p
+      )
+    )
+  }
+})
+
+test_that("apa_text() finds rows by original names and by labels", {
+  tbl <- apa_parameters(fit, labels = c(wt = "Weight"))
+  expect_identical(apa_text(tbl, "wt"), apa_text(tbl, "Weight"))
+  slope <- apa_text(tbl, "wt:cyl6")
+  expect_match(plain(slope), "^\\*B\\* = 2.87")
+  expect_identical(apa_text(tbl, "wt \u00D7 cyl [6]"), slope)
+  expect_identical(apa_text(tbl, "Weight \u00D7 Cyl-6"), slope)
+  expect_identical(apa_text(tbl, "(Intercept)"), apa_text(tbl, "Constant"))
+})
+
+test_that("apa_text() works after the table is edited", {
+  tbl <- apa_parameters(fit)
+  expected <- apa_text(tbl, "wt")
+  expect_identical(apa_text(dplyr::filter(tbl, Variable != "Constant"), "wt"), expected)
+  expect_identical(apa_text(dplyr::select(tbl, 1:2), "wt"), expected)
+  # Which table a row is from is not known
+  expect_error(apa_text(dplyr::bind_rows(tbl, tbl), "wt"), "more rows")
+})
+
+test_that("apa_text() reports z tests and odds ratios of logistic models", {
+  logit <- glm(am ~ wt, family = binomial, data = mtcars)
+  tbl <- apa_parameters(
+    logit,
+    predictor_parameters = c("Parameter", "Exp_Coefficient", "Exp_CI", "p")
+  )
+  expect_match(said(tbl, "wt"), paste0("*z* = ", minus, "2.80, *p* = .005"), fixed = TRUE)
+  expect_match(
+    said(tbl, "wt", c("Exp_Coefficient", "Exp_CI")),
+    "^\\*OR\\* = 0\\.02, 95% CI \\[.*, 0\\.16\\]$"
+  )
+})
+
+test_that("apa_text() chooses statistics and names those available", {
+  tbl <- apa_parameters(fit)
+  expect_identical(said(tbl, "wt", c("p", "Std_Coefficient")), paste0("*p* < .001, &beta; = ", minus, ".92"))
+  expect_error(apa_text(tbl, "wt", "foo"), "Std_Coefficient")
+  # The constant has no standardized coefficient
+  expect_error(apa_text(tbl, "Constant", "Std_Coefficient"), "no statistic")
+  expect_error(apa_text(tbl, "wt", 1), "statistics")
+})
+
+test_that("apa_text() names the estimate of an interval that does not follow it", {
+  tbl <- apa_parameters(fit)
+  expect_match(said(tbl, "wt", c("Std_Coefficient", "CI")), "95% CI for *B* [", fixed = TRUE)
+  expect_match(said(tbl, "wt", c("Coefficient", "Std_Coefficient", "CI")), "95% CI for *B* [", fixed = TRUE)
+  expect_match(said(tbl, "wt", "CI"), "^95% CI for \\*B\\* \\[")
+  # A statistic that is not an estimate may come between them
+  expect_match(said(tbl, "wt", c("Coefficient", "SE", "CI")), "95% CI [", fixed = TRUE)
+  expect_match(said(apa_htest(mtcars, mpg ~ am), statistics = c("Effect_Size", "CI")), "95% CI [", fixed = TRUE)
+  expect_match(said(apa_htest(mtcars, mpg ~ am), statistics = "CI"), "95% CI for Cohen's *d* [", fixed = TRUE)
+  pairs <- apa_pairwise(cars, mpg ~ cyl)
+  expect_match(said(pairs, "4 - 6", c("Effect_Size", "CI")), "95% CI for difference [", fixed = TRUE)
+})
+
+test_that("apa_text() reports ANOVA effects with both degrees of freedom", {
+  tbl <- apa_anova(fit)
+  a <- anova(fit)
+  expect_identical(
+    said(tbl, "wt:cyl"),
+    sprintf("*F*(2, 26) = %.2f, *p* = .12, *&eta;*^2^~p~ = .15", a["wt:cyl", "F value"])
+  )
+  # The error row is not a result
+  expect_error(apa_text(tbl, "Error"), "no result")
+  one <- apa_anova(
+    lm(mpg ~ cyl, data = cars),
+    anova_parameters = c("Parameter", "F", "p", "Effect_Size", "CI")
+  )
+  expect_match(said(one), "*&eta;*^2^ = .73, 95% CI [.54, .83]", fixed = TRUE)
+})
+
+test_that("apa_text() uses the error term of each stratum", {
+  d <- transform(cars, time = factor(rep(1:2, 2, each = 8)), dose = factor(rep(1:2, each = 16)))
+  f <- aov(mpg ~ time * dose + Error(id / (time * dose)), data = d)
+  tbl <- apa_anova(f)
+  s <- summary(f)
+  expect_match(
+    said(tbl, "time"),
+    sprintf("*F*(1, 7) = %.2f", s[["Error: id:time"]][[1]][["F value"]][1]),
+    fixed = TRUE
+  )
+  expect_match(
+    said(tbl, "time:dose"),
+    sprintf("*F*(1, 7) = %.2f", s[["Error: id:time:dose"]][[1]][["F value"]][1]),
+    fixed = TRUE
+  )
+
+  # A between-subjects effect and a within-subjects effect have different
+  # error degrees of freedom
+  d$group <- factor(ifelse(as.integer(d$id) <= 4, "a", "b"))
+  mixed <- apa_anova(aov(mpg ~ group * cond + Error(id / cond), data = d))
+  expect_match(said(mixed, "group"), "*F*(1, 6)", fixed = TRUE)
+  expect_match(said(mixed, "cond"), "*F*(3, 18)", fixed = TRUE)
+})
+
+test_that("apa_text() uses error degrees of freedom that have a column", {
+  skip_if_not_installed("afex")
+  tbl <- suppressMessages(apa_anova(afex::aov_ez("id", "mpg", cars, within = "cond")))
+  expect_match(said(tbl, "cond"), "^\\*F\\*\\(1\\.74, 12\\.2")
+})
+
+test_that("apa_text() stops when the error degrees of freedom are unknown", {
+  tbl <- apa_anova(fit)
+  attr(tbl, "apa7_text")$df_error[] <- NA
+  expect_error(apa_text(tbl, "wt"), "degrees of freedom")
+})
+
+test_that("apa_text() reports hypothesis tests", {
+  tt <- t.test(mpg ~ am, data = mtcars)
+  expect_match(
+    gsub(minus, "-", said(apa_htest(mtcars, mpg ~ am))),
+    sprintf("*t*(%.2f) = %.2f, *p* = .001, Cohen's *d* = ", tt$parameter, tt$statistic),
+    fixed = TRUE
+  )
+  two <- apa_htest(mtcars, mpg + wt ~ am)
+  expect_error(apa_text(two), "2 results")
+  expect_match(said(two, "wt"), "*t*(29.23) = 5.49", fixed = TRUE)
+  expect_match(
+    suppressWarnings(said(apa_htest(cars, am ~ cyl, test = "chisq"))),
+    "^\\*&chi;\\*\\^2\\^\\(2, \\*N\\* = 32\\) = 8\\.74, \\*p\\* = \\.01, Cram\u00E9r's \\*V\\* = \\.52, 95% CI \\["
+  )
+  expect_match(said(apa_htest(cars, mpg ~ cyl, test = "kruskal")), "^\\*&chi;\\*\\^2\\^\\(2\\) = 25\\.75")
+  expect_match(said(apa_htest(cars, mpg ~ cyl, test = "oneway")), "^\\*F\\*\\(2, 18\\.03\\) = 31\\.62")
+  expect_identical(
+    said(apa_htest(mtcars, mpg ~ wt, test = "cor")),
+    paste0("*r*(30) = ", minus, ".87, *p* < .001, 95% CI [", minus, ".93, ", minus, ".74]")
+  )
+  # htest objects
+  expect_match(said(apa_htest(tt)), "*t*(18.33)", fixed = TRUE)
+})
+
+test_that("apa_text() names paired variables", {
+  d <- reshape(sleep, direction = "wide", idvar = "ID", timevar = "group")
+  tbl <- apa_htest(d, Pair(extra.1, extra.2) ~ 1)
+  expect_identical(apa_text(tbl, "extra.1 vs. extra.2"), apa_text(tbl))
+})
+
+test_that("apa_text() reports pairwise comparisons", {
+  tbl <- apa_pairwise(cars, mpg ~ cyl)
+  expect_match(
+    said(tbl, "4 - 6"),
+    "^difference = 6\\.92, 95% CI \\[3\\.75, 10\\.09\\], \\*t\\*\\(12\\.96\\) = 4\\.72, \\*p\\* < \\.001, Cohen's \\*d\\* = 2\\.07, 95% CI \\["
+  )
+  # Tests without a difference
+  dunn <- apa_pairwise(cars, mpg ~ cyl, test = "dunn", ci = .90)
+  expect_match(said(dunn, "4 - 6"), "^\\*z\\* = 2\\.10, \\*p\\* = \\.04, \\*r\\*~rb~ = .*, 90% CI \\[")
+})
+
+test_that("apa_text() needs a heading when labels repeat", {
+  tbl <- apa_pairwise(cars, mpg + wt ~ cyl)
+  expect_error(apa_text(tbl, "4 - 6"), "names 2 results")
+  expect_identical(apa_text(tbl, c("mpg", "4 - 6")), apa_text(apa_pairwise(cars, mpg ~ cyl), "4 - 6"))
+  expect_identical(apa_text(tbl, c("wt", "4 - 6")), apa_text(apa_pairwise(cars, wt ~ cyl), "4 - 6"))
+  expect_error(apa_text(tbl, c("hp", "4 - 6")), "no heading")
+  expect_error(apa_text(apa_parameters(fit), c("a", "wt")), "no headings")
+})
+
+test_that("apa_text() reports means, contrasts, and slopes", {
+  skip_if_not_installed("modelbased")
+  skip_if_not_installed("marginaleffects")
+  expect_match(said(apa_means(lm(mpg ~ cyl, cars), by = "cyl"), "6"), "^\\*M\\* = 19\\.74, 95% CI \\[17\\.25, 22\\.23\\]$")
+  contrasts <- apa_contrasts(lm(mpg ~ cyl, cars), contrast = "cyl")
+  expect_match(said(contrasts, "6 - 4"), paste0("difference = ", minus, "6.92"), fixed = TRUE)
+  expect_match(said(contrasts, "6 - 4"), paste0("*d* = ", minus, "2.15, 95% CI ["), fixed = TRUE)
+  expect_match(said(apa_slopes(fit, trend = "wt", by = "cyl"), "6"), paste0("slope = ", minus, "2.78"), fixed = TRUE)
+})
+
+test_that("apa_text() finds emmeans contrasts below headings", {
+  skip_if_not_installed("emmeans")
+  means <- emmeans::emmeans(lm(breaks ~ tension * wool, warpbreaks), ~ tension | wool)
+  tbl <- apa_contrasts(pairs(means))
+  expect_match(said(tbl, c("A", "L - M")), "^difference = 20\\.56")
+  expect_match(said(tbl, c("Wool: B", "L - M")), paste0("^difference = ", minus, "0\\.56"))
+})
+
+test_that("apa_text() writes Greek letters as math in LaTeX documents", {
+  tbl <- apa_htest(cars, mpg ~ cyl, test = "kruskal")
+  old <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  on.exit(knitr::opts_knit$set(rmarkdown.pandoc.to = old))
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")
+  expect_match(said(tbl), "^\\$\\\\chi\\$\\^2\\^\\(2\\) = .*, \\$\\\\epsilon\\$\\^2\\^~R~ = ")
+  expect_match(said(apa_parameters(fit), "wt", "Std_Coefficient"), "$\\beta$ = ", fixed = TRUE)
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "html")
+  expect_match(said(tbl), "^\\*&chi;\\*")
+})
+
+test_that("apa_text() reports model fit with the test of the model", {
+  tbl <- apa_performance(fit)
+  s <- summary(fit)
+  expect_identical(
+    said(tbl),
+    sprintf("*R*^2^ = %s, *F*(5, 26) = %.2f, *p* < .001", sub("^0", "", sprintf("%.2f", s$r.squared)), s$fstatistic[[1]])
+  )
+  expect_match(said(tbl, statistics = c("R2_adjusted", "AIC")), sprintf("*AIC* = %.2f", AIC(fit)), fixed = TRUE)
+  # Shown in the table or not
+  expect_identical(apa_text(apa_performance(fit, metrics = "AIC")), apa_text(tbl))
+  expect_error(apa_text(tbl, "mpg"), "not used")
+
+  # A model with only a constant has no test
+  expect_match(said(apa_performance(lm(mpg ~ 1, mtcars))), "^\\*R\\*\\^2\\^ = [.0]+$")
+})
+
+test_that("apa_text() reports the likelihood ratio test of logistic models", {
+  logit <- glm(am ~ wt, family = binomial, data = mtcars)
+  lr <- anova(glm(am ~ 1, family = binomial, data = mtcars), logit, test = "Chisq")
+  expect_identical(
+    said(apa_performance(logit)),
+    sprintf("*R*^2^~Tjur~ = .62, *&chi;*^2^(1) = %.2f, *p* < .001", lr$Deviance[2])
+  )
+  gamma <- glm(mpg ~ wt, family = Gamma, data = mtcars)
+  expect_match(said(apa_performance(gamma)), "*F*(1, 30) = ", fixed = TRUE)
+})
+
+test_that("apa_text() reports model comparisons", {
+  m1 <- lm(mpg ~ wt, mtcars)
+  m2 <- lm(mpg ~ wt + hp, mtcars)
+  m3 <- lm(mpg ~ wt + hp + cyl + disp, mtcars)
+  # Two models have one test, so no row is needed
+  a2 <- anova(m1, m2)
+  expect_identical(
+    said(apa_performance_comparison(m1, m2)),
+    sprintf("&Delta;*R*^2^ = .07, *F*(1, 29) = %.2f, *p* = %s", a2$F[2], trimws(cell(apa_p(a2$`Pr(>F)`[2]))))
+  )
+  tbl <- apa_performance_comparison(list(One = m1, Two = m2, Three = m3), starred = "deltaR2")
+  expect_error(apa_text(tbl), "2 results")
+  # The error term of anova() is that of the largest model
+  a3 <- anova(m1, m2, m3)
+  expect_match(said(tbl, "Two"), sprintf("*F*(1, 27) = %.2f", a3$F[2]), fixed = TRUE)
+  expect_match(said(tbl, "Three"), sprintf("*F*(2, 27) = %.2f", a3$F[3]), fixed = TRUE)
+  # The first model has no change
+  expect_identical(said(tbl, "One"), "*R*^2^ = .75")
+  expect_error(apa_text(tbl, "One", "deltaR2"), "no statistic")
+
+  logit1 <- glm(am ~ wt, family = binomial, data = mtcars)
+  logit2 <- glm(am ~ wt + hp, family = binomial, data = mtcars)
+  expect_match(said(apa_performance_comparison(logit1, logit2)), "*&chi;*^2^(1) = 9.12, *p* = .002", fixed = TRUE)
+})
+
+test_that("apa_text() reports correlations of two variables", {
+  d <- mtcars[1:4]
+  d$cyl[1:5] <- NA
+  tbl <- apa_cor(d, labels = c(hp = "Horsepower"))
+  # Each pair has its own degrees of freedom
+  for (v in c("cyl", "hp")) {
+    ct <- cor.test(d$mpg, d[[v]])
+    fmt <- function(x) sub("^-0", minus, sprintf("%.2f", x))
+    expect_identical(
+      said(tbl, c("mpg", v)),
+      sprintf(
+        "*r*(%d) = %s, *p* < .001, 95%% CI [%s, %s]",
+        ct$parameter, fmt(ct$estimate), fmt(ct$conf.int[1]), fmt(ct$conf.int[2])
+      )
+    )
+  }
+  expect_identical(apa_text(tbl, c("Horsepower", "Mpg")), apa_text(tbl, c("mpg", "hp")))
+  # Two variables have one correlation, with the table's digits
+  expect_match(said(apa_cor(d[1:2], digits = 3)), paste0("^\\*r\\*\\(25\\) = ", minus, "\\.866"))
+
+  expect_error(apa_text(tbl), "two variables")
+  expect_error(apa_text(tbl, "mpg"), "two variables")
+  expect_error(apa_text(tbl, c("mpg", "wt")), "no variable")
+  expect_error(apa_text(tbl, c("mpg", "Mpg")), "different")
+})
+
+test_that("apa_text() reports rank and partial correlations", {
+  d <- mtcars[1:4]
+  expect_match(said(apa_cor(d, method = "spearman"), c("mpg", "hp")), paste0("^&rho; = ", minus))
+  expect_match(said(apa_cor(d, partial = TRUE), c("mpg", "cyl")), paste0("^\\*r\\*\\(28\\) = ", minus, "\\.28, \\*p\\* = \\.14"))
+  # An adjustment that is not of stats::p.adjust() cannot be computed again, so
+  # the df, which would ignore the control variables, are left out
+  x <- correlation::correlation(d, partial = TRUE, p_adjust = "none")
+  attr(x, "p_adjust") <- "other"
+  expect_match(said(apa_cor(x), c("mpg", "cyl")), paste0("^\\*r\\* = ", minus, "\\.28"))
+})
+
+test_that("apa_text() names the tables it supports", {
+  expect_error(apa_text(mtcars), "apa_parameters")
+  expect_error(apa_text(apa_performance(list(fit, fit))), "not a table")
+  expect_error(apa_text(apa_performance(list(fit))), "not a table")
+  expect_error(apa_text(apa_parameters(list(fit, fit)), "wt"), "not a table")
+  expect_error(apa_text(apa_htest(mtcars, list(mpg ~ am, wt ~ am)), "mpg"), "not a table")
+  expect_error(apa_text(apa_parameters(fit), "hp"), "Constant")
+  expect_error(apa_text(apa_parameters(fit), 2), "must be the name")
+})

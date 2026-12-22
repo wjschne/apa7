@@ -931,9 +931,11 @@ modelbased_table <- function(
     starred = starred,
     bolded = bolded,
     column_formats = cf,
-    t_with_df = TRUE
+    t_with_df = TRUE,
+    text = list(kind = "estimates")
   )
   record <- attr(tbl, "apa_note", exact = TRUE)
+  text <- attr(tbl, "apa7_text", exact = TRUE)
 
   # Standardized differences (Cohen's d)
   es <- NULL
@@ -957,6 +959,7 @@ modelbased_table <- function(
       align_chr(es$CI_low, accuracy = the$accuracy),
       align_chr(es$CI_high, accuracy = the$accuracy)
     )
+    text <- text_effect_size(text, tbl[[d_header]], tbl[[d_ci_header]], ci, d_header, "d")
     # After the CI of the difference (before the test statistic)
     before <- intersect(c(grep("CI$", colnames(tbl), value = TRUE)[1]), colnames(tbl))
     if (length(before) == 1 && !is.na(before)) {
@@ -1003,6 +1006,7 @@ modelbased_table <- function(
     } else {
       emmeans_heading_keys(keys, d[heading_vars])
     }
+    text$heading <- text_clean(key)
     ord <- order(match(key, unique(key)))
     tbl <- tbl[ord, , drop = FALSE]
     key <- key[ord]
@@ -1076,6 +1080,8 @@ modelbased_table <- function(
 
   attr(tbl, "apa_note") <- record
   attr(tbl, "no_format_columns") <- first_header
+  text$n_rows <- nrow(tbl)
+  attr(tbl, "apa7_text") <- text
   as_apa7_tbl(labels_formatted(tbl))
 }
 

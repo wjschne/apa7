@@ -33,6 +33,10 @@ reference:
       - apa_reliability
       - apa_collinearity
       - apa_slopes
+  - title: Report results in text
+    desc: "Write the statistics of a table in a sentence"
+    contents:
+      - apa_text
   - title: Style flextables
     desc: "Alter the look of a flextable previously created"
     contents:

@@ -622,7 +622,8 @@ apa_htest <- function(
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
-    groups = groups
+    groups = groups,
+    names = vapply(outcomes, paste, character(1), collapse = " vs. ")
   )
   d_new <- formatted$data
   es_col <- formatted$es_col
@@ -665,6 +666,7 @@ apa_htest <- function(
 #' Formats and columns of a hypothesis test table
 #'
 #' @param d one row per test, with `Parameter` first
+#' @param names original names of the variables tested, for `apa_text()`
 #' @returns list with the formatted table (`data`), the column formats
 #'   (`cf`), the effect size column (`es_col`, or NULL), and its header
 #'   (`es_header`, or NULL)
@@ -678,7 +680,8 @@ htest_format <- function(
   starred,
   bolded,
   column_formats,
-  groups = NULL
+  groups = NULL,
+  names = NULL
 ) {
   # Columns and their formats
   es_col <- intersect(colnames(d), htest_es_columns)[1]
@@ -748,7 +751,12 @@ htest_format <- function(
     starred = starred,
     bolded = bolded,
     column_formats = cf,
-    t_with_df = TRUE
+    t_with_df = TRUE,
+    text = list(
+      kind = if (test == "cor") "correlation" else "htest",
+      effect_size = if (is.na(es_col)) NULL else es_col,
+      names = names
+    )
   )
 
   list(

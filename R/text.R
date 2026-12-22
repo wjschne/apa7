@@ -1,0 +1,604 @@
+#' Statistics for running text
+#'
+#' Writes one result of an apa7 table as APA-style text (e.g.,
+#' "*t*(26) = -4.15, *p* < .001"), to use in a sentence of a Quarto or
+#' R Markdown document. The numbers are those of the table, with the same
+#' rounding, so the text and the table agree.
+#'
+#' @param x a table made by [apa_parameters()] or [apa_performance()] from one
+#'   linear or generalized linear model (`lm`, `glm`), by
+#'   [apa_performance_comparison()] from several, or by [apa_anova()],
+#'   [apa_htest()] with one kind of test, [apa_means()], [apa_contrasts()],
+#'   [apa_slopes()], [apa_pairwise()], or [apa_cor()]
+#' @param row the result to report: the name of a variable, model term, or
+#'   comparison, either as in the model (e.g., `"wt"`, `"cyl6"`, or
+#'   `"wt:cyl6"`) or as shown in the table (e.g., `"Weight"` or `"4 - 6"`).
+#'   Not needed when the table has only one result. When the same label
+#'   appears under several headings, give the heading first (e.g.,
+#'   `c("mpg", "4 - 6")`). For [apa_performance_comparison()], the name of a
+#'   model, which is tested against the one before it (e.g., `"Model 2"`). For
+#'   [apa_cor()], the names of two variables (e.g., `c("mpg", "wt")`), in
+#'   either order.
+#' @param statistics names of the statistics to include, in order (e.g.,
+#'   `c("t", "p")`). If `NULL` (default), the usual ones for the kind of table
+#'   (see Details).
+#' @details
+#' The default statistics are:
+#'
+#' | Table | Statistics |
+#' |---|---|
+#' | `apa_parameters()` | `"Coefficient"`, `"CI"`, `"t"` or `"z"`, `"p"` |
+#' | `apa_performance()` | `"R2"`, `"F"` or `"Chi2"`, `"p"` |
+#' | `apa_performance_comparison()` | `"deltaR2"`, `"F"` or `"Chi2"`, `"p"` (`"R2"` for the first model) |
+#' | `apa_cor()` | the correlation (`"r"`, `"rho"`, or `"tau"`), `"p"`, `"CI"` |
+#' | `apa_anova()` | `"F"` (or `"Chi2"`), `"p"`, `"Effect_Size"`, `"CI"` |
+#' | `apa_htest()` | the test statistic (e.g., `"t"`, `"Chi2"`, `"W"`), `"p"`, `"Effect_Size"`, `"CI"` |
+#' | `apa_htest(test = "cor")` | the correlation (e.g., `"r"`), `"p"`, `"CI"` |
+#' | `apa_means()` | `"Estimate"`, `"CI"` |
+#' | `apa_contrasts()`, `apa_slopes()`, `apa_pairwise()` | `"Estimate"`, `"CI"`, `"t"` or `"z"` (or `"W"` or `"V"`), `"p"`, `"Effect_Size"`, `"Effect_Size_CI"` |
+#'
+#' Statistics that the table's results do not have are left out. Others can
+#' be requested by the names used in [column_formats()] (e.g., `"SE"`,
+#' `"Std_Coefficient"`, or `"Exp_Coefficient"` for odds ratios), even when
+#' the table does not show them. An error lists the statistics available.
+#' Standardized coefficients, exponentiated coefficients and their intervals
+#' (`"Exp_CI"`), and the intervals of ANOVA effect sizes are available only
+#' when the table was made with them.
+#'
+#' An interval that does not follow its own estimate says what it is for. For
+#' example, `"CI"` after `"Std_Coefficient"` is "95% CI for *B*", because the
+#' interval is that of the unstandardized coefficient.
+#'
+#' Degrees of freedom are part of the test statistic (e.g., *F*(2, 26)), and
+#' the statistic of a chi-squared test of a contingency table includes the
+#' sample size (e.g., *&chi;*^2^(2, *N* = 32)).
+#'
+#' With `apa_performance()`, the test is that of the whole model against a model
+#' with only a constant: the overall *F* test of linear models (and of GLMs with
+#' an estimated dispersion), or the likelihood ratio *&chi;*^2^ test of GLMs
+#' with a fixed dispersion (e.g., logistic regression). The table does not
+#' show it.
+#'
+#' The values are stored when the table is made. Filtering rows or removing
+#' columns does not change them, and neither do edits of the table's cells.
+#' [apa_parameters()] and [apa_performance()] tables of several models, tables
+#' of several kinds of tests, tables of other models, and tables with added
+#' rows are not supported and give an error.
+#' @returns a character string of markdown. In PDF documents, Greek letters are
+#'   written as math symbols, because the default font of LaTeX lacks them.
+#' @export
+#' @examples
+#' fit <- lm(mpg ~ wt * factor(cyl), data = mtcars)
+#' tbl <- apa_parameters(fit)
+#' apa_text(tbl, "wt")
+#' apa_text(tbl, "wt", statistics = c("Std_Coefficient", "p"))
+#'
+#' # In the text of a Quarto or R Markdown document:
+#' # Heavier cars had lower mileage, `r apa_text(tbl, "wt")`.
+#'
+#' apa_anova(fit) |>
+#'   apa_text("wt")
+#'
+#' # A table with one result does not need a row
+#' apa_htest(mtcars, mpg ~ am) |>
+#'   apa_text()
+#'
+#' apa_pairwise(mtcars, mpg ~ cyl) |>
+#'   apa_text("4 - 6")
+#'
+#' # Model fit, and its change from the previous model
+#' apa_text(apa_performance(fit))
+#' apa_performance_comparison(lm(mpg ~ wt, data = mtcars), fit) |>
+#'   apa_text()
+#'
+#' # The correlation of two variables
+#' apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>
+#'   apa_text(c("mpg", "wt"))
+apa_text <- function(x, row = NULL, statistics = NULL) {
+  text <- if (inherits(x, "apa7_tbl")) attr(x, "apa7_text", exact = TRUE)
+  if (is.null(text)) {
+    cli::cli_abort(c(
+      "{.arg x} is not a table that {.fn apa_text} supports.",
+      i = "Use a table made by {.fn apa_parameters} or {.fn apa_performance} (from one {.cls lm} or {.cls glm} model), {.fn apa_performance_comparison} (of {.cls lm} or {.cls glm} models), {.fn apa_anova}, {.fn apa_htest} (with one kind of test), {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, or {.fn apa_cor}."
+    ))
+  }
+  if (nrow(x) > text$n_rows) {
+    cli::cli_abort(c(
+      "{.arg x} has more rows than when it was made, so its results cannot be told apart.",
+      i = "Use {.fn apa_text} with each table before combining them."
+    ))
+  }
+  if (!is.null(statistics) && (!is.character(statistics) || length(statistics) == 0 || anyNA(statistics))) {
+    cli::cli_abort("{.arg statistics} must be {.code NULL} or a character vector of names.")
+  }
+  i <- if (is.null(text$pairs)) text_row(text, row) else text_pair(text, row)
+  out <- text_statistics(text, i, statistics)
+  if (knitr::is_latex_output()) text_greek_math(out) else out
+}
+
+# Values stored in tables ----
+
+#' The values that `apa_text()` reads, already formatted
+#'
+#' Values are formatted by the table's column formats and stored as text, so
+#' that they match the table and later changes of the settings do not matter.
+#' @param d unformatted table (see `format_apa_parameters()`)
+#' @param column_formats formats of the table's columns
+#' @param text list with `kind` (`"coefficients"`, `"anova"`, `"htest"`,
+#'   `"correlation"`, or `"estimates"`) and, optionally, `effect_size` (the
+#'   column of the effect size), `df_error` (error degrees of freedom that
+#'   are not in a column), `names` (original names of the rows), `heading`
+#'   (the heading above each row), and `heading_names` (their original names)
+#' @param labels row labels as shown
+#' @param formatted the table's columns that are already formatted, named as
+#'   in `d`, so that only the others are formatted here
+#' @keywords internal
+#' @noRd
+text_record <- function(d, column_formats, text, labels, formatted = NULL) {
+  shown <- setdiff(
+    colnames(d),
+    c("Parameter", "CI", "CI_low", "CI_high", "Exp_CI", "Exp_CI_low", "Exp_CI_high", "df", "df_error", "n", "N")
+  )
+  shown <- shown[vapply(shown, \(v) is.numeric(d[[v]]) && !is.null(column_formats[[v]]), logical(1))]
+  # Descriptive statistics of groups are not part of the results
+  shown <- shown[!grepl("^(M|SD|Mdn|Mt)_[0-9]+$", shown)]
+  values <- lapply(stats::setNames(shown, shown), \(v) {
+    value <- formatted[[v]] %||% column_formats[[v]]@formatter(d[[v]])
+    text_clean(value, missing = is.na(d[[v]]))
+  })
+  headers <- vapply(shown, \(v) column_formats[[v]]@header, character(1))
+
+  # (`[[`, because `$` warns when a tibble has no such column)
+  level <- if (is.numeric(d[["CI"]])) stats::na.omit(d[["CI"]])[1] else NA
+  level <- if (is.na(level)) 0.95 else level
+  for (ci in c("CI", "Exp_CI")) {
+    low <- d[[paste0(ci, "_low")]]
+    high <- d[[paste0(ci, "_high")]]
+    if (!is.null(low) && !is.null(high) && !is.null(column_formats[[ci]])) {
+      values[[ci]] <- text_clean(
+        formatted[[ci]] %||% column_formats[[ci]]@formatter(low, high),
+        missing = is.na(low) | is.na(high)
+      )
+      headers[[ci]] <- text_ci_header(level)
+    }
+  }
+
+  # Words (e.g., "Difference") are in lowercase in a sentence
+  if ("Estimate" %in% shown && grepl("^[A-Z][a-z]", headers[["Estimate"]])) {
+    headers[["Estimate"]] <- tolower(headers[["Estimate"]])
+  }
+
+  term_names <- text$names %||% names(d$Parameter)
+  list(
+    kind = text$kind,
+    values = values,
+    headers = headers,
+    effect_size = text$effect_size %||% intersect(anova_es_columns, shown)[1],
+    df = text_df(d[["df"]]),
+    df_error = text_df(text$df_error %||% d[["df_error"]]),
+    n = if (text$kind == "htest") text_df(d[["N"]]),
+    parameters = unname(as.character(d$Parameter)),
+    names = unname(term_names),
+    labels = text_clean(labels),
+    heading = text$heading,
+    heading_names = text$heading_names,
+    n_rows = nrow(d)
+  )
+}
+
+#' Add the effect size columns that some tables get after they are formatted
+#' @param values,intervals formatted columns of the table
+#' @param ci confidence level
+#' @param header header of the effect size
+#' @param name column format name of the effect size
+#' @keywords internal
+#' @noRd
+text_effect_size <- function(text, values, intervals, ci, header, name) {
+  text$values[[name]] <- text_clean(values)
+  text$headers[[name]] <- header
+  text$values$Effect_Size_CI <- text_clean(intervals)
+  text$headers[["Effect_Size_CI"]] <- text_ci_header(ci)
+  text$effect_size <- name
+  text
+}
+
+#' @keywords internal
+#' @noRd
+text_ci_header <- function(ci) paste0(round(ci * 100), "% CI")
+
+#' Formatted values without the spaces that align them, and NA for blanks
+#' @keywords internal
+#' @noRd
+text_clean <- function(x, missing = FALSE) {
+  x <- gsub("[\u2000-\u200B\u202F\u205F\u2060]", "", as.character(x))
+  x <- trimws(x)
+  x[missing | is.na(x) | x %in% c("", "[]")] <- NA_character_
+  x
+}
+
+#' Degrees of freedom and sample sizes: whole numbers without decimals
+#' @keywords internal
+#' @noRd
+text_df <- function(x) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  # Each value by itself, because decimals depend on the others in a column
+  values <- unique(x)
+  formatted <- vapply(
+    values,
+    \(v) text_clean(align_chr(v, accuracy = the$accuracy, drop0trailing = TRUE), missing = is.na(v)),
+    character(1)
+  )
+  formatted[match(x, values)]
+}
+
+#' Values of a fit table of one model, with the test of the whole model
+#'
+#' The test (*F* for linear models, or the likelihood ratio *&chi;*^2^ of
+#' GLMs with a fixed dispersion) is not a column of the table, but is reported
+#' with *R*^2^ in text. It is the test of the first model in a list of models.
+#' @param d fit statistics
+#' @keywords internal
+#' @noRd
+fit_text <- function(fit, d, column_formats) {
+  pr2 <- use_pseudo_r2(d, column_formats)
+  d <- tibble::add_column(pr2$data, Parameter = "Model", .before = 1)
+  statistic <- if (has_fixed_dispersion(fit)) "Chi2" else "F"
+  test <- stored_null_test(fit, if (statistic == "F") "F" else "chisq")
+  # A model with only a constant has no test
+  if (!is.null(test) && isTRUE(test$df1 > 0)) {
+    d[[statistic]] <- test$statistic
+    d$df <- test$df1
+    d$df_error <- test$df2
+    d$p <- test$p
+  }
+  text_record(d, pr2$column_formats, list(kind = "fit"), labels = d$Parameter)
+}
+
+#' Values of a comparison of nested models
+#' @param d fit statistics and tests of the models, before they are formatted
+#' @keywords internal
+#' @noRd
+comparison_text <- function(d, column_formats, labels) {
+  tested <- "df_diff" %in% colnames(d)
+  if (tested) {
+    if ("F" %in% colnames(d)) {
+      d$df_error <- ifelse(is.na(d$df_diff), NA, d$df)
+    }
+    d$df <- abs(d$df_diff)
+    d$df_diff <- NULL
+  }
+  # The table shows the first model's R2 as its change
+  if ("deltaR2" %in% colnames(d)) {
+    d$deltaR2[1] <- NA
+  }
+  if (length(labels) != nrow(d)) {
+    labels <- paste("Model", seq_len(nrow(d)))
+  }
+  d$Parameter <- labels
+  text_record(d, column_formats, list(kind = "comparison"), labels = labels)
+}
+
+#' Is x of a class whose fit statistics and tests `apa_text()` was checked for?
+#' @keywords internal
+#' @noRd
+is_lm_or_glm <- function(x) class(x)[1] %in% c("lm", "aov", "glm", "negbin")
+
+#' Values of a correlation table, one per pair of variables
+#' @param pairs from `correlation_parts()`
+#' @param names,labels variables, as in the data and as shown
+#' @keywords internal
+#' @noRd
+correlation_text <- function(pairs, names, labels, digits, column_formats) {
+  if (is.null(column_formats[[pairs$estimate]])) {
+    return(NULL)
+  }
+  d <- pairs$d
+  estimate <- pairs$estimate
+  d$Parameter <- paste(d$Parameter1, "and", d$Parameter2)
+  d$CI <- pairs$ci %||% 0.95
+  # Degrees of freedom that ignore the control variables are not reported
+  if (pairs$uncorrected) {
+    d$df_error <- NULL
+  }
+  # Rounded like the table's correlations
+  bounded <- \(x, ...) {
+    align_chr(x, accuracy = .1^digits, trim_leading_zeros = TRUE, format_integers = TRUE)
+  }
+  column_formats[[estimate]]@formatter <- bounded
+  if (!is.null(column_formats$CI)) {
+    column_formats$CI@formatter <- \(l, u, ...) ci_md(bounded(l), bounded(u), missing = is.na(l) | is.na(u))
+  }
+  text <- text_record(
+    d[intersect(
+      c("Parameter", estimate, "CI", "CI_low", "CI_high", "t", "z", "df_error", "p"),
+      colnames(d)
+    )],
+    column_formats,
+    list(kind = "correlation", effect_size = estimate),
+    labels = d$Parameter
+  )
+  text$pairs <- cbind(match(d$Parameter1, names), match(d$Parameter2, names))
+  text$variables <- list(names = names, labels = text_clean(labels))
+  text$n_rows <- length(names)
+  text
+}
+
+# Finding the row ----
+
+#' Position of the result that `row` names
+#' @keywords internal
+#' @noRd
+text_row <- function(text, row, call = rlang::caller_env()) {
+  has_values <- Reduce(`|`, lapply(text$values[text_default(text)], \(v) !is.na(v)))
+  # Rows without a test (e.g., the error row of an ANOVA) are not results
+  if (text$kind %in% c("anova", "comparison")) {
+    has_values <- !is.na((text$values$F %||% text$values$Chi2))
+  }
+  rows <- which(has_values)
+  # A fit table has one model, and a comparison of two models has one test,
+  # but the fit of the first model can be asked for by name
+  if (text$kind == "comparison" && !is.null(row)) {
+    rows <- seq_along(has_values)
+  }
+  if (text$kind == "fit") {
+    if (is.null(row)) {
+      return(1L)
+    }
+    cli::cli_abort("{.arg row} is not used, because the table has the fit of one model.", call = call)
+  }
+  describe <- function(i) {
+    if (is.null(text$heading)) text$labels[i] else paste0(text$heading[i], ": ", text$labels[i])
+  }
+  if (is.null(row)) {
+    if (length(rows) == 1) {
+      return(rows)
+    }
+    cli::cli_abort(c(
+      "{.arg row} is needed, because the table has {length(rows)} results.",
+      i = "Choose one of {.val {describe(rows)}}."
+    ), call = call)
+  }
+  if (!is.character(row) || !(length(row) %in% 1:2) || anyNA(row)) {
+    cli::cli_abort(
+      "{.arg row} must be the name of one result, or a heading and a name (e.g., {.code c(\"mpg\", \"4 - 6\")}).",
+      call = call
+    )
+  }
+  candidates <- rows
+  if (length(row) == 2) {
+    if (is.null(text$heading)) {
+      cli::cli_abort("{.arg row} must be one name, because the table has no headings.", call = call)
+    }
+    headings <- list(text$heading_names, text$heading, sub("^[^:]*: ", "", text$heading))
+    candidates <- text_match(row[1], headings, rows)
+    if (length(candidates) == 0) {
+      cli::cli_abort(c(
+        "The table has no heading {.val {row[1]}}.",
+        i = "Its headings are {.val {unique(text$heading[rows])}}."
+      ), call = call)
+    }
+  }
+  found <- text_match(row[length(row)], text[c("parameters", "names", "labels")], candidates)
+  if (length(found) == 0) {
+    cli::cli_abort(c(
+      "The table has no result named {.val {row[length(row)]}}.",
+      i = "Choose one of {.val {describe(candidates)}}."
+    ), call = call)
+  }
+  if (length(found) > 1) {
+    cli::cli_abort(c(
+      "{.val {row[length(row)]}} names {length(found)} results: {.val {describe(found)}}.",
+      i = if (!is.null(text$heading)) "Give the heading first (e.g., {.code row = c(\"heading\", \"name\")})."
+    ), call = call)
+  }
+  found
+}
+
+#' Position of the correlation of the two variables that `row` names
+#' @keywords internal
+#' @noRd
+text_pair <- function(text, row, call = rlang::caller_env()) {
+  if (is.null(row) && nrow(text$pairs) == 1) {
+    return(1L)
+  }
+  if (!is.character(row) || length(row) != 2 || anyNA(row)) {
+    cli::cli_abort(c(
+      "For correlations, {.arg row} must be the names of two variables.",
+      i = "The variables are {.val {text$variables$labels}}."
+    ), call = call)
+  }
+  found <- vapply(
+    row,
+    \(name) {
+      i <- text_match(name, text$variables, seq_along(text$variables$names))
+      if (length(i) == 0) {
+        cli::cli_abort(c(
+          "The table has no variable named {.val {name}}.",
+          i = "The variables are {.val {text$variables$labels}}."
+        ), call = call)
+      }
+      if (length(i) > 1) {
+        cli::cli_abort("{.val {name}} names {length(i)} variables. Use their original names.", call = call)
+      }
+      i
+    },
+    integer(1)
+  )
+  if (found[1] == found[2]) {
+    cli::cli_abort("{.arg row} must name two different variables.", call = call)
+  }
+  which(
+    text$pairs[, 1] == found[1] & text$pairs[, 2] == found[2] |
+      text$pairs[, 1] == found[2] & text$pairs[, 2] == found[1]
+  )
+}
+
+#' Rows whose names match, exactly if any do, and otherwise apart from
+#' spacing, markdown, and the kind of dash or multiplication sign
+#' @param name one name
+#' @param keys list of vectors of names, in order of preference (or NULL)
+#' @param rows rows to search
+#' @keywords internal
+#' @noRd
+text_match <- function(name, keys, rows) {
+  for (simplify in list(identity, text_simplify)) {
+    for (key in keys) {
+      found <- rows[simplify(key[rows]) %in% simplify(name)]
+      if (length(found) > 0) {
+        return(found)
+      }
+    }
+  }
+  integer(0)
+}
+
+#' @keywords internal
+#' @noRd
+text_simplify <- function(x) {
+  x <- gsub("[\u2212\u2013\u2014]", "-", x)
+  x <- gsub("\u00D7", ":", x)
+  gsub("[[:space:]\u00A0\u2000-\u200B*]", "", x)
+}
+
+# Writing the statistics ----
+
+#' Default statistics of each kind of table, in order
+#' @keywords internal
+#' @noRd
+text_default <- function(text) {
+  tests <- c("t", "z", "W", "V", "F", "Chi2")
+  es <- if (is.null(text$effect_size) || is.na(text$effect_size)) NULL else text$effect_size
+  statistics <- switch(
+    text$kind,
+    coefficients = c("Coefficient", "CI", tests, "p"),
+    anova = c("F", "Chi2", "p", es, "CI"),
+    htest = c(tests, "p", es, "CI"),
+    correlation = c(es, "p", "CI"),
+    fit = c("R2", "F", "Chi2", "p"),
+    comparison = c("deltaR2", "F", "Chi2", "p"),
+    estimates = c("Estimate", "CI", tests, "p", es, "Effect_Size_CI")
+  )
+  intersect(statistics, names(text$values))
+}
+
+#' The statistics of one row, separated by commas
+#' @keywords internal
+#' @noRd
+text_statistics <- function(text, i, statistics = NULL, call = rlang::caller_env()) {
+  value <- vapply(text$values, \(v) v[i], character(1))
+  available <- names(value)[!is.na(value)]
+  if (is.null(statistics)) {
+    statistics <- intersect(text_default(text), available)
+    # The first model of a comparison has no change to report
+    if (length(statistics) == 0) {
+      statistics <- intersect("R2", available)
+    }
+  } else {
+    if (!is.null(text$effect_size) && !is.na(text$effect_size)) {
+      statistics[statistics == "Effect_Size"] <- text$effect_size
+    }
+    unknown <- setdiff(statistics, available)
+    if (length(unknown) > 0) {
+      cli::cli_abort(c(
+        "The result has no statistic{?s} named {.val {unknown}}.",
+        i = "It has {.val {available}}."
+      ), call = call)
+    }
+  }
+  pieces <- vapply(
+    seq_along(statistics),
+    \(k) {
+      s <- statistics[k]
+      of <- text_interval_of(text, s, statistics[seq_len(k - 1)])
+      text_statistic(text, s, value[[s]], i, of = of, call = call)
+    },
+    character(1)
+  )
+  paste(pieces, collapse = ", ")
+}
+
+#' Symbol of the estimate that an interval is for, when the estimate before it
+#' is another one (or there is none), so that the interval is not misread
+#' @param before statistics reported before the interval
+#' @returns the symbol, or NULL when the interval follows its own estimate
+#' @keywords internal
+#' @noRd
+text_interval_of <- function(text, statistic, before) {
+  estimate <- switch(
+    statistic,
+    CI = switch(text$kind, coefficients = "Coefficient", estimates = "Estimate", text$effect_size),
+    Exp_CI = "Exp_Coefficient",
+    Effect_Size_CI = text$effect_size
+  )
+  if (is.null(estimate)) {
+    return(NULL)
+  }
+  estimates <- c("Coefficient", "Std_Coefficient", "Exp_Coefficient", "Estimate", text$effect_size)
+  if (identical(utils::tail(before[before %in% estimates], 1), estimate)) {
+    return(NULL)
+  }
+  text$headers[[estimate]]
+}
+
+#' Greek letters as LaTeX math (e.g., `$\\chi$`)
+#'
+#' The default text font of LaTeX has no Greek letters, and leaves them out of the
+#' PDF without an error.
+#' @keywords internal
+#' @noRd
+text_greek_math <- function(x) {
+  letters <- c(
+    "alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta",
+    "kappa", "lambda", "mu", "nu", "xi", "pi", "rho", "sigma", "tau", "phi",
+    "chi", "psi", "omega"
+  )
+  gsub(
+    paste0("(\\*?)&(", paste(letters, collapse = "|"), ");\\1"),
+    "$\\\\\\2$",
+    x,
+    ignore.case = TRUE
+  )
+}
+
+#' One statistic with its symbol, degrees of freedom, and value
+#' @keywords internal
+#' @noRd
+text_statistic <- function(text, statistic, value, i, of = NULL, call = rlang::caller_env()) {
+  space <- "\u00A0"
+  symbol <- text$headers[[statistic]]
+  if (statistic %in% c("CI", "Exp_CI", "Effect_Size_CI")) {
+    symbol <- sub(" ", space, symbol, fixed = TRUE)
+    return(paste0(symbol, if (!is.null(of)) paste0(" for ", of), space, value))
+  }
+  at_row <- function(x) if (is.null(x) || is.na(x[i])) NULL else x[i]
+  df <- at_row(text$df)
+  df_error <- at_row(text$df_error)
+  n <- at_row(text$n)
+  if (statistic == "F" && (is.null(df) || is.null(df_error))) {
+    cli::cli_abort(
+      "The degrees of freedom of the {.emph F} test are not in the table, so it cannot be reported.",
+      call = call
+    )
+  }
+  inside <- switch(
+    statistic,
+    F = c(df, df_error),
+    Chi2 = c(df, if (!is.null(n)) paste0("*N*", space, "=", space, n)),
+    t = df_error,
+    r = if (text$kind == "correlation") df_error
+  )
+  if (length(inside) > 0) {
+    symbol <- paste0(symbol, "(", paste(inside, collapse = ", "), ")")
+  }
+  # Values past a limit (e.g., "<.001") have their own sign
+  limit <- grepl("^\\\\?[<>]", value)
+  if (limit) {
+    sign <- sub("^(\\\\?[<>]).*$", "\\1", value)
+    value <- trimws(sub("^\\\\?[<>]", "", value))
+  } else {
+    sign <- "="
+  }
+  paste0(symbol, space, sign, space, value)
+}

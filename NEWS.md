@@ -20,6 +20,10 @@
 
   A new article, "Post Hoc Comparisons", follows each omnibus test of `apa_htest()` with its `apa_pairwise()` table and explains the choice of `p_adjust`.
 
+## Statistics in running text
+
+* The new function `apa_text()` writes one result of a table as APA-style text for a sentence (e.g., `apa_text(tbl, "wt")` gives "*t*(26) = &minus;4.15, *p* < .001" with the coefficient and its interval), with the numbers and rounding of the table. It reads tables of one `lm` or `glm` model from `apa_parameters()` and `apa_performance()` (*R*^2^ with the test of the whole model), comparisons of such models from `apa_performance_comparison()` (&Delta;*R*^2^ with its test), correlations of two variables from `apa_cor()`, and the tables of `apa_anova()`, `apa_htest()` (one kind of test), `apa_means()`, `apa_contrasts()`, `apa_slopes()`, and `apa_pairwise()`. Results are found by variable name or by label, and `statistics` chooses what to report. Other tables give an error. The new article "Statistics in Running Text" shows it with each kind of table.
+
 ## New models
 
 * `apa_means()` and `apa_contrasts()` take the output of the emmeans package: `emmeans::emmeans()` for means, `pairs()` and `emmeans::contrast()` for contrasts, and `emmeans::emmeans(fit, pairwise ~ group)` for both. They gave a misleading error before. The tables look like those made from a model, and keep the scale, confidence level, and adjustment chosen in emmeans. Contrasts of models with a log or logit link and `type = "response"` are ratios or odds ratios (*OR*). `apa_note()` names the adjustments that emmeans used for the *p*-values and for the confidence intervals, which can differ (e.g., Holm's method and the Bonferroni correction). Cohen's *d* is added when `sd` is given.

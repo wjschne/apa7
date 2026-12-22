@@ -360,6 +360,11 @@ apa_pairwise <- function(
         ),
         pairwise_n_sentence(n_by_outcome, outcome_labels)
       )
+    ),
+    text = list(
+      kind = "estimates",
+      heading = if (several) outcome_labels[cumsum(heading)],
+      heading_names = if (several) outcomes[cumsum(heading)]
     )
   )
   colnames(tbl)[1] <- name_formatter(predictor)
@@ -436,6 +441,14 @@ add_pairwise_effect_sizes <- function(tbl, es, es_col, ci, column_formats, headi
       after = length(record$model_sentences) - 1
     )
   }
+  attr(tbl, "apa7_text") <- text_effect_size(
+    attr(tbl, "apa7_text", exact = TRUE),
+    tbl[[d_header]],
+    tbl[[ci_header]],
+    ci,
+    d_header,
+    es_col
+  )
   before <- grep("CI$", colnames(tbl), value = TRUE)[1]
   if (is.na(before)) {
     before <- colnames(tbl)[ncol(tbl) - 2]

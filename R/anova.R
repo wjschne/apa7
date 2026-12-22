@@ -431,7 +431,8 @@ apa_anova.afex_aov <- function(
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
-    t_with_df = FALSE
+    t_with_df = FALSE,
+    text = list(kind = "anova")
   )
 
   attr(d_new, "apa_note") <- anova_note_record(
@@ -653,7 +654,8 @@ mixed_lrt_table <- function(
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
-    t_with_df = FALSE
+    t_with_df = FALSE,
+    text = list(kind = "anova")
   )
 
   test_sentence <- paste0(
@@ -924,7 +926,8 @@ apa_anova_mixed <- function(
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
-    t_with_df = FALSE
+    t_with_df = FALSE,
+    text = list(kind = "anova")
   )
 
   attr(d_new, "apa_note") <- anova_note_record(
@@ -1177,7 +1180,9 @@ apa_anova_table <- function(
     column_formats$Parameter@latex <- "Source"
   }
 
-  strata <- if (has_strata) d$Group else NULL
+  stratum_labels <- if (has_strata) {
+    anova_stratum_labels(d$Group, column_formats$Parameter@formatter)
+  }
 
   d_new <- format_apa_parameters(
     d,
@@ -1185,16 +1190,21 @@ apa_anova_table <- function(
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
-    t_with_df = FALSE
+    t_with_df = FALSE,
+    text = list(
+      kind = "anova",
+      df_error = anova_error_df(d),
+      heading = stratum_labels
+    )
   )
   # Stratum rows are added with bind_rows(), which drops attributes
   abbreviations <- attr(d_new, "apa_note", exact = TRUE)$abbreviations
 
   if (has_strata) {
-    d_new <- add_stratum_rows(
-      d_new,
-      anova_stratum_labels(strata, column_formats$Parameter@formatter)
-    )
+    text <- attr(d_new, "apa7_text", exact = TRUE)
+    d_new <- add_stratum_rows(d_new, stratum_labels)
+    text$n_rows <- nrow(d_new)
+    attr(d_new, "apa7_text") <- text
   }
 
   attr(d_new, "apa_note") <- anova_note_record(
@@ -1206,6 +1216,25 @@ apa_anova_table <- function(
   )
 
   as_apa7_tbl(d_new)
+}
+
+#' Degrees of freedom of the error term of each row of a source table: the
+#' error row of the table, or of the row's stratum
+#' @param d source table, with the error rows' `F` missing
+#' @keywords internal
+#' @noRd
+anova_error_df <- function(d) {
+  stratum <- if ("Group" %in% colnames(d)) d$Group else rep(1, nrow(d))
+  error <- is.na(d$F)
+  vapply(
+    seq_len(nrow(d)),
+    \(i) {
+      df <- d$df[error & stratum == stratum[i]]
+      # Without a single error row, the test's error term is not known
+      if (length(df) == 1) as.numeric(df) else NA_real_
+    },
+    numeric(1)
+  )
 }
 
 #' Insert a heading row before each error stratum and indent its rows

@@ -263,6 +263,7 @@ test_that("tests that already count the controls are kept", {
   again <- partial_correlation_tests(corrected, names(d_cor), "r")
   expect_equal(again$p, corrected$p)
   expect_equal(again$df_error, corrected$df_error)
+  expect_match(apa_text(apa_cor(corrected), c("mpg", "wt")), "^\\*r\\*\\(28\\)")
   # It gives missing values when there are too few cases
   corrected$df_error <- 0
   corrected$p <- NA_real_

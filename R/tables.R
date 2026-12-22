@@ -728,6 +728,7 @@ apa_cor <- function(
       paste0(p_note[k_p], collapse = ". ")
     }
   )
+  attr(d_R, "apa7_text") <- correlation_text(parts$pairs, v_names, v_display, digits, column_formats)
   d_R <- as_apa7_tbl(d_R)
 
   if (length(given) > 0) {
@@ -1419,7 +1420,8 @@ apa_parameters.lm <- function(
     note = list(
       n = model_n_sentence(fit),
       vcov = describe_vcov(list(...)$vcov)
-    )
+    ),
+    text = list(kind = "coefficients")
   )
 }
 
@@ -1537,7 +1539,8 @@ glm_parameters_table <- function(
     note = list(
       n = model_n_sentence(fit),
       vcov = describe_vcov(list(...)$vcov)
-    )
+    ),
+    text = list(kind = "coefficients")
   )
 }
 
@@ -2430,7 +2433,7 @@ apa_performance.lm <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "lm")
-  performance_table(fit, metrics = metrics, column_formats = column_formats)
+  performance_table(fit, metrics = metrics, column_formats = column_formats, text = is_lm_or_glm(fit))
 }
 
 #' @details
@@ -2445,7 +2448,7 @@ apa_performance.glm <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "glm")
-  performance_table(fit, metrics = metrics, column_formats = column_formats)
+  performance_table(fit, metrics = metrics, column_formats = column_formats, text = is_lm_or_glm(fit))
 }
 
 #' @export
@@ -2511,6 +2514,8 @@ apa_performance.list <- function(
   records <- purrr::map(tables, \(x) attr(x, "apa_note", exact = TRUE))
   d <- purrr::map(tables, tibble::as_tibble) |>
     dplyr::bind_rows(.id = "Model")
+  # The first model's values, which are not those of the list (RET-3)
+  attr(d, "apa7_text") <- NULL
 
   # Each model was aligned separately; re-align values across models
   value_columns <- setdiff(colnames(d), "Model")
@@ -2962,6 +2967,11 @@ apa_performance_comparison <- function(
     cp$Concordance <- purrr::map_dbl(models, \(m) unname(survival::concordance(m)$concordance))
   }
 
+  # For apa_text(), before stars are added
+  text <- if (length(models) > 1 && all(purrr::map_lgl(models, is_lm_or_glm))) {
+    comparison_text(cp, column_formats, model_names(models))
+  }
+
   starred <- starred[starred %in% colnames(cp)]
   starred <- starred[!is.na(starred) & starred != ""]
   if (length(starred) > 0) {
@@ -3050,6 +3060,7 @@ apa_performance_comparison <- function(
     abbreviations = column_abbreviations(shown, column_formats),
     starred = length(starred) > 0
   )
+  attr(out, "apa7_text") <- text
   out
 }
 
@@ -3544,12 +3555,14 @@ pivot_wider_name_first <- function(
 #'
 #' Called by the methods directly (not through apa_performance()), so that
 #' only the method that R dispatched to checks the model's class (TAB-9).
+#' @param text store the values that `apa_text()` reads (RET-3)?
 #' @keywords internal
 #' @noRd
 performance_table <- function(
   fit,
   metrics = c("R2", "Sigma"),
-  column_formats = NULL
+  column_formats = NULL,
+  text = FALSE
 ) {
   if (any(metrics == "all")) {
     metrics <- c("AIC", "AICc", "BIC", "R2", "R2_adjusted", "RMSE", "Sigma")
@@ -3570,7 +3583,11 @@ performance_table <- function(
     d <- dplyr::rename(d, R2_McFadden = "R2")
   }
 
-  format_performance(d, metrics, column_formats)
+  out <- format_performance(d, metrics, column_formats)
+  if (text) {
+    attr(out, "apa7_text") <- fit_text(fit, d, column_formats)
+  }
+  out
 }
 
 # Inserting values and repeating letters ----
@@ -4360,7 +4377,9 @@ exp_coefficient_label <- function(fit, fam = stats::family(fit)) {
 #' Format a model parameter tibble in APA style
 #'
 #' Shared by `apa_parameters` methods. `d_b` holds unformatted parameters with
-#' `Parameter` and `p` columns.
+#' `Parameter` and `p` columns. `text` (see `text_record()`) stores the values
+#' that `apa_text()` reads (RET-3); without it, `apa_text()` does not support
+#' the table.
 #' @keywords internal
 #' @noRd
 format_apa_parameters <- function(
@@ -4370,7 +4389,8 @@ format_apa_parameters <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  note = list()
+  note = list(),
+  text = NULL
 ) {
   # Prevent warnings
   pstar <- df_error <- header <- name <- NULL
@@ -4386,6 +4406,9 @@ format_apa_parameters <- function(
   }
 
   names(predictor_parameters) <- NULL
+
+  # Before the headers get the degrees of freedom and the confidence level
+  text_formats <- column_formats
 
   d_b_new <- d_b
 
@@ -4467,6 +4490,9 @@ format_apa_parameters <- function(
     }
   }
 
+  # Before stars and bold
+  formatted <- d_b_new[intersect(predictor_parameters, colnames(d_b_new))]
+
   # add starred column
   starred <- starred[starred %in% colnames(d_b_new)]
   is_starred <- length(starred) > 0 && !anyNA(starred) && all(starred != "")
@@ -4513,6 +4539,15 @@ format_apa_parameters <- function(
     starred = is_starred,
     bolded = is_bolded
   )
+  if (!is.null(text)) {
+    attr(d_b_new, "apa7_text") <- text_record(
+      d_b,
+      text_formats,
+      text,
+      labels = d_b_new[[1]],
+      formatted = formatted
+    )
+  }
   as_apa7_tbl(d_b_new)
 }
 

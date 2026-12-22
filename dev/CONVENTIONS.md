@@ -59,6 +59,7 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Reformat code-like variable names for display (FMT-8) | `format_variable_names` | `TRUE` |
 | Flag values past a cutoff | `flag` | `NULL` (no flag) |
 | Labels of variables, named by the variables (FMT-9); after `...` in S3 generics and their methods, so that methods with extra arguments keep the generic's argument order (last in `apa_performance()`, whose generic has no `...`) | `labels` | `NULL` |
+| Statistics of one result to report, by column format name | `statistics` | `NULL` (the usual ones for the kind of table) |
 | Model fit statistics to show | `metrics` | per model class |
 | Adjustment of *p*-values for multiple comparisons | `p_adjust` | `"none"`, except `"hochberg"` in `apa_pairwise()` (see below) |
 
@@ -187,6 +188,21 @@ Each table function stores what its note needs in the `"apa_note"`
 attribute (a list with a `table` element naming the kind of table).
 `apa_note()` turns the record into sentences, and `apa_flextable(note =
 TRUE)` places them. Table functions do not write note text themselves.
+
+**RET-3: Text in sentences comes from the table's stored values.**
+`apa_text()` reads the `"apa7_text"` attribute, which holds each result's
+values as formatted by the table's column formats (`text_record()` in
+`R/text.R`). A table function supports `apa_text()` by passing `text`, with
+the `kind` of table, to `format_apa_parameters()`; if it adds rows or an
+effect size afterward, it updates the record (`n_rows`,
+`text_effect_size()`). Tables made in other ways build the record
+themselves (`fit_text()`, `comparison_text()`, `correlation_text()`).
+Without a record, `apa_text()` gives an error, so a
+table is not supported until its text has been checked with a test. Values
+are never computed a second time. A statistic that text needs but the table
+does not show (e.g., the overall *F* test of `apa_performance()`) is computed
+when the table is made, by the function that other tables use for it.
+*Why:* the text and the table must agree.
 
 ## Tables
 
@@ -586,7 +602,8 @@ they call.
 ## NEWS and versions
 
 **NEWS-1:** Entries go under these headings, in this order: "Changes that
-can affect existing tables", "New table functions", "New models", "Table
+can affect existing tables", "New table functions", "Statistics in running
+text", "New models", "Table
 notes and citations", "Settings", "Other improvements and bug fixes".
 
 **NEWS-2:** An entry says what changed, what happened before, and how to
