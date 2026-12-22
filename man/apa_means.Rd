@@ -49,7 +49,9 @@ apa_slopes(
 \code{apa_means()}), \code{\link[modelbased:estimate_contrasts]{modelbased::estimate_contrasts()}} (for
 \code{apa_contrasts()}), or \code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}} (for
 \code{apa_slopes()}). \code{apa_means()} and \code{apa_contrasts()} also take
-\code{emmGrid} objects from the emmeans package (see Details).}
+\code{emmGrid} objects from the emmeans package, and \code{apa_contrasts()} and
+\code{apa_slopes()} take \code{comparisons} and \code{slopes} objects from the
+marginaleffects package (see Details).}
 
 \item{by}{variables whose levels (or values) the estimates are computed at
 (e.g., \code{by = Species}, \code{by = c(am, cyl)}, \code{by = "hp=[sd]"}, or
@@ -139,6 +141,27 @@ shown only when \code{sd} is given, and variables are labeled only by \code{labe
 \code{emmeans::emtrends()} and \code{emmeans::eff_size()}, one-sided tests, and
 equivalence tests are not supported.
 
+\code{apa_slopes()} takes the output of \code{slopes()} and \code{avg_slopes()} from the
+\href{https://marginaleffects.com/}{marginaleffects} package, and
+\code{apa_contrasts()} takes that of \code{comparisons()} and \code{avg_comparisons()}.
+Comparisons are in parentheses after the variable when the table has
+several variables (e.g., "Treatment (1 \eqn{-}{-} 0)"). Variables in \code{by}
+or \code{datagrid()} get heading rows, except that slopes of a single variable
+are labeled by the values of the last one. The estimates and tests are
+those of marginaleffects, which uses the normal distribution (\emph{z}) even for
+\code{lm()} models, unless the degrees of freedom are set (e.g.,
+\code{avg_slopes(fit, df = insight::get_df(fit))} gives \emph{t} tests, as in
+\code{apa_slopes(fit, trend = "x")}). \code{\link[=apa_note]{apa_note()}} says so, and also which cases
+the estimates were averaged over, the values at which other predictors were
+held, and whether standard errors are robust. Cohen's \emph{d} is added only for
+differences between levels of categorical variables, unless
+\code{effect_size = TRUE} or \code{sd} is given. Predictions, hypothesis tests,
+ratios, elasticities, transformed estimates, estimates for each outcome
+category (e.g., ordinal models), equivalence tests, and the intervals of
+\code{inferences()} are not supported. Models with variable names that are not
+syntactic (e.g., \code{`Partner Status`}) give an error, because
+marginaleffects computes wrong standard errors for them.
+
 Rows are labeled by the levels of the last focal variable (in
 \code{apa_means()}), by the levels compared (in \code{apa_contrasts()}, e.g.,
 "6 \eqn{-}{-} 4"), or by the levels of the moderator (in \code{apa_slopes()}).
@@ -223,6 +246,13 @@ if (requireNamespace("emmeans", quietly = TRUE)) {
   means <- emmeans::emmeans(fit, "Species")
   apa_means(means)
   apa_contrasts(pairs(means))
+}
+
+# Average slopes and comparisons from marginaleffects
+if (requireNamespace("marginaleffects", quietly = TRUE)) {
+  fit <- glm(am ~ wt + vs, family = binomial, data = mtcars)
+  apa_slopes(marginaleffects::avg_slopes(fit))
+  apa_contrasts(marginaleffects::avg_comparisons(fit, variables = "vs"))
 }
 }
 \references{

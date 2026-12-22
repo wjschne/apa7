@@ -141,6 +141,8 @@ other_supported_inputs <- tibble::tribble(
   "estimate_means", "apa_means", "From `modelbased::estimate_means()`.",
   "estimate_contrasts", "apa_contrasts", "From `modelbased::estimate_contrasts()`.",
   "estimate_slopes", "apa_slopes", "From `modelbased::estimate_slopes()`.",
+  "slopes", "apa_slopes", "From `marginaleffects::avg_slopes()` or `marginaleffects::slopes()`.",
+  "comparisons", "apa_contrasts", "From `marginaleffects::avg_comparisons()` or `marginaleffects::comparisons()`; differences only.",
   "emmGrid", "apa_means", "From `emmeans::emmeans()`.",
   "emmGrid", "apa_contrasts", "From `pairs()` or `emmeans::contrast()`, not `emmeans::emtrends()` or `emmeans::eff_size()`.",
   "emm_list", "apa_means", "The means from `emmeans::emmeans(fit, pairwise ~ x)`.",

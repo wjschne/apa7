@@ -204,7 +204,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [x] `lrm` (done 2026-12-21: rms; refit as a binomial `glm` or, for ordinal outcomes, `ordinal::clm()`)
 - [x] `manova`
 - [ ] `MANOVA`
-- [ ] `marginaleffects`
+- [ ] `marginaleffects`: `apa_slopes()` takes `slopes` objects and `apa_contrasts()` takes `comparisons` objects (2026-12-22). Next: predictions and hypothesis tests, then ratios and outcome categories
 - [ ] `marginaleffects.summary`
 - [ ] `margins`
 - [ ] `maxLik`

@@ -31,6 +31,27 @@
 #' `emmeans::emtrends()` and `emmeans::eff_size()`, one-sided tests, and
 #' equivalence tests are not supported.
 #'
+#' `apa_slopes()` takes the output of `slopes()` and `avg_slopes()` from the
+#' [marginaleffects](https://marginaleffects.com/) package, and
+#' `apa_contrasts()` takes that of `comparisons()` and `avg_comparisons()`.
+#' Comparisons are in parentheses after the variable when the table has
+#' several variables (e.g., "Treatment (1 \eqn{-}{-} 0)"). Variables in `by`
+#' or `datagrid()` get heading rows, except that slopes of a single variable
+#' are labeled by the values of the last one. The estimates and tests are
+#' those of marginaleffects, which uses the normal distribution (*z*) even for
+#' `lm()` models, unless the degrees of freedom are set (e.g.,
+#' `avg_slopes(fit, df = insight::get_df(fit))` gives *t* tests, as in
+#' `apa_slopes(fit, trend = "x")`). [apa_note()] says so, and also which cases
+#' the estimates were averaged over, the values at which other predictors were
+#' held, and whether standard errors are robust. Cohen's *d* is added only for
+#' differences between levels of categorical variables, unless
+#' `effect_size = TRUE` or `sd` is given. Predictions, hypothesis tests,
+#' ratios, elasticities, transformed estimates, estimates for each outcome
+#' category (e.g., ordinal models), equivalence tests, and the intervals of
+#' `inferences()` are not supported. Models with variable names that are not
+#' syntactic (e.g., `` `Partner Status` ``) give an error, because
+#' marginaleffects computes wrong standard errors for them.
+#'
 #' Rows are labeled by the levels of the last focal variable (in
 #' `apa_means()`), by the levels compared (in `apa_contrasts()`, e.g.,
 #' "6 \eqn{-}{-} 4"), or by the levels of the moderator (in `apa_slopes()`).
@@ -93,7 +114,9 @@
 #'   `apa_means()`), [modelbased::estimate_contrasts()] (for
 #'   `apa_contrasts()`), or [modelbased::estimate_slopes()] (for
 #'   `apa_slopes()`). `apa_means()` and `apa_contrasts()` also take
-#'   `emmGrid` objects from the emmeans package (see Details).
+#'   `emmGrid` objects from the emmeans package, and `apa_contrasts()` and
+#'   `apa_slopes()` take `comparisons` and `slopes` objects from the
+#'   marginaleffects package (see Details).
 #' @param by variables whose levels (or values) the estimates are computed at
 #'   (e.g., `by = Species`, `by = c(am, cyl)`, `by = "hp=[sd]"`, or
 #'   `by = list(hp = "[sd]")`). Variable
@@ -185,6 +208,13 @@
 #'   means <- emmeans::emmeans(fit, "Species")
 #'   apa_means(means)
 #'   apa_contrasts(pairs(means))
+#' }
+#'
+#' # Average slopes and comparisons from marginaleffects
+#' if (requireNamespace("marginaleffects", quietly = TRUE)) {
+#'   fit <- glm(am ~ wt + vs, family = binomial, data = mtcars)
+#'   apa_slopes(marginaleffects::avg_slopes(fit))
+#'   apa_contrasts(marginaleffects::avg_comparisons(fit, variables = "vs"))
 #' }
 apa_means <- function(
   fit,
@@ -284,15 +314,17 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
   args <- rlang::enquos(...)
   # Variable arguments that were given
   variable_args <- Filter(\(q) !rlang::quo_is_null(q), variable_args)
-  if (is_emmeans_output(x)) {
+  package <- if (is_emmeans_output(x)) "emmeans" else if (is_marginaleffects_output(x)) "marginaleffects"
+  if (!is.null(package)) {
     if (length(args) > 0 || length(variable_args) > 0) {
       ignored <- c(names(variable_args), names(args)[nzchar(names(args))])
       cli::cli_warn(
-        "{cli::qty(length(ignored))}Argument{?s} {.arg {ignored}} {?is/are} ignored because {.arg fit} is already output of {.pkg emmeans}.",
+        "{cli::qty(length(ignored))}Argument{?s} {.arg {ignored}} {?is/are} ignored because {.arg fit} is already output of {.pkg {package}}.",
         call = call
       )
     }
-    return(emmeans_estimates(x, fun, call = call))
+    read <- if (package == "emmeans") emmeans_estimates else marginaleffects_estimates
+    return(read(x, fun, call = call))
   }
   if (inherits(x, "data.frame")) {
     # modelbased output: the arguments are not evaluated, because unquoted
@@ -760,6 +792,8 @@ modelbased_table <- function(
   info <- a$model_info
   # What only emmeans output has, or NULL
   emm <- a$emmeans
+  # What only marginaleffects output has, or NULL
+  me <- a$apa7_marginaleffects
   if (
     isTRUE(info$is_bayesian) ||
       any(c("pd", "ROPE_Percentage", "BF") %in% colnames(d))
@@ -785,13 +819,14 @@ modelbased_table <- function(
     c(a$coef_name, "Mean", "Probability", "Difference", "Slope", "Median", "Coefficient", "Ratio"),
     colnames(d)
   )[1]
-  if (!is.null(emm)) {
+  own_estimate <- !is.null(emm) || !is.null(me)
+  if (own_estimate) {
     coef_col <- a$coef_name
   }
   if (is.na(coef_col)) {
     cli::cli_abort("Cannot find the estimates in {.arg fit}.", call = call) # nocov
   }
-  estimates <- d[[if (is.null(emm)) coef_col else "apa7_estimate"]]
+  estimates <- d[[if (own_estimate) "apa7_estimate" else coef_col]]
   focal <- intersect(a$focal_terms, colnames(d))
   # Labels of a variable's levels, naming shortcut values (e.g., "+1*SD*")
   shortcuts <- character(0)
@@ -807,7 +842,26 @@ modelbased_table <- function(
   trend <- a$trend
   contrast_vars <- a$contrast
 
-  if (kind == "means") {
+  if (!is.null(me)) {
+    layout <- marginaleffects_layout(d, me, focal, label)
+    row_label <- layout$row_label
+    first_header <- layout$first_header
+    heading_vars <- layout$heading_vars
+    if (!isFALSE(johnson_neyman) && !is.null(johnson_neyman)) {
+      cli::cli_abort(
+        c(
+          "Johnson-Neyman intervals are not computed for {.pkg marginaleffects} output.",
+          i = "Use {.fn apa_slopes} with the model (e.g., {.code apa_slopes(fit, trend = \"x\", by = \"m\")})."
+        ),
+        call = call
+      )
+    }
+    johnson_neyman <- FALSE
+    # Cohen's d is for differences between levels, unless it is asked for
+    if (is.null(effect_size) && is.null(sd) && !me$contrasts$levels) {
+      effect_size <- FALSE
+    }
+  } else if (kind == "means") {
     if (length(focal) == 0) {
       cli::cli_abort("Cannot find the focal variables of the means in {.arg fit}.", call = call) # nocov
     }
@@ -1051,6 +1105,20 @@ modelbased_table <- function(
   }
 
   record$table <- "modelbased"
+  if (!is.null(me)) {
+    me$focal <- if (length(focal) > 0) label(focal)
+    me$terms <- label(me$contrasts$terms)
+    me$held <- stats::setNames(
+      vapply(me$held, modelbased_values, character(1)),
+      label(names(me$held))
+    )
+    me$clusters <- if (inherits(me$vcov, "formula")) label(all.vars(me$vcov))
+    # Not the matrix or function itself
+    me$vcov <- if (is.character(me$vcov) || is.logical(me$vcov) || is.null(me$vcov)) me$vcov else 0
+    record$marginaleffects <- me
+    record$probability_outcome <- (isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli)) &&
+      !identical(a$predict, "link")
+  }
   record$abbreviations <- combine_abbreviations(
     record$abbreviations,
     modelbased_shortcut_abbreviations(shortcuts)
@@ -1066,12 +1134,12 @@ modelbased_table <- function(
   record$link <- if (is.null(info$link_function)) "identity" else info$link_function
   record$predict <- a$predict
   record$p_adjust <- if ("p" %in% colnames(d)) a$p_adjust else NULL
-  if (kind == "contrasts" && is.null(emm) && !is.null(record$p_adjust) && !identical(record$p_adjust, "none")) {
+  if (kind == "contrasts" && !own_estimate && !is.null(record$p_adjust) && !identical(record$p_adjust, "none")) {
     record$ci_adjust <- contrast_ci_adjustment(d, coef_col, ci, record$p_adjust)
   }
   record$trend <- if (is.null(trend)) NULL else label(trend)
   record$moderators <- if (kind == "slopes") label(setdiff(focal, trend)) else NULL
-  record$contrast_vars <- if (kind == "contrasts") label(contrast_names) else NULL
+  record$contrast_vars <- if (kind == "contrasts" && is.null(me)) label(contrast_names) else NULL
   record$contrast_values <- contrast_values
   record$johnson_neyman <- jn
   if (!is.null(emm)) {
@@ -1162,6 +1230,9 @@ p_adjust_name <- function(method) {
 #' @keywords internal
 #' @noRd
 modelbased_note_sentences <- function(record) {
+  if (!is.null(record$marginaleffects)) {
+    return(marginaleffects_note_sentences(record))
+  }
   sentences <- character(0)
   of <- if (is.null(record$response)) "" else paste0(" of ", record$response)
   probability <- isTRUE(record$probability)
@@ -1289,21 +1360,7 @@ modelbased_note_sentences <- function(record) {
 
   # Standardized differences
   es <- record$effect_size
-  if (length(es) > 0) {
-    sd_text <- trimws(align_chr(es$sd, accuracy = the$accuracy))
-    sentences <- c(
-      sentences,
-      if (identical(es$source, "sigma")) {
-        paste0(
-          "*d* = difference divided by the residual standard deviation of the model (",
-          sd_text,
-          "); its confidence interval accounts for the uncertainty in the residual standard deviation."
-        )
-      } else {
-        paste0("*d* = difference divided by ", sd_text, ".")
-      }
-    )
-  }
+  sentences <- c(sentences, effect_size_sentence(es))
 
   # p-value adjustment
   if (!is.null(record$emmeans)) {
@@ -1334,6 +1391,26 @@ modelbased_note_sentences <- function(record) {
 
   # Abbreviations and probability notes
   c(sentences, parameters_note_sentences(record))
+}
+
+#' Note sentence that defines Cohen's *d* of the differences
+#' @param es list with the standard deviation (`sd`) and its `source`, or `NULL`
+#' @keywords internal
+#' @noRd
+effect_size_sentence <- function(es) {
+  if (length(es) == 0) {
+    return(NULL)
+  }
+  sd_text <- trimws(align_chr(es$sd, accuracy = the$accuracy))
+  if (identical(es$source, "sigma")) {
+    paste0(
+      "*d* = difference divided by the residual standard deviation of the model (",
+      sd_text,
+      "); its confidence interval accounts for the uncertainty in the residual standard deviation."
+    )
+  } else {
+    paste0("*d* = difference divided by ", sd_text, ".")
+  }
 }
 
 # Effect sizes of contrasts ----

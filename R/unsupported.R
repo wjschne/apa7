@@ -212,6 +212,15 @@ stop_no_method <- function(fit, generic, call = rlang::caller_env()) {
       call = call
     )
   }
+  if (is_marginaleffects_output(fit)) {
+    cli::cli_abort(
+      c(
+        "{.fn {generic}} has no table for objects of class {.cls {cls}}.",
+        i = "Use {.fn apa_slopes} for slopes and {.fn apa_contrasts} for comparisons from {.pkg marginaleffects}."
+      ),
+      call = call
+    )
+  }
   # The easystats function that the fallback uses works for the model (this
   # runs only when apa7 has no table, so trying it costs nothing otherwise)
   easystats_fun <- switch(
