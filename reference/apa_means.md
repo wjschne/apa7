@@ -57,7 +57,8 @@ apa_slopes(
   [`modelbased::estimate_contrasts()`](https://easystats.github.io/modelbased/reference/estimate_contrasts.html)
   (for `apa_contrasts()`), or
   [`modelbased::estimate_slopes()`](https://easystats.github.io/modelbased/reference/estimate_slopes.html)
-  (for `apa_slopes()`)
+  (for `apa_slopes()`). `apa_means()` and `apa_contrasts()` also take
+  `emmGrid` objects from the emmeans package (see Details).
 
 - by:
 
@@ -124,7 +125,8 @@ apa_slopes(
 
   in `apa_contrasts()`, the standard deviation that differences are
   divided by to compute Cohen's *d*. If `NULL` (default), the model's
-  residual standard deviation is used (not for mixed models).
+  residual standard deviation is used (not for mixed models or emmeans
+  output).
 
 - trend:
 
@@ -156,6 +158,29 @@ With a model, `by`, `contrast`, `trend`, and the arguments in `...`
 as
 `apa_contrasts(modelbased::estimate_contrasts(fit, contrast = "group", p_adjust = "holm"))`.
 
+`apa_means()` and `apa_contrasts()` also take the output of the
+[emmeans](https://rvlenth.github.io/emmeans/) package:
+[`emmeans::emmeans()`](https://rvlenth.github.io/emmeans/reference/emmeans.html)
+for means, and [`pairs()`](https://rdrr.io/r/graphics/pairs.html) or
+[`emmeans::contrast()`](https://rvlenth.github.io/emmeans/reference/contrast.html)
+for contrasts. From `emmeans::emmeans(fit, pairwise ~ group)`, which has
+both, each function takes its part. The table keeps the choices made in
+emmeans: the scale (`type = "response"` gives contrasts of models with a
+log or logit link as ratios or odds ratios), the confidence level, and
+the adjustment for multiple comparisons, which emmeans applies to the
+confidence intervals as well as the *p*-values.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the methods that were used, which can differ from the one asked
+for (e.g., with Holm's method, emmeans adjusts the intervals with the
+Bonferroni correction). emmeans output does not include the model, so
+Cohen's *d* is shown only when `sd` is given, and variables are labeled
+only by `labels` (not by the `"label"` attributes of the data). Output
+of
+[`emmeans::emtrends()`](https://rvlenth.github.io/emmeans/reference/emtrends.html)
+and
+[`emmeans::eff_size()`](https://rvlenth.github.io/emmeans/reference/eff_size.html),
+one-sided tests, and equivalence tests are not supported.
+
 Rows are labeled by the levels of the last focal variable (in
 `apa_means()`), by the levels compared (in `apa_contrasts()`, e.g., "6
 \\-\\ 4"), or by the levels of the moderator (in `apa_slopes()`). Any
@@ -185,8 +210,9 @@ In `apa_contrasts()`, contrasts from models of continuous outcomes with
 an identity link (e.g., [`lm()`](https://rdrr.io/r/stats/lm.html) and
 [`aov()`](https://rdrr.io/r/stats/aov.html)) get Cohen's *d* with its
 confidence interval: each difference divided by the model's residual
-standard deviation (\\\hat{\sigma}\\), as in `emmeans::eff_size()`. The
-interval accounts for the uncertainty in \\\hat{\sigma}\\. For mixed
+standard deviation (\\\hat{\sigma}\\), as in
+[`emmeans::eff_size()`](https://rvlenth.github.io/emmeans/reference/eff_size.html).
+The interval accounts for the uncertainty in \\\hat{\sigma}\\. For mixed
 models, there is no single right standard deviation to divide by, so *d*
 is shown only when it is given with `sd` (e.g., the square root of the
 sum of the variance components and the residual variance). *d* is not
@@ -262,4 +288,18 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
     apa_note()
 }
 #> [1] "Values are differences between estimated marginal means of Sepal width (the first level minus the second). Sepal length is held at its mean (5.84). *d* = difference divided by the residual standard deviation of the model (0.27); its confidence interval accounts for the uncertainty in the residual standard deviation. *p*-values are not adjusted for multiple comparisons. CI = confidence interval."
+
+# The output of emmeans works, too
+if (requireNamespace("emmeans", quietly = TRUE)) {
+  fit <- lm(Sepal.Width ~ Species + Sepal.Length, data = iris)
+  means <- emmeans::emmeans(fit, "Species")
+  apa_means(means)
+  apa_contrasts(pairs(means))
+}
+#> # A tibble: 3 × 6
+#>   Species                Difference `*SE*` `95% CI`      `*t*(146)` `*p*`
+#>   <chr>                  <chr>      <chr>  <chr>         <chr>      <chr>
+#> 1 setosa − versicolor    0.98       0.07   [ 0.81, 1.15] 13.64      <.001
+#> 2 setosa − virginica     1.01       0.09   [ 0.79, 1.23] 10.80      <.001
+#> 3 versicolor − virginica 0.02       0.07   [−0.13, 0.18]  0.37       .93 
 ```

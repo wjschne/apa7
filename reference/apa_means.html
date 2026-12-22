@@ -114,7 +114,8 @@ probe a moderation effect), computed with the
 <dd><p>a model, or output of <code><a href="https://easystats.github.io/modelbased/reference/estimate_means.html" class="external-link">modelbased::estimate_means()</a></code> (for
 <code>apa_means()</code>), <code><a href="https://easystats.github.io/modelbased/reference/estimate_contrasts.html" class="external-link">modelbased::estimate_contrasts()</a></code> (for
 <code>apa_contrasts()</code>), or <code><a href="https://easystats.github.io/modelbased/reference/estimate_slopes.html" class="external-link">modelbased::estimate_slopes()</a></code> (for
-<code>apa_slopes()</code>)</p></dd>
+<code>apa_slopes()</code>). <code>apa_means()</code> and <code>apa_contrasts()</code> also take
+<code>emmGrid</code> objects from the emmeans package (see Details).</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
@@ -179,7 +180,8 @@ when it cannot be computed.</p></dd>
 <dt id="arg-sd">sd<a class="anchor" aria-label="anchor" href="#arg-sd"></a></dt>
 <dd><p>in <code>apa_contrasts()</code>, the standard deviation that differences are
 divided by to compute Cohen's <em>d</em>. If <code>NULL</code> (default), the model's
-residual standard deviation is used (not for mixed models).</p></dd>
+residual standard deviation is used (not for mixed models or emmeans
+output).</p></dd>
 
 
 <dt id="arg-trend">trend<a class="anchor" aria-label="anchor" href="#arg-trend"></a></dt>
@@ -206,6 +208,22 @@ With a model, <code>by</code>, <code>contrast</code>, <code>trend</code>, and th
 <code>p_adjust</code>) are passed to the modelbased function, so
 <code>apa_contrasts(fit, contrast = "group", p_adjust = "holm")</code> is the same as
 <code>apa_contrasts(modelbased::estimate_contrasts(fit, contrast = "group", p_adjust = "holm"))</code>.</p>
+<p><code>apa_means()</code> and <code>apa_contrasts()</code> also take the output of the
+<a href="https://rvlenth.github.io/emmeans/" class="external-link">emmeans</a> package:
+<code><a href="https://rvlenth.github.io/emmeans/reference/emmeans.html" class="external-link">emmeans::emmeans()</a></code> for means, and <code><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs()</a></code> or <code><a href="https://rvlenth.github.io/emmeans/reference/contrast.html" class="external-link">emmeans::contrast()</a></code> for
+contrasts. From <code>emmeans::emmeans(fit, pairwise ~ group)</code>, which has both,
+each function takes its part. The table keeps the choices made in emmeans:
+the scale (<code>type = "response"</code> gives contrasts of models with a log or
+logit link as ratios or odds ratios), the confidence level, and the
+adjustment for multiple comparisons, which emmeans applies to the
+confidence intervals as well as the <em>p</em>-values. <code><a href="apa_note.html">apa_note()</a></code> names the
+methods that were used, which can differ from the one asked for (e.g.,
+with Holm's method, emmeans adjusts the intervals with the Bonferroni
+correction). emmeans output does not include the model, so Cohen's <em>d</em> is
+shown only when <code>sd</code> is given, and variables are labeled only by <code>labels</code>
+(not by the <code>"label"</code> attributes of the data). Output of
+<code><a href="https://rvlenth.github.io/emmeans/reference/emtrends.html" class="external-link">emmeans::emtrends()</a></code> and <code><a href="https://rvlenth.github.io/emmeans/reference/eff_size.html" class="external-link">emmeans::eff_size()</a></code>, one-sided tests, and
+equivalence tests are not supported.</p>
 <p>Rows are labeled by the levels of the last focal variable (in
 <code>apa_means()</code>), by the levels compared (in <code>apa_contrasts()</code>, e.g.,
 "6 \(-\) 4"), or by the levels of the moderator (in <code>apa_slopes()</code>).
@@ -232,7 +250,7 @@ which, and how <em>p</em>-values were adjusted for multiple comparisons.</p>
 identity link (e.g., <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> and <code><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov()</a></code>) get Cohen's <em>d</em> with its
 confidence interval: each difference divided by the model's residual
 standard deviation (\(\hat{\sigma}\)), as in
-<code>emmeans::eff_size()</code>. The interval accounts for the uncertainty in
+<code><a href="https://rvlenth.github.io/emmeans/reference/eff_size.html" class="external-link">emmeans::eff_size()</a></code>. The interval accounts for the uncertainty in
 \(\hat{\sigma}\). For mixed models, there is no single right
 standard deviation to divide by, so <em>d</em> is shown only when it is given with
 <code>sd</code> (e.g., the
@@ -299,6 +317,20 @@ comparisons, 1948–1983</em> (pp. 1–300). Chapman &amp; Hall.</p>
 <span class="r-in"><span>    <span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Values are differences between estimated marginal means of Sepal width (the first level minus the second). Sepal length is held at its mean (5.84). *d* = difference divided by the residual standard deviation of the model (0.27); its confidence interval accounts for the uncertainty in the residual standard deviation. *p*-values are not adjusted for multiple comparisons. CI = confidence interval."</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The output of emmeans works, too</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"emmeans"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">Sepal.Width</span> <span class="op">~</span> <span class="va">Species</span> <span class="op">+</span> <span class="va">Sepal.Length</span>, data <span class="op">=</span> <span class="va">iris</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">means</span> <span class="op">&lt;-</span> <span class="fu">emmeans</span><span class="fu">::</span><span class="fu"><a href="https://rvlenth.github.io/emmeans/reference/emmeans.html" class="external-link">emmeans</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"Species"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_means</span><span class="op">(</span><span class="va">means</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs</a></span><span class="op">(</span><span class="va">means</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Species                Difference `*SE*` `95% CI`      `*t*(146)` `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> setosa − versicolor    0.98       0.07   [ 0.81, 1.15] 13.64      &lt;.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> setosa − virginica     1.01       0.09   [ 0.79, 1.23] 10.80      &lt;.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> versicolor − virginica 0.02       0.07   [−0.13, 0.18]  0.37       .93 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

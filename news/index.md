@@ -38,6 +38,11 @@
     [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)).
   - `test = "wilcoxon"`: Wilcoxon rank-sum or signed-rank tests with
     rank-biserial correlations.
+  - `test = "dunn"`: Dunn’s (1964) tests of the mean ranks of
+    independent groups after a Kruskal–Wallis test, ranking all the
+    groups together, with *z*, its *p*-value, and rank-biserial
+    correlations. apa7 computes them itself, so they need no other
+    package.
   - `test = "yuen"`: robust tests of trimmed means after
     `apa_htest(test = "t1way")` or `"rmanova"`, Yuen’s *t* tests with
     the simultaneous intervals of
@@ -57,6 +62,23 @@
   table and explains the choice of `p_adjust`.
 
 ### New models
+
+- [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  and
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  take the output of the emmeans package:
+  [`emmeans::emmeans()`](https://rvlenth.github.io/emmeans/reference/emmeans.html)
+  for means, [`pairs()`](https://rdrr.io/r/graphics/pairs.html) and
+  [`emmeans::contrast()`](https://rvlenth.github.io/emmeans/reference/contrast.html)
+  for contrasts, and `emmeans::emmeans(fit, pairwise ~ group)` for both.
+  They gave a misleading error before. The tables look like those made
+  from a model, and keep the scale, confidence level, and adjustment
+  chosen in emmeans. Contrasts of models with a log or logit link and
+  `type = "response"` are ratios or odds ratios (*OR*).
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the adjustments that emmeans used for the *p*-values and for the
+  confidence intervals, which can differ (e.g., Holm’s method and the
+  Bonferroni correction). Cohen’s *d* is added when `sd` is given.
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
@@ -1215,8 +1237,9 @@ These change the output of code that worked with apa7 0.2.0.
   [`aov()`](https://rdrr.io/r/stats/aov.html)): each difference divided
   by the model’s residual standard deviation, with an interval that
   accounts for the uncertainty in that standard deviation (as in
-  `emmeans::eff_size()`). For mixed models, give the standard deviation
-  with `sd`. `effect_size = FALSE` leaves *d* out, and
+  [`emmeans::eff_size()`](https://rvlenth.github.io/emmeans/reference/eff_size.html)).
+  For mixed models, give the standard deviation with `sd`.
+  `effect_size = FALSE` leaves *d* out, and
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
   says how it was computed.
 - The note of

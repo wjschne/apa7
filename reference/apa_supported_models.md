@@ -55,6 +55,8 @@ method was checked for, so it changes with the code:
     [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md),
     and
     [`modelbased::estimate_means()`](https://easystats.github.io/modelbased/reference/estimate_means.html)
+    or
+    [`emmeans::emmeans()`](https://rvlenth.github.io/emmeans/reference/emmeans.html)
     output in
     [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md))
     are added with `method = NA`.
@@ -101,7 +103,7 @@ can display.
 ``` r
 models <- apa_supported_models()
 models
-#> # A tibble: 154 × 5
+#> # A tibble: 158 × 5
 #>    class     apa_function    method    supported note 
 #>    <chr>     <chr>           <chr>     <lgl>     <chr>
 #>  1 afex_aov  apa_anova       afex_aov  TRUE      NA   
@@ -114,7 +116,7 @@ models
 #>  8 aovlist   apa_anova       aovlist   TRUE      NA   
 #>  9 aovlist   apa_parameters  aov       TRUE      NA   
 #> 10 bam       apa_parameters  gam       TRUE      NA   
-#> # ℹ 144 more rows
+#> # ℹ 148 more rows
 
 # Is a class supported, and by which functions?
 models[models$class == "lmerMod", ]

@@ -6,7 +6,8 @@ for multiple comparisons, and an effect size. These are the post hoc
 tests that follow an omnibus test of three or more groups in
 apa_htest(): t tests after a one-way analysis of variance
 (test = &quot;oneway&quot;), Wilcoxon tests after a Kruskal–Wallis or Friedman
-test (test = &quot;kruskal&quot; or &quot;friedman&quot;), and Yuen's tests of trimmed
+test (test = &quot;kruskal&quot; or &quot;friedman&quot;), Dunn's tests after a
+Kruskal–Wallis test, and Yuen's tests of trimmed
 means after a robust analysis of variance (test = &quot;t1way&quot; or
 &quot;rmanova&quot;)."><meta property="og:description" content="Compares every pair of groups (or of conditions measured in the same
 blocks) on one or more outcomes and makes a table with one row per pair: the
@@ -15,7 +16,8 @@ for multiple comparisons, and an effect size. These are the post hoc
 tests that follow an omnibus test of three or more groups in
 apa_htest(): t tests after a one-way analysis of variance
 (test = &quot;oneway&quot;), Wilcoxon tests after a Kruskal–Wallis or Friedman
-test (test = &quot;kruskal&quot; or &quot;friedman&quot;), and Yuen's tests of trimmed
+test (test = &quot;kruskal&quot; or &quot;friedman&quot;), Dunn's tests after a
+Kruskal–Wallis test, and Yuen's tests of trimmed
 means after a robust analysis of variance (test = &quot;t1way&quot; or
 &quot;rmanova&quot;)."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -78,7 +80,8 @@ for multiple comparisons, and an effect size. These are the post hoc
 tests that follow an omnibus test of three or more groups in
 <code><a href="apa_htest.html">apa_htest()</a></code>: <em>t</em> tests after a one-way analysis of variance
 (<code>test = "oneway"</code>), Wilcoxon tests after a Kruskal–Wallis or Friedman
-test (<code>test = "kruskal"</code> or <code>"friedman"</code>), and Yuen's tests of trimmed
+test (<code>test = "kruskal"</code> or <code>"friedman"</code>), Dunn's tests after a
+Kruskal–Wallis test, and Yuen's tests of trimmed
 means after a robust analysis of variance (<code>test = "t1way"</code> or
 <code>"rmanova"</code>).</p>
     </div>
@@ -88,7 +91,7 @@ means after a robust analysis of variance (<code>test = "t1way"</code> or
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">apa_pairwise</span><span class="op">(</span></span>
 <span>  <span class="va">data</span>,</span>
 <span>  <span class="va">formula</span>,</span>
-<span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t"</span>, <span class="st">"wilcoxon"</span>, <span class="st">"yuen"</span><span class="op">)</span>,</span>
+<span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t"</span>, <span class="st">"wilcoxon"</span>, <span class="st">"yuen"</span>, <span class="st">"dunn"</span><span class="op">)</span>,</span>
 <span>  effect_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  var_equal <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -128,6 +131,9 @@ of conditions in the same blocks</p></li>
 <li><p><code>"yuen"</code>: Yuen's <em>t</em> tests of trimmed means, as in <code><a href="https://rdrr.io/pkg/WRS2/man/t1way.html" class="external-link">WRS2::lincon()</a></code>
 for independent groups and <code><a href="https://rdrr.io/pkg/WRS2/man/rmanova.html" class="external-link">WRS2::rmmcp()</a></code> for conditions in the same
 blocks (requires WRS2)</p></li>
+<li><p><code>"dunn"</code>: Dunn's tests of the mean ranks of independent groups,
+ranking all the groups together, as the Kruskal–Wallis test does
+(Dunn, 1964)</p></li>
 </ul></dd>
 
 
@@ -137,7 +143,8 @@ blocks (requires WRS2)</p></li>
 conditions in the same blocks, <code>"d_av"</code> (default), <code>"d_z"</code>, <code>"d_rm"</code>,
 or their small-sample corrections <code>"g_av"</code>, <code>"g_z"</code>, <code>"g_rm"</code>, as in
 <code><a href="apa_htest.html">apa_htest()</a></code></p></li>
-<li><p><code>"wilcoxon"</code>: <code>"rank_biserial"</code>, the rank-biserial correlation</p></li>
+<li><p><code>"wilcoxon"</code> and <code>"dunn"</code>: <code>"rank_biserial"</code>, the rank-biserial
+correlation</p></li>
 <li><p><code>"yuen"</code>: <code>"akp"</code>, the robust standardized difference <em>d</em>~R~ of
 Algina et al. (2005), with a percentile bootstrap confidence interval</p></li>
 </ul></dd>
@@ -211,6 +218,15 @@ sizes are not adjusted for multiple comparisons; only the <em>p</em>-values are.
 Wilcoxon tests have no difference column: each row shows the test
 statistic (<em>W</em> for independent groups, <em>V</em> for conditions in the same
 blocks), its <em>p</em>-value, and the rank-biserial correlation.</p>
+<p>Dunn's tests rank all the observations together, once, and compare the
+mean ranks of each pair of groups with a <em>z</em> test whose standard error
+is corrected for ties (Dunn, 1964). Unlike Wilcoxon rank-sum tests, which
+rank each pair's observations separately, they use the ranks on which
+the Kruskal–Wallis test is based. Each row shows <em>z</em> (positive when the
+first group has the higher mean rank), its <em>p</em>-value, and the
+rank-biserial correlation of the two groups. Dunn's tests compare
+independent groups only; for conditions in the same blocks, use
+<code>test = "wilcoxon"</code>.</p>
 <p>For Yuen's tests of independent groups, each difference is the first group's trimmed mean
 minus the second's, tested with Yuen's <em>t</em> test, which does not assume
 equal variances (Yuen, 1974). The confidence intervals are those of
@@ -246,6 +262,8 @@ pairs, they are shown in a <em>df</em> column.</p>
 Cohen's standardized mean difference effect size: A robust parameter and
 confidence interval in the two independent groups case. <em>Psychological
 Methods, 10</em>(3), 317–328. <a href="https://doi.org/10.1037/1082-989X.10.3.317" class="external-link">doi:10.1037/1082-989X.10.3.317</a></p>
+<p>Dunn, O. J. (1964). Multiple comparisons using rank sums.
+<em>Technometrics, 6</em>(3), 241–252. <a href="https://doi.org/10.1080/00401706.1964.10490181" class="external-link">doi:10.1080/00401706.1964.10490181</a></p>
 <p>Hochberg, Y. (1988). A sharper Bonferroni procedure for multiple tests of
 significance. <em>Biometrika, 75</em>(4), 800–802. <a href="https://doi.org/10.1093/biomet/75.4.800" class="external-link">doi:10.1093/biomet/75.4.800</a></p>
 <p>Mair, P., &amp; Wilcox, R. (2020). Robust statistical methods in R using the
@@ -267,6 +285,10 @@ variances. <em>Biometrika, 61</em>(1), 165–170. <a href="https://doi.org/10.10
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># Kruskal-Wallis test, then Wilcoxon rank-sum tests</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_pairwise</span><span class="op">(</span><span class="va">d_tooth</span>, <span class="va">len</span> <span class="op">~</span> <span class="va">dose</span>, test <span class="op">=</span> <span class="st">"wilcoxon"</span>, p_adjust <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="co"># Kruskal-Wallis test, then Dunn's tests</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d_tooth</span>, <span class="va">len</span> <span class="op">~</span> <span class="va">dose</span>, test <span class="op">=</span> <span class="st">"kruskal"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_pairwise</span><span class="op">(</span><span class="va">d_tooth</span>, <span class="va">len</span> <span class="op">~</span> <span class="va">dose</span>, test <span class="op">=</span> <span class="st">"dunn"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># Robust one-way analysis of variance, then Yuen's tests</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>

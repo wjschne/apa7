@@ -113,7 +113,7 @@
 </tr>
 <tr class="even">
 <td>Kruskal–Wallis test (<code>test = "kruskal"</code>)</td>
-<td>Wilcoxon rank-sum tests (<code>test = "wilcoxon"</code>)</td>
+<td>Wilcoxon rank-sum tests (<code>test = "wilcoxon"</code>) or Dunn’s tests (<code>test = "dunn"</code>)</td>
 <td>Rank-biserial <em>r</em>
 </td>
 </tr>
@@ -463,7 +463,7 @@
 <div class="cell FigureWithNote" data-apa-note="Each pair of groups of Film is compared on Negative Affect with a Wilcoxon rank-sum test. Confidence intervals for *r*~rb~ are not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 330. *r*~rb~ = rank-biserial correlation." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_wilcoxon</span></span></code></pre></div>
-<div id="tbl-pairwise-wilcoxon" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="Each pair of groups of Film is compared on Negative Affect with a Wilcoxon rank-sum test. Confidence intervals for *r*~rb~ are not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 330. *r*~rb~ = rank-biserial correlation." data-tbl-cap-location="top" data-apa-note-written="64e99989">
+<div id="tbl-pairwise-wilcoxon" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa-note="Each pair of groups of Film is compared on Negative Affect with a Wilcoxon rank-sum test. Confidence intervals for *r*~rb~ are not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 330. *r*~rb~ = rank-biserial correlation." data-apa-note-written="64e99989">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pairwise-wilcoxon-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 4</p>
 </div>
@@ -538,19 +538,102 @@
 </div>
 </div>
 <p>A rank-biserial correlation is the proportion of pairs of people in which the person from the first group has the higher score, minus the proportion in which the person from the second group does. Positive values mean that the first group tended to be higher. People felt far more negative after the sad film and the horror film than after the neutral film and the comedy.</p>
+<p>Dunn’s tests <span class="citation" data-cites="dunnMultipleComparisonsUsing1964">(<a href="#ref-dunnMultipleComparisonsUsing1964" role="doc-biblioref">Dunn, 1964</a>)</span> are the other common choice after a Kruskal–Wallis test. Wilcoxon tests rank each pair’s scores separately, but Dunn’s tests rank everyone’s scores together, once, as the Kruskal–Wallis test does, and compare each pair’s mean ranks with a <em>z</em> test. Positive <em>z</em> values mean that the first group has the higher mean rank.</p>
+<div class="cell fig-cap-location-top">
+<div class="sourceCode cell-code" id="cb10" data-cap-location="top"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tbl_dunn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_pairwise.html">apa_pairwise</a></span><span class="op">(</span><span class="va">d_films</span>, <span class="va">`Negative Affect`</span> <span class="op">~</span> <span class="va">Film</span>, test <span class="op">=</span> <span class="st">"dunn"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="cell FigureWithNote" data-apa-note="Each pair of groups of Film is compared on the mean ranks of Negative Affect with Dunn's test [@dunnMultipleComparisonsUsing1964], which ranks all the groups together, with the standard error corrected for ties. Positive *z* values mean that the first group has the higher mean rank. *r*~rb~ uses only the two groups' observations, and its confidence intervals are not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 330. *r*~rb~ = rank-biserial correlation." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tbl_dunn</span></span></code></pre></div>
+<div id="tbl-pairwise-dunn" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa-note="Each pair of groups of Film is compared on the mean ranks of Negative Affect with Dunn's test [@dunnMultipleComparisonsUsing1964], which ranks all the groups together, with the standard error corrected for ties. Positive *z* values mean that the first group has the higher mean rank. *r*~rb~ uses only the two groups' observations, and its confidence intervals are not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 330. *r*~rb~ = rank-biserial correlation." data-apa-note-written="64e99989">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pairwise-dunn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 5</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Dunn’s Tests Comparing Negative Affect After Each Pair of Films</p>
+</div>
+</figcaption><div aria-describedby="tbl-pairwise-dunn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-c9730fb2{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:-0.84pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-e9e616d0{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:17.3pt;padding-right:14.3pt;line-height: 1.442;background-color:transparent;}.cl-27b4d303{width:2.409in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3c520858{width:0.746in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-24f0de97{width:0.907in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c545b3ed{width:0.584in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2450b0c6{width:1.854in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b5170eaa{width:2.409in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d6f80a4b{width:0.746in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7e3d36c8{width:0.907in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-55fd4393{width:0.584in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3fda76a0{width:1.854in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-beef720e{width:2.409in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e80f021a{width:0.746in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-83c96064{width:0.907in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f5d376d2{width:0.584in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-45ba10ed{width:1.854in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-27b4d303"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Film</span></p></th>
+<th class="cl-3c520858"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">z</span></p></th>
+<th class="cl-24f0de97"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+<th class="cl-c545b3ed"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">r</span><span class="cl-c9730fb2">rb</span></p></th>
+<th class="cl-2450b0c6"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">95%</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">CI</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">for</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">r</span><span class="cl-c9730fb2">rb</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b5170eaa"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sad</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">−</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Fear</span></p></td>
+<td class="cl-d6f80a4b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">3.81</span></p></td>
+<td class="cl-7e3d36c8"><p class="cl-e9e616d0"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+<td class="cl-55fd4393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.40</span></p></td>
+<td class="cl-3fda76a0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">[.24,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">.54]</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b5170eaa"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sad</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">−</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Neutral</span></p></td>
+<td class="cl-d6f80a4b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">7.74</span></p></td>
+<td class="cl-7e3d36c8"><p class="cl-e9e616d0"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+<td class="cl-55fd4393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.68</span></p></td>
+<td class="cl-3fda76a0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">[.57,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">.76]</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b5170eaa"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Sad</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">−</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Humor</span></p></td>
+<td class="cl-d6f80a4b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">9.48</span></p></td>
+<td class="cl-7e3d36c8"><p class="cl-e9e616d0"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+<td class="cl-55fd4393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.80</span></p></td>
+<td class="cl-3fda76a0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">[.72,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">.85]</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b5170eaa"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Fear</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">−</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Neutral</span></p></td>
+<td class="cl-d6f80a4b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">3.79</span></p></td>
+<td class="cl-7e3d36c8"><p class="cl-e9e616d0"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+<td class="cl-55fd4393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.37</span></p></td>
+<td class="cl-3fda76a0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">[.21,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">.51]</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-b5170eaa"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Fear</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">−</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Humor</span></p></td>
+<td class="cl-d6f80a4b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">5.51</span></p></td>
+<td class="cl-7e3d36c8"><p class="cl-e9e616d0"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+<td class="cl-55fd4393"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.52</span></p></td>
+<td class="cl-3fda76a0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">[.38,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">.64]</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-beef720e"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Neutral</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">−</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Humor</span></p></td>
+<td class="cl-e80f021a"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.77</span></p></td>
+<td class="cl-83c96064"><p class="cl-e9e616d0"><span class="cl-cbf2dfd9"> .08 </span></p></td>
+<td class="cl-f5d376d2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.18</span></p></td>
+<td class="cl-45ba10ed"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">[.00,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">.34]</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure><div>
+<div class="FigureNote NoIndent" data-custom-style="FigureNote">
+<em>Note</em>. Each pair of groups of Film is compared on the mean ranks of Negative Affect with Dunn’s test <span class="citation" data-cites="dunnMultipleComparisonsUsing1964">(<a href="#ref-dunnMultipleComparisonsUsing1964" role="doc-biblioref">Dunn, 1964</a>)</span>, which ranks all the groups together, with the standard error corrected for ties. Positive <em>z</em> values mean that the first group has the higher mean rank. <em>r</em><sub>rb</sub> uses only the two groups’ observations, and its confidence intervals are not adjusted for multiple comparisons. <em>p</em>-values are adjusted for multiple comparisons with Hochberg’s method <span class="citation" data-cites="hochbergSharperBonferroniProcedure1988">(<a href="#ref-hochbergSharperBonferroniProcedure1988" role="doc-biblioref">Hochberg, 1988</a>)</span>. <em>N</em> = 330. <em>r</em><sub>rb</sub> = rank-biserial correlation.
+</div>
+</div>
+</div>
+</div>
+<p>Because the ranks come from all the groups, a pair’s <em>z</em> depends a little on the other groups, and the rank-biserial correlation, which uses only the two groups’ scores, need not match it exactly. Choose one kind of test before looking at the results, and report it.</p>
 </section><section class="level2"><h3 id="several-outcomes">Several outcomes<a class="anchor" aria-label="anchor" href="#several-outcomes"></a>
 </h3>
 <p>Several outcomes on the left side of the formula, joined with <code>+</code>, each get a heading row with their pairs indented below it. The <em>p</em>-values are adjusted within each outcome (for each outcome’s six pairs here), so each outcome’s rows are the same as they would be in a table of that outcome alone.</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb10" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_both</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_pairwise.html">apa_pairwise</a></span><span class="op">(</span><span class="va">d_films</span>, <span class="va">`Positive Affect`</span> <span class="op">+</span> <span class="va">`Negative Affect`</span> <span class="op">~</span> <span class="va">Film</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="Values are differences between the means of Positive Affect and Negative Affect in the groups of Film (the first group minus the second). Each pair of groups is compared with Welch's *t* test. Confidence intervals are not adjusted for multiple comparisons. Cohen's *d* uses the average of the two groups' variances. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988] within each outcome. *N* = 330. CI = confidence interval." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_both</span></span></code></pre></div>
 <div id="tbl-pairwise-both" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note="Values are differences between the means of Positive Affect and Negative Affect in the groups of Film (the first group minus the second). Each pair of groups is compared with Welch's *t* test. Confidence intervals are not adjusted for multiple comparisons. Cohen's *d* uses the average of the two groups' variances. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988] within each outcome. *N* = 330. CI = confidence interval." data-apa-note-written="64e99989">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pairwise-both-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 5</p>
+<p>Table 6</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Welch’s <em>t</em> Tests Comparing Mood After Each Pair of Films</p>
@@ -743,7 +826,7 @@
 </h2>
 <p>In the <code>OBrienKaiser</code> data set of the carData package, 16 people’s scores were measured before treatment, after treatment, and at follow-up, five times in each phase. Averaging the five measurements of each phase gives one score per person and phase. The data are in long form, with one row per person and phase.</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb12" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_obk</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/OBrienKaiser.html" class="external-link">OBrienKaiser</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/row_number.html" class="external-link">row_number</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
@@ -759,20 +842,20 @@
 </h3>
 <p>With the default <code>test = "t"</code>, each pair of conditions is compared with a paired <em>t</em> test of the people’s differences:</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb13" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_paired</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_pairwise.html">apa_pairwise</a></span><span class="op">(</span><span class="va">d_obk</span>, <span class="va">Score</span> <span class="op">~</span> <span class="va">Phase</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="Values are mean differences in Score between the conditions of Phase within Id (the first condition minus the second). Each difference is tested with a paired *t* test, using the levels of Id observed in every condition. Confidence intervals are not adjusted for multiple comparisons. *d*~av~ divides the mean difference by the average of the two conditions' standard deviations [@lakensCalculatingReportingEffect2013]. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 16. CI = confidence interval." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-pairwise-paired</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Paired *t* Tests Comparing Scores in Each Pair of Phases"</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr 'apa_note(tbl_paired)'</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>tbl_paired</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-pairwise-paired</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Paired *t* Tests Comparing Scores in Each Pair of Phases"</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr 'apa_note(tbl_paired)'</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>tbl_paired</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <div id="tbl-pairwise-paired" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note="Values are mean differences in Score between the conditions of Phase within Id (the first condition minus the second). Each difference is tested with a paired *t* test, using the levels of Id observed in every condition. Confidence intervals are not adjusted for multiple comparisons. *d*~av~ divides the mean difference by the average of the two conditions' standard deviations [@lakensCalculatingReportingEffect2013]. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 16. CI = confidence interval." data-apa-note-written="64e99989">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pairwise-paired-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 6</p>
+<p>Table 7</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Paired <em>t</em> Tests Comparing Scores in Each Pair of Phases</p>
@@ -840,15 +923,15 @@
 </h3>
 <p>After a Friedman test, Wilcoxon signed-rank tests compare each pair of conditions. Each row shows the test statistic (<em>V</em>), its <em>p</em>-value, and the rank-biserial correlation for paired data.</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb15" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_signed_rank</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_pairwise.html">apa_pairwise</a></span><span class="op">(</span><span class="va">d_obk</span>, <span class="va">Score</span> <span class="op">~</span> <span class="va">Phase</span> <span class="op">|</span> <span class="va">id</span>, test <span class="op">=</span> <span class="st">"wilcoxon"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell FigureWithNote" data-apa-note="Each pair of conditions of Phase is compared on Score with a Wilcoxon signed-rank test, using the levels of Id observed in every condition. Confidence intervals for *r*~rb~ are not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 16. *r*~rb~ = rank-biserial correlation." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_signed_rank</span></span></code></pre></div>
-<div id="tbl-pairwise-signed-rank" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="Each pair of conditions of Phase is compared on Score with a Wilcoxon signed-rank test, using the levels of Id observed in every condition. Confidence intervals for *r*~rb~ are not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 16. *r*~rb~ = rank-biserial correlation." data-tbl-cap-location="top" data-apa-note-written="64e99989">
+<div id="tbl-pairwise-signed-rank" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa-note="Each pair of conditions of Phase is compared on Score with a Wilcoxon signed-rank test, using the levels of Id observed in every condition. Confidence intervals for *r*~rb~ are not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 16. *r*~rb~ = rank-biserial correlation." data-apa-note-written="64e99989">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pairwise-signed-rank-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 7</p>
+<p>Table 8</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Wilcoxon Signed-Rank Tests Comparing Scores in Each Pair of Phases</p>
@@ -903,21 +986,21 @@
 </h2>
 <p>Robust tests from the WRS2 package <span class="citation" data-cites="mairRobustStatisticalMethods2020">(<a href="#ref-mairRobustStatisticalMethods2020" role="doc-biblioref">Mair &amp; Wilcox, 2020</a>)</span> compare trimmed means, which are less affected by outliers and skewed distributions than means. A 20% trimmed mean (the default, <code>trim = 0.2</code>) is the mean of the middle 60% of the scores. After a robust one-way analysis of variance (<code>apa_htest(test = "t1way")</code>), <code>test = "yuen"</code> compares each pair of groups with Yuen’s <span class="citation" data-cites="yuenTwosampleTrimmedUnequal1974">(<a href="#ref-yuenTwosampleTrimmedUnequal1974" role="doc-biblioref">1974</a>)</span> <em>t</em> test, which does not assume equal variances:</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb17" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">tbl_yuen</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_pairwise.html">apa_pairwise</a></span><span class="op">(</span><span class="va">d_films</span>, <span class="va">`Negative Affect`</span> <span class="op">~</span> <span class="va">Film</span>, test <span class="op">=</span> <span class="st">"yuen"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="Values are differences between the 20% trimmed means of Negative Affect in the groups of Film (the first group minus the second). Each pair of groups is compared with Yuen's *t* test, without assuming equal variances [@yuenTwosampleTrimmedUnequal1974; @mairRobustStatisticalMethods2020]. Confidence intervals are simultaneous intervals from the studentized maximum modulus distribution. *d*~R~ is the robust standardized difference of @alginaAlternativeCohensStandardized2005: the difference in trimmed means divided by the pooled winsorized standard deviation, rescaled to estimate Cohen's *d* for normal data, with a percentile bootstrap confidence interval that is not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 330. CI = confidence interval; *d*~R~ = robust standardized difference." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-pairwise-yuen</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Yuen's *t* Tests Comparing Trimmed Means of Negative Affect After Each Pair of Films"</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr 'apa_note(tbl_yuen)'</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>tbl_yuen</span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-pairwise-yuen</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Yuen's *t* Tests Comparing Trimmed Means of Negative Affect After Each Pair of Films"</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr 'apa_note(tbl_yuen)'</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>tbl_yuen</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <div id="tbl-pairwise-yuen" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note="Values are differences between the 20% trimmed means of Negative Affect in the groups of Film (the first group minus the second). Each pair of groups is compared with Yuen's *t* test, without assuming equal variances [@yuenTwosampleTrimmedUnequal1974; @mairRobustStatisticalMethods2020]. Confidence intervals are simultaneous intervals from the studentized maximum modulus distribution. *d*~R~ is the robust standardized difference of @alginaAlternativeCohensStandardized2005: the difference in trimmed means divided by the pooled winsorized standard deviation, rescaled to estimate Cohen's *d* for normal data, with a percentile bootstrap confidence interval that is not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. *N* = 330. CI = confidence interval; *d*~R~ = robust standardized difference." data-apa-note-written="64e99989">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pairwise-yuen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 8</p>
+<p>Table 9</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Yuen’s <em>t</em> Tests Comparing Trimmed Means of Negative Affect After Each Pair of Films</p>
@@ -1020,16 +1103,16 @@
 <p>Unlike the intervals of the other tests, these confidence intervals are adjusted for multiple comparisons: they are the simultaneous intervals of <a href="https://rdrr.io/pkg/WRS2/man/t1way.html" class="external-link"><code>WRS2::lincon</code></a>, which hold for all six pairs at once. The effect size is the robust standardized difference <em>d</em><sub>R</sub> of <span class="citation" data-cites="alginaAlternativeCohensStandardized2005">Algina et al. (<a href="#ref-alginaAlternativeCohensStandardized2005" role="doc-biblioref">2005</a>)</span>, which divides the difference in trimmed means by the pooled winsorized standard deviation and rescales it so that, for normal data, it estimates Cohen’s <em>d</em>. Its interval comes from a bootstrap, so set a seed for reproducible values.</p>
 <p>For conditions measured on the same people, after a robust repeated-measures analysis of variance (<code>apa_htest(test = "rmanova")</code>), each difference is the trimmed mean of the people’s differences, tested as by <a href="https://rdrr.io/pkg/WRS2/man/rmanova.html" class="external-link"><code>WRS2::rmmcp</code></a>, with Bonferroni-adjusted confidence intervals:</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb19" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">tbl_yuen_paired</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_pairwise.html">apa_pairwise</a></span><span class="op">(</span><span class="va">d_obk</span>, <span class="va">Score</span> <span class="op">~</span> <span class="va">Phase</span> <span class="op">|</span> <span class="va">id</span>, test <span class="op">=</span> <span class="st">"yuen"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="Values are 20% trimmed means of the differences in Score between the conditions of Phase within Id (the first condition minus the second). Each difference is tested with a one-sample trimmed-mean *t* test [@mairRobustStatisticalMethods2020], using the levels of Id observed in every condition. Confidence intervals are Bonferroni-adjusted for the number of pairs. *d*~R~ is the robust standardized difference of @alginaAlternativeCohensStandardized2005: the trimmed mean of the differences divided by their winsorized standard deviation, rescaled to estimate Cohen's *d* for normal data, with a percentile bootstrap confidence interval that is not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. Some intervals of *d*~R~ are not shown because bootstrap samples whose winsorized differences did not vary gave infinite values (too few blocks for the trimming). *N* = 16. CI = confidence interval; *d*~R~ = robust standardized difference." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_yuen_paired</span></span></code></pre></div>
 <div id="tbl-pairwise-yuen-paired" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note="Values are 20% trimmed means of the differences in Score between the conditions of Phase within Id (the first condition minus the second). Each difference is tested with a one-sample trimmed-mean *t* test [@mairRobustStatisticalMethods2020], using the levels of Id observed in every condition. Confidence intervals are Bonferroni-adjusted for the number of pairs. *d*~R~ is the robust standardized difference of @alginaAlternativeCohensStandardized2005: the trimmed mean of the differences divided by their winsorized standard deviation, rescaled to estimate Cohen's *d* for normal data, with a percentile bootstrap confidence interval that is not adjusted for multiple comparisons. *p*-values are adjusted for multiple comparisons with Hochberg's method [@hochbergSharperBonferroniProcedure1988]. Some intervals of *d*~R~ are not shown because bootstrap samples whose winsorized differences did not vary gave infinite values (too few blocks for the trimming). *N* = 16. CI = confidence interval; *d*~R~ = robust standardized difference." data-apa-note-written="64e99989">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pairwise-yuen-paired-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 9</p>
+<p>Table 10</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Trimmed-Mean <em>t</em> Tests Comparing Scores in Each Pair of Phases</p>
@@ -1131,15 +1214,15 @@
 </table>
 <p>Holm’s method controls the familywise error rate whatever the dependence among the tests. Hochberg’s method is slightly more powerful, but it is proven to control the error rate only for tests that are independent or positively dependent, and pairwise comparisons that share a group can be negatively dependent (e.g., <em>A</em> − <em>B</em> and <em>B</em> − <em>C</em>). For a guarantee in every case, use <code>"holm"</code>. The note names the method and cites it.</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb21" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_holm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_pairwise.html">apa_pairwise</a></span><span class="op">(</span><span class="va">d_films</span>, <span class="va">`Positive Affect`</span> <span class="op">~</span> <span class="va">Film</span>, p_adjust <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="Values are differences between the means of Positive Affect in the groups of Film (the first group minus the second). Each pair of groups is compared with Welch's *t* test. Confidence intervals are not adjusted for multiple comparisons. Cohen's *d* uses the average of the two groups' variances. *p*-values are adjusted for multiple comparisons with Holm's method [@holmSimpleSequentiallyRejective1979]. *N* = 330. CI = confidence interval." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_holm</span></span></code></pre></div>
 <div id="tbl-pairwise-holm" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note="Values are differences between the means of Positive Affect in the groups of Film (the first group minus the second). Each pair of groups is compared with Welch's *t* test. Confidence intervals are not adjusted for multiple comparisons. Cohen's *d* uses the average of the two groups' variances. *p*-values are adjusted for multiple comparisons with Holm's method [@holmSimpleSequentiallyRejective1979]. *N* = 330. CI = confidence interval." data-apa-note-written="64e99989">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pairwise-holm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 10</p>
+<p>Table 11</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Welch’s <em>t</em> Tests Comparing Positive Affect After Each Pair of Films, With Holm’s Adjustment</p>
@@ -1254,6 +1337,9 @@
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
 <div id="ref-alginaAlternativeCohensStandardized2005" class="csl-entry" role="listitem">
 Algina, J., Keselman, H. J., &amp; Penfield, R. D. (2005). An alternative to <span>Cohen</span>’s standardized mean difference effect size: <span>A</span> robust parameter and confidence interval in the two independent groups case. <em>Psychological Methods</em>, <em>10</em>(3), 317–328. <a href="https://doi.org/10.1037/1082-989X.10.3.317" class="external-link">https://doi.org/10.1037/1082-989X.10.3.317</a>
+</div>
+<div id="ref-dunnMultipleComparisonsUsing1964" class="csl-entry" role="listitem">
+Dunn, O. J. (1964). Multiple comparisons using rank sums. <em>Technometrics</em>, <em>6</em>(3), 241–252. <a href="https://doi.org/10.1080/00401706.1964.10490181" class="external-link">https://doi.org/10.1080/00401706.1964.10490181</a>
 </div>
 <div id="ref-hochbergSharperBonferroniProcedure1988" class="csl-entry" role="listitem">
 Hochberg, Y. (1988). A sharper <span>Bonferroni</span> procedure for multiple tests of significance. <em>Biometrika</em>, <em>75</em>(4), 800–802. <a href="https://doi.org/10.1093/biomet/75.4.800" class="external-link">https://doi.org/10.1093/biomet/75.4.800</a>

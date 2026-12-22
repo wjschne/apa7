@@ -25,7 +25,7 @@ Tests](https://wjschne.github.io/apa7/articles/htest.md)):
 | Omnibus test in `apa_htest` | Comparisons in `apa_pairwise` | Default effect size |
 |----|----|----|
 | One-way analysis of variance (`test = "oneway"`) | Welch’s or Student’s *t* tests (`test = "t"`, the default) | Cohen’s *d* |
-| Kruskal–Wallis test (`test = "kruskal"`) | Wilcoxon rank-sum tests (`test = "wilcoxon"`) | Rank-biserial *r* |
+| Kruskal–Wallis test (`test = "kruskal"`) | Wilcoxon rank-sum tests (`test = "wilcoxon"`) or Dunn’s tests (`test = "dunn"`) | Rank-biserial *r* |
 | Friedman test (`test = "friedman"`) | Wilcoxon signed-rank tests (`test = "wilcoxon"`) | Rank-biserial *r* |
 | Repeated-measures analysis of variance (e.g., with [`apa_anova`](https://wjschne.github.io/apa7/articles/anova.md)) | Paired *t* tests (`test = "t"`) | *d*_(av) |
 | Robust analysis of variance (`test = "t1way"` or `"rmanova"`) | Yuen’s tests of trimmed means (`test = "yuen"`) | Robust *d*_(R) |
@@ -214,6 +214,52 @@ values mean that the first group tended to be higher. People felt far
 more negative after the sad film and the horror film than after the
 neutral film and the comedy.
 
+Dunn’s tests ([Dunn, 1964](#ref-dunnMultipleComparisonsUsing1964)) are
+the other common choice after a Kruskal–Wallis test. Wilcoxon tests rank
+each pair’s scores separately, but Dunn’s tests rank everyone’s scores
+together, once, as the Kruskal–Wallis test does, and compare each pair’s
+mean ranks with a *z* test. Positive *z* values mean that the first
+group has the higher mean rank.
+
+``` r
+
+tbl_dunn <- apa_pairwise(d_films, `Negative Affect` ~ Film, test = "dunn")
+```
+
+``` r
+
+tbl_dunn
+```
+
+| Film            | z    | p      | rrb | 95% CI for rrb |
+|-----------------|------|--------|-----|----------------|
+| Sad − Fear      | 3.81 | \<.001 | .40 | \[.24, .54\]   |
+| Sad − Neutral   | 7.74 | \<.001 | .68 | \[.57, .76\]   |
+| Sad − Humor     | 9.48 | \<.001 | .80 | \[.72, .85\]   |
+| Fear − Neutral  | 3.79 | \<.001 | .37 | \[.21, .51\]   |
+| Fear − Humor    | 5.51 | \<.001 | .52 | \[.38, .64\]   |
+| Neutral − Humor | 1.77 |  .08   | .18 | \[.00, .34\]   |
+
+Table 5
+
+Dunn’s Tests Comparing Negative Affect After Each Pair of Films
+
+*Note*. Each pair of groups of Film is compared on the mean ranks of
+Negative Affect with Dunn’s test ([Dunn,
+1964](#ref-dunnMultipleComparisonsUsing1964)), which ranks all the
+groups together, with the standard error corrected for ties. Positive
+*z* values mean that the first group has the higher mean rank. *r*_(rb)
+uses only the two groups’ observations, and its confidence intervals are
+not adjusted for multiple comparisons. *p*-values are adjusted for
+multiple comparisons with Hochberg’s method ([Hochberg,
+1988](#ref-hochbergSharperBonferroniProcedure1988)). *N* = 330.
+*r*_(rb) = rank-biserial correlation.
+
+Because the ranks come from all the groups, a pair’s *z* depends a
+little on the other groups, and the rank-biserial correlation, which
+uses only the two groups’ scores, need not match it exactly. Choose one
+kind of test before looking at the results, and report it.
+
 ### Several outcomes
 
 Several outcomes on the left side of the formula, joined with `+`, each
@@ -249,7 +295,7 @@ tbl_both
 |  Fear − Humor |  3.59 | 0.67 | \[ 2.27,  4.90\] |  0.86 | \[ 0.52,  1.18\] |  5.39 | 118.61 | \<.001 |
 |  Neutral − Humor |  1.11 | 0.55 | \[ 0.03,  2.19\] |  0.31 | \[ 0.01,  0.61\] |  2.03 | 150.35 |  .04  |
 
-Table 5
+Table 6
 
 Welch’s *t* Tests Comparing Mood After Each Pair of Films
 
@@ -316,7 +362,7 @@ tbl_paired
 | Pretest − Follow-up | −2.00 | 0.41 | \[−2.87, −1.13\] | −1.12 | \[−1.57, −0.67\] | −4.90 | \<.001 |
 | Posttest − Follow-up | −0.62 | 0.26 | \[−1.17, −0.08\] | −0.32 | \[−0.58, −0.06\] | −2.44 |  .03  |
 
-Table 6
+Table 7
 
 Paired *t* Tests Comparing Scores in Each Pair of Phases
 
@@ -363,7 +409,7 @@ tbl_signed_rank
 | Pretest − Follow-up  |  5.00 | .002 | −.94 | \[−.98, −.84\] |
 | Posttest − Follow-up | 23.50 | .02  | −.62 | \[−.86, −.16\] |
 
-Table 7
+Table 8
 
 Wilcoxon Signed-Rank Tests Comparing Scores in Each Pair of Phases
 
@@ -411,7 +457,7 @@ tbl_yuen
 | Fear − Humor | 3.69 | 0.62 | \[ 2.00, 5.37\] | 0.99 | \[ 0.58, 1.46\] |  5.91 | 70.44 | \<.001 |
 | Neutral − Humor | 0.83 | 0.47 | \[−0.42, 2.07\] | 0.29 | \[−0.01, 0.60\] |  1.77 | 94.19 |  .08  |
 
-Table 8
+Table 9
 
 Yuen’s *t* Tests Comparing Trimmed Means of Negative Affect After Each
 Pair of Films
@@ -466,7 +512,7 @@ tbl_yuen_paired
 | Pretest − Follow-up | −2.10 | 0.54 | \[−3.68, −0.52\] | −1.04 | \[−2.18, −0.55\] | −3.90 | .007 |
 | Posttest − Follow-up | −0.80 | 0.20 | \[−1.39, −0.21\] | −1.07 |  | −4.01 | .007 |
 
-Table 9
+Table 10
 
 Trimmed-Mean *t* Tests Comparing Scores in Each Pair of Phases
 
@@ -536,7 +582,7 @@ tbl_holm
 | Fear − Humor | −3.68 | 0.98 | \[−5.62, −1.74\] | −0.59 | \[−0.90, −0.27\] | −3.74 | 159.54 |  .001 |
 | Neutral − Humor | −3.00 | 0.98 | \[−4.94, −1.06\] | −0.47 | \[−0.78, −0.16\] | −3.06 | 166.99 |  .01  |
 
-Table 10
+Table 11
 
 Welch’s *t* Tests Comparing Positive Affect After Each Pair of Films,
 With Holm’s Adjustment
@@ -569,6 +615,10 @@ Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
 Cohen’s standardized mean difference effect size: A robust parameter and
 confidence interval in the two independent groups case. *Psychological
 Methods*, *10*(3), 317–328. <https://doi.org/10.1037/1082-989X.10.3.317>
+
+Dunn, O. J. (1964). Multiple comparisons using rank sums.
+*Technometrics*, *6*(3), 241–252.
+<https://doi.org/10.1080/00401706.1964.10490181>
 
 Hochberg, Y. (1988). A sharper Bonferroni procedure for multiple tests
 of significance. *Biometrika*, *75*(4), 800–802.

@@ -8,8 +8,9 @@ post hoc tests that follow an omnibus test of three or more groups in
 [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md):
 *t* tests after a one-way analysis of variance (`test = "oneway"`),
 Wilcoxon tests after a Kruskal–Wallis or Friedman test
-(`test = "kruskal"` or `"friedman"`), and Yuen's tests of trimmed means
-after a robust analysis of variance (`test = "t1way"` or `"rmanova"`).
+(`test = "kruskal"` or `"friedman"`), Dunn's tests after a
+Kruskal–Wallis test, and Yuen's tests of trimmed means after a robust
+analysis of variance (`test = "t1way"` or `"rmanova"`).
 
 ## Usage
 
@@ -17,7 +18,7 @@ after a robust analysis of variance (`test = "t1way"` or `"rmanova"`).
 apa_pairwise(
   data,
   formula,
-  test = c("t", "wilcoxon", "yuen"),
+  test = c("t", "wilcoxon", "yuen", "dunn"),
   effect_size = NULL,
   ci = 0.95,
   var_equal = FALSE,
@@ -63,6 +64,10 @@ apa_pairwise(
     [`WRS2::rmmcp()`](https://rdrr.io/pkg/WRS2/man/rmanova.html) for
     conditions in the same blocks (requires WRS2)
 
+  - `"dunn"`: Dunn's tests of the mean ranks of independent groups,
+    ranking all the groups together, as the Kruskal–Wallis test does
+    (Dunn, 1964)
+
 - effect_size:
 
   effect size of each pair, or `"none"`. `NULL` (default) gives the
@@ -74,7 +79,8 @@ apa_pairwise(
     `"g_rm"`, as in
     [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
 
-  - `"wilcoxon"`: `"rank_biserial"`, the rank-biserial correlation
+  - `"wilcoxon"` and `"dunn"`: `"rank_biserial"`, the rank-biserial
+    correlation
 
   - `"yuen"`: `"akp"`, the robust standardized difference *d*~R~ of
     Algina et al. (2005), with a percentile bootstrap confidence
@@ -155,6 +161,16 @@ effect sizes are not adjusted for multiple comparisons; only the
 the test statistic (*W* for independent groups, *V* for conditions in
 the same blocks), its *p*-value, and the rank-biserial correlation.
 
+Dunn's tests rank all the observations together, once, and compare the
+mean ranks of each pair of groups with a *z* test whose standard error
+is corrected for ties (Dunn, 1964). Unlike Wilcoxon rank-sum tests,
+which rank each pair's observations separately, they use the ranks on
+which the Kruskal–Wallis test is based. Each row shows *z* (positive
+when the first group has the higher mean rank), its *p*-value, and the
+rank-biserial correlation of the two groups. Dunn's tests compare
+independent groups only; for conditions in the same blocks, use
+`test = "wilcoxon"`.
+
 For Yuen's tests of independent groups, each difference is the first
 group's trimmed mean minus the second's, tested with Yuen's *t* test,
 which does not assume equal variances (Yuen, 1974). The confidence
@@ -202,6 +218,10 @@ confidence interval in the two independent groups case. *Psychological
 Methods, 10*(3), 317–328.
 [doi:10.1037/1082-989X.10.3.317](https://doi.org/10.1037/1082-989X.10.3.317)
 
+Dunn, O. J. (1964). Multiple comparisons using rank sums.
+*Technometrics, 6*(3), 241–252.
+[doi:10.1080/00401706.1964.10490181](https://doi.org/10.1080/00401706.1964.10490181)
+
 Hochberg, Y. (1988). A sharper Bonferroni procedure for multiple tests
 of significance. *Biometrika, 75*(4), 800–802.
 [doi:10.1093/biomet/75.4.800](https://doi.org/10.1093/biomet/75.4.800)
@@ -227,6 +247,10 @@ if (requireNamespace("WRS2", quietly = TRUE) && requireNamespace("effectsize", q
 
   # Kruskal-Wallis test, then Wilcoxon rank-sum tests
   apa_pairwise(d_tooth, len ~ dose, test = "wilcoxon", p_adjust = "holm")
+
+  # Kruskal-Wallis test, then Dunn's tests
+  apa_htest(d_tooth, len ~ dose, test = "kruskal")
+  apa_pairwise(d_tooth, len ~ dose, test = "dunn")
 
   # Robust one-way analysis of variance, then Yuen's tests
   set.seed(1)
