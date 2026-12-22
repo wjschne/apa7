@@ -100,7 +100,7 @@ apa_means(fit, by = Authoritarianism) |>
 | Low | 13.15 | 1.25 | \[10.61, 15.69\] |
 | Medium | 10.76 | 1.34 | \[ 8.06, 13.47\] |
 | High | 12.24 | 1.18 | \[ 9.84, 14.64\] |
-| Note. Values are estimated marginal means of Conformity. Estimates are averaged over the levels of Partner Status. M = estimated marginal mean; CI = confidence interval. |  |  |  |
+| Note. Values are estimated marginal means of Conformity. Estimates are averaged over the levels of Partner Status. N = 45. M = estimated marginal mean; CI = confidence interval. |  |  |  |
 
 Table 2
 
@@ -125,12 +125,12 @@ apa_means(fit, by = c(`Partner Status`, Authoritarianism)) |>
 | Partner Status: Low |  |  |  |
 |  Low |  8.90 | 1.45 | \[ 5.97, 11.83\] |
 |  Medium |  7.25 | 2.29 | \[ 2.62, 11.88\] |
-|  High | 12.63 | 1.62 | \[ 9.35, 15.90\] |
+|  High | 12.62 | 1.62 | \[ 9.35, 15.90\] |
 | Partner Status: High |  |  |  |
 |  Low | 17.40 | 2.05 | \[13.26, 21.54\] |
 |  Medium | 14.27 | 1.38 | \[11.48, 17.07\] |
 |  High | 11.86 | 1.73 | \[ 8.36, 15.36\] |
-| Note. Values are estimated marginal means of Conformity. M = estimated marginal mean; CI = confidence interval. |  |  |  |
+| Note. Values are estimated marginal means of Conformity. N = 45. M = estimated marginal mean; CI = confidence interval. |  |  |  |
 
 Table 3
 
@@ -155,7 +155,7 @@ apa_contrasts(fit,
 | Medium − Low | −2.39 | 1.83 | \[−6.10, 1.32\] | −0.52 | \[−1.34, 0.30\] | −1.30 | .60 |
 | High − Low | −0.91 | 1.73 | \[−4.40, 2.58\] | −0.20 | \[−0.96, 0.56\] | −0.53 | .83 |
 | High − Medium |  1.48 | 1.79 | \[−2.13, 5.09\] |  0.32 | \[−0.47, 1.12\] |  0.83 | .83 |
-| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). Estimates are averaged over the levels of Partner Status. d = difference divided by the residual standard deviation of the model (4.58); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. CI = confidence interval. |  |  |  |  |  |  |  |
+| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). Estimates are averaged over the levels of Partner Status. d = difference divided by the residual standard deviation of the model (4.58); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. N = 45. CI = confidence interval. |  |  |  |  |  |  |  |
 
 Table 4
 
@@ -190,7 +190,7 @@ apa_contrasts(fit,
 |  Medium − Low | −3.13 | 2.47 | \[ −8.12,  1.87\] | −0.68 | \[−1.79, 0.42\] | −1.27 | .64 |
 |  High − Low | −5.54 | 2.68 | \[−10.97, −0.12\] | −1.21 | \[−2.43, 0.01\] | −2.07 | .27 |
 |  High − Medium | −2.42 | 2.21 | \[ −6.89,  2.06\] | −0.53 | \[−1.51, 0.46\] | −1.09 | .64 |
-| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). d = difference divided by the residual standard deviation of the model (4.58); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. CI = confidence interval. |  |  |  |  |  |  |  |
+| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). d = difference divided by the residual standard deviation of the model (4.58); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. N = 45. CI = confidence interval. |  |  |  |  |  |  |  |
 
 Table 5
 
@@ -323,7 +323,7 @@ apa_slopes(fit_mod, trend = `Negative Emotions`) |>
 | Predictor | Slope | SE | 95% CI | t(811) | p |
 |----|----|----|----|----|----|
 | Negative Emotions | 0.50 | 0.03 | \[0.45, 0.55\] | 19.81 | \<.001 |
-| Note. The estimate is the average slope of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions). CI = confidence interval. |  |  |  |  |  |
+| Note. The estimate is the average slope of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions). N = 815. CI = confidence interval. |  |  |  |  |  |
 
 Table 8
 
@@ -345,7 +345,7 @@ apa_slopes(fit_mod,
 | 30 | 0.36 | 0.04 | \[0.28, 0.44\] |  8.63 | \<.001 |
 | 50 | 0.50 | 0.03 | \[0.45, 0.55\] | 19.99 | \<.001 |
 | 70 | 0.65 | 0.04 | \[0.57, 0.72\] | 16.41 | \<.001 |
-| Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). CI = confidence interval. |  |  |  |  |  |
+| Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). N = 815. CI = confidence interval. |  |  |  |  |  |
 
 Table 9
 
@@ -396,7 +396,7 @@ apa_slopes(fit_volunteer, trend = Extraversion, by = Neuroticism) |>
 | −1SD (6.57) | 0.03 | 0.01 | \[0.02, 0.04\] | 5.25 | \<.001 |
 | M (11.47) | 0.02 | 0.00 | \[0.01, 0.02\] | 4.83 | \<.001 |
 | +1SD (16.37) | 0.01 | 0.00 | \[0.00, 0.02\] | 1.47 |  .14  |
-| Note. Values are simple slopes of Extraversion (the expected change in Volunteered for a one-unit increase in Extraversion) at each value of Neuroticism. Slopes are on the response scale (back-transformed from the logit scale). Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Extraversion (on the logit scale) is significant (p ≤ .05) when Neuroticism is from 0 to 15.59 (observed range: 0 to 24). CI = confidence interval. |  |  |  |  |  |
+| Note. Values are simple slopes of Extraversion (the expected change in Volunteered for a one-unit increase in Extraversion) at each value of Neuroticism. Slopes are on the response scale (back-transformed from the logit scale). Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Extraversion (on the logit scale) is significant (p ≤ .05) when Neuroticism is from 0 to 15.59 (observed range: 0 to 24). N = 1,421. CI = confidence interval. |  |  |  |  |  |
 
 Table 10
 
@@ -430,7 +430,7 @@ apa_slopes(fit_mod, trend = `Negative Emotions`, by = Age) |>
 | −1SD (33.20) | 0.38 | 0.04 | \[0.31, 0.46\] | 10.13 | \<.001 |
 | M (49.54) | 0.50 | 0.03 | \[0.45, 0.55\] | 19.81 | \<.001 |
 | +1SD (65.87) | 0.62 | 0.03 | \[0.55, 0.69\] | 17.85 | \<.001 |
-| Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). CI = confidence interval. |  |  |  |  |  |
+| Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). N = 815. CI = confidence interval. |  |  |  |  |  |
 
 Table 11
 
@@ -454,7 +454,7 @@ apa_slopes(fit_mod, trend = `Negative Emotions`,
 | Mdn (51) | 0.51 | 0.03 | \[0.46, 0.56\] | 20.31 | \<.001 |
 | Q3 (63) | 0.60 | 0.03 | \[0.53, 0.66\] | 18.87 | \<.001 |
 | Max (87) | 0.77 | 0.06 | \[0.64, 0.89\] | 12.25 | \<.001 |
-| Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). CI = confidence interval; Q1 = first quartile (lower hinge); Q3 = third quartile (upper hinge). |  |  |  |  |  |
+| Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). N = 815. CI = confidence interval; Q1 = first quartile (lower hinge); Q3 = third quartile (upper hinge). |  |  |  |  |  |
 
 Table 12
 
@@ -502,7 +502,7 @@ apa_contrasts(fit_protest, contrast = Protest, by = Sexism) |>
 |  Individual − None |  1.19 | 0.31 | \[ 0.58, 1.80\] |  1.19 | \[ 0.57, 1.82\] |  3.88 | \<.001 |
 |  Collective − None |  1.10 | 0.32 | \[ 0.47, 1.73\] |  1.10 | \[ 0.46, 1.75\] |  3.47 | \<.001 |
 |  Collective − Individual | −0.09 | 0.30 | \[−0.68, 0.50\] | −0.09 | \[−0.68, 0.50\] | −0.30 |  .76  |
-| Note. Values are differences between estimated marginal means of Liking (the first level minus the second). d = difference divided by the residual standard deviation of the model (1.00); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are not adjusted for multiple comparisons. CI = confidence interval. |  |  |  |  |  |  |  |
+| Note. Values are differences between estimated marginal means of Liking (the first level minus the second). d = difference divided by the residual standard deviation of the model (1.00); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are not adjusted for multiple comparisons. N = 129. CI = confidence interval. |  |  |  |  |  |  |  |
 
 Table 13
 
@@ -556,7 +556,7 @@ apa_means(fit_logistic, by = Treatment) |>
 | Control | .41 | \[.24, .61\] |
 | Cognitive behavioral | .62 | \[.44, .78\] |
 | Family | .77 | \[.52, .91\] |
-| Note. Values are estimated probabilities of Weight Gain. Baseline is held at its mean (82.41). Estimates are on the response scale (back-transformed from the logit scale). CI = confidence interval. |  |  |
+| Note. Values are estimated probabilities of Weight Gain. Baseline is held at its mean (82.41). Estimates are on the response scale (back-transformed from the logit scale). N = 72. CI = confidence interval. |  |  |
 
 Table 14
 
@@ -573,7 +573,7 @@ apa_contrasts(fit_logistic, contrast = Treatment, p_adjust = "holm") |>
 | Cognitive behavioral − Control | .21 | .13 | \[−.05, .47\] | 1.57 | .23 |
 | Family − Control | .36 | .14 | \[ .08, .64\] | 2.52 | .04 |
 | Family − Cognitive behavioral | .15 | .14 | \[−.12, .41\] | 1.09 | .28 |
-| Note. Values are differences between estimated probabilities of Weight Gain (the first level minus the second). Baseline is held at its mean (82.41). Differences are on the response scale (back-transformed from the logit scale). p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. CI = confidence interval. |  |  |  |  |  |
+| Note. Values are differences between estimated probabilities of Weight Gain (the first level minus the second). Baseline is held at its mean (82.41). Differences are on the response scale (back-transformed from the logit scale). p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. N = 72. CI = confidence interval. |  |  |  |  |  |
 
 Table 15
 
@@ -596,7 +596,7 @@ apa_contrasts(fit_logistic,
 | Cognitive behavioral − Control | 0.85 | 0.56 | \[−0.24, 1.95\] | 1.53 | .25 |
 | Family − Control | 1.56 | 0.71 | \[ 0.18, 2.95\] | 2.21 | .08 |
 | Family − Cognitive behavioral | 0.71 | 0.69 | \[−0.64, 2.07\] | 1.03 | .30 |
-| Note. Values are differences between estimated marginal means of Weight Gain (the first level minus the second). Baseline is held at its mean (82.41). Differences are on the logit scale. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. CI = confidence interval. |  |  |  |  |  |
+| Note. Values are differences between estimated marginal means of Weight Gain (the first level minus the second). Baseline is held at its mean (82.41). Differences are on the logit scale. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. N = 72. CI = confidence interval. |  |  |  |  |  |
 
 Table 16
 

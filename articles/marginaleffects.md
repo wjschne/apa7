@@ -75,7 +75,7 @@ avg_slopes(fit_volunteer) |>
 | Extraversion | 0.02 | 0.00 | \[0.01, 0.02\] | 4.79 | \<.001 |
 | Gender (Women − Men) | 0.06 | 0.03 | \[0.00, 0.11\] | 2.12 |  .03  |
 | Neuroticism | 0.00 | 0.00 | \[0.00, 0.01\] | 0.56 |  .58  |
-| Note. Values are average slopes (the rate of change in the predicted probability of Volunteered per unit of the predictor) and, for comparisons in parentheses, average differences in the predicted probability of Volunteered (the first value minus the second). Estimates were computed for each case and then averaged over the 1421 observations in the sample. CI = confidence interval. |  |  |  |  |  |
+| Note. Values are average slopes (the rate of change in the predicted probability of Volunteered per unit of the predictor) and, for comparisons in parentheses, average differences in the predicted probability of Volunteered (the first value minus the second). Estimates were computed for each case and then averaged over the 1,421 observations in the sample. CI = confidence interval. |  |  |  |  |  |
 
 Table 1
 
@@ -108,7 +108,7 @@ avg_comparisons(
 | Extraversion (+1) | 1.04 | \[1.02, 1.05\] | \<.001 |
 | Gender (Women / Men) | 1.14 | \[1.01, 1.30\] |  .04  |
 | Neuroticism (+1) | 1.00 | \[0.99, 1.02\] |  .57  |
-| Note. Values are ratios of average predicted probabilities of Volunteered. +1 = 1-unit increase in the predictor. Predictions were computed for each case and then averaged over the 1421 observations in the sample, before the ratios were computed. Ratios and their confidence intervals are back-transformed from the log scale, on which the tests were done. p-values are not adjusted for multiple comparisons. RR = risk ratio; CI = confidence interval. |  |  |  |
+| Note. Values are ratios of average predicted probabilities of Volunteered. +1 = 1-unit increase in the predictor. Predictions were computed for each case and then averaged over the 1,421 observations in the sample, before the ratios were computed. Ratios and their confidence intervals are back-transformed from the log scale, on which the tests were done. p-values are not adjusted for multiple comparisons. RR = risk ratio; CI = confidence interval. |  |  |  |
 
 Table 2
 
@@ -146,7 +146,7 @@ avg_comparisons(fit_volunteer, type = "link", transform = "exp") |>
 | Extraversion (+1) | 1.07 | \[1.04, 1.10\] | \<.001 |
 | Gender (Women / Men) | 1.27 | \[1.02, 1.57\] |  .03  |
 | Neuroticism (+1) | 1.01 | \[0.98, 1.03\] |  .58  |
-| Note. Values are odds ratios for Volunteered, computed from average differences in the logit. +1 = 1-unit increase in the predictor. Differences were computed for each case and then averaged over the 1421 observations in the sample, before they were exponentiated. Ratios and their confidence intervals are back-transformed from the log scale, on which the tests were done. p-values are not adjusted for multiple comparisons. OR = odds ratio; CI = confidence interval. |  |  |  |
+| Note. Values are odds ratios for Volunteered, computed from average differences in the logit. +1 = 1-unit increase in the predictor. Differences were computed for each case and then averaged over the 1,421 observations in the sample, before they were exponentiated. Ratios and their confidence intervals are back-transformed from the log scale, on which the tests were done. p-values are not adjusted for multiple comparisons. OR = odds ratio; CI = confidence interval. |  |  |  |
 
 Table 3
 
@@ -285,7 +285,7 @@ avg_predictions(fit_poverty, variables = "Country") |>
 |  Norway | .11 | .01 | \[.10, .13\] |
 |  Sweden | .09 | .01 | \[.08, .10\] |
 |  USA | .24 | .01 | \[.22, .26\] |
-| Note. Values are average predicted probabilities of each category of Opinion. Each case was given each value of Country, and predictions were averaged over the 5381 observations in the sample. CI = confidence interval. |  |  |  |
+| Note. Values are average predicted probabilities of each category of Opinion. Each case was given each value of Country, and predictions were averaged over the 5,381 observations in the sample. CI = confidence interval. |  |  |  |
 
 Table 6
 
@@ -312,7 +312,7 @@ avg_slopes(fit_poverty, variables = "Decades") |>
 | Too Little | −0.03 | 0.00 | \[−0.03, −0.02\] | −7.60 | \<.001 |
 | About Right |  0.01 | 0.00 | \[ 0.01,  0.02\] |  7.49 | \<.001 |
 | Too Much |  0.01 | 0.00 | \[ 0.01,  0.02\] |  7.40 | \<.001 |
-| Note. Values are average slopes of Age in Decades (the rate of change in the predicted probability of each category of Opinion per unit of Age in Decades). Estimates were computed for each case and then averaged over the 5381 observations in the sample. CI = confidence interval. |  |  |  |  |  |
+| Note. Values are average slopes of Age in Decades (the rate of change in the predicted probability of each category of Opinion per unit of Age in Decades). Estimates were computed for each case and then averaged over the 5,381 observations in the sample. CI = confidence interval. |  |  |  |  |  |
 
 Table 7
 

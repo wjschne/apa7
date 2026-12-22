@@ -65,8 +65,8 @@
   [`summary()`](https://rdrr.io/r/base/summary.html),
   [`anova()`](https://rdrr.io/r/stats/anova.html), and
   [`AIC()`](https://rdrr.io/r/stats/AIC.html). Models with a fixed
-  dispersion and a 0/1 outcome, and Poisson models, were not affected.
-  Before:
+  dispersion (e.g., logistic and Poisson regression) were affected only
+  if the outcome was computed in the formula. Before:
 
   - With an estimated dispersion (Gamma, inverse Gaussian, Gaussian, and
     quasi families),
@@ -77,6 +77,13 @@
   - The *F* tests that compare such models (except Gaussian ones) used
     another estimate of the dispersion (e.g., *F* = 3.82 instead of
     3.39), and those of quasi-binomial models were left out.
+  - Models whose outcome is computed in the formula (e.g.,
+    `status == 2 ~ age`, `factor(status) ~ age`, or `I(k + 1) ~ age`)
+    could have an infinite or wrong *AIC* and *BIC*, and a wrong
+    likelihood ratio test or none. *AIC* and *BIC* of GAMs
+    ([`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html)) with such
+    outcomes were wrong in the same way, and so was the *R*² of Gaussian
+    and inverse Gaussian GLMs.
   - Binomial models of counts with the failures computed from a number,
     such as `cbind(k, 8 - k)`, had an infinite or wrong *AIC* and *BIC*
     and no likelihood ratio test.
@@ -240,6 +247,13 @@
   to zero (e.g., R’s default contrasts), because effects that are part
   of an interaction with them are then not tested as averages over their
   levels.
+
+- The first model of a list of
+  [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) or
+  [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) models in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  is tested when the outcome is computed in the formula (e.g.,
+  `status == 2`). Before, it had no test.
 
 ### New table functions
 
@@ -510,25 +524,20 @@
   models, without the warning they got before, and with the Log(scale)
   row they lacked.
 
-### Robust tests in `apa_htest()`
-
-- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
-  runs robust tests of trimmed means from the WRS2 package (Mair &
-  Wilcox, 2020): `test = "yuen"` for Yuen’s *t* test of two groups
-  (`y ~ group`) or of two paired variables (`Pair(y1, y2) ~ 1`),
-  `test = "t1way"` for a robust one-way analysis of variance, and
-  `test = "rmanova"` for a robust repeated-measures analysis of variance
-  (`y ~ condition | id`, as for Friedman tests). The new `trim` argument
-  (default .2) sets the trimming of the tests and of the trimmed means
-  the table shows (*M*_(t)). The effect size is the explanatory measure
-  *ξ* (Wilcox & Tian, 2011), with a bootstrap confidence interval except
-  for paired variables, or, for two groups, `effect_size = "akp"`: the
-  robust standardized difference *d*_(R) of Algina et al. (2005). Yuen’s
-  *t* has the sign of the difference in trimmed means, which WRS2 does
-  not print. These tests stack with the other kinds (e.g.,
-  `list(t1way = y ~ group, oneway = y ~ group)`). WRS2 joins Suggests.
-
 ### Table notes and citations
+
+- Notes of
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  give the sample size (e.g., “*N* = 45.”), with the number of clusters
+  for mixed models. emmeans output does not include the model, so its
+  notes give no *N*.
+
+- Notes of robust GLMs
+  ([`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html))
+  write out the names of links (e.g., “square root” instead of “sqrt”).
 
 - The sample-size sentence of
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
@@ -548,6 +557,22 @@
   Before, it gave an error.
 
 ### Other improvements and bug fixes
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  runs robust tests of trimmed means from the WRS2 package (Mair &
+  Wilcox, 2020): `test = "yuen"` for Yuen’s *t* test of two groups
+  (`y ~ group`) or of two paired variables (`Pair(y1, y2) ~ 1`),
+  `test = "t1way"` for a robust one-way analysis of variance, and
+  `test = "rmanova"` for a robust repeated-measures analysis of variance
+  (`y ~ condition | id`, as for Friedman tests). The new `trim` argument
+  (default .2) sets the trimming of the tests and of the trimmed means
+  the table shows (*M*_(t)). The effect size is the explanatory measure
+  *ξ* (Wilcox & Tian, 2011), with a bootstrap confidence interval except
+  for paired variables, or, for two groups, `effect_size = "akp"`: the
+  robust standardized difference *d*_(R) of Algina et al. (2005). Yuen’s
+  *t* has the sign of the difference in trimmed means, which WRS2 does
+  not print. These tests stack with the other kinds (e.g.,
+  `list(t1way = y ~ group, oneway = y ~ group)`). WRS2 joins Suggests.
 
 - [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   and

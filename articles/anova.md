@@ -162,7 +162,7 @@ apa_contrasts(fit_recall,
 | First − Standard | 6.30 | 2.47 | \[ 1.23, 11.37\] | 2.55 |  .04 |
 | Mixed In − Standard | 6.30 | 2.47 | \[ 1.23, 11.37\] | 2.55 |  .04 |
 | Mixed In − Recalled Words First | 0.00 | 2.47 | \[−5.07,  5.07\] | 0.00 | \>.99 |
-| Note. Values are differences between estimated marginal means of Words Recalled (the first level minus the second). p-values are adjusted for multiple comparisons with Tukey’s method ([Kramer,](#ref-kramerExtensionMultipleRange1956)[ ](#ref-kramerExtensionMultipleRange1956)[1956](#ref-kramerExtensionMultipleRange1956); [Tukey,](#ref-tukeyProblemMultipleComparisons1994)[ ](#ref-tukeyProblemMultipleComparisons1994)[1953/1994](#ref-tukeyProblemMultipleComparisons1994)). Confidence intervals are not adjusted. CI = confidence interval. |  |  |  |  |  |
+| Note. Values are differences between estimated marginal means of Words Recalled (the first level minus the second). p-values are adjusted for multiple comparisons with Tukey’s method ([Kramer,](#ref-kramerExtensionMultipleRange1956)[ ](#ref-kramerExtensionMultipleRange1956)[1956](#ref-kramerExtensionMultipleRange1956); [Tukey,](#ref-tukeyProblemMultipleComparisons1994)[ ](#ref-tukeyProblemMultipleComparisons1994)[1953/1994](#ref-tukeyProblemMultipleComparisons1994)). Confidence intervals are not adjusted. N = 30. CI = confidence interval. |  |  |  |  |  |
 
 Table 3
 
@@ -553,7 +553,7 @@ apa_contrasts(fit_moore, contrast = `Partner Status`, by = Authoritarianism, eff
 |  High − Low |  7.02 | 2.67 | \[ 1.61, 12.43\] |  2.63 | .01  |
 | Authoritarianism: High |  |  |  |  |  |
 |  High − Low | −0.77 | 2.37 | \[−5.56,  4.03\] | −0.32 | .75  |
-| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). p-values are not adjusted for multiple comparisons. CI = confidence interval. |  |  |  |  |  |
+| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). p-values are not adjusted for multiple comparisons. N = 45. CI = confidence interval. |  |  |  |  |  |
 
 Table 13
 
