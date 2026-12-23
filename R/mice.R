@@ -14,14 +14,35 @@
 #' [apa_note()] gives the number of imputed data sets, the pooling rules, and
 #' *N*. A pooled object (`mipo`, from `mice::pool()`) gives the same table,
 #' but its note cannot name the link of `glm` analyses, so exponentiated
-#' coefficients are added only with `exponentiate = TRUE`. Only `lm` and
-#' `glm` analyses are supported. Lists of `mira` objects are compared with
-#' pooled Wald *F* tests of the terms each model adds to the previous one
-#' (`mice::D1()`; Li et al., 1991). The test of one
+#' coefficients are added only with `exponentiate = TRUE`. Lists of `mira`
+#' objects are compared with pooled Wald *F* tests of the terms each model
+#' adds to the previous one (`mice::D1()`; Li et al., 1991). The test of one
 #' coefficient is the square of its *t* test, with the same *df* and *p*.
 #' Tests of several coefficients are left out, with a warning, when there are
 #' too few imputations for them (when the number of coefficients times the
 #' number of imputations minus 1 is not more than 4).
+#'
+#' Mixed models fit to each imputed data set (`with(imp, lme4::lmer(...))` or
+#' `with(imp, lme4::glmer(...))`) have the layout of other mixed models, with
+#' the same `random`, `effect_headings`, and `random_scale` arguments. Models
+#' fit to data imputed by other packages (e.g., pan, jomo, or mitml) can be
+#' converted with `mice::as.mira()`. For `lmer` models, Rubin's rules start
+#' from the Kenward-Roger standard errors and degrees of freedom of each data
+#' set (`ci_method = "kenward"`, which requires the pbkrtest package), so that
+#' tests take the number of clusters into account. `"satterthwaite"` (which
+#' requires lmerTest) is faster with large data sets, and `"mice"` gives the
+#' results of `mice::pool()`, whose degrees of freedom are based on the number
+#' of observations and can be much too large for tests of cluster-level
+#' predictors and random slopes. The pooled *df* are a little smaller than
+#' those of an ordinary `lmer` table even when no data are missing. `glmer`
+#' models have large-sample tests. Variances and covariances of the random
+#' effects are averaged across the data sets, and standard deviations and correlations are
+#' computed from the averages. In lists, the added fixed effects are tested
+#' with the same standard errors as the coefficients. The denominator *df* of
+#' a test of several combine those of Li et al. (1991) with the smallest *df*
+#' that the coefficients would have without missing data. Models whose random
+#' effects differ are not tested. Pooled objects (`mipo`) of `lmer` models
+#' show only the fixed effects, with the *df* of `mice::pool()`.
 #' @references
 #' Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
 #' multiple imputation. *Biometrika, 86*(4), 948--955.
@@ -67,13 +88,37 @@ apa_parameters.mira <- function(
   t_with_df = TRUE,
   exponentiate = NULL,
   ci = 0.95,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
+  ci_method = NULL,
   ...,
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "mira")
   rlang::check_installed("mice", reason = "for tables of pooled models after multiple imputation.")
+  random_scale <- match.arg(random_scale)
   first <- mice_first_analysis(fit)
+  fit <- set_mice_ci_method(fit, ci_method)
+  if ("Std_Coefficient" %in% predictor_parameters) {
+    stop_mice_standardized()
+  }
+  if (is_mice_mixed(fit)) {
+    return(mice_mixed_table(
+      fit,
+      predictor_parameters = predictor_parameters,
+      starred = starred,
+      bolded = bolded,
+      column_formats = column_formats,
+      t_with_df = t_with_df,
+      exponentiate = exponentiate,
+      ci = ci,
+      random = random,
+      effect_headings = effect_headings,
+      random_scale = random_scale
+    ))
+  }
   link <- stats::family(first)$link
   if (is.null(exponentiate)) {
     exponentiate <- link %in% c("logit", "log")
@@ -142,7 +187,10 @@ apa_parameters.mipo <- function(
 #' `mice::pool.r.squared()` (Harel, 2009), which pools only `lm` analyses.
 #' mice pools no fit statistics for `glm` analyses, so they give an error;
 #' compare nested models with [apa_performance_comparison()] instead, which
-#' tests them with pooled Wald tests (`mice::D1()`).
+#' tests them with pooled Wald tests (`mice::D1()`). For mixed models
+#' (`lme4::lmer()` and `lme4::glmer()` analyses), the marginal *R*^2^,
+#' conditional *R*^2^, and ICC are averaged across the data sets. One that
+#' cannot be computed in every data set is left out, with a warning.
 #' @references
 #' Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
 #' incomplete data sets using multiple imputation. *Journal of Applied
@@ -151,7 +199,7 @@ apa_parameters.mipo <- function(
 #' @rdname apa_performance
 apa_performance.mira <- function(
   fit,
-  metrics = c("R2", "R2_adjusted"),
+  metrics = NULL,
   column_formats = NULL,
   labels = NULL
 ) {
@@ -159,6 +207,18 @@ apa_performance.mira <- function(
   check_model_class(fit, "apa_performance", "mira")
   rlang::check_installed("mice", reason = "for the fit of pooled models after multiple imputation.")
   first <- mice_first_analysis(fit)
+  if (is_mice_mixed(fit)) {
+    column_formats <- column_formats %||% the$column_formats
+    names(metrics) <- NULL
+    if (is.null(metrics) || any(metrics == "all")) {
+      metrics <- c("R2_marginal", "R2_conditional", "ICC")
+    }
+    d <- mice_mixed_performance(fit, warn = TRUE)
+    return(
+      format_performance(d, metrics, column_formats) |>
+        add_fit_text(fit, d, column_formats)
+    )
+  }
   if (inherits(first, "glm")) {
     cli::cli_abort(c(
       "mice pools no fit statistics for {.cls glm} analyses.",
@@ -169,7 +229,7 @@ apa_performance.mira <- function(
     column_formats <- the$column_formats
   }
   names(metrics) <- NULL
-  if (any(metrics == "all")) {
+  if (is.null(metrics) || any(metrics == "all")) {
     metrics <- c("R2", "R2_adjusted")
   }
   column_formats <- mice_r2_formats(column_formats)
@@ -179,6 +239,18 @@ apa_performance.mira <- function(
 }
 
 # Pooled coefficients ----
+
+#' @keywords internal
+#' @noRd
+stop_mice_standardized <- function(call = rlang::caller_env()) {
+  cli::cli_abort(
+    c(
+      "Standardized coefficients ({.val Std_Coefficient}) are not available for pooled models.",
+      i = "{.pkg parameters} does not pool coefficients standardized within each imputed data set."
+    ),
+    call = call
+  )
+}
 
 #' The table of pooled coefficients of a mira or mipo object
 #' @param pooled the mipo object
@@ -206,13 +278,7 @@ mice_parameters_table <- function(
   }
   names(predictor_parameters) <- NULL
   if ("Std_Coefficient" %in% predictor_parameters) {
-    cli::cli_abort(
-      c(
-        "Standardized coefficients ({.val Std_Coefficient}) are not available for pooled models.",
-        i = "{.pkg parameters} does not pool coefficients standardized within each imputed data set."
-      ),
-      call = rlang::caller_env()
-    )
+    stop_mice_standardized(call = rlang::caller_env())
   }
   d_b <- mice_pooled_estimates(pooled, ci = ci)
   text <- list(kind = "coefficients", names = d_b$Parameter)
@@ -271,18 +337,18 @@ mice_pooled_estimates <- function(pooled, ci = 0.95) {
 }
 
 #' The first analysis of a mira object, after checking that every analysis
-#' is an lm or glm model
+#' is an lm, glm, or lme4 model
 #' @keywords internal
 #' @noRd
 mice_first_analysis <- function(fit, call = rlang::caller_env()) {
   analyses <- fit$analyses
   supported <- length(analyses) > 0 &&
-    all(purrr::map_lgl(analyses, \(m) class(m)[1] %in% c("lm", "glm")))
+    all(purrr::map_lgl(analyses, \(m) class(m)[1] %in% c("lm", "glm", "lmerMod", "lmerModLmerTest", "glmerMod")))
   if (!supported) {
     cls <- if (length(analyses) > 0) class(analyses[[1]])[1] else "none"
     cli::cli_abort(
       c(
-        "apa7 has tables of pooled models only for {.cls lm} and {.cls glm} analyses, not {.cls {cls}}.",
+        "apa7 has tables of pooled models only for {.fn lm}, {.fn glm}, {.fn lme4::lmer}, and {.fn lme4::glmer} analyses, not {.cls {cls}}.",
         i = "For a basic table without an apa7 note: {.code parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable()}",
         i = "To ask for support, open an issue at {.url https://github.com/wjschne/apa7/issues}."
       ),
@@ -307,6 +373,9 @@ mice_lm_analyses <- function(models) {
 #' @keywords internal
 #' @noRd
 mice_performance <- function(fit) {
+  if (is_mice_mixed(fit)) {
+    return(mice_mixed_performance(fit))
+  }
   if (!mice_lm_analyses(list(fit))) {
     return(tibble::tibble(R2 = NA_real_, R2_adjusted = NA_real_))
   }
@@ -375,6 +444,9 @@ mice_wald_tests <- function(models) {
 #' @keywords internal
 #' @noRd
 mice_d1 <- function(fit1, fit0) {
+  if (is_mice_mixed(fit1) && is_mice_mixed(fit0)) {
+    return(mice_mixed_test(fit1, fit0))
+  }
   test <- mice::D1(fit1, fit0)$result
   terms <- \(fit) names(stats::coef(fit$analyses[[1]]))
   added <- setdiff(terms(fit1), terms(fit0))
@@ -418,6 +490,9 @@ warn_few_imputations <- function(df, models, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 mice_null_test <- function(fit) {
+  if (is_mice_mixed(fit)) {
+    return(mice_mixed_null_test(fit))
+  }
   null_fit <- fit
   null_fit$analyses <- purrr::map(fit$analyses, \(m) {
     tryCatch(
@@ -435,9 +510,11 @@ mice_null_test <- function(fit) {
 #' @param pooled mipo object
 #' @param first the first analysis of a mira object (NULL for a mipo object)
 #' @param imputed whether the data are known to have been imputed with mice
+#' @param in_mice whether mice pooled the estimates (named when it did not
+#'   impute the data)
 #' @keywords internal
 #' @noRd
-mice_note_sentences <- function(pooled, first = NULL, imputed = FALSE) {
+mice_note_sentences <- function(pooled, first = NULL, imputed = FALSE, in_mice = TRUE) {
   m <- pooled$m
   sets <- paste0(m, " imputed data set", if (m != 1) "s")
   dfcom <- pooled$pooled$dfcom
@@ -468,18 +545,19 @@ mice_note_sentences <- function(pooled, first = NULL, imputed = FALSE) {
       sets,
       " with Rubin's rules ",
       cite("rubinMultipleImputationNonresponse1987"),
-      " in mice ",
-      mice_cite,
+      if (in_mice) paste0(" in mice ", mice_cite),
       df_text,
       "."
     )
   }
   model <- NULL
-  if (inherits(first, "glm")) {
+  if (inherits(first, c("glm", "glmerMod"))) {
     fam <- stats::family(first)
     if (!(fam$family == "gaussian" && fam$link == "identity")) {
       model <- paste0(
-        "Each imputed data set was analyzed with a generalized linear model with a ",
+        "Each imputed data set was analyzed with a generalized linear ",
+        if (inherits(first, "glmerMod")) "mixed ",
+        "model with a ",
         fam$family,
         " family and a ",
         link_name(fam$link),

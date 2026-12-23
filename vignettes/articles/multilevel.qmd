@@ -240,6 +240,62 @@ apa_parameters(sleep_gls) |>
 
 As in the `lme` table above, the residual *SD*, the residual autocorrelation, and the *SD* ratio of the second half are shown under their own heading, and the note describes the structures. Nested `gls` models in a list, or in `apa_performance_comparison`, are compared with likelihood ratio tests after models fit by REML are refit by maximum likelihood.
 
+## Missing data and multiple imputation
+
+`lmer` drops every observation with a missing value. When values are missing, they can be imputed several times, with a method that respects the nesting, and the models of the completed data sets pooled with Rubin's rules [@rubinMultipleImputationNonresponse1987]. The `studentratings` data in the mitml package have the reading achievement of 750 students in 50 classrooms, with values missing from most variables. Here, mice [@vanbuurenMiceMultivariateImputation2011] imputes each student's missing values 10 times with a two-level model (method `"2l.pan"`, from the pan package), and `apa_parameters` pools the models:
+
+```{r}
+#| label: tbl-mice-mixed
+#| tbl-cap: "Reading Achievement Predicted by Socioeconomic Status and Classroom Disruption, Pooled Across 10 Imputed Data Sets"
+data(studentratings, package = "mitml")
+d_ratings <- studentratings |>
+  select(ID, ReadAchiev, ReadDis, SES)
+
+# ID is the cluster (-2); the other variables predict each other (1)
+setup_imp <- mice::mice(d_ratings, maxit = 0)
+predictors <- setup_imp$predictorMatrix
+predictors[, "ID"] <- -2
+diag(predictors) <- 0
+methods <- setup_imp$method
+methods[methods != ""] <- "2l.pan"
+
+imp_ratings <- mice::mice(
+  d_ratings,
+  m = 10,
+  method = methods,
+  predictorMatrix = predictors,
+  seed = 1,
+  printFlag = FALSE
+)
+
+labels_ratings <- c(
+  ID = "Classroom",
+  ReadDis = "Disruption in reading class",
+  SES = "Socioeconomic status"
+)
+fit_ses <- with(imp_ratings, lmer(ReadAchiev ~ SES + (1 | ID)))
+fit_disruption <- with(imp_ratings, lmer(ReadAchiev ~ SES + ReadDis + (1 | ID)))
+
+apa_parameters(fit_disruption, labels = labels_ratings) |>
+  apa_flextable(note = TRUE)
+```
+
+The standard errors and degrees of freedom start from the Kenward–Roger approximations of each data set, so the tests take the number of classrooms into account. `mice::pool()` starts from the number of students instead, which can make the tests of classroom-level predictors and random slopes too liberal. Use `ci_method = "mice"` for its results. Variances of the random effects are averaged across the data sets.
+
+`apa_performance` averages *R*^2^ and the ICC. Lists of models show the pooled Wald tests of the fixed effects that each model adds [@liLargesampleSignificanceLevels1991]:
+
+```{r}
+#| label: tbl-mice-mixed-list
+#| tbl-cap: "Models of Reading Achievement, Pooled Across 10 Imputed Data Sets"
+apa_parameters(
+  list(`Model 1` = fit_ses, `Model 2` = fit_disruption),
+  labels = labels_ratings
+) |>
+  apa_flextable(note = TRUE)
+```
+
+Models that differ in their random effects are shown without a test. If another package imputed the data, fit the model to each data set and combine the fits with `mice::as.mira()`.
+
 # Generalized Linear Mixed Models
 
 `glmer` models are displayed like `glm` models, with exponentiated coefficients (e.g., odds ratios) and *z* tests for the fixed effects.

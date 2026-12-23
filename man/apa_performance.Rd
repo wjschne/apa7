@@ -157,12 +157,7 @@ apa_performance(
 
 \method{apa_performance}{rma}(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
-\method{apa_performance}{mira}(
-  fit,
-  metrics = c("R2", "R2_adjusted"),
-  column_formats = NULL,
-  labels = NULL
-)
+\method{apa_performance}{mira}(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
 \method{apa_performance}{mlm}(
   fit,
@@ -488,7 +483,10 @@ For regressions fit to data sets imputed with mice (\code{mira}), \code{R2} and
 \code{mice::pool.r.squared()} (Harel, 2009), which pools only \code{lm} analyses.
 mice pools no fit statistics for \code{glm} analyses, so they give an error;
 compare nested models with \code{\link[=apa_performance_comparison]{apa_performance_comparison()}} instead, which
-tests them with pooled Wald tests (\code{mice::D1()}).
+tests them with pooled Wald tests (\code{mice::D1()}). For mixed models
+(\code{lme4::lmer()} and \code{lme4::glmer()} analyses), the marginal \emph{R}^2^,
+conditional \emph{R}^2^, and ICC are averaged across the data sets. One that
+cannot be computed in every data set is left out, with a warning.
 
 For multivariate linear models (class \code{mlm}), each outcome gets a row
 (labeled in an Outcome column) with its \emph{R}^2^, adjusted \emph{R}^2^, and

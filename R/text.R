@@ -62,7 +62,8 @@
 #' `estimatr::lm_robust()`; `survey::svyglm()`, `survey::svyolr()`, or
 #' `survey::svycoxph()`; `geepack::geeglm()` or `gee::gee()`; `plm::plm()`,
 #' fixest (e.g., `fixest::feols()`), or `ivreg::ivreg()`; `pscl::zeroinfl()` or
-#' `pscl::hurdle()`; mice (with `lm()` or `glm()` analyses); `mgcv::gam()` or
+#' `pscl::hurdle()`; mice (with `lm()`,
+#' `glm()`, `lme4::lmer()`, or `lme4::glmer()` analyses); `mgcv::gam()` or
 #' `mgcv::bam()`; `quantreg::rq()`; `betareg::betareg()`; `nlme::gls()`;
 #' `ordinal::clmm()` or `coxme::coxme()`; `AER::tobit()`, `censReg::censReg()`,
 #' or `VGAM::vglm()` with the `VGAM::tobit()` family; `lm()` with several
@@ -540,7 +541,11 @@ list_fit_text <- function(models, comparison, column_formats, tests = NULL, test
     (inherits(models[[1]], "mira") && inherits(models[[1]]$analyses[[1]], "glm")) ||
     (inherits(models[[1]], c("gam", "rma")) && !is.null(changes))
   first <- if (!no_fit) {
-    attr(apa_performance(models[[1]], column_formats = column_formats), "apa7_text", exact = TRUE)
+    # (The comparison already warned of fit that could not be pooled)
+    withCallingHandlers(
+      attr(apa_performance(models[[1]], column_formats = column_formats), "apa7_text", exact = TRUE),
+      apa7_mixed_performance = function(w) rlang::cnd_muffle(w)
+    )
   }
   # The table of an instrumental-variable model tests its instruments
   if (!identical(first$kind, "fit")) {
@@ -645,7 +650,7 @@ is_mixed_model <- function(x) {
 #' @keywords internal
 #' @noRd
 has_random_effects <- function(x) {
-  is_mixed_model(x) || inherits(x, c("clmm", "coxme"))
+  is_mixed_model(x) || inherits(x, c("clmm", "coxme")) || is_mice_mixed(x)
 }
 
 #' Mixed models of one kind (linear and generalized linear ones count as one)

@@ -1049,9 +1049,13 @@ threshold_sentence <- function(link) {
 #' @keywords internal
 #' @noRd
 changes_left_out_sentence <- function(record) {
-  if (isTRUE(record$changes_left_out)) {
-    "Changes in fit are not shown, because the models are of different kinds."
-  }
+  c(
+    if (isTRUE(record$changes_left_out)) {
+      "Changes in fit are not shown, because the models are of different kinds."
+    },
+    # Pooled mixed models (see `random_effects_differ_sentence()`)
+    record$random_effects_differ
+  )
 }
 
 #' Which statistics are from models refit by maximum likelihood

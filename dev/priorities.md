@@ -243,7 +243,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `metaplus`
 - [ ] `mhurdle`
 - [x] `mipo` (pooled models after multiple imputation; done 2026-12-08)
-- [x] `mira` (pooled models after multiple imputation; done 2026-12-08)
+- [x] `mira` (pooled models after multiple imputation; done 2026-12-08; `lmer` and `glmer` analyses, `R/mice_mixed.R`, done 2026-12-23. Not included: glmmTMB, nlme, and ordinal mixed models, and pooled tests of random effects, which mitml's D4 method could give)
 - [x] `mixed`: afex; `apa_anova()`, `apa_parameters()` (done 2026-12-14: *F* tests with Satterthwaite or Kenward-Roger df, likelihood ratio and parametric bootstrap tests, including GLMMs)
 - [ ] `MixMod`
 - [ ] `mixor`

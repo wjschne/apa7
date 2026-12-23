@@ -268,7 +268,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   pseudo-*R*^2^ are not what the test examines; the residual *SD* for
   instrumental-variable models, which have no valid *R*^2^, *R*^2^ with
   the within *R*^2^ for linear `fixest` models, and pooled *R*^2^ with its
-  change for `mira` models of `lm` analyses, and the proportion of
+  change for `mira` models of `lm` analyses (the averages of the marginal
+  and conditional *R*^2^ for those of mixed models), and the proportion of
   *&tau;*^2^ explained, alone, for `rma` models). Survey-weighted GLMs follow
   the same rule: *R*^2^ and &Delta;*R*^2^ for Gaussian models, Nagelkerke's
   pseudo-*R*^2^ alone otherwise. Bayesian models show the Bayesian *R*^2^.
@@ -291,7 +292,9 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   `svycoxph`), Wald *F* of the added coefficients for `plm` (from the
   covariance matrix of `vcov`, with the number of clusters minus 1 as the
   denominator *df* when standard errors are clustered), the pooled Wald *F* (`mice::D1()`; for one
-  coefficient, the square of its pooled *t* test, with its *df*) for `mira` models,
+  coefficient, the square of its pooled *t* test, with its *df*) for `mira` models
+  (for mixed models, `mixed_pooled_wald()`, with no test when the random
+  effects differ, as the note says),
   likelihood ratio *&chi;*^2^ from models refit by ML for `gls` and for mixed
   models fit by REML (as each package's `anova()` does) and for
   meta-analyses (`rma`, `rma.mv`) with different moderators, the *F* of

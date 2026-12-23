@@ -129,6 +129,9 @@ list_row_defaults <- function(models) {
   # Pooled models after multiple imputation: pooled Wald F tests (mice::D1())
   # of the added terms, and pooled R2 for lm analyses (mice pools no fit
   # statistics for glm analyses)
+  if (length(models) > 0 && all(purrr::map_lgl(models, is_mice_mixed))) {
+    return(list(fit = c("R2", "R2_conditional"), test = "mice", extra = character(0)))
+  }
   if (all_of_class("mira")) {
     # mice::D1() needs mitml; errors in the tests give empty cells, so a
     # missing package is reported here
@@ -1233,7 +1236,7 @@ test_family <- function(fit) {
     polr = "polr", clm = "clm", multinom = "multinom",
     zeroinfl = "zeroinfl", hurdle = "hurdle", gee = "gee",
     lm_robust = "lm_robust", ivreg = "ivreg", fixest = "fixest", plm = "plm",
-    svyolr = "svyolr", svyglm = "svyglm", mira = "mira",
+    mira = "mira", svyolr = "svyolr", svyglm = "svyglm",
     glm = c("glm", "lm")
   )
   group <- names(groups)[purrr::map_lgl(groups, \(x) inherits(fit, x))][1]
@@ -1252,6 +1255,8 @@ test_family <- function(fit) {
       name <- if (grepl("^(Negative Binomial|nbinom)", f$family)) "poisson" else f$family
       paste(name, f$link)
     },
+    # Pooled models are compared as their analyses are
+    mira = test_family(fit$analyses[[1]]),
     polr = fit$method,
     clm = fit$link,
     survreg = {

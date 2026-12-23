@@ -389,6 +389,10 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   ci = 0.95,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
+  ci_method = NULL,
   ...,
   labels = NULL
 )
@@ -793,7 +797,7 @@ ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
 instrumental-variable (\code{ivreg::ivreg}), fixed-effects (\code{fixest::feols},
 \code{fixest::feglm}, and several estimations at once, \code{fixest_multi}), panel
 (\code{plm::plm}), pooled after multiple imputation (\code{mice}: \code{mira} and
-\code{mipo} objects of \code{lm} and \code{glm} analyses), or multivariate linear
+\code{mipo} objects of \code{lm}, \code{glm}, \code{lme4::lmer}, and \code{lme4::glmer} analyses), or multivariate linear
 (\code{lm(cbind(y1, y2) ~ x)}) models, or a named list of models of the same
 kind (see
 \code{performance_parameters})}
@@ -974,6 +978,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    Survey-weighted ordinal models (\code{svyolr}) \tab McFadden's pseudo-\emph{R}^2^ \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Survey-weighted Cox models (\code{svycoxph}) \tab \emph{C} \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Pooled models after multiple imputation (\code{mira}) \tab pooled \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} (\code{lm} analyses only) \tab pooled Wald \emph{F} of the added terms (\code{mice::D1()}) \tab  \cr
+   Pooled mixed models (\code{mira} of \code{lmer} and \code{glmer}) \tab marginal and conditional \emph{R}^2^, averaged \tab pooled Wald \emph{F} of the added fixed effects \tab  \cr
    Instrumental-variable models (\code{ivreg}, and \code{fixest} models with instruments) \tab residual \emph{SD} \tab Wald \emph{F} of the added coefficients \tab  \cr
    Linear fixed-effects models (\code{fixest::feols}) \tab \emph{R}^2^ and the within \emph{R}^2^ \tab Wald \emph{F} of the added coefficients (the first model against a model with only the fixed effects) \tab  \cr
    Panel regressions (\code{plm}) \tab \emph{R}^2^, and the within \emph{R}^2^ for fixed-effects (within) models \tab Wald \emph{F} of the added coefficients, from the covariance matrix of \code{vcov} (the first model against a model with only the fixed effects for within models) \tab  \cr
@@ -1236,14 +1241,35 @@ of missing information. Standardized coefficients are not available.
 \code{\link[=apa_note]{apa_note()}} gives the number of imputed data sets, the pooling rules, and
 \emph{N}. A pooled object (\code{mipo}, from \code{mice::pool()}) gives the same table,
 but its note cannot name the link of \code{glm} analyses, so exponentiated
-coefficients are added only with \code{exponentiate = TRUE}. Only \code{lm} and
-\code{glm} analyses are supported. Lists of \code{mira} objects are compared with
-pooled Wald \emph{F} tests of the terms each model adds to the previous one
-(\code{mice::D1()}; Li et al., 1991). The test of one
+coefficients are added only with \code{exponentiate = TRUE}. Lists of \code{mira}
+objects are compared with pooled Wald \emph{F} tests of the terms each model
+adds to the previous one (\code{mice::D1()}; Li et al., 1991). The test of one
 coefficient is the square of its \emph{t} test, with the same \emph{df} and \emph{p}.
 Tests of several coefficients are left out, with a warning, when there are
 too few imputations for them (when the number of coefficients times the
 number of imputations minus 1 is not more than 4).
+
+Mixed models fit to each imputed data set (\code{with(imp, lme4::lmer(...))} or
+\code{with(imp, lme4::glmer(...))}) have the layout of other mixed models, with
+the same \code{random}, \code{effect_headings}, and \code{random_scale} arguments. Models
+fit to data imputed by other packages (e.g., pan, jomo, or mitml) can be
+converted with \code{mice::as.mira()}. For \code{lmer} models, Rubin's rules start
+from the Kenward-Roger standard errors and degrees of freedom of each data
+set (\code{ci_method = "kenward"}, which requires the pbkrtest package), so that
+tests take the number of clusters into account. \code{"satterthwaite"} (which
+requires lmerTest) is faster with large data sets, and \code{"mice"} gives the
+results of \code{mice::pool()}, whose degrees of freedom are based on the number
+of observations and can be much too large for tests of cluster-level
+predictors and random slopes. The pooled \emph{df} are a little smaller than
+those of an ordinary \code{lmer} table even when no data are missing. \code{glmer}
+models have large-sample tests. Variances and covariances of the random
+effects are averaged across the data sets, and standard deviations and correlations are
+computed from the averages. In lists, the added fixed effects are tested
+with the same standard errors as the coefficients. The denominator \emph{df} of
+a test of several combine those of Li et al. (1991) with the smallest \emph{df}
+that the coefficients would have without missing data. Models whose random
+effects differ are not tested. Pooled objects (\code{mipo}) of \code{lmer} models
+show only the fixed effects, with the \emph{df} of \code{mice::pool()}.
 
 For multivariate linear models, fit with \code{\link[stats:lm]{stats::lm()}} and several outcomes
 (\code{lm(cbind(y1, y2) ~ x)}, class \code{mlm}), each outcome's coefficients are
