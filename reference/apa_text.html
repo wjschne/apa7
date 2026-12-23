@@ -79,8 +79,7 @@ rounding, so the text and the table agree.</p>
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>a table made by <code><a href="apa_parameters.html">apa_parameters()</a></code>, <code><a href="apa_performance.html">apa_performance()</a></code>, or
 <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> from linear, generalized linear, mixed,
-ordinal, multinomial, survival, or robust regression models (see Details
-for the functions), or by <code><a href="apa_anova.html">apa_anova()</a></code>, <code><a href="apa_htest.html">apa_htest()</a></code>, <code><a href="apa_means.html">apa_means()</a></code>,
+and other regression models (see Details for the functions), or by <code><a href="apa_anova.html">apa_anova()</a></code>, <code><a href="apa_htest.html">apa_htest()</a></code>, <code><a href="apa_means.html">apa_means()</a></code>,
 <code><a href="apa_means.html">apa_contrasts()</a></code>, <code><a href="apa_means.html">apa_slopes()</a></code>, <code><a href="apa_pairwise.html">apa_pairwise()</a></code>, or <code><a href="apa_cor.html">apa_cor()</a></code></p></dd>
 
 
@@ -127,16 +126,35 @@ sample size (e.g., \(\chi^2\)(2, <em>N</em> = 32)).</p>
 <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>; <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code>, <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code>, or
 <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code>; <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code> or <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code>; <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>;
 <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code>, <code><a href="https://rdrr.io/pkg/survival/man/clogit.html" class="external-link">survival::clogit()</a></code>, or <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code>;
-<code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code>, <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code>, or <code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code>; or the rms
-package.</p>
+<code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code>, <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code>, <code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code>, or
+<code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code>; <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code>, <code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code>, or
+<code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code>; <code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm()</a></code> or <code><a href="https://rdrr.io/pkg/gee/man/gee.html" class="external-link">gee::gee()</a></code>; <code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code>,
+fixest (e.g., <code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code>), or <code><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg::ivreg()</a></code>; <code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl()</a></code> or
+<code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code>; or the rms package.</p>
 <p>With <code><a href="apa_performance.html">apa_performance()</a></code> of models without random effects, the test is that of the whole model against a model
 with only a constant: the overall <em>F</em> test of linear models (and of GLMs with
 an estimated dispersion), or the likelihood ratio \(\chi^2\) test of GLMs
 with a fixed dispersion (e.g., logistic regression) and of ordinal,
-multinomial, and survival models. <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code> models have a robust
-Wald test. <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code> models have neither a test nor <em>R</em>^2^, so their text
+multinomial, survival, zero-inflated, and hurdle models. <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob()</a></code>
+and <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code> models have a robust Wald test, survey-weighted
+models a design-based Wald test, and generalized estimating equations a Wald
+test. Panel and fixed-effects models have a Wald test against a model with
+only the fixed effects, if there are any, and the within <em>R</em>^2^ after
+<em>R</em>^2^. The test of <code>plm</code> models uses ordinary standard errors, but in lists
+of models it uses those of <code>vcov</code>. <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code> models have neither a test nor <em>R</em>^2^, so their text
 is the robust residual standard deviation (<code>"Sigma_robust"</code>). The table does
 not show the test.</p>
+<p>The <code><a href="apa_performance.html">apa_performance()</a></code> table of an instrumental-variable model tests its
+instruments, so its text does, too. Tests are named <code>"Weak_instruments"</code>,
+<code>"Wu_Hausman"</code>, and <code>"Sargan"</code>, or as in the table. With several
+instrumented predictors, add the predictor (e.g.,
+<code>c("Weak_instruments", "educ")</code>). In lists of these models, the name of a
+model gives its Wald test, without <em>R</em>^2^, which is not valid for them.</p>
+<p>A coefficient of a zero-inflated or hurdle model is named by its part and its
+variable, with the part as in pscl or in the table (e.g.,
+<code>c("zero", "ment")</code> or <code>c("Zero-inflation model", "Ment")</code>). The working
+correlation of generalized estimating equations is not available, because it
+is not a coefficient.</p>
 <p>A coefficient of a multinomial model is named by its outcome category and its
 variable, with the category alone or as in the table (e.g., <code>c("4", "wt")</code> or
 <code>c("4 vs. 3", "wt")</code>). In a list of models, the model comes first (e.g.,

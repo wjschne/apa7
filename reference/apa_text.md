@@ -20,9 +20,8 @@ apa_text(x, row = NULL, statistics = NULL)
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
   or
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
-  from linear, generalized linear, mixed, ordinal, multinomial,
-  survival, or robust regression models (see Details for the functions),
-  or by
+  from linear, generalized linear, mixed, and other regression models
+  (see Details for the functions), or by
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
@@ -106,9 +105,21 @@ Regression models are supported if they are fit with
 [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html);
 [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html),
 [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
+[`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html),
 or
-[`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html);
-or the rms package.
+[`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html);
+[`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html),
+[`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html), or
+[`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html);
+[`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) or
+[`gee::gee()`](https://rdrr.io/pkg/gee/man/gee.html);
+[`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html), fixest (e.g.,
+[`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html)),
+or
+[`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html);
+[`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) or
+[`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html); or the rms
+package.
 
 With
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
@@ -116,12 +127,35 @@ of models without random effects, the test is that of the whole model
 against a model with only a constant: the overall *F* test of linear
 models (and of GLMs with an estimated dispersion), or the likelihood
 ratio \\\chi^2\\ test of GLMs with a fixed dispersion (e.g., logistic
-regression) and of ordinal, multinomial, and survival models.
+regression) and of ordinal, multinomial, survival, zero-inflated, and
+hurdle models.
 [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
-models have a robust Wald test.
+and
+[`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+models have a robust Wald test, survey-weighted models a design-based
+Wald test, and generalized estimating equations a Wald test. Panel and
+fixed-effects models have a Wald test against a model with only the
+fixed effects, if there are any, and the within *R*^2^ after *R*^2^. The
+test of `plm` models uses ordinary standard errors, but in lists of
+models it uses those of `vcov`.
 [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) models have
 neither a test nor *R*^2^, so their text is the robust residual standard
 deviation (`"Sigma_robust"`). The table does not show the test.
+
+The
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+table of an instrumental-variable model tests its instruments, so its
+text does, too. Tests are named `"Weak_instruments"`, `"Wu_Hausman"`,
+and `"Sargan"`, or as in the table. With several instrumented
+predictors, add the predictor (e.g., `c("Weak_instruments", "educ")`).
+In lists of these models, the name of a model gives its Wald test,
+without *R*^2^, which is not valid for them.
+
+A coefficient of a zero-inflated or hurdle model is named by its part
+and its variable, with the part as in pscl or in the table (e.g.,
+`c("zero", "ment")` or `c("Zero-inflation model", "Ment")`). The working
+correlation of generalized estimating equations is not available,
+because it is not a coefficient.
 
 A coefficient of a multinomial model is named by its outcome category
 and its variable, with the category alone or as in the table (e.g.,

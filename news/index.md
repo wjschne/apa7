@@ -319,8 +319,12 @@
   `glmmTMB`, and
   [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html)), ordinal
   (`polr`, `clm`), multinomial (`multinom`), survival (`coxph`,
-  `clogit`, `survreg`), and robust (`rlm`, `lmrob`, `glmrob`) regression
-  models, alone or in lists, from
+  `clogit`, `survreg`), robust (`rlm`, `lmrob`, `glmrob`, `lm_robust`),
+  survey-weighted (`svyglm`, `svyolr`, `svycoxph`), panel and
+  fixed-effects (`plm`, `fixest`), instrumental-variable (`ivreg`,
+  `fixest`), zero-inflated, and hurdle (`zeroinfl`, `hurdle`) regression
+  models and generalized estimating equations (`geeglm`, `gee`), alone
+  or in lists, from
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
@@ -340,9 +344,11 @@
   Results are found by variable name or by label, after the name of the
   model or test when a table has several (e.g.,
   `apa_text(tbl, c("Model 2", "wt"))`), or after the outcome category in
-  multinomial models (e.g., `c("fulltime", "income")`), and `statistics`
-  chooses what to report. Other tables give an error. The new article
-  “Statistics in Running Text” shows it with each kind of table.
+  multinomial models (e.g., `c("fulltime", "income")`) or the part of
+  zero-inflated and hurdle models (e.g., `c("zero", "income")`), and
+  `statistics` chooses what to report. Other tables give an error. The
+  new article “Statistics in Running Text” shows it with each kind of
+  table.
 
 ### New models
 

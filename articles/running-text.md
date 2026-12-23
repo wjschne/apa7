@@ -253,6 +253,72 @@ and
 [`robustbase::glmrob`](https://rdrr.io/pkg/robustbase/man/glmrob.html))
 work in the same way, with robust Wald tests where they have them.
 
+## Survey, Panel, and Count Models
+
+Models from the survey, geepack, gee, plm, fixest, ivreg, estimatr, and
+pscl packages are reported with the tests of their tables. For example,
+survey-weighted models have design-based tests:
+
+``` r
+
+data(api, package = "survey")
+design <- survey::svydesign(id = ~dnum, weights = ~pw, data = apiclus1, fpc = ~fpc)
+fit_survey <- survey::svyglm(api00 ~ ell + meals, design = design)
+tbl_survey <- apa_parameters(fit_survey)
+```
+
+> Schools with more students eligible for subsidized meals had lower
+> scores, *B* = −3.15, 95% CI \[−3.80, −2.49\], *t*(12) = −10.42,
+> *p* \< .001. The model explained most of the variance in scores,
+> *R*² = .72, *F*(2, 12) = 86.83, *p* \< .001.
+
+Zero-inflated and hurdle models have two parts, so `row` gives the part
+and then the variable:
+
+``` r
+
+data(bioChemists, package = "pscl")
+tbl_articles <- pscl::hurdle(art ~ fem + ment, data = bioChemists) |>
+  apa_parameters(labels = c(fem = "Gender", ment = "Mentor's articles"))
+tbl_articles
+```
+
+| Variable           | B     | SE   | IRR  | z     | p      |
+|--------------------|-------|------|------|-------|--------|
+| Count model        |       |      |      |       |        |
+|  Constant          |  0.63 | 0.05 | 1.88 | 12.63 | \<.001 |
+|  Gender–Women      | −0.20 | 0.06 | 0.82 | −3.13 |  .002  |
+|  Mentor’s articles |  0.02 | 0.00 | 1.02 |  8.12 | \<.001 |
+| Zero hurdle model  |       |      |      |       |        |
+|  Constant          |  0.35 | 0.13 |      |  2.64 |  .008  |
+|  Gender–Women      | −0.19 | 0.15 |      | −1.31 |  .19   |
+|  Mentor’s articles |  0.08 | 0.01 |      |  6.42 | \<.001 |
+
+Table 4
+
+Hurdle Model of Articles Published by Doctoral Students
+
+> Students whose mentors published more were more likely to publish at
+> all, *B* = 0.08, 95% CI \[0.06, 0.10\], *z* = 6.42, *p* \< .001, and
+> those who published had more articles, *IRR* = 1.02, *z* = 8.12,
+> *p* \< .001.
+
+For an instrumental-variable model, the text of `apa_performance` is a
+test of the instruments:
+
+``` r
+
+tbl_instruments <- ivreg::ivreg(mpg ~ wt | disp, data = mtcars) |>
+  apa_performance()
+```
+
+    Registered S3 method overwritten by 'car':
+      method           from
+      na.action.merMod lme4
+
+> Displacement was a strong instrument for weight, *F*(1, 30) = 111.85,
+> *p* \< .001.
+
 ## Correlations
 
 For `apa_cor`, `row` names two variables, in either order:
@@ -301,8 +367,8 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 |:---|:---|
 | `apa_text(tbl_tests, c("t", "mpg"))` | *t*(18.33) = −3.77, *p* = .001, Cohen’s *d* = −1.41, 95% CI \[−2.26, −0.53\] |
 | `apa_text(tbl_tests, c("cor", "mpg"))` | *r*(30) = −.87, *p* \< .001, 95% CI \[−.93, −.74\] |
-| `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.76, .87\] |
+| `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.75, .87\] |
 
 `apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and
-`apa_slopes`. Tables of other models (e.g., survey-weighted and additive
-models) are not yet supported and give an error.
+`apa_slopes`. Tables of other models (e.g., additive models and
+meta-regressions) are not yet supported and give an error.

@@ -559,11 +559,141 @@
 </blockquote>
 <p>In a table of several models, the model comes first (e.g., <code>c("Model 2", "fulltime", "hincome")</code>).</p>
 <p>The text of <code>apa_performance</code> is a pseudo-<em>R</em><sup>2</sup> and the likelihood ratio test of the whole model. Robust regressions (<code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code>, <code><a href="https://rdrr.io/pkg/robustbase/man/lmrob.html" class="external-link">robustbase::lmrob</a></code>, and <code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob</a></code>) work in the same way, with robust Wald tests where they have them.</p>
+</section><section class="section level2"><h2 id="survey-panel-and-count-models">Survey, Panel, and Count Models<a class="anchor" aria-label="anchor" href="#survey-panel-and-count-models"></a>
+</h2>
+<p>Models from the survey, geepack, gee, plm, fixest, ivreg, estimatr, and pscl packages are reported with the tests of their tables. For example, survey-weighted models have design-based tests:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">api</span>, package <span class="op">=</span> <span class="st">"survey"</span><span class="op">)</span></span>
+<span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">svydesign</a></span><span class="op">(</span>id <span class="op">=</span> <span class="op">~</span><span class="va">dnum</span>, weights <span class="op">=</span> <span class="op">~</span><span class="va">pw</span>, data <span class="op">=</span> <span class="va">apiclus1</span>, fpc <span class="op">=</span> <span class="op">~</span><span class="va">fpc</span><span class="op">)</span></span>
+<span><span class="va">fit_survey</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm</a></span><span class="op">(</span><span class="va">api00</span> <span class="op">~</span> <span class="va">ell</span> <span class="op">+</span> <span class="va">meals</span>, design <span class="op">=</span> <span class="va">design</span><span class="op">)</span></span>
+<span><span class="va">tbl_survey</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_survey</span><span class="op">)</span></span></code></pre></div>
+</div>
+<blockquote>
+<p>Schools with more students eligible for subsidized meals had lower scores, <em>B</em> = −3.15, 95% CI [−3.80, −2.49], <em>t</em>(12) = −10.42, <em>p</em> &lt; .001. The model explained most of the variance in scores, <em>R</em><sup>2</sup> = .72, <em>F</em>(2, 12) = 86.83, <em>p</em> &lt; .001.</p>
+</blockquote>
+<p>Zero-inflated and hurdle models have two parts, so <code>row</code> gives the part and then the variable:</p>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">bioChemists</span>, package <span class="op">=</span> <span class="st">"pscl"</span><span class="op">)</span></span>
+<span><span class="va">tbl_articles</span> <span class="op">&lt;-</span> <span class="fu">pscl</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">hurdle</a></span><span class="op">(</span><span class="va">art</span> <span class="op">~</span> <span class="va">fem</span> <span class="op">+</span> <span class="va">ment</span>, data <span class="op">=</span> <span class="va">bioChemists</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>fem <span class="op">=</span> <span class="st">"Gender"</span>, ment <span class="op">=</span> <span class="st">"Mentor's articles"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">tbl_articles</span></span></code></pre></div>
+<div id="tbl-hurdle" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hurdle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 4</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Hurdle Model of Articles Published by Doctoral Students</p>
+</div>
+</figcaption><div aria-describedby="tbl-hurdle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-c4048cad{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:15.7pt;padding-right:12.7pt;line-height: 1.442;background-color:transparent;}.cl-f641c948{width:2.503in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-236f42e2{width:0.861in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6ac4746d{width:0.708in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-41561fa5{width:2.503in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6fc049b6{width:0.861in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-45f27647{width:0.708in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4d5a069a{width:2.503in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9c1e820b{width:0.861in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b37f0f3d{width:0.708in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-f641c948"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-236f42e2"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-6ac4746d"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-6ac4746d"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">IRR</span></p></th>
+<th class="cl-236f42e2"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">z</span></p></th>
+<th class="cl-236f42e2"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-41561fa5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Count</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">model</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-41561fa5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Constant</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"> 0.63</span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.05</span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.88</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9">12.63</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-41561fa5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Gender–Women</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9">−0.20</span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.06</span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.82</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9">−3.13</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"> .002</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-41561fa5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Mentor’s</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">articles</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"> 0.02</span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.00</span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.02</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"> 8.12</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-41561fa5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Zero</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">hurdle</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">model</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-41561fa5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Constant</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"> 0.35</span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.13</span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"> 2.64</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"> .008</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-41561fa5"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Gender–Women</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9">−0.19</span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.15</span></p></td>
+<td class="cl-45f27647"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9">−1.31</span></p></td>
+<td class="cl-6fc049b6"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"> .19 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-4d5a069a"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Mentor’s</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">articles</span></p></td>
+<td class="cl-9c1e820b"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"> 0.08</span></p></td>
+<td class="cl-b37f0f3d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.01</span></p></td>
+<td class="cl-b37f0f3d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-9c1e820b"><p class="cl-c4048cad"><span class="cl-cbf2dfd9"> 6.42</span></p></td>
+<td class="cl-9c1e820b"><p class="cl-c4048cad"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<blockquote>
+<p>Students whose mentors published more were more likely to publish at all, <em>B</em> = 0.08, 95% CI [0.06, 0.10], <em>z</em> = 6.42, <em>p</em> &lt; .001, and those who published had more articles, <em>IRR</em> = 1.02, <em>z</em> = 8.12, <em>p</em> &lt; .001.</p>
+</blockquote>
+<p>For an instrumental-variable model, the text of <code>apa_performance</code> is a test of the instruments:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tbl_instruments</span> <span class="op">&lt;-</span> <span class="fu">ivreg</span><span class="fu">::</span><span class="fu"><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">|</span> <span class="va">disp</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Registered S3 method overwritten by 'car':
+  method           from
+  na.action.merMod lme4</code></pre>
+</div>
+</div>
+<blockquote>
+<p>Displacement was a strong instrument for weight, <em>F</em>(1, 30) = 111.85, <em>p</em> &lt; .001.</p>
+</blockquote>
 </section><section class="section level2"><h2 id="correlations">Correlations<a class="anchor" aria-label="anchor" href="#correlations"></a>
 </h2>
 <p>For <code>apa_cor</code>, <code>row</code> names two variables, in either order:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_cor</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_cor.html">apa_cor</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 </div>
 <blockquote>
@@ -573,7 +703,7 @@
 </h2>
 <p>Each kind of table has its own default statistics. A table with one result does not need a row.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">mtcars</span>, cyl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_anova</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">cyl</span> <span class="op">*</span> <span class="va">am</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span><span class="op">)</span></span>
@@ -614,7 +744,7 @@
 <p>In the last table, each outcome has a heading with the same comparisons below it, so <code>row</code> gives the heading and then the comparison.</p>
 <p>In an <code>apa_htest</code> table that combines different kinds of tests, a variable with more than one test needs the name of the test first:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>t <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span>, cor <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, kruskal <span class="op">=</span> <span class="va">hp</span> <span class="op">~</span> <span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <table class="table caption-top">
@@ -640,11 +770,11 @@
 <tr class="odd">
 <td style="text-align: left;"><code>apa_text(tbl_tests, "hp")</code></td>
 <td style="text-align: left;">
-<em>χ</em><sup>2</sup>(2) = 25.22, <em>p</em> &lt; .001, <em>ε</em><sup>2</sup><sub>R</sub> = .81, 95% CI [.76, .87]</td>
+<em>χ</em><sup>2</sup>(2) = 25.22, <em>p</em> &lt; .001, <em>ε</em><sup>2</sup><sub>R</sub> = .81, 95% CI [.75, .87]</td>
 </tr>
 </tbody>
 </table>
-<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, and <code>apa_slopes</code>. Tables of other models (e.g., survey-weighted and additive models) are not yet supported and give an error.</p>
+<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, and <code>apa_slopes</code>. Tables of other models (e.g., additive models and meta-regressions) are not yet supported and give an error.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
