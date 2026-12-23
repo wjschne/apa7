@@ -23,6 +23,12 @@
   test whose degrees of freedom cannot be computed because there are too
   few imputations, with a warning. Before, the table showed *F*(1, NA).
 
+- [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  labels the test of the moderators of a meta-regression *F*_(M), with
+  both degrees of freedom, when the coefficients have *t* tests (e.g.,
+  `metafor::rma(test = "knha")`). Before, the *F* statistic was labeled
+  *Q*_(M), which is a chi-squared test. The values are the same.
+
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   of additive models (`gam`, `bam`) can show confidence intervals of the
   parametric terms (`"CI"` in `predictor_parameters`).

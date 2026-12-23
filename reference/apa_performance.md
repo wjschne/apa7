@@ -511,10 +511,11 @@ heterogeneity (`"QE"` and `"p_QE"`, with its *df* in the header),
 and `"I2_CI"`, from
 [`stats::confint()`](https://rdrr.io/r/stats/confint.html)), and, for
 meta-regressions, the omnibus test of the moderators (`"QM"` and
-`"p_QM"`) and the proportion of heterogeneity they explain (`"R2"`). The
-defaults are `"k"`, `"QE"`, `"p_QE"`, `"tau2"`, and `"I2"`, plus `"QM"`,
-`"p_QM"`, and `"R2"` for meta-regressions. Equal-effects models have no
-\\\tau^2\\.
+`"p_QM"`, an *F* test when the coefficients have *t* tests, as with
+`test = "knha"`) and the proportion of heterogeneity they explain
+(`"R2"`). The defaults are `"k"`, `"QE"`, `"p_QE"`, `"tau2"`, and
+`"I2"`, plus `"QM"`, `"p_QM"`, and `"R2"` for meta-regressions.
+Equal-effects models have no \\\tau^2\\.
 
 For multilevel meta-analyses
 ([`metafor::rma.mv()`](https://wviechtb.github.io/metafor/reference/rma.mv.html)),
