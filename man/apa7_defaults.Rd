@@ -22,6 +22,7 @@ apa7_defaults(
   citations = NULL,
   labels = NULL,
   label_attributes = NULL,
+  note_exclude = NULL,
   reset = FALSE
 )
 }
@@ -92,7 +93,7 @@ documents and as tibbles in the console, \code{"flextable"} as tables
 everywhere, or \code{"tibble"} as tibbles everywhere}
 
 \item{citations}{how articles cited in table notes are written: \code{"auto"}
-(default), \code{"keys"}, or \code{"text"}. See \code{\link[=apa7_write_bib]{apa7_write_bib()}}.}
+(default), \code{"keys"}, \code{"text"}, or \code{"none"}. See \code{\link[=apa7_write_bib]{apa7_write_bib()}}.}
 
 \item{labels}{default variable labels, a character vector named by the
 variables (e.g., \code{c(ses = "Socioeconomic status")}), stored as the
@@ -108,6 +109,11 @@ attribute, as in data imported from SPSS, Stata, or SAS with haven, or
 labeled with the labelled package, are named by it, unless \code{labels} or
 the \code{labels} of a table function name them. If \code{FALSE}, the attribute is
 ignored.}
+
+\item{note_exclude}{kinds of information to leave out of every table note:
+any of \code{"n"}, \code{"abbreviations"}, \code{"probability"}, \code{"methods"}, and
+\code{"citations"}, or \code{NA} (default) for complete notes. See the \code{exclude}
+argument of \code{\link[=apa_note]{apa_note()}}.}
 
 \item{reset}{if \code{TRUE}, reset all defaults (except as specified)}
 }
@@ -140,6 +146,7 @@ that runs at the start of every R session, before apa7 is loaded:\tabular{lll}{
    \code{print} \tab \code{apa7.print} \tab \code{"auto"} \cr
    \code{citations} \tab \code{apa7.citations} \tab \code{"auto"} \cr
    \code{label_attributes} \tab \code{apa7.label_attributes} \tab \code{TRUE} \cr
+   \code{note_exclude} \tab \code{apa7.note_exclude} \tab \code{NA} (nothing) \cr
 }
 
 

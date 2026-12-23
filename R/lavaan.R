@@ -419,13 +419,13 @@ lavaan_estimator_name <- function(options, tests) {
   se <- options$se
   if (est == "ML") {
     if ("yuan.bentler.mplus" %in% tests || "yuan.bentler" %in% tests) {
-      return(paste0("robust maximum likelihood (MLR), as described by ", cite("yuanThreeLikelihoodbasedMethods2000", narrative = TRUE)))
+      return(paste0("robust maximum likelihood (MLR)", cite("yuanThreeLikelihoodbasedMethods2000", narrative = TRUE, before = ", as described by ")))
     }
     if ("satorra.bentler" %in% tests) {
       return(paste0(
         "maximum likelihood with a Satorra", intToUtf8(8211),
-        "Bentler scaled test statistic (MLM), as described by ",
-        cite("satorraCorrectionsTestStatistics1994", narrative = TRUE)
+        "Bentler scaled test statistic (MLM)",
+        cite("satorraCorrectionsTestStatistics1994", narrative = TRUE, before = ", as described by ")
       ))
     }
     if (any(c("scaled.shifted", "mean.var.adjusted") %in% tests)) {
@@ -555,7 +555,10 @@ fit_note_sentences <- function(record) {
 
   # Comparisons of nested models
   if (isTRUE(record$change)) {
-    sentences <- c(sentences, "&Delta; = change from the previous model.")
+    sentences <- c(
+      sentences,
+      mark_note_kind("abbreviations", "&Delta; = change from the previous model.")
+    )
   }
   if (length(record$difference_test) > 0) {
     sentences <- c(
@@ -1053,16 +1056,16 @@ lavaan_lrt_description <- function(method) {
   labels <- c(
     standard = "a likelihood ratio (*&chi;*^2^ difference) test",
     satorra.bentler.2001 = paste0(
-      "the scaled *&chi;*^2^ difference test of ",
-      cite("satorraScaledDifferenceChisquare2001", narrative = TRUE)
+      "the scaled *&chi;*^2^ difference test",
+      cite("satorraScaledDifferenceChisquare2001", narrative = TRUE, before = " of ")
     ),
     satorra.bentler.2010 = paste0(
-      "the strictly positive scaled *&chi;*^2^ difference test of ",
-      cite("satorraEnsuringPositivenessScaled2010", narrative = TRUE)
+      "the strictly positive scaled *&chi;*^2^ difference test",
+      cite("satorraEnsuringPositivenessScaled2010", narrative = TRUE, before = " of ")
     ),
     satorra.2000 = paste0(
-      "the scaled and shifted *&chi;*^2^ difference test of ",
-      cite("satorraScaledAdjustedRestricted2000", narrative = TRUE)
+      "the scaled and shifted *&chi;*^2^ difference test",
+      cite("satorraScaledAdjustedRestricted2000", narrative = TRUE, before = " of ")
     )
   )
   out <- labels[method]

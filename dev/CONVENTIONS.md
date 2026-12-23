@@ -525,6 +525,20 @@ Tests of note text expect ` `. *Why:* a statistic split across lines
 ("*N* =" at the end of one, "32" at the start of the next) is hard to
 read, and star notes already kept "*p* ≤ .05" together.
 
+**NOTE-8: Every note sentence is of one kind, which `apa_note(exclude = )`
+can leave out:** `"n"`, `"abbreviations"`, `"probability"`, or `"methods"`.
+Notes are complete by default. `note_kinds()` takes a sentence that starts
+with "*N* = " or "*k* = " and a number (NOTE-6) as `"n"`, and an unmarked
+one as `"methods"`. Definitions and the meaning of stars and significance
+bold come from `abbreviation_sentence()` and `probability_note_sentences()`,
+which mark them; mark one written by hand with `mark_note_kind()`. Bold
+that does not mean significance (e.g., the largest loadings) is
+`"methods"`. So do not put *N*, a definition, or a star note in a sentence
+that also says something else. `"citations"` leaves out citations within
+sentences: put a parenthetical `cite()` after a space, and give the words
+that lead to a narrative one as `before` (e.g., `cite(key, narrative =
+TRUE, before = " of ")`), so that the sentence is still right without it.
+
 ## Documentation
 
 **DOC-1: Every argument is documented** with its accepted values, units

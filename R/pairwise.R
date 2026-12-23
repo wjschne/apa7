@@ -887,8 +887,8 @@ pairwise_note_sentences <- function(test, outcome, predictor, block, trim, var_e
     NULL
   } else if (es_col == "AKP") {
     paste0(
-      es_header, " is the robust standardized difference of ",
-      cite("alginaAlternativeCohensStandardized2005", narrative = TRUE),
+      es_header, " is the robust standardized difference",
+      cite("alginaAlternativeCohensStandardized2005", narrative = TRUE, before = " of "),
       if (!paired) {
         ": the difference in trimmed means divided by the pooled winsorized standard deviation"
       } else {

@@ -116,6 +116,28 @@
 #' (e.g., `bind_rows()` and joins) drop it, so call `apa_note()` on the
 #' table that the table function returned.
 #'
+#' # Leaving out parts of a note
+#'
+#' Notes are complete unless `exclude` names what to leave out:
+#'
+#' * `"n"`: the sample size (or number of studies) and what describes it (e.g.,
+#'   events or clusters). Sample sizes that are part of another sentence, such
+#'   as the number of cases with missing values, stay.
+#' * `"abbreviations"`: definitions of the symbols and abbreviations in the
+#'   headers.
+#' * `"probability"`: what stars, and bold for statistical significance, mean.
+#' * `"methods"`: all other sentences, such as those about the estimator, the
+#'   standard errors, corrections, and what the values are. Readers need some
+#'   of these to interpret the table (e.g., that standard errors are robust),
+#'   so say them elsewhere if you leave them out.
+#' * `"citations"`: the citations in the sentences that remain, the same as
+#'   `citations = "none"`.
+#'
+#' `apa7_defaults(note_exclude = )` sets what is left out of every note,
+#' including those of `apa_flextable(note = TRUE)`. The arguments of
+#' `apa_note()` replace the defaults. If `exclude` and `citations` disagree in
+#' the same call, `exclude` is followed.
+#'
 #' @param x a table made by an apa7 table function: [apa_anova()],
 #'   [apa_parameters()], [apa_performance()] (for `lavaan`, `metafor`, and
 #'   instrumental-variable models), [apa_performance_comparison()], [apa_htest()], [apa_chisq()], [apa_cor()], [apa_descriptives()], [apa_means()],
@@ -127,9 +149,15 @@
 #' @param collapse string that joins the sentences. Use `NULL` to get a character vector with one sentence per element.
 #' @param citations how articles cited in the note are written: `"auto"`,
 #'   `"keys"` (Pandoc citation keys, e.g., `[@duvalTrimFillSimple2000]`), or
-#'   `"text"` (e.g., "(Duval & Tweedie, 2000)"). If `NULL` (default), the
+#'   `"text"` (e.g., "(Duval & Tweedie, 2000)"), or `"none"` to leave them
+#'   out. If `NULL` (default), the
 #'   `apa7.citations` option is used, which is `"auto"` unless set. See
 #'   [apa7_write_bib()].
+#' @param exclude kinds of information to leave out of the note (see Leaving
+#'   out parts of a note): any of `"n"`, `"abbreviations"`, `"probability"`,
+#'   `"methods"`, and `"citations"`. `NA` leaves nothing out. If `NULL`
+#'   (default), the `apa7.note_exclude` option is used, which leaves nothing
+#'   out unless set (see [apa7_defaults()]).
 #'
 #' @returns character. Comparison signs (e.g., "=" in "*N* = 32") have
 #'   non-breaking spaces (U+00A0) on both sides, so that a statistic is
@@ -142,6 +170,9 @@
 #' fit <- aov(mpg ~ cyl * am, data = d)
 #' tbl <- apa_anova(fit, starred = "F")
 #' apa_note(tbl)
+#'
+#' # Leave out the sample size and the definitions of abbreviations
+#' apa_note(tbl, exclude = c("n", "abbreviations"))
 #'
 #' # Descriptive statistics with tests of group differences
 #' d$Transmission <- factor(d$am, labels = c("Automatic", "Manual"))
@@ -157,8 +188,8 @@
 #' lm(mpg ~ cyl + wt, data = mtcars) |>
 #'   apa_parameters(starred = "p") |>
 #'   apa_note()
-apa_note <- function(x, collapse = " ", citations = NULL) {
-  citations <- citations_mode(citations)
+apa_note <- function(x, collapse = " ", citations = NULL, exclude = NULL) {
+  parts <- note_parts(citations, exclude)
   record <- attr(x, "apa_note", exact = TRUE)
   if (is.null(record)) {
     cli::cli_abort(c(
@@ -195,13 +226,104 @@ apa_note <- function(x, collapse = " ", citations = NULL) {
     cli::cli_abort("Unknown table type {.val {record$table}}.") # nocov
   )
 
-  sentences <- resolve_citations(sentences, citations) |>
+  sentences <- as.character(sentences)
+  sentences <- sentences[!(note_kinds(sentences) %in% parts$exclude)] |>
+    strip_note_kinds() |>
+    resolve_citations(parts$citations) |>
     nbsp_comparisons()
 
   if (is.null(collapse)) {
     return(sentences)
   }
   paste(sentences, collapse = collapse)
+}
+
+# Kinds of note sentences (NOTE-8) ----
+
+#' What `apa_note()` can leave out
+#' @keywords internal
+#' @noRd
+note_exclude_choices <- c("n", "abbreviations", "probability", "methods", "citations")
+
+#' Check `exclude`, or take it from the `apa7.note_exclude` option
+#' @param exclude `NULL` (the option), `NA` (nothing), or kinds
+#' @returns character vector of kinds, empty for none
+#' @keywords internal
+#' @noRd
+note_exclude_kinds <- function(exclude = NULL, call = rlang::caller_env()) {
+  exclude <- exclude %||% getOption("apa7.note_exclude", NA)
+  if (length(exclude) == 0 || (length(exclude) == 1 && is.na(exclude))) {
+    return(character(0))
+  }
+  unknown <- if (is.character(exclude)) setdiff(exclude, note_exclude_choices) else exclude
+  if (length(unknown) > 0) {
+    cli::cli_abort(c(
+      "{.arg exclude} (or the {.code apa7.note_exclude} option) must be {.code NA} or one or more of {.val {note_exclude_choices}}.",
+      x = "Not recognized: {.val {unknown}}."
+    ), call = call)
+  }
+  unique(exclude)
+}
+
+#' What to leave out of a note, and how to write its citations
+#'
+#' `exclude = "citations"` is the same as `citations = "none"`. What the call
+#' says comes before the defaults, and within a call `exclude` comes before
+#' `citations`.
+#' @param citations,exclude the arguments of `apa_note()`
+#' @returns list with `citations` (a mode) and `exclude` (kinds of sentences)
+#' @keywords internal
+#' @noRd
+note_parts <- function(citations = NULL, exclude = NULL, call = rlang::caller_env()) {
+  mode <- citations_mode(citations, call = call)
+  kinds <- note_exclude_kinds(exclude, call = call)
+  if ("citations" %in% kinds) {
+    # (a default is overridden by the `citations` of the call)
+    if (!is.null(exclude) || is.null(citations)) {
+      mode <- "none"
+    }
+  } else if (!is.null(exclude) && length(kinds) == 0 && is.null(citations) && mode == "none") {
+    # exclude = NA asks for a complete note
+    mode <- "auto"
+  }
+  list(citations = mode, exclude = setdiff(kinds, "citations"))
+}
+
+#' Mark the kind of a note sentence
+#'
+#' Only sentences that `note_kinds()` cannot recognize by their form need a
+#' marker, which `apa_note()` removes.
+#' @param kind `"n"`, `"abbreviations"`, or `"probability"`
+#' @param sentences character vector of sentences (or NULL)
+#' @keywords internal
+#' @noRd
+mark_note_kind <- function(kind, sentences) {
+  if (length(sentences) == 0) {
+    return(sentences)
+  }
+  paste0("<<kind:", kind, ">>", sentences)
+}
+
+#' Remove the markers of `mark_note_kind()`
+#' @keywords internal
+#' @noRd
+strip_note_kinds <- function(sentences) {
+  sub("^<<kind:[a-z]+>>", "", sentences)
+}
+
+#' The kind of each sentence of a note
+#'
+#' Marked sentences are what their marker says. Sentences that start with a
+#' sample size (NOTE-6) are `"n"`, and all others are `"methods"`.
+#' @keywords internal
+#' @noRd
+note_kinds <- function(sentences) {
+  marker <- "^<<kind:([a-z]+)>>.*$"
+  dplyr::case_when(
+    grepl(marker, sentences) ~ sub(marker, "\\1", sentences),
+    grepl("^[*][Nk][*] = [0-9]", sentences) ~ "n",
+    .default = "methods"
+  )
 }
 
 #' Table functions whose tables have notes, for error messages
@@ -335,10 +457,10 @@ abbreviation_sentence <- function(abbreviations) {
   if (length(abbreviations) == 0) {
     return(NULL)
   }
-  paste0(
+  mark_note_kind("abbreviations", paste0(
     paste(names(abbreviations), abbreviations, sep = " = ", collapse = "; "),
     "."
-  )
+  ))
 }
 
 # ANOVA table note sentences ----
@@ -439,21 +561,7 @@ anova_note_sentences <- function(record) {
   sentences <- c(sentences, abbreviation_sentence(record$abbreviations))
 
   # Probability notes
-  if (isTRUE(record$starred)) {
-    sentences <- c(sentences, paste0(apa_p_star_note(), "."))
-  }
-  if (isTRUE(record$bolded)) {
-    sentences <- c(
-      sentences,
-      paste0(
-        "Bold values are statistically significant at *p*",
-        intToUtf8(c(160, 8804, 160)),
-        ".05."
-      )
-    )
-  }
-
-  sentences
+  c(sentences, probability_note_sentences(record$starred, record$bolded))
 }
 
 #' "A", "A or B", "A, B, or C"
@@ -859,7 +967,13 @@ merge_n_sentences <- function(records, n, model_sentences) {
     if (length(s) > 0) s[[1]] else NA_character_
   })
   if (length(unique(stats::na.omit(by_model))) <= 1) {
-    return(list(n = if (length(n) == 1) n, model_sentences = model_sentences))
+    # Once, where a method's sentences give it (after those that name the
+    # method), if any do
+    in_sentences <- any(is_n(model_sentences))
+    return(list(
+      n = if (length(n) == 1 && !in_sentences) n,
+      model_sentences = model_sentences
+    ))
   }
   combined <- combined_n_sentence(by_model, model_names(records))
   at <- which(is_n(model_sentences))

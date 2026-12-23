@@ -120,6 +120,12 @@
 
 ## Table notes and citations
 
+* `apa_note()` has a new argument, `exclude`, which leaves parts out of a note: the sample size (`"n"`), definitions of `"abbreviations"`, the meaning of stars and bold (`"probability"`), descriptions of the `"methods"`, and `"citations"`. `apa7_defaults(note_exclude = )` leaves them out of every note. Notes are complete by default, as before.
+
+* `citations = "none"`, in `apa_note()` and `apa7_defaults()`, leaves citations out of notes.
+
+* Notes of lists that mix a robust regression with an `lm()` or `glm()` model give the sample size once. Before, they gave it twice.
+
 * Notes of `apa_means()`, `apa_contrasts()`, and `apa_slopes()` give the sample size (e.g., "*N* = 45."), with the number of clusters for mixed models. emmeans output does not include the model, so its notes give no *N*.
 
 * Notes of robust GLMs (`robustbase::glmrob()`) write out the names of links (e.g., "square root" instead of "sqrt").

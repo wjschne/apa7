@@ -19,8 +19,7 @@
 #'
 #' The form is set by the `citations` argument of [apa_note()], or for all
 #' notes by `apa7_defaults(citations = )` (or `options(apa7.citations = )`):
-#' `"auto"` (default), `"keys"`, or
-#' `"text"`. With `"auto"`, a citation is written as a key when a Quarto or
+#' `"auto"` (default), `"keys"`, `"text"`, or `"none"` (no citations). With `"auto"`, a citation is written as a key when a Quarto or
 #' R Markdown document is being rendered and its `bibliography` (in the YAML
 #' header, or for a whole Quarto project or folder in `_quarto.yml` or
 #' `_metadata.yml`) has an entry with that key, and as text otherwise (e.g., in the
@@ -223,10 +222,15 @@ citation_text <- function(key, narrative = FALSE, call = rlang::caller_env()) {
 #'   together ("(Kramer, 1956; Tukey, 1953/1994)")
 #' @param narrative if `TRUE`, a narrative citation ("Egger et al. (1997)");
 #'   otherwise a parenthetical one ("(Egger et al., 1997)")
+#' @param before words that lead to a narrative citation (e.g., " of "),
+#'   which are left out with it when a note has no citations
 #' @keywords internal
 #' @noRd
-cite <- function(key, narrative = FALSE) {
-  paste0("<<", if (narrative) "citet" else "cite", ":", paste(key, collapse = ";"), ">>")
+cite <- function(key, narrative = FALSE, before = NULL) {
+  paste0(
+    "<<", if (narrative) "citet" else "cite", ":", paste(key, collapse = ";"),
+    if (!is.null(before)) paste0("|", before), ">>"
+  )
 }
 
 # Bibliography of the document being rendered ----
@@ -310,13 +314,17 @@ quarto_bib_files <- function(input_dir) {
 
 #' Turn citation markers into text or keys
 #' @param sentences character vector of note sentences
-#' @param citations `"auto"`, `"keys"`, or `"text"`
+#' @param citations `"auto"`, `"keys"`, `"text"`, or `"none"` (which removes
+#'   the citations and the space before each)
 #' @keywords internal
 #' @noRd
 resolve_citations <- function(sentences, citations = "auto", call = rlang::caller_env()) {
-  pattern <- "<<(cite|citet):([^>]+)>>"
+  pattern <- "<<(cite|citet):([^>|]+)[|]?([^>]*)>>"
   if (!any(grepl(pattern, sentences))) {
     return(sentences)
+  }
+  if (citations == "none") {
+    return(gsub(paste0(" ?", pattern), "", sentences))
   }
   available <- if (citations == "auto") document_bib_keys() else NULL
   vapply(sentences, \(s) {
@@ -342,7 +350,7 @@ resolve_citations <- function(sentences, citations = "auto", call = rlang::calle
           paste0("(", paste(vapply(keys, citation_text, "", call = call), collapse = "; "), ")")
         }
       }
-      s <- sub(m[1], replacement, s, fixed = TRUE)
+      s <- sub(m[1], paste0(m[4], replacement), s, fixed = TRUE)
     }
     s
   }, character(1), USE.NAMES = FALSE)
@@ -457,8 +465,8 @@ document_nocite <- function() {
 #' @noRd
 citations_mode <- function(citations = NULL, call = rlang::caller_env()) {
   mode <- citations %||% getOption("apa7.citations", "auto")
-  if (!(is.character(mode) && length(mode) == 1 && mode %in% c("auto", "keys", "text"))) {
-    cli::cli_abort("{.arg citations} (or the {.code apa7.citations} option) must be {.val auto}, {.val keys}, or {.val text}.", call = call)
+  if (!(is.character(mode) && length(mode) == 1 && mode %in% c("auto", "keys", "text", "none"))) {
+    cli::cli_abort("{.arg citations} (or the {.code apa7.citations} option) must be {.val auto}, {.val keys}, {.val text}, or {.val none}.", call = call)
   }
   mode
 }

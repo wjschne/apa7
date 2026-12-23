@@ -215,17 +215,17 @@ n_factors_note_sentences <- function(record) {
   if (identical(record$layout, "agreement")) {
     sentences <- c(
       sentences,
-      paste0(
+      mark_note_kind("abbreviations", paste0(
         "Methods = number of methods that suggest retaining that many ", unit, "."
-      )
+      ))
     )
     if (isTRUE(record$variance)) {
       sentences <- c(
         sentences,
-        paste0(
+        mark_note_kind("abbreviations", paste0(
           "Cumulative variance = proportion of variance explained by that many ",
           unit, "."
-        )
+        ))
       )
     }
   }

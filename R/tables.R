@@ -3985,7 +3985,7 @@ cor_note_sentences <- function(record) {
   if (isTRUE(record$show_significance)) {
     sentences <- c(
       sentences,
-      if (isTRUE(record$bolded)) {
+      mark_note_kind("probability", if (isTRUE(record$bolded)) {
         paste0(
           "Correlations significant at *p* \u2264 ",
           record$cutoff,
@@ -3993,7 +3993,7 @@ cor_note_sentences <- function(record) {
         )
       } else {
         paste0(record$star_note, ".")
-      }
+      })
     )
   }
   sentences

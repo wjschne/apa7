@@ -1844,8 +1844,8 @@ htest_note_sentences <- function(record) {
       sentences,
       paste0(
         record$effect_size_header,
-        " is the robust standardized difference of ",
-        cite("alginaAlternativeCohensStandardized2005", narrative = TRUE),
+        " is the robust standardized difference",
+        cite("alginaAlternativeCohensStandardized2005", narrative = TRUE, before = " of "),
         ": the difference in trimmed means divided by the pooled winsorized standard deviation, rescaled to estimate the standard deviation of a normal distribution, with a percentile bootstrap confidence interval."
       )
     )
@@ -1929,5 +1929,5 @@ probability_note_sentences <- function(starred = FALSE, bolded = FALSE) {
       )
     )
   }
-  sentences
+  mark_note_kind("probability", sentences)
 }

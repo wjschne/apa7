@@ -1131,20 +1131,23 @@ marginaleffects_note_sentences <- function(record) {
   if (any(startsWith(changes, "+"))) {
     steps <- sort(unique(changes[startsWith(changes, "+")]))
     units <- sub("^\\+", "", steps)
-    sentences <- c(sentences, paste0(
+    sentences <- c(sentences, mark_note_kind("abbreviations", paste0(
       steps, " = ", units, "-unit increase in the predictor."
-    ))
+    )))
   }
   sds <- c(if ("(x + sd/2) - (x - sd/2)" %in% changes) 1, if ("(x + sd) - (x - sd)" %in% changes) 2)
   if (length(sds) > 0) {
-    sentences <- c(sentences, paste0(
+    sentences <- c(sentences, mark_note_kind("abbreviations", paste0(
       "+", sds, "*SD* = increase of ", sds, " standard deviation", ifelse(sds == 1, "", "s"),
       " in the predictor, centered at its value for each case."
-    ))
+    )))
   }
   labels <- unlist(lapply(contrasts$parsed, `[[`, "label"))
   if (any(grepl("*Q*~3~", labels, fixed = TRUE))) {
-    sentences <- c(sentences, "*Q*~1~ and *Q*~3~ = first and third quartiles of the predictor.")
+    sentences <- c(sentences, mark_note_kind(
+      "abbreviations",
+      "*Q*~1~ and *Q*~3~ = first and third quartiles of the predictor."
+    ))
   }
 
   c(sentences, marginaleffects_method_sentences(record, probability))

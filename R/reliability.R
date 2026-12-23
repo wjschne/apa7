@@ -384,11 +384,11 @@ reliability_note_sentences <- function(record) {
   } else {
     sentences <- c(
       sentences,
-      paste0(
+      mark_note_kind("n", paste0(
         "Each scale uses the respondents with complete responses on its items (",
         paste0(record$scales, ": *n* = ", format(n, big.mark = ",", trim = TRUE), collapse = "; "),
         ")."
-      )
+      ))
     )
   }
   if (isTRUE(record$reversed) && record$level == "items") {

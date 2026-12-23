@@ -4,7 +4,7 @@
 \alias{apa_note}
 \title{Write a table note}
 \usage{
-apa_note(x, collapse = " ", citations = NULL)
+apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
 }
 \arguments{
 \item{x}{a table made by an apa7 table function: \code{\link[=apa_anova]{apa_anova()}},
@@ -20,9 +20,16 @@ drop the information it needs.}
 
 \item{citations}{how articles cited in the note are written: \code{"auto"},
 \code{"keys"} (Pandoc citation keys, e.g., \verb{[@duvalTrimFillSimple2000]}), or
-\code{"text"} (e.g., "(Duval & Tweedie, 2000)"). If \code{NULL} (default), the
+\code{"text"} (e.g., "(Duval & Tweedie, 2000)"), or \code{"none"} to leave them
+out. If \code{NULL} (default), the
 \code{apa7.citations} option is used, which is \code{"auto"} unless set. See
 \code{\link[=apa7_write_bib]{apa7_write_bib()}}.}
+
+\item{exclude}{kinds of information to leave out of the note (see Leaving
+out parts of a note): any of \code{"n"}, \code{"abbreviations"}, \code{"probability"},
+\code{"methods"}, and \code{"citations"}. \code{NA} leaves nothing out. If \code{NULL}
+(default), the \code{apa7.note_exclude} option is used, which leaves nothing
+out unless set (see \code{\link[=apa7_defaults]{apa7_defaults()}}).}
 }
 \value{
 character. Comparison signs (e.g., "=" in "\emph{N} = 32") have
@@ -147,6 +154,29 @@ functions such as \code{mutate()} and \code{filter()} keep it, but some operatio
 (e.g., \code{bind_rows()} and joins) drop it, so call \code{apa_note()} on the
 table that the table function returned.
 }
+\section{Leaving out parts of a note}{
+Notes are complete unless \code{exclude} names what to leave out:
+\itemize{
+\item \code{"n"}: the sample size (or number of studies) and what describes it (e.g.,
+events or clusters). Sample sizes that are part of another sentence, such
+as the number of cases with missing values, stay.
+\item \code{"abbreviations"}: definitions of the symbols and abbreviations in the
+headers.
+\item \code{"probability"}: what stars, and bold for statistical significance, mean.
+\item \code{"methods"}: all other sentences, such as those about the estimator, the
+standard errors, corrections, and what the values are. Readers need some
+of these to interpret the table (e.g., that standard errors are robust),
+so say them elsewhere if you leave them out.
+\item \code{"citations"}: the citations in the sentences that remain, the same as
+\code{citations = "none"}.
+}
+
+\code{apa7_defaults(note_exclude = )} sets what is left out of every note,
+including those of \code{apa_flextable(note = TRUE)}. The arguments of
+\code{apa_note()} replace the defaults. If \code{exclude} and \code{citations} disagree in
+the same call, \code{exclude} is followed.
+}
+
 \examples{
 d <- mtcars
 d$cyl <- factor(d$cyl)
@@ -154,6 +184,9 @@ d$am <- factor(d$am)
 fit <- aov(mpg ~ cyl * am, data = d)
 tbl <- apa_anova(fit, starred = "F")
 apa_note(tbl)
+
+# Leave out the sample size and the definitions of abbreviations
+apa_note(tbl, exclude = c("n", "abbreviations"))
 
 # Descriptive statistics with tests of group differences
 d$Transmission <- factor(d$am, labels = c("Automatic", "Manual"))

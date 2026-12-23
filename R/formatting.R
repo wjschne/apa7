@@ -1133,6 +1133,7 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #' | `print` | `apa7.print` | `"auto"` |
 #' | `citations` | `apa7.citations` | `"auto"` |
 #' | `label_attributes` | `apa7.label_attributes` | `TRUE` |
+#' | `note_exclude` | `apa7.note_exclude` | `NA` (nothing) |
 #'
 #' `column_formats`, `number_formatter`, `trim_leading_zero`, and `labels`
 #' are objects that need apa7 to be loaded, so they are set only with
@@ -1203,7 +1204,7 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #'   documents and as tibbles in the console, `"flextable"` as tables
 #'   everywhere, or `"tibble"` as tibbles everywhere
 #' @param citations how articles cited in table notes are written: `"auto"`
-#'   (default), `"keys"`, or `"text"`. See [apa7_write_bib()].
+#'   (default), `"keys"`, `"text"`, or `"none"`. See [apa7_write_bib()].
 #' @param labels default variable labels, a character vector named by the
 #'   variables (e.g., `c(ses = "Socioeconomic status")`), stored as the
 #'   `labels` property of the column formats (see [column_formats()]).
@@ -1217,6 +1218,10 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #'   labeled with the labelled package, are named by it, unless `labels` or
 #'   the `labels` of a table function name them. If `FALSE`, the attribute is
 #'   ignored.
+#' @param note_exclude kinds of information to leave out of every table note:
+#'   any of `"n"`, `"abbreviations"`, `"probability"`, `"methods"`, and
+#'   `"citations"`, or `NA` (default) for complete notes. See the `exclude`
+#'   argument of [apa_note()].
 #' @param reset if `TRUE`, reset all defaults (except as specified)
 #'
 #' @return the previous values of the settings that were changed (all of
@@ -1260,6 +1265,7 @@ apa7_defaults <- function(
   citations = NULL,
   labels = NULL,
   label_attributes = NULL,
+  note_exclude = NULL,
   reset = FALSE
 ) {
   previous <- apa7_current_defaults()
@@ -1301,6 +1307,9 @@ apa7_defaults <- function(
   if (!is.null(citations)) {
     citations_mode(citations)
   }
+  if (!is.null(note_exclude)) {
+    note_exclude_kinds(note_exclude)
+  }
   check_labels(labels)
   if (!is.null(label_attributes) && !(isTRUE(label_attributes) || isFALSE(label_attributes))) {
     cli::cli_abort("{.arg label_attributes} must be {.code TRUE} or {.code FALSE}.")
@@ -1330,7 +1339,8 @@ apa7_defaults <- function(
     table_width = table_width,
     print = print,
     citations = citations,
-    label_attributes = label_attributes
+    label_attributes = label_attributes,
+    note_exclude = note_exclude
   )
   for (name in names(settings)) {
     if (!is.null(settings[[name]])) {
@@ -1364,7 +1374,7 @@ apa7_defaults <- function(
       page_width = page_width, landscape_width = landscape_width,
       column_width = column_width, table_width = table_width,
       print = print, citations = citations, labels = labels,
-      label_attributes = label_attributes
+      label_attributes = label_attributes, note_exclude = note_exclude
     )[names(previous)],
     is.null,
     logical(1)
@@ -3120,7 +3130,8 @@ apa7_option_settings <- list(
   table_width = list(option = "apa7.table_width", default = 1),
   print = list(option = "apa7.print", default = "auto"),
   citations = list(option = "apa7.citations", default = "auto"),
-  label_attributes = list(option = "apa7.label_attributes", default = TRUE)
+  label_attributes = list(option = "apa7.label_attributes", default = TRUE),
+  note_exclude = list(option = "apa7.note_exclude", default = NA)
 )
 
 #' Current settings, as apa7_defaults() takes them
@@ -3137,7 +3148,7 @@ apa7_current_defaults <- function() {
     ),
     options_now[c("width_aware_padding", "page_width", "landscape_width", "column_width", "table_width", "print", "citations")],
     list(labels = the$column_formats@labels),
-    options_now["label_attributes"]
+    options_now[c("label_attributes", "note_exclude")]
   )
 }
 

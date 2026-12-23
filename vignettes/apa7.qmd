@@ -85,6 +85,16 @@ apa_parameters(fit, starred = "p") |>
   apa_flextable(note = TRUE)
 ```
 
+Notes are complete unless you say what to leave out: the sample size (`"n"`), definitions of `"abbreviations"`, the meaning of stars and bold (`"probability"`), descriptions of the `"methods"`, or `"citations"`.
+
+```{r}
+#| label: note-exclude
+apa_parameters(fit, starred = "p") |>
+  apa_note(exclude = c("n", "abbreviations"))
+```
+
+To leave the same parts out of every note, use `apa7_defaults(note_exclude = c("n", "abbreviations"))`.
+
 When using [apaquarto](https://wjschne.github.io/apaquarto/), put the note in the `apa-note` chunk option instead, as described in the [table notes section of the regression article](https://wjschne.github.io/apa7/articles/regression.html#table-notes). Some notes cite the articles that describe a method; `apa7_write_bib` writes their references so that the citations appear in your reference list (see [citations in notes](https://wjschne.github.io/apa7/articles/regression.html#citations-in-notes)).
 
 # A Tour of the Table Functions
@@ -246,6 +256,7 @@ Each of these settings is also an R option
 | print               | apa7.print               | "auto"            |
 | citations           | apa7.citations           | "auto"            |
 | label_attributes    | apa7.label_attributes    | TRUE              |
+| note_exclude        | apa7.note_exclude        | NA                |
 
 For example, to set the default font family:
 

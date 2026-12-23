@@ -1466,7 +1466,7 @@ effect_size_sentence <- function(es) {
     return(NULL)
   }
   sd_text <- trimws(align_chr(es$sd, accuracy = the$accuracy))
-  if (identical(es$source, "sigma")) {
+  mark_note_kind("abbreviations", if (identical(es$source, "sigma")) {
     paste0(
       "*d* = difference divided by the residual standard deviation of the model (",
       sd_text,
@@ -1474,7 +1474,7 @@ effect_size_sentence <- function(es) {
     )
   } else {
     paste0("*d* = difference divided by ", sd_text, ".")
-  }
+  })
 }
 
 # Effect sizes of contrasts ----

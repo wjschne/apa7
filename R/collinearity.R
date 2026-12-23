@@ -267,7 +267,10 @@ collinearity_note_sentences <- function(record) {
   if (any(c("Tolerance", "Tolerance_CI") %in% columns)) {
     sentences <- c(
       sentences,
-      "Tolerance = 1/*VIF*, the proportion of a predictor's variance not explained by the other predictors."
+      mark_note_kind(
+        "abbreviations",
+        "Tolerance = 1/*VIF*, the proportion of a predictor's variance not explained by the other predictors."
+      )
     )
   }
   abbreviations <- c(`*VIF*` = "variance inflation factor")

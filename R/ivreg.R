@@ -465,7 +465,7 @@ iv_tests_note_sentences <- function(record) {
   if (length(shown) == 0) {
     return(character(0))
   }
-  paste0(paste(shown, collapse = "; "), ".")
+  mark_note_kind("abbreviations", paste0(paste(shown, collapse = "; "), "."))
 }
 
 # Wald tests of lists of IV and fixed-effects models ----

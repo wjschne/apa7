@@ -247,7 +247,7 @@ test_that("column_abbreviations names terms by header and drops duplicates", {
   cf <- column_formats()
   a <- column_abbreviations(c("Parameter", "Std_Coefficient", "CI", "Exp_CI", "p"), cf)
   expect_equal(names(a), c("&beta;", "CI"))
-  expect_equal(abbreviation_sentence(a), "&beta; = standardized coefficient; CI = confidence interval.")
+  expect_equal(strip_note_kinds(abbreviation_sentence(a)), "&beta; = standardized coefficient; CI = confidence interval.")
   expect_null(abbreviation_sentence(character(0)))
 })
 
@@ -440,4 +440,158 @@ test_that("notes of mixed and robust models name a vcov that the table uses", {
     expect_equal(sentences, "Standard errors are from a user-supplied covariance matrix.", label = kind)
     expect_no_match(apa_note(own), "user-supplied")
   }
+})
+
+# What notes include (NOTE-8) ----
+
+test_that("each kind of note sentence can be left out, and the rest stay", {
+  skip_if_not_installed("car")
+  skip_if_not_installed("effectsize")
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  d$am <- factor(d$am)
+  items <- as.data.frame(lapply(1:4, \(i) (seq_len(60) * i + seq_len(60)^2) %% 5))
+  names(items) <- paste0("i", 1:4)
+  tables <- list(
+    anova = apa_anova(aov(mpg ~ cyl * am, data = d), starred = "F"),
+    parameters = apa_parameters(lm(mpg ~ wt + hp, data = d), starred = "p", vcov = "HC3"),
+    list = apa_parameters(list(lm(mpg ~ wt, data = d), lm(mpg ~ wt + hp, data = d)), starred = "p"),
+    descriptives = apa_descriptives(d, variables = c(mpg, hp), by = am, test = "auto"),
+    cor = apa_cor(d[c("mpg", "wt", "hp")]),
+    collinearity = apa_collinearity(lm(mpg ~ wt + hp, data = d), columns = c("VIF", "Tolerance")),
+    htest = apa_htest(d, mpg ~ am, starred = "p"),
+    chisq = apa_chisq(d, cyl, am) |> suppressWarnings()
+  )
+  kinds <- setdiff(note_exclude_choices, "citations")
+  found <- character(0)
+  for (nm in names(tables)) {
+    note <- apa_note(tables[[nm]], collapse = NULL, exclude = NA)
+    expect_no_match(note, "<<", fixed = TRUE)
+    only <- lapply(kinds, \(k) apa_note(tables[[nm]], collapse = NULL, exclude = setdiff(kinds, k)))
+    names(only) <- kinds
+    # The kinds together are the whole note
+    expect_setequal(unlist(only), note)
+    expect_length(unlist(only), length(note))
+    for (k in kinds) {
+      expect_equal(
+        apa_note(tables[[nm]], collapse = NULL, exclude = k),
+        note[!(note %in% only[[k]])],
+        label = paste(nm, "without", k)
+      )
+    }
+    found <- c(found, names(only)[lengths(only) > 0])
+  }
+  expect_setequal(found, kinds)
+})
+
+test_that("note sentences are of the right kind", {
+  tbl <- apa_parameters(lm(mpg ~ wt, data = mtcars), starred = "p")
+  only <- function(kind, x = tbl) {
+    apa_note(x, exclude = setdiff(c("n", "abbreviations", "probability", "methods"), kind)) |>
+      gsub("\u00a0", " ", x = _)
+  }
+  expect_equal(only("n"), "*N* = 32.")
+  expect_match(only("abbreviations"), "^&beta; = standardized coefficient")
+  expect_match(only("probability"), "^[\\^]\\\\[*]")
+  expect_equal(only("methods"), "")
+
+  # Definitions that start like a sample size
+  expect_equal(
+    note_kinds(c("*k* = number of studies; CI = confidence interval.", "*k* = 13 studies.", "*N* = 1,100, with 90 events.")),
+    c("methods", "n", "n")
+  )
+  expect_equal(note_kinds(abbreviation_sentence(c("*k*" = "number of studies"))), "abbreviations")
+  expect_equal(note_kinds(character(0)), character(0))
+})
+
+test_that("citations can be left out of notes", {
+  tbl <- apa_descriptives(mtcars, variables = mpg)
+  attr(tbl, "apa_note") <- list(table = "parameters", model_sentences = c(
+    paste0("Estimates are from quantile regression ", cite("koenkerRegressionQuantiles1978"), "."),
+    paste0("Fit with one ", cite("coxRegressionModelsLifetables1972"), " and another ", cite("tobinEstimationRelationshipsLimited1958"), ", twice."),
+    paste0("*d* is the difference", cite("alginaAlternativeCohensStandardized2005", narrative = TRUE, before = " of "), ": the mean.")
+  ))
+  none <- c(
+    "Estimates are from quantile regression.",
+    "Fit with one and another, twice.",
+    "*d* is the difference: the mean."
+  )
+  expect_equal(apa_note(tbl, NULL, citations = "none"), none)
+  expect_equal(apa_note(tbl, NULL, exclude = "citations"), none)
+  expect_match(apa_note(tbl, NULL, citations = "text")[3], "the difference of Algina et al. (2005): the mean.", fixed = TRUE)
+  expect_match(apa_note(tbl, NULL, citations = "keys")[3], "the difference of @alginaAlternative", fixed = TRUE)
+
+  # Narrative citations of lavaan notes
+  tests <- c("standard", "satorra.bentler.2001", "satorra.bentler.2010", "satorra.2000")
+  expect_equal(
+    resolve_citations(lavaan_lrt_description(tests), "none")[2:4],
+    c(
+      "the scaled *&chi;*^2^ difference test",
+      "the strictly positive scaled *&chi;*^2^ difference test",
+      "the scaled and shifted *&chi;*^2^ difference test"
+    )
+  )
+  expect_match(resolve_citations(lavaan_lrt_description(tests), "text")[2], "difference test of Satorra and Bentler (2001)", fixed = TRUE)
+  mlr <- lavaan_estimator_name(list(estimator = "ML", se = "robust.huber.white"), "yuan.bentler.mplus")
+  expect_equal(resolve_citations(mlr, "none"), "robust maximum likelihood (MLR)")
+  expect_match(resolve_citations(mlr, "text"), "(MLR), as described by Yuan and Bentler (2000)", fixed = TRUE)
+})
+
+test_that("defaults say what notes leave out, and the call overrides them", {
+  withr::defer(apa7_defaults(reset = TRUE))
+  tbl <- apa_parameters(lm(mpg ~ wt, data = mtcars))
+  attr(tbl, "apa_note")$model_sentences <- paste0("By a method ", cite("koenkerRegressionQuantiles1978"), ".")
+  cited <- "(Koenker & Bassett, 1978)"
+  full <- apa_note(tbl)
+  expect_match(full, cited, fixed = TRUE)
+
+  old <- apa7_defaults(note_exclude = c("n", "citations"))
+  expect_equal(old, list(note_exclude = NA))
+  expect_no_match(apa_note(tbl), "*N*", fixed = TRUE)
+  expect_match(apa_note(tbl), "By a method.", fixed = TRUE)
+  # The citations of the call override the default, but N is still left out
+  shown <- apa_note(tbl, citations = "text")
+  expect_match(shown, cited, fixed = TRUE)
+  expect_no_match(shown, "*N*", fixed = TRUE)
+  expect_equal(apa_note(tbl, exclude = NA), full)
+  # apa_flextable() follows the default
+  expect_no_match(note_text(tbl, TRUE), "*N*", fixed = TRUE)
+  expect_equal(note_text(tbl, apa_note(tbl, exclude = NA)), full)
+
+  do.call(apa7_defaults, old)
+  expect_equal(apa_note(tbl), full)
+  apa7_defaults(citations = "none")
+  expect_no_match(apa_note(tbl, exclude = "n"), "Koenker")
+  expect_equal(apa_note(tbl, exclude = NA), full)
+  # Within a call, exclude is followed
+  expect_no_match(apa_note(tbl, citations = "text", exclude = "citations"), "Koenker")
+  apa7_defaults(reset = TRUE)
+  expect_null(getOption("apa7.note_exclude"))
+
+  expect_error(apa_note(tbl, exclude = "N"), "Not recognized: \"N\"")
+  expect_error(apa_note(tbl, exclude = TRUE), "must be")
+  expect_error(apa7_defaults(note_exclude = "sample"), "Not recognized")
+  expect_error(apa_note(tbl, citations = "no"), "none")
+})
+
+test_that("a note with everything left out adds no footer", {
+  tbl <- apa_parameters(lm(mpg ~ wt, data = mtcars))
+  everything <- c("n", "abbreviations", "probability", "methods")
+  expect_identical(apa_note(tbl, exclude = everything), "")
+  expect_identical(apa_note(tbl, NULL, exclude = everything), character(0))
+  withr::local_options(apa7.note_exclude = everything)
+  expect_equal(flextable::nrow_part(apa_flextable(tbl, note = TRUE), "footer"), 0)
+})
+
+test_that("lists of robust and ordinary regressions give N once", {
+  ols <- lm(mpg ~ wt, data = mtcars)
+  robust <- MASS::rlm(mpg ~ wt + hp, data = mtcars)
+  fewer <- MASS::rlm(mpg ~ wt + hp, data = mtcars[1:27, ])
+  n_of <- function(...) {
+    note <- suppressWarnings(apa_parameters(list(...))) |> apa_note(collapse = NULL)
+    grep("*N*", gsub("\u00a0", " ", note), fixed = TRUE, value = TRUE)
+  }
+  expect_equal(n_of(ols, robust), "*N* = 32.")
+  expect_equal(n_of(robust, ols), "*N* = 32.")
+  expect_equal(n_of(ols, fewer), "*N* = 32 (Model 1) and 27 (Model 2).")
 })

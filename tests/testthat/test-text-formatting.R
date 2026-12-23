@@ -510,7 +510,7 @@ test_that("apa7_defaults() returns the previous values, which restore them", {
     names(all_old),
     c("accuracy", "font_family", "font_size", "line_spacing", "intercept_text", "column_formats", "number_formatter",
       "trim_leading_zero", "width_aware_padding", "page_width", "landscape_width", "column_width",
-      "table_width", "print", "citations", "labels", "label_attributes")
+      "table_width", "print", "citations", "labels", "label_attributes", "note_exclude")
   )
   expect_true(S7::S7_inherits(all_old$column_formats, column_formats))
 })
