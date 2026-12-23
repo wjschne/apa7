@@ -22,9 +22,9 @@ apa_performance_comparison(
 
 \item{column_formats}{column_formats object to format columns. If NULL, the default column_formats is used.}
 
-\item{vcov, vcov_args}{for lists of \code{lm}, \code{glm}, \code{ivreg}, \code{fixest}, or \code{plm}
-models, the standard errors of the tests, as in \code{\link[=apa_parameters]{apa_parameters()}} (e.g.,
-\code{vcov = "HC3"}). The tests are then Wald tests. If \code{NULL} (default), the
+\item{vcov, vcov_args}{the standard errors of the tests, as in
+\code{\link[=apa_parameters]{apa_parameters()}} (e.g., \code{vcov = "HC3"}), whose Details list the models
+that can use them. The tests are then Wald tests. If \code{NULL} (default), the
 tests are those described in Details.}
 }
 \value{

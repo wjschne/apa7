@@ -1275,7 +1275,7 @@ apa_flextable <- function(
 #'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
 #'   replace them for the variables they name.
 #' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
-#' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, `clm`, `stanreg`, and `brmsfit` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. In lists of `lm`, `glm`, `ivreg`, `fixest`, and `plm` models, so are the tests of the change in fit. `ci = .90` sets the confidence level.
+#' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, `clm`, `stanreg`, and `brmsfit` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. In lists of most models, so are the tests of the change in fit (see Details). `ci = .90` sets the confidence level.
 #' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Pillai` for multivariate regressions, `Sigma_robust` for `rlm`, `QIC` for generalized estimating equations, `AIC` for `gls`, `zeroinfl`, and `hurdle` models, `R2`, `ELPD`, and `LOOIC` for Bayesian models, `Concordance` for survey-weighted Cox models, and, for instrumental-variable and `fixest` models, the residual *SD* (IV models) or *R*^2^ and the within *R*^2^ (linear `fixest` models) or McFadden's pseudo-*R*^2^ and *AIC* (`fixest` GLMs), and, for panel regressions (`plm`), *R*^2^ (and the within *R*^2^ for within models).
 #' @details
 #' For lists of models in rows (the default layout), each model's statistics
@@ -1314,9 +1314,14 @@ apa_flextable <- function(
 #' | Generalized least squares (`gls`) | | likelihood ratio \eqn{\chi^2}{chi^2} (refit by ML) | *AIC* |
 #' | Bayesian models (`stanreg`, `brmsfit`) | Bayesian *R*^2^ | none | ELPD and LOOIC |
 #'
-#' With other standard errors (`vcov`), lists of `lm` and `glm` models have Wald
-#' tests (*F*, or \eqn{\chi^2}{chi^2} with a fixed dispersion) instead of the tests above, from the same
-#' covariance matrix as the standard errors of the coefficients.
+#' With other standard errors (`vcov`), lists of models have Wald tests instead
+#' of the tests above, from the same covariance matrix as the standard errors
+#' of the coefficients: *F* for `lm`, `ivreg`, `fixest`, and `plm` models and
+#' for `glm` models with an estimated dispersion, and
+#' \eqn{\chi^2}{chi^2} for other `glm` models and for ordinal, parametric
+#' survival, Tobit, `gls`, zero-inflated, and hurdle models. The tests of
+#' multivariate, `lmrob`, `glmrob`, and mixed models (except `clmm`) do not use
+#' `vcov`, as the note says.
 #'
 #' Lists of different kinds of models show the fit of each model, without changes
 #' in fit or tests, as the note says. Such models are not nested, or have
@@ -2312,7 +2317,7 @@ apa_parameters.list <- function(
 
   # The tests use the standard errors of the coefficients
   dots <- list(...)
-  use_vcov <- tests_use_vcov(fit, dots[["vcov"]])
+  use_vcov <- tests_use_vcov(fit, dots[["vcov"]], dots[["vcov_args"]])
 
   show_performance <- !(is.null(performance_parameters) ||
     length(performance_parameters) == 0 ||
@@ -2412,13 +2417,15 @@ apa_parameters.list <- function(
         mixed,
         fixed_effects = all(purrr::map_lgl(fit, has_absorbed_fixed_effects)),
         no_constant = all(purrr::map_lgl(fit, \(m) inherits(m, c("coxph", "svycoxph", "coxme")))),
-        vcov = use_vcov
+        vcov = use_vcov,
+        ignores_vcov = tests_ignore_vcov(fit, dots[["vcov"]], dots[["vcov_args"]])
       )
     )
     record$performance_starred <- TRUE
   }
   if (show_performance) {
-    record$refit <- list_refit(fit, comparison, changes)
+    # (Wald tests with vcov use the models as they were fit)
+    record$refit <- list_refit(fit, comparison, if (!use_vcov) changes)
     record$changes_left_out <- test_left_out
   }
   attr(d_fit, "apa_note") <- record
@@ -2661,9 +2668,9 @@ apa_performance.list <- function(
 #' change in fit, which compares each model with the one before it (the first
 #' model is not tested), and explains the stars when `starred` is used.
 #' @param column_formats column_formats object to format columns. If NULL, the default column_formats is used.
-#' @param vcov,vcov_args for lists of `lm`, `glm`, `ivreg`, `fixest`, or `plm`
-#'   models, the standard errors of the tests, as in [apa_parameters()] (e.g.,
-#'   `vcov = "HC3"`). The tests are then Wald tests. If `NULL` (default), the
+#' @param vcov,vcov_args the standard errors of the tests, as in
+#'   [apa_parameters()] (e.g., `vcov = "HC3"`), whose Details list the models
+#'   that can use them. The tests are then Wald tests. If `NULL` (default), the
 #'   tests are those described in Details.
 #'
 #' @references
@@ -2749,11 +2756,11 @@ apa_performance_comparison <- function(
       vcov_args = vcov_args
     ))
   }
-  use_vcov <- tests_use_vcov(models, vcov)
+  use_vcov <- tests_use_vcov(models, vcov, vcov_args)
   if (!is.null(vcov) && !use_vcov) {
     cli::cli_warn(c(
       "{.arg vcov} is ignored for these models.",
-      i = "It is for lists of {.cls lm}, {.cls glm}, {.cls ivreg}, {.cls fixest}, or {.cls plm} models."
+      i = "Their tests, or their standard errors, cannot use it."
     ))
   }
   purrr::walk(models, stop_glmrob_method)
@@ -3099,6 +3106,10 @@ apa_performance_comparison <- function(
     # (none for GAMs, whose nested tests are not well defined)
     t_nested <- if (is_gam || is_bayes || unlike) {
       tibble::tibble(Name = cp$Name, Model = cp$Model)
+    } else if (use_vcov) {
+      w <- model_wald_tests(models, vcov = vcov, vcov_args = vcov_args)
+      w[[if (use_lrt) "F" else "Chi2"]] <- NULL
+      dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), w)
     } else if (!is.null(fits)) {
       dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), likelihood_tests(fits))
     } else if (is_reml_list(models)) {
@@ -3107,10 +3118,6 @@ apa_performance_comparison <- function(
         Name = cp$Name, Model = cp$Model,
         df = NA_real_, df_diff = NA_real_, Chi2 = NA_real_, p = NA_real_
       )
-    } else if (use_vcov) {
-      w <- model_wald_tests(models, vcov = vcov, vcov_args = vcov_args)
-      w[[if (use_lrt) "F" else "Chi2"]] <- NULL
-      dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), w)
     } else if (is_glm_test_list(models)) {
       dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), glm_change_tests(models))
     } else if (use_lrt) {
@@ -3261,7 +3268,8 @@ apa_performance_comparison <- function(
     test = if (any(c("F", "Chi2") %in% shown)) test,
     abbreviations = column_abbreviations(shown, column_formats),
     starred = length(starred) > 0,
-    refit = if (refit) intersect(c("Chi2", "AIC", "AICc", "BIC"), shown),
+    # (Wald tests use the models as they were fit)
+    refit = if (refit) intersect(c(if (!use_vcov) "Chi2", "AIC", "AICc", "BIC"), shown),
     vcov = if (use_vcov) vcov,
     vcov_args = vcov_args
   )

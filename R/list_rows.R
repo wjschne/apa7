@@ -180,7 +180,7 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
   empty <- tibble::tibble(statistic = NA_real_, df1 = NA_real_, df2 = NA_real_, p = NA_real_)
   out <- tryCatch(
     {
-      if (tests_use_vcov(models, vcov) && test %in% c("F", "chisq")) {
+      if (test %in% c("F", "chisq") && tests_use_vcov(models, vcov, vcov_args)) {
         w <- model_wald_tests(models, vcov = vcov, vcov_args = vcov_args)
         tibble::tibble(statistic = if (test == "F") w$F else w$Chi2, df1 = w$df_diff, df2 = w$df, p = w$p)
       } else if (test == "wald") {
@@ -263,17 +263,45 @@ wald_error_df <- function(df) rep(min(df, na.rm = TRUE), length(df))
 #'
 #' They do for the models whose coefficients use it, so that a table has one
 #' kind of standard error (ARG-2).
-#' @param vcov the `vcov` argument, or `NULL`
+#' @param vcov,vcov_args the `vcov` argument, or `NULL`, and its arguments
 #' @keywords internal
 #' @noRd
-tests_use_vcov <- function(models, vcov) {
+tests_use_vcov <- function(models, vcov, vcov_args = NULL) {
   if (is.null(vcov) || length(models) == 0) {
     return(FALSE)
   }
   all(purrr::map_lgl(models, \(m) class(m)[1] %in% c("lm", "glm", "negbin"))) ||
     all(purrr::map_lgl(models, \(m) inherits(m, "ivreg"))) ||
     all(purrr::map_lgl(models, \(m) inherits(m, "fixest"))) ||
-    all(purrr::map_lgl(models, \(m) inherits(m, "plm")))
+    all(purrr::map_lgl(models, \(m) inherits(m, "plm"))) ||
+    # Some of these ignore some values of vcov
+    (all(purrr::map_lgl(models, has_named_wald)) &&
+      all(purrr::map_lgl(models, standard_errors_use_vcov, dots = list(vcov = vcov, vcov_args = vcov_args))))
+}
+
+#' Likelihood-based models whose Wald tests with `vcov` are of the
+#' coefficients that a model adds, by name (see `named_wald()`)
+#' @keywords internal
+#' @noRd
+has_named_wald <- function(fit) {
+  inherits(fit, c("polr", "clm", "clmm", "survreg", "gls", "zeroinfl", "hurdle"))
+}
+
+#' Do the coefficients of these models use `vcov`, but not their tests?
+#'
+#' Pillai's trace, the robust tests of `lmrob` and `glmrob` models, and the
+#' likelihood ratio tests of mixed models have no version with `vcov`, so the
+#' note says that they do not use it.
+#' @keywords internal
+#' @noRd
+tests_ignore_vcov <- function(models, vcov, vcov_args = NULL) {
+  if (is.null(vcov)) {
+    return(FALSE)
+  }
+  any(purrr::map_lgl(models, \(m) {
+    inherits(m, c("mlm", "lmrob", "glmrob", "merMod", "glmmTMB", "lme")) &&
+      standard_errors_use_vcov(m, list(vcov = vcov, vcov_args = vcov_args))
+  }))
 }
 
 #' The covariance matrix that parameters::model_parameters() uses for the
@@ -281,7 +309,16 @@ tests_use_vcov <- function(models, vcov) {
 #' @keywords internal
 #' @noRd
 model_vcov <- function(fit, vcov, vcov_args = NULL) {
-  as.matrix(insight::get_varcov(fit, vcov = vcov, vcov_args = vcov_args))
+  # insight (1.8.0) ignores functions and matrices for some models whose
+  # standard errors parameters takes from them (tobit)
+  v <- if (is.function(vcov)) {
+    do.call(vcov, c(list(fit), vcov_args))
+  } else if (is.matrix(vcov)) {
+    vcov
+  } else {
+    insight::get_varcov(fit, vcov = vcov, vcov_args = vcov_args)
+  }
+  as.matrix(v)
 }
 
 #' How the standard errors that `vcov` asks for were computed, for the note
@@ -302,8 +339,8 @@ vcov_test_sentence <- function(fit, vcov, vcov_args = NULL) {
   sub("^Standard errors are", "The standard errors of the tests are", se)
 }
 
-#' Wald tests of each `lm` or `glm` model against the one before it (the
-#' first row is empty), with the covariance matrix of `vcov`
+#' Wald tests of each model against the one before it (the first row is
+#' empty), with the covariance matrix of `vcov`
 #' @returns tibble with `F`, `Chi2`, `df_diff`, `df` (`NA` for *z* tests), and
 #'   `p`
 #' @keywords internal
@@ -316,13 +353,56 @@ model_wald_tests <- function(models, vcov, vcov_args = NULL) {
     # The larger model has the coefficients that are tested
     pair <- models[c(i - 1, i)]
     pair <- pair[order(purrr::map_dbl(pair, \(m) sum(!is.na(stats::coef(m)))))]
-    model_wald(pair[[2]], pair[[1]], vcov = vcov, vcov_args = vcov_args)
+    wald <- if (has_named_wald(pair[[2]])) named_wald else model_wald
+    wald(pair[[2]], pair[[1]], vcov = vcov, vcov_args = vcov_args)
   })
   dplyr::bind_rows(rows)
 }
 
 empty_wald <- function() {
   tibble::tibble(F = NA_real_, Chi2 = NA_real_, df_diff = NA_real_, df = NA_real_, p = NA_real_)
+}
+
+#' Wald chi-squared test of the coefficients that a model adds to a smaller
+#' one, by name, for models with several kinds of coefficients (e.g.,
+#' thresholds, or a count and a zero part)
+#' @param null the smaller model, or `NULL` for a model with only constants or
+#'   thresholds
+#' @returns tibble like that of `model_wald_tests()`, empty if the larger model
+#'   does not have all the coefficients of the smaller one
+#' @keywords internal
+#' @noRd
+named_wald <- function(fit, null = NULL, vcov = NULL, vcov_args = NULL) {
+  names_of <- \(m) names(stats::coef(m))[!is.na(stats::coef(m))]
+  tested <- if (!is.null(null)) {
+    if (!all(names_of(null) %in% names_of(fit)) || insight::n_obs(null) != insight::n_obs(fit)) {
+      return(empty_wald())
+    }
+    setdiff(names_of(fit), names_of(null))
+  } else if (inherits(fit, c("clm", "clmm"))) {
+    # Slopes that differ between thresholds (nominal) are with the thresholds
+    # (e.g., "3|4.wt"), and the null model keeps the scale predictors
+    alpha <- names(fit$alpha)
+    nominal <- if (any(grepl(".(Intercept)", alpha, fixed = TRUE))) {
+      alpha[!grepl(".(Intercept)", alpha, fixed = TRUE)]
+    }
+    intersect(names_of(fit), c(names(fit$beta), nominal))
+  } else {
+    setdiff(names_of(fit), c("(Intercept)", "count_(Intercept)", "zero_(Intercept)"))
+  }
+  if (length(tested) == 0) {
+    return(empty_wald())
+  }
+  b <- stats::coef(fit)[tested]
+  v <- model_vcov(fit, vcov, vcov_args)[tested, tested, drop = FALSE]
+  chi2 <- tryCatch(drop(crossprod(b, solve(v, b))), error = function(e) NA_real_)
+  tibble::tibble(
+    F = NA_real_,
+    Chi2 = chi2,
+    df_diff = length(tested),
+    df = NA_real_,
+    p = stats::pchisq(chi2, length(tested), lower.tail = FALSE)
+  )
 }
 
 #' Wald test of a model against a model nested in it
@@ -471,10 +551,14 @@ null_lrt <- function(null_fit, fit) {
 #' @keywords internal
 #' @noRd
 stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid") {
-  # lm and glm models with other standard errors: the Wald test of all the
-  # slopes, instead of the test that the model stores
-  if (test %in% c("F", "chisq") && tests_use_vcov(list(fit), vcov)) {
-    w <- model_wald(fit, vcov = vcov, vcov_args = vcov_args)
+  # Models with other standard errors: the Wald test of all the slopes,
+  # instead of the test that the model stores
+  if (
+    test %in% c("F", "chisq") && !inherits(fit, c("ivreg", "fixest", "plm")) &&
+      tests_use_vcov(list(fit), vcov, vcov_args)
+  ) {
+    wald <- if (has_named_wald(fit)) named_wald else model_wald
+    w <- wald(fit, vcov = vcov, vcov_args = vcov_args)
     return(tibble::tibble(statistic = if (test == "F") w$F else w$Chi2, df1 = w$df_diff, df2 = w$df, p = w$p))
   }
   # GEE models have no likelihood or deviance test, so the null model is refit
@@ -707,9 +791,10 @@ has_absorbed_fixed_effects <- function(m) {
 #'   `apa_parameters()` lists; `apa_performance_comparison()` does not test
 #'   it
 #' @param vcov whether the tests use the covariance matrix that `vcov` gave
+#' @param ignores_vcov whether the coefficients use `vcov`, but not the tests
 #' @keywords internal
 #' @noRd
-test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, first = TRUE, no_constant = FALSE, vcov = FALSE) {
+test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, first = TRUE, no_constant = FALSE, vcov = FALSE, ignores_vcov = FALSE) {
   null_text <- if (!first) {
     NULL
   } else if (no_constant && mixed) {
@@ -746,7 +831,8 @@ test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, firs
     paste0(
       kind,
       " of the change in fit from the previous model",
-      if (!is.null(null_text)) paste0(" (", null_text, ")")
+      if (!is.null(null_text)) paste0(" (", null_text, ")"),
+      if (ignores_vcov) ", which does not use the covariance matrix of the standard errors"
     ),
     symbol
   )

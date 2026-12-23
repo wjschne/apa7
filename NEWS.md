@@ -2,7 +2,7 @@
 
 ## Changes that can affect existing tables
 
-* Lists of `lm()`, `glm()`, `ivreg::ivreg()`, and fixest models given `vcov` (e.g., `apa_parameters(list(m1, m2), vcov = "HC3")`) test the change in fit with the same standard errors as the coefficients. Before, the coefficients had robust standard errors, but the tests (and the stars of &Delta;*R*^2^) were the ordinary ones, and the note did not say so. The tests are now Wald tests, as the note says. `apa_performance_comparison()` has new arguments, `vcov` and `vcov_args`, for the same tests.
+* Lists of `lm()`, `glm()`, `ivreg::ivreg()`, fixest, ordinal (`polr`, `clm`, `clmm`), `survreg`, Tobit, `gls`, zero-inflated, and hurdle models given `vcov` (e.g., `apa_parameters(list(m1, m2), vcov = "HC3")`) test the change in fit with the same standard errors as the coefficients. Before, the coefficients had robust standard errors, but the tests (and the stars of &Delta;*R*^2^) were the ordinary ones, and the note did not say so. The tests are now Wald tests, as the note says. The tests of multivariate, `lmrob`, and mixed models still do not use `vcov`, and their notes say that. `apa_performance_comparison()` has new arguments, `vcov` and `vcov_args`, for the same tests.
 
 * Notes of Cox, conditional logistic, multinomial, beta, and Tobit regressions no longer name robust standard errors that the table does not have. These models ignore `vcov = "HC1"` and similar values (with a warning), so the standard errors were the ordinary ones, but the note said they were robust.
 

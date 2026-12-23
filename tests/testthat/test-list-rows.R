@@ -654,10 +654,84 @@ test_that("model_wald() tests nested models that share no coefficient names", {
 })
 
 test_that("vcov is ignored, with a warning, where the tests cannot use it", {
+  surv <- survival::Surv
   fits <- list(
-    MASS::polr(factor(gear) ~ wt, data = mtcars, Hess = TRUE),
-    MASS::polr(factor(gear) ~ wt + hp, data = mtcars, Hess = TRUE)
+    survival::coxph(surv(time, status) ~ age, data = survival::lung),
+    survival::coxph(surv(time, status) ~ age + sex, data = survival::lung)
   )
   expect_warning(out <- apa_performance_comparison(fits, vcov = "HC3"), "ignored")
   expect_equal(as.data.frame(out), as.data.frame(apa_performance_comparison(fits)))
+})
+
+test_that("lists of likelihood models given vcov have Wald tests", {
+  skip_on_cran()
+  # Standard errors twice as large, so that Wald chi-squared is a quarter
+  doubled <- function(x, ...) 4 * as.matrix(stats::vcov(x))
+  quiet <- function(x) suppressWarnings(suppressMessages(x))
+  d <- transform(mtcars, gear = factor(gear, ordered = TRUE), k = rep_len(c(0, 0, 1, 2, 3, 0, 1), 32))
+  lung <- stats::na.omit(survival::lung[c("time", "status", "age", "sex")])
+  surv <- survival::Surv
+  models <- list(
+    polr = list(
+      MASS::polr(gear ~ wt, data = d, Hess = TRUE),
+      MASS::polr(gear ~ wt + hp, data = d, Hess = TRUE)
+    ),
+    survreg = list(
+      survival::survreg(surv(time, status) ~ age, data = lung),
+      survival::survreg(surv(time, status) ~ age + sex, data = lung)
+    ),
+    gls = list(nlme::gls(mpg ~ wt, data = mtcars), nlme::gls(mpg ~ wt + hp, data = mtcars))
+  )
+  if (requireNamespace("ordinal", quietly = TRUE)) {
+    models$clm <- list(ordinal::clm(gear ~ wt, data = d), ordinal::clm(gear ~ wt + hp, data = d))
+    models$clmm <- list(
+      ordinal::clmm(gear ~ wt + (1 | carb), data = d),
+      ordinal::clmm(gear ~ wt + hp + (1 | carb), data = d)
+    )
+  }
+  if (requireNamespace("AER", quietly = TRUE)) {
+    e <- new.env()
+    utils::data("Affairs", package = "AER", envir = e)
+    models$tobit <- list(
+      AER::tobit(affairs ~ age, data = e$Affairs),
+      AER::tobit(affairs ~ age + rating, data = e$Affairs)
+    )
+  }
+  if (requireNamespace("pscl", quietly = TRUE)) {
+    models$hurdle <- list(pscl::hurdle(k ~ wt, data = d), pscl::hurdle(k ~ wt + hp, data = d))
+  }
+  for (kind in names(models)) {
+    fits <- models[[kind]]
+    slopes <- setdiff(names(coef(fits[[1]])), c("(Intercept)", "count_(Intercept)", "zero_(Intercept)"))
+    slopes <- slopes[!grepl("|", slopes, fixed = TRUE)]
+    added <- setdiff(names(coef(fits[[2]])), names(coef(fits[[1]])))
+    tbl <- quiet(apa_parameters(fits, vcov = doubled))
+    expect_equal(
+      unname(test_row_values(tbl)),
+      unname(round(c(
+        wald_by_hand(fits[[1]], slopes, doubled(fits[[1]])),
+        wald_by_hand(fits[[2]], added, doubled(fits[[2]]))
+      ), 2)),
+      label = kind
+    )
+    expect_match(apa_note(tbl), "Wald test, based on these standard errors,", fixed = TRUE)
+    expect_no_match(apa_note(tbl), "tests are from the models refit", fixed = TRUE)
+  }
+  # Values that the coefficients ignore leave the likelihood ratio tests
+  if (!is.null(models$tobit)) {
+    expect_equal(
+      test_row_values(quiet(apa_parameters(models$tobit, vcov = "HC1"))),
+      test_row_values(quiet(apa_parameters(models$tobit)))
+    )
+  }
+})
+
+test_that("tests that have no version with vcov say so in the note", {
+  skip_if_not_installed("sandwich")
+  fits <- list(lm(cbind(mpg, hp) ~ wt, data = mtcars), lm(cbind(mpg, hp) ~ wt + qsec, data = mtcars))
+  robust <- apa_parameters(fits, vcov = "HC1")
+  text <- "which does not use the covariance matrix of the standard errors"
+  expect_match(apa_note(robust), text, fixed = TRUE)
+  expect_no_match(apa_note(apa_parameters(fits)), text, fixed = TRUE)
+  expect_equal(test_row_values(robust), test_row_values(apa_parameters(fits)))
 })

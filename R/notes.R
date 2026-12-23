@@ -683,8 +683,19 @@ describe_vcov <- function(vcov) {
 #' @noRd
 used_vcov_sentence <- function(fit, ...) {
   dots <- list(...)
-  if (is.null(dots[["vcov"]])) {
+  if (!standard_errors_use_vcov(fit, dots)) {
     return(NULL)
+  }
+  describe_vcov(dots[["vcov"]])
+}
+
+#' Does parameters::model_parameters() use the `vcov` it is given?
+#' @param dots list of its arguments, including `vcov`
+#' @keywords internal
+#' @noRd
+standard_errors_use_vcov <- function(fit, dots) {
+  if (is.null(dots[["vcov"]])) {
+    return(FALSE)
   }
   standard_errors <- function(args) {
     # The table has given any warnings
@@ -694,10 +705,7 @@ used_vcov_sentence <- function(fit, ...) {
   }
   given <- standard_errors(dots)
   own <- standard_errors(dots[setdiff(names(dots), c("vcov", "vcov_args"))])
-  if (isTRUE(all.equal(given, own, tolerance = 1e-10))) {
-    return(NULL)
-  }
-  describe_vcov(dots[["vcov"]])
+  !isTRUE(all.equal(given, own, tolerance = 1e-10))
 }
 
 #' Record what a regression table's note needs
