@@ -189,3 +189,28 @@ test_that("fixest_multi objects become lists of models named for what differs", 
   expect_error(apa_parameters(both), "Select part of the object first")
   expect_equal(nrow(apa_parameters(both[lhs = 1])), nrow(apa_parameters(steps)))
 })
+
+test_that("vcov gives the degrees of freedom of fixest, and the tests of lists", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  f1 <- fixest::feols(mpg ~ wt | cyl, data = mtcars)
+  f2 <- fixest::feols(mpg ~ wt + hp | cyl, data = mtcars)
+  # The same as when the model is fit with these standard errors
+  clustered <- fixest::feols(mpg ~ wt + hp | cyl, data = mtcars, vcov = ~carb)
+  tbl <- apa_parameters(f2, vcov = ~carb)
+  expect_equal(as.data.frame(tbl), as.data.frame(apa_parameters(clustered)), ignore_attr = TRUE)
+  expect_true("*t*(5)" %in% colnames(tbl))
+  expect_match(apa_note(tbl), "clustered by Carb (6 clusters)", fixed = TRUE)
+  expect_match(apa_note(apa_parameters(f2, vcov = 2 * stats::vcov(f2))), "user-supplied covariance matrix", fixed = TRUE)
+
+  steps <- apa_parameters(list(f1, f2), vcov = ~carb)
+  w <- fixest::wald(clustered, "^hp$", print = FALSE)
+  expect_equal(w$df2, 5)
+  expect_match(
+    gsub("\u00a0", " ", apa_text(steps, "Model 2", "F")),
+    sprintf("(1, 5) = %.2f", w$stat),
+    fixed = TRUE
+  )
+  comparison <- apa_performance_comparison(f1, f2, vcov = ~carb)
+  expect_match(apa_note(comparison), "The standard errors of the tests are clustered by Carb", fixed = TRUE)
+})

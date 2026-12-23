@@ -2,6 +2,10 @@
 
 ## Changes that can affect existing tables
 
+* Lists of `lm()`, `glm()`, `ivreg::ivreg()`, and fixest models given `vcov` (e.g., `apa_parameters(list(m1, m2), vcov = "HC3")`) test the change in fit with the same standard errors as the coefficients. Before, the coefficients had robust standard errors, but the tests (and the stars of &Delta;*R*^2^) were the ordinary ones, and the note did not say so. The tests are now Wald tests, as the note says. `apa_performance_comparison()` has new arguments, `vcov` and `vcov_args`, for the same tests.
+
+* `apa_parameters()` tests the coefficients of fixest models with the degrees of freedom that go with `vcov`. Before, clustering with `vcov` (e.g., `vcov = ~school`) gave the right standard errors, but the *t* tests and confidence intervals used the residual degrees of freedom instead of the number of clusters minus 1, so *p* could be much too small. Models fit with clustered standard errors were not affected.
+
 * Lists of models of different kinds show each model's fit without changes in fit or tests, and the note says so, in `apa_parameters()` and `apa_performance_comparison()`. Before, some had tests that meant nothing, such as a likelihood ratio test of a parametric survival model against a Cox model, an ordinary *F* test of a robust regression against an `lm` model, or an *F* test of a mixed model against an `lm` model. This also applies to `glm` models with different links or distributions. Poisson and negative binomial models are still tested against each other.
 
 * `apa_performance_comparison()` compares every model when models of S4 classes (e.g., `lme4::lmer()` fits) are given as separate arguments (`apa_performance_comparison(m1, m2)`). Before, the table showed only the first model's fit, without tests; a list of models (`apa_performance_comparison(list(m1, m2))`) was not affected.

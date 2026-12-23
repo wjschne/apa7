@@ -87,8 +87,8 @@ and \code{estimatr::lm_robust()} models have a robust Wald test, survey-weighted
 models a design-based Wald test, and generalized estimating equations a Wald
 test. Panel and fixed-effects models have a Wald test against a model with
 only the fixed effects, if there are any, and the within \emph{R}^2^ after
-\emph{R}^2^. The test of \code{plm} models uses ordinary standard errors, but in lists
-of models it uses those of \code{vcov}. \code{MASS::rlm()} models have neither a test nor \emph{R}^2^, so their text
+\emph{R}^2^. These tests use the model's own standard errors, but in
+lists of models given \code{vcov}, they use those of \code{vcov}. \code{MASS::rlm()} models have neither a test nor \emph{R}^2^, so their text
 is the robust residual standard deviation (\code{"Sigma_robust"}). The table does
 not show the test.
 

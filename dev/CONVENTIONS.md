@@ -114,7 +114,9 @@ standard errors where a model offers several (`rq`: `"nid"`, `"iid"`,
 of models use the same kind. So are `vcov` and `vcov_args` for
 `plm`, whose standard errors apa7 computes from plm's covariance
 functions; in lists of models, they reach the tests of the change through
-`...`. Methods whose
+`...`. Lists of `lm`, `glm`, `ivreg`, `fixest`, and `plm` models are tested
+with the `vcov` of their coefficients (`tests_use_vcov()`), and
+`apa_performance_comparison()` has `vcov` and `vcov_args` for the same tests. Methods whose
 intervals come from `parameters::model_parameters()` pass `ci` through
 `...`, and the `ci` documentation says which models are which.
 
@@ -268,6 +270,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   pseudo-*R*^2^ alone otherwise. Bayesian models show the Bayesian *R*^2^.
 * *Test*: the test of the change from the previous model, one row per model,
   with its degrees of freedom in the label ("*F*(1, 29)", "*&chi;*^2^(2)").
+  With `vcov`, Wald tests from the covariance matrix of the coefficients for
+  `lm` and `glm` (`model_wald()`), `ivreg`, `fixest`, and `plm`. Otherwise,
   *F* for models with an estimated dispersion, likelihood ratio *&chi;*^2^ for
   likelihood-based models, robust Wald *&chi;*^2^ for `lmrob`, Wald *F* of
   the added coefficients for instrumental-variable, `fixest`, and

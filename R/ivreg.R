@@ -462,10 +462,10 @@ iv_tests_note_sentences <- function(record) {
 #' For fixest models, from `fixest::wald()`, which uses the model's standard
 #' errors and degrees of freedom. A pair of models that is not nested (the
 #' later model does not have all the coefficients of the earlier one, or the
-#' fixest models have different fixed effects) gets no test. plm models are
-#' tested with the covariance matrix that `vcov` and `vcov_args` give
-#' (plm_vcov()), and need the same estimator and effects.
-#' @param vcov,vcov_args for plm models, as in apa_parameters.plm()
+#' fixest models have different fixed effects) gets no test. `vcov` and
+#' `vcov_args` replace the covariance matrix, except that of lm_robust models,
+#' which is chosen when fitting. plm models need the same estimator and effects.
+#' @param vcov,vcov_args as in apa_parameters()
 #' @returns tibble with `F`, `df_diff`, `df`, and `p`, one row per model
 #' @keywords internal
 #' @noRd
@@ -487,7 +487,7 @@ coef_wald_tests <- function(models, vcov = NULL, vcov_args = NULL) {
       if (!identical(m0$fixef_vars, m1$fixef_vars)) {
         return(empty)
       }
-      return(fixest_wald(m1, added) %||% empty)
+      return(fixest_wald(fixest_use_vcov(m1, vcov, vcov_args), added) %||% empty)
     }
     if (inherits(m1, "lm_robust")) {
       if (!identical(m0$call$fixed_effects, m1$call$fixed_effects)) {
@@ -504,7 +504,8 @@ coef_wald_tests <- function(models, vcov = NULL, vcov_args = NULL) {
       v <- plm_vcov(m1, vcov, vcov_args)
       return(coef_wald(m1, added, df2 = plm_wald_df(m1, v), v = v))
     }
-    coef_wald(m1, added, df2 = m1$df.residual)
+    v <- if (!is.null(vcov)) model_vcov(m1, vcov, vcov_args)
+    coef_wald(m1, added, df2 = m1$df.residual, v = v)
   })
   dplyr::bind_rows(rows)
 }

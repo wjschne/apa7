@@ -66,6 +66,10 @@ apa_parameters.fixest <- function(
   }
   names(predictor_parameters) <- NULL
   stop_iv_standardized(predictor_parameters)
+  dots <- list(...)
+  vcov <- dots[["vcov"]]
+  vcov_args <- dots[["vcov_args"]]
+  dots[c("vcov", "vcov_args")] <- NULL
   if (stage == "first") {
     if (!fixest_is_iv(fit)) {
       cli::cli_abort(c(
@@ -73,23 +77,24 @@ apa_parameters.fixest <- function(
         i = "Instruments go after a second {.code |} in the formula (e.g., {.code y ~ x | fe | endogenous ~ instrument})."
       ))
     }
-    return(iv_first_stage_table(
+    return(rlang::inject(iv_first_stage_table(
       fit,
-      iv_first_stage_models(fit),
+      purrr::map(iv_first_stage_models(fit), fixest_use_vcov, vcov = vcov, vcov_args = vcov_args),
       predictor_parameters = predictor_parameters,
       starred = starred,
       bolded = bolded,
       column_formats = column_formats,
       t_with_df = t_with_df,
-      ...
-    ))
+      !!!dots
+    )))
   }
   fam <- fixest_family(fit)
   if (is.null(exponentiate)) {
     exponentiate <- !is.null(fam) && fam$link %in% c("logit", "log")
   }
 
-  d_b <- parameters::model_parameters(fit, ...) |>
+  fit <- fixest_use_vcov(fit, vcov, vcov_args)
+  d_b <- do.call(parameters::model_parameters, c(list(fit), dots)) |>
     tibble::as_tibble()
   raw <- d_b$Parameter
   d_b$Parameter <- pretty_parameter_names(fit, raw)
@@ -116,7 +121,7 @@ apa_parameters.fixest <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(model_sentences = fixest_note_sentences(fit, list(...)$vcov)),
+    note = list(model_sentences = fixest_note_sentences(fit)),
     text = list(kind = "coefficients", names = sub("^fit_", "", raw))
   )
 }
@@ -315,6 +320,29 @@ fixest_iv_tests <- function(fit, empty) {
   dplyr::bind_rows(empty, unname(rows))
 }
 
+#' A fixest model with the standard errors that `vcov` asks for
+#'
+#' The model then has the degrees of freedom that go with them (e.g., the
+#' number of clusters minus 1), which parameters::model_parameters() (0.31.0)
+#' does not use when it is given `vcov`.
+#' @param vcov,vcov_args as in apa_parameters(), or NULL to keep the model's
+#'   own standard errors
+#' @keywords internal
+#' @noRd
+fixest_use_vcov <- function(fit, vcov = NULL, vcov_args = NULL) {
+  if (is.null(vcov)) {
+    return(fit)
+  }
+  v <- insight::get_varcov(fit, vcov = vcov, vcov_args = vcov_args)
+  out <- summary(fit, vcov = v)
+  # fixest calls every matrix "Custom", but the note says how it was computed
+  type <- attr(v, "vcov_type", exact = TRUE)
+  if (!is.null(type)) {
+    attr(out$cov.scaled, "vcov_type") <- type
+  }
+  out
+}
+
 #' Wald F test that some coefficients of a fixest model are all 0, with its
 #' standard errors and degrees of freedom, or NULL
 #' @keywords internal
@@ -491,6 +519,9 @@ fixest_se_sentence <- function(fit, vcov = NULL) {
       count,
       "."
     ))
+  }
+  if (identical(type, "Custom")) {
+    return("Standard errors are from a user-supplied covariance matrix.")
   }
   if (startsWith(type, "Heteroskedasticity")) {
     return("Standard errors are heteroskedasticity-robust.")

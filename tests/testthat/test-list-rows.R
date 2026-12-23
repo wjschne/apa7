@@ -565,3 +565,99 @@ test_that("ordinal models without predictors have tables, alone and first in lis
     expect_equal(sum(grepl("&chi;", labels)), 1)
   }
 })
+
+# Tests with the covariance matrix of vcov ----
+
+# Wald chi-squared that some coefficients are 0, and its test row
+wald_by_hand <- function(fit, coefs, v) {
+  b <- coef(fit)[coefs]
+  drop(t(b) %*% solve(v[coefs, coefs, drop = FALSE], b))
+}
+
+test_row_values <- function(tbl) {
+  labels <- gsub("[*]|\\h", "", tbl$Variable, perl = TRUE)
+  rows <- grepl("^F\\(|&chi;", labels)
+  value <- gsub("[^0-9.]", "", tbl[["*B*"]][rows])
+  stats::setNames(as.numeric(value), labels[rows])
+}
+
+test_that("lists given vcov are tested with the standard errors of the coefficients", {
+  skip_if_not_installed("sandwich")
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  tbl <- apa_parameters(list(m1, m2), vcov = "HC3")
+  expected <- c(
+    `F(1,30)` = wald_by_hand(m1, "wt", sandwich::vcovHC(m1, "HC3")),
+    `F(2,28)` = wald_by_hand(m2, c("hp", "qsec"), sandwich::vcovHC(m2, "HC3")) / 2
+  )
+  expect_equal(test_row_values(tbl), round(expected, 2))
+  ordinary <- apa_parameters(list(m1, m2))
+  expect_equal(
+    test_row_values(ordinary),
+    round(c(`F(1,30)` = summary(m1)$fstatistic[[1]], `F(2,28)` = anova(m1, m2)$F[2]), 2)
+  )
+  # The note, the text, and the comparison table agree with the rows
+  expect_match(apa_note(tbl), "Wald test, based on these standard errors,", fixed = TRUE)
+  expect_no_match(apa_note(ordinary), "Wald")
+  expect_match(as.character(apa_text(tbl, "Model 2")), sprintf("%.2f", expected[[2]]), fixed = TRUE)
+  comparison <- apa_performance_comparison(m1, m2, vcov = "HC3")
+  expect_equal(as.numeric(gsub("[^0-9.]", "", comparison[["*F*"]][2])), round(expected[[2]], 2))
+  expect_match(apa_note(comparison), "The standard errors of the tests are heteroskedasticity-consistent (HC3).", fixed = TRUE)
+
+  # In columns, the stars of the change in R2 are those of the same test
+  # (ordinary p = .004, HC3 p = .001)
+  columns <- apa_parameters(list(m1, m2), vcov = "HC3", performance_layout = "columns")
+  stars <- columns[["&Delta;*R*^2^"]][columns$Model == "Model 2"][1]
+  p <- pf(expected[[2]], 2, 28, lower.tail = FALSE)
+  expect_equal(lengths(regmatches(stars, gregexpr("*", stars, fixed = TRUE))), nchar(gsub("[^*]", "", p2stars(p, superscript = TRUE))))
+})
+
+test_that("glm lists given vcov have Wald tests", {
+  skip_if_not_installed("sandwich")
+  m1 <- glm(am ~ hp, data = mtcars, family = binomial())
+  m2 <- glm(am ~ hp + qsec, data = mtcars, family = binomial())
+  tbl <- apa_parameters(list(m1, m2), vcov = "HC0")
+  expect_equal(
+    unname(test_row_values(tbl)),
+    round(c(
+      wald_by_hand(m1, "hp", sandwich::vcovHC(m1, "HC0")),
+      wald_by_hand(m2, "qsec", sandwich::vcovHC(m2, "HC0"))
+    ), 2)
+  )
+  expect_no_match(apa_note(tbl), "likelihood ratio")
+  gaussian <- list(glm(mpg ~ wt, data = mtcars), glm(mpg ~ wt + hp, data = mtcars))
+  expect_equal(
+    test_row_values(apa_parameters(gaussian, vcov = "HC3")),
+    test_row_values(apa_parameters(list(lm(mpg ~ wt, mtcars), lm(mpg ~ wt + hp, mtcars)), vcov = "HC3"))
+  )
+})
+
+test_that("model_wald() tests nested models that share no coefficient names", {
+  skip_if_not_installed("sandwich")
+  line <- lm(mpg ~ wt, data = mtcars)
+  curve <- lm(mpg ~ wt + I(wt^2), data = mtcars)
+  expected <- wald_by_hand(curve, "I(wt^2)", sandwich::vcovHC(curve, "HC3"))
+  expect_equal(model_wald(curve, line, "HC3")$F, expected)
+  expect_equal(model_wald(lm(mpg ~ poly(wt, 2), data = mtcars), line, "HC3")$F, expected)
+  # The larger model may come first
+  expect_equal(model_wald_tests(list(curve, line), "HC3")$F, c(NA, expected))
+  # Not nested, other cases, or another outcome: no test
+  expect_true(is.na(model_wald(lm(mpg ~ hp, data = mtcars), line, "HC3")$F))
+  expect_true(is.na(model_wald(lm(mpg ~ wt + hp, data = mtcars[-1, ]), line, "HC3")$F))
+  expect_true(is.na(model_wald(lm(qsec ~ wt + hp, data = mtcars), line, "HC3")$F))
+  # Coefficients that could not be estimated are left out
+  d <- transform(mtcars, wt2 = 2 * wt)
+  expect_equal(
+    model_wald(lm(mpg ~ wt + wt2 + hp, data = d), line, "HC3"),
+    model_wald(lm(mpg ~ wt + hp, data = d), line, "HC3")
+  )
+})
+
+test_that("vcov is ignored, with a warning, where the tests cannot use it", {
+  fits <- list(
+    MASS::polr(factor(gear) ~ wt, data = mtcars, Hess = TRUE),
+    MASS::polr(factor(gear) ~ wt + hp, data = mtcars, Hess = TRUE)
+  )
+  expect_warning(out <- apa_performance_comparison(fits, vcov = "HC3"), "ignored")
+  expect_equal(as.data.frame(out), as.data.frame(apa_performance_comparison(fits)))
+})

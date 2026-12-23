@@ -159,8 +159,8 @@ list_row_defaults <- function(models) {
 #'   `"mice"`, `"rq"`, or `"mlm"`
 #' @param se for quantile regressions, the kind of standard errors of the
 #'   tests (as in `apa_parameters.rq()`)
-#' @param vcov,vcov_args for panel models (plm), the covariance matrix of the
-#'   tests (as in `apa_parameters.plm()`)
+#' @param vcov,vcov_args the covariance matrix of the tests, for models whose
+#'   coefficients use it (see `tests_use_vcov()`)
 #' @returns tibble with `statistic`, `df1`, `df2` (`NA` except for *F*), and
 #'   `p`, one row per model (`NA` where a test could not be computed)
 #' @keywords internal
@@ -180,7 +180,10 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
   empty <- tibble::tibble(statistic = NA_real_, df1 = NA_real_, df2 = NA_real_, p = NA_real_)
   out <- tryCatch(
     {
-      if (test == "wald") {
+      if (tests_use_vcov(models, vcov) && test %in% c("F", "chisq")) {
+        w <- model_wald_tests(models, vcov = vcov, vcov_args = vcov_args)
+        tibble::tibble(statistic = if (test == "F") w$F else w$Chi2, df1 = w$df_diff, df2 = w$df, p = w$p)
+      } else if (test == "wald") {
         w <- lmrob_wald_tests(models)
         tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
       } else if (test == "gee") {
@@ -253,6 +256,144 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
 #' @keywords internal
 #' @noRd
 wald_error_df <- function(df) rep(min(df, na.rm = TRUE), length(df))
+
+# Tests with the covariance matrix of `vcov` ----
+
+#' Do the tests of these models use the covariance matrix that `vcov` gives?
+#'
+#' They do for the models whose coefficients use it, so that a table has one
+#' kind of standard error (ARG-2).
+#' @param vcov the `vcov` argument, or `NULL`
+#' @keywords internal
+#' @noRd
+tests_use_vcov <- function(models, vcov) {
+  if (is.null(vcov) || length(models) == 0) {
+    return(FALSE)
+  }
+  all(purrr::map_lgl(models, \(m) class(m)[1] %in% c("lm", "glm", "negbin"))) ||
+    all(purrr::map_lgl(models, \(m) inherits(m, "ivreg"))) ||
+    all(purrr::map_lgl(models, \(m) inherits(m, "fixest"))) ||
+    all(purrr::map_lgl(models, \(m) inherits(m, "plm")))
+}
+
+#' The covariance matrix that parameters::model_parameters() uses for the
+#' standard errors of a model given `vcov`
+#' @keywords internal
+#' @noRd
+model_vcov <- function(fit, vcov, vcov_args = NULL) {
+  as.matrix(insight::get_varcov(fit, vcov = vcov, vcov_args = vcov_args))
+}
+
+#' How the standard errors that `vcov` asks for were computed, for the note
+#' of a table that has only tests
+#' @keywords internal
+#' @noRd
+vcov_test_sentence <- function(fit, vcov, vcov_args = NULL) {
+  se <- if (inherits(fit, "fixest")) {
+    fixest_se_sentence(fixest_use_vcov(fit, vcov, vcov_args))
+  } else if (inherits(fit, "plm")) {
+    plm_se_sentence(fit, plm_vcov(fit, vcov, vcov_args))
+  } else {
+    describe_vcov(vcov)
+  }
+  if (is.null(se)) {
+    return(NULL)
+  }
+  sub("^Standard errors are", "The standard errors of the tests are", se)
+}
+
+#' Wald tests of each `lm` or `glm` model against the one before it (the
+#' first row is empty), with the covariance matrix of `vcov`
+#' @returns tibble with `F`, `Chi2`, `df_diff`, `df` (`NA` for *z* tests), and
+#'   `p`
+#' @keywords internal
+#' @noRd
+model_wald_tests <- function(models, vcov, vcov_args = NULL) {
+  rows <- purrr::map(seq_along(models), \(i) {
+    if (i == 1) {
+      return(empty_wald())
+    }
+    # The larger model has the coefficients that are tested
+    pair <- models[c(i - 1, i)]
+    pair <- pair[order(purrr::map_dbl(pair, \(m) sum(!is.na(stats::coef(m)))))]
+    model_wald(pair[[2]], pair[[1]], vcov = vcov, vcov_args = vcov_args)
+  })
+  dplyr::bind_rows(rows)
+}
+
+empty_wald <- function() {
+  tibble::tibble(F = NA_real_, Chi2 = NA_real_, df_diff = NA_real_, df = NA_real_, p = NA_real_)
+}
+
+#' Wald test of a model against a model nested in it
+#'
+#' The hypothesis is that the fitted values are those of a model with only the
+#' predictors of the smaller model, so the models can be nested without
+#' sharing coefficients (e.g., `x` and `poly(x, 2)`). When the smaller model's
+#' coefficients are all in the larger one, it is the test of the added ones.
+#' @param null the smaller model, or `NULL` for a model with only the constant
+#'   that `fit` has (if any)
+#' @returns tibble like that of `model_wald_tests()`, empty if the models are
+#'   not nested, or have different cases or outcomes
+#' @keywords internal
+#' @noRd
+model_wald <- function(fit, null = NULL, vcov = NULL, vcov_args = NULL) {
+  b <- stats::coef(fit)
+  b <- b[!is.na(b)]
+  x <- stats::model.matrix(fit)[, names(b), drop = FALSE]
+  if (is.null(null)) {
+    x0 <- if (attr(stats::terms(fit), "intercept") == 1) matrix(1, nrow(x)) else x[, 0, drop = FALSE]
+  } else {
+    b0 <- stats::coef(null)
+    x0 <- stats::model.matrix(null)[, names(b0)[!is.na(b0)], drop = FALSE]
+    same <- identical(rownames(x), rownames(x0)) &&
+      isTRUE(all.equal(
+        stats::model.response(stats::model.frame(fit)),
+        stats::model.response(stats::model.frame(null)),
+        check.attributes = FALSE
+      )) &&
+      isTRUE(all.equal(fit$offset, null$offset, check.attributes = FALSE))
+    if (!same) {
+      return(empty_wald())
+    }
+  }
+  # Columns of a common size, so that the tolerance suits them all
+  size <- sqrt(colSums(x^2))
+  x <- sweep(x, 2, size, "/")
+  x0 <- sweep(x0, 2, sqrt(colSums(x0^2)), "/")
+  tolerance <- 1e-7
+  if (ncol(x0) > 0 && any(abs(qr.resid(qr(x), x0)) > tolerance)) {
+    return(empty_wald())
+  }
+  # What the predictors add to those of the smaller model
+  added <- svd(if (ncol(x0) > 0) qr.resid(qr(x0), x) else x)
+  tested <- added$d > tolerance
+  q <- sum(tested)
+  if (q == 0 || q != ncol(x) - ncol(x0)) {
+    return(empty_wald())
+  }
+  contrasts <- t(added$v[, tested, drop = FALSE]) * rep(size, each = q)
+  v <- model_vcov(fit, vcov, vcov_args)[names(b), names(b), drop = FALSE]
+  estimate <- contrasts %*% b
+  chi2 <- tryCatch(
+    drop(crossprod(estimate, solve(contrasts %*% v %*% t(contrasts), estimate))),
+    error = function(e) NA_real_
+  )
+  # As in the table: z tests for models with a fixed dispersion
+  is_z <- has_fixed_dispersion(fit)
+  df <- if (is_z) NA_real_ else stats::df.residual(fit)
+  tibble::tibble(
+    F = if (is_z) NA_real_ else chi2 / q,
+    Chi2 = if (is_z) chi2 else NA_real_,
+    df_diff = q,
+    df = df,
+    p = if (is_z) {
+      stats::pchisq(chi2, q, lower.tail = FALSE)
+    } else {
+      stats::pf(chi2 / q, q, df, lower.tail = FALSE)
+    }
+  )
+}
 
 # Tests against the null model ----
 
@@ -330,6 +471,12 @@ null_lrt <- function(null_fit, fit) {
 #' @keywords internal
 #' @noRd
 stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid") {
+  # lm and glm models with other standard errors: the Wald test of all the
+  # slopes, instead of the test that the model stores
+  if (test %in% c("F", "chisq") && tests_use_vcov(list(fit), vcov)) {
+    w <- model_wald(fit, vcov = vcov, vcov_args = vcov_args)
+    return(tibble::tibble(statistic = if (test == "F") w$F else w$Chi2, df1 = w$df_diff, df2 = w$df, p = w$p))
+  }
   # GEE models have no likelihood or deviance test, so the null model is refit
   if (inherits(fit, "geeglm")) {
     return(NULL)
@@ -385,6 +532,14 @@ stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid
     ))
   }
   if (inherits(fit, "ivreg")) {
+    if (!is.null(vcov)) {
+      slopes <- setdiff(names(stats::coef(fit)), "(Intercept)")
+      if (length(slopes) == 0) {
+        return(NULL)
+      }
+      w <- coef_wald(fit, slopes, df2 = fit$df.residual, v = model_vcov(fit, vcov, vcov_args))
+      return(tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p))
+    }
     w <- summary(fit)$waldtest
     if (is.null(w)) {
       return(NULL)
@@ -392,7 +547,7 @@ stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid
     return(tibble::tibble(statistic = unname(w[1]), df1 = unname(w[3]), df2 = unname(w[4]), p = unname(w[2])))
   }
   if (inherits(fit, "fixest")) {
-    w <- fixest_wald(fit)
+    w <- fixest_wald(fixest_use_vcov(fit, vcov, vcov_args))
     if (is.null(w)) {
       return(NULL)
     }
@@ -516,7 +671,7 @@ test_rows <- function(tests, models, test) {
       }
     }, character(1))
   }
-  label <- if (test %in% c("F", "svy", "coef_wald", "mice", "rq", "mlm")) {
+  label <- if (is_f_test(test)) {
     paste0("*F*(", df_text(tests$df1), ", ", df_text(tests$df2), ")")
   } else {
     paste0("*&chi;*^2^(", df_text(tests$df1), ")")
@@ -551,9 +706,10 @@ has_absorbed_fixed_effects <- function(m) {
 #'   a constant, or only the random or fixed effects), as in the rows of
 #'   `apa_parameters()` lists; `apa_performance_comparison()` does not test
 #'   it
+#' @param vcov whether the tests use the covariance matrix that `vcov` gave
 #' @keywords internal
 #' @noRd
-test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, first = TRUE, no_constant = FALSE) {
+test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, first = TRUE, no_constant = FALSE, vcov = FALSE) {
   null_text <- if (!first) {
     NULL
   } else if (no_constant && mixed) {
@@ -581,6 +737,10 @@ test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, firs
     ),
     mice = paste0("pooled Wald test ", cite("liLargesampleSignificanceLevels1991"))
   )
+  if (vcov) {
+    # Not the F or likelihood ratio test of ordinary standard errors
+    kind <- "Wald test, based on these standard errors,"
+  }
   symbol <- if (is_f_test(test)) "*F*" else "*&chi;*^2^"
   stats::setNames(
     paste0(

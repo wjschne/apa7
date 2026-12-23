@@ -164,3 +164,16 @@ test_that("the tests of the instruments use the table's column formats", {
   tbl <- apa_performance(m$m1, column_formats = cf)
   expect_match(trimws(tbl$Statistic[1]), "\\.[0-9]{3}$")
 })
+
+test_that("lists of ivreg models given vcov are tested with it", {
+  skip_on_cran()
+  skip_if_not_installed("ivreg")
+  skip_if_not_installed("sandwich")
+  i1 <- ivreg::ivreg(mpg ~ wt | disp, data = mtcars)
+  i2 <- ivreg::ivreg(mpg ~ wt + hp | disp + hp, data = mtcars)
+  tbl <- apa_parameters(list(i1, i2), vcov = "HC1")
+  # One coefficient: F is the square of its t
+  f <- function(fit, x) coef(fit)[[x]]^2 / sandwich::vcovHC(fit, type = "HC1")[x, x]
+  expect_match(gsub("\u00a0", " ", apa_text(tbl, "Model 1", "F")), sprintf("(1, 30) = %.2f", f(i1, "wt")), fixed = TRUE)
+  expect_match(gsub("\u00a0", " ", apa_text(tbl, "Model 2", "F")), sprintf("(1, 29) = %.2f", f(i2, "hp")), fixed = TRUE)
+})

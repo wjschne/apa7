@@ -813,7 +813,7 @@ kind (see
 
 \item{t_with_df}{if \code{TRUE} (default), the \emph{t} column header includes the degrees of freedom (e.g., \emph{t}(29)), and the \emph{df} column is dropped, when all rows have the same \emph{df}. If \code{FALSE}, \emph{t} and \emph{df} are separate columns.}
 
-\item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, \code{clm}, \code{stanreg}, and \code{brmsfit} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. \code{ci = .90} sets the confidence level.}
+\item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, \code{clm}, \code{stanreg}, and \code{brmsfit} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. In lists of \code{lm}, \code{glm}, \code{ivreg}, \code{fixest}, and \code{plm} models, so are the tests of the change in fit. \code{ci = .90} sets the confidence level.}
 
 \item{labels}{named character vector of variable labels, named by the
 variables (e.g., \code{c(ses = "Socioeconomic status")}). Each variable is
@@ -984,6 +984,10 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    Bayesian models (\code{stanreg}, \code{brmsfit}) \tab Bayesian \emph{R}^2^ \tab none \tab ELPD and LOOIC \cr
 }
 
+
+With other standard errors (\code{vcov}), lists of \code{lm} and \code{glm} models have Wald
+tests (\emph{F}, or \eqn{\chi^2}{chi^2} with a fixed dispersion) instead of the tests above, from the same
+covariance matrix as the standard errors of the coefficients.
 
 Lists of different kinds of models show the fit of each model, without changes
 in fit or tests, as the note says. Such models are not nested, or have

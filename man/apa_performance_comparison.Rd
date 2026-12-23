@@ -8,7 +8,9 @@ apa_performance_comparison(
   ...,
   metrics = NULL,
   starred = NA,
-  column_formats = NULL
+  column_formats = NULL,
+  vcov = NULL,
+  vcov_args = NULL
 )
 }
 \arguments{
@@ -19,6 +21,11 @@ apa_performance_comparison(
 \item{starred}{columns to which significance stars are added (e.g., \code{"Coefficient"} or \code{"p"}). \code{NULL} or \code{NA} for none.}
 
 \item{column_formats}{column_formats object to format columns. If NULL, the default column_formats is used.}
+
+\item{vcov, vcov_args}{for lists of \code{lm}, \code{glm}, \code{ivreg}, \code{fixest}, or \code{plm}
+models, the standard errors of the tests, as in \code{\link[=apa_parameters]{apa_parameters()}} (e.g.,
+\code{vcov = "HC3"}). The tests are then Wald tests. If \code{NULL} (default), the
+tests are those described in Details.}
 }
 \value{
 \code{apa7_tbl} (tibble)
