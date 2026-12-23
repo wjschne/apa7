@@ -61,6 +61,8 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Labels of variables, named by the variables (FMT-9); after `...` in S3 generics and their methods, so that methods with extra arguments keep the generic's argument order (last in `apa_performance()`, whose generic has no `...`) | `labels` | `NULL` |
 | Statistics of one result to report, by column format name | `statistics` | `NULL` (the usual ones for the kind of table) |
 | Model fit statistics to show | `metrics` | per model class |
+| Columns of each variable's ratings, as a named list (like `scales` in `apa_reliability()`) | `ratings` | `NULL` (all columns) |
+| Kind of intraclass correlation, and whether it is of one rater or the mean | `icc`, `unit` | `"agreement"`, `"single"` |
 | Coefficients of covariates, in models of a treatment's effect | `covariates` | `TRUE` |
 | Adjustment of *p*-values for multiple comparisons | `p_adjust` | `"none"`, except `"hochberg"` in `apa_pairwise()` (see below) |
 

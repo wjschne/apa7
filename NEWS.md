@@ -88,6 +88,8 @@
 
 ## New table functions
 
+* `apa_agreement()` makes tables of agreement between raters: Cohen's kappa (with weights for ordered categories), Fleiss' kappa for three or more raters, and intraclass correlations, with confidence intervals. The note says which kind was used, and `apa_text()` writes a result in a sentence. See the new article, *Agreement Between Raters*.
+
 * `apa_balance()` shows how similar groups are on their covariates before and after weighting (`WeightIt::weightit()`) or matching (`MatchIt::matchit()`): the mean of each group and standardized mean differences, from `cobalt::bal.tab()`. Variance ratios and Kolmogorov–Smirnov statistics can be added (`stats`). Several groups have the largest difference between any two, and continuous treatments have correlations. Binary covariates have standardized differences like the others, unless `binary = "raw"`. `apa_note()` names the method and the estimand and gives effective sample sizes. A new article, "Propensity Scores", goes from the balance table to the treatment effect.
 
 * `apa_pairwise()` makes post hoc tables: it compares every pair of groups, with one row per pair, of independent groups (`y ~ group`) or of conditions measured in the same blocks (`y ~ condition | id`). Several outcomes (`y1 + y2 ~ group`) each get a heading row with their pairs below. *p*-values are adjusted for multiple comparisons within each outcome (`p_adjust`, Hochberg's method by default, as in WRS2), and each pair has an effect size with its confidence interval. The kinds of comparisons follow the omnibus tests of `apa_htest()`:

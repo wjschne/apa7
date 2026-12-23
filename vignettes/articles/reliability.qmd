@@ -130,6 +130,8 @@ apa_reliability(as.data.frame(test_items)) |>
 
 With a single scale, there is no scale heading. Six items of modest discrimination give a low KR-20; longer tests are usually needed for dependable scores.
 
+To show how well raters agreed, see [*Agreement Between Raters*](agreement.html).
+
 # Options
 
 * `omega = FALSE` leaves out *ω*~total~.

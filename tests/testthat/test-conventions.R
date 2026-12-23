@@ -7,7 +7,7 @@ exported <- sort(getNamespaceExports("apa7"))
 exported <- exported[vapply(exported, \(f) is.function(get(f, ns)), logical(1))]
 
 table_generics <- c(
-  "apa_anova", "apa_balance", "apa_chisq", "apa_collinearity",
+  "apa_agreement", "apa_anova", "apa_balance", "apa_chisq", "apa_collinearity",
   "apa_contrasts", "apa_cor",
   "apa_descriptives", "apa_factor_cor", "apa_htest", "apa_loadings",
   "apa_means", "apa_n_factors", "apa_parameters", "apa_performance",

@@ -270,12 +270,18 @@ apa_reliability <- function(
 #' `scales` is either a call to `list()` whose elements are selections (e.g.,
 #' `list(A = starts_with("A"), B = c(B1, B2))`), evaluated one at a time with
 #' tidyselect, or a named list of character vectors stored in a variable.
-#' @param quo quosure of `scales`
+#' @param quo quosure of `scales` (or of `ratings` in `apa_agreement()`)
 #' @param data data frame
+#' @param message error message for other values
 #' @returns named list of character vectors, or `NULL` if `scales` is `NULL`
 #' @keywords internal
 #' @noRd
-reliability_scales <- function(quo, data, call = rlang::caller_env()) {
+reliability_scales <- function(
+  quo,
+  data,
+  message = "{.arg scales} must be a named list of items, e.g., {.code list(Anxiety = c(a1, a2, a3))} or {.code list(Anxiety = starts_with(\"a\"))}.",
+  call = rlang::caller_env()
+) {
   if (rlang::quo_is_null(quo)) {
     return(NULL)
   }
@@ -291,10 +297,7 @@ reliability_scales <- function(quo, data, call = rlang::caller_env()) {
     selections <- purrr::map(value, \(v) rlang::quo(!!v))
   }
   if (length(selections) == 0 || is.null(names(selections)) || any(names(selections) == "")) {
-    cli::cli_abort(
-      "{.arg scales} must be a named list of items, e.g., {.code list(Anxiety = c(a1, a2, a3))} or {.code list(Anxiety = starts_with(\"a\"))}.",
-      call = call
-    )
+    cli::cli_abort(message, call = call)
   }
   purrr::map(selections, \(s) select_names(s, data, call = call))
 }

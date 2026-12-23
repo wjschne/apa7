@@ -11,7 +11,7 @@ apa_text(x, row = NULL, statistics = NULL)
 \code{\link[=apa_performance_comparison]{apa_performance_comparison()}} from linear, generalized linear, mixed,
 and other regression models and meta-analyses (see Details for the
 functions), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
-\code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, or \code{\link[=apa_cor]{apa_cor()}}}
+\code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, \code{\link[=apa_agreement]{apa_agreement()}}, or \code{\link[=apa_cor]{apa_cor()}}}
 
 \item{row}{the result to report: the name of a variable, model term, or
 comparison, either as in the model (e.g., \code{"wt"}, \code{"cyl6"}, or
@@ -164,6 +164,10 @@ them.
 In an \code{\link[=apa_htest]{apa_htest()}} table of several kinds of tests, a variable with more
 than one test is named after its test, either as in the \code{test} argument
 (e.g., \code{c("chisq", "cyl")}) or as shown in the table.
+
+In \code{\link[=apa_agreement]{apa_agreement()}} tables, a rated variable is named as in \code{ratings} or in
+the table. Its results are \eqn{\kappa}{kappa} (\code{"kappa"}) or the ICC
+(\code{"ICC"}) and \code{"CI"}, and \code{"Agreement"} is the percentage of agreement.
 
 The values are stored when the table is made. Filtering rows or removing
 columns does not change them, and neither do edits of the table's cells.

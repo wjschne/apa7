@@ -3056,6 +3056,12 @@ the$columns <- list(
     formatter = the$number_formatter,
     abbreviation = "robust residual scale"
   ),
+  kappa = column_format(
+    name = "kappa",
+    header = "&kappa;",
+    latex = "$\\kappa$",
+    formatter = the$trim_leading_zero
+  ),
   SMD = column_format(
     name = "SMD",
     header = "*SMD*",

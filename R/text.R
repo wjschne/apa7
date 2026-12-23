@@ -9,7 +9,7 @@
 #'   [apa_performance_comparison()] from linear, generalized linear, mixed,
 #'   and other regression models and meta-analyses (see Details for the
 #'   functions), or by [apa_anova()], [apa_htest()], [apa_means()],
-#'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], or [apa_cor()]
+#'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], [apa_agreement()], or [apa_cor()]
 #' @param row the result to report: the name of a variable, model term, or
 #'   comparison, either as in the model (e.g., `"wt"`, `"cyl6"`, or
 #'   `"wt:cyl6"`) or as shown in the table (e.g., `"Weight"` or `"4 - 6"`).
@@ -150,6 +150,10 @@
 #' than one test is named after its test, either as in the `test` argument
 #' (e.g., `c("chisq", "cyl")`) or as shown in the table.
 #'
+#' In [apa_agreement()] tables, a rated variable is named as in `ratings` or in
+#' the table. Its results are \eqn{\kappa}{kappa} (`"kappa"`) or the ICC
+#' (`"ICC"`) and `"CI"`, and `"Agreement"` is the percentage of agreement.
+#'
 #' The values are stored when the table is made. Filtering rows or removing
 #' columns does not change them, and neither do edits of the table's cells.
 #' Tables of other models and tables with added rows are not supported and give
@@ -205,7 +209,7 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
   if (is.null(text)) {
     cli::cli_abort(c(
       "{.arg x} is not a table that {.fn apa_text} supports.",
-      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from one of the regression models listed in {.code ?apa_text}), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, or {.fn apa_cor}."
+      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from one of the regression models listed in {.code ?apa_text}), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, {.fn apa_agreement}, or {.fn apa_cor}."
     ))
   }
   if (nrow(x) > text$n_rows) {
@@ -237,7 +241,7 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
 #' @param d unformatted table (see `format_apa_parameters()`)
 #' @param column_formats formats of the table's columns
 #' @param text list with `kind` (`"coefficients"`, `"anova"`, `"htest"`,
-#'   `"correlation"`, or `"estimates"`) and, optionally, `effect_size` (the
+#'   `"correlation"`, `"estimates"`, or `"agreement"`) and, optionally, `effect_size` (the
 #'   column of the effect size), `df_error` (error degrees of freedom that
 #'   are not in a column), `names` (original names of the rows), `heading`
 #'   (the heading above each row), and `heading_names` (their original names)
@@ -1036,6 +1040,10 @@ text_statistics <- function(text, i, statistics = NULL, call = rlang::caller_env
       "The result has no test or {.emph R}{.emph \u00b2} to report.",
       i = if (length(available) > 0) "Choose from its {.arg statistics}: {.val {available}}."
     ), call = call)
+  }
+  # In tables of rater agreement, the interval is that of the row's statistic
+  if (text$kind == "agreement") {
+    text$effect_size <- intersect(c("kappa", "ICC"), available)[1]
   }
   pieces <- vapply(
     seq_along(statistics),
