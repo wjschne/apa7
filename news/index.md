@@ -4,6 +4,18 @@
 
 ### Changes that can affect existing tables
 
+- Lists of models of different kinds show each model’s fit without
+  changes in fit or tests, and the note says so, in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+  Before, some had tests that meant nothing, such as a likelihood ratio
+  test of a parametric survival model against a Cox model, an ordinary
+  *F* test of a robust regression against an `lm` model, or an *F* test
+  of a mixed model against an `lm` model. This also applies to `glm`
+  models with different links or distributions. Poisson and negative
+  binomial models are still tested against each other.
+
 - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   compares every model when models of S4 classes (e.g.,
   [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) fits) are
@@ -560,6 +572,11 @@
   Before, it gave an error.
 
 ### Other improvements and bug fixes
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  makes tables of ordinal models without predictors (e.g.,
+  `ordinal::clm(y ~ 1)`), alone or as the first model in a list. Before,
+  they gave an error.
 
 - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   shows the *R*² of rms models

@@ -59,6 +59,11 @@ that
 selects for the model family, and the header names it (e.g.,
 *R*^2^~Tjur~).
 
+Models of different kinds (e.g., `lm` and `lmrob` models, or `glm`
+models with different links) are shown without changes in fit or tests,
+because they are not nested or have likelihoods that cannot be compared.
+The note says so.
+
 Robust regression models fit with
 [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html) are
 compared with robust Wald tests

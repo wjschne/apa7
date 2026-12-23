@@ -1195,7 +1195,12 @@ of model are:
 | Generalized least squares (`gls`) |  | likelihood ratio \\\chi^2\\ (refit by ML) | *AIC* |
 | Bayesian models (`stanreg`, `brmsfit`) | Bayesian *R*^2^ | none | ELPD and LOOIC |
 
-Lists of different kinds of models get *R*^2^ and \\\Delta R^2\\. Give
+Lists of different kinds of models show the fit of each model, without
+changes in fit or tests, as the note says. Such models are not nested,
+or have likelihoods that cannot be compared (e.g., a Cox model and a
+parametric survival model, `lm` and `lmrob` models, a model with and one
+without random effects, or `glm` models with different links). Poisson
+and negative binomial models can be tested against each other. Give
 `performance_parameters` to choose the statistics yourself.
 
 For `glm` objects (including
