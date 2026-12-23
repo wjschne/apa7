@@ -66,7 +66,8 @@
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  vcov_args <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  vcov_args <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  se <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -95,6 +96,13 @@
 <code><a href="apa_parameters.html">apa_parameters()</a></code> (e.g., <code>vcov = "HC3"</code>), whose Details list the models
 that can use them. The tests are then Wald tests. If <code>NULL</code> (default), the
 tests are those described in Details.</p></dd>
+
+
+<dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
+<dd><p>for lists of quantile regressions (<code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code>) or <code><a href="https://rdrr.io/pkg/gee/man/gee.html" class="external-link">gee::gee()</a></code>
+models, the kind of standard errors of the tests, as in
+<code><a href="apa_parameters.html">apa_parameters()</a></code>: <code>"nid"</code> (default), <code>"iid"</code>, <code>"ker"</code>, or <code>"boot"</code> for
+<code>rq</code>, and <code>"robust"</code> (default) or <code>"naive"</code> for <code>gee</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

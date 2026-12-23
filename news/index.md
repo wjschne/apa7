@@ -19,6 +19,20 @@
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   has new arguments, `vcov` and `vcov_args`, for the same tests.
 
+- `se` reaches every test of lists of
+  [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) and
+  [`gee::gee()`](https://rdrr.io/pkg/gee/man/gee.html) models in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md).
+  Before, tests shown in columns (`performance_layout = "columns"`) or
+  chosen with `performance_parameters` used the default standard errors.
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  has a new argument, `se`, for the same tests.
+
+- Notes of mixed models (`lmer`, `glmer`, `lme`, `glmmTMB`) and robust
+  regressions (`rlm`, `lmrob`, `glmrob`) say when `vcov` changed the
+  standard errors. Before, they did not say so, or described the model’s
+  own standard errors.
+
 - Notes of Cox, conditional logistic, multinomial, beta, and Tobit
   regressions no longer name robust standard errors that the table does
   not have. These models ignore `vcov = "HC1"` and similar values (with

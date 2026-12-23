@@ -11,7 +11,8 @@ apa_performance_comparison(
   starred = NA,
   column_formats = NULL,
   vcov = NULL,
-  vcov_args = NULL
+  vcov_args = NULL,
+  se = NULL
 )
 ```
 
@@ -49,6 +50,16 @@ apa_performance_comparison(
   (e.g., `vcov = "HC3"`), whose Details list the models that can use
   them. The tests are then Wald tests. If `NULL` (default), the tests
   are those described in Details.
+
+- se:
+
+  for lists of quantile regressions
+  ([`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html)) or
+  [`gee::gee()`](https://rdrr.io/pkg/gee/man/gee.html) models, the kind
+  of standard errors of the tests, as in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md):
+  `"nid"` (default), `"iid"`, `"ker"`, or `"boot"` for `rq`, and
+  `"robust"` (default) or `"naive"` for `gee`.
 
 ## Value
 
