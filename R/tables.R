@@ -1797,6 +1797,7 @@ apa_parameters.merMod <- function(
     t_with_df = t_with_df,
     note = list(
       n = model_n_sentence(fit),
+      vcov = used_vcov_sentence(fit, ...),
       df_method = if (!is_glmm) dots$ci_method,
       random_abbreviations = random_abbreviations
     )
@@ -1985,6 +1986,7 @@ apa_parameters.glmmTMB <- function(
     t_with_df = t_with_df,
     note = list(
       n = model_n_sentence(fit),
+      vcov = used_vcov_sentence(fit, ...),
       components = setdiff(components, "conditional"),
       random_abbreviations = random_abbreviations
     )
@@ -2099,6 +2101,7 @@ apa_parameters.lme <- function(
     t_with_df = t_with_df,
     note = list(
       n = model_n_sentence(fit),
+      vcov = used_vcov_sentence(fit, ...),
       df_method = "nlme",
       residual = residual$note,
       random_abbreviations = random_abbreviations
@@ -2335,7 +2338,8 @@ apa_parameters.list <- function(
       metrics = performance_parameters,
       starred = starred,
       vcov = if (use_vcov) dots[["vcov"]],
-      vcov_args = dots[["vcov_args"]]
+      vcov_args = dots[["vcov_args"]],
+      se = if (tests_have_se(fit)) dots[["se"]]
     )
     note_formats <- attr(comparison, "column_formats", exact = TRUE) %||% column_formats
     # The first model has no change to report (apa_performance_comparison()
@@ -2672,6 +2676,10 @@ apa_performance.list <- function(
 #'   [apa_parameters()] (e.g., `vcov = "HC3"`), whose Details list the models
 #'   that can use them. The tests are then Wald tests. If `NULL` (default), the
 #'   tests are those described in Details.
+#' @param se for lists of quantile regressions (`quantreg::rq()`) or `gee::gee()`
+#'   models, the kind of standard errors of the tests, as in
+#'   [apa_parameters()]: `"nid"` (default), `"iid"`, `"ker"`, or `"boot"` for
+#'   `rq`, and `"robust"` (default) or `"naive"` for `gee`.
 #'
 #' @references
 #' Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
@@ -2726,7 +2734,8 @@ apa_performance_comparison <- function(
   starred = NA,
   column_formats = NULL,
   vcov = NULL,
-  vcov_args = NULL
+  vcov_args = NULL,
+  se = NULL
 ) {
   R2 <- Model <- pstar <- df <- df_diff <- Name <- NULL
 
@@ -2753,9 +2762,11 @@ apa_performance_comparison <- function(
       starred = starred,
       column_formats = column_formats,
       vcov = vcov,
-      vcov_args = vcov_args
+      vcov_args = vcov_args,
+      se = se
     ))
   }
+  se <- test_se(models, se)
   use_vcov <- tests_use_vcov(models, vcov, vcov_args)
   if (!is.null(vcov) && !use_vcov) {
     cli::cli_warn(c(
@@ -2988,7 +2999,7 @@ apa_performance_comparison <- function(
   } else if (is_rq) {
     cp <- dplyr::bind_cols(
       dplyr::bind_rows(purrr::map(models, rq_performance)),
-      rq_wald_tests(models)
+      rq_wald_tests(models, se = se %||% "nid")
     )
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "rq", .before = 1)
   } else if (is_mlm) {
@@ -3000,7 +3011,7 @@ apa_performance_comparison <- function(
     }
     cp <- dplyr::bind_cols(
       dplyr::bind_rows(purrr::map(models, gee_performance)),
-      gee_wald_tests(models)
+      gee_wald_tests(models, se = se %||% "robust")
     )
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
   } else if (is_econ) {
@@ -3271,7 +3282,8 @@ apa_performance_comparison <- function(
     # (Wald tests use the models as they were fit)
     refit = if (refit) intersect(c(if (!use_vcov) "Chi2", "AIC", "AICc", "BIC"), shown),
     vcov = if (use_vcov) vcov,
-    vcov_args = vcov_args
+    vcov_args = vcov_args,
+    se = se
   )
   attr(out, "apa_note")$changes_left_out <- changes_left_out
   attr(out, "apa7_text") <- text
@@ -4961,7 +4973,7 @@ use_pseudo_r2 <- function(data, column_formats) {
 #'   maximum likelihood (`"Chi2"`, `"AIC"`, `"AICc"`, `"BIC"`)
 #' @keywords internal
 #' @noRd
-comparison_note_record <- function(models, model_labels, test = NULL, abbreviations = character(0), starred = FALSE, refit = NULL, vcov = NULL, vcov_args = NULL) {
+comparison_note_record <- function(models, model_labels, test = NULL, abbreviations = character(0), starred = FALSE, refit = NULL, vcov = NULL, vcov_args = NULL, se = NULL) {
   by_model <- purrr::map_chr(models, \(m) {
     s <- tryCatch(model_n_sentence(m), error = function(e) NULL)
     if (length(s) == 1) s else NA_character_
@@ -4980,6 +4992,7 @@ comparison_note_record <- function(models, model_labels, test = NULL, abbreviati
   # N comes last (NOTE-6)
   record$n_text <- c(
     if (!is.null(test) && !is.null(vcov)) vcov_test_sentence(models[[1]], vcov, vcov_args),
+    if (!is.null(test) && !is.null(se)) se_test_sentence(models[[1]], se),
     n_text
   )
   record$starred <- isTRUE(starred) && !is.null(test)

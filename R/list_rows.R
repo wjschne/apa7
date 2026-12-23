@@ -339,6 +339,54 @@ vcov_test_sentence <- function(fit, vcov, vcov_args = NULL) {
   sub("^Standard errors are", "The standard errors of the tests are", se)
 }
 
+#' Do the tests of these models have a choice of standard errors (`se`)?
+#' @keywords internal
+#' @noRd
+tests_have_se <- function(models) {
+  length(models) > 0 && (
+    all(purrr::map_lgl(models, \(m) inherits(m, "rq"))) ||
+      # (geeglm models choose theirs when they are fit)
+      all(purrr::map_lgl(models, \(m) inherits(m, "gee") && !inherits(m, "geeglm")))
+  )
+}
+
+#' Check the `se` argument of apa_performance_comparison()
+#' @returns `se`, or `NULL` for the default or (with a warning) for models
+#'   without a choice
+#' @keywords internal
+#' @noRd
+test_se <- function(models, se, call = rlang::caller_env()) {
+  if (is.null(se)) {
+    return(NULL)
+  }
+  if (!tests_have_se(models)) {
+    cli::cli_warn(
+      c(
+        "{.arg se} is ignored for these models.",
+        i = "It is for lists of {.cls rq} or {.cls gee} models."
+      ),
+      call = call
+    )
+    return(NULL)
+  }
+  choices <- if (inherits(models[[1]], "rq")) c("nid", "iid", "ker", "boot") else c("robust", "naive")
+  rlang::arg_match(se, choices, error_call = call)
+}
+
+#' How the standard errors that `se` asks for are computed, for the note of a
+#' table that has only tests
+#' @keywords internal
+#' @noRd
+se_test_sentence <- function(fit, se) {
+  sentences <- if (inherits(fit, "rq")) {
+    rq_note_sentences(fit, fit$tau, se)
+  } else {
+    gee_gee_note_sentences(fit, se)
+  }
+  own <- sentences[startsWith(sentences, "Standard errors are")]
+  sub("^Standard errors are", "The standard errors of the tests are", own)
+}
+
 #' Wald tests of each model against the one before it (the first row is
 #' empty), with the covariance matrix of `vcov`
 #' @returns tibble with `F`, `Chi2`, `df_diff`, `df` (`NA` for *z* tests), and

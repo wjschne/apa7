@@ -735,3 +735,43 @@ test_that("tests that have no version with vcov say so in the note", {
   expect_no_match(apa_note(apa_parameters(fits)), text, fixed = TRUE)
   expect_equal(test_row_values(robust), test_row_values(apa_parameters(fits)))
 })
+
+test_that("se reaches the tests of comparison tables and of lists in columns", {
+  skip_on_cran()
+  number <- function(x) as.numeric(gsub("[^0-9.]", "", x))
+  skip_if_not_installed("quantreg")
+  q1 <- quantreg::rq(mpg ~ wt, data = mtcars)
+  q2 <- quantreg::rq(mpg ~ wt + hp, data = mtcars)
+  for (se in c("nid", "iid")) {
+    expected <- round(anova(q1, q2, se = se)$table$Tn, 2)
+    comparison <- apa_performance_comparison(q1, q2, se = se)
+    expect_equal(number(comparison[["*F*"]][2]), as.numeric(expected))
+    columns <- apa_parameters(
+      list(q1, q2),
+      se = se,
+      performance_parameters = c("F", "p"),
+      performance_layout = "columns"
+    )
+    expect_true(as.numeric(expected) %in% number(columns[["*F*"]]))
+  }
+  expect_match(apa_note(comparison), "The standard errors of the tests are estimates that assume", fixed = TRUE)
+  expect_error(apa_performance_comparison(q1, q2, se = "naive"), "must be one of")
+  expect_warning(
+    apa_performance_comparison(lm(mpg ~ wt, mtcars), lm(mpg ~ wt + hp, mtcars), se = "iid"),
+    "ignored"
+  )
+
+  skip_if_not_installed("gee")
+  skip_if_not_installed("geepack")
+  e <- new.env()
+  utils::data("dietox", package = "geepack", envir = e)
+  utils::capture.output(suppressMessages({
+    g1 <- gee::gee(Weight ~ Time, id = Pig, data = e$dietox, corstr = "exchangeable")
+    g2 <- gee::gee(Weight ~ Time + Cu, id = Pig, data = e$dietox, corstr = "exchangeable")
+  }))
+  added <- c("CuCu035", "CuCu175")
+  naive <- apa_performance_comparison(g1, g2, se = "naive")
+  expect_equal(number(naive[["*&chi;*^2^"]][2]), round(wald_by_hand(g2, added, g2$naive.variance), 2))
+  robust <- apa_performance_comparison(g1, g2)
+  expect_equal(number(robust[["*&chi;*^2^"]][2]), round(wald_by_hand(g2, added, g2$robust.variance), 2))
+})

@@ -689,6 +689,19 @@ used_vcov_sentence <- function(fit, ...) {
   describe_vcov(dots[["vcov"]])
 }
 
+#' Replace the sentence about a model's own standard errors, if the table has
+#' those of `vcov`
+#' @param sentences note sentences of the model
+#' @param se output of `used_vcov_sentence()`
+#' @keywords internal
+#' @noRd
+replace_se_sentence <- function(sentences, se) {
+  if (!is.null(se)) {
+    sentences[startsWith(sentences, "Standard errors are ")] <- se
+  }
+  sentences
+}
+
 #' Does parameters::model_parameters() use the `vcov` it is given?
 #' @param dots list of its arguments, including `vcov`
 #' @keywords internal
@@ -696,6 +709,14 @@ used_vcov_sentence <- function(fit, ...) {
 standard_errors_use_vcov <- function(fit, dots) {
   if (is.null(dots[["vcov"]])) {
     return(FALSE)
+  }
+  if (inherits(fit, c("merMod", "glmmTMB", "lme"))) {
+    # Only the fixed effects have tests, and their standard errors do not
+    # depend on how the degrees of freedom are computed
+    dots$effects <- "fixed"
+    if (inherits(fit, "lmerMod")) {
+      dots$ci_method <- "wald"
+    }
   }
   standard_errors <- function(args) {
     # The table has given any warnings

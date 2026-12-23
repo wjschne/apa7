@@ -69,7 +69,7 @@ apa_parameters.rlm <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
-      model_sentences = robust_note_sentences(fit),
+      model_sentences = replace_se_sentence(robust_note_sentences(fit), used_vcov_sentence(fit, ...)),
       robust_low = sum(robust_weights(fit) < .1, na.rm = TRUE)
     ),
     text = text
@@ -143,7 +143,8 @@ apa_parameters.glmrob <- function(
   # The sample size follows the sentences about the estimator (NOTE-6)
   record <- attr(out, "apa_note", exact = TRUE)
   record$n <- NULL
-  record$model_sentences <- glmrob_note_sentences(fit)
+  record$vcov <- NULL
+  record$model_sentences <- replace_se_sentence(glmrob_note_sentences(fit), used_vcov_sentence(fit, ...))
   record$robust_low <- sum(robust_weights(fit) < .1, na.rm = TRUE)
   attr(out, "apa_note") <- record
   out

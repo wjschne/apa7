@@ -10,7 +10,8 @@ apa_performance_comparison(
   starred = NA,
   column_formats = NULL,
   vcov = NULL,
-  vcov_args = NULL
+  vcov_args = NULL,
+  se = NULL
 )
 }
 \arguments{
@@ -26,6 +27,11 @@ apa_performance_comparison(
 \code{\link[=apa_parameters]{apa_parameters()}} (e.g., \code{vcov = "HC3"}), whose Details list the models
 that can use them. The tests are then Wald tests. If \code{NULL} (default), the
 tests are those described in Details.}
+
+\item{se}{for lists of quantile regressions (\code{quantreg::rq()}) or \code{gee::gee()}
+models, the kind of standard errors of the tests, as in
+\code{\link[=apa_parameters]{apa_parameters()}}: \code{"nid"} (default), \code{"iid"}, \code{"ker"}, or \code{"boot"} for
+\code{rq}, and \code{"robust"} (default) or \code{"naive"} for \code{gee}.}
 }
 \value{
 \code{apa7_tbl} (tibble)

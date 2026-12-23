@@ -417,3 +417,27 @@ test_that("notes do not name a vcov that the table does not use", {
   expect_false(identical(given[["*SE*"]], quiet_table(tobit)[["*SE*"]]))
   expect_match(apa_note(given), "user-supplied covariance matrix", fixed = TRUE)
 })
+
+test_that("notes of mixed and robust models name a vcov that the table uses", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("robustbase")
+  doubled <- function(x, ...) 4 * as.matrix(stats::vcov(x))
+  sleep <- lme4::sleepstudy
+  fits <- list(
+    lmer = lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleep),
+    lme = nlme::lme(Reaction ~ Days, random = ~ 1 | Subject, data = sleep),
+    rlm = MASS::rlm(mpg ~ wt, data = mtcars),
+    lmrob = robustbase::lmrob(mpg ~ wt, data = mtcars),
+    glmrob = robustbase::glmrob(am ~ hp, family = binomial(), data = mtcars)
+  )
+  for (kind in names(fits)) {
+    own <- apa_parameters(fits[[kind]])
+    given <- apa_parameters(fits[[kind]], vcov = doubled)
+    expect_false(identical(given[["*SE*"]], own[["*SE*"]]), label = kind)
+    sentences <- grep("^Standard errors are", apa_note(given, collapse = NULL), value = TRUE)
+    # In place of the sentence about the model's own
+    expect_equal(sentences, "Standard errors are from a user-supplied covariance matrix.", label = kind)
+    expect_no_match(apa_note(own), "user-supplied")
+  }
+})

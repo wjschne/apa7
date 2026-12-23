@@ -111,7 +111,7 @@ analyses of variance too.
 `mipo`, lavaan, and the table functions). `se` chooses the kind of
 standard errors where a model offers several (`rq`: `"nid"`, `"iid"`,
 `"ker"`, `"boot"`; `gee`: `"robust"`, `"naive"`), and the tests of lists
-of models use the same kind. So are `vcov` and `vcov_args` for
+of models use the same kind (as does `apa_performance_comparison(se = )`). So are `vcov` and `vcov_args` for
 `plm`, whose standard errors apa7 computes from plm's covariance
 functions; in lists of models, they reach the tests of the change through
 `...`. Lists of models are tested with the `vcov` of their coefficients where
@@ -464,7 +464,8 @@ empty (`NA`) in every table that shows *&beta;*, rather than ".00".
 kind of table has a `*_note_sentences()` function in `R/notes.R`.
 
 A note describes what the table shows, not what was asked for: where a
-model may ignore `vcov`, the sentence comes from `used_vcov_sentence()`.
+model may ignore `vcov`, the sentence comes from `used_vcov_sentence()`, and
+it replaces the one about the model's own standard errors, if there is one.
 
 **NOTE-2: Methods are cited with `cite(key)`**, where `key` is an entry in
 `inst/apa7.bib`. Citations become Pandoc citations or text depending on the

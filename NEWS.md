@@ -4,6 +4,10 @@
 
 * Lists of `lm()`, `glm()`, `ivreg::ivreg()`, fixest, ordinal (`polr`, `clm`, `clmm`), `survreg`, Tobit, `gls`, zero-inflated, and hurdle models given `vcov` (e.g., `apa_parameters(list(m1, m2), vcov = "HC3")`) test the change in fit with the same standard errors as the coefficients. Before, the coefficients had robust standard errors, but the tests (and the stars of &Delta;*R*^2^) were the ordinary ones, and the note did not say so. The tests are now Wald tests, as the note says. The tests of multivariate, `lmrob`, and mixed models still do not use `vcov`, and their notes say that. `apa_performance_comparison()` has new arguments, `vcov` and `vcov_args`, for the same tests.
 
+* `se` reaches every test of lists of `quantreg::rq()` and `gee::gee()` models in `apa_parameters()`. Before, tests shown in columns (`performance_layout = "columns"`) or chosen with `performance_parameters` used the default standard errors. `apa_performance_comparison()` has a new argument, `se`, for the same tests.
+
+* Notes of mixed models (`lmer`, `glmer`, `lme`, `glmmTMB`) and robust regressions (`rlm`, `lmrob`, `glmrob`) say when `vcov` changed the standard errors. Before, they did not say so, or described the model's own standard errors.
+
 * Notes of Cox, conditional logistic, multinomial, beta, and Tobit regressions no longer name robust standard errors that the table does not have. These models ignore `vcov = "HC1"` and similar values (with a warning), so the standard errors were the ordinary ones, but the note said they were robust.
 
 * `apa_parameters()` tests the coefficients of fixest models with the degrees of freedom that go with `vcov`. Before, clustering with `vcov` (e.g., `vcov = ~school`) gave the right standard errors, but the *t* tests and confidence intervals used the residual degrees of freedom instead of the number of clusters minus 1, so *p* could be much too small. Models fit with clustered standard errors were not affected.
