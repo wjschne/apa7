@@ -634,6 +634,8 @@ has_fit_text <- function(x) {
     "gam", "bam", "rq", "betareg", "gls", "tobit", "censReg", "vglm",
     # Weighted for covariate balance
     "glm_weightit", "ordinal_weightit", "multinom_weightit", "coxph_weightit",
+    # Firth logistic
+    "logistf",
     # Multivariate, and meta-regressions
     "mlm", "rma.uni", "rma.mv"
   )

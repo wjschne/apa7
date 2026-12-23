@@ -365,7 +365,7 @@ descriptives_test <- function(x, g, method, categorical_test = "auto", call = rl
       mean_sd = if (nlevels(g) == 2) {
         stats::t.test(x ~ g)$p.value
       } else {
-        stats::oneway.test(x ~ g)$p.value
+        oneway_test(x, g)$p.value
       }
     )),
     error = function(e) NA_real_

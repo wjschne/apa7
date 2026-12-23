@@ -79,6 +79,8 @@ checked_model_classes <- list(
     multinom_weightit = "multinom_weightit",
     coxph_weightit = "coxph_weightit",
     glmmTMB = "glmmTMB",
+    # Firth logistic regression (R/logistf.R)
+    logistf = "logistf",
     gls = "gls",
     ivreg = "ivreg",
     lavaan = "lavaan",
@@ -135,6 +137,7 @@ checked_model_classes <- list(
     # (Stops: they have no fit statistics)
     glm_weightit = c("glm_weightit", "ordinal_weightit", "multinom_weightit", "coxph_weightit"),
     glmrob = "glmrob",
+    logistf = "logistf",
     merMod = c("lmerMod", "glmerMod", "lmerModLmerTest", "glmmTMB", "lme"),
     mira = "mira",
     mlm = "mlm",
@@ -210,6 +213,8 @@ check_model_class <- function(fit, generic, method, call = rlang::caller_env()) 
 #' @noRd
 stop_no_method <- function(fit, generic, call = rlang::caller_env()) {
   cls <- class(fit)[1]
+  # (Models with corrected predictions are not of class logistf)
+  stop_flic(fit, call = call)
   if (is_emmeans_output(fit)) {
     cli::cli_abort(
       c(

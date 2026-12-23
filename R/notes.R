@@ -1343,6 +1343,10 @@ model_n_sentence <- function(fit, formatter = the$variable_name_formatter) {
   if (inherits(fit, c("coxph", "survreg", "coxme")) && !inherits(fit, "svycoxph")) {
     return(survival_n_sentence(fit))
   }
+  # nobs() of logistf models is the sum of the weights
+  if (inherits(fit, "logistf")) {
+    return(logistf_n_sentences(fit)[1])
+  }
   n <- tryCatch(stats::nobs(fit), error = function(e) insight::n_obs(fit))
   if (length(n) != 1 || is.na(n)) {
     return(NULL)

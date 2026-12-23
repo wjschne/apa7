@@ -200,6 +200,32 @@ The model comparison can also be displayed separately with `apa_performance_comp
 apa_performance_comparison(list(glm0, glm1))
 ```
 
+## Rare outcomes and separation
+
+When an outcome is rare, or a predictor separates the outcomes perfectly, `glm` can give huge coefficients with meaningless standard errors. The `sex2` data set in the logistf package has 239 college women, 130 of whom had a urinary tract infection. All 7 women who used a diaphragm had an infection, so the ordinary odds ratio for diaphragm use is infinite. Firth's penalized likelihood [@firthBiasReductionMaximum1993; @heinzeSolutionProblemSeparation2002], in `logistf::logistf`, gives finite estimates:
+
+```{r}
+#| label: tbl-logistf
+#| tbl-cap: "Firth Logistic Regression of Urinary Tract Infection on Age and Contraceptive Use"
+#| eval: !expr requireNamespace("logistf", quietly = TRUE)
+data("sex2", package = "logistf")
+uti_labels <- c(age = "Age 24 or older", oc = "Oral contraceptive", dia = "Diaphragm")
+firth1 <- logistf::logistf(case ~ age + oc, data = sex2)
+firth2 <- logistf::logistf(case ~ age + oc + dia, data = sex2)
+apa_parameters(firth2, labels = uti_labels) |>
+  apa_flextable(note = TRUE)
+```
+
+The confidence interval of the odds ratio is shown by default, because the odds ratio alone can mislead: here, the interval for diaphragm use runs from about 2 to over 2,000. The tests are penalized likelihood ratio tests, so *p* cannot be worked out from *B* and *SE*, as the note says. A list of models tests the added terms in the same way:
+
+```{r}
+#| label: tbl-logistf-list
+#| tbl-cap: "Two Firth Logistic Regressions of Urinary Tract Infection"
+#| eval: !expr requireNamespace("logistf", quietly = TRUE)
+apa_parameters(list(firth1, firth2), labels = uti_labels) |>
+  apa_flextable(note = TRUE)
+```
+
 # Multinomial Logistic Regression
 
 When the outcome has more than two unordered categories, multinomial logistic regression (`nnet::multinom`) compares each category with a reference category, which is the first level of the outcome. The `BEPS` data set in the carData package [@foxEffectDisplaysMultinomial2006] has the votes of 1,525 people in the British Election Panel Study of 1997–2001 (Conservative, Labour, or Liberal Democrat), their attitudes toward European integration (from 1 to 11, with higher scores for more Eurosceptic attitudes), and their knowledge of the parties' positions on European integration (from 0 to 3). Here, Conservative is the reference category:

@@ -96,8 +96,10 @@ test_that("parametric survival models get fit statistics and likelihood ratio te
   expect_equal(perf$`*C*`, sub("^0", "", sprintf("%.2f", survival::concordance(weibull)$concordance)))
   smaller <- survival::survreg(survival::Surv(week, arrest) ~ fin, data = rossi)
   comparison <- apa_performance_comparison(smaller, weibull)
-  lrt <- stats::anova(smaller, weibull)
-  expect_equal(strip(comparison$`*&chi;*^2^`[2]), sprintf("%.2f", lrt$Deviance[2]))
+  # (survival's anova() fails when logistf is loaded, because formula.tools,
+  # which logistf imports, changes as.character() of formulas)
+  chi2 <- 2 * (weibull$loglik[2] - smaller$loglik[2])
+  expect_equal(strip(comparison$`*&chi;*^2^`[2]), sprintf("%.2f", chi2))
 })
 
 test_that("log-normal survreg models are compared by their log-likelihoods", {

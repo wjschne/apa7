@@ -29,6 +29,11 @@ list_row_defaults <- function(models) {
   if (all_of_class(weightit_classes)) {
     return(list(fit = character(0), test = "weightit", extra = character(0)))
   }
+  # Firth logistic regressions: Tjur's R2 and penalized likelihood ratio
+  # tests, without AIC, because the likelihood is penalized
+  if (is_logistf_list(models)) {
+    return(list(fit = "R2", test = logistf_test_kind(models), extra = character(0)))
+  }
   # Multivariate models: the approximate F of Pillai's trace for the added
   # terms (stats::anova.mlm()), with no fit statistic (each outcome has its
   # own R2)
@@ -164,7 +169,7 @@ list_row_defaults <- function(models) {
 #' Each model is tested against the one before it, and the first against a
 #' model with only a constant (and the random effects of mixed models).
 #' @param test `"F"`, `"chisq"`, `"wald"`, `"gee"`, `"svy"`, `"coef_wald"`,
-#'   `"mice"`, `"rq"`, or `"mlm"`
+#'   `"mice"`, `"rq"`, `"mlm"`, `"weightit"`, `"logistf"`, or `"logistf_ml"`
 #' @param se for quantile regressions, the kind of standard errors of the
 #'   tests (as in `apa_parameters.rq()`)
 #' @param vcov,vcov_args the covariance matrix of the tests, for models whose
@@ -196,6 +201,9 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
         tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
       } else if (test == "weightit") {
         w <- weightit_wald_tests(models)
+        tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
+      } else if (test %in% c("logistf", "logistf_ml")) {
+        w <- logistf_lr_tests(models)
         tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
       } else if (test == "gee") {
         w <- gee_wald_tests(models, se = if (identical(se, "naive")) "naive" else "robust")
@@ -624,6 +632,10 @@ stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid
   if (is_weightit_model(fit)) {
     return(weightit_null_test(fit))
   }
+  # Firth logistic regressions: from the penalized likelihoods they store
+  if (inherits(fit, "logistf")) {
+    return(logistf_null_test(fit))
+  }
   # GEE models have no likelihood or deviance test, so the null model is refit
   if (inherits(fit, "geeglm")) {
     return(NULL)
@@ -877,6 +889,8 @@ test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, firs
     wald = "robust Wald test",
     gee = "Wald test",
     weightit = "Wald test",
+    logistf = "penalized likelihood ratio test",
+    logistf_ml = "likelihood ratio test",
     svy = "design-based Wald test",
     coef_wald = "Wald test",
     rq = "Wald test",
@@ -1242,6 +1256,7 @@ test_family <- function(fit) {
   groups <- list(
     bayes = c("stanreg", "brmsfit"),
     weightit = weightit_classes,
+    logistf = "logistf",
     mlm = "mlm", rq = "rq", rlm = "rlm", lmrob = "lmrob", glmrob = "glmrob",
     gam = "gam", gls = "gls", rma = "rma", coxme = "coxme", clmm = "clmm",
     mixed = c("merMod", "glmmTMB", "lme"),

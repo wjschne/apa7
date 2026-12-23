@@ -24,6 +24,11 @@ Decision (2026-11-21): `apa_htest(data, formula, test)` runs the tests itself, b
 - [x] **Post hoc tables: `apa_pairwise()`** (done 2026-12-21: `test = "t"` (default) and `"wilcoxon"`, with the effect sizes of `apa_htest()`, unadjusted CIs, and only the blocks observed in every condition; one row per pair, laid out like `apa_contrasts()`; `test = "yuen"` with `lincon()` intervals for independent groups and `rmmcp()` intervals for conditions in the same blocks; *t* and *df* computed with WRS2's formulas; `p_adjust` defaulting to `"hochberg"`, recorded in ARG-2; AKP's robust *d* per pair with a bootstrap CI, computed by apa7 for paired data because WRS2's `dep.effect()` gives only 95% intervals; intervals with infinite limits are left out and explained).
   - Article "Post Hoc Comparisons" (`vignettes/articles/posthoc.qmd`, done 2026-12-21), linked from the hypothesis tests article.
   - Several outcomes per table (done 2026-12-21): a heading row per outcome with its pairs indented, as `mlm` with `outcomes = "rows"`; *p*-values adjusted within each outcome; one *N*, or one per outcome when they differ.
+- [x] **Firth logistic regression (logistf)** (done 2026-12-23): `apa_parameters()` with the model's tests and the CI of the odds ratio, `apa_performance()` (Tjur's *R*^2^), lists and `apa_performance_comparison()` (penalized likelihood ratio tests), and `apa_text()`. Section "Rare outcomes and separation" of the regression article.
+  - `anova()` in logistf 1.26.1 is wrong for factor outcomes (it reads them as 1 and 2) and leaves out added interactions whose coefficients it names in another order, so apa7 fits the smaller model itself (`logistf_lr_test()`), checked against a direct maximization of the penalized likelihood. A test fails when logistf fixes the first. Not yet reported to logistf.
+  - `flic()` and `flac()` models give an error: they are for predicted probabilities, and `flic()` stores standard errors that do not match its tests.
+  - logistf imports formula.tools, whose `as.character.formula()` breaks `stats::oneway.test()`, `afex::mixed()`, and survival's `anova()`, and changes ratios from `marginaleffects::hypotheses()` without warning, for the rest of the R session. apa7's Welch tests avoid it (`oneway_test()`), the help warns of it, and `test-logistf.R` removes the method when it ends.
+  - Not yet: brglm2 (`glm(method = "brglmFit")`), whose models get the `glm` table with a warning, and whose lists have likelihood ratio tests, which do not suit bias-reduced estimates (Wald tests would).
 - [x] **Agreement between raters: `apa_agreement()`** (done 2026-12-23): Cohen's, weighted, and Fleiss' kappa, and the six ICCs of Shrout and Fleiss (1979), with `apa_text()`. Article "Agreement Between Raters" (`vignettes/articles/agreement.qmd`).
   - psych does the ICCs (`lmer = FALSE`, because the mixed model turns negative values into 0) and Cohen's kappa (from a table with the categories in order, because psych puts text and factors in alphabetical order, which gives the wrong weights). Fleiss' kappa is apa7's own code, checked against irrCAC 1.4.
   - Not yet: Krippendorff's alpha, Gwet's AC1, and agreement by group.
@@ -218,7 +223,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `lmodel2`
 - [x] `lmrob`: `apa_parameters()`, `apa_performance()`
 - [ ] `lmRob`
-- [ ] `logistf`
+- [x] `logistf` (done 2026-12-23: its own tests and intervals, Tjur's *R*^2^, penalized likelihood ratio comparisons; not `flic` or `flac`)
 - [ ] `logitmfx`
 - [ ] `logitor`
 - [ ] `logitr`

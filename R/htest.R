@@ -1349,6 +1349,19 @@ htest_kruskal <- function(y, x, groups, name, effect_size, ci, ..., call = rlang
   htest_row(row, kt)
 }
 
+#' stats::oneway.test() of an outcome and its groups
+#'
+#' It stops when formula.tools (which logistf imports) is loaded, because that
+#' package changes `as.character()` of formulas. A formula without its class
+#' gives the same test and is not affected.
+#' @keywords internal
+#' @noRd
+oneway_test <- function(y, g, ...) {
+  formula <- y ~ g
+  attributes(formula) <- NULL
+  stats::oneway.test(formula, data = data.frame(y = y, g = g), ...)
+}
+
 #' One-way analysis of variance of several groups (Welch's unless
 #' var_equal), with an effect size from F
 #' @keywords internal
@@ -1357,12 +1370,7 @@ htest_oneway <- function(y, x, groups, name, var_equal, effect_size, ci, ..., ca
   check_numeric_outcome(y, name, "oneway", call = call)
   ys <- htest_split(y, x, groups)
   yg <- htest_stacked_groups(ys)
-  ot <- stats::oneway.test(
-    y ~ g,
-    data = data.frame(y = yg$y, g = yg$g),
-    var.equal = var_equal,
-    ...
-  )
+  ot <- oneway_test(yg$y, yg$g, var.equal = var_equal, ...)
   descriptives <- unlist(purrr::imap(ys, \(v, i) {
     stats::setNames(c(mean(v), stats::sd(v)), paste0(c("M_", "SD_"), i))
   }))

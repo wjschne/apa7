@@ -554,7 +554,8 @@ fit_note_sentences <- function(record) {
   sentences <- c(sentences, abbreviation_sentence(record$abbreviations))
 
   # Comparisons of nested models
-  if (isTRUE(record$change)) {
+  # ([[ ]], because `$` would also match `changes_left_out`)
+  if (isTRUE(record[["change"]])) {
     sentences <- c(
       sentences,
       mark_note_kind("abbreviations", "&Delta; = change from the previous model.")

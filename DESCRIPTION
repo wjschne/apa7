@@ -71,6 +71,7 @@ Suggests:
     jsonlite,
     lavaan,
     lme4,
+    logistf,
     lmerTest,
     loo,
     marginaleffects,

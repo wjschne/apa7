@@ -1253,7 +1253,7 @@ apa_flextable <- function(
 #'   instrumental-variable (`ivreg::ivreg`), fixed-effects (`fixest::feols`,
 #'   `fixest::feglm`, and several estimations at once, `fixest_multi`), panel
 #'   (`plm::plm`), weighted for covariate balance (WeightIt, e.g.,
-#'   `WeightIt::glm_weightit`), pooled after multiple imputation (`mice`: `mira` and
+#'   `WeightIt::glm_weightit`), Firth logistic (`logistf::logistf`), pooled after multiple imputation (`mice`: `mira` and
 #'   `mipo` objects of `lm`, `glm`, `lme4::lmer`, and `lme4::glmer` analyses), or multivariate linear
 #'   (`lm(cbind(y1, y2) ~ x)`) models, or a named list of models of the same
 #'   kind (see
@@ -1262,7 +1262,7 @@ apa_flextable <- function(
 #'   [parameters::model_parameters()]: `"Parameter"`, `"Coefficient"`, `"SE"`,
 #'   `"Std_Coefficient"` (standardized coefficient, \eqn{\beta}{beta}), `"CI"`, `"t"`,
 #'   `"z"`, `"df_error"`, `"p"`, and, for models with a log or logit link,
-#'   `"Exp_Coefficient"` and `"Exp_CI"`. If named vector, column names will be vector names. Columns not present in the model output (e.g., `t` for a model tested with *z*) are silently dropped. For lists of models, `NULL` (default) uses the default for each model's class. Add `"CI"` to show confidence intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of exponentiated coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals are not shown by default.
+#'   `"Exp_Coefficient"` and `"Exp_CI"`. If named vector, column names will be vector names. Columns not present in the model output (e.g., `t` for a model tested with *z*) are silently dropped. For lists of models, `NULL` (default) uses the default for each model's class. Add `"CI"` to show confidence intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of exponentiated coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals are not shown by default, except for Firth logistic regressions (`logistf`).
 #' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
 #' @param bolded columns whose values are bolded when *p* \eqn{\le}{<=} .05
 #'   (e.g., `"Coefficient"`). `NULL` or `NA` (default) for none.
@@ -1298,6 +1298,7 @@ apa_flextable <- function(
 #' | `lmrob` | robust *R*^2^ and its change | robust Wald \eqn{\chi^2}{chi^2} | |
 #' | `glmrob` | | robust Wald \eqn{\chi^2}{chi^2} | |
 #' | WeightIt models (e.g., `lm_weightit`) | | Wald \eqn{\chi^2}{chi^2} of the added terms, for models with the same weights | |
+#' | Firth logistic regressions (`logistf`) | Tjur's *R*^2^ | penalized likelihood ratio \eqn{\chi^2}{chi^2} | |
 #' | `lm_robust` | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | robust Wald *F* of the added coefficients | |
 #' | `rlm` | robust residual scale | none | |
 #' | `rq` | *R*^1^ | Wald *F* of the added coefficients ([quantreg::anova.rq()]) | *AIC* |
@@ -2455,7 +2456,9 @@ apa_parameters.list <- function(
     record$refit <- list_refit(fit, comparison, if (!use_vcov) changes)
     record$changes_left_out <- test_left_out
     if (!test_left_out && !is.null(row_defaults$test %||% changes)) {
-      record$untested <- c(random_effects_differ_sentence(fit), weights_differ_sentence(fit))
+      record$untested <- c(
+        random_effects_differ_sentence(fit), weights_differ_sentence(fit), logistf_untested_sentence(fit)
+      )
     }
   }
   attr(d_fit, "apa_note") <- record
@@ -2802,6 +2805,7 @@ apa_performance_comparison <- function(
     ))
   }
   purrr::walk(models, stop_glmrob_method)
+  for (m in models) stop_flic(m)
   # Classes that would inherit methods that do not fit them
   unsupported <- purrr::keep(models, is_unsupported_model)
   if (length(unsupported) > 0) {
@@ -2846,6 +2850,11 @@ apa_performance_comparison <- function(
     if (is.null(metrics) || any(metrics == "all")) {
       metrics <- c("Chi2", "df", "p")
     }
+  }
+  # Firth logistic regressions: Tjur's R2 and penalized likelihood ratio tests
+  is_logistf <- is_logistf_list(models)
+  if (is_logistf && (is.null(metrics) || any(metrics == "all"))) {
+    metrics <- c("R2", "Chi2", "df", "p")
   }
   is_rlm <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rlm")))
   if (is_lmrob) {
@@ -3109,6 +3118,16 @@ apa_performance_comparison <- function(
   } else if (is_weightit) {
     cp <- weightit_wald_tests(models)
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "weightit", .before = 1)
+  } else if (is_logistf) {
+    cp <- dplyr::bind_cols(
+      dplyr::bind_rows(purrr::map(models, logistf_performance)),
+      logistf_lr_tests(models)
+    )
+    pr2 <- use_pseudo_r2(cp, column_formats)
+    cp <- pr2$data
+    column_formats <- pr2$column_formats
+    cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "logistf", .before = 1)
   } else if (is_glmrob) {
     cp <- lmrob_wald_tests(models)
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "glmrob", .before = 1)
@@ -3163,6 +3182,15 @@ apa_performance_comparison <- function(
     # Robust GLMs have no likelihood, so no fit statistics
     # (in lists with other kinds of models)
     cp[purrr::map_lgl(models, \(m) inherits(m, c("glmrob", weightit_classes))), setdiff(colnames(cp), c("Name", "Model"))] <- NA
+
+    # Firth logistic regressions have Tjur's R2 alone, as in their own tables
+    for (i in which(purrr::map_lgl(models, \(m) inherits(m, "logistf")))) {
+      cp[i, setdiff(colnames(cp), c("Name", "Model"))] <- NA
+      cp$R2_Tjur[i] <- logistf_performance(models[[i]])$R2_Tjur
+    }
+    if ("R2" %in% colnames(cp) && all(is.na(cp$R2))) {
+      cp$R2 <- NULL
+    }
 
     pr2 <- use_pseudo_r2(cp, column_formats)
     cp <- pr2$data
@@ -3323,6 +3351,8 @@ apa_performance_comparison <- function(
     "mice"
   } else if (is_weightit) {
     "weightit"
+  } else if (is_logistf) {
+    logistf_test_kind(models)
   } else if (is_lmrob || is_glmrob) {
     "wald"
   } else if (is_rlm || is_bayes || length(models) < 2) {
@@ -3346,7 +3376,9 @@ apa_performance_comparison <- function(
   )
   attr(out, "apa_note")$changes_left_out <- changes_left_out
   if (any(c("F", "Chi2", "p") %in% shown)) {
-    attr(out, "apa_note")$untested <- c(random_effects_differ_sentence(models), weights_differ_sentence(models))
+    attr(out, "apa_note")$untested <- c(
+      random_effects_differ_sentence(models), weights_differ_sentence(models), logistf_untested_sentence(models)
+    )
   }
   attr(out, "apa7_text") <- text
   out

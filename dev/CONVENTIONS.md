@@ -284,8 +284,10 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   *F* for models with an estimated dispersion, likelihood ratio *&chi;*^2^ for
   likelihood-based models, robust Wald *&chi;*^2^ for `lmrob`, Wald *&chi;*^2^
   for WeightIt's models (`anova()`, with no test when the weights differ, as
-  the note says), Wald *F* of
-  the added coefficients for instrumental-variable, `fixest`, and
+  the note says), penalized likelihood ratio *&chi;*^2^ for `logistf`
+  (`logistf_lr_tests()`, with the penalty of the larger model, and with no
+  test when the cases, weights, or penalties differ, as the note says), Wald
+  *F* of the added coefficients for instrumental-variable, `fixest`, and
   `lm_robust` models (with the number of clusters minus 1 as the
   denominator *df* when standard errors are clustered) and
   (from `quantreg::anova.rq()`, with the table's `se`) for `rq` models, the
@@ -316,7 +318,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   `svyolr`, and `svycoxph`, the pooled test of all the terms of `mira`,
   the Wald test stored by `ivreg`, the robust *F* stored by `lm_robust`,
   the Wald test of all the coefficients except constants for WeightIt's
-  models, the Wald test of all the slopes of `plm` (whose null model, for within
+  models, the penalized likelihoods stored by `logistf`, the Wald test of all
+  the slopes of `plm` (whose null model, for within
   models, has only the fixed effects),
   and fixest's Wald test of all the
   coefficients, whose null model has only the fixed effects, as the note
