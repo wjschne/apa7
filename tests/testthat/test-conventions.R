@@ -280,3 +280,12 @@ test_that("TAB-7: every kind of model with default rows is in the apa_parameters
     expect_match(details, name, fixed = TRUE, label = cls)
   }
 })
+
+test_that("DOC-1: every argument of an exported function is documented", {
+  # (R CMD check warns of this too, but only after a push)
+  skip_on_cran()
+  root <- testthat::test_path("..", "..")
+  skip_if_not(dir.exists(file.path(root, "man")), "The help files are not here")
+  problems <- tools::checkDocFiles(dir = normalizePath(root))
+  expect_length(problems, 0)
+})

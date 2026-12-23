@@ -912,6 +912,13 @@ back to correlations. In meta-regressions, exponentiated coefficients are
 added in a separate column. If \code{FALSE}, estimates stay on the scale on
 which they were analyzed.}
 
+\item{ci_method}{for \code{lme4::lmer} models pooled after multiple imputation
+(\code{mira}), how the standard errors and degrees of freedom of each data set
+are computed: \code{"kenward"} (Kenward-Roger, the default when \code{NULL}),
+\code{"satterthwaite"}, or \code{"mice"} (those of \code{mice::pool()}). Other pooled
+models do not use it. For the \code{ci_method} of mixed models that are not
+pooled, see Details.}
+
 \item{outcomes}{for multivariate linear models (\code{lm(cbind(y1, y2) ~ x)}),
 where each outcome's coefficients go: \code{"rows"} (default), under a heading
 row for each outcome, or \code{"columns"}, side by side under a column spanner

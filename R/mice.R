@@ -1,5 +1,11 @@
 # Pooled regression tables after multiple imputation (mice) ----
 
+#' @param ci_method for `lme4::lmer` models pooled after multiple imputation
+#'   (`mira`), how the standard errors and degrees of freedom of each data set
+#'   are computed: `"kenward"` (Kenward-Roger, the default when `NULL`),
+#'   `"satterthwaite"`, or `"mice"` (those of `mice::pool()`). Other pooled
+#'   models do not use it. For the `ci_method` of mixed models that are not
+#'   pooled, see Details.
 #' @details
 #' For regressions fit to each data set imputed with mice (a `mira` object,
 #' from `with(imp, lm(...))` or `with(imp, glm(...))`), coefficients are

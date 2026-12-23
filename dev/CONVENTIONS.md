@@ -546,7 +546,7 @@ TRUE, before = " of ")`), so that the sentence is still right without it.
 ## Documentation
 
 **DOC-1: Every argument is documented** with its accepted values, units
-(points for sizes, inches for page widths), and default.
+(points for sizes, inches for page widths), and default. *Checked.*
 
 **DOC-2: The description says what the function does in a sentence or
 two.** Behavior with several steps goes in a Details section as a numbered
