@@ -1314,7 +1314,12 @@ apa_flextable <- function(
 #' | Generalized least squares (`gls`) | | likelihood ratio \eqn{\chi^2}{chi^2} (refit by ML) | *AIC* |
 #' | Bayesian models (`stanreg`, `brmsfit`) | Bayesian *R*^2^ | none | ELPD and LOOIC |
 #'
-#' Lists of different kinds of models get *R*^2^ and \eqn{\Delta R^2}{Delta R^2}. Give
+#' Lists of different kinds of models show the fit of each model, without changes
+#' in fit or tests, as the note says. Such models are not nested, or have
+#' likelihoods that cannot be compared (e.g., a Cox model and a parametric
+#' survival model, `lm` and `lmrob` models, a model with and one without random
+#' effects, or `glm` models with different links). Poisson and negative
+#' binomial models can be tested against each other. Give
 #' `performance_parameters` to choose the statistics yourself.
 #' @param performance_layout for lists of models, where the model comparison metrics go: `"rows"` (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., *R*^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in *R*^2^ of the first model) are left out; `"columns"` (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.
 #'
@@ -2250,6 +2255,20 @@ apa_parameters.list <- function(
       starred <- NA
     }
   }
+  # Models of different kinds have no changes in fit (TAB-7)
+  test_left_out <- FALSE
+  if (!are_comparable(fit)) {
+    test_left_out <- !is.null(row_defaults$test) ||
+      any(c("deltaR2", "deltaR2_conditional", "F", "Chi2", "p") %in% performance_parameters)
+    row_defaults$test <- NULL
+    performance_parameters <- setdiff(
+      performance_parameters,
+      c("deltaR2", "deltaR2_conditional", "F", "Chi2", "df", "p")
+    )
+    if (starred_missing) {
+      starred <- NA
+    }
+  }
 
   # List names label the models ("Model 1", ... if unnamed)
   names(fit) <- model_names(fit)
@@ -2389,6 +2408,7 @@ apa_parameters.list <- function(
   }
   if (show_performance) {
     record$refit <- list_refit(fit, comparison, changes)
+    record$changes_left_out <- test_left_out
   }
   attr(d_fit, "apa_note") <- record
   # bind_rows() keeps the first model's values, which are not the list's (RET-3)
@@ -2604,6 +2624,8 @@ apa_performance.list <- function(
 #' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
 #' @details
 #' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. The *F* tests of GLMs with an estimated dispersion parameter (e.g., Gamma and quasi families) are those of `anova(test = "F")`, with the dispersion of the largest model. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
+#'
+#' Models of different kinds (e.g., `lm` and `lmrob` models, or `glm` models with different links) are shown without changes in fit or tests, because they are not nested or have likelihoods that cannot be compared. The note says so.
 #'
 #' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; robust GLMs (`robustbase::glmrob`) are compared with robust Wald tests only ([robustbase::anova.glmrob()]), because they have no likelihood; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
 #'
@@ -2900,6 +2922,15 @@ apa_performance_comparison <- function(
     )
   }
 
+  # Models of different kinds have no changes in fit, tested or not (TAB-7)
+  unlike <- !are_comparable(models)
+  changes <- c("deltaR2", "deltaR2_conditional", "F", "Chi2", "df", "p")
+  changes_left_out <- unlike && any(changes %in% metrics)
+  if (unlike) {
+    metrics <- setdiff(metrics, changes)
+    starred <- NA
+  }
+
   # Were the models refit by maximum likelihood for the tests?
   refit <- FALSE
 
@@ -3026,13 +3057,17 @@ apa_performance_comparison <- function(
       cp <- dplyr::rename(cp, R2_pseudo = "R2")
     }
 
+    # Robust GLMs have no likelihood, so no fit statistics
+    # (in lists with other kinds of models)
+    cp[purrr::map_lgl(models, \(m) inherits(m, "glmrob")), setdiff(colnames(cp), c("Name", "Model"))] <- NA
+
     pr2 <- use_pseudo_r2(cp, column_formats)
     cp <- pr2$data
     column_formats <- pr2$column_formats
 
     # Likelihood ratio tests for fixed-dispersion GLMs, F tests otherwise
     # (none for GAMs, whose nested tests are not well defined)
-    t_nested <- if (is_gam || is_bayes) {
+    t_nested <- if (is_gam || is_bayes || unlike) {
       tibble::tibble(Name = cp$Name, Model = cp$Model)
     } else if (!is.null(fits)) {
       dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), likelihood_tests(fits))
@@ -3188,6 +3223,7 @@ apa_performance_comparison <- function(
     starred = length(starred) > 0,
     refit = if (refit) intersect(c("Chi2", "AIC", "AICc", "BIC"), shown)
   )
+  attr(out, "apa_note")$changes_left_out <- changes_left_out
   attr(out, "apa7_text") <- text
   out
 }
@@ -3992,7 +4028,12 @@ apa_parameters_ordinal <- function(
     dplyr::mutate(Parameter = parameters::format_parameters(fit))
 
   # Thresholds are "alpha" (polr) or "intercept" (clm)
-  is_threshold <- d_b$Component %in% c("alpha", "intercept")
+  # (parameters gives no component when there are no predictors)
+  is_threshold <- if ("Component" %in% colnames(d_b)) {
+    d_b$Component %in% c("alpha", "intercept")
+  } else {
+    rep(TRUE, nrow(d_b))
+  }
 
   # Wald tests of ordinal models are asymptotically normal
   if ("t" %in% colnames(d_b)) {

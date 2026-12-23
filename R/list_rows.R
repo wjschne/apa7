@@ -901,3 +901,63 @@ correct_criteria <- function(d, models, fits = NULL) {
   }
   d
 }
+
+# Lists of models of different kinds ----
+
+#' Can the models of a list be tested against each other?
+#'
+#' Models of different kinds (e.g., a Cox and a parametric survival model, or
+#' an `lm` and an `lmrob` model) are never nested, or have likelihoods that
+#' cannot be compared, even where a statistic can be computed. Neither can
+#' their *R*^2^ values, so they have no changes in fit (TAB-7).
+#' @keywords internal
+#' @noRd
+are_comparable <- function(models) {
+  length(unique(purrr::map_chr(models, test_family))) < 2
+}
+
+#' The family of models that a model can be tested against
+#' @returns a string that is the same for models that can be compared
+#' @keywords internal
+#' @noRd
+test_family <- function(fit) {
+  # Most specific classes first (e.g., gam and svyglm models are also glm)
+  groups <- list(
+    bayes = c("stanreg", "brmsfit"),
+    mlm = "mlm", rq = "rq", rlm = "rlm", lmrob = "lmrob", glmrob = "glmrob",
+    gam = "gam", gls = "gls", rma = "rma", coxme = "coxme", clmm = "clmm",
+    mixed = c("merMod", "glmmTMB", "lme"),
+    svycoxph = "svycoxph", clogit = "clogit", coxph = "coxph",
+    survreg = "survreg", betareg = "betareg",
+    polr = "polr", clm = "clm", multinom = "multinom",
+    zeroinfl = "zeroinfl", hurdle = "hurdle", gee = "gee",
+    lm_robust = "lm_robust", ivreg = "ivreg", fixest = "fixest", plm = "plm",
+    svyolr = "svyolr", svyglm = "svyglm", mira = "mira",
+    glm = c("glm", "lm")
+  )
+  group <- names(groups)[purrr::map_lgl(groups, \(x) inherits(fit, x))][1]
+  if (is.na(group)) {
+    return(class(fit)[1])
+  }
+  # Models with different links or distributions are not nested
+  detail <- switch(
+    group,
+    glm = ,
+    mixed = if (inherits(fit, "lme") || !inherits(fit, c("glm", "merMod", "glmmTMB"))) {
+      "gaussian identity"
+    } else {
+      f <- stats::family(fit)
+      # A Poisson model is a negative binomial model without overdispersion
+      name <- if (grepl("^(Negative Binomial|nbinom)", f$family)) "poisson" else f$family
+      paste(name, f$link)
+    },
+    polr = fit$method,
+    clm = fit$link,
+    survreg = {
+      dist <- if (is.character(fit$dist)) fit$dist else "custom"
+      # Weibull models with a fixed scale
+      if (dist %in% c("exponential", "rayleigh")) "weibull" else dist
+    }
+  )
+  paste(c(group, detail), collapse = " ")
+}

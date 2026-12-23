@@ -568,7 +568,7 @@ fit_note_sentences <- function(record) {
     )
   }
   # Models that were refit for the tests and information criteria
-  sentences <- c(sentences, refit_sentence(record$refit))
+  sentences <- c(sentences, refit_sentence(record$refit), changes_left_out_sentence(record))
   # Stars on the tests of comparisons of models
   c(sentences, probability_note_sentences(starred = isTRUE(record$starred)))
 }

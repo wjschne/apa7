@@ -871,6 +871,15 @@ threshold_sentence <- function(link) {
   )
 }
 
+#' Why a list of models of different kinds has no changes in fit (TAB-7)
+#' @keywords internal
+#' @noRd
+changes_left_out_sentence <- function(record) {
+  if (isTRUE(record$changes_left_out)) {
+    "Changes in fit are not shown, because the models are of different kinds."
+  }
+}
+
 #' Which statistics are from models refit by maximum likelihood
 #'
 #' @param refit `"Chi2"` for the likelihood ratio tests, `"Chi2_first"` if only
@@ -977,7 +986,7 @@ parameters_note_sentences <- function(record) {
   }
 
   # Models of a list that were refit for the tests and information criteria
-  sentences <- c(sentences, refit_sentence(record$refit))
+  sentences <- c(sentences, refit_sentence(record$refit), changes_left_out_sentence(record))
 
   # Abbreviations, in column order
   sentences <- c(sentences, abbreviation_sentence(record$abbreviations))

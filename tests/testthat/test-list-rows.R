@@ -461,3 +461,107 @@ test_that("GAMs and mixed models have the same tables when the outcome is comput
   expect_equal(tables$computed, tables$variable)
   expect_equal(sum(startsWith(tables$computed[[3]]$Variable, "*&chi;*^2^")), 2)
 })
+
+# Models of different kinds ----
+
+test_that("models are of the same kind only when they can be compared", {
+  skip_on_cran()
+  same <- function(...) apa7:::are_comparable(list(...))
+  m <- transform(mtcars, gear = factor(gear))
+  linear <- lm(mpg ~ wt, data = m)
+  logit <- glm(am ~ wt, family = binomial, data = m)
+  poisson <- glm(carb ~ wt, family = poisson, data = m)
+  expect_true(same(linear, glm(mpg ~ wt + hp, data = m)))
+  expect_true(same(poisson, MASS::glm.nb(Days ~ Sex, data = MASS::quine)))
+  expect_false(same(linear, logit))
+  expect_false(same(logit, glm(am ~ wt, family = binomial("probit"), data = m)))
+  expect_false(same(poisson, glm(carb ~ wt, family = quasipoisson, data = m)))
+  expect_false(same(linear, MASS::rlm(mpg ~ wt, data = m)))
+  expect_false(same(linear, linear, logit))
+
+  aft <- function(dist) survival::survreg(survival::Surv(time, status) ~ age, data = survival::lung, dist = dist)
+  expect_true(same(aft("exponential"), aft("weibull")))
+  expect_false(same(aft("weibull"), aft("lognormal")))
+  sleep <- lme4::sleepstudy
+  mixed <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleep)
+  expect_true(same(mixed, nlme::lme(Reaction ~ Days, random = ~ 1 | Subject, data = sleep)))
+  expect_false(same(lm(Reaction ~ Days, data = sleep), mixed))
+})
+
+test_that("lists of models of different kinds have fit, but no changes or tests", {
+  skip_on_cran()
+  sentence <- "Changes in fit are not shown, because the models are of different kinds."
+  Surv <- survival::Surv
+  lung <- na.omit(survival::lung[c("time", "status", "age", "sex")])
+  sleep <- lme4::sleepstudy
+  lists <- list(
+    list(
+      survival::coxph(Surv(time, status) ~ age, data = lung),
+      survival::survreg(Surv(time, status) ~ age + sex, data = lung)
+    ),
+    list(lm(mpg ~ wt, data = mtcars), MASS::rlm(mpg ~ wt + hp, data = mtcars)),
+    list(
+      lm(Reaction ~ 1, data = sleep),
+      lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleep)
+    ),
+    list(
+      glm(am ~ wt, family = binomial, data = mtcars),
+      glm(am ~ hp, family = binomial("probit"), data = mtcars)
+    )
+  )
+  change <- "Delta|&chi;|^[*]F[*]|^[*]p[*]|^[*]df[*]"
+  for (models in lists) {
+    tbl <- suppressMessages(apa_parameters(models))
+    expect_false(any(grepl(change, strip(tbl$Variable))))
+    expect_match(apa_note(tbl), sentence, fixed = TRUE)
+    columns <- suppressMessages(apa_parameters(models, performance_layout = "columns"))
+    expect_false(any(grepl("Delta", colnames(columns))))
+    comparison <- suppressMessages(apa_performance_comparison(models))
+    expect_false(any(grepl(change, colnames(comparison))))
+    expect_match(apa_note(comparison), sentence, fixed = TRUE)
+  }
+  # Each model's own fit is kept
+  tbl <- apa_parameters(lists[[1]])
+  aic <- tbl[["*B*"]][strip(tbl$Variable) == "*AIC*"]
+  expect_equal(as.numeric(gsub(",", "", strip(aic))), round(sapply(lists[[1]], AIC), 2))
+  # Nothing was left out when no changes were asked for
+  expect_no_match(apa_note(apa_performance_comparison(lists[[1]], metrics = "AIC")), sentence, fixed = TRUE)
+})
+
+test_that("robust GLMs have no fit statistics in lists with other models", {
+  skip_on_cran()
+  skip_if_not_installed("robustbase")
+  models <- list(
+    glm(am ~ wt, family = binomial, data = mtcars),
+    robustbase::glmrob(am ~ wt, family = binomial, data = mtcars)
+  )
+  tbl <- apa_performance_comparison(models, metrics = c("R2", "AIC"))
+  expect_true(all(is.na(tbl[2, -1]) | strip(unlist(tbl[2, -1])) == ""))
+})
+
+test_that("ordinal models without predictors have tables, alone and first in lists", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- transform(mtcars, gear = factor(gear, ordered = TRUE))
+  fits <- list(
+    clm = list(ordinal::clm(gear ~ 1, data = d), ordinal::clm(gear ~ wt, data = d)),
+    polr = list(
+      MASS::polr(gear ~ 1, data = d, Hess = TRUE),
+      MASS::polr(gear ~ wt, data = d, Hess = TRUE)
+    )
+  )
+  for (models in fits) {
+    expect_no_warning(tbl <- apa_parameters(models[[1]]))
+    expect_equal(tbl$Variable, c("3 | 4", "4 | 5"))
+    # The thresholds of an empty model are the logits of the cumulative proportions
+    expect_equal(
+      as.numeric(gsub("\u2212", "-", strip(tbl[["*B*"]]))),
+      round(qlogis(cumsum(prop.table(table(d$gear)))[1:2]), 2),
+      ignore_attr = TRUE
+    )
+    listed <- suppressMessages(apa_parameters(models))
+    labels <- strip(listed$Variable)
+    # Only the second model has a test
+    expect_equal(sum(grepl("&chi;", labels)), 1)
+  }
+})

@@ -503,7 +503,7 @@ has_fit_text <- function(x) !is.na(text_family(x))
 #' @noRd
 have_comparison_text <- function(models) {
   families <- vapply(models, text_family, character(1))
-  !anyNA(families) && length(unique(families)) == 1
+  !anyNA(families) && length(unique(families)) == 1 && are_comparable(models)
 }
 
 #' @keywords internal

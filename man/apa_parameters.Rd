@@ -985,7 +985,12 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
 }
 
 
-Lists of different kinds of models get \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2}. Give
+Lists of different kinds of models show the fit of each model, without changes
+in fit or tests, as the note says. Such models are not nested, or have
+likelihoods that cannot be compared (e.g., a Cox model and a parametric
+survival model, \code{lm} and \code{lmrob} models, a model with and one without random
+effects, or \code{glm} models with different links). Poisson and negative
+binomial models can be tested against each other. Give
 \code{performance_parameters} to choose the statistics yourself.
 
 For \code{glm} objects (including \code{MASS::glm.nb}), the test statistic is \emph{z} for families with a fixed dispersion parameter (binomial, Poisson, negative binomial) and \emph{t} for families with an estimated dispersion parameter (Gaussian, Gamma, inverse Gaussian, quasi families). Whichever statistic applies is displayed. The exponentiated coefficient column (\code{Exp_Coefficient}) is labeled \emph{OR} for logit links, \emph{IRR} for log links in count models (Poisson, quasi-Poisson, negative binomial), \emph{RR} for log links in binomial models, and Exp(\emph{B}) otherwise.

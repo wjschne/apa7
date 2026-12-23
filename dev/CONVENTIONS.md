@@ -310,6 +310,12 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   compares: the ML refits when models are refit, as the note says
   (`refit_sentence()`), and with the number of events as
   the sample size for Cox models.
+* *Models of different kinds* have no changes in fit and no tests, in either
+  layout and in `apa_performance_comparison()`, and the note says so.
+  `test_family()` decides which models can be compared; a new kind of model
+  is added there. Models with different links or distributions are of
+  different kinds, except where one is a limit of the other (Poisson and
+  negative binomial; exponential and Weibull).
 * The note defines the test (`test_row_definition()`) and explains the stars.
   `apa_performance_comparison()` tables define their test the same way, in
   their own note record, without the test of the first model (which they do

@@ -2,6 +2,8 @@
 
 ## Changes that can affect existing tables
 
+* Lists of models of different kinds show each model's fit without changes in fit or tests, and the note says so, in `apa_parameters()` and `apa_performance_comparison()`. Before, some had tests that meant nothing, such as a likelihood ratio test of a parametric survival model against a Cox model, an ordinary *F* test of a robust regression against an `lm` model, or an *F* test of a mixed model against an `lm` model. This also applies to `glm` models with different links or distributions. Poisson and negative binomial models are still tested against each other.
+
 * `apa_performance_comparison()` compares every model when models of S4 classes (e.g., `lme4::lmer()` fits) are given as separate arguments (`apa_performance_comparison(m1, m2)`). Before, the table showed only the first model's fit, without tests; a list of models (`apa_performance_comparison(list(m1, m2))`) was not affected.
 
 * `apa_anova(partial = FALSE)` leaves out the confidence intervals of *&eta;*^2^, *&omega;*^2^, and *&epsilon;*^2^, with a warning, in designs with more than one effect or with repeated measures. effectsize computes them as if the other effects were error, so they were too wide and could include 0 when the *F* test was clearly significant (e.g., [.00, .21] for an effect with *p* < .001). The effect sizes were correct and have not changed. Partial effect sizes (the default) and one-way between-subjects designs keep their intervals.
@@ -111,6 +113,8 @@
 * `apa_note()` works with `apa_performance_comparison()` tables of every kind of model, not only `lavaan` models. The note gives the sample size (one sentence that names each model's *N* when they differ), defines the abbreviated headers and the test of the change in fit (e.g., "*F* = Wald test of the change in fit from the previous model"), and explains the stars when `starred` is used. Before, it gave an error.
 
 ## Other improvements and bug fixes
+
+* `apa_parameters()` makes tables of ordinal models without predictors (e.g., `ordinal::clm(y ~ 1)`), alone or as the first model in a list. Before, they gave an error.
 
 * `apa_performance_comparison()` shows the *R*^2^ of rms models (`rms::lrm()` and `rms::orm()`) as it is shown for the same models fit with `glm()` or `ordinal::clm()`, and in `apa_performance()`. Before, it showed an *R*^2^ of 1 for `orm()` models, and another pseudo-*R*^2^, without its name, for `lrm()` models.
 
