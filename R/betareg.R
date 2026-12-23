@@ -79,6 +79,7 @@ apa_parameters.betareg <- function(
   # Format variable names here, because headings are added below
   name_formatter <- column_formats$Parameter@formatter
   is_phi <- d_b$Parameter == "(phi)"
+  original_names <- d_b$Parameter
   d_b$Parameter <- name_formatter(pretty_parameter_names(fit, d_b$Parameter))
   d_b$Parameter[is_phi] <- "*&phi;*"
 
@@ -112,6 +113,10 @@ apa_parameters.betareg <- function(
 
   headings <- c(conditional = "Mean model", precision = "Precision model")
   components <- intersect(names(headings), d_b$Component)
+  # The parts are named as in betareg or as in the headings, which are part of
+  # the labels when they have no rows of their own
+  text <- fixed_effects_text(d_b, original_names, column_formats, headings = headings)
+  text$heading_names <- c(conditional = "mean", precision = "precision")[text$heading_names]
   if (component_headings) {
     pieces <- purrr::map(components, \(component) {
       block <- d_b[d_b$Component == component, ]
@@ -140,7 +145,8 @@ apa_parameters.betareg <- function(
       model_sentences = betareg_note_sentences(fit)
     )
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 #' @details
@@ -172,7 +178,8 @@ apa_performance.betareg <- function(
   ) |>
     tibble::as_tibble() |>
     dplyr::rename(R2_pseudo = "R2")
-  format_performance(d, metrics, column_formats)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Note sentences ----

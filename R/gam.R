@@ -70,6 +70,11 @@ apa_parameters.gam <- function(
   if (stat_name == "t") {
     d_p$df_error <- s$residual.df
   }
+  # As for other models: from the standard error and the test's distribution
+  half <- d_p$SE * if (stat_name == "t") stats::qt(.975, s$residual.df) else stats::qnorm(.975)
+  d_p$CI <- .95
+  d_p$CI_low <- d_p$Coefficient - half
+  d_p$CI_high <- d_p$Coefficient + half
   d_p$p <- p_table[, 4]
 
   # Smooth terms
@@ -106,8 +111,16 @@ apa_parameters.gam <- function(
   if (length(pieces) == 0) {
     cli::cli_abort("The model has no smooth terms.")
   }
+  headings <- c(parametric = "Parametric terms", smooth = "Smooth terms")
+  term_names <- list(parametric = rownames(p_table), smooth = rownames(s_table))
+  text <- dplyr::bind_rows(pieces, .id = "Component")
+  text <- fixed_effects_text(
+    text,
+    unlist(term_names[names(pieces)], use.names = FALSE),
+    column_formats,
+    headings = headings
+  )
   if (length(pieces) > 1) {
-    headings <- c(parametric = "Parametric terms", smooth = "Smooth terms")
     pieces <- purrr::imap(pieces, \(piece, part) {
       piece$Parameter <- paste0("\u2003", piece$Parameter)
       dplyr::bind_rows(tibble::tibble(Parameter = headings[[part]]), piece)
@@ -134,7 +147,8 @@ apa_parameters.gam <- function(
       )
     )
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 #' @export
@@ -167,18 +181,36 @@ apa_performance.gam <- function(
   }
   s <- summary(fit)
   num <- function(v) align_chr(v, accuracy = the$accuracy)
+  r2 <- align_chr(s$r.sq, accuracy = the$accuracy, trim_leading_zeros = TRUE)
+  explained <- align_chr(100 * s$dev.expl, accuracy = 0.1)
   d <- tibble::tibble(.rows = 1)
   for (m in metrics) {
     switch(
       m,
-      R2_adjusted = d[["*R*^2^~adj~"]] <- align_chr(s$r.sq, accuracy = the$accuracy, trim_leading_zeros = TRUE),
-      Deviance_explained = d[["Deviance explained (%)"]] <- align_chr(100 * s$dev.expl, accuracy = 0.1),
+      R2_adjusted = d[["*R*^2^~adj~"]] <- r2,
+      Deviance_explained = d[["Deviance explained (%)"]] <- explained,
       n = d[["*n*"]] <- format(s$n, big.mark = ","),
       AIC = d[["*AIC*"]] <- num(stats::AIC(fit)),
       BIC = d[["*BIC*"]] <- num(stats::BIC(fit))
     )
   }
-  as_apa7_tbl(d)
+  as_apa7_tbl(d) |>
+    set_text(fit_values_text(
+      values = c(
+        R2_adjusted = r2,
+        Deviance_explained = paste0(text_clean(explained), "%"),
+        AIC = num(stats::AIC(fit)),
+        BIC = num(stats::BIC(fit))
+      ),
+      headers = c(
+        R2_adjusted = "*R*^2^~adj~",
+        Deviance_explained = "deviance explained",
+        AIC = "*AIC*",
+        BIC = "*BIC*"
+      ),
+      # The table has no test of the whole model
+      default = "R2_adjusted"
+    ))
 }
 
 #' @export

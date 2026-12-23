@@ -145,7 +145,9 @@ apa_performance.ivreg <- function(
 iv_first_stage_models <- function(fit, call = rlang::caller_env()) {
   if (inherits(fit, "fixest")) {
     models <- fit$iv_first_stage
-    names(models) <- the$column_formats$Variable@formatter(names(models))
+    endogenous <- names(models)
+    names(models) <- the$column_formats$Variable@formatter(endogenous)
+    attr(models, "endogenous") <- endogenous
     return(models)
   }
   endogenous <- iv_model_endogenous(fit)
@@ -169,6 +171,7 @@ iv_first_stage_models <- function(fit, call = rlang::caller_env()) {
     }
   })
   names(models) <- the$column_formats$Variable@formatter(pretty_parameter_names(fit, endogenous))
+  attr(models, "endogenous") <- endogenous
   models
 }
 
@@ -199,6 +202,16 @@ iv_first_stage_table <- function(
     block$Parameter <- paste0("\u2003", name_formatter(pretty_parameter_names(m, block$Parameter)))
     dplyr::bind_rows(tibble::tibble(Parameter = label), block)
   })
+  text <- purrr::map(seq_along(models), \(i) {
+    block <- parameters::model_parameters(models[[i]], ...) |>
+      tibble::as_tibble()
+    block$raw <- block$Parameter
+    block$Parameter <- name_formatter(pretty_parameter_names(models[[i]], block$Parameter))
+    block$part <- i
+    block
+  }) |>
+    dplyr::bind_rows() |>
+    parts_text(column_formats, headings = names(models), heading_names = attr(models, "endogenous"))
   # Names were formatted above
   column_formats$Parameter@formatter <- \(x, ...) x
   vcov <- list(...)$vcov
@@ -215,7 +228,8 @@ iv_first_stage_table <- function(
     # N comes last (NOTE-6)
     note = list(model_sentences = c(iv_first_stage_sentence(fit, names(models)), se, n))
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 #' "Estimates are from the first stage of a two-stage least squares

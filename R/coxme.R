@@ -61,19 +61,22 @@ apa_parameters.coxme <- function(
 
   # Format variable names here, because random-effect labels are built below
   name_formatter <- column_formats$Parameter@formatter
+  original_names <- d_b$Parameter
   d_b$Parameter <- name_formatter(muffle_coxme_nesting_warning(parameters::format_parameters(fit)))
+
+  names(predictor_parameters) <- NULL
+  if (isTRUE(exponentiate)) {
+    d_b <- add_exp_columns(d_b, predictor_parameters)
+    column_formats <- label_exp_columns(
+      column_formats,
+      c(header = "*HR*", latex = "$HR$", abbreviation = "hazard ratio")
+    )
+  }
+  # Before the rows of random effects, which have no tests, are added
+  text <- fixed_effects_text(d_b, original_names, column_formats)
 
   random_abbreviations <- NULL
   if (random) {
-    names(predictor_parameters) <- NULL
-    if (isTRUE(exponentiate)) {
-      d_b <- add_exp_columns(d_b, predictor_parameters)
-      column_formats <- label_exp_columns(
-        column_formats,
-        c(header = "*HR*", latex = "$HR$", abbreviation = "hazard ratio")
-      )
-      exponentiate <- FALSE
-    }
     random_rows <- random_effect_rows(
       coxme_random_parameters(fit),
       name_formatter,
@@ -102,14 +105,16 @@ apa_parameters.coxme <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    exponentiate = exponentiate,
-    exp_label = c(header = "*HR*", latex = "$HR$", abbreviation = "hazard ratio"),
+    # Added above
+    exponentiate = FALSE,
+    exp_label = NULL,
     note = list(
       model_sentences = coxme_note_sentences(fit),
       random_abbreviations = random_abbreviations
     )
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 #' @details
@@ -137,7 +142,9 @@ apa_performance.coxme <- function(
   if (any(metrics == "all")) {
     metrics <- c("AIC", "BIC")
   }
-  format_performance(coxme_fit_statistics(fit), metrics, column_formats)
+  d <- coxme_fit_statistics(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Random effects and fit statistics of mixed-effects Cox models ----

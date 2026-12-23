@@ -167,7 +167,8 @@ apa_performance.tobit <- function(
   ) |>
     tibble::as_tibble()
   d$Sigma <- unname(fit$scale)
-  format_performance(d, metrics, column_formats)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 #' @export
@@ -238,6 +239,7 @@ tobit_parameters_table <- function(
   if ("df_error" %in% colnames(d_b) && all(is.infinite(d_b$df_error))) {
     d_b$df_error <- NULL
   }
+  text <- list(kind = "coefficients", names = d_b$Parameter)
   format_apa_parameters(
     d_b,
     predictor_parameters = predictor_parameters,
@@ -248,7 +250,8 @@ tobit_parameters_table <- function(
     note = list(
       vcov = vcov,
       model_sentences = model_sentences
-    )
+    ),
+    text = text
   ) |>
     labels_formatted()
 }
@@ -276,14 +279,26 @@ tobit_performance_table <- function(fit, sigma, metrics, column_formats, call = 
     AICc = -2 * ll + 2 * k + 2 * k * (k + 1) / (n - k - 1),
     BIC = -2 * ll + log(n) * k
   )
+  test <- NULL
   if ("R2" %in% metrics) {
-    d$R2_Nagelkerke <- nagelkerke_r2(ll, null_loglik(fit, call = call), n)
+    ll0 <- null_loglik(fit, call = call)
+    d$R2_Nagelkerke <- nagelkerke_r2(ll, ll0, n)
     if (is.na(d$R2_Nagelkerke)) {
       d$R2_Nagelkerke <- NULL
+    } else {
+      # Against the same model with only a constant (and the scale)
+      chi2 <- max(2 * (ll - ll0), 0)
+      test <- tibble::tibble(
+        statistic = chi2,
+        df1 = k - 2,
+        df2 = NA_real_,
+        p = stats::pchisq(chi2, k - 2, lower.tail = FALSE)
+      )
     }
   }
   d$Sigma <- sigma
-  format_performance(d, metrics, column_formats)
+  format_performance(d, metrics, column_formats) |>
+    set_text(fit_text(fit, d, column_formats, test = test))
 }
 
 #' Nagelkerke's pseudo-R2 from the log-likelihoods of a model and of its

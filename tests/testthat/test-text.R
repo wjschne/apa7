@@ -338,19 +338,13 @@ test_that("apa_text() reports rank and partial correlations", {
 test_that("apa_text() names the tables it supports", {
   skip_on_cran()
   expect_error(apa_text(mtcars), "apa_parameters")
-  # A kind of model that is not supported, alone or in lists
-  skip_if_not_installed("betareg")
-  beta <- betareg::betareg(I(mpg / 40) ~ wt, data = cars)
-  expect_error(apa_text(apa_parameters(beta), "wt"), "not a table")
-  expect_error(apa_text(apa_parameters(list(beta, beta)), "Model 2"), "not a table") |> suppressMessages()
-  expect_error(apa_text(apa_performance(list(beta, beta)), "Model 2"), "not a table")
-})
-
-test_that("apa_text() does not read models that share code with supported ones", {
-  skip_on_cran()
-  skip_if_not_installed("AER")
-  tobit <- AER::tobit(carb ~ wt, left = 1, data = cars)
-  expect_error(apa_text(apa_parameters(tobit), "wt"), "not a table")
+  # A kind of model that is not supported
+  skip_if_not_installed("lavaan")
+  path <- lavaan::sem("mpg ~ wt + hp", data = mtcars)
+  expect_error(apa_text(apa_parameters(path), "wt"), "not a table") |> suppressWarnings()
+  # Models with several fits each have no single one in a list
+  outcomes <- lm(cbind(mpg, qsec) ~ wt, data = cars)
+  expect_error(apa_text(apa_performance(list(outcomes, outcomes)), "Model 2"), "not a table")
 })
 
 steps <- list(
@@ -945,8 +939,9 @@ test_that("apa_text() reports instrumental-variable models and tests of instrume
   expect_identical(said(tests, "Sargan"), sprintf("*&chi;*^2^(1) = %.2f, *p* = .007", d[3, 3]))
   expect_error(apa_text(tests), "Weak instruments: Wt")
   expect_identical(said(apa_performance(list(i1, over)), c("Model 2", "Sargan")), said(tests, "Sargan"))
-  # First-stage regressions are not supported
-  expect_error(apa_text(apa_parameters(over, stage = "first"), "disp"), "not a table")
+  # The text of the first stage is that of its regression
+  t <- summary(lm(wt ~ disp + hp, data = mtcars))$coefficients["disp", "t value"]
+  expect_match(said(apa_parameters(over, stage = "first"), "disp"), sprintf("= %.2f, ", t), fixed = TRUE)
 
   skip_if_not_installed("fixest")
   f1 <- fixest::feols(mpg ~ hp | wt ~ disp, data = mtcars)
@@ -1006,4 +1001,255 @@ test_that("apa_text() names coefficients of zero-inflated and hurdle models by p
     expect_identical(said(steps, "Model 2", "Chi2"), lr_text(m2, m1, 2))
     expect_identical(said(fit_table, statistics = "Chi2"), lr_text(m2, m0, 4))
   }
+})
+
+# Stage 3: pooled, additive, quantile, beta, and other models ----
+
+two <- function(x) gsub("-", minus, formatC(x, format = "f", digits = 2, big.mark = ","), fixed = TRUE)
+below_one <- function(x) sub("^0", "", two(x))
+p_text <- function(p) if (p < .001) "*p* < .001" else paste0("*p* = ", trimws(gsub("[\u2000-\u200B]", "", apa_p(p))))
+
+test_that("apa_text() reports pooled models after multiple imputation", {
+  skip_on_cran()
+  skip_if_not_installed("mice")
+  set.seed(1)
+  imputed <- mice::mice(mice::nhanes2, m = 5, printFlag = FALSE)
+  fits <- list(with(imputed, lm(chl ~ bmi)), with(imputed, lm(chl ~ bmi + age)))
+  s <- summary(mice::pool(fits[[2]]))
+  bmi <- s[s$term == "bmi", ]
+  expected <- paste0("*t*(", two(bmi$df), ") = ", two(bmi$statistic), ", ", p_text(bmi$p.value))
+  for (tbl in list(apa_parameters(fits[[2]]), apa_parameters(mice::pool(fits[[2]])))) {
+    expect_equal(said(tbl, "bmi", c("t", "p")), expected)
+  }
+  expect_match(said(apa_parameters(fits[[2]]), "age60-99"), "95% CI [", fixed = TRUE)
+
+  d1 <- mice::D1(fits[[2]], fits[[1]])$result
+  change <- paste0("*F*(", d1[2], ", ", two(d1[3]), ") = ", two(d1[1]), ", ", p_text(d1[4]))
+  tbl <- apa_parameters(fits)
+  expect_equal(said(tbl, "Model 2", c("F", "p")), change)
+  expect_equal(said(apa_performance_comparison(fits), statistics = c("F", "p")), change)
+  r2 <- mice::pool.r.squared(fits[[2]])[1]
+  expect_match(said(apa_performance(fits[[2]])), paste0("*R*^2^ = ", below_one(r2), ", *F*(3, "), fixed = TRUE)
+
+  # glm analyses have tests, but no fit statistics
+  logistic <- list(with(imputed, glm(hyp ~ bmi, binomial)), with(imputed, glm(hyp ~ bmi + chl, binomial))) |>
+    suppressWarnings()
+  tbl <- suppressWarnings(apa_parameters(logistic))
+  expect_match(said(tbl, "Model 2"), "^\\*F\\*\\(1, ")
+})
+
+test_that("apa_text() reports parametric and smooth terms of additive models", {
+  skip_on_cran()
+  skip_if_not_installed("mgcv")
+  fits <- list(mgcv::gam(mpg ~ s(wt), data = mtcars), mgcv::gam(mpg ~ s(wt) + hp, data = mtcars))
+  s <- summary(fits[[2]])
+  tbl <- apa_parameters(fits[[2]])
+  expected <- paste0("*edf* = ", two(s$s.table[1, "edf"]), ", *F* = ", two(s$s.table[1, "F"]), ", ", p_text(s$s.table[1, "p-value"]))
+  expect_equal(said(tbl, "s(wt)"), expected)
+  expect_equal(said(tbl, "s(Wt)"), expected)
+  expect_equal(said(tbl, c("Smooth terms", "s(wt)")), expected)
+  expect_equal(said(apa_parameters(fits[[2]], terms = "smooth")), expected)
+  hp <- s$p.table["hp", ]
+  half <- qt(.975, s$residual.df) * hp[2]
+  expect_equal(
+    said(tbl, "hp"),
+    paste0(
+      "*B* = ", two(hp[1]), ", 95% CI [", two(hp[1] - half), ", ", two(hp[1] + half), "], *t*(",
+      two(s$residual.df), ") = ", two(hp[3]), ", ", p_text(hp[4])
+    )
+  )
+  expect_equal(said(apa_performance(fits[[2]])), paste0("*R*^2^~adj~ = ", below_one(s$r.sq)))
+  expect_match(said(apa_performance(fits[[2]]), statistics = "Deviance_explained"), "^deviance explained = [0-9.]+%$")
+  # The statistics of a list are those of its rows
+  tbl <- apa_parameters(fits)
+  shown <- cell(tbl[[3]][grep("^\\*R\\*\\^2\\^$", cell(tbl[[2]]))])
+  expect_equal(said(tbl, "Model 1"), paste0("*R*^2^ = ", shown[1]))
+  expect_match(said(apa_performance_comparison(fits)), "^&Delta;\\*R\\*\\^2\\^ = [.0-9]+$")
+  # Chi-squared tests, when the scale is known
+  bam <- mgcv::bam(am ~ s(wt, k = 4), data = mtcars, family = binomial()) |> suppressWarnings()
+  expect_match(said(apa_parameters(bam), "s(wt)"), "&chi;*^2^ = ", fixed = TRUE)
+})
+
+test_that("apa_text() reports quantile regressions", {
+  skip_on_cran()
+  skip_if_not_installed("quantreg")
+  fits <- list(quantreg::rq(mpg ~ wt, data = mtcars), quantreg::rq(mpg ~ wt + hp, data = mtcars))
+  b <- summary(fits[[2]], se = "nid")$coefficients["wt", ]
+  expect_equal(
+    said(apa_parameters(fits[[2]]), "wt", c("Coefficient", "t", "p")),
+    paste0("*B* = ", two(b[1]), ", *t*(29) = ", two(b[3]), ", ", p_text(b[4]))
+  )
+  for (se in c("nid", "iid")) {
+    a <- anova(fits[[1]], fits[[2]], se = se)$table
+    expected <- paste0("*F*(1, 29) = ", two(a$Tn), ", ", p_text(a$pvalue))
+    expect_equal(said(apa_parameters(fits, se = se), "Model 2"), expected)
+    expect_equal(said(apa_performance_comparison(fits, se = se)), expected)
+  }
+  expect_match(said(apa_performance(fits[[2]])), "^\\*R\\*\\^1\\^ = \\.60, \\*F\\*\\(2, 29\\)")
+
+  several <- quantreg::rq(mpg ~ wt + hp, data = mtcars, tau = c(.25, .5))
+  # (quantreg warns about the standard errors)
+  b <- suppressWarnings(summary(several, se = "nid"))[[1]]$coefficients["wt", ]
+  for (quantiles in c("columns", "rows")) {
+    tbl <- suppressWarnings(apa_parameters(several, quantiles = quantiles))
+    expect_equal(said(tbl, c(".25", "wt"), "t"), paste0("*t*(29) = ", two(b[3])))
+    expect_equal(said(tbl, c("*&tau;* = .25", "Wt"), "t"), paste0("*t*(29) = ", two(b[3])))
+    expect_error(apa_text(tbl, "wt"), "names 2 results")
+  }
+  expect_equal(said(apa_performance(several), ".50"), "*R*^1^ = .60")
+  expect_error(apa_text(apa_performance(several)), "is needed")
+})
+
+test_that("apa_text() names the part of a beta regression", {
+  skip_on_cran()
+  skip_if_not_installed("betareg")
+  data <- transform(mtcars, y = (mpg - 9) / 30)
+  fits <- list(betareg::betareg(y ~ wt, data = data), betareg::betareg(y ~ wt + hp | hp, data = data))
+  s <- summary(fits[[2]])$coefficients
+  precision <- (s$precision %||% s$phi)["hp", ]
+  for (headings in c(TRUE, FALSE)) {
+    tbl <- apa_parameters(fits[[2]], component_headings = headings)
+    expect_equal(said(tbl, c("precision", "hp"), "z"), paste0("*z* = ", two(precision[3])))
+    expect_equal(said(tbl, c("mean", "hp"), "z"), paste0("*z* = ", two(s$mean["hp", 3])))
+    expect_error(apa_text(tbl, "hp"), "names 2 results")
+  }
+  # A constant precision has no test
+  expect_match(said(apa_parameters(fits[[1]]), "(phi)"), "^\\*B\\* = [0-9.]+, 95% CI \\[[^]]+\\]$")
+  chi2 <- 2 * (as.numeric(logLik(fits[[2]])) - as.numeric(logLik(fits[[1]])))
+  expected <- paste0("*&chi;*^2^(2) = ", two(chi2), ", ", p_text(pchisq(chi2, 2, lower.tail = FALSE)))
+  expect_equal(said(apa_parameters(fits), "Model 2"), expected)
+})
+
+test_that("apa_text() reports generalized least squares models", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  fits <- list(nlme::gls(mpg ~ wt, data = mtcars), nlme::gls(mpg ~ wt + hp, data = mtcars))
+  b <- summary(fits[[2]])$tTable["wt", ]
+  tbl <- apa_parameters(fits[[2]])
+  expect_equal(said(tbl, "wt", c("t", "p")), paste0("*t*(29) = ", two(b[3]), ", ", p_text(b[4])))
+  expect_error(apa_text(tbl, "Residual *SD*"), "no result named")
+  ml <- lapply(fits, update, method = "ML")
+  chi2 <- anova(ml[[1]], ml[[2]])$L.Ratio[2]
+  expect_equal(said(apa_parameters(fits), "Model 2", "Chi2"), paste0("*&chi;*^2^(1) = ", two(chi2)))
+  expect_match(said(apa_performance(fits[[2]])), "^\\*&chi;\\*\\^2\\^\\(2\\)")
+  # With vcov, the test is that of the table's row
+  tbl <- apa_parameters(fits, vcov = function(x, ...) 4 * vcov(x))
+  row <- grep("chi", tbl[[2]])[2]
+  expect_equal(said(tbl, "Model 2", "Chi2"), paste0(cell(tbl[[2]][row]), " = ", gsub("[^0-9.]", "", tbl[[3]][row])))
+})
+
+test_that("apa_text() reports Tobit models", {
+  skip_on_cran()
+  skip_if_not_installed("AER")
+  e <- new.env()
+  utils::data("Affairs", package = "AER", envir = e)
+  affairs <- e$Affairs
+  fits <- list(AER::tobit(affairs ~ age, data = affairs), AER::tobit(affairs ~ age + rating, data = affairs))
+  z <- summary(fits[[2]])$coefficients["rating", "z value"]
+  expect_equal(said(apa_parameters(fits[[2]]), "rating", "z"), paste0("*z* = ", two(z)))
+  chi2 <- 2 * (as.numeric(logLik(fits[[2]])) - as.numeric(logLik(fits[[1]])))
+  expect_equal(said(apa_parameters(fits), "Model 2", "Chi2"), paste0("*&chi;*^2^(1) = ", two(chi2)))
+  expected <- said(apa_performance(fits[[1]]))
+  # Models of the same data have the same fit in other packages
+  skip_if_not_installed("censReg")
+  assign("affairs_data", affairs, envir = globalenv())
+  withr::defer(rm("affairs_data", envir = globalenv()))
+  same <- censReg::censReg(affairs ~ age, data = affairs_data)
+  expect_equal(said(apa_performance(same)), expected)
+  expect_match(said(apa_parameters(same), "age"), "^\\*B\\* = 0.10, 95% CI \\[.*, \\*z\\* = ")
+})
+
+test_that("apa_text() reports ordinal and Cox models with random effects", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  wine <- ordinal::wine
+  fits <- list(
+    ordinal::clmm(rating ~ temp + (1 | judge), data = wine),
+    ordinal::clmm(rating ~ temp + contact + (1 | judge), data = wine)
+  )
+  tbl <- apa_parameters(fits[[2]])
+  z <- summary(fits[[2]])$coefficients["tempwarm", "z value"]
+  expect_equal(said(tbl, "tempwarm", "z"), paste0("*z* = ", two(z)))
+  expect_match(said(tbl, "1|2"), "^\\*B\\* = .*\\]$")
+  expect_error(apa_text(tbl, "Judge"), "no result named")
+  chi2 <- 2 * (as.numeric(logLik(fits[[2]])) - as.numeric(logLik(fits[[1]])))
+  expect_equal(said(apa_parameters(fits), "Model 2", "Chi2"), paste0("*&chi;*^2^(1) = ", two(chi2)))
+  expect_match(said(apa_performance(fits[[2]])), "marginal~ = [.0-9]+, .*conditional~ = [.0-9]+$")
+
+  skip_if_not_installed("coxme")
+  lung <- survival::lung
+  Surv <- survival::Surv
+  fits <- list(
+    coxme::coxme(Surv(time, status) ~ age + (1 | inst), data = lung),
+    coxme::coxme(Surv(time, status) ~ age + sex + (1 | inst), data = lung)
+  )
+  for (random in c(TRUE, FALSE)) {
+    tbl <- apa_parameters(fits[[2]], random = random)
+    ratio <- exp(coxme::fixef(fits[[2]])[["sex"]])
+    expect_equal(said(tbl, "sex", "Exp_Coefficient"), paste0("*HR* = ", two(ratio)))
+  }
+  expect_match(said(apa_parameters(fits), "Model 2"), "^\\*&chi;\\*\\^2\\^\\(1\\) = 9.79")
+  # Only information criteria, which are not reported by default
+  expect_error(apa_text(apa_performance(fits[[2]])), "AIC")
+  expect_match(said(apa_performance(fits[[2]]), statistics = "AIC"), "^\\*AIC\\* = 1,481")
+})
+
+test_that("apa_text() names the outcome of a multivariate model", {
+  skip_on_cran()
+  fits <- list(lm(cbind(mpg, qsec) ~ wt, data = mtcars), lm(cbind(mpg, qsec) ~ wt + hp, data = mtcars))
+  s <- summary(fits[[2]])
+  t <- s[["Response qsec"]]$coefficients["wt", "t value"]
+  for (outcomes in c("rows", "columns")) {
+    tbl <- apa_parameters(fits[[2]], outcomes = outcomes)
+    expect_equal(said(tbl, c("qsec", "wt"), "t"), paste0("*t*(29) = ", two(t)))
+    expect_equal(said(tbl, c("Qsec", "Wt"), "t"), paste0("*t*(29) = ", two(t)))
+    expect_error(apa_text(tbl, "wt"), "names 2 results")
+  }
+  f <- s[["Response mpg"]]$fstatistic
+  expect_match(said(apa_performance(fits[[2]]), "mpg"), paste0("= .83, *F*(2, 29) = ", two(f[1])), fixed = TRUE)
+  a <- anova(fits[[1]], fits[[2]], test = "Pillai")
+  expected <- paste0("*V* = ", two(a$Pillai[2]), ", *F*(2, 28) = ", two(a[["approx F"]][2]), ", *p* < .001")
+  expect_equal(said(apa_parameters(fits), "Model 2"), expected)
+  expect_equal(said(apa_performance_comparison(fits)), expected)
+  expect_equal(said(apa_parameters(fits), c("Model 2", "qsec", "wt"), "t"), paste0("*t*(29) = ", two(t)))
+})
+
+test_that("apa_text() reports meta-analyses and meta-regressions", {
+  skip_on_cran()
+  skip_if_not_installed("metafor")
+  skip_if_not_installed("metadat")
+  bcg <- metafor::escalc(measure = "RR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = metadat::dat.bcg)
+  fits <- list(metafor::rma(yi, vi, mods = ~ablat, data = bcg), metafor::rma(yi, vi, mods = ~ ablat + alloc, data = bcg))
+  tbl <- apa_parameters(fits[[2]])
+  expect_equal(said(tbl, "ablat", c("z", "p")), paste0("*z* = ", two(fits[[2]]$zval[2]), ", ", p_text(fits[[2]]$pval[2])))
+  expect_equal(
+    said(apa_performance(fits[[2]])),
+    paste0("*Q*~M~(3) = ", two(fits[[2]]$QM), ", ", p_text(fits[[2]]$QMp), ", *R*^2^ = ", formatC(fits[[2]]$R2, format = "f", digits = 1), "%")
+  )
+  chi2 <- anova(fits[[2]], fits[[1]], refit = TRUE)$LRT
+  expect_equal(said(apa_parameters(fits), "Model 2", "Chi2"), paste0("*&chi;*^2^(2) = ", two(chi2)))
+  # metafor's test of the moderators is an F test with t tests of coefficients
+  knha <- metafor::rma(yi, vi, mods = ~ ablat + alloc, data = bcg, test = "knha")
+  expect_match(said(apa_performance(knha)), paste0("*F*(3, 9) = ", two(knha$QM)), fixed = TRUE)
+
+  # The pooled effect and the studies, on the scale of the table
+  pooled <- metafor::rma(yi, vi, data = bcg)
+  effect <- paste0("*RR* = ", two(exp(pooled$b[1])), ", 95% CI [", two(exp(pooled$ci.lb)), ", ", two(exp(pooled$ci.ub)), "]")
+  expect_equal(said(apa_parameters(pooled), "Pooled estimate"), effect)
+  expect_equal(said(apa_parameters(pooled, studies = FALSE), "Pooled estimate", c("Coefficient", "CI")), effect)
+  expect_match(said(apa_parameters(pooled), "1"), paste0("^\\*RR\\* = ", two(exp(bcg$yi[1]))))
+  # The standard error is on the log scale
+  expect_error(apa_text(apa_parameters(pooled, studies = FALSE), statistics = "SE"), "no statistic")
+  expect_match(said(apa_performance(pooled)), "^\\*Q\\*\\(12\\) = 152.23, \\*p\\* < .001, \\*I\\*\\^2\\^ = 92.2%$")
+})
+
+test_that("apa_text() reports first-stage regressions", {
+  skip_on_cran()
+  skip_if_not_installed("ivreg")
+  fit <- ivreg::ivreg(mpg ~ wt + hp | disp + hp, data = mtcars)
+  t <- summary(lm(wt ~ disp + hp, data = mtcars))$coefficients["disp", "t value"]
+  tbl <- apa_parameters(fit, stage = "first")
+  expect_equal(said(tbl, "disp", "t"), paste0("*t*(29) = ", two(t)))
+  expect_equal(said(tbl, c("wt", "disp"), "t"), paste0("*t*(29) = ", two(t)))
+  expect_equal(said(tbl, c("Wt", "disp"), "t"), paste0("*t*(29) = ", two(t)))
 })

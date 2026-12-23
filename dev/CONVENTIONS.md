@@ -201,7 +201,10 @@ effect size afterward, it updates the record (`n_rows`,
 `text_effect_size()`). Tables made in other ways build the record
 themselves (`fit_text()`, `comparison_text()`, `correlation_text()`).
 Tables with rows that are not results (random effects) make the record from
-the results alone (`fixed_effects_text()`; GEE working correlations). Classes
+the results alone (`fixed_effects_text()`; GEE working correlations), and
+tables in parts (outcomes, quantiles) name each part (`parts_text()`,
+`fit_rows_text()`). Tables whose cells are formatted one by one use
+`fit_values_text()`, which also sets the default statistics. Classes
 whose fit and tests were checked are listed in `has_fit_text()`, and tests are
 reported only for lists of models of one kind (`are_comparable()`). The tests
 of a list are those of its test rows (`list_tests_text()`), which may use other

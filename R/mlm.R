@@ -55,10 +55,18 @@ apa_parameters.mlm <- function(
     d_b <- dplyr::left_join(d_b, mlm_std_coefficients(fit), by = c("Parameter", "Response"))
   }
   name_formatter <- column_formats$Parameter@formatter
+  d_b$raw <- d_b$Parameter
   d_b$Parameter <- name_formatter(pretty_parameter_names(fit, d_b$Parameter))
 
   responses <- unique(d_b$Response)
   labels <- name_formatter(responses)
+  text <- parts_text(
+    dplyr::mutate(d_b, part = match(d_b$Response, responses)),
+    column_formats,
+    headings = labels,
+    heading_names = responses
+  )
+  d_b$raw <- NULL
   note <- list(
     vcov = describe_vcov(list(...)$vcov),
     model_sentences = mlm_note_sentences(labels, stats::nobs(fit))
@@ -83,7 +91,8 @@ apa_parameters.mlm <- function(
         t_with_df = t_with_df,
         note = note
       ) |>
-        labels_formatted()
+        labels_formatted() |>
+        set_text(text)
     )
   }
 
@@ -112,7 +121,8 @@ apa_parameters.mlm <- function(
   })
   out <- dplyr::bind_cols(tibble::as_tibble(tables[[1]])[first], pieces)
   attr(out, "apa_note") <- record
-  labels_formatted(as_apa7_tbl(out))
+  labels_formatted(as_apa7_tbl(out)) |>
+    set_text(text)
 }
 
 # Fit statistics of each outcome ----
@@ -140,6 +150,7 @@ apa_performance.mlm <- function(
     metrics <- c("R2", "R2_adjusted", "Sigma", "F", "df", "df_error", "p")
   }
   d <- mlm_performance(fit)
+  text_formats <- column_formats
   if (!is.null(column_formats$df)) {
     column_formats$df@header <- "*df*~1~"
     column_formats$df@latex <- "$df_1$"
@@ -150,8 +161,10 @@ apa_performance.mlm <- function(
   }
   out <- format_performance(d, metrics, column_formats)
   outcome <- column_formats$Parameter@formatter(colnames(stats::residuals(fit)))
+  text <- fit_rows_text(d, text_formats, labels = outcome, names = colnames(stats::residuals(fit)))
   tibble::add_column(out, Outcome = outcome, .before = 1) |>
-    as_apa7_tbl()
+    as_apa7_tbl() |>
+    set_text(text)
 }
 
 # Standardized coefficients ----

@@ -48,7 +48,10 @@ apa_parameters.gls <- function(
     tibble::as_tibble()
   # Names are formatted here, because the residual rows are built below
   name_formatter <- column_formats$Parameter@formatter
+  original_names <- d_b$Parameter
   d_b$Parameter <- name_formatter(parameters::format_parameters(fit))
+  # Before the rows of the residual structure, which have no tests, are added
+  text <- fixed_effects_text(d_b, original_names, column_formats)
   d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_formats@accuracy)
 
   # The residual SD and the residual structures, under their own heading, as
@@ -83,7 +86,8 @@ apa_parameters.gls <- function(
       model_sentences = gls_n_sentence(fit)
     )
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 #' @details
@@ -102,7 +106,7 @@ apa_performance.gls <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "gls")
-  performance_table(fit, metrics = metrics, column_formats = column_formats)
+  performance_table(fit, metrics = metrics, column_formats = column_formats, text = TRUE)
 }
 
 # Note sentences ----

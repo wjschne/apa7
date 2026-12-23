@@ -9,7 +9,8 @@ apa_text(x, row = NULL, statistics = NULL)
 \arguments{
 \item{x}{a table made by \code{\link[=apa_parameters]{apa_parameters()}}, \code{\link[=apa_performance]{apa_performance()}}, or
 \code{\link[=apa_performance_comparison]{apa_performance_comparison()}} from linear, generalized linear, mixed,
-and other regression models (see Details for the functions), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
+and other regression models and meta-analyses (see Details for the
+functions), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
 \code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, or \code{\link[=apa_cor]{apa_cor()}}}
 
 \item{row}{the result to report: the name of a variable, model term, or
@@ -41,7 +42,7 @@ rounding, so the text and the table agree.
 The default statistics are:\tabular{ll}{
    Table \tab Statistics \cr
    \code{apa_parameters()} \tab \code{"Coefficient"}, \code{"CI"}, \code{"t"} or \code{"z"}, \code{"p"} \cr
-   \code{apa_performance()} \tab \code{"R2"}, \code{"F"} or \code{"Chi2"}, \code{"p"} \cr
+   \code{apa_performance()} \tab \code{"R2"} (or its counterpart, e.g., \code{"R1"} or \code{"R2_adjusted"}), \code{"F"} or \code{"Chi2"}, \code{"p"} \cr
    \code{apa_performance_comparison()} \tab \code{"deltaR2"}, \code{"F"} or \code{"Chi2"}, \code{"p"} (\code{"R2"} for the first model) \cr
    \code{apa_cor()} \tab the correlation (\code{"r"}, \code{"rho"}, or \code{"tau"}), \code{"p"}, \code{"CI"} \cr
    \code{apa_anova()} \tab \code{"F"} (or \code{"Chi2"}), \code{"p"}, \code{"Effect_Size"}, \code{"CI"} \cr
@@ -76,13 +77,20 @@ Regression models are supported if they are fit with \code{lm()}, \code{glm()}, 
 \code{estimatr::lm_robust()}; \code{survey::svyglm()}, \code{survey::svyolr()}, or
 \code{survey::svycoxph()}; \code{geepack::geeglm()} or \code{gee::gee()}; \code{plm::plm()},
 fixest (e.g., \code{fixest::feols()}), or \code{ivreg::ivreg()}; \code{pscl::zeroinfl()} or
-\code{pscl::hurdle()}; or the rms package.
+\code{pscl::hurdle()}; mice (with \code{lm()} or \code{glm()} analyses); \code{mgcv::gam()} or
+\code{mgcv::bam()}; \code{quantreg::rq()}; \code{betareg::betareg()}; \code{nlme::gls()};
+\code{ordinal::clmm()} or \code{coxme::coxme()}; \code{AER::tobit()}, \code{censReg::censReg()},
+or \code{VGAM::vglm()} with the \code{VGAM::tobit()} family; \code{lm()} with several
+outcomes; \code{metafor::rma()} or \code{metafor::rma.mv()}; or the rms package.
 
 With \code{apa_performance()} of models without random effects, the test is that of the whole model against a model
 with only a constant: the overall \emph{F} test of linear models (and of GLMs with
 an estimated dispersion), or the likelihood ratio \eqn{\chi^2}{chi-squared} test of GLMs
 with a fixed dispersion (e.g., logistic regression) and of ordinal,
-multinomial, survival, zero-inflated, and hurdle models. \code{robustbase::lmrob()}
+multinomial, survival, zero-inflated, hurdle, beta, and Tobit models, and of
+\code{gls()} models (refit by maximum likelihood). Pooled models after multiple
+imputation and quantile regressions have a Wald \emph{F} test, and additive models
+have no test. \code{robustbase::lmrob()}
 and \code{estimatr::lm_robust()} models have a robust Wald test, survey-weighted
 models a design-based Wald test, and generalized estimating equations a Wald
 test. Panel and fixed-effects models have a Wald test against a model with
@@ -105,6 +113,24 @@ variable, with the part as in pscl or in the table (e.g.,
 correlation of generalized estimating equations is not available, because it
 is not a coefficient.
 
+The smooth terms of additive models are named as in mgcv or in the table
+(e.g., \code{"s(wt)"}), and their text has the effective degrees of freedom
+(\code{"edf"}), \emph{F} or \eqn{\chi^2}{chi-squared}, and \emph{p}. The \emph{F} has no degrees
+of freedom in parentheses, because the reference degrees of freedom that mgcv
+uses are not in the table.
+
+A coefficient of a model with several quantiles, several outcomes, or a
+precision part, or of a first-stage table, is named by that part and its
+variable (e.g., \code{c(".25", "wt")}, \code{c("mpg", "wt")}, or
+\code{c("precision", "wt")}). So is a row of the \code{\link[=apa_performance]{apa_performance()}} table of the
+first two (e.g., \code{".25"} or \code{"mpg"}).
+
+In tables of meta-analyses, \code{"Pooled estimate"} is the pooled effect, and a
+study is named by its label. \code{\link[=apa_performance]{apa_performance()}} gives the omnibus test of the
+moderators and \emph{R}^2^ (\code{"QM"}, or \code{"F"} with Knapp-Hartung tests, and \code{"R2"}),
+or, without moderators, the test of heterogeneity and \eqn{I^2}{I^2}
+(\code{"QE"} and \code{"I2"}).
+
 A coefficient of a multinomial model is named by its outcome category and its
 variable, with the category alone or as in the table (e.g., \code{c("4", "wt")} or
 \code{c("4 vs. 3", "wt")}). In a list of models, the model comes first (e.g.,
@@ -123,7 +149,7 @@ the test of that whole model, not its change. The fit of models of different
 kinds in one list (e.g., a Cox model and a parametric survival model) is not
 available.
 
-For mixed models, the results are the fixed effects, with the degrees of
+For mixed models (and \code{gls()} models), the results are the fixed effects, with the degrees of
 freedom of the table (e.g., Kenward-Roger). Random effects have no tests and
 are not available. When a \code{glmmTMB} model has several parts, a variable in
 more than one is named after its part, as in the table or in glmmTMB (e.g.,
@@ -177,6 +203,11 @@ apa_text(tbl_steps, "Model 2")
 nnet::multinom(gear ~ wt, data = mtcars, trace = FALSE) |>
   apa_parameters() |>
   apa_text(c("4", "wt"), statistics = c("Exp_Coefficient", "z", "p"))
+
+# A smooth term of an additive model
+mgcv::gam(mpg ~ s(wt) + hp, data = mtcars) |>
+  apa_parameters() |>
+  apa_text("s(wt)")
 
 # The correlation of two variables
 apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>

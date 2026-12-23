@@ -235,6 +235,32 @@ tbl_instruments <- ivreg::ivreg(mpg ~ wt | disp, data = mtcars) |>
 
 > Displacement was a strong instrument for weight, `r apa_text(tbl_instruments, "Weak_instruments")`.
 
+# Pooled and Additive Models
+
+Regressions of multiply imputed data (from `mice`) are reported from their pooled estimates, with the pooled degrees of freedom:
+
+```{r}
+#| label: pooled
+imputed <- mice::mice(mice::nhanes2, m = 20, seed = 1, printFlag = FALSE)
+fits_pooled <- list(
+  `Body mass` = with(imputed, lm(chl ~ bmi)),
+  `Age` = with(imputed, lm(chl ~ bmi + age))
+)
+tbl_pooled <- apa_parameters(fits_pooled)
+```
+
+> Cholesterol was higher in people with a higher body mass index, `r apa_text(tbl_pooled, c("Age", "bmi"))`. Adding age improved the model, `r apa_text(tbl_pooled, "Age")`.
+
+The smooth terms of additive models (from `mgcv`) have effective degrees of freedom and a test, but no coefficient:
+
+```{r}
+#| label: additive
+tbl_smooth <- mgcv::gam(mpg ~ s(wt) + hp, data = mtcars) |>
+  apa_parameters()
+```
+
+> Gas mileage was related to weight after adjusting for horsepower, `r apa_text(tbl_smooth, "s(wt)")`.
+
 # Correlations
 
 For `apa_cor`, `row` names two variables, in either order:
@@ -281,4 +307,4 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 | `apa_text(tbl_tests, c("cor", "mpg"))` | `r apa_text(tbl_tests, c("cor", "mpg"))` |
 | `apa_text(tbl_tests, "hp")` | `r apa_text(tbl_tests, "hp")` |
 
-`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and `apa_slopes`. Tables of other models (e.g., additive models and meta-regressions) are not yet supported and give an error.
+`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and `apa_slopes`. Random effects are not available, because they have no tests. Tables of other models (e.g., Bayesian and structural equation models) are not supported and give an error.

@@ -131,10 +131,36 @@ test_that("terms with spaces are kept (parameters drops them from pooled models)
   skip_if_not_installed("mitml")
   d <- mice::nhanes2
   names(d)[names(d) == "bmi"] <- "body mass"
-  imp <- mice::mice(d, m = 3, seed = 1, printFlag = FALSE)
+  # (With 3 imputations, the test of one term would be left out)
+  imp <- mice::mice(d, m = 5, seed = 1, printFlag = FALSE)
   fit <- with(imp, lm(chl ~ age + `body mass`))
   tbl <- apa_parameters(fit)
   expect_equal(tbl$Variable, c("Constant", "Age–40-59", "Age–60-99", "Body mass"))
   expect_equal(mice_num(tbl[["*B*"]])[4], round(summary(mice::pool(fit))$estimate[4], 2))
   expect_equal(nrow(apa_parameters(list(with(imp, lm(chl ~ age)), fit))), 14)
+})
+
+test_that("pooled tests without degrees of freedom are left out with a warning", {
+  skip_on_cran()
+  skip_if_not_installed("mice")
+  set.seed(1)
+  imputed <- mice::mice(mice::nhanes2, m = 3, printFlag = FALSE)
+  fits <- list(with(imputed, lm(chl ~ bmi)), with(imputed, lm(chl ~ bmi + age)))
+  warnings <- character(0)
+  tbl <- withCallingHandlers(
+    apa_parameters(fits),
+    warning = function(w) {
+      warnings <<- c(warnings, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_length(warnings, 1)
+  expect_match(warnings, "3 imputations")
+  tests <- grep("F\\*\\(", tbl[[2]], value = TRUE)
+  expect_equal(tests, "*F*(2, 4)")
+  expect_no_match(tbl[[2]], "NA|NaN")
+
+  added <- list(with(imputed, lm(chl ~ age)), with(imputed, lm(chl ~ age + bmi)))
+  expect_warning(comparison <- apa_performance_comparison(added), "left out")
+  expect_no_match(unlist(comparison), "NA|NaN")
 })

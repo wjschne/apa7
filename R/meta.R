@@ -135,10 +135,12 @@ apa_parameters.rma <- function(
     d_b$z <- fit$zval
   }
   d_b$p <- fit$pval
+  text <- list(kind = "coefficients", names = d_b$Parameter)
   # Names are formatted here, so that the pooled estimate's label is kept
   d_b$Parameter <- column_formats$Parameter@formatter(d_b$Parameter)
   if (int_only) {
     d_b$Parameter <- meta_pooled_label(fit)
+    text$names <- "Pooled estimate"
   }
   column_formats$Parameter@formatter <- \(x, ...) x
 
@@ -155,6 +157,8 @@ apa_parameters.rma <- function(
     d_b$CI_low <- f(d_b$CI_low)
     d_b$CI_high <- f(d_b$CI_high)
     predictor_parameters <- setdiff(predictor_parameters, c("SE", "Exp_Coefficient", "Exp_CI"))
+    # (It is on the scale of the analysis)
+    d_b$SE <- NULL
   } else {
     predictor_parameters <- setdiff(predictor_parameters, c("Exp_Coefficient", "Exp_CI"))
   }
@@ -172,7 +176,8 @@ apa_parameters.rma <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(meta = meta_record(fit, info, studies = FALSE, int_only = int_only))
+    note = list(meta = meta_record(fit, info, studies = FALSE, int_only = int_only)),
+    text = text
   ) |>
     labels_formatted()
 }
@@ -316,7 +321,8 @@ apa_performance.rma <- function(
     multilevel = !is.null(multilevel),
     ci = level
   )
-  as_apa7_tbl(d)
+  as_apa7_tbl(d) |>
+    set_text(meta_fit_text(fit, i2 = if (is_mv) multilevel$I2 else fit$I2, random = random))
 }
 
 # Model checks and levels ----
@@ -522,8 +528,10 @@ meta_study_table <- function(fit, info, weights = TRUE, column_formats = NULL) {
   }
   pooled_label <- meta_pooled_label(fit)
   d <- tibble::tibble(Study = c(slab, pooled_label))
-  d[[info$header]] <- format_estimate(est)
-  d[[paste0(round(level * 100), "% CI")]] <- ci_md(format_estimate(lo), format_estimate(hi))
+  estimates <- format_estimate(est)
+  intervals <- ci_md(format_estimate(lo), format_estimate(hi))
+  d[[info$header]] <- estimates
+  d[[paste0(round(level * 100), "% CI")]] <- intervals
   if (isTRUE(weights)) {
     w <- as.vector(stats::weights(fit))
     d[["Weight (%)"]] <- c(align_chr(w, accuracy = 0.1), "")
@@ -531,7 +539,60 @@ meta_study_table <- function(fit, info, weights = TRUE, column_formats = NULL) {
   attr(d, "no_format_columns") <- "Study"
   attr(d, "rule_above") <- pooled_label
   attr(d, "apa_note") <- meta_record(fit, info, studies = TRUE, weights = weights)
-  as_apa7_tbl(d)
+  text_formats <- column_formats %||% the$column_formats
+  text_formats$Coefficient@header <- info$header
+  text <- text_record(
+    tibble::tibble(Parameter = d$Study, Coefficient = est, CI = level, CI_low = lo, CI_high = hi),
+    text_formats,
+    list(kind = "coefficients", names = c(slab, "Pooled estimate")),
+    labels = d$Study,
+    formatted = list(Coefficient = estimates, CI = intervals)
+  )
+  as_apa7_tbl(d) |>
+    set_text(text)
+}
+
+#' Statistics of a meta-analysis for running text: the omnibus test of the
+#' moderators, or the test of heterogeneity of a model without moderators
+#' @param i2 the *I*^2^ of the table
+#' @param random does the model have random effects?
+#' @keywords internal
+#' @noRd
+meta_fit_text <- function(fit, i2, random) {
+  num <- function(v) align_chr(v, accuracy = the$accuracy)
+  percent <- function(v) {
+    if (is.null(v) || is.na(v)) NA else paste0(text_clean(align_chr(v, accuracy = 0.1)), "%")
+  }
+  p <- function(v) align_chr(apa_p(v), center = ".")
+  int_only <- isTRUE(fit$int.only)
+  values <- c(
+    QE = num(fit$QE),
+    p_QE = p(fit$QEp),
+    tau2 = if (random && !inherits(fit, "rma.mv")) num(fit$tau2),
+    I2 = if (random) percent(i2)
+  )
+  sub <- if (int_only) "" else "~E~"
+  headers <- c(
+    QE = paste0("*Q*", sub, "(", fit$k - fit$p, ")"),
+    p_QE = "*p*",
+    tau2 = "*&tau;*^2^",
+    I2 = "*I*^2^"
+  )
+  if (int_only) {
+    return(fit_values_text(values, headers, default = c("QE", "p_QE", "I2")))
+  }
+  # With t tests of the coefficients (e.g., Knapp-Hartung), metafor's test of
+  # the moderators is an F test
+  df2 <- fit$QMdf[2]
+  is_f <- !is.null(df2) && !is.na(df2)
+  test <- stats::setNames(c(num(fit$QM), p(fit$QMp)), if (is_f) c("F", "p") else c("QM", "p_QM"))
+  fit_values_text(
+    c(test, R2 = if (random && !inherits(fit, "rma.mv")) percent(fit$R2), values),
+    c(headers, F = "*F*", p = "*p*", QM = paste0("*Q*~M~(", fit$QMdf[1], ")"), p_QM = "*p*", R2 = "*R*^2^"),
+    default = c(names(test), "R2"),
+    df = fit$QMdf[1],
+    df_error = if (is_f) df2
+  )
 }
 
 # Note sentences ----

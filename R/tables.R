@@ -2332,8 +2332,17 @@ apa_parameters.list <- function(
   }
   note_formats <- column_formats
   changes <- NULL
+  # The tests in rows give their own warning below
+  compare_models <- function(...) {
+    withCallingHandlers(
+      apa_performance_comparison(...),
+      apa7_few_imputations = function(w) {
+        if (performance_layout == "rows") rlang::cnd_muffle(w)
+      }
+    )
+  }
   if (show_performance) {
-    comparison <- apa_performance_comparison(
+    comparison <- compare_models(
       fit,
       metrics = performance_parameters,
       starred = starred,
@@ -2369,6 +2378,9 @@ apa_parameters.list <- function(
           vcov = if (use_vcov) dots[["vcov"]],
           vcov_args = dots[["vcov_args"]]
         )
+        if (row_defaults$test == "mice") {
+          warn_few_imputations(changes$df2, fit)
+        }
         tests <- test_rows(changes, names(fit), row_defaults$test)
       }
       extra_headers <- vapply(
@@ -2618,7 +2630,8 @@ apa_performance.list <- function(
   attr(d, "apa7_text") <- if (identical(kinds, "htest")) {
     # Tests of instruments, named after the model
     text_parts(names(fit), fits, nrow(d))
-  } else if (identical(kinds, "fit")) {
+  } else if (identical(kinds, "fit") && all(lengths(purrr::map(fits, "parameters")) == 1)) {
+    # (Models with a row for each outcome or quantile have no single fit)
     text_parts(names(fit), NULL, nrow(d), fit = purrr::map(unname(fits), \(x) list(text = x, i = 1L)))
   }
 
@@ -3044,6 +3057,7 @@ apa_performance_comparison <- function(
       dplyr::bind_rows(purrr::map(models, mice_performance)),
       mice_wald_tests(models)
     )
+    warn_few_imputations(cp$df, models)
     if ("deltaR2" %in% metrics) {
       cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
     }
@@ -3181,12 +3195,14 @@ apa_performance_comparison <- function(
   }
 
   # For apa_text(), before stars are added
-  text_supported <- have_comparison_text(models) || all(purrr::map_lgl(models, is_mixed_model))
+  text_supported <- have_comparison_text(models) || are_mixed_models(models)
   text <- if (length(models) > 1 && text_supported) {
     # R2 is not valid for instrumental-variable models, so text has none either
     is_iv <- any(purrr::map_lgl(models, \(m) inherits(m, "fixest") && fixest_is_iv(m)))
+    # (nor for generalized least squares models)
+    no_r2 <- is_iv || inherits(models[[1]], "gls")
     comparison_text(
-      if (is_iv) dplyr::select(cp, -dplyr::matches("^(delta)?R2")) else cp,
+      if (no_r2) dplyr::select(cp, -dplyr::matches("^(delta)?R2")) else cp,
       column_formats,
       model_names(models)
     )

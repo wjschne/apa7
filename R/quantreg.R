@@ -77,14 +77,16 @@ apa_parameters.rq <- function(
   }
   names(predictor_parameters) <- NULL
   s <- summary(fit, se = se, ...)
+  d_b <- rq_coefficients(s, fit, ci)
   format_apa_parameters(
-    rq_coefficients(s, fit, ci),
+    d_b,
     predictor_parameters = predictor_parameters,
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(model_sentences = rq_note_sentences(fit, fit$tau, se))
+    note = list(model_sentences = rq_note_sentences(fit, fit$tau, se)),
+    text = list(kind = "coefficients", names = rownames(s$coefficients))
   )
 }
 
@@ -116,6 +118,15 @@ apa_parameters.rqs <- function(
   taus <- fit$tau
   labels <- paste0("*&tau;* = ", tau_text(taus))
   note <- list(model_sentences = rq_note_sentences(fit, taus, se))
+  text <- purrr::map(seq_along(taus), \(i) {
+    block <- rq_coefficients(summaries[[i]], fit, ci)
+    block$raw <- rownames(summaries[[i]]$coefficients)
+    block$Parameter <- column_formats$Parameter@formatter(block$Parameter)
+    block$part <- i
+    block
+  }) |>
+    dplyr::bind_rows()
+  text <- parts_text(text, column_formats, headings = labels, heading_names = tau_text(taus))
 
   if (quantiles == "rows") {
     # Each quantile's estimates under a heading row, with the names formatted
@@ -137,7 +148,8 @@ apa_parameters.rqs <- function(
         t_with_df = t_with_df,
         note = note
       ) |>
-        labels_formatted()
+        labels_formatted() |>
+        set_text(text)
     )
   }
 
@@ -164,7 +176,7 @@ apa_parameters.rqs <- function(
   })
   out <- dplyr::bind_cols(tibble::as_tibble(tables[[1]])[first], pieces)
   attr(out, "apa_note") <- record
-  as_apa7_tbl(out)
+  set_text(as_apa7_tbl(out), text)
 }
 
 #' @details
@@ -196,7 +208,9 @@ apa_performance.rq <- function(
   if (any(metrics == "all")) {
     metrics <- c("R1", "AIC", "BIC")
   }
-  format_performance(rq_performance(fit), metrics, column_formats)
+  d <- rq_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 #' @export
@@ -216,9 +230,12 @@ apa_performance.rqs <- function(
   if (any(metrics == "all")) {
     metrics <- c("R1", "AIC", "BIC")
   }
-  d <- format_performance(rq_performance(fit), metrics, column_formats)
-  tibble::add_column(d, Quantile = tau_text(fit$tau), .before = 1) |>
-    as_apa7_tbl()
+  d <- rq_performance(fit)
+  text <- fit_rows_text(d, column_formats, labels = tau_text(fit$tau))
+  format_performance(d, metrics, column_formats) |>
+    tibble::add_column(Quantile = tau_text(fit$tau), .before = 1) |>
+    as_apa7_tbl() |>
+    set_text(text)
 }
 
 # Coefficients and fit statistics ----

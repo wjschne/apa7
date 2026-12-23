@@ -57,6 +57,7 @@ apa_parameters.clmm <- function(
   d_b <- parameters::model_parameters(fit, effects = "fixed", ...) |>
     tibble::as_tibble()
   is_threshold <- d_b$Parameter %in% names(fit$alpha)
+  original_names <- d_b$Parameter
 
   # Format variable names here, because random-effect labels are built below
   name_formatter <- column_formats$Parameter@formatter
@@ -86,10 +87,14 @@ apa_parameters.clmm <- function(
   }
 
   # Predictors first, then thresholds
+  original_names <- original_names[order(is_threshold)]
   d_b <- d_b[order(is_threshold), ]
   if (!thresholds) {
+    original_names <- original_names[!sort(is_threshold)]
     d_b <- d_b[!sort(is_threshold), ]
   }
+  # Before the rows of random effects, which have no tests, are added
+  text <- fixed_effects_text(d_b, original_names, column_formats)
 
   random_abbreviations <- NULL
   if (random) {
@@ -130,7 +135,8 @@ apa_parameters.clmm <- function(
       random_abbreviations = random_abbreviations
     )
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 #' @details
@@ -160,5 +166,6 @@ apa_performance.clmm <- function(
     performance::model_performance(fit, metrics = c("AIC", "BIC", "R2"))
   )) |>
     tibble::as_tibble()
-  format_performance(d, metrics, column_formats)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }

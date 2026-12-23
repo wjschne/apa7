@@ -169,7 +169,9 @@ apa_performance.mira <- function(
     metrics <- c("R2", "R2_adjusted")
   }
   column_formats <- mice_r2_formats(column_formats)
-  format_performance(mice_performance(fit), metrics, column_formats)
+  d <- mice_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Pooled coefficients ----
@@ -209,6 +211,7 @@ mice_parameters_table <- function(
     )
   }
   d_b <- mice_pooled_estimates(pooled, ci = ci)
+  text <- list(kind = "coefficients", names = d_b$Parameter)
   if (length(names) > 0) {
     names(names) <- gsub("`", "", names(names), fixed = TRUE)
   }
@@ -229,7 +232,8 @@ mice_parameters_table <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(model_sentences = model_sentences)
+    note = list(model_sentences = model_sentences),
+    text = text
   )
 }
 
@@ -346,16 +350,42 @@ mice_wald_tests <- function(models) {
 }
 
 #' A pooled Wald F test of a model against a smaller one nested in it
+#'
+#' With few imputations, `mice::D1()` cannot compute the denominator degrees
+#' of freedom of a test of one term, so there is no *p*. The result is then
+#' missing, with `NaN` as its `df` (see `warn_few_imputations()`).
 #' @keywords internal
 #' @noRd
 mice_d1 <- function(fit1, fit0) {
   test <- mice::D1(fit1, fit0)$result
+  if (is.nan(test[1, 3])) {
+    return(tibble::tibble(F = NA_real_, df_diff = NA_real_, df = NaN, p = NA_real_))
+  }
   tibble::tibble(
     F = unname(test[1, 1]),
     df_diff = unname(test[1, 2]),
     df = unname(test[1, 3]),
     p = unname(test[1, 4])
   )
+}
+
+#' Warn that pooled tests are left out because there are too few imputations
+#' @param df denominator degrees of freedom from `mice_d1()`
+#' @param models the pooled models
+#' @keywords internal
+#' @noRd
+warn_few_imputations <- function(df, models, call = rlang::caller_env()) {
+  if (any(is.nan(df))) {
+    m <- length(models[[1]]$analyses)
+    cli::cli_warn(
+      c(
+        "{sum(is.nan(df))} pooled test{?s} {?is/are} left out, because the degrees of freedom cannot be computed with {m} imputation{?s}.",
+        i = "Impute more data sets (e.g., {.code mice::mice(data, m = 20)})."
+      ),
+      class = "apa7_few_imputations",
+      call = call
+    )
+  }
 }
 
 #' A pooled Wald F test of a mira object against a model with only a constant,
