@@ -41,6 +41,10 @@
 #' *VIF*s, explains the *VIF*s of interaction terms, defines tolerance, and
 #' says which *VIF*s are bolded.
 #'
+#' For [apa_balance()] tables, the note names the weighting or matching method
+#' and the estimand, says how mean differences were standardized, and gives the
+#' size and effective sample size of each group.
+#'
 #' For [apa_reliability()] tables, the note gives the number of respondents,
 #' says which items were reverse-scored and how scale scores were computed,
 #' and defines the statistics.
@@ -142,7 +146,7 @@
 #'   [apa_parameters()], [apa_performance()] (for `lavaan`, `metafor`, and
 #'   instrumental-variable models), [apa_performance_comparison()], [apa_htest()], [apa_chisq()], [apa_cor()], [apa_descriptives()], [apa_means()],
 #'   [apa_contrasts()], [apa_slopes()], [apa_loadings()], [apa_factor_cor()],
-#'   [apa_n_factors()], [apa_clusters()], [apa_reliability()], [apa_collinearity()],
+#'   [apa_n_factors()], [apa_clusters()], [apa_reliability()], [apa_collinearity()], [apa_balance()],
 #'   [apa_publication_bias()], or [apa_subgroups()]. Call `apa_note()` before
 #'   changing the table, because some operations (e.g., [dplyr::bind_rows()])
 #'   drop the information it needs.
@@ -206,6 +210,7 @@ apa_note <- function(x, collapse = " ", citations = NULL, exclude = NULL) {
     factor_cor = factor_cor_note_sentences(record),
     reliability = reliability_note_sentences(record),
     collinearity = collinearity_note_sentences(record),
+    balance = balance_note_sentences(record),
     n_factors = n_factors_note_sentences(record),
     meta = meta_note_sentences(record),
     meta_fit = meta_fit_note_sentences(record),
@@ -343,6 +348,7 @@ note_functions <- function() {
     "apa_clusters",
     "apa_reliability",
     "apa_collinearity",
+    "apa_balance",
     "apa_publication_bias",
     "apa_subgroups",
     "apa_descriptives",

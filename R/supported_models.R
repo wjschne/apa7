@@ -165,6 +165,8 @@ other_supported_inputs <- tibble::tribble(
   "parameters_pca", "apa_factor_cor", "From `parameters::principal_components()`.",
   "lavaan", "apa_loadings", "Confirmatory factor analyses.",
   "lavaan", "apa_factor_cor", "Confirmatory factor analyses.",
+  "weightit", "apa_balance", "From `WeightIt::weightit()`, not longitudinal weights.",
+  "matchit", "apa_balance", "From `MatchIt::matchit()`.",
   "n_factors", "apa_n_factors", "From `parameters::n_factors()`.",
   "parameters_clusters", "apa_clusters", "From `parameters::cluster_analysis()`, or `parameters::model_parameters()` of a `kmeans()` or `cluster::pam()` model.",
   "rma.uni", "apa_subgroups", "Meta-analyses without moderators.",

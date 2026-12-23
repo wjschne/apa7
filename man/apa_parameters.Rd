@@ -1547,7 +1547,8 @@ the treatment effect has a causal interpretation, which the note says when
 coefficients of covariates are shown (\code{covariates = FALSE} leaves them
 out). Odds, risk, and hazard ratios of models with covariates are
 conditional on the covariates; for marginal effects, use
-\code{marginaleffects::avg_comparisons()} with \code{\link[=apa_contrasts]{apa_contrasts()}}. In lists,
+\code{marginaleffects::avg_comparisons()} with \code{\link[=apa_contrasts]{apa_contrasts()}}. For the
+balance of the covariates, use \code{\link[=apa_balance]{apa_balance()}}. In lists,
 the added terms are tested with Wald \eqn{\chi^2}{chi^2} tests (WeightIt's
 \code{anova()}), unless the models have different weights.
 }

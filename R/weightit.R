@@ -27,7 +27,8 @@ is_weightit_model <- function(fit) inherits(fit, weightit_classes)
 #' coefficients of covariates are shown (`covariates = FALSE` leaves them
 #' out). Odds, risk, and hazard ratios of models with covariates are
 #' conditional on the covariates; for marginal effects, use
-#' `marginaleffects::avg_comparisons()` with [apa_contrasts()]. In lists,
+#' `marginaleffects::avg_comparisons()` with [apa_contrasts()]. For the
+#' balance of the covariates, use [apa_balance()]. In lists,
 #' the added terms are tested with Wald \eqn{\chi^2}{chi^2} tests (WeightIt's
 #' `anova()`), unless the models have different weights.
 #' @references
@@ -604,7 +605,8 @@ apa_performance.glm_weightit <- function(fit, ...) {
   cli::cli_abort(c(
     "Models fit with WeightIt ({.cls {class(fit)[1]}}) have no fit statistics.",
     i = "Their weights are not part of the likelihood, so {.emph AIC} and {.emph R}^2 do not describe their fit.",
-    i = "Nested models with the same weights can be compared with Wald tests in {.fn apa_performance_comparison}."
+    i = "Nested models with the same weights can be compared with Wald tests in {.fn apa_performance_comparison}.",
+    i = "{.fn apa_balance} shows how well the weights balance the covariates."
   ))
 }
 

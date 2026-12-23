@@ -1,0 +1,234 @@
+---
+title: "Propensity Scores: Covariate Balance and Weighted Models"
+format: html
+knitr:
+  opts_chunk:
+    fig-cap-location: top
+---
+
+```{r}
+#| label: web-font
+#| include: false
+# Open Sans, from Google Fonts, so that tables look the same in every browser
+gdtools::register_gfont("Open Sans", subset = c("latin", "latin-ext", "greek"))
+knitr::knit_meta_add(list(gdtools::gfontHtmlDependency("Open Sans", subset = c("latin", "latin-ext", "greek"))))
+```
+
+```{r}
+#| label: setup
+#| include: false
+library(apa7)
+library(WeightIt)
+library(MatchIt)
+library(marginaleffects)
+library(dplyr)
+apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
+```
+
+```{r}
+#| label: setup2
+#| eval: false
+<<setup>>
+```
+
+When people choose a program rather than being assigned to it at random, those who join usually differ from those who do not, so comparing their outcomes does not show what the program did. Weighting and matching make the groups similar on the variables that were measured, the covariates. A report of such a study has two main tables:
+
+| Table | Function |
+|---|---|
+| Were the groups similar after weighting or matching? | `apa_balance` |
+| What was the effect of the treatment? | `apa_parameters` |
+
+The weights come from the [WeightIt](https://ngreifer.github.io/WeightIt/) package, the matches from [MatchIt](https://kosukeimai.github.io/MatchIt/) [@hoMatchItNonparametricPreprocessing2011], and the measures of balance from [cobalt](https://ngreifer.github.io/cobalt/). Weighting and matching can only balance what was measured: if the groups differ in some other way that affects the outcome, the estimate is still biased.
+
+# The Data
+
+The `lalonde` data in cobalt combine people who took part in a job training program in the 1970s with a comparison group from a national survey [@dehejiaCausalEffectsNonexperimental1999]. Did training raise earnings?
+
+```{r}
+#| label: data
+data("lalonde", package = "cobalt")
+
+d_training <- lalonde |>
+  transmute(
+    training = treat,
+    age,
+    education = educ,
+    race = factor(race,
+                  levels = c("white", "black", "hispan"),
+                  labels = c("White", "Black", "Hispanic")),
+    married,
+    earnings_1974 = re74 / 1000,
+    earnings_1975 = re75 / 1000,
+    earnings_1978 = re78 / 1000,
+    employed_1978 = as.numeric(re78 > 0)
+  )
+
+apa7_defaults(labels = c(
+  training = "Job training",
+  education = "Years of education",
+  earnings_1974 = "Earnings in 1974 ($1,000s)",
+  earnings_1975 = "Earnings in 1975 ($1,000s)"
+))
+```
+
+```{r}
+#| label: unadjusted
+#| include: false
+unadjusted <- coef(lm(earnings_1978 ~ training, data = d_training))[["training"]]
+```
+
+Without any adjustment, the people who were trained earned about \$`r round(abs(unadjusted) * 1000)` *less* in 1978 than the comparison group. They also differed from it before the training.
+
+# Covariate Balance
+
+Entropy balancing [@hainmuellerEntropyBalancingCausal2012] finds weights that make the covariates of the comparison group resemble those of the trained group. The estimand `"ATT"` is the average effect of training on the people who were trained:
+
+```{r}
+#| label: tbl-balance
+#| tbl-cap: "Covariate Balance Before and After Weighting"
+w_training <- weightit(
+  training ~ age + education + race + married + earnings_1974 + earnings_1975,
+  data = d_training,
+  method = "ebal",
+  estimand = "ATT"
+)
+
+apa_balance(w_training) |>
+  apa_flextable(note = TRUE)
+```
+
+Before weighting, the trained group was younger, had earned less, and was much more likely to be Black and less likely to be married. After weighting, the means of the two groups are the same. The price is precision: the 429 people in the comparison group now carry about as much information as 105 unweighted people would, which is their effective sample size.
+
+A standardized mean difference (*SMD*) is a difference between means divided by a standard deviation, so that covariates on different scales can be compared. Absolute values below 0.10 are often considered balanced [@austinBalanceDiagnosticsComparing2009], but no value is right for every study, so the table does not mark any.
+
+Entropy balancing equates means by design, so for this method the means say little about whether the weights worked. The groups can still have different distributions, which the variance ratio (*VR*, 1 when variances are equal) and the Kolmogorov–Smirnov statistic (*KS*, 0 when distributions are the same) show:
+
+```{r}
+#| label: tbl-balance-stats
+#| tbl-cap: "Variance Ratios and Kolmogorov–Smirnov Statistics"
+apa_balance(w_training, stats = c("vr", "ks"), means = FALSE) |>
+  apa_flextable(note = TRUE)
+```
+
+The variance of age in the trained group is still less than half of that in the comparison group.
+
+# The Treatment Effect
+
+The outcome model is fit with the weights. `lm_weightit()` gives standard errors that account for the fact that the weights were estimated. Including the covariates in the model, too, can make the estimate more precise and less sensitive to remaining imbalance:
+
+```{r}
+#| label: tbl-effect
+#| tbl-cap: "Effect of Job Training on Earnings in 1978"
+fit_earnings <- lm_weightit(
+  earnings_1978 ~ training + age + education + race + married +
+    earnings_1974 + earnings_1975,
+  data = d_training,
+  weightit = w_training
+)
+
+apa_parameters(fit_earnings) |>
+  apa_flextable(note = TRUE)
+```
+
+As the note says, only the coefficient of training estimates a causal effect. The model is not designed to say what would happen if, for example, someone had more education. If the other rows would distract readers, leave them out with `covariates = FALSE`:
+
+```{r}
+#| label: tbl-effect-only
+#| tbl-cap: "Effect of Job Training on Earnings in 1978, Without the Covariates"
+tbl_earnings <- apa_parameters(fit_earnings, covariates = FALSE)
+
+apa_flextable(tbl_earnings, note = TRUE)
+```
+
+```{r}
+#| label: effect-values
+#| include: false
+b <- coef(fit_earnings)[["training"]]
+```
+
+`apa_text()` writes the result in a sentence. Training was followed by earnings about \$`r format(round(b * 1000), big.mark = ",")` higher, but the estimate is imprecise, and the data are also compatible with no effect, `r apa_text(tbl_earnings, "Job training")`.
+
+# Binary Outcomes
+
+`glm_weightit()` fits logistic and other generalized linear models. Were the people who were trained more likely to have any earnings in 1978?
+
+```{r}
+#| label: tbl-employed
+#| tbl-cap: "Effect of Job Training on Employment in 1978"
+fit_employed <- glm_weightit(
+  employed_1978 ~ training + age + education + race + married +
+    earnings_1974 + earnings_1975,
+  data = d_training,
+  weightit = w_training,
+  family = binomial
+)
+
+apa_parameters(fit_employed, covariates = FALSE) |>
+  apa_flextable(note = TRUE)
+```
+
+This odds ratio compares people with the same values of the covariates. It is not the odds ratio for the group as a whole, even when the model is right, and most readers find odds hard to interpret. The average difference in probability is easier to explain. The marginaleffects package computes it, and `newdata` averages it over the people who were trained, to match the estimand:
+
+```{r}
+#| label: tbl-employed-difference
+#| tbl-cap: "Difference in the Probability of Employment in 1978"
+avg_comparisons(
+  fit_employed,
+  variables = "training",
+  newdata = filter(d_training, training == 1)
+) |>
+  apa_contrasts() |>
+  apa_flextable(note = TRUE)
+```
+
+See [*Average Slopes, Risk Ratios, and Predictions From marginaleffects*](marginaleffects.html) for risk ratios and other quantities.
+
+# Matching
+
+`apa_balance()` makes the same table for matched groups. Here each person who was trained is matched with one person from the comparison group whose propensity score is close, within 0.2 standard deviations:
+
+```{r}
+#| label: tbl-match
+#| tbl-cap: "Covariate Balance Before and After Matching"
+m_training <- matchit(
+  training ~ age + education + race + married + earnings_1974 + earnings_1975,
+  data = d_training,
+  caliper = 0.2
+)
+
+apa_balance(m_training) |>
+  apa_flextable(note = TRUE)
+```
+
+The groups are more alike than before, but education and marriage still differ. The note also shows a cost: 69 of the 185 people who were trained had no close match and were dropped. The estimate from the matched data is therefore about the people who could be matched, not about everyone who was trained.
+
+Fit the outcome model to the matched data, with standard errors clustered by matched pair:
+
+```{r}
+#| label: tbl-match-effect
+#| tbl-cap: "Effect of Job Training on Earnings in 1978, in Matched Pairs"
+d_matched <- match_data(m_training)
+
+lm_weightit(
+  earnings_1978 ~ training,
+  data = d_matched,
+  weights = weights,
+  cluster = ~subclass
+) |>
+  apa_parameters(labels = c(subclass = "matched pair")) |>
+  apa_flextable(note = TRUE)
+```
+
+# Options and Limits
+
+* **Standard errors** are chosen when the model is fit, not in the table (e.g., `lm_weightit(..., vcov = "BS")` for bootstrapped ones, or `cluster = ~school`). The note says which were used.
+* **Several models** in a list are compared with Wald tests, as in WeightIt's `anova()`, if they have the same weights. Models with different weights are shown without a test, and the note says so. There are no *R*^2^ or *AIC* rows, because the weights are not part of the likelihood of the model.
+* **Other outcomes:** `ordinal_weightit()`, `multinom_weightit()`, and `coxph_weightit()` models have the tables of ordinal, multinomial, and Cox regressions.
+* **Other treatments:** `apa_balance()` shows the largest difference between any two groups for treatments with several groups, and correlations with the treatment for continuous treatments.
+* **Binary covariates** have standardized differences like the other covariates. Set `binary = "raw"` for differences in proportions, cobalt's default.
+* **Not supported:** the balance of longitudinal weights (`weightitMSM()`) and of weights or matches in multiply imputed data.
+
+# References
+
+::: {#refs}
+:::

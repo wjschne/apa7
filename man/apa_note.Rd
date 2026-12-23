@@ -11,7 +11,7 @@ apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
 \code{\link[=apa_parameters]{apa_parameters()}}, \code{\link[=apa_performance]{apa_performance()}} (for \code{lavaan}, \code{metafor}, and
 instrumental-variable models), \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_chisq]{apa_chisq()}}, \code{\link[=apa_cor]{apa_cor()}}, \code{\link[=apa_descriptives]{apa_descriptives()}}, \code{\link[=apa_means]{apa_means()}},
 \code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_loadings]{apa_loadings()}}, \code{\link[=apa_factor_cor]{apa_factor_cor()}},
-\code{\link[=apa_n_factors]{apa_n_factors()}}, \code{\link[=apa_clusters]{apa_clusters()}}, \code{\link[=apa_reliability]{apa_reliability()}}, \code{\link[=apa_collinearity]{apa_collinearity()}},
+\code{\link[=apa_n_factors]{apa_n_factors()}}, \code{\link[=apa_clusters]{apa_clusters()}}, \code{\link[=apa_reliability]{apa_reliability()}}, \code{\link[=apa_collinearity]{apa_collinearity()}}, \code{\link[=apa_balance]{apa_balance()}},
 \code{\link[=apa_publication_bias]{apa_publication_bias()}}, or \code{\link[=apa_subgroups]{apa_subgroups()}}. Call \code{apa_note()} before
 changing the table, because some operations (e.g., \code{\link[dplyr:bind_rows]{dplyr::bind_rows()}})
 drop the information it needs.}
@@ -78,6 +78,10 @@ how \emph{p}-values were adjusted for multiple comparisons.
 For \code{\link[=apa_collinearity]{apa_collinearity()}} tables, the note names terms with generalized
 \emph{VIF}s, explains the \emph{VIF}s of interaction terms, defines tolerance, and
 says which \emph{VIF}s are bolded.
+
+For \code{\link[=apa_balance]{apa_balance()}} tables, the note names the weighting or matching method
+and the estimand, says how mean differences were standardized, and gives the
+size and effective sample size of each group.
 
 For \code{\link[=apa_reliability]{apa_reliability()}} tables, the note gives the number of respondents,
 says which items were reverse-scored and how scale scores were computed,

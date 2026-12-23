@@ -32,6 +32,7 @@ reference:
       - apa_subgroups
       - apa_reliability
       - apa_collinearity
+      - apa_balance
       - apa_slopes
   - title: Report results in text
     desc: "Write the statistics of a table in a sentence"

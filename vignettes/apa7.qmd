@@ -117,6 +117,7 @@ Each family of tables has an article with examples and options.
 | Structural equation models (lavaan) | `apa_parameters`, `apa_performance`, `apa_loadings` | [Structural equation models](https://wjschne.github.io/apa7/articles/lavaan.html) |
 | Mediation (mediation, lavaan) | `apa_parameters` | [Mediation](https://wjschne.github.io/apa7/articles/mediation.html) |
 | Meta-analysis (metafor) | `apa_parameters`, `apa_performance`, `apa_publication_bias` | [Meta-analysis](https://wjschne.github.io/apa7/articles/meta-analysis.html) |
+| Propensity scores: covariate balance and weighted models (WeightIt, MatchIt) | `apa_balance`, `apa_parameters` | [Propensity scores](https://wjschne.github.io/apa7/articles/propensity.html) |
 | Any data frame | `apa_flextable` and helpers | [Building tables by hand](https://wjschne.github.io/apa7/articles/summarize.html) |
 
 Here are a few more. A descriptive statistics table, with a column for each group:

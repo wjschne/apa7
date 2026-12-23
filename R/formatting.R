@@ -3056,6 +3056,27 @@ the$columns <- list(
     formatter = the$number_formatter,
     abbreviation = "robust residual scale"
   ),
+  SMD = column_format(
+    name = "SMD",
+    header = "*SMD*",
+    latex = "$SMD$",
+    formatter = the$number_formatter,
+    abbreviation = "standardized mean difference"
+  ),
+  V_ratio = column_format(
+    name = "V_ratio",
+    header = "*VR*",
+    latex = "$VR$",
+    formatter = the$number_formatter,
+    abbreviation = "ratio of variances"
+  ),
+  KS = column_format(
+    name = "KS",
+    header = "*KS*",
+    latex = "$KS$",
+    formatter = the$trim_leading_zero,
+    abbreviation = "Kolmogorov\u2013Smirnov statistic"
+  ),
   Std_Coefficient = column_format(
     name = "Std_Coefficient",
     header = "&beta;",

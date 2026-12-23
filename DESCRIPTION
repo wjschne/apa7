@@ -75,6 +75,7 @@ Suggests:
     loo,
     marginaleffects,
     MASS,
+    MatchIt,
     mediation,
     metadat,
     metafor,
