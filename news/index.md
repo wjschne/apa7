@@ -16,6 +16,12 @@
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   has new arguments, `vcov` and `vcov_args`, for the same tests.
 
+- Notes of Cox, conditional logistic, multinomial, beta, and Tobit
+  regressions no longer name robust standard errors that the table does
+  not have. These models ignore `vcov = "HC1"` and similar values (with
+  a warning), so the standard errors were the ordinary ones, but the
+  note said they were robust.
+
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   tests the coefficients of fixest models with the degrees of freedom
   that go with `vcov`. Before, clustering with `vcov` (e.g.,
