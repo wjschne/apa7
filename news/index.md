@@ -19,6 +19,14 @@
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   has new arguments, `vcov` and `vcov_args`, for the same tests.
 
+- Lists of pooled models after multiple imputation (`mice`) leave out a
+  test whose degrees of freedom cannot be computed because there are too
+  few imputations, with a warning. Before, the table showed *F*(1, NA).
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  of additive models (`gam`, `bam`) can show confidence intervals of the
+  parametric terms (`"CI"` in `predictor_parameters`).
+
 - `se` reaches every test of lists of
   [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) and
   [`gee::gee()`](https://rdrr.io/pkg/gee/man/gee.html) models in
@@ -365,9 +373,12 @@
   `clogit`, `survreg`), robust (`rlm`, `lmrob`, `glmrob`, `lm_robust`),
   survey-weighted (`svyglm`, `svyolr`, `svycoxph`), panel and
   fixed-effects (`plm`, `fixest`), instrumental-variable (`ivreg`,
-  `fixest`), zero-inflated, and hurdle (`zeroinfl`, `hurdle`) regression
-  models and generalized estimating equations (`geeglm`, `gee`), alone
-  or in lists, from
+  `fixest`), zero-inflated, hurdle (`zeroinfl`, `hurdle`), pooled
+  (`mice`), additive (`gam`, `bam`), quantile (`rq`), beta (`betareg`),
+  generalized least squares (`gls`), Tobit (`tobit`, `censReg`, `vglm`),
+  multivariate (`mlm`), and mixed ordinal and Cox (`clmm`, `coxme`)
+  regression models, generalized estimating equations (`geeglm`, `gee`),
+  and meta-analyses (`rma`, `rma.mv`), alone or in lists, from
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)

@@ -689,11 +689,35 @@
 <blockquote>
 <p>Displacement was a strong instrument for weight, <em>F</em>(1, 30) = 111.85, <em>p</em> &lt; .001.</p>
 </blockquote>
+</section><section class="section level2"><h2 id="pooled-and-additive-models">Pooled and Additive Models<a class="anchor" aria-label="anchor" href="#pooled-and-additive-models"></a>
+</h2>
+<p>Regressions of multiply imputed data (from <code>mice</code>) are reported from their pooled estimates, with the pooled degrees of freedom:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">imputed</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="fu">mice</span><span class="fu">::</span><span class="va"><a href="https://amices.org/mice/reference/nhanes2.html" class="external-link">nhanes2</a></span>, m <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">fits_pooled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  `Body mass` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">imputed</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">chl</span> <span class="op">~</span> <span class="va">bmi</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  `Age` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">imputed</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">chl</span> <span class="op">~</span> <span class="va">bmi</span> <span class="op">+</span> <span class="va">age</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">tbl_pooled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fits_pooled</span><span class="op">)</span></span></code></pre></div>
+</div>
+<blockquote>
+<p>Cholesterol was higher in people with a higher body mass index, <em>B</em> = 6.10, 95% CI [0.96, 11.23], <em>t</em>(10.12) = 2.64, <em>p</em> = .02. Adding age improved the model, Δ<em>R</em><sup>2</sup> = .40, <em>F</em>(2, 14.89) = 4.88, <em>p</em> = .02.</p>
+</blockquote>
+<p>The smooth terms of additive models (from <code>mgcv</code>) have effective degrees of freedom and a test, but no coefficient:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tbl_smooth</span> <span class="op">&lt;-</span> <span class="fu">mgcv</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">gam</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">wt</span><span class="op">)</span> <span class="op">+</span> <span class="va">hp</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+</div>
+<blockquote>
+<p>Gas mileage was related to weight after adjusting for horsepower, <em>edf</em> = 2.26, <em>F</em> = 21.20, <em>p</em> &lt; .001.</p>
+</blockquote>
 </section><section class="section level2"><h2 id="correlations">Correlations<a class="anchor" aria-label="anchor" href="#correlations"></a>
 </h2>
 <p>For <code>apa_cor</code>, <code>row</code> names two variables, in either order:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_cor</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_cor.html">apa_cor</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 </div>
 <blockquote>
@@ -703,7 +727,7 @@
 </h2>
 <p>Each kind of table has its own default statistics. A table with one result does not need a row.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">mtcars</span>, cyl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_anova</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">cyl</span> <span class="op">*</span> <span class="va">am</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span><span class="op">)</span></span>
@@ -744,7 +768,7 @@
 <p>In the last table, each outcome has a heading with the same comparisons below it, so <code>row</code> gives the heading and then the comparison.</p>
 <p>In an <code>apa_htest</code> table that combines different kinds of tests, a variable with more than one test needs the name of the test first:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>t <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span>, cor <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, kruskal <span class="op">=</span> <span class="va">hp</span> <span class="op">~</span> <span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <table class="table caption-top">
@@ -770,11 +794,11 @@
 <tr class="odd">
 <td style="text-align: left;"><code>apa_text(tbl_tests, "hp")</code></td>
 <td style="text-align: left;">
-<em>χ</em><sup>2</sup>(2) = 25.22, <em>p</em> &lt; .001, <em>ε</em><sup>2</sup><sub>R</sub> = .81, 95% CI [.76, .87]</td>
+<em>χ</em><sup>2</sup>(2) = 25.22, <em>p</em> &lt; .001, <em>ε</em><sup>2</sup><sub>R</sub> = .81, 95% CI [.76, .88]</td>
 </tr>
 </tbody>
 </table>
-<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, and <code>apa_slopes</code>. Tables of other models (e.g., additive models and meta-regressions) are not yet supported and give an error.</p>
+<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, and <code>apa_slopes</code>. Random effects are not available, because they have no tests. Tables of other models (e.g., Bayesian and structural equation models) are not supported and give an error.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

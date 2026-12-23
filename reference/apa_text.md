@@ -21,7 +21,7 @@ apa_text(x, row = NULL, statistics = NULL)
   or
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   from linear, generalized linear, mixed, and other regression models
-  (see Details for the functions), or by
+  and meta-analyses (see Details for the functions), or by
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
@@ -63,7 +63,7 @@ The default statistics are:
 |----|----|
 | Table | Statistics |
 | [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md) | `"Coefficient"`, `"CI"`, `"t"` or `"z"`, `"p"` |
-| [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md) | `"R2"`, `"F"` or `"Chi2"`, `"p"` |
+| [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md) | `"R2"` (or its counterpart, e.g., `"R1"` or `"R2_adjusted"`), `"F"` or `"Chi2"`, `"p"` |
 | [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md) | `"deltaR2"`, `"F"` or `"Chi2"`, `"p"` (`"R2"` for the first model) |
 | [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) | the correlation (`"r"`, `"rho"`, or `"tau"`), `"p"`, `"CI"` |
 | [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md) | `"F"` (or `"Chi2"`), `"p"`, `"Effect_Size"`, `"CI"` |
@@ -118,8 +118,25 @@ or
 or
 [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html);
 [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) or
-[`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html); or the rms
-package.
+[`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html); mice (with
+[`lm()`](https://rdrr.io/r/stats/lm.html) or
+[`glm()`](https://rdrr.io/r/stats/glm.html) analyses);
+[`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or
+[`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html);
+[`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html);
+[`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html);
+[`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html);
+[`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html) or
+[`coxme::coxme()`](https://rdrr.io/pkg/coxme/man/coxme.html);
+[`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html),
+[`censReg::censReg()`](https://rdrr.io/pkg/censReg/man/censReg.html), or
+[`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) with the
+[`VGAM::tobit()`](https://rdrr.io/pkg/VGAM/man/tobit.html) family;
+[`lm()`](https://rdrr.io/r/stats/lm.html) with several outcomes;
+[`metafor::rma()`](https://wviechtb.github.io/metafor/reference/rma.uni.html)
+or
+[`metafor::rma.mv()`](https://wviechtb.github.io/metafor/reference/rma.mv.html);
+or the rms package.
 
 With
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
@@ -127,8 +144,10 @@ of models without random effects, the test is that of the whole model
 against a model with only a constant: the overall *F* test of linear
 models (and of GLMs with an estimated dispersion), or the likelihood
 ratio \\\chi^2\\ test of GLMs with a fixed dispersion (e.g., logistic
-regression) and of ordinal, multinomial, survival, zero-inflated, and
-hurdle models.
+regression) and of ordinal, multinomial, survival, zero-inflated,
+hurdle, beta, and Tobit models, and of `gls()` models (refit by maximum
+likelihood). Pooled models after multiple imputation and quantile
+regressions have a Wald *F* test, and additive models have no test.
 [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
 and
 [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
@@ -157,6 +176,26 @@ and its variable, with the part as in pscl or in the table (e.g.,
 correlation of generalized estimating equations is not available,
 because it is not a coefficient.
 
+The smooth terms of additive models are named as in mgcv or in the table
+(e.g., `"s(wt)"`), and their text has the effective degrees of freedom
+(`"edf"`), *F* or \\\chi^2\\, and *p*. The *F* has no degrees of freedom
+in parentheses, because the reference degrees of freedom that mgcv uses
+are not in the table.
+
+A coefficient of a model with several quantiles, several outcomes, or a
+precision part, or of a first-stage table, is named by that part and its
+variable (e.g., `c(".25", "wt")`, `c("mpg", "wt")`, or
+`c("precision", "wt")`). So is a row of the
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+table of the first two (e.g., `".25"` or `"mpg"`).
+
+In tables of meta-analyses, `"Pooled estimate"` is the pooled effect,
+and a study is named by its label.
+[`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+gives the omnibus test of the moderators and *R*^2^ (`"QM"`, or `"F"`
+with Knapp-Hartung tests, and `"R2"`), or, without moderators, the test
+of heterogeneity and \\I^2\\ (`"QE"` and `"I2"`).
+
 A coefficient of a multinomial model is named by its outcome category
 and its variable, with the category alone or as in the table (e.g.,
 `c("4", "wt")` or `c("4 vs. 3", "wt")`). In a list of models, the model
@@ -180,11 +219,12 @@ whole model, not its change. The fit of models of different kinds in one
 list (e.g., a Cox model and a parametric survival model) is not
 available.
 
-For mixed models, the results are the fixed effects, with the degrees of
-freedom of the table (e.g., Kenward-Roger). Random effects have no tests
-and are not available. When a `glmmTMB` model has several parts, a
-variable in more than one is named after its part, as in the table or in
-glmmTMB (e.g., `c("Zero-inflation model", "mined")` or
+For mixed models (and `gls()` models), the results are the fixed
+effects, with the degrees of freedom of the table (e.g., Kenward-Roger).
+Random effects have no tests and are not available. When a `glmmTMB`
+model has several parts, a variable in more than one is named after its
+part, as in the table or in glmmTMB (e.g.,
+`c("Zero-inflation model", "mined")` or
 `c("zero_inflated", "minedno")`), and in a list of models, after the
 model and the part. The fit of a mixed model is its marginal and
 conditional *R*^2^ (`"R2_marginal"` and `"R2_conditional"`), without a
@@ -248,6 +288,12 @@ nnet::multinom(gear ~ wt, data = mtcars, trace = FALSE) |>
   apa_parameters() |>
   apa_text(c("4", "wt"), statistics = c("Exp_Coefficient", "z", "p"))
 #> [1] "*OR* = 0.03, *z* = −2.52, *p* = .01"
+
+# A smooth term of an additive model
+mgcv::gam(mpg ~ s(wt) + hp, data = mtcars) |>
+  apa_parameters() |>
+  apa_text("s(wt)")
+#> [1] "*edf* = 2.26, *F* = 21.20, *p* < .001"
 
 # The correlation of two variables
 apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>

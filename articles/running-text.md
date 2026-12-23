@@ -319,6 +319,38 @@ tbl_instruments <- ivreg::ivreg(mpg ~ wt | disp, data = mtcars) |>
 > Displacement was a strong instrument for weight, *F*(1, 30) = 111.85,
 > *p* \< .001.
 
+## Pooled and Additive Models
+
+Regressions of multiply imputed data (from `mice`) are reported from
+their pooled estimates, with the pooled degrees of freedom:
+
+``` r
+
+imputed <- mice::mice(mice::nhanes2, m = 20, seed = 1, printFlag = FALSE)
+fits_pooled <- list(
+  `Body mass` = with(imputed, lm(chl ~ bmi)),
+  `Age` = with(imputed, lm(chl ~ bmi + age))
+)
+tbl_pooled <- apa_parameters(fits_pooled)
+```
+
+> Cholesterol was higher in people with a higher body mass index,
+> *B* = 6.10, 95% CI \[0.96, 11.23\], *t*(10.12) = 2.64, *p* = .02.
+> Adding age improved the model, Δ*R*² = .40, *F*(2, 14.89) = 4.88,
+> *p* = .02.
+
+The smooth terms of additive models (from `mgcv`) have effective degrees
+of freedom and a test, but no coefficient:
+
+``` r
+
+tbl_smooth <- mgcv::gam(mpg ~ s(wt) + hp, data = mtcars) |>
+  apa_parameters()
+```
+
+> Gas mileage was related to weight after adjusting for horsepower,
+> *edf* = 2.26, *F* = 21.20, *p* \< .001.
+
 ## Correlations
 
 For `apa_cor`, `row` names two variables, in either order:
@@ -367,8 +399,9 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 |:---|:---|
 | `apa_text(tbl_tests, c("t", "mpg"))` | *t*(18.33) = −3.77, *p* = .001, Cohen’s *d* = −1.41, 95% CI \[−2.26, −0.53\] |
 | `apa_text(tbl_tests, c("cor", "mpg"))` | *r*(30) = −.87, *p* \< .001, 95% CI \[−.93, −.74\] |
-| `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.76, .87\] |
+| `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.76, .88\] |
 
 `apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and
-`apa_slopes`. Tables of other models (e.g., additive models and
-meta-regressions) are not yet supported and give an error.
+`apa_slopes`. Random effects are not available, because they have no
+tests. Tables of other models (e.g., Bayesian and structural equation
+models) are not supported and give an error.
