@@ -124,6 +124,9 @@ apa_performance(
   labels = NULL
 )
 
+# S3 method for class 'logistf'
+apa_performance(fit, metrics = "R2", column_formats = NULL, labels = NULL)
+
 # S3 method for class 'rma'
 apa_performance(fit, metrics = NULL, column_formats = NULL, labels = NULL)
 
@@ -508,6 +511,12 @@ robust (or, if unavailable, scaled) CFI, TLI, and RMSEA are displayed.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 gives the sample size, the estimator, and how missing data were handled,
 and defines the abbreviations.
+
+For Firth logistic regressions
+([`logistf::logistf`](https://rdrr.io/pkg/logistf/man/logistf.html)),
+`R2` is Tjur's *R*^2^, as for logistic regressions fit with
+[`glm()`](https://rdrr.io/r/stats/glm.html). They have no *AIC*, because
+their likelihood is penalized.
 
 For meta-analyses
 ([`metafor::rma()`](https://wviechtb.github.io/metafor/reference/rma.uni.html)),

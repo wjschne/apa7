@@ -103,7 +103,7 @@ can display.
 ``` r
 models <- apa_supported_models()
 models
-#> # A tibble: 173 × 5
+#> # A tibble: 175 × 5
 #>    class     apa_function    method    supported note 
 #>    <chr>     <chr>           <chr>     <lgl>     <chr>
 #>  1 afex_aov  apa_anova       afex_aov  TRUE      NA   
@@ -116,7 +116,7 @@ models
 #>  8 aovlist   apa_anova       aovlist   TRUE      NA   
 #>  9 aovlist   apa_parameters  aov       TRUE      NA   
 #> 10 bam       apa_parameters  gam       TRUE      NA   
-#> # ℹ 163 more rows
+#> # ℹ 165 more rows
 
 # Is a class supported, and by which functions?
 models[models$class == "lmerMod", ]
@@ -140,15 +140,16 @@ unique(models$class[models$apa_function == "apa_parameters" & models$supported])
 #> [25] "gls"               "hurdle"            "ivreg"            
 #> [28] "lavaan"            "lm"                "lm_robust"        
 #> [31] "lme"               "lmerMod"           "lmerModLmerTest"  
-#> [34] "lmrob"             "lrm"               "manova"           
-#> [37] "mediate"           "medsens"           "mipo"             
-#> [40] "mira"              "mixed"             "mlm"              
-#> [43] "multinom"          "multinom_weightit" "negbin"           
-#> [46] "ols"               "ordinal_weightit"  "orm"              
-#> [49] "plm"               "polr"              "psm"              
-#> [52] "rlm"               "rma.mv"            "rma.uni"          
-#> [55] "rq"                "rqs"               "stanreg"          
-#> [58] "survreg"           "svrepcoxph"        "svrepglm"         
-#> [61] "svycoxph"          "svyglm"            "svyolr"           
-#> [64] "tobit"             "vglm"              "zeroinfl"         
+#> [34] "lmrob"             "logistf"           "lrm"              
+#> [37] "manova"            "mediate"           "medsens"          
+#> [40] "mipo"              "mira"              "mixed"            
+#> [43] "mlm"               "multinom"          "multinom_weightit"
+#> [46] "negbin"            "ols"               "ordinal_weightit" 
+#> [49] "orm"               "plm"               "polr"             
+#> [52] "psm"               "rlm"               "rma.mv"           
+#> [55] "rma.uni"           "rq"                "rqs"              
+#> [58] "stanreg"           "survreg"           "svrepcoxph"       
+#> [61] "svrepglm"          "svycoxph"          "svyglm"           
+#> [64] "svyolr"            "tobit"             "vglm"             
+#> [67] "zeroinfl"         
 ```

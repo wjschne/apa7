@@ -302,6 +302,20 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'logistf'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "Exp_CI",
+    "Chi2", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'mediate'
 apa_parameters(
   fit,
@@ -900,6 +914,8 @@ apa_parameters(
   ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)), weighted for
   covariate balance (WeightIt, e.g.,
   [`WeightIt::glm_weightit`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html)),
+  Firth logistic
+  ([`logistf::logistf`](https://rdrr.io/pkg/logistf/man/logistf.html)),
   pooled after multiple imputation (`mice`: `mira` and `mipo` objects of
   `lm`, `glm`, [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
   and [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html)
@@ -920,7 +936,8 @@ apa_parameters(
   `"CI"` to show confidence intervals as \[*LL*, *UL*\] (headed, e.g.,
   "95% CI"), and, for `glm`, `polr`, and `clm` models, `"Exp_CI"` to
   show confidence intervals of exponentiated coefficients (headed, e.g.,
-  "95% CI for *OR*"). Confidence intervals are not shown by default.
+  "95% CI for *OR*"). Confidence intervals are not shown by default,
+  except for Firth logistic regressions (`logistf`).
 
 - starred:
 
@@ -1265,6 +1282,7 @@ of model are:
 | `lmrob` | robust *R*^2^ and its change | robust Wald \\\chi^2\\ |  |
 | `glmrob` |  | robust Wald \\\chi^2\\ |  |
 | WeightIt models (e.g., `lm_weightit`) |  | Wald \\\chi^2\\ of the added terms, for models with the same weights |  |
+| Firth logistic regressions (`logistf`) | Tjur's *R*^2^ | penalized likelihood ratio \\\chi^2\\ |  |
 | `lm_robust` | *R*^2^ and \\\Delta R^2\\ | robust Wald *F* of the added coefficients |  |
 | `rlm` | robust residual scale | none |  |
 | `rq` | *R*^1^ | Wald *F* of the added coefficients ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html)) | *AIC* |
@@ -1561,6 +1579,36 @@ equal across groups (`group.equal`), and any exceptions
 (`group.partial`). Standardized estimates of equal parameters can still
 differ across groups, because standardization uses each group's
 variances.
+
+Logistic regressions fit with Firth's penalized likelihood
+([`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html)),
+which gives finite estimates when an outcome is rare or a predictor
+separates the outcomes perfectly, show the tests and confidence
+intervals of the model. By default, they are penalized likelihood ratio
+\\\chi^2\\ tests with 1 degree of freedom and profile likelihood
+intervals (Heinze & Schemper, 2002), so neither follows from the
+coefficient and its standard error, as
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+says. Models fit with `pl = FALSE` have Wald tests and intervals. The
+confidence interval of the odds ratio is shown by default, because odds
+ratios from such data are often imprecise; with `exponentiate = FALSE`,
+it is the interval of the coefficient. Its level is set when the model
+is fit (`alpha`). `vcov` and standardized coefficients give an error. In
+lists, the added terms are tested with penalized likelihood ratio tests,
+with the penalty of the larger model. (apa7 does not use logistf's
+[`anova()`](https://rdrr.io/r/stats/anova.html), which in version 1.26.1
+gives wrong results when the outcome is a factor or an interaction is
+added.) Models from
+[`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html) and
+[`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html), which
+correct predicted probabilities, are not supported. Loading logistf
+(1.26.1) also loads formula.tools, which makes some functions of other
+packages fail or change their results (e.g.,
+[`oneway.test()`](https://rdrr.io/r/stats/oneway.test.html),
+[`afex::mixed()`](https://rdrr.io/pkg/afex/man/mixed.html), and ratios
+from
+[`marginaleffects::hypotheses()`](https://rdrr.io/pkg/marginaleffects/man/hypotheses.html)),
+so run those in another R session.
 
 For causal mediation analyses fit with
 [`mediation::mediate()`](https://rdrr.io/pkg/mediation/man/mediate.html),
@@ -2079,6 +2127,14 @@ IV regression. In D. W. K. Andrews & J. H. Stock (Eds.), *Identification
 and inference for econometric models* (pp. 80–108). Cambridge University
 Press.
 [doi:10.1017/CBO9780511614491.006](https://doi.org/10.1017/CBO9780511614491.006)
+
+Firth, D. (1993). Bias reduction of maximum likelihood estimates.
+*Biometrika, 80*(1), 27–38.
+[doi:10.1093/biomet/80.1.27](https://doi.org/10.1093/biomet/80.1.27)
+
+Heinze, G., & Schemper, M. (2002). A solution to the problem of
+separation in logistic regression. *Statistics in Medicine, 21*(16),
+2409–2419. [doi:10.1002/sim.1047](https://doi.org/10.1002/sim.1047)
 
 Imai, K., Keele, L., & Tingley, D. (2010). A general approach to causal
 mediation analysis. *Psychological Methods, 15*(4), 309–334.

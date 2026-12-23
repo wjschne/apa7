@@ -460,6 +460,24 @@
 
 ### New models
 
+- Firth logistic regressions
+  ([`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html)),
+  for rare outcomes and predictors that separate the outcomes perfectly:
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  alone and in lists,
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  (Tjur’s *R*²),
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+  and
+  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md).
+  Tables show the model’s own tests and confidence intervals (by
+  default, penalized likelihood ratio tests and profile likelihood
+  intervals), with the interval of the odds ratio, and notes say that
+  they are not based on the standard errors. Lists have penalized
+  likelihood ratio tests of the added terms, computed by apa7 because
+  [`anova()`](https://rdrr.io/r/stats/anova.html) in logistf 1.26.1 is
+  wrong for factor outcomes and added interactions.
+
 - Models weighted for covariate balance (e.g., with propensity scores)
   by WeightIt:
   [`WeightIt::lm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html),
