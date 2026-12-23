@@ -400,9 +400,10 @@ multivariate reweighting method to produce balanced samples in
 observational studies. *Political Analysis*, *20*(1), 25–46.
 <https://doi.org/10.1093/pan/mpr025>
 
-Ho, D. E., Imai, K., King, G., & Stuart, E. A. (2011). MatchIt :
-Nonparametric preprocessing for parametric causal Inference. *Journal of
-Statistical Software*, *42*(8). <https://doi.org/10.18637/jss.v042.i08>
+Ho, D. E., Imai, K., King, G., & Stuart, E. A. (2011). MatchIt:
+Nonparametric preprocessing for parametric causal inference. *Journal of
+Statistical Software*, *42*(8), 1–28.
+<https://doi.org/10.18637/jss.v042.i08>
 
 Rosenbaum, P. R., & Rubin, D. B. (1983). The central role of the
 propensity score in observational studies for causal effects.

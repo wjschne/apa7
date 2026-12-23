@@ -28,6 +28,7 @@ apa_text(x, row = NULL, statistics = NULL)
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md),
+  [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md),
   or [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
 
 - row:
@@ -238,6 +239,12 @@ In an
 table of several kinds of tests, a variable with more than one test is
 named after its test, either as in the `test` argument (e.g.,
 `c("chisq", "cyl")`) or as shown in the table.
+
+In
+[`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md)
+tables, a rated variable is named as in `ratings` or in the table. Its
+results are \\\kappa\\ (`"kappa"`) or the ICC (`"ICC"`) and `"CI"`, and
+`"Agreement"` is the percentage of agreement.
 
 The values are stored when the table is made. Filtering rows or removing
 columns does not change them, and neither do edits of the table's cells.

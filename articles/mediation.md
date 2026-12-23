@@ -270,5 +270,6 @@ mediation analysis. *Psychological Methods*, *15*(4), 309–334.
 <https://doi.org/10.1037/a0020761>
 
 Tingley, D., Yamamoto, T., Hirose, K., Keele, L., & Imai, K. (2014).
-Mediation: R Package for Causal Mediation Analysis. *Journal of
-Statistical Software*, *59*(5). <https://doi.org/10.18637/jss.v059.i05>
+mediation: R package for causal mediation analysis. *Journal of
+Statistical Software*, *59*(5), 1–38.
+<https://doi.org/10.18637/jss.v059.i05>

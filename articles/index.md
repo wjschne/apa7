@@ -2,6 +2,8 @@
 
 ### All vignettes
 
+- [Agreement Between Raters: Kappa and Intraclass
+  Correlations](https://wjschne.github.io/apa7/articles/agreement.md):
 - [Analysis of Variance
   Tables](https://wjschne.github.io/apa7/articles/anova.md):
 - [Getting Started with

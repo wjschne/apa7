@@ -25,7 +25,8 @@ rounding, so the text and the table agree."></head><body>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/anova.html">Analysis of Variance Tables</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/agreement.html">Agreement Between Raters: Kappa and Intraclass Correlations</a></li>
+    <li><a class="dropdown-item" href="../articles/anova.html">Analysis of Variance Tables</a></li>
     <li><a class="dropdown-item" href="../articles/chisquare.html">Contingency Tables</a></li>
     <li><a class="dropdown-item" href="../articles/correlations.html">Correlations</a></li>
     <li><a class="dropdown-item" href="../articles/descriptives.html">Descriptive Statistics Tables</a></li>
@@ -82,7 +83,7 @@ rounding, so the text and the table agree.</p>
 <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code> from linear, generalized linear, mixed,
 and other regression models and meta-analyses (see Details for the
 functions), or by <code><a href="apa_anova.html">apa_anova()</a></code>, <code><a href="apa_htest.html">apa_htest()</a></code>, <code><a href="apa_means.html">apa_means()</a></code>,
-<code><a href="apa_means.html">apa_contrasts()</a></code>, <code><a href="apa_means.html">apa_slopes()</a></code>, <code><a href="apa_pairwise.html">apa_pairwise()</a></code>, or <code><a href="apa_cor.html">apa_cor()</a></code></p></dd>
+<code><a href="apa_means.html">apa_contrasts()</a></code>, <code><a href="apa_means.html">apa_slopes()</a></code>, <code><a href="apa_pairwise.html">apa_pairwise()</a></code>, <code><a href="apa_agreement.html">apa_agreement()</a></code>, or <code><a href="apa_cor.html">apa_cor()</a></code></p></dd>
 
 
 <dt id="arg-row">row<a class="anchor" aria-label="anchor" href="#arg-row"></a></dt>
@@ -209,6 +210,9 @@ them.</p>
 <p>In an <code><a href="apa_htest.html">apa_htest()</a></code> table of several kinds of tests, a variable with more
 than one test is named after its test, either as in the <code>test</code> argument
 (e.g., <code>c("chisq", "cyl")</code>) or as shown in the table.</p>
+<p>In <code><a href="apa_agreement.html">apa_agreement()</a></code> tables, a rated variable is named as in <code>ratings</code> or in
+the table. Its results are \(\kappa\) (<code>"kappa"</code>) or the ICC
+(<code>"ICC"</code>) and <code>"CI"</code>, and <code>"Agreement"</code> is the percentage of agreement.</p>
 <p>The values are stored when the table is made. Filtering rows or removing
 columns does not change them, and neither do edits of the table's cells.
 Tables of other models and tables with added rows are not supported and give

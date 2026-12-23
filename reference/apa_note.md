@@ -32,6 +32,7 @@ apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
   [`apa_n_factors()`](https://wjschne.github.io/apa7/reference/apa_n_factors.md),
   [`apa_clusters()`](https://wjschne.github.io/apa7/reference/apa_clusters.md),
   [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md),
+  [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md),
   [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md),
   [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md),
   [`apa_publication_bias()`](https://wjschne.github.io/apa7/reference/apa_publication_bias.md),
@@ -126,6 +127,12 @@ For
 tables, the note names terms with generalized *VIF*s, explains the
 *VIF*s of interaction terms, defines tolerance, and says which *VIF*s
 are bolded.
+
+For
+[`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md)
+tables, the note says which kinds of \\\kappa\\ and ICC the table has,
+how agreement and the confidence intervals were computed, and the
+numbers of raters and cases.
 
 For
 [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md)

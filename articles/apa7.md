@@ -158,6 +158,7 @@ Each family of tables has an article with examples and options.
 | Correlation matrices | `apa_cor` | [Correlations](https://wjschne.github.io/apa7/articles/correlations.html) |
 | Contingency tables | `apa_chisq` | [Contingency tables](https://wjschne.github.io/apa7/articles/chisquare.html) |
 | Reliability and item analysis | `apa_reliability` | [Reliability](https://wjschne.github.io/apa7/articles/reliability.html) |
+| Agreement between raters (kappa, intraclass correlations) | `apa_agreement` | [Agreement between raters](https://wjschne.github.io/apa7/articles/agreement.html) |
 | Factor analysis and cluster analysis | `apa_loadings`, `apa_factor_cor`, `apa_n_factors`, `apa_clusters` | [Factor analysis](https://wjschne.github.io/apa7/articles/factor-analysis.html) |
 | Structural equation models (lavaan) | `apa_parameters`, `apa_performance`, `apa_loadings` | [Structural equation models](https://wjschne.github.io/apa7/articles/lavaan.html) |
 | Mediation (mediation, lavaan) | `apa_parameters` | [Mediation](https://wjschne.github.io/apa7/articles/mediation.html) |

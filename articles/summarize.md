@@ -745,6 +745,7 @@ column_formats()@get_tibble |>
 | Hedges_g | Hedges' \*g\* | Hedges' \$g\$ |
 | Hotelling_Lawley | \*T\* | \$T\$ |
 | ICC | ICC | ICC |
+| kappa | &kappa; | \$\kappa\$ |
 | Kendalls_W | Kendall's \*W\* | Kendall's \$W\$ |
 | KS | \*KS\* | \$KS\$ |
 | LOOIC | LOOIC | LOOIC |

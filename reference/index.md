@@ -42,6 +42,8 @@ Convert objects to flextables
   : Subgroup analysis table for a meta-analysis
 - [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
   : Reliability and item analysis table
+- [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md)
+  : Table of agreement between raters
 - [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)
   : Collinearity diagnostics table
 - [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md)

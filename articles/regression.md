@@ -1775,7 +1775,7 @@ apa_parameters(fit_fe, labels = labels_star) |>
 | Class type–Small | 6.54 | 1.69 | 3.86 | \<.001 |
 | Class type–Regular+aide | 0.79 | 1.42 | 0.56 |  .58  |
 | Teacher experience (years) | 0.32 | 0.14 | 2.31 |  .02  |
-| Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[et](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[al.,](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[2026](#ref-bergeFastUserfriendlyEconometrics2026)). Standard errors are clustered by school (79 clusters). N = 5,769. |  |  |  |  |
+| Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[et](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[al.,](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[2026](#ref-bergeFixestFastFeaturerich2026)). Standard errors are clustered by school (79 clusters). N = 5,769. |  |  |  |  |
 
 Table 44
 
@@ -1825,7 +1825,7 @@ apa_parameters(
 |  | R2 |  .21     |  |  |  |  |
 |  | R2within |  .01     |  |  |  |  |
 |  | F(1, 78) | 5.31\*   |  |  |  |  |
-| Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[et](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[al.,](#ref-bergeFastUserfriendlyEconometrics2026)[ ](#ref-bergeFastUserfriendlyEconometrics2026)[2026](#ref-bergeFastUserfriendlyEconometrics2026)). Standard errors are clustered by school (79 clusters). N = 5,769. R2within = variance within the fixed-effect groups explained by the predictors; F = Wald test of the change in fit from the previous model (for the first model, from a model with only the fixed effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
+| Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[et](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[al.,](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[2026](#ref-bergeFixestFastFeaturerich2026)). Standard errors are clustered by school (79 clusters). N = 5,769. R2within = variance within the fixed-effect groups explained by the predictors; F = Wald test of the change in fit from the previous model (for the first model, from a model with only the fixed effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
 Table 45
 
@@ -2219,8 +2219,8 @@ Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
 multiple imputation. *Biometrika*, *86*(4), 948–955.
 <https://doi.org/10.1093/biomet/86.4.948>
 
-Bergé, L., Butts, K., & McDermott, G. (2026). *Fast and user-friendly
-econometrics estimations: The R package fixest*.
+Bergé, L., Butts, K., & McDermott, G. (2026). *fixest: A fast and
+feature-rich framework for econometric estimations in R*.
 <https://doi.org/10.48550/arXiv.2601.21749>
 
 Card, D. (1995). Using geographic variation in college proximity to
@@ -2297,7 +2297,7 @@ Statistical Software*, *9*(8), 1–19.
 
 Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019).
 Indices of effect existence and significance in the Bayesian framework.
-*Frontiers in Psychology*, *10*.
+*Frontiers in Psychology*, *10*, Article 2767.
 <https://doi.org/10.3389/fpsyg.2019.02767>
 
 Pustejovsky, J. E., & Tipton, E. (2018). Small-sample methods for

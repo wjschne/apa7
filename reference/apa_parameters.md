@@ -2047,9 +2047,9 @@ effects models. *Journal of Business & Economic Statistics, 36*(4),
 672–683.
 [doi:10.1080/07350015.2016.1247004](https://doi.org/10.1080/07350015.2016.1247004)
 
-Bergé, L., Butts, K., & McDermott, G. (2026). *Fast and user-friendly
-econometrics estimations: The R package fixest* (arXiv:2601.21749).
-arXiv.
+Bergé, L., Butts, K., & McDermott, G. (2026). *fixest: A fast and
+feature-rich framework for econometric estimations in R*
+(arXiv:2601.21749). arXiv.
 [doi:10.48550/arXiv.2601.21749](https://doi.org/10.48550/arXiv.2601.21749)
 
 Halekoh, U., Højsgaard, S., & Yan, J. (2006). The R package geepack for

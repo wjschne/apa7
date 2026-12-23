@@ -347,6 +347,15 @@
 
 ### New table functions
 
+- [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md)
+  makes tables of agreement between raters: Cohen’s kappa (with weights
+  for ordered categories), Fleiss’ kappa for three or more raters, and
+  intraclass correlations, with confidence intervals. The note says
+  which kind was used, and
+  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
+  writes a result in a sentence. See the new article, *Agreement Between
+  Raters*.
+
 - [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md)
   shows how similar groups are on their covariates before and after
   weighting

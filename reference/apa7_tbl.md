@@ -16,6 +16,7 @@ The tibbles returned by
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
 [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md),
+[`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md),
 [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md),
 [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md),
 [`apa_n_factors()`](https://wjschne.github.io/apa7/reference/apa_n_factors.md),

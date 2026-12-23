@@ -236,6 +236,9 @@ With a single scale, there is no scale heading. Six items of modest
 discrimination give a low KR-20; longer tests are usually needed for
 dependable scores.
 
+To show how well raters agreed, see [*Agreement Between
+Raters*](https://wjschne.github.io/apa7/articles/agreement.md).
+
 ## Options
 
 - `omega = FALSE` leaves out *ω*_(total).
