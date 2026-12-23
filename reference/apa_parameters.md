@@ -883,9 +883,9 @@ apa_parameters(
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
   For example, `vcov = "HC3"` gives heteroskedasticity-consistent
   (robust) standard errors, and the test statistics, *p*-values, and
-  confidence intervals are based on them. In lists of `lm`, `glm`,
-  `ivreg`, `fixest`, and `plm` models, so are the tests of the change in
-  fit. `ci = .90` sets the confidence level.
+  confidence intervals are based on them. In lists of most models, so
+  are the tests of the change in fit (see Details). `ci = .90` sets the
+  confidence level.
 
 - labels:
 
@@ -1196,10 +1196,14 @@ of model are:
 | Generalized least squares (`gls`) |  | likelihood ratio \\\chi^2\\ (refit by ML) | *AIC* |
 | Bayesian models (`stanreg`, `brmsfit`) | Bayesian *R*^2^ | none | ELPD and LOOIC |
 
-With other standard errors (`vcov`), lists of `lm` and `glm` models have
-Wald tests (*F*, or \\\chi^2\\ with a fixed dispersion) instead of the
-tests above, from the same covariance matrix as the standard errors of
-the coefficients.
+With other standard errors (`vcov`), lists of models have Wald tests
+instead of the tests above, from the same covariance matrix as the
+standard errors of the coefficients: *F* for `lm`, `ivreg`, `fixest`,
+and `plm` models and for `glm` models with an estimated dispersion, and
+\\\chi^2\\ for other `glm` models and for ordinal, parametric survival,
+Tobit, `gls`, zero-inflated, and hurdle models. The tests of
+multivariate, `lmrob`, `glmrob`, and mixed models (except `clmm`) do not
+use `vcov`, as the note says.
 
 Lists of different kinds of models show the fit of each model, without
 changes in fit or tests, as the note says. Such models are not nested,

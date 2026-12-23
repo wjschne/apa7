@@ -44,11 +44,11 @@ apa_performance_comparison(
 
 - vcov, vcov_args:
 
-  for lists of `lm`, `glm`, `ivreg`, `fixest`, or `plm` models, the
-  standard errors of the tests, as in
+  the standard errors of the tests, as in
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-  (e.g., `vcov = "HC3"`). The tests are then Wald tests. If `NULL`
-  (default), the tests are those described in Details.
+  (e.g., `vcov = "HC3"`), whose Details list the models that can use
+  them. The tests are then Wald tests. If `NULL` (default), the tests
+  are those described in Details.
 
 ## Value
 
