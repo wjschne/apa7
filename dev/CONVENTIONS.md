@@ -290,7 +290,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   the added terms for survey-weighted models (`svyglm`, `svyolr`,
   `svycoxph`), Wald *F* of the added coefficients for `plm` (from the
   covariance matrix of `vcov`, with the number of clusters minus 1 as the
-  denominator *df* when standard errors are clustered), the pooled Wald *F* (`mice::D1()`) for `mira` models,
+  denominator *df* when standard errors are clustered), the pooled Wald *F* (`mice::D1()`; for one
+  coefficient, the square of its pooled *t* test, with its *df*) for `mira` models,
   likelihood ratio *&chi;*^2^ from models refit by ML for `gls` and for mixed
   models fit by REML (as each package's `anova()` does) and for
   meta-analyses (`rma`, `rma.mv`) with different moderators, the *F* of

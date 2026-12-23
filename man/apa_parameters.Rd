@@ -1239,7 +1239,11 @@ but its note cannot name the link of \code{glm} analyses, so exponentiated
 coefficients are added only with \code{exponentiate = TRUE}. Only \code{lm} and
 \code{glm} analyses are supported. Lists of \code{mira} objects are compared with
 pooled Wald \emph{F} tests of the terms each model adds to the previous one
-(\code{mice::D1()}; Li et al., 1991).
+(\code{mice::D1()}; Li et al., 1991). The test of one
+coefficient is the square of its \emph{t} test, with the same \emph{df} and \emph{p}.
+Tests of several coefficients are left out, with a warning, when there are
+too few imputations for them (when the number of coefficients times the
+number of imputations minus 1 is not more than 4).
 
 For multivariate linear models, fit with \code{\link[stats:lm]{stats::lm()}} and several outcomes
 (\code{lm(cbind(y1, y2) ~ x)}, class \code{mlm}), each outcome's coefficients are

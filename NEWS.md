@@ -6,6 +6,10 @@
 
 * Lists of pooled models after multiple imputation (`mice`) leave out a test whose degrees of freedom cannot be computed because there are too few imputations, with a warning. Before, the table showed *F*(1, NA).
 
+* Lists of pooled `lm()` and `glm()` models after multiple imputation (`mice`) test one added coefficient with its own pooled degrees of freedom, so that the test of the change agrees with the coefficient's *t* test (*F* = *t*^2^, with the same *p*). Before, the degrees of freedom came from a formula of `mice::D1()` that is not valid for few imputations: with mice's default of 5, the denominator *df* was always 4, whatever the data (e.g., *F*(1, 4) = 7.46, *p* = .052, for a coefficient with *t*(9.43) = 2.73, *p* = .022). With many imputations, the *df* change slightly. Tests of several coefficients are those of `mice::D1()`, as before, but are left out, with a warning, when there are too few imputations for its formula.
+
+* Notes of pooled models made with `mice::as.mira()` no longer say that mice imputed the missing values, because another package may have done so.
+
 * `apa_performance()` labels the test of the moderators of a meta-regression *F*~M~, with both degrees of freedom, when the coefficients have *t* tests (e.g., `metafor::rma(test = "knha")`). Before, the *F* statistic was labeled *Q*~M~, which is a chi-squared test. The values are the same.
 
 * `apa_parameters()` of additive models (`gam`, `bam`) can show confidence intervals of the parametric terms (`"CI"` in `predictor_parameters`).

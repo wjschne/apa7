@@ -104,13 +104,17 @@ test_that("pooled models are compared with pooled Wald tests (D1)", {
   cp <- apa_performance_comparison(f0, f1)
   expect_equal(colnames(cp), c("Model", "*R*^2^", "&Delta;*R*^2^", "*F*", "*df*", "*p*"))
   expect_equal(mice_num(cp[["*F*"]][2]), round(unname(d1[1, 1]), 2))
-  expect_match(cp[["*df*"]][2], "(1, 4)", fixed = TRUE)
+  # The test of one term is the square of its t test
+  s <- summary(mice::pool(f1))[4, ]
+  expect_equal(unname(d1[1, 1]), s$statistic^2)
+  expect_match(cp[["*df*"]][2], sprintf("(1, %.2f)", s$df), fixed = TRUE)
+  expect_equal(cp[["*p*"]][2], apa_p(s$p.value), ignore_attr = TRUE)
 
   # Lists in rows: model 1 is tested against a model with only a constant
   tbl <- apa_parameters(list(f0, f1))
   labels <- tbl[[2]]
   expect_true(any(grepl("^\\*F\\*\\(2, 12\\.29\\)$", labels)))
-  expect_true("*F*(1, 4)" %in% labels)
+  expect_true(sprintf("*F*(1, %.2f)", s$df) %in% labels)
   note <- plain_note(apa_note(tbl))
   expect_match(note, "*F* = pooled Wald test (Li et al., 1991) of the change in fit", fixed = TRUE)
   expect_match(note, "pooled across imputed data sets (Harel, 2009)", fixed = TRUE)
@@ -121,7 +125,8 @@ test_that("pooled models are compared with pooled Wald tests (D1)", {
   cp_glm <- apa_performance_comparison(g0, g1)
   expect_equal(colnames(cp_glm), c("Model", "*F*", "*df*", "*p*"))
   tbl_glm <- apa_parameters(list(g0, g1))
-  expect_true("*F*(1, 4)" %in% tbl_glm[[2]])
+  s_glm <- summary(mice::pool(g1))[3, ]
+  expect_true(paste0("*F*(1, ", formatC(s_glm$df, format = "f", digits = 2), ")") %in% tbl_glm[[2]])
   expect_false(any(grepl("R*^2^", tbl_glm[[2]], fixed = TRUE)))
 })
 
@@ -131,7 +136,6 @@ test_that("terms with spaces are kept (parameters drops them from pooled models)
   skip_if_not_installed("mitml")
   d <- mice::nhanes2
   names(d)[names(d) == "bmi"] <- "body mass"
-  # (With 3 imputations, the test of one term would be left out)
   imp <- mice::mice(d, m = 5, seed = 1, printFlag = FALSE)
   fit <- with(imp, lm(chl ~ age + `body mass`))
   tbl <- apa_parameters(fit)
@@ -156,11 +160,42 @@ test_that("pooled tests without degrees of freedom are left out with a warning",
   )
   expect_length(warnings, 1)
   expect_match(warnings, "3 imputations")
+  # The first model's one term has a test, and the two added terms have none
   tests <- grep("F\\*\\(", tbl[[2]], value = TRUE)
-  expect_equal(tests, "*F*(2, 4)")
+  expect_equal(tests, sprintf("*F*(1, %.2f)", summary(mice::pool(fits[[1]]))$df[2]))
   expect_no_match(tbl[[2]], "NA|NaN")
 
-  added <- list(with(imputed, lm(chl ~ age)), with(imputed, lm(chl ~ age + bmi)))
-  expect_warning(comparison <- apa_performance_comparison(added), "left out")
+  expect_warning(comparison <- apa_performance_comparison(fits), "left out")
   expect_no_match(unlist(comparison), "NA|NaN")
+})
+
+test_that("the pooled test of one added term agrees with its t test", {
+  skip_on_cran()
+  skip_if_not_installed("mice")
+  skip_if_not_installed("mitml")
+  for (m in c(3, 5, 20)) {
+    imputed <- mice::mice(mice::nhanes2, m = m, seed = 1, printFlag = FALSE)
+    small <- with(imputed, lm(chl ~ age))
+    large <- with(imputed, lm(chl ~ age + bmi))
+    s <- summary(mice::pool(large))[4, ]
+    w <- mice_d1(large, small)
+    expect_equal(c(w$F, w$df_diff, w$df, w$p), c(s$statistic^2, 1, s$df, s$p.value))
+  }
+  # Several terms are tested by mice::D1()
+  constant <- with(imputed, lm(chl ~ 1))
+  w <- mice_d1(small, constant)
+  expect_equal(
+    c(w$F, w$df_diff, w$df, w$p),
+    unname(mice::D1(small, constant)$result[1, 1:4])
+  )
+})
+
+test_that("notes do not say that mice imputed the data of as.mira() objects", {
+  skip_if_not_installed("mice")
+  imp <- mice_imputations()
+  fit <- with(imp, lm(chl ~ bmi))
+  expect_match(apa_note(apa_parameters(fit)), "Missing values were imputed with mice")
+  note <- apa_note(apa_parameters(mice::as.mira(fit$analyses)))
+  expect_no_match(note, "imputed with mice")
+  expect_match(plain_note(note), "Estimates were pooled across 5 imputed data sets", fixed = TRUE)
 })

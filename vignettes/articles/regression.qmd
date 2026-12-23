@@ -721,7 +721,7 @@ apa_parameters(fit_mice, labels = labels_nhanes) |>
 
 Each coefficient has its own degrees of freedom, which depend on how much the imputed data sets disagree about it and are adjusted for small samples [@barnardSmallsampleDegreesFreedom1999], so they have their own column. To show how much of each coefficient's uncertainty is due to the missing data, add `"FMI"` (the fraction of missing information) to `predictor_parameters`. Logistic regressions (`with(imp, glm(..., family = binomial))`) show odds ratios, as without imputation. A pooled object from `mice::pool()` gives the same table, except that it does not store the link function, so odds ratios are shown only with `exponentiate = TRUE`.
 
-`apa_performance` gives *R*^2^ and adjusted *R*^2^ pooled across the imputed data sets [@harelEstimationR2Adjusted2009]. Lists of models are compared with pooled Wald *F* tests of the terms each model adds [@liLargesampleSignificanceLevels1991], from `mice::D1()`:
+`apa_performance` gives *R*^2^ and adjusted *R*^2^ pooled across the imputed data sets [@harelEstimationR2Adjusted2009]. Lists of models are compared with pooled Wald *F* tests of the terms each model adds [@liLargesampleSignificanceLevels1991]. The test of one coefficient is the square of its *t* test, with the same degrees of freedom, and tests of several are those of `mice::D1()`:
 
 ```{r}
 #| label: tbl-mice-list

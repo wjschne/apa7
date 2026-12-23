@@ -17,7 +17,11 @@
 #' coefficients are added only with `exponentiate = TRUE`. Only `lm` and
 #' `glm` analyses are supported. Lists of `mira` objects are compared with
 #' pooled Wald *F* tests of the terms each model adds to the previous one
-#' (`mice::D1()`; Li et al., 1991).
+#' (`mice::D1()`; Li et al., 1991). The test of one
+#' coefficient is the square of its *t* test, with the same *df* and *p*.
+#' Tests of several coefficients are left out, with a warning, when there are
+#' too few imputations for them (when the number of coefficients times the
+#' number of imputations minus 1 is not more than 4).
 #' @references
 #' Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
 #' multiple imputation. *Biometrika, 86*(4), 948--955.
@@ -85,7 +89,7 @@ apa_parameters.mira <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     exponentiate = exponentiate,
-    model_sentences = mice_note_sentences(pooled, first = first, imputed = !is.null(fit$call1)),
+    model_sentences = mice_note_sentences(pooled, first = first, imputed = imputed_with_mice(fit)),
     ci = ci
   )
 }
@@ -315,6 +319,16 @@ mice_performance <- function(fit) {
   tibble::tibble(R2 = r2(FALSE), R2_adjusted = r2(TRUE))
 }
 
+#' Were the data of a mira object imputed with mice?
+#'
+#' `mice::as.mira()` makes these objects from any list of models, whose data
+#' may have been imputed by another package.
+#' @keywords internal
+#' @noRd
+imputed_with_mice <- function(fit) {
+  !is.null(fit$call1) && !identical(as.list(fit$call1)[[1]], quote(mira))
+}
+
 #' Define pooled R2 in the note (unless a definition was given)
 #' @keywords internal
 #' @noRd
@@ -351,14 +365,25 @@ mice_wald_tests <- function(models) {
 
 #' A pooled Wald F test of a model against a smaller one nested in it
 #'
-#' With few imputations, `mice::D1()` cannot compute the denominator degrees
-#' of freedom of a test of one term, so there is no *p*. The result is then
-#' missing, with `NaN` as its `df` (see `warn_few_imputations()`).
+#' The formula of `mice::D1()` for the denominator degrees of freedom needs
+#' more than 4 for the number of added terms times the number of imputations
+#' minus 1. With fewer (always the case for one term and the default of 5
+#' imputations), it gives 4, or less, or `NaN`, whatever the data. The test
+#' of one term is therefore the square of its pooled *t* test, with the same
+#' degrees of freedom and *p*. The test of several terms is then missing, with
+#' `NaN` as its `df` (see `warn_few_imputations()`).
 #' @keywords internal
 #' @noRd
 mice_d1 <- function(fit1, fit0) {
   test <- mice::D1(fit1, fit0)$result
-  if (is.nan(test[1, 3])) {
+  terms <- \(fit) names(stats::coef(fit$analyses[[1]]))
+  added <- setdiff(terms(fit1), terms(fit0))
+  if (test[1, 2] == 1 && length(added) == 1 && all(terms(fit0) %in% terms(fit1))) {
+    pooled <- summary(mice::pool(fit1))
+    pooled <- pooled[as.character(pooled$term) == added, ]
+    return(tibble::tibble(F = pooled$statistic^2, df_diff = 1, df = pooled$df, p = pooled$p.value))
+  }
+  if (is.nan(test[1, 3]) || test[1, 2] * (length(fit1$analyses) - 1) <= 4) {
     return(tibble::tibble(F = NA_real_, df_diff = NA_real_, df = NaN, p = NA_real_))
   }
   tibble::tibble(
