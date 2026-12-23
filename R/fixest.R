@@ -116,7 +116,8 @@ apa_parameters.fixest <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(model_sentences = fixest_note_sentences(fit, list(...)$vcov))
+    note = list(model_sentences = fixest_note_sentences(fit, list(...)$vcov)),
+    text = list(kind = "coefficients", names = sub("^fit_", "", raw))
   )
 }
 
@@ -231,7 +232,9 @@ apa_performance.fixest <- function(
       c("R2", "AIC", "BIC")
     }
   }
-  format_performance(fixest_performance(fit), metrics, column_formats)
+  d <- fixest_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Fit statistics and Wald tests of fixed-effects models ----

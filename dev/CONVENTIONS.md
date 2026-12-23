@@ -198,9 +198,11 @@ effect size afterward, it updates the record (`n_rows`,
 `text_effect_size()`). Tables made in other ways build the record
 themselves (`fit_text()`, `comparison_text()`, `correlation_text()`).
 Tables with rows that are not results (random effects) make the record from
-the results alone (`fixed_effects_text()`). Classes whose fit and tests were
-checked are listed in `text_family()`, and tests are reported only for lists
-of one family. Tables that combine others (lists of models, several kinds of tests) keep
+the results alone (`fixed_effects_text()`; GEE working correlations). Classes
+whose fit and tests were checked are listed in `has_fit_text()`, and tests are
+reported only for lists of models of one kind (`are_comparable()`). The tests
+of a list are those of its test rows (`list_tests_text()`), which may use other
+standard errors than `apa_performance_comparison()`. Tables that combine others (lists of models, several kinds of tests) keep
 each part's record (`text_parts()`), and `row` names the part first.
 Without a record, `apa_text()` gives an error, so a
 table is not supported until its text has been checked with a test. Values

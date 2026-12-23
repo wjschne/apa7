@@ -198,6 +198,43 @@ In a table of several models, the model comes first (e.g., `c("Model 2", "fullti
 
 The text of `apa_performance` is a pseudo-*R*^2^ and the likelihood ratio test of the whole model. Robust regressions (`MASS::rlm`, `robustbase::lmrob`, and `robustbase::glmrob`) work in the same way, with robust Wald tests where they have them.
 
+# Survey, Panel, and Count Models
+
+Models from the survey, geepack, gee, plm, fixest, ivreg, estimatr, and pscl packages are reported with the tests of their tables. For example, survey-weighted models have design-based tests:
+
+```{r}
+#| label: survey
+data(api, package = "survey")
+design <- survey::svydesign(id = ~dnum, weights = ~pw, data = apiclus1, fpc = ~fpc)
+fit_survey <- survey::svyglm(api00 ~ ell + meals, design = design)
+tbl_survey <- apa_parameters(fit_survey)
+```
+
+> Schools with more students eligible for subsidized meals had lower scores, `r apa_text(tbl_survey, "meals")`. The model explained most of the variance in scores, `r apa_text(apa_performance(fit_survey))`.
+
+Zero-inflated and hurdle models have two parts, so `row` gives the part and then the variable:
+
+```{r}
+#| label: tbl-hurdle
+#| tbl-cap: "Hurdle Model of Articles Published by Doctoral Students"
+data(bioChemists, package = "pscl")
+tbl_articles <- pscl::hurdle(art ~ fem + ment, data = bioChemists) |>
+  apa_parameters(labels = c(fem = "Gender", ment = "Mentor's articles"))
+tbl_articles
+```
+
+> Students whose mentors published more were more likely to publish at all, `r apa_text(tbl_articles, c("zero", "ment"))`, and those who published had more articles, `r apa_text(tbl_articles, c("count", "ment"), c("Exp_Coefficient", "z", "p"))`.
+
+For an instrumental-variable model, the text of `apa_performance` is a test of the instruments:
+
+```{r}
+#| label: instruments
+tbl_instruments <- ivreg::ivreg(mpg ~ wt | disp, data = mtcars) |>
+  apa_performance()
+```
+
+> Displacement was a strong instrument for weight, `r apa_text(tbl_instruments, "Weak_instruments")`.
+
 # Correlations
 
 For `apa_cor`, `row` names two variables, in either order:
@@ -244,4 +281,4 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 | `apa_text(tbl_tests, c("cor", "mpg"))` | `r apa_text(tbl_tests, c("cor", "mpg"))` |
 | `apa_text(tbl_tests, "hp")` | `r apa_text(tbl_tests, "hp")` |
 
-`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and `apa_slopes`. Tables of other models (e.g., survey-weighted and additive models) are not yet supported and give an error.
+`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and `apa_slopes`. Tables of other models (e.g., additive models and meta-regressions) are not yet supported and give an error.

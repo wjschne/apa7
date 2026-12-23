@@ -349,12 +349,8 @@ test_that("apa_text() names the tables it supports", {
 test_that("apa_text() does not read models that share code with supported ones", {
   skip_on_cran()
   skip_if_not_installed("AER")
-  skip_if_not_installed("survey")
   tobit <- AER::tobit(carb ~ wt, left = 1, data = cars)
   expect_error(apa_text(apa_parameters(tobit), "wt"), "not a table")
-  design <- survey::svydesign(~1, weights = ~1, data = survival::lung)
-  cox <- survey::svycoxph(survival::Surv(time, status) ~ age, design = design)
-  expect_error(apa_text(apa_parameters(cox), "age"), "not a table")
 })
 
 steps <- list(
@@ -768,4 +764,246 @@ test_that("apa_text() does not report tests of models of different kinds", {
   expect_error(apa_text(tbl, "Model 2"), "no fit statistics")
   # Their coefficients are available
   expect_identical(said(tbl, c("Model 1", "age")), said(apa_parameters(cox), "age"))
+})
+
+# Survey, GEE, panel, instrumental-variable, and two-part count models ----
+
+# "F(df1, df2) = value"
+f_text <- function(f, df1, df2) {
+  sprintf("*F*(%d, %d) = %.2f", as.integer(df1), as.integer(df2), f)
+}
+
+test_that("apa_text() reports survey-weighted models", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  api <- new.env()
+  utils::data("api", package = "survey", envir = api)
+  schools <- api$apiclus1
+  schools$level <- factor(schools$stype, ordered = TRUE)
+  design <- survey::svydesign(id = ~dnum, weights = ~pw, data = schools, fpc = ~fpc)
+
+  m1 <- survey::svyglm(api00 ~ ell, design = design)
+  m2 <- survey::svyglm(api00 ~ ell + meals, design = design)
+  b <- summary(m2)$coefficients["meals", ]
+  expect_identical(
+    hyphens(said(apa_parameters(m2), "meals", c("Coefficient", "t"))),
+    b_test(b[1], b[3], "*t*(12)")
+  )
+  tbl <- apa_parameters(list(m1, m2))
+  whole <- survey::regTermTest(m1, ~ell, method = "Wald")
+  added <- survey::regTermTest(m2, ~meals, method = "Wald")
+  expect_identical(said(tbl, "Model 1", "F"), f_text(whole$Ftest, whole$df, whole$ddf))
+  expect_identical(said(tbl, "Model 2", "F"), f_text(added$Ftest, added$df, added$ddf))
+  expect_match(said(tbl, "Model 2"), "^&Delta;")
+  expect_identical(said(tbl, "Model 2"), said(apa_performance_comparison(m1, m2)))
+  expect_identical(said(tbl, "Model 1"), said(apa_performance(m1)))
+
+  ordinal <- survey::svyolr(level ~ ell + meals, design = design)
+  b <- summary(ordinal)$coefficients
+  tbl <- apa_parameters(ordinal)
+  expect_identical(
+    hyphens(said(tbl, "ell", c("Coefficient", "t"))),
+    b_test(b["ell", 1], b["ell", 3], "*t*(12)")
+  )
+  # The rows are reordered in the table: the thresholds come last
+  expect_match(said(tbl, "E|H"), sprintf("*B* = %.2f, 95%% CI [", b["E|H", 1]), fixed = TRUE)
+  expect_match(said(apa_performance(ordinal)), "^[*]R[*]\\^2\\^~McFadden~ = [.]04, [*]F[*]\\(2, 12\\)")
+
+  lung_design <- survey::svydesign(~1, weights = ~1, data = lung)
+  cox <- survey::svycoxph(survival::Surv(time, status) ~ age + sex, design = lung_design)
+  b <- summary(cox)$coefficients["sexf", ]
+  expect_identical(
+    hyphens(said(apa_parameters(cox), "sexf", c("Coefficient", "z"))),
+    b_test(b[["coef"]], b[["z"]])
+  )
+  # These models have no R2
+  expect_match(said(apa_performance(cox)), "^[*]F[*]\\(2, ")
+  expect_match(said(apa_performance(cox), statistics = "Concordance"), "^[*]C[*] = [.]60")
+})
+
+test_that("apa_text() reports generalized estimating equations", {
+  skip_on_cran()
+  skip_if_not_installed("geepack")
+  pigs <- new.env()
+  utils::data("dietox", package = "geepack", envir = pigs)
+  d <- pigs$dietox
+  d$Cu <- factor(d$Cu)
+  g1 <- geepack::geeglm(Weight ~ Time, id = Pig, data = d, corstr = "ar1")
+  g2 <- geepack::geeglm(Weight ~ Time + Cu, id = Pig, data = d, corstr = "ar1")
+  tbl <- apa_parameters(g2)
+  b <- summary(g2)$coefficients["CuCu035", ]
+  expect_identical(
+    hyphens(said(tbl, "CuCu035", c("Coefficient", "z"))),
+    b_test(b[[1]], b[[1]] / b[[2]])
+  )
+  # The working correlation is in the table, but is not a coefficient
+  expect_true(any(grepl("alpha", tbl$Variable)))
+  expect_error(apa_text(tbl), "has 4 results")
+  steps <- apa_parameters(list(g1, g2))
+  a <- anova(g2, g1)
+  expect_identical(said(steps, "Model 2"), sprintf("*&chi;*^2^(%d) = %.2f, *p* = .66", a$Df, a$X2))
+  expect_identical(said(steps, "Model 1"), said(apa_performance(g1)))
+  expect_match(said(steps, "Model 2", "QIC"), "^[*]QIC[*] = 45,130[.]99")
+
+  skip_if_not_installed("gee")
+  invisible(utils::capture.output(suppressMessages({
+    e1 <- gee::gee(Weight ~ Time, id = Pig, data = d, corstr = "exchangeable")
+    e2 <- gee::gee(Weight ~ Time + Cu, id = Pig, data = d, corstr = "exchangeable")
+    robust <- apa_parameters(list(e1, e2))
+    naive <- apa_parameters(list(e1, e2), se = "naive")
+  })))
+  b <- summary(e2)$coefficients["CuCu035", ]
+  expect_identical(
+    hyphens(said(robust, c("Model 2", "CuCu035"), c("Coefficient", "z"))),
+    b_test(b[["Estimate"]], b[["Robust z"]])
+  )
+  # Tests are those of the rows of each table
+  for (tbl in list(robust, naive)) {
+    shown <- trimws(gsub("[\\^*]+$", "", tbl[["*B*"]][grepl("&chi;", tbl$Variable)]), whitespace = "[\\h\\v]")
+    for (i in 1:2) {
+      expect_match(said(tbl, paste("Model", i)), paste(" =", shown[i]), fixed = TRUE)
+    }
+  }
+  expect_false(said(robust, "Model 1") == said(naive, "Model 1"))
+})
+
+test_that("apa_text() reports panel models, with the standard errors of the table", {
+  skip_on_cran()
+  skip_if_not_installed("plm")
+  firms <- new.env()
+  utils::data("Grunfeld", package = "plm", envir = firms)
+  p1 <- plm::plm(inv ~ value, data = firms$Grunfeld, index = c("firm", "year"))
+  p2 <- plm::plm(inv ~ value + capital, data = firms$Grunfeld, index = c("firm", "year"))
+  b <- summary(p2)$coefficients["capital", ]
+  expect_identical(
+    said(apa_parameters(p2), "capital", c("Coefficient", "t")),
+    b_test(b[1], b[3], "*t*(188)")
+  )
+  f <- summary(p1)$fstatistic
+  tbl <- apa_parameters(list(p1, p2))
+  expect_identical(said(tbl, "Model 1", "F"), f_text(f$statistic, f$parameter[1], f$parameter[2]))
+  # One added coefficient: F is the square of its t
+  expect_identical(said(tbl, "Model 2", "F"), f_text(b[3]^2, 1, 188))
+  expect_match(said(tbl, "Model 1"), "^[*]R[*]\\^2\\^ = [.]85, [*]R[*]\\^2\\^~within~ = [.]37, [*]F[*]")
+
+  tbl <- apa_parameters(list(p1, p2), vcov = plm::vcovHC)
+  robust <- b[1] / sqrt(diag(plm::vcovHC(p2)))[["capital"]]
+  expect_identical(said(tbl, "Model 2", "F"), f_text(robust^2, 1, 9))
+  expect_match(said(tbl, "Model 1", "F"), "^[*]F[*]\\(1, 9\\)")
+})
+
+test_that("apa_text() reports fixed-effects models", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  f1 <- fixest::feols(mpg ~ wt | cyl, data = mtcars)
+  f2 <- fixest::feols(mpg ~ wt + hp | cyl, data = mtcars)
+  b <- fixest::coeftable(f2)["hp", ]
+  tbl <- apa_parameters(list(f1, f2))
+  expect_identical(
+    hyphens(said(tbl, c("Model 2", "hp"), c("Coefficient", "t"))),
+    b_test(b[1], b[3], "*t*(27)")
+  )
+  w <- fixest::wald(f2, "hp", print = FALSE)
+  expect_identical(said(tbl, "Model 2"), sprintf("%s, *p* = .06", f_text(w$stat, w$df1, w$df2)))
+  expect_identical(said(tbl, "Model 1"), said(apa_performance(f1)))
+  expect_match(said(tbl, "Model 1"), "~within~ = ", fixed = TRUE)
+  pois <- fixest::fepois(carb ~ hp | cyl, data = mtcars)
+  expect_identical(
+    said(apa_parameters(pois), "hp", "Exp_Coefficient"),
+    sprintf("*IRR* = %.2f", exp(coef(pois)[["hp"]]))
+  )
+  expect_match(said(apa_performance(pois)), "^[*]R[*]\\^2\\^~McFadden~ = ")
+})
+
+test_that("apa_text() reports instrumental-variable models and tests of instruments", {
+  skip_on_cran()
+  skip_if_not_installed("ivreg")
+  i1 <- ivreg::ivreg(mpg ~ wt | disp, data = mtcars)
+  i2 <- ivreg::ivreg(mpg ~ wt + hp | disp + hp, data = mtcars)
+  b <- summary(i2)$coefficients["wt", ]
+  tbl <- apa_parameters(list(i1, i2))
+  expect_identical(
+    hyphens(said(tbl, c("Model 2", "wt"), c("Coefficient", "t"))),
+    b_test(b[1], b[3], "*t*(29)")
+  )
+  whole <- summary(i1)$waldtest
+  expect_identical(said(tbl, "Model 1"), sprintf("%s, *p* < .001", f_text(whole[1], whole[3], whole[4])))
+  expect_match(said(tbl, "Model 2"), "^[*]F[*]\\(1, 29\\) = 9[.]65")
+  expect_match(said(tbl, "Model 1", "Sigma"), " = 3.09", fixed = TRUE)
+  expect_identical(said(apa_parameters(list(i1)), "Model 1"), said(tbl, "Model 1"))
+
+  # The fit table tests the instruments
+  over <- ivreg::ivreg(mpg ~ wt | disp + hp, data = mtcars)
+  d <- summary(over, diagnostics = TRUE)$diagnostics
+  tests <- apa_performance(over)
+  weak <- sprintf("%s, *p* < .001", f_text(d[1, 3], d[1, 1], d[1, 2]))
+  for (row in list("Weak_instruments", "wt", c("Weak_instruments", "wt"), c("Weak instruments", "Wt"))) {
+    expect_identical(said(tests, row), weak)
+  }
+  expect_identical(said(tests, "Wu_Hausman", "F"), f_text(d[2, 3], d[2, 1], d[2, 2]))
+  expect_identical(said(tests, "Wu\u2013Hausman"), said(tests, "Wu_Hausman"))
+  expect_identical(said(tests, "Sargan"), sprintf("*&chi;*^2^(1) = %.2f, *p* = .007", d[3, 3]))
+  expect_error(apa_text(tests), "Weak instruments: Wt")
+  expect_identical(said(apa_performance(list(i1, over)), c("Model 2", "Sargan")), said(tests, "Sargan"))
+  # First-stage regressions are not supported
+  expect_error(apa_text(apa_parameters(over, stage = "first"), "disp"), "not a table")
+
+  skip_if_not_installed("fixest")
+  f1 <- fixest::feols(mpg ~ hp | wt ~ disp, data = mtcars)
+  f2 <- fixest::feols(mpg ~ hp + qsec | wt ~ disp, data = mtcars)
+  expect_identical(said(apa_parameters(f1), "wt"), said(apa_parameters(f1), "Wt"))
+  tbl <- apa_parameters(list(f1, f2))
+  # R2 is not valid for these models
+  expect_match(said(tbl, "Model 1"), "^[*]F[*]\\(2, 29\\)")
+  expect_error(apa_text(tbl, "Model 1", "R2"), "no statistic")
+})
+
+test_that("apa_text() reports linear models with robust standard errors", {
+  skip_on_cran()
+  skip_if_not_installed("estimatr")
+  r1 <- estimatr::lm_robust(mpg ~ wt, data = mtcars)
+  r2 <- estimatr::lm_robust(mpg ~ wt + hp, data = mtcars)
+  b <- summary(r2)$coefficients["hp", ]
+  tbl <- apa_parameters(list(r1, r2))
+  expect_identical(
+    hyphens(said(tbl, "hp", c("Coefficient", "t"))),
+    b_test(b[1], b[3], "*t*(29)")
+  )
+  expect_identical(said(tbl, "Model 1", "F"), f_text(r1$fstatistic[1], 1, 30))
+  expect_identical(said(tbl, "Model 2", "F"), f_text(b[3]^2, 1, 29))
+  expect_identical(said(tbl, "Model 1"), said(apa_performance(r1)))
+})
+
+test_that("apa_text() names coefficients of zero-inflated and hurdle models by part", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  articles <- new.env()
+  utils::data("bioChemists", package = "pscl", envir = articles)
+  d <- articles$bioChemists
+  for (fitter in c("zeroinfl", "hurdle")) {
+    model <- getExportedValue("pscl", fitter)
+    m0 <- do.call(model, list(art ~ 1, data = d))
+    m1 <- do.call(model, list(art ~ ment, data = d))
+    m2 <- do.call(model, list(art ~ fem + ment, data = d))
+    tbl <- apa_parameters(m2)
+    flat <- apa_parameters(m2, component_headings = FALSE)
+    shown <- c(count = "Count model", zero = if (fitter == "hurdle") "Zero hurdle model" else "Zero-inflation model")
+    for (part in c("count", "zero")) {
+      b <- summary(m2)$coefficients[[part]]["ment", ]
+      expected <- b_test(b[1], b[3])
+      stats <- c("Coefficient", "z")
+      expect_identical(hyphens(said(tbl, c(part, "ment"), stats)), expected)
+      expect_identical(hyphens(said(tbl, c(shown[[part]], "Ment"), stats)), expected)
+      expect_identical(hyphens(said(flat, c(part, "ment"), stats)), expected)
+      expect_identical(hyphens(said(flat, c(shown[[part]], "Ment"), stats)), expected)
+    }
+    expect_error(apa_text(tbl, "ment"), "names 2 results")
+    # (performance warns about a scoring rule that apa7 does not use)
+    steps <- suppressWarnings(apa_parameters(list(m1, m2)))
+    fit_table <- suppressWarnings(apa_performance(m2))
+    expect_identical(said(steps, c("Model 2", "zero", "ment")), said(tbl, c("zero", "ment")))
+    expect_identical(said(steps, "Model 1", "Chi2"), lr_text(m1, m0, 2))
+    expect_identical(said(steps, "Model 2", "Chi2"), lr_text(m2, m1, 2))
+    expect_identical(said(fit_table, statistics = "Chi2"), lr_text(m2, m0, 4))
+  }
 })

@@ -96,7 +96,8 @@ apa_parameters.ivreg <- function(
       iv_note_sentences(fit),
       describe_vcov(list(...)$vcov),
       model_n_sentence(fit)
-    ))
+    )),
+    text = list(kind = "coefficients")
   )
 }
 
@@ -397,7 +398,41 @@ iv_tests_table <- function(tests, metrics, column_formats = NULL, call = rlang::
   # The note record (RET-2); apa_note() writes the sentences
   attr(out, "apa_note") <- list(table = "iv_tests", tests = unique(tests$test))
   attr(out, "no_format_columns") <- colnames(out)
+  attr(out, "apa7_text") <- iv_tests_text(tests, names_shown, test_label, column_formats)
   as_apa7_tbl(labels_formatted(out))
+}
+
+#' Values of the tests of instruments, for `apa_text()`
+#'
+#' A test is named by its metric or label (e.g., `"Wu_Hausman"`), and a
+#' first-stage test also by its predictor.
+#' @param tests rows of `iv_tests()` that the table shows
+#' @param names_shown display names of the instrumented predictors
+#' @param test_label labels of the tests, named by metric
+#' @keywords internal
+#' @noRd
+iv_tests_text <- function(tests, names_shown, test_label, column_formats) {
+  label <- unname(test_label[tests$test])
+  named <- !is.na(names_shown)
+  is_f <- tests$test != "Sargan"
+  text_record(
+    tibble::tibble(
+      Parameter = ifelse(named, sub("^fit_", "", tests$term), label),
+      F = ifelse(is_f, tests$statistic, NA_real_),
+      Chi2 = ifelse(is_f, NA_real_, tests$statistic),
+      df = tests$df1,
+      df_error = ifelse(is_f, tests$df2, NA_real_),
+      p = tests$p
+    ),
+    column_formats,
+    list(
+      kind = "htest",
+      names = tests$test,
+      heading = ifelse(named, label, NA_character_),
+      heading_names = ifelse(named, tests$test, NA_character_)
+    ),
+    labels = ifelse(named, names_shown, label)
+  )
 }
 
 #' Note sentences of a table of the tests of the instruments

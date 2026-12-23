@@ -101,6 +101,14 @@ apa_parameters.geeglm <- function(
     column_formats <- label_exp_columns(column_formats, exp_coefficient_label(fit))
   }
 
+  # The working correlation is not a coefficient, so apa_text() leaves it out
+  text <- text_record(
+    d_b,
+    column_formats,
+    list(kind = "coefficients", names = rownames(co)),
+    labels = d_b$Parameter
+  )
+
   # Working correlation parameters, without tests
   corr <- s$corr
   if (is.null(correlation_rows)) {
@@ -135,7 +143,8 @@ apa_parameters.geeglm <- function(
       )
     )
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 # Parameter tables of gee models ----
@@ -227,6 +236,14 @@ apa_parameters.gee <- function(
     column_formats <- label_exp_columns(column_formats, exp_coefficient_label(fit))
   }
 
+  # The working correlation is not a coefficient, so apa_text() leaves it out
+  text <- text_record(
+    d_b,
+    column_formats,
+    list(kind = "coefficients", names = names(b)),
+    labels = d_b$Parameter
+  )
+
   # Working correlation parameters (gee estimates no standard errors for them)
   alpha <- gee_working_parameters(fit)
   if (is.null(correlation_rows)) {
@@ -260,7 +277,8 @@ apa_parameters.gee <- function(
       )
     )
   ) |>
-    labels_formatted()
+    labels_formatted() |>
+    set_text(text)
 }
 
 # GEE fit statistics and comparisons ----
@@ -288,7 +306,9 @@ apa_performance.geeglm <- function(
   if (any(metrics == "all")) {
     metrics <- c("QIC", "QICu", "CIC")
   }
-  format_performance(gee_performance(fit), metrics, column_formats)
+  d <- gee_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 #' @details
@@ -314,7 +334,9 @@ apa_performance.gee <- function(
   if (any(metrics == "all")) {
     metrics <- c("QIC", "QICu", "CIC")
   }
-  format_performance(gee_performance(fit), metrics, column_formats)
+  d <- gee_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Working correlation labels ----

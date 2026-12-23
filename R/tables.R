@@ -2416,7 +2416,7 @@ apa_parameters.list <- function(
     names(fit),
     purrr::map(model_tables, \(x) attr(x, "apa7_text", exact = TRUE)),
     n_rows = nrow(d_fit),
-    fit = if (show_performance) list_fit_text(fit, comparison, column_formats, changes)
+    fit = if (show_performance) list_fit_text(fit, comparison, column_formats, changes, row_defaults$test)
   )
   as_apa7_tbl(d_fit)
 }
@@ -2592,7 +2592,11 @@ apa_performance.list <- function(
     dplyr::bind_rows(.id = "Model")
   # bind_rows() keeps the first model's values, which are not the list's (RET-3)
   fits <- purrr::map(tables, \(x) attr(x, "apa7_text", exact = TRUE))
-  attr(d, "apa7_text") <- if (length(fits) > 0 && !any(purrr::map_lgl(fits, is.null))) {
+  kinds <- unique(purrr::map_chr(fits, \(x) x$kind %||% "none"))
+  attr(d, "apa7_text") <- if (identical(kinds, "htest")) {
+    # Tests of instruments, named after the model
+    text_parts(names(fit), fits, nrow(d))
+  } else if (identical(kinds, "fit")) {
     text_parts(names(fit), NULL, nrow(d), fit = purrr::map(unname(fits), \(x) list(text = x, i = 1L)))
   }
 
@@ -3131,7 +3135,13 @@ apa_performance_comparison <- function(
   # For apa_text(), before stars are added
   text_supported <- have_comparison_text(models) || all(purrr::map_lgl(models, is_mixed_model))
   text <- if (length(models) > 1 && text_supported) {
-    comparison_text(cp, column_formats, model_names(models))
+    # R2 is not valid for instrumental-variable models, so text has none either
+    is_iv <- any(purrr::map_lgl(models, \(m) inherits(m, "fixest") && fixest_is_iv(m)))
+    comparison_text(
+      if (is_iv) dplyr::select(cp, -dplyr::matches("^(delta)?R2")) else cp,
+      column_formats,
+      model_names(models)
+    )
   }
 
   starred <- starred[starred %in% colnames(cp)]

@@ -7,8 +7,7 @@
 #'
 #' @param x a table made by [apa_parameters()], [apa_performance()], or
 #'   [apa_performance_comparison()] from linear, generalized linear, mixed,
-#'   ordinal, multinomial, survival, or robust regression models (see Details
-#'   for the functions), or by [apa_anova()], [apa_htest()], [apa_means()],
+#'   and other regression models (see Details for the functions), or by [apa_anova()], [apa_htest()], [apa_means()],
 #'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], or [apa_cor()]
 #' @param row the result to report: the name of a variable, model term, or
 #'   comparison, either as in the model (e.g., `"wt"`, `"cyl6"`, or
@@ -58,17 +57,38 @@
 #' `MASS::glm.nb()`; `lme4::lmer()`, `lme4::glmer()`, `glmmTMB::glmmTMB()`, or
 #' `nlme::lme()`; `MASS::polr()` or `ordinal::clm()`; `nnet::multinom()`;
 #' `survival::coxph()`, `survival::clogit()`, or `survival::survreg()`;
-#' `MASS::rlm()`, `robustbase::lmrob()`, or `robustbase::glmrob()`; or the rms
-#' package.
+#' `MASS::rlm()`, `robustbase::lmrob()`, `robustbase::glmrob()`, or
+#' `estimatr::lm_robust()`; `survey::svyglm()`, `survey::svyolr()`, or
+#' `survey::svycoxph()`; `geepack::geeglm()` or `gee::gee()`; `plm::plm()`,
+#' fixest (e.g., `fixest::feols()`), or `ivreg::ivreg()`; `pscl::zeroinfl()` or
+#' `pscl::hurdle()`; or the rms package.
 #'
 #' With `apa_performance()` of models without random effects, the test is that of the whole model against a model
 #' with only a constant: the overall *F* test of linear models (and of GLMs with
 #' an estimated dispersion), or the likelihood ratio \eqn{\chi^2}{chi-squared} test of GLMs
 #' with a fixed dispersion (e.g., logistic regression) and of ordinal,
-#' multinomial, and survival models. `robustbase::lmrob()` models have a robust
-#' Wald test. `MASS::rlm()` models have neither a test nor *R*^2^, so their text
+#' multinomial, survival, zero-inflated, and hurdle models. `robustbase::lmrob()`
+#' and `estimatr::lm_robust()` models have a robust Wald test, survey-weighted
+#' models a design-based Wald test, and generalized estimating equations a Wald
+#' test. Panel and fixed-effects models have a Wald test against a model with
+#' only the fixed effects, if there are any, and the within *R*^2^ after
+#' *R*^2^. The test of `plm` models uses ordinary standard errors, but in lists
+#' of models it uses those of `vcov`. `MASS::rlm()` models have neither a test nor *R*^2^, so their text
 #' is the robust residual standard deviation (`"Sigma_robust"`). The table does
 #' not show the test.
+#'
+#' The [apa_performance()] table of an instrumental-variable model tests its
+#' instruments, so its text does, too. Tests are named `"Weak_instruments"`,
+#' `"Wu_Hausman"`, and `"Sargan"`, or as in the table. With several
+#' instrumented predictors, add the predictor (e.g.,
+#' `c("Weak_instruments", "educ")`). In lists of these models, the name of a
+#' model gives its Wald test, without *R*^2^, which is not valid for them.
+#'
+#' A coefficient of a zero-inflated or hurdle model is named by its part and its
+#' variable, with the part as in pscl or in the table (e.g.,
+#' `c("zero", "ment")` or `c("Zero-inflation model", "Ment")`). The working
+#' correlation of generalized estimating equations is not available, because it
+#' is not a coefficient.
 #'
 #' A coefficient of a multinomial model is named by its outcome category and its
 #' variable, with the category alone or as in the table (e.g., `c("4", "wt")` or
@@ -340,7 +360,7 @@ fit_text <- function(fit, d, column_formats) {
   }
   kind <- list_row_defaults(list(fit))$test
   test <- if (!is.null(kind)) null_test(fit, kind)
-  statistic <- if (identical(kind, "F")) "F" else "Chi2"
+  statistic <- if (is_f_test(kind)) "F" else "Chi2"
   # A model with only a constant has no test
   if (!is.null(test) && isTRUE(test$df1 > 0)) {
     d[[statistic]] <- test$statistic
@@ -359,20 +379,6 @@ add_fit_text <- function(tbl, fit, d, column_formats) {
     attr(tbl, "apa7_text") <- fit_text(fit, d, column_formats)
   }
   tbl
-}
-
-#' Values of a test of a whole model alone, for models without fit statistics
-#' in the table or whose test is only in lists
-#' @param test one row of `change_tests()`, or `null_test()`
-#' @keywords internal
-#' @noRd
-model_test_text <- function(test, column_formats) {
-  text_record(
-    tibble::tibble(Parameter = "Model", Chi2 = test$statistic[1], df = test$df1[1], p = test$p[1]),
-    column_formats %||% the$column_formats,
-    list(kind = "fit"),
-    labels = "Model"
-  )
 }
 
 #' Values of a comparison of nested models
@@ -431,31 +437,49 @@ text_parts <- function(headings, parts, n_rows, names = NULL, fit = NULL) {
 #' @param tests tests in the rows of the table (from `change_tests()`), if any
 #' @keywords internal
 #' @noRd
-list_fit_text <- function(models, comparison, column_formats, tests = NULL) {
-  mixed <- all(vapply(models, is_mixed_model, logical(1)))
-  if (!mixed && !have_comparison_text(models)) {
+list_fit_text <- function(models, comparison, column_formats, tests = NULL, test = NULL) {
+  if (!all(vapply(models, is_mixed_model, logical(1))) && !have_comparison_text(models)) {
     return(NULL)
-  }
-  first <- if (inherits(models[[1]], "glmrob")) {
-    # Robust GLMs have no fit statistics, only tests
-    model_test_text(null_test(models[[1]], "wald"), column_formats)
-  } else {
-    attr(apa_performance(models[[1]], column_formats = column_formats), "apa7_text", exact = TRUE)
   }
   changes <- attr(comparison, "apa7_text", exact = TRUE)
-  if (is.null(first) || (length(models) > 1 && is.null(changes))) {
+  if (length(models) > 1 && is.null(changes)) {
     return(NULL)
+  }
+  # Robust GLMs have no fit statistics
+  first <- if (!inherits(models[[1]], "glmrob")) {
+    attr(apa_performance(models[[1]], column_formats = column_formats), "apa7_text", exact = TRUE)
+  }
+  # The table of an instrumental-variable model tests its instruments
+  if (!identical(first$kind, "fit")) {
+    first <- changes %||% text_record(
+      tibble::tibble(Parameter = "Model"),
+      column_formats %||% the$column_formats,
+      list(kind = "fit"),
+      labels = "Model"
+    )
+    first$kind <- "fit"
   }
   # As in the table, whose columns are formatted for all the models together
   for (v in grep("^(R2|Sigma_robust)", intersect(names(first$values), names(changes$values)), value = TRUE)) {
     first$values[[v]] <- changes$values[[v]][1]
   }
-  # A first model with only a constant has no test
-  if (mixed && !is.null(tests) && isTRUE(tests$df1[1] > 0) && !is.na(tests$statistic[1])) {
-    test <- model_test_text(tests, column_formats)
-    first$values[c("Chi2", "p")] <- test$values[c("Chi2", "p")]
-    first$headers[c("Chi2", "p")] <- test$headers[c("Chi2", "p")]
-    first$df <- test$df
+  # The tests are those of the table's rows, which may use other standard
+  # errors than the comparison (e.g., those of `vcov`)
+  if (!is.null(tests)) {
+    shown <- list_tests_text(tests, test, column_formats)
+    use_tests <- function(text) {
+      text$values[names(shown$values)] <- shown$values
+      text$headers[names(shown$headers)] <- shown$headers
+      text[c("df", "df_error")] <- shown[c("df", "df_error")]
+      text
+    }
+    # A first model with only a constant has no test
+    if (isTRUE(tests$df1[1] > 0) && !is.na(tests$statistic[1])) {
+      first <- use_tests(first)
+    }
+    if (!is.null(changes)) {
+      changes <- use_tests(changes)
+    }
   }
   c(
     list(list(text = first, i = 1L)),
@@ -463,47 +487,53 @@ list_fit_text <- function(models, comparison, column_formats, tests = NULL) {
   )
 }
 
-#' Family of the models that x can be compared with in text, or NA for classes
-#' whose fit statistics and tests `apa_text()` was not checked for
-#'
-#' Tests of models of different families (e.g., a Cox and a parametric survival
-#' model) do not mean anything, even where a statistic can be computed.
+#' Values of the test rows of a list of models
+#' @param tests tests from `change_tests()`
+#' @param test kind of test (see `list_row_defaults()`)
 #' @keywords internal
 #' @noRd
-text_family <- function(x) {
-  switch(
-    class(x)[1],
-    lm = ,
-    aov = ,
-    glm = ,
-    negbin = "lm",
-    # A frailty model is compared with the Cox model without it
-    coxph = ,
-    coxph.penal = "coxph",
-    survreg = ,
-    psm = "survreg",
-    polr = ,
-    clm = ,
-    multinom = ,
-    clogit = ,
-    rlm = ,
-    lmrob = ,
-    glmrob = class(x)[1],
-    NA_character_
+list_tests_text <- function(tests, test, column_formats) {
+  d <- tibble::tibble(
+    Parameter = as.character(seq_len(nrow(tests))),
+    statistic = tests$statistic,
+    df = tests$df1,
+    df_error = tests$df2,
+    p = tests$p
   )
+  names(d)[2] <- if (is_f_test(test)) "F" else "Chi2"
+  text_record(d, column_formats %||% the$column_formats, list(kind = "comparison"), labels = d$Parameter)
 }
 
 #' Is x of a class whose fit statistics and tests `apa_text()` was checked for?
+#'
+#' Mixed models are checked with `is_mixed_model()`.
 #' @keywords internal
 #' @noRd
-has_fit_text <- function(x) !is.na(text_family(x))
+has_fit_text <- function(x) {
+  class(x)[1] %in% c(
+    "lm", "aov", "glm", "negbin",
+    # Ordinal and multinomial
+    "polr", "clm", "multinom",
+    # Survival
+    "coxph", "clogit", "coxph.penal", "survreg", "psm",
+    # Robust
+    "rlm", "lmrob", "glmrob", "lm_robust",
+    # Survey-weighted
+    "svyglm", "svyolr", "svycoxph",
+    # Generalized estimating equations
+    "geeglm", "gee",
+    # Panel, fixed-effects, and instrumental-variable
+    "plm", "fixest", "ivreg",
+    # Zero-inflated and hurdle
+    "zeroinfl", "hurdle"
+  )
+}
 
 #' Can `apa_text()` report the changes in fit of a list of models?
 #' @keywords internal
 #' @noRd
 have_comparison_text <- function(models) {
-  families <- vapply(models, text_family, character(1))
-  !anyNA(families) && length(unique(families)) == 1 && are_comparable(models)
+  all(vapply(models, has_fit_text, logical(1))) && are_comparable(models)
 }
 
 #' @keywords internal
@@ -571,7 +601,7 @@ text_row <- function(text, row, call = rlang::caller_env()) {
     cli::cli_abort("{.arg row} is not used, because the table has the fit of one model.", call = call)
   }
   describe <- function(i) {
-    if (is.null(text$heading)) text$labels[i] else paste0(text$heading[i], ": ", text$labels[i])
+    text_result_label(text, i)
   }
   if (is.null(row)) {
     if (length(rows) == 1) {
@@ -598,7 +628,7 @@ text_row <- function(text, row, call = rlang::caller_env()) {
     if (length(candidates) == 0) {
       cli::cli_abort(c(
         "The table has no heading {.val {row[1]}}.",
-        i = "Its headings are {.val {unique(text$heading[rows])}}."
+        i = "Its headings are {.val {unique(stats::na.omit(text$heading[rows]))}}."
       ), call = call)
     }
   }
@@ -652,9 +682,7 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
   }))
   describe <- function(k, i) {
     paste0(text$headings[k], ": ", vapply(seq_along(k), \(j) {
-      part <- text$parts[[k[j]]]
-      # Parts of a model (e.g., its zero-inflation model)
-      paste0(if (!is.null(part$heading)) paste0(part$heading[i[j]], ": "), part$labels[i[j]])
+      text_result_label(text$parts[[k[j]]], i[j])
     }, character(1)))
   }
   headings <- list(text$headings, text$heading_names)
@@ -778,6 +806,17 @@ text_pair <- function(text, row, call = rlang::caller_env()) {
   )
 }
 
+#' Labels of results, after their headings (e.g., the part of a model)
+#' @keywords internal
+#' @noRd
+text_result_label <- function(text, i) {
+  heading <- text$heading[i]
+  if (is.null(heading)) {
+    return(text$labels[i])
+  }
+  ifelse(is.na(heading), text$labels[i], paste0(heading, ": ", text$labels[i]))
+}
+
 #' Rows whose names match, exactly if any do, and otherwise apart from
 #' spacing, markdown, and the kind of dash or multiplication sign
 #' @param name one name
@@ -821,7 +860,7 @@ text_default <- function(text) {
     anova = c("F", "Chi2", "p", es, "CI"),
     htest = c(tests, "p", es, "CI"),
     correlation = c(es, "p", "CI"),
-    fit = c(r2, "F", "Chi2", "p"),
+    fit = c(r2, "R2_within", "F", "Chi2", "p"),
     comparison = c("deltaR2", "deltaR2_conditional", "F", "Chi2", "p"),
     estimates = c("Estimate", "CI", tests, "p", es, "Effect_Size_CI")
   )

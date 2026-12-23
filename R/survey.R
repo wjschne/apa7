@@ -81,6 +81,7 @@ apa_parameters.svyglm <- function(
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
     dplyr::mutate(Parameter = parameters::format_parameters(fit))
+  text <- list(kind = "coefficients", names = names(d_b$Parameter))
 
   if (exponentiate) {
     d_b <- add_exp_columns(d_b, predictor_parameters)
@@ -94,7 +95,8 @@ apa_parameters.svyglm <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(model_sentences = svy_note_sentences(fit))
+    note = list(model_sentences = svy_note_sentences(fit)),
+    text = text
   )
 }
 
@@ -158,7 +160,8 @@ apa_parameters.svyolr <- function(
   crit <- stats::qt((1 + ci) / 2, df)
   is_threshold <- rownames(co) %in% names(fit$zeta)
   d_b <- tibble::tibble(
-    Parameter = pretty_parameter_names(fit, rownames(co)),
+    # Named by the original names, for apa_text()
+    Parameter = stats::setNames(pretty_parameter_names(fit, rownames(co)), rownames(co)),
     Coefficient = unname(co[, "Value"]),
     SE = unname(co[, "Std. Error"]),
     CI = ci,
@@ -203,7 +206,8 @@ apa_parameters.svyolr <- function(
       svy_note_sentences(fit),
       if (thresholds && any(is_threshold)) threshold_sentence(link),
       after = 1
-    ))
+    )),
+    text = list(kind = "coefficients")
   )
 }
 
@@ -230,7 +234,9 @@ apa_performance.svyolr <- function(
   if (any(metrics == "all")) {
     metrics <- "R2"
   }
-  format_performance(svy_performance(fit), metrics, column_formats)
+  d <- svy_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Survey-weighted GLM fit statistics ----
@@ -265,7 +271,9 @@ apa_performance.svyglm <- function(
   if (any(metrics == "all")) {
     metrics <- c("R2", "AIC")
   }
-  format_performance(svy_performance(fit), metrics, column_formats)
+  d <- svy_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Design-based tests of each term ----
@@ -445,6 +453,7 @@ apa_parameters.svycoxph <- function(
 
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble()
+  text <- list(kind = "coefficients", names = d_b$Parameter)
   d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
   if (isTRUE(exponentiate)) {
     d_b <- add_exp_columns(d_b, predictor_parameters)
@@ -465,7 +474,8 @@ apa_parameters.svycoxph <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(model_sentences = svy_note_sentences(fit))
+    note = list(model_sentences = svy_note_sentences(fit)),
+    text = text
   )
 }
 
@@ -491,7 +501,9 @@ apa_performance.svycoxph <- function(
   if (any(metrics == "all")) {
     metrics <- "Concordance"
   }
-  format_performance(svy_performance(fit), metrics, column_formats)
+  d <- svy_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Fit statistics and Wald tests of lists of survey models ----

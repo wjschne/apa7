@@ -581,7 +581,7 @@ test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, firs
     ),
     mice = paste0("pooled Wald test ", cite("liLargesampleSignificanceLevels1991"))
   )
-  symbol <- if (test %in% c("F", "svy", "coef_wald", "mice", "rq", "mlm")) "*F*" else "*&chi;*^2^"
+  symbol <- if (is_f_test(test)) "*F*" else "*&chi;*^2^"
   stats::setNames(
     paste0(
       kind,
@@ -903,6 +903,13 @@ correct_criteria <- function(d, models, fits = NULL) {
 }
 
 # Lists of models of different kinds ----
+
+#' Is this kind of test (see `list_row_defaults()`) an *F* test?
+#' @keywords internal
+#' @noRd
+is_f_test <- function(test) {
+  isTRUE(test %in% c("F", "svy", "coef_wald", "mice", "rq", "mlm"))
+}
 
 #' Can the models of a list be tested against each other?
 #'

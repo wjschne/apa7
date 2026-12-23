@@ -55,6 +55,7 @@ apa_parameters.lm_robust <- function(
   }
 
   d_b <- lm_robust_parameters(fit, ci)
+  text <- list(kind = "coefficients", names = d_b$Parameter)
   pretty <- parameters::format_parameters(fit)
   d_b$Parameter <- pretty_or_raw(pretty, d_b$Parameter)
 
@@ -83,7 +84,8 @@ apa_parameters.lm_robust <- function(
     t_with_df = t_with_df,
     note = list(
       model_sentences = lm_robust_note_sentences(fit)
-    )
+    ),
+    text = text
   )
 }
 
@@ -113,7 +115,8 @@ apa_performance.lm_robust <- function(
   ) |>
     tibble::as_tibble()
   d <- dplyr::bind_cols(d, lm_robust_performance(fit))
-  format_performance(d, metrics, column_formats)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Parameters and fit statistics of estimatr models ----

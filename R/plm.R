@@ -83,6 +83,7 @@ apa_parameters.plm <- function(
 
   v <- plm_vcov(fit, vcov, vcov_args)
   d_b <- plm_parameters(fit, v, ci)
+  text <- list(kind = "coefficients", names = d_b$Parameter)
   d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
 
   format_apa_parameters(
@@ -92,7 +93,8 @@ apa_parameters.plm <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(model_sentences = plm_note_sentences(fit, v))
+    note = list(model_sentences = plm_note_sentences(fit, v)),
+    text = text
   )
 }
 
@@ -130,7 +132,9 @@ apa_performance.plm <- function(
   } else if (any(metrics == "all")) {
     metrics <- c("R2", "R2_adjusted", if (within) c("R2_within", "R2_within_adjusted"), "Sigma")
   }
-  format_performance(plm_performance(fit), metrics, column_formats)
+  d <- plm_performance(fit)
+  format_performance(d, metrics, column_formats) |>
+    add_fit_text(fit, d, column_formats)
 }
 
 # Coefficients and covariance matrices of panel regressions ----

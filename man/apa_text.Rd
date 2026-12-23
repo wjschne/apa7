@@ -9,8 +9,7 @@ apa_text(x, row = NULL, statistics = NULL)
 \arguments{
 \item{x}{a table made by \code{\link[=apa_parameters]{apa_parameters()}}, \code{\link[=apa_performance]{apa_performance()}}, or
 \code{\link[=apa_performance_comparison]{apa_performance_comparison()}} from linear, generalized linear, mixed,
-ordinal, multinomial, survival, or robust regression models (see Details
-for the functions), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
+and other regression models (see Details for the functions), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
 \code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, or \code{\link[=apa_cor]{apa_cor()}}}
 
 \item{row}{the result to report: the name of a variable, model term, or
@@ -73,17 +72,38 @@ Regression models are supported if they are fit with \code{lm()}, \code{glm()}, 
 \code{MASS::glm.nb()}; \code{lme4::lmer()}, \code{lme4::glmer()}, \code{glmmTMB::glmmTMB()}, or
 \code{nlme::lme()}; \code{MASS::polr()} or \code{ordinal::clm()}; \code{nnet::multinom()};
 \code{survival::coxph()}, \code{survival::clogit()}, or \code{survival::survreg()};
-\code{MASS::rlm()}, \code{robustbase::lmrob()}, or \code{robustbase::glmrob()}; or the rms
-package.
+\code{MASS::rlm()}, \code{robustbase::lmrob()}, \code{robustbase::glmrob()}, or
+\code{estimatr::lm_robust()}; \code{survey::svyglm()}, \code{survey::svyolr()}, or
+\code{survey::svycoxph()}; \code{geepack::geeglm()} or \code{gee::gee()}; \code{plm::plm()},
+fixest (e.g., \code{fixest::feols()}), or \code{ivreg::ivreg()}; \code{pscl::zeroinfl()} or
+\code{pscl::hurdle()}; or the rms package.
 
 With \code{apa_performance()} of models without random effects, the test is that of the whole model against a model
 with only a constant: the overall \emph{F} test of linear models (and of GLMs with
 an estimated dispersion), or the likelihood ratio \eqn{\chi^2}{chi-squared} test of GLMs
 with a fixed dispersion (e.g., logistic regression) and of ordinal,
-multinomial, and survival models. \code{robustbase::lmrob()} models have a robust
-Wald test. \code{MASS::rlm()} models have neither a test nor \emph{R}^2^, so their text
+multinomial, survival, zero-inflated, and hurdle models. \code{robustbase::lmrob()}
+and \code{estimatr::lm_robust()} models have a robust Wald test, survey-weighted
+models a design-based Wald test, and generalized estimating equations a Wald
+test. Panel and fixed-effects models have a Wald test against a model with
+only the fixed effects, if there are any, and the within \emph{R}^2^ after
+\emph{R}^2^. The test of \code{plm} models uses ordinary standard errors, but in lists
+of models it uses those of \code{vcov}. \code{MASS::rlm()} models have neither a test nor \emph{R}^2^, so their text
 is the robust residual standard deviation (\code{"Sigma_robust"}). The table does
 not show the test.
+
+The \code{\link[=apa_performance]{apa_performance()}} table of an instrumental-variable model tests its
+instruments, so its text does, too. Tests are named \code{"Weak_instruments"},
+\code{"Wu_Hausman"}, and \code{"Sargan"}, or as in the table. With several
+instrumented predictors, add the predictor (e.g.,
+\code{c("Weak_instruments", "educ")}). In lists of these models, the name of a
+model gives its Wald test, without \emph{R}^2^, which is not valid for them.
+
+A coefficient of a zero-inflated or hurdle model is named by its part and its
+variable, with the part as in pscl or in the table (e.g.,
+\code{c("zero", "ment")} or \code{c("Zero-inflation model", "Ment")}). The working
+correlation of generalized estimating equations is not available, because it
+is not a coefficient.
 
 A coefficient of a multinomial model is named by its outcome category and its
 variable, with the category alone or as in the table (e.g., \code{c("4", "wt")} or

@@ -66,7 +66,10 @@ Not from easystats: flextable 0.10.5 writes `\fontspec{font} ` directly before t
   - Lists of `lm` and `glm` models in `apa_parameters()` and `apa_performance()`, and stacked `apa_htest()` tables (done 2026-12-22).
   - Mixed models (`lmer`, `glmer`, `glmmTMB`, `lme`), alone and in lists (done 2026-12-22).
   - Ordinal, multinomial, survival, and robust models (`polr`, `clm`, `multinom`, `coxph`, `clogit`, `survreg`, `rlm`, `lmrob`, `glmrob`, and rms models), alone and in lists (done 2026-12-22).
-  - Not yet: (stage 2) survey, GEE, panel, and instrumental-variable models, and count models with several parts; (stage 3) mixed ordinal and mixed Cox models, GAMs, beta, Tobit, quantile, and meta-regressions; and random effects.
+  - Survey, GEE, panel, fixed-effects, instrumental-variable, `lm_robust`, zero-inflated, and hurdle models, alone and in lists (done 2026-12-23). The text of a list's tests is that of its own test rows, which follow `vcov` (`plm`) and `se` (`gee`).
+  - Not yet: (stage 3) mixed ordinal and mixed Cox models, GAMs, beta, Tobit, quantile, multivariate, and meta-regressions, `gls`, pooled models after multiple imputation, first-stage tables (`stage = "first"`), and random effects.
+- [ ] `apa_performance()` of some hurdle models warns "NaNs produced" (found 2026-12-23): `performance::performance_score()` 0.20.0, which `metrics = "all"` runs; apa7 does not use the score. Ask performance for only the metrics needed, or report it.
+- [ ] **`vcov` and the tests of lists** (found 2026-12-23): lists of `lm`, `ivreg`, and `fixest` models given `vcov` (e.g., `"HC3"`) use it for the coefficients, but their *F* rows are ordinary tests, and the note does not say so. (`plm` lists use `vcov` for both.) Decide whether to test with `vcov` or to say so in the note.
 - [x] **Lists of models of different kinds** (done 2026-12-22): no changes in fit or tests in `apa_parameters()` and `apa_performance_comparison()`, and a note that says so (`are_comparable()`, TAB-7). Before, they had tests that meant nothing (e.g., *&chi;*^2^ = 798.53 for `coxph` then `survreg`).
 - [ ] Notes of lists that mix a robust regression with an `lm` or `glm` model repeat the *N* sentence (found 2026-12-22).
 - [x] **Ordinal models with only thresholds** (`ordinal::clm(y ~ 1)`; done 2026-12-22), alone and as the first model in a list.

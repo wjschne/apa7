@@ -58,6 +58,8 @@ apa_parameters.zeroinfl <- function(
 
   # Format variable names here, because headings are added below
   name_formatter <- column_formats$Parameter@formatter
+  # For apa_text(): original names, without pscl's prefix of the part
+  d_b$text_name <- sub("^(count|zero)_", "", d_b$Parameter)
   pretty <- attr(mp, "pretty_names")
   labels <- unname(pretty[d_b$Parameter])
   labels[is.na(labels)] <- d_b$Parameter[is.na(labels)]
@@ -108,12 +110,19 @@ apa_parameters.zeroinfl <- function(
     prefix <- if (is_hurdle) "Zero hurdle: " else "Zero-inflation: "
     d_b$Parameter[is_zero] <- paste0(prefix, d_b$Parameter[is_zero])
   }
-  d_b$Component <- NULL
+  text <- list(
+    kind = "coefficients",
+    names = d_b$text_name,
+    heading = unname(headings[d_b$Component]),
+    # As pscl names the parts
+    heading_names = unname(c(conditional = "count", zero_inflated = "zero")[d_b$Component])
+  )
+  d_b$Component <- d_b$text_name <- NULL
 
   # Names were formatted above
   column_formats$Parameter@formatter <- \(x, ...) x
 
-  format_apa_parameters(
+  out <- format_apa_parameters(
     d_b,
     predictor_parameters = predictor_parameters,
     starred = starred,
@@ -124,9 +133,17 @@ apa_parameters.zeroinfl <- function(
       n = model_n_sentence(fit),
       vcov = describe_vcov(list(...)$vcov),
       count_zero = count_zero_record(fit)
-    )
+    ),
+    text = text
   ) |>
     labels_formatted()
+  if (!component_headings) {
+    # apa_text() names the part by itself
+    record <- attr(out, "apa7_text", exact = TRUE)
+    record$labels <- sub("^Zero[- ](hurdle|inflation): ", "", record$labels)
+    out <- set_text(out, record)
+  }
+  out
 }
 
 #' @export
@@ -147,7 +164,7 @@ apa_performance.zeroinfl <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "zeroinfl")
-  performance_table(fit, metrics = metrics, column_formats = column_formats)
+  performance_table(fit, metrics = metrics, column_formats = column_formats, text = has_fit_text(fit))
 }
 
 #' @export
