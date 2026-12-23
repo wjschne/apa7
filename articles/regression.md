@@ -1104,7 +1104,7 @@ apa_parameters(list(OLS = fit_ols, Robust = fit_robust), performance_parameters 
 | Measured Weight |   0.95 | 0.03 |  |  35.66 | 179 | \<.001 |
 | Sex–Male |   3.03 | 2.13 |  |   1.43 | 179 |  .16  |
 | Measured Weight × Sex–Male |  −0.02 | 0.03 |  |  −0.59 | 179 |  .56  |
-| Note. N = 183. Estimates are from a robust regression using MM-estimation with bisquare weights ([Yohai,](#ref-yohaiHighBreakdownpointHigh1987)[ ](#ref-yohaiHighBreakdownpointHigh1987)[1987](#ref-yohaiHighBreakdownpointHigh1987)). Standard errors are robust estimates. N = 183. Cases with weights below .10 (n = 5) had almost no influence on the estimates. β = standardized coefficient. |  |  |  |  |  |  |
+| Note. Estimates are from a robust regression using MM-estimation with bisquare weights ([Yohai,](#ref-yohaiHighBreakdownpointHigh1987)[ ](#ref-yohaiHighBreakdownpointHigh1987)[1987](#ref-yohaiHighBreakdownpointHigh1987)). Standard errors are robust estimates. N = 183. Cases with weights below .10 (n = 5) had almost no influence on the estimates. β = standardized coefficient. |  |  |  |  |  |  |
 
 Table 28
 

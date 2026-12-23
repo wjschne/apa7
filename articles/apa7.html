@@ -260,6 +260,14 @@
 </div>
 </div>
 </div>
+<p>Notes are complete unless you say what to leave out: the sample size (<code>"n"</code>), definitions of <code>"abbreviations"</code>, the meaning of stars and bold (<code>"probability"</code>), descriptions of the <code>"methods"</code>, or <code>"citations"</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit</span>, starred <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span>exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n"</span>, <span class="st">"abbreviations"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."</span></span></code></pre></div>
+</div>
+<p>To leave the same parts out of every note, use <code>apa7_defaults(note_exclude = c("n", "abbreviations"))</code>.</p>
 <p>When using <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>, put the note in the <code>apa-note</code> chunk option instead, as described in the <a href="https://wjschne.github.io/apa7/articles/regression.html#table-notes">table notes section of the regression article</a>. Some notes cite the articles that describe a method; <code>apa7_write_bib</code> writes their references so that the citations appear in your reference list (see <a href="https://wjschne.github.io/apa7/articles/regression.html#citations-in-notes">citations in notes</a>).</p>
 </section><section class="section level2"><h2 id="a-tour-of-the-table-functions">A Tour of the Table Functions<a class="anchor" aria-label="anchor" href="#a-tour-of-the-table-functions"></a>
 </h2>
@@ -366,7 +374,7 @@
 </table>
 <p>Here are a few more. A descriptive statistics table, with a column for each group:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_descriptives.html">apa_descriptives</a></span><span class="op">(</span><span class="va">d_sat</span>, by <span class="op">=</span> <span class="va">Gender</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div class="tabwid tabwid_left">
@@ -410,7 +418,7 @@
 </div>
 <p>A correlation matrix, with means and standard deviations:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_cor.html">apa_cor</a></span><span class="op">(</span><span class="va">d_sat</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Age"</span>, <span class="st">"ACT"</span>, <span class="st">"Verbal"</span>, <span class="st">"Quantitative"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div class="tabwid tabwid_left">
@@ -493,7 +501,7 @@
 </div>
 <p>A list of nested models gives one table, with <em>R</em><sup>2</sup> and its change in rows below each model:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">Verbal</span>, data <span class="op">=</span> <span class="va">d_sat</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">Verbal</span> <span class="op">+</span> <span class="va">Quantitative</span>, data <span class="op">=</span> <span class="va">d_sat</span><span class="op">)</span></span>
@@ -643,7 +651,7 @@
 <p>Names that work well in code often read poorly in a table. Code-like names are reformatted automatically: they are split into words in sentence case (e.g., <code>reading_comp</code> and <code>readingComp</code> become “Reading comp”). Names that are already written for display, such as “Reading comprehension” or “Weight (1000 lbs)”, are kept as they are.</p>
 <p>Instead of renaming variables in every data set, you can give them labels once. Here, the variables of <code>sat.act</code> keep their original names:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa7_defaults.html">apa7_defaults</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  SATV <span class="op">=</span> <span class="st">"SAT Verbal"</span>,</span>
 <span>  SATQ <span class="op">=</span> <span class="st">"SAT Quantitative"</span></span>
@@ -696,7 +704,7 @@
 <p>Every table and note uses the labels, including the terms of models: a factor <code>ses</code> with the label “Socioeconomic status” gives rows such as “Socioeconomic status–High”, and its interaction with <code>grade</code> gives “Socioeconomic status × Grade”. Labels are used exactly as written, and factor levels are not labeled (set them with <code><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor()</a></code>).</p>
 <p>To label variables for one table, use the <code>labels</code> argument, which every table function takes. Its labels are added to the defaults and replace them for the variables they name:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_cor.html">apa_cor</a></span><span class="op">(</span></span>
 <span>  <span class="fu">psych</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psych/man/sat.act.html" class="external-link">sat.act</a></span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ACT"</span>, <span class="st">"SATV"</span>, <span class="st">"SATQ"</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ACT <span class="op">=</span> <span class="st">"ACT composite"</span><span class="op">)</span></span>
@@ -761,7 +769,7 @@
 <p>Data imported from SPSS, Stata, or SAS with the haven package, or labeled with the labelled package, keep each variable’s label in a <code>"label"</code> attribute. apa7 uses these labels for variables that the default labels and the <code>labels</code> argument do not name, so labels written in SPSS appear in the tables without further work. To ignore them, use <code>apa7_defaults(label_attributes = FALSE)</code>.</p>
 <p><code>apa7_defaults(labels = character(0))</code> removes the default labels:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa7_defaults.html">apa7_defaults</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="section level2"><h2 id="apa-style-outside-of-tables">APA Style Outside of Tables<a class="anchor" aria-label="anchor" href="#apa-style-outside-of-tables"></a>
@@ -769,7 +777,7 @@
 <p>apa7’s formatting functions are useful in text, too, especially in inline R code (e.g., <code>`r apa_p(.0004, inline = TRUE)`</code>).</p>
 <p><em>p</em>-values have no leading zero, and very small ones are written as “&lt;.001” in tables (and “<em>p</em> &lt; .001” in text):</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_p.html">apa_p</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0004</span>, <span class="fl">.0312</span>, <span class="fl">.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "&lt;.001" ".03"   ".50"</span></span>
 <span><span class="fu"><a href="../reference/apa_p.html">apa_p</a></span><span class="op">(</span><span class="fl">.0312</span>, inline <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -777,7 +785,7 @@
 </div>
 <p><code>p2stars</code> converts <em>p</em>-values to stars, and <code>apa_p_star_note</code> writes the note that explains them:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/p2stars.html">p2stars</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0004</span>, <span class="fl">.0312</span>, <span class="fl">.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "\\*\\*\\*" "\\*"       ""</span></span>
 <span><span class="fu"><a href="../reference/apa_p_star_note.html">apa_p_star_note</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -785,7 +793,7 @@
 </div>
 <p><code>align_chr</code> rounds numbers, replaces hyphens with true minus signs, and pads the numbers so that they line up on their decimals in a table column. <code>sci_md</code> writes very large or very small numbers in scientific notation:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/align_chr.html">align_chr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.431</span>, <span class="op">-</span><span class="fl">0.4</span>, <span class="op">-</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "  2.43" " −0.40" "−10.00"</span></span>
 <span><span class="fu"><a href="../reference/sci_md.html">sci_md</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">123251</span>, <span class="fl">0.00045</span>, <span class="fl">12.3</span><span class="op">)</span><span class="op">)</span></span>
@@ -793,7 +801,7 @@
 </div>
 <p>The markdown helpers write italics, bold, subscripts, and superscripts, which apa7 tables and Quarto documents display:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tagger.html">italic_md</a></span><span class="op">(</span><span class="st">"M"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "*M*"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"*R*"</span>, <span class="fu"><a href="../reference/tagger.html">superscript_md</a></span><span class="op">(</span><span class="st">"2"</span><span class="op">)</span>, <span class="fu"><a href="../reference/tagger.html">subscript_md</a></span><span class="op">(</span><span class="st">"adj"</span><span class="op">)</span><span class="op">)</span></span>
@@ -803,7 +811,7 @@
 </h2>
 <p><code>apa7_defaults</code> sets options for all tables, such as the rounding accuracy, the font and its size, the line spacing, the label of the intercept, and the width of the page that tables fill (6.5 inches, the text width of letter-size paper with 1-inch margins, unless changed to another width in inches or to a paper size such as <code>"a4"</code>):</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa7_defaults.html">apa7_defaults</a></span><span class="op">(</span>accuracy <span class="op">=</span> <span class="fl">.001</span>, </span>
 <span>              font_family <span class="op">=</span> <span class="st">"Arial"</span>,</span>
 <span>              font_size <span class="op">=</span> <span class="fl">11</span>,</span>
@@ -891,18 +899,23 @@
 <td style="text-align: left;">apa7.label_attributes</td>
 <td style="text-align: left;">TRUE</td>
 </tr>
+<tr class="even">
+<td style="text-align: left;">note_exclude</td>
+<td style="text-align: left;">apa7.note_exclude</td>
+<td style="text-align: left;">NA</td>
+</tr>
 </tbody>
 </table>
 <p>For example, to set the default font family:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>apa7.font_family <span class="op">=</span> <span class="st">"Arial"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="section level2"><h2 id="table-widths">Table Widths<a class="anchor" aria-label="anchor" href="#table-widths"></a>
 </h2>
 <p>A manuscript can have tables of three widths: the text area of a portrait page, the text area of a landscape page, and one column of a two-column page. Every apa7 function that makes a table has a <code>table_width</code> argument that can name any of them:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, table_width <span class="op">=</span> <span class="st">"page"</span><span class="op">)</span>      <span class="co"># 6.5 in (the default)</span></span>
 <span><span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, table_width <span class="op">=</span> <span class="st">"landscape"</span><span class="op">)</span> <span class="co"># 9 in</span></span>
 <span><span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, table_width <span class="op">=</span> <span class="st">"column"</span><span class="op">)</span>    <span class="co"># 3.36 in</span></span></code></pre></div>
@@ -958,11 +971,11 @@
 <section class="level2"><h3 id="one-table-at-a-time">One Table at a Time<a class="anchor" aria-label="anchor" href="#one-table-at-a-time"></a>
 </h3>
 <p>In a Quarto document, the width of one table can be set in its code chunk with the <code>apa7-width</code> option, so that a table printed automatically (without <code>apa_flextable</code>) gets that width, and no other table is affected:</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-landscape</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="fu">apa_parameters</span>(fit)</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-landscape</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">apa_parameters</span>(fit)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <p>A named number is written as a YAML map (e.g., <code>#| apa7-width: {landscape: .8}</code>). In R Markdown, the option is <code>apa7.width</code> (e.g., <code>{r, apa7.width = "landscape"}</code>). A <code>table_width</code> given to a function overrides the chunk option.</p>
 </section><section class="level2"><h3 id="widths-from-the-document">Widths From the Document<a class="anchor" aria-label="anchor" href="#widths-from-the-document"></a>
 </h3>
@@ -971,7 +984,7 @@
 </h3>
 <p>In a two-column document that is not in apaquarto’s journal mode, make the column the default width for every table:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa7_defaults.html">apa7_defaults</a></span><span class="op">(</span>table_width <span class="op">=</span> <span class="st">"column"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>Proportions are then proportions of the column (e.g., <code>table_width = .5</code> is half a column). A table that spans both columns, which apaquarto makes with the <code>apa-twocolumn: true</code> chunk option, is as wide as the page without any other setting.</p>
@@ -979,7 +992,7 @@
 </h2>
 <p><a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a> is a Quarto extension that formats a whole document in APA style, with the title page, headings, citations, references, and figures and tables in their proper places, and renders it to Word, HTML, PDF, or Typst. <code>install_apaquarto</code> installs it in the current project, and <code>make_apaquarto</code> opens an app that writes a new document for you:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/install_apaquarto.html">install_apaquarto</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/make_apaquarto.html">make_apaquarto</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>

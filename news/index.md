@@ -607,6 +607,24 @@
 
 ### Table notes and citations
 
+- [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  has a new argument, `exclude`, which leaves parts out of a note: the
+  sample size (`"n"`), definitions of `"abbreviations"`, the meaning of
+  stars and bold (`"probability"`), descriptions of the `"methods"`, and
+  `"citations"`. `apa7_defaults(note_exclude = )` leaves them out of
+  every note. Notes are complete by default, as before.
+
+- `citations = "none"`, in
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  and
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md),
+  leaves citations out of notes.
+
+- Notes of lists that mix a robust regression with an
+  [`lm()`](https://rdrr.io/r/stats/lm.html) or
+  [`glm()`](https://rdrr.io/r/stats/glm.html) model give the sample size
+  once. Before, they gave it twice.
+
 - Notes of
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),

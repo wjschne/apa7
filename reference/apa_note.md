@@ -7,7 +7,7 @@ edit it or add to it as needed.
 ## Usage
 
 ``` r
-apa_note(x, collapse = " ", citations = NULL)
+apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
 ```
 
 ## Arguments
@@ -50,9 +50,19 @@ apa_note(x, collapse = " ", citations = NULL)
 
   how articles cited in the note are written: `"auto"`, `"keys"` (Pandoc
   citation keys, e.g., `[@duvalTrimFillSimple2000]`), or `"text"` (e.g.,
-  "(Duval & Tweedie, 2000)"). If `NULL` (default), the `apa7.citations`
-  option is used, which is `"auto"` unless set. See
+  "(Duval & Tweedie, 2000)"), or `"none"` to leave them out. If `NULL`
+  (default), the `apa7.citations` option is used, which is `"auto"`
+  unless set. See
   [`apa7_write_bib()`](https://wjschne.github.io/apa7/reference/apa7_write_bib.md).
+
+- exclude:
+
+  kinds of information to leave out of the note (see Leaving out parts
+  of a note): any of `"n"`, `"abbreviations"`, `"probability"`,
+  `"methods"`, and `"citations"`. `NA` leaves nothing out. If `NULL`
+  (default), the `apa7.note_exclude` option is used, which leaves
+  nothing out unless set (see
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)).
 
 ## Value
 
@@ -217,6 +227,33 @@ dplyr functions such as `mutate()` and
 operations (e.g., `bind_rows()` and joins) drop it, so call `apa_note()`
 on the table that the table function returned.
 
+## Leaving out parts of a note
+
+Notes are complete unless `exclude` names what to leave out:
+
+- `"n"`: the sample size (or number of studies) and what describes it
+  (e.g., events or clusters). Sample sizes that are part of another
+  sentence, such as the number of cases with missing values, stay.
+
+- `"abbreviations"`: definitions of the symbols and abbreviations in the
+  headers.
+
+- `"probability"`: what stars, and bold for statistical significance,
+  mean.
+
+- `"methods"`: all other sentences, such as those about the estimator,
+  the standard errors, corrections, and what the values are. Readers
+  need some of these to interpret the table (e.g., that standard errors
+  are robust), so say them elsewhere if you leave them out.
+
+- `"citations"`: the citations in the sentences that remain, the same as
+  `citations = "none"`.
+
+`apa7_defaults(note_exclude = )` sets what is left out of every note,
+including those of `apa_flextable(note = TRUE)`. The arguments of
+`apa_note()` replace the defaults. If `exclude` and `citations` disagree
+in the same call, `exclude` is followed.
+
 ## Examples
 
 ``` r
@@ -227,6 +264,10 @@ fit <- aov(mpg ~ cyl * am, data = d)
 tbl <- apa_anova(fit, starred = "F")
 apa_note(tbl)
 #> [1] "Sums of squares are sequential (Type I). *N* = 32. *&eta;*^2^~p~ = partial eta squared. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+
+# Leave out the sample size and the definitions of abbreviations
+apa_note(tbl, exclude = c("n", "abbreviations"))
+#> [1] "Sums of squares are sequential (Type I). ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 
 # Descriptive statistics with tests of group differences
 d$Transmission <- factor(d$am, labels = c("Automatic", "Manual"))

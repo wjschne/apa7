@@ -46,12 +46,12 @@ Citations in notes take one of two forms:
 The form is set by the `citations` argument of
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md), or
 for all notes by `apa7_defaults(citations = )` (or
-`options(apa7.citations = )`): `"auto"` (default), `"keys"`, or
-`"text"`. With `"auto"`, a citation is written as a key when a Quarto or
-R Markdown document is being rendered and its `bibliography` (in the
-YAML header, or for a whole Quarto project or folder in `_quarto.yml` or
-`_metadata.yml`) has an entry with that key, and as text otherwise
-(e.g., in the console, or in a table saved with
+`options(apa7.citations = )`): `"auto"` (default), `"keys"`, `"text"`,
+or `"none"` (no citations). With `"auto"`, a citation is written as a
+key when a Quarto or R Markdown document is being rendered and its
+`bibliography` (in the YAML header, or for a whole Quarto project or
+folder in `_quarto.yml` or `_metadata.yml`) has an entry with that key,
+and as text otherwise (e.g., in the console, or in a table saved with
 [`flextable::save_as_docx()`](https://davidgohel.github.io/flextable/reference/save_as_docx.html)).
 So listing the file written by `apa7_write_bib()` in the YAML header is
 enough:

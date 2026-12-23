@@ -24,6 +24,7 @@ apa7_defaults(
   citations = NULL,
   labels = NULL,
   label_attributes = NULL,
+  note_exclude = NULL,
   reset = FALSE
 )
 ```
@@ -152,7 +153,7 @@ apa7_defaults(
 - citations:
 
   how articles cited in table notes are written: `"auto"` (default),
-  `"keys"`, or `"text"`. See
+  `"keys"`, `"text"`, or `"none"`. See
   [`apa7_write_bib()`](https://wjschne.github.io/apa7/reference/apa7_write_bib.md).
 
 - labels:
@@ -173,6 +174,13 @@ apa7_defaults(
   imported from SPSS, Stata, or SAS with haven, or labeled with the
   labelled package, are named by it, unless `labels` or the `labels` of
   a table function name them. If `FALSE`, the attribute is ignored.
+
+- note_exclude:
+
+  kinds of information to leave out of every table note: any of `"n"`,
+  `"abbreviations"`, `"probability"`, `"methods"`, and `"citations"`, or
+  `NA` (default) for complete notes. See the `exclude` argument of
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md).
 
 - reset:
 
@@ -211,6 +219,7 @@ is loaded:
 | `print`               | `apa7.print`               | `"auto"`                 |
 | `citations`           | `apa7.citations`           | `"auto"`                 |
 | `label_attributes`    | `apa7.label_attributes`    | `TRUE`                   |
+| `note_exclude`        | `apa7.note_exclude`        | `NA` (nothing)           |
 
 `column_formats`, `number_formatter`, `trim_leading_zero`, and `labels`
 are objects that need apa7 to be loaded, so they are set only with

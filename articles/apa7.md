@@ -119,6 +119,20 @@ apa_parameters(fit, starred = "p") |>
 | Quantitative |  0.02 | 0.00 | .39 |  9.99 | \<.001\*\*\* |
 | Note. N = 687. β = standardized coefficient. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
+Notes are complete unless you say what to leave out: the sample size
+(`"n"`), definitions of `"abbreviations"`, the meaning of stars and bold
+(`"probability"`), descriptions of the `"methods"`, or `"citations"`.
+
+``` r
+
+apa_parameters(fit, starred = "p") |>
+  apa_note(exclude = c("n", "abbreviations"))
+#> [1] "^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+```
+
+To leave the same parts out of every note, use
+`apa7_defaults(note_exclude = c("n", "abbreviations"))`.
+
 When using [apaquarto](https://wjschne.github.io/apaquarto/), put the
 note in the `apa-note` chunk option instead, as described in the [table
 notes section of the regression
@@ -365,6 +379,7 @@ Each of these settings is also an R option
 | print               | apa7.print               | “auto”            |
 | citations           | apa7.citations           | “auto”            |
 | label_attributes    | apa7.label_attributes    | TRUE              |
+| note_exclude        | apa7.note_exclude        | NA                |
 
 For example, to set the default font family:
 

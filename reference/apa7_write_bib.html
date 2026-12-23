@@ -104,8 +104,7 @@ turns into formatted citations and reference-list entries, if the
 document's bibliography has the entries.</p></li>
 </ul><p>The form is set by the <code>citations</code> argument of <code><a href="apa_note.html">apa_note()</a></code>, or for all
 notes by <code>apa7_defaults(citations = )</code> (or <code>options(apa7.citations = )</code>):
-<code>"auto"</code> (default), <code>"keys"</code>, or
-<code>"text"</code>. With <code>"auto"</code>, a citation is written as a key when a Quarto or
+<code>"auto"</code> (default), <code>"keys"</code>, <code>"text"</code>, or <code>"none"</code> (no citations). With <code>"auto"</code>, a citation is written as a key when a Quarto or
 R Markdown document is being rendered and its <code>bibliography</code> (in the YAML
 header, or for a whole Quarto project or folder in <code>_quarto.yml</code> or
 <code>_metadata.yml</code>) has an entry with that key, and as text otherwise (e.g., in the
