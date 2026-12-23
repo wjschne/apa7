@@ -191,7 +191,8 @@ apa_parameters.rma <- function(
 #' \eqn{\tau}{tau} (`"tau"`), \eqn{I^2}{I^2} (`"I2"`), \eqn{H^2}{H^2}
 #' (`"H2"`), confidence intervals of \eqn{\tau^2}{tau^2} and \eqn{I^2}{I^2}
 #' (`"tau2_CI"` and `"I2_CI"`, from [stats::confint()]), and, for
-#' meta-regressions, the omnibus test of the moderators (`"QM"` and `"p_QM"`)
+#' meta-regressions, the omnibus test of the moderators (`"QM"` and `"p_QM"`,
+#' an *F* test when the coefficients have *t* tests, as with `test = "knha"`)
 #' and the proportion of heterogeneity they explain (`"R2"`). The defaults are
 #' `"k"`, `"QE"`, `"p_QE"`, `"tau2"`, and `"I2"`, plus `"QM"`, `"p_QM"`, and
 #' `"R2"` for meta-regressions. Equal-effects models have no
@@ -277,6 +278,7 @@ apa_performance.rma <- function(
   ci_header <- paste0(round(level * 100), "% CI")
   qe_df <- fit$k - fit$p
   qe_sub <- if (int_only) "" else "~E~"
+  qm_df2 <- meta_moderator_df2(fit)
 
   d <- tibble::tibble(.rows = 1)
   for (m in metrics) {
@@ -308,7 +310,7 @@ apa_performance.rma <- function(
       I2 = d[["*I*^2^ (%)"]] <- align_chr(if (is_mv) multilevel$I2 %||% NA_real_ else fit$I2, accuracy = 0.1),
       I2_CI = d[[paste0(ci_header, " for *I*^2^")]] <- if (is.null(ci)) "" else ci_md(align_chr(ci["I^2(%)", "ci.lb"], accuracy = 0.1), align_chr(ci["I^2(%)", "ci.ub"], accuracy = 0.1)),
       H2 = d[["*H*^2^"]] <- num(fit$H2),
-      QM = d[[paste0("*Q*~M~(", fit$QMdf[1], ")")]] <- num(fit$QM),
+      QM = d[[paste0("*", if (is.null(qm_df2)) "Q" else "F", "*~M~(", paste(c(fit$QMdf[1], qm_df2), collapse = ", "), ")")]] <- num(fit$QM),
       p_QM = d[["*p*~M~"]] <- p_format(fit$QMp),
       R2 = d[["*R*^2^ (%)"]] <- align_chr(fit$R2 %||% NA_real_, accuracy = 0.1)
     )
@@ -319,6 +321,7 @@ apa_performance.rma <- function(
     method = fit$method,
     int_only = int_only,
     multilevel = !is.null(multilevel),
+    f_test = !is.null(qm_df2),
     ci = level
   )
   as_apa7_tbl(d) |>
@@ -552,6 +555,18 @@ meta_study_table <- function(fit, info, weights = TRUE, column_formats = NULL) {
     set_text(text)
 }
 
+#' Denominator degrees of freedom of the test of the moderators
+#'
+#' When the coefficients have *t* tests (e.g., Knapp-Hartung), what metafor
+#' stores as `QM` is an *F* statistic.
+#' @returns number, or `NULL` for a chi-squared test
+#' @keywords internal
+#' @noRd
+meta_moderator_df2 <- function(fit) {
+  df2 <- fit$QMdf[2]
+  if (is.null(df2) || is.na(df2)) NULL else df2
+}
+
 #' Statistics of a meta-analysis for running text: the omnibus test of the
 #' moderators, or the test of heterogeneity of a model without moderators
 #' @param i2 the *I*^2^ of the table
@@ -583,8 +598,8 @@ meta_fit_text <- function(fit, i2, random) {
   }
   # With t tests of the coefficients (e.g., Knapp-Hartung), metafor's test of
   # the moderators is an F test
-  df2 <- fit$QMdf[2]
-  is_f <- !is.null(df2) && !is.na(df2)
+  df2 <- meta_moderator_df2(fit)
+  is_f <- !is.null(df2)
   test <- stats::setNames(c(num(fit$QM), p(fit$QMp)), if (is_f) c("F", "p") else c("QM", "p_QM"))
   fit_values_text(
     c(test, R2 = if (random && !inherits(fit, "rma.mv")) percent(fit$R2), values),
@@ -862,7 +877,8 @@ meta_fit_note_sentences <- function(record) {
     `*&sigma;*` = if ("sigma" %in% metrics) "standard deviation of the true effects at the level in the subscript",
     `*I*^2^` = if (any(c("I2", "I2_CI") %in% metrics) && !isTRUE(record$multilevel)) "percentage of total variability due to heterogeneity",
     `*H*^2^` = if ("H2" %in% metrics) "ratio of total variability to sampling variability",
-    `*Q*~M~` = if ("QM" %in% metrics) "omnibus test of the moderators",
+    `*Q*~M~` = if ("QM" %in% metrics && !isTRUE(record$f_test)) "omnibus test of the moderators",
+    `*F*~M~` = if ("QM" %in% metrics && isTRUE(record$f_test)) "omnibus test of the moderators",
     `*R*^2^` = if ("R2" %in% metrics) "percentage of heterogeneity explained by the moderators",
     CI = if (any(c("tau2_CI", "I2_CI", "sigma2_CI") %in% metrics)) "confidence interval"
   )

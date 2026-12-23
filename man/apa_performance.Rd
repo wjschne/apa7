@@ -467,7 +467,8 @@ with its \emph{df} in the header), \eqn{\tau^2}{tau^2} (\code{"tau2"}) and
 \eqn{\tau}{tau} (\code{"tau"}), \eqn{I^2}{I^2} (\code{"I2"}), \eqn{H^2}{H^2}
 (\code{"H2"}), confidence intervals of \eqn{\tau^2}{tau^2} and \eqn{I^2}{I^2}
 (\code{"tau2_CI"} and \code{"I2_CI"}, from \code{\link[stats:confint]{stats::confint()}}), and, for
-meta-regressions, the omnibus test of the moderators (\code{"QM"} and \code{"p_QM"})
+meta-regressions, the omnibus test of the moderators (\code{"QM"} and \code{"p_QM"},
+an \emph{F} test when the coefficients have \emph{t} tests, as with \code{test = "knha"})
 and the proportion of heterogeneity they explain (\code{"R2"}). The defaults are
 \code{"k"}, \code{"QE"}, \code{"p_QE"}, \code{"tau2"}, and \code{"I2"}, plus \code{"QM"}, \code{"p_QM"}, and
 \code{"R2"} for meta-regressions. Equal-effects models have no

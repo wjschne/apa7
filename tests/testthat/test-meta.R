@@ -286,3 +286,24 @@ test_that("lists of meta-analyses have likelihood ratio tests", {
   tbl <- apa_parameters(list(m1, m2))
   expect_match(tbl$`*B*`[grepl("chi", tbl$Variable)][1], format(chisq), fixed = TRUE)
 })
+
+test_that("the test of the moderators is an F test when coefficients have t tests", {
+  skip_on_cran()
+  skip_if_not_installed("metafor")
+  skip_if_not_installed("metadat")
+  d <- metafor::escalc(measure = "RR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = metadat::dat.bcg)
+  fits <- list(
+    metafor::rma(yi, vi, mods = ~ ablat + alloc, data = d, test = "knha"),
+    metafor::rma.mv(yi, vi, mods = ~ ablat + alloc, random = ~ 1 | trial, data = d, test = "t")
+  )
+  for (fit in fits) {
+    tbl <- apa_performance(fit)
+    expect_equal(trimws(tbl[["*F*~M~(3, 9)"]]), sprintf("%.2f", fit$QM))
+    expect_false(any(grepl("*Q*~M~", colnames(tbl), fixed = TRUE)))
+    expect_match(gsub("\u00a0", " ", apa_note(tbl)), "*F*~M~ = omnibus test of the moderators", fixed = TRUE)
+    expect_no_match(apa_note(tbl), "*Q*~M~", fixed = TRUE)
+    expect_match(gsub("\u00a0", " ", apa_text(tbl)), sprintf("*F*(3, 9) = %.2f, ", fit$QM), fixed = TRUE)
+  }
+  z <- apa_performance(metafor::rma(yi, vi, mods = ~ ablat + alloc, data = d))
+  expect_true("*Q*~M~(3)" %in% colnames(z))
+})

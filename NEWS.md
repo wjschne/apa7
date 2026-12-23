@@ -6,6 +6,8 @@
 
 * Lists of pooled models after multiple imputation (`mice`) leave out a test whose degrees of freedom cannot be computed because there are too few imputations, with a warning. Before, the table showed *F*(1, NA).
 
+* `apa_performance()` labels the test of the moderators of a meta-regression *F*~M~, with both degrees of freedom, when the coefficients have *t* tests (e.g., `metafor::rma(test = "knha")`). Before, the *F* statistic was labeled *Q*~M~, which is a chi-squared test. The values are the same.
+
 * `apa_parameters()` of additive models (`gam`, `bam`) can show confidence intervals of the parametric terms (`"CI"` in `predictor_parameters`).
 
 * `se` reaches every test of lists of `quantreg::rq()` and `gee::gee()` models in `apa_parameters()`. Before, tests shown in columns (`performance_layout = "columns"`) or chosen with `performance_parameters` used the default standard errors. `apa_performance_comparison()` has a new argument, `se`, for the same tests.
