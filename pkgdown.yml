@@ -16,11 +16,12 @@ articles:
   articles/meta-analysis: meta-analysis.html
   articles/multilevel: multilevel.html
   articles/posthoc: posthoc.html
+  articles/propensity: propensity.html
   articles/regression: regression.html
   articles/reliability: reliability.html
   articles/running-text: running-text.html
   articles/summarize: summarize.html
-last_built: 2026-12-23T15:48Z
+last_built: 2026-12-23T18:20Z
 urls:
   reference: https://wjschne.github.io/apa7/reference
   article: https://wjschne.github.io/apa7/articles

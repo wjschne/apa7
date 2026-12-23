@@ -93,9 +93,12 @@ and `R2` is the robust *R*^2^; robust GLMs
 ([`robustbase::glmrob`](https://rdrr.io/pkg/robustbase/man/glmrob.html))
 are compared with robust Wald tests only
 ([`robustbase::anova.glmrob()`](https://rdrr.io/pkg/robustbase/man/anova.glmrob.html)),
-because they have no likelihood; models fit with
-[`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) are compared by the
-robust residual scale, without tests.
+because they have no likelihood, and so are models weighted for
+covariate balance with WeightIt (e.g.,
+[`WeightIt::lm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html)),
+when they have the same weights, with Wald tests of the added terms;
+models fit with [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) are
+compared by the robust residual scale, without tests.
 
 Cox proportional hazards models
 ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)) are

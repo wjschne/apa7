@@ -44,6 +44,8 @@ Convert objects to flextables
   : Reliability and item analysis table
 - [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md)
   : Collinearity diagnostics table
+- [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md)
+  : APA-style table of covariate balance
 
 ## Report results in text
 

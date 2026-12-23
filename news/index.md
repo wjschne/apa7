@@ -347,6 +347,23 @@
 
 ### New table functions
 
+- [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md)
+  shows how similar groups are on their covariates before and after
+  weighting
+  ([`WeightIt::weightit()`](https://ngreifer.github.io/WeightIt/reference/weightit.html))
+  or matching
+  ([`MatchIt::matchit()`](https://kosukeimai.github.io/MatchIt/reference/matchit.html)):
+  the mean of each group and standardized mean differences, from
+  [`cobalt::bal.tab()`](https://ngreifer.github.io/cobalt/reference/bal.tab.html).
+  Variance ratios and Kolmogorov–Smirnov statistics can be added
+  (`stats`). Several groups have the largest difference between any two,
+  and continuous treatments have correlations. Binary covariates have
+  standardized differences like the others, unless `binary = "raw"`.
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  names the method and the estimand and gives effective sample sizes. A
+  new article, “Propensity Scores”, goes from the balance table to the
+  treatment effect.
+
 - [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
   makes post hoc tables: it compares every pair of groups, with one row
   per pair, of independent groups (`y ~ group`) or of conditions
@@ -357,6 +374,7 @@
   has an effect size with its confidence interval. The kinds of
   comparisons follow the omnibus tests of
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md):
+
   - `test = "t"` (default): Welch’s or Student’s *t* tests, or paired
     *t* tests, with the difference, its standard error and confidence
     interval, and Cohen’s *d* (or *d*_(av) and the other paired *d*s of
@@ -432,6 +450,34 @@
   table.
 
 ### New models
+
+- Models weighted for covariate balance (e.g., with propensity scores)
+  by WeightIt:
+  [`WeightIt::lm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html),
+  [`glm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html),
+  [`ordinal_weightit()`](https://ngreifer.github.io/WeightIt/reference/ordinal_weightit.html),
+  [`multinom_weightit()`](https://ngreifer.github.io/WeightIt/reference/multinom_weightit.html),
+  and
+  [`coxph_weightit()`](https://ngreifer.github.io/WeightIt/reference/coxph_weightit.html),
+  in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  alone and in lists, and in
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+  Standard errors are those of the model, which by default account for
+  the estimation of the weights, and the tests are the *z* tests of its
+  [`summary()`](https://rdrr.io/r/base/summary.html). Notes name the
+  weighting method, the estimand, and the kind of standard errors.
+  `covariates = FALSE` shows only the constant and the terms with the
+  treatment. Lists have the Wald tests of WeightIt’s
+  [`anova()`](https://rdrr.io/r/stats/anova.html), except between models
+  with different weights.
+  [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md)
+  shows the balance of the weights. Before,
+  [`lm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html)
+  and
+  [`glm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html)
+  models got the table of [`glm()`](https://rdrr.io/r/stats/glm.html)
+  models, with a warning.
 
 - Mixed models pooled after multiple imputation:
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),

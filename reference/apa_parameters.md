@@ -771,6 +771,68 @@ apa_parameters(
   ...,
   labels = NULL
 )
+
+# S3 method for class 'glm_weightit'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  covariates = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'ordinal_weightit'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  thresholds = TRUE,
+  covariates = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'multinom_weightit'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  category_headings = TRUE,
+  covariates = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'coxph_weightit'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  covariates = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
 ```
 
 ## Arguments
@@ -835,12 +897,14 @@ apa_parameters(
   ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html),
   [`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html),
   and several estimations at once, `fixest_multi`), panel
-  ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)), pooled after
-  multiple imputation (`mice`: `mira` and `mipo` objects of `lm`, `glm`,
-  [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html), and
-  [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html) analyses), or
-  multivariate linear (`lm(cbind(y1, y2) ~ x)`) models, or a named list
-  of models of the same kind (see `performance_parameters`)
+  ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)), weighted for
+  covariate balance (WeightIt, e.g.,
+  [`WeightIt::glm_weightit`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html)),
+  pooled after multiple imputation (`mice`: `mira` and `mipo` objects of
+  `lm`, `glm`, [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
+  and [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html)
+  analyses), or multivariate linear (`lm(cbind(y1, y2) ~ x)`) models, or
+  a named list of models of the same kind (see `performance_parameters`)
 
 - predictor_parameters:
 
@@ -1081,6 +1145,17 @@ apa_parameters(
   are added in a separate column. If `FALSE`, estimates stay on the
   scale on which they were analyzed.
 
+- ci_method:
+
+  for [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html) models
+  pooled after multiple imputation (`mira`), how the standard errors and
+  degrees of freedom of each data set are computed: `"kenward"`
+  (Kenward-Roger, the default when `NULL`), `"satterthwaite"`, or
+  `"mice"` (those of
+  [`mice::pool()`](https://amices.org/mice/reference/pool.html)). Other
+  pooled models do not use it. For the `ci_method` of mixed models that
+  are not pooled, see Details.
+
 - outcomes:
 
   for multivariate linear models (`lm(cbind(y1, y2) ~ x)`), where each
@@ -1157,6 +1232,12 @@ apa_parameters(
   default before apa7 0.3.0) adds a column for each metric, with its
   value on the model's heading row.
 
+- covariates:
+
+  for models fit with WeightIt, if `TRUE` (default), all coefficients
+  are shown. If `FALSE`, only the constant (or thresholds) and the terms
+  with the treatment, including its interactions, are shown.
+
 ## Value
 
 `apa7_tbl` (tibble)
@@ -1183,6 +1264,7 @@ of model are:
 | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
 | `lmrob` | robust *R*^2^ and its change | robust Wald \\\chi^2\\ |  |
 | `glmrob` |  | robust Wald \\\chi^2\\ |  |
+| WeightIt models (e.g., `lm_weightit`) |  | Wald \\\chi^2\\ of the added terms, for models with the same weights |  |
 | `lm_robust` | *R*^2^ and \\\Delta R^2\\ | robust Wald *F* of the added coefficients |  |
 | `rlm` | robust residual scale | none |  |
 | `rq` | *R*^1^ | Wald *F* of the added coefficients ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html)) | *AIC* |
@@ -1891,6 +1973,32 @@ limit. Panel (random-effects) models from
 [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) to compare
 models.
 
+For outcome models weighted for covariate balance with WeightIt
+([`WeightIt::lm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html),
+`glm_weightit()`, `ordinal_weightit()`, `multinom_weightit()`, and
+`coxph_weightit()`), tables have the layout of the unweighted model.
+Standard errors are those chosen when the model was fit (by default,
+asymptotic standard errors that account for the estimation of the
+weights), so `vcov` gives an error here; use the `vcov` and `cluster`
+arguments of the WeightIt function instead. As in WeightIt's
+[`summary()`](https://rdrr.io/r/base/summary.html), tests are Wald *z*
+tests, also for linear models.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the weighting method, the estimand (e.g., the average treatment
+effect in the treated), and the kind of standard errors. Only the
+treatment effect has a causal interpretation, which the note says when
+coefficients of covariates are shown (`covariates = FALSE` leaves them
+out). Odds, risk, and hazard ratios of models with covariates are
+conditional on the covariates; for marginal effects, use
+[`marginaleffects::avg_comparisons()`](https://rdrr.io/pkg/marginaleffects/man/comparisons.html)
+with
+[`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md).
+For the balance of the covariates, use
+[`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md).
+In lists, the added terms are tested with Wald \\\chi^2\\ tests
+(WeightIt's [`anova()`](https://rdrr.io/r/stats/anova.html)), unless the
+models have different weights.
+
 ## Other models
 
 Each method was built and tested for particular kinds of models. A model
@@ -2078,6 +2186,25 @@ alternative to the Cox regression model in survival analysis.
 Tobin, J. (1958). Estimation of relationships for limited dependent
 variables. *Econometrica, 26*(1), 24–36.
 [doi:10.2307/1907382](https://doi.org/10.2307/1907382)
+
+Hainmueller, J. (2012). Entropy balancing for causal effects: A
+multivariate reweighting method to produce balanced samples in
+observational studies. *Political Analysis, 20*(1), 25–46.
+[doi:10.1093/pan/mpr025](https://doi.org/10.1093/pan/mpr025)
+
+Imai, K., & Ratkovic, M. (2014). Covariate balancing propensity score.
+*Journal of the Royal Statistical Society Series B: Statistical
+Methodology, 76*(1), 243–263.
+[doi:10.1111/rssb.12027](https://doi.org/10.1111/rssb.12027)
+
+Rosenbaum, P. R., & Rubin, D. B. (1983). The central role of the
+propensity score in observational studies for causal effects.
+*Biometrika, 70*(1), 41–55.
+[doi:10.1093/biomet/70.1.41](https://doi.org/10.1093/biomet/70.1.41)
+
+Greifer, N. (2026). *WeightIt: Weighting for covariate balance in
+observational studies* (R package).
+[doi:10.32614/CRAN.package.WeightIt](https://doi.org/10.32614/CRAN.package.WeightIt)
 
 ## Examples
 

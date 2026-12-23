@@ -33,6 +33,7 @@ apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
   [`apa_clusters()`](https://wjschne.github.io/apa7/reference/apa_clusters.md),
   [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md),
   [`apa_collinearity()`](https://wjschne.github.io/apa7/reference/apa_collinearity.md),
+  [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md),
   [`apa_publication_bias()`](https://wjschne.github.io/apa7/reference/apa_publication_bias.md),
   or
   [`apa_subgroups()`](https://wjschne.github.io/apa7/reference/apa_subgroups.md).
@@ -125,6 +126,12 @@ For
 tables, the note names terms with generalized *VIF*s, explains the
 *VIF*s of interaction terms, defines tolerance, and says which *VIF*s
 are bolded.
+
+For
+[`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md)
+tables, the note names the weighting or matching method and the
+estimand, says how mean differences were standardized, and gives the
+size and effective sample size of each group.
 
 For
 [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)

@@ -34,6 +34,7 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
     <li><a class="dropdown-item" href="../articles/meta-analysis.html">Meta-Analysis Tables</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel.html">Multilevel Model Tables</a></li>
     <li><a class="dropdown-item" href="../articles/posthoc.html">Post Hoc Comparisons</a></li>
+    <li><a class="dropdown-item" href="../articles/propensity.html">Propensity Scores: Covariate Balance and Weighted Models</a></li>
     <li><a class="dropdown-item" href="../articles/regression.html">Regression Analysis Tables</a></li>
     <li><a class="dropdown-item" href="../articles/reliability.html">Reliability and Item Analysis Tables</a></li>
     <li><a class="dropdown-item" href="../articles/running-text.html">Statistics in Running Text</a></li>
@@ -52,7 +53,7 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>format model performance metrics in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 21 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/wjschne/apa7/blob/main/R/tables.R" class="external-link"><code>R/tables.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/bayesian.R" class="external-link"><code>R/bayesian.R</code></a>, <a href="https://github.com/wjschne/apa7/blob/main/R/betareg.R" class="external-link"><code>R/betareg.R</code></a>, and 22 more</small>
       <div class="d-none name"><code>apa_performance.Rd</code></div>
     </div>
 
@@ -381,7 +382,19 @@ Fit indices of lavaan models"><!-- dependencies from examples --><link href="lib
 <span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"Sigma"</span>, <span class="st">"AIC"</span><span class="op">)</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'glm_weightit'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'ordinal_weightit'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'multinom_weightit'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'coxph_weightit'</span></span>
+<span><span class="fu">apa_performance</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -619,6 +632,10 @@ the model with a refit that has only a constant, so the data must still
 exist where the model was fit (otherwise the <em>R</em>^2^ is left out, with a
 warning). Lists of <code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code> models are
 compared with likelihood ratio tests in <code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>.</p>
+<p>Models weighted for covariate balance with WeightIt have no ordinary
+likelihood, so <code>apa_performance()</code> gives an error; nested models with the
+same weights are compared with Wald tests in
+<code><a href="apa_performance_comparison.html">apa_performance_comparison()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="other-models">Other models<a class="anchor" aria-label="anchor" href="#other-models"></a></h2>

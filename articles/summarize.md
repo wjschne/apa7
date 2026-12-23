@@ -746,6 +746,7 @@ column_formats()@get_tibble |>
 | Hotelling_Lawley | \*T\* | \$T\$ |
 | ICC | ICC | ICC |
 | Kendalls_W | Kendall's \*W\* | Kendall's \$W\$ |
+| KS | \*KS\* | \$KS\$ |
 | LOOIC | LOOIC | LOOIC |
 | m | \*m\* | \$m\$ |
 | M | \*M\* | \$M\$ |
@@ -796,6 +797,7 @@ column_formats()@get_tibble |>
 | SE_B | \*SE_B\* | \$SE~B\$ |
 | Sigma | &sigma;~\*e\*~ | \$\sigma\_{e}\$ |
 | Sigma_robust | \*s\*~robust~ | \$s\_{\text{robust}}\$ |
+| SMD | \*SMD\* | \$SMD\$ |
 | SRMR | SRMR | SRMR |
 | Std_Coefficient | &beta; | \$\beta\$ |
 | Sum_Squares | \*SS\* | \$SS\$ |
@@ -805,6 +807,7 @@ column_formats()@get_tibble |>
 | TLI | TLI | TLI |
 | u2 | \*u\*^2^ | \$u^2\$ |
 | V | \*V\* | \$V\$ |
+| V_ratio | \*VR\* | \$VR\$ |
 | Variable | Variable | Variable |
 | W | \*W\* | \$W\$ |
 | WAIC | WAIC | WAIC |

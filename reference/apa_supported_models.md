@@ -103,7 +103,7 @@ can display.
 ``` r
 models <- apa_supported_models()
 models
-#> # A tibble: 163 × 5
+#> # A tibble: 173 × 5
 #>    class     apa_function    method    supported note 
 #>    <chr>     <chr>           <chr>     <lgl>     <chr>
 #>  1 afex_aov  apa_anova       afex_aov  TRUE      NA   
@@ -116,7 +116,7 @@ models
 #>  8 aovlist   apa_anova       aovlist   TRUE      NA   
 #>  9 aovlist   apa_parameters  aov       TRUE      NA   
 #> 10 bam       apa_parameters  gam       TRUE      NA   
-#> # ℹ 153 more rows
+#> # ℹ 163 more rows
 
 # Is a class supported, and by which functions?
 models[models$class == "lmerMod", ]
@@ -129,20 +129,26 @@ models[models$class == "lmerMod", ]
 
 # Classes with a coefficient table
 unique(models$class[models$apa_function == "apa_parameters" & models$supported])
-#>  [1] "afex_aov"        "aov"             "aovlist"         "bam"            
-#>  [5] "betareg"         "brmsfit"         "censReg"         "clm"            
-#>  [9] "clmm"            "clogit"          "coxme"           "coxph"          
-#> [13] "coxph.penal"     "fixest"          "fixest_multi"    "gam"            
-#> [17] "gee"             "geeglm"          "glm"             "glmerMod"       
-#> [21] "glmmTMB"         "glmrob"          "gls"             "hurdle"         
-#> [25] "ivreg"           "lavaan"          "lm"              "lm_robust"      
-#> [29] "lme"             "lmerMod"         "lmerModLmerTest" "lmrob"          
-#> [33] "lrm"             "manova"          "mediate"         "medsens"        
-#> [37] "mipo"            "mira"            "mixed"           "mlm"            
-#> [41] "multinom"        "negbin"          "ols"             "orm"            
-#> [45] "plm"             "polr"            "psm"             "rlm"            
-#> [49] "rma.mv"          "rma.uni"         "rq"              "rqs"            
-#> [53] "stanreg"         "survreg"         "svrepcoxph"      "svrepglm"       
-#> [57] "svycoxph"        "svyglm"          "svyolr"          "tobit"          
-#> [61] "vglm"            "zeroinfl"       
+#>  [1] "afex_aov"          "aov"               "aovlist"          
+#>  [4] "bam"               "betareg"           "brmsfit"          
+#>  [7] "censReg"           "clm"               "clmm"             
+#> [10] "clogit"            "coxme"             "coxph"            
+#> [13] "coxph.penal"       "coxph_weightit"    "fixest"           
+#> [16] "fixest_multi"      "gam"               "gee"              
+#> [19] "geeglm"            "glm"               "glm_weightit"     
+#> [22] "glmerMod"          "glmmTMB"           "glmrob"           
+#> [25] "gls"               "hurdle"            "ivreg"            
+#> [28] "lavaan"            "lm"                "lm_robust"        
+#> [31] "lme"               "lmerMod"           "lmerModLmerTest"  
+#> [34] "lmrob"             "lrm"               "manova"           
+#> [37] "mediate"           "medsens"           "mipo"             
+#> [40] "mira"              "mixed"             "mlm"              
+#> [43] "multinom"          "multinom_weightit" "negbin"           
+#> [46] "ols"               "ordinal_weightit"  "orm"              
+#> [49] "plm"               "polr"              "psm"              
+#> [52] "rlm"               "rma.mv"            "rma.uni"          
+#> [55] "rq"                "rqs"               "stanreg"          
+#> [58] "survreg"           "svrepcoxph"        "svrepglm"         
+#> [61] "svycoxph"          "svyglm"            "svyolr"           
+#> [64] "tobit"             "vglm"              "zeroinfl"         
 ```

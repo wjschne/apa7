@@ -326,6 +326,18 @@ apa_performance(
   column_formats = NULL,
   labels = NULL
 )
+
+# S3 method for class 'glm_weightit'
+apa_performance(fit, ...)
+
+# S3 method for class 'ordinal_weightit'
+apa_performance(fit, ...)
+
+# S3 method for class 'multinom_weightit'
+apa_performance(fit, ...)
+
+# S3 method for class 'coxph_weightit'
+apa_performance(fit, ...)
 ```
 
 ## Arguments
@@ -685,6 +697,11 @@ data must still exist where the model was fit (otherwise the *R*^2^ is
 left out, with a warning). Lists of
 [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) models are
 compared with likelihood ratio tests in
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+
+Models weighted for covariate balance with WeightIt have no ordinary
+likelihood, so `apa_performance()` gives an error; nested models with
+the same weights are compared with Wald tests in
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
 
 ## Other models
