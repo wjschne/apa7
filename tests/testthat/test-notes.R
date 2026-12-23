@@ -388,3 +388,32 @@ test_that("LaTeX headers have no control characters from single backslashes", {
   expect_gt(length(latex), 100)
   expect_false(any(grepl("[\t\f\b\r\v\a]", latex)))
 })
+
+test_that("notes do not name a vcov that the table does not use", {
+  skip_on_cran()
+  # parameters warns that it ignores vcov
+  quiet_table <- function(...) suppressWarnings(suppressMessages(apa_parameters(...)))
+  expect_ignored <- function(fit) {
+    ordinary <- quiet_table(fit)
+    given <- quiet_table(fit, vcov = "HC1")
+    expect_equal(given[["*SE*"]], ordinary[["*SE*"]])
+    expect_identical(apa_note(given), apa_note(ordinary))
+  }
+  coxph <- survival::coxph
+  strata <- survival::strata
+  expect_ignored(coxph(survival::Surv(time, status) ~ age, data = survival::lung))
+  expect_ignored(survival::clogit(case ~ spontaneous + strata(stratum), data = infert))
+  skip_if_not_installed("nnet")
+  expect_ignored(nnet::multinom(factor(gear) ~ wt, data = mtcars, trace = FALSE))
+  skip_if_not_installed("betareg")
+  expect_ignored(betareg::betareg(I((mpg - 9) / 30) ~ wt, data = mtcars))
+  skip_if_not_installed("AER")
+  e <- new.env()
+  utils::data("Affairs", package = "AER", envir = e)
+  tobit <- AER::tobit(affairs ~ age, data = e$Affairs)
+  expect_ignored(tobit)
+  # A matrix is used, so the note says so
+  given <- quiet_table(tobit, vcov = 4 * stats::vcov(tobit))
+  expect_false(identical(given[["*SE*"]], quiet_table(tobit)[["*SE*"]]))
+  expect_match(apa_note(given), "user-supplied covariance matrix", fixed = TRUE)
+})

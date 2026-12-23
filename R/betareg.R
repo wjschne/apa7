@@ -136,7 +136,7 @@ apa_parameters.betareg <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
-      vcov = describe_vcov(list(...)$vcov),
+      vcov = used_vcov_sentence(fit, ...),
       model_sentences = betareg_note_sentences(fit)
     )
   ) |>

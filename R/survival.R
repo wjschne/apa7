@@ -63,7 +63,7 @@ apa_parameters.coxph <- function(
     exponentiate = exponentiate,
     exp_label = c(header = "*HR*", latex = "$HR$", abbreviation = "hazard ratio"),
     note = list(
-      vcov = describe_vcov(list(...)$vcov),
+      vcov = used_vcov_sentence(fit, ...),
       model_sentences = cox_note_sentences(fit)
     ),
     text = text
@@ -126,7 +126,7 @@ apa_parameters.clogit <- function(
     exponentiate = exponentiate,
     exp_label = c(header = "*OR*", latex = "$OR$", abbreviation = "odds ratio"),
     note = list(
-      vcov = describe_vcov(list(...)$vcov),
+      vcov = used_vcov_sentence(fit, ...),
       model_sentences = clogit_note_sentences(fit)
     ),
     text = text
@@ -727,7 +727,7 @@ survreg_parameters_table <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
-      vcov = describe_vcov(list(...)$vcov),
+      vcov = used_vcov_sentence(fit, ...),
       model_sentences = survreg_note_sentences(fit)
     ),
     text = text

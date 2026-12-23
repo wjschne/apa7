@@ -461,6 +461,9 @@ empty (`NA`) in every table that shows *&beta;*, rather than ".00".
 **NOTE-1: Notes are written from the record, in full sentences.** Each
 kind of table has a `*_note_sentences()` function in `R/notes.R`.
 
+A note describes what the table shows, not what was asked for: where a
+model may ignore `vcov`, the sentence comes from `used_vcov_sentence()`.
+
 **NOTE-2: Methods are cited with `cite(key)`**, where `key` is an entry in
 `inst/apa7.bib`. Citations become Pandoc citations or text depending on the
 document (see `apa7_bib()`).

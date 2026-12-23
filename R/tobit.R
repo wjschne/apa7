@@ -45,7 +45,7 @@ apa_parameters.tobit <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    vcov = list(...)$vcov,
+    vcov = used_vcov_sentence(fit, ...),
     model_sentences = tobit_note_sentences(tobit_censoring(fit), dist)
   )
 }
@@ -86,7 +86,7 @@ apa_parameters.censReg <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    vcov = list(...)$vcov,
+    vcov = used_vcov_sentence(fit, ...),
     model_sentences = tobit_note_sentences(censreg_censoring(fit))
   )
 }
@@ -128,7 +128,7 @@ apa_parameters.vglm <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    vcov = list(...)$vcov,
+    vcov = used_vcov_sentence(fit, ...),
     model_sentences = tobit_note_sentences(vglm_censoring(fit))
   )
 }
@@ -217,6 +217,7 @@ tobit_all_metrics <- c("R2", "Sigma", "AIC", "AICc", "BIC")
 
 #' Formatted parameter table of a Tobit model
 #' @param d_b parameters of the latent outcome, without the scale
+#' @param vcov note sentence about the covariance matrix, or `NULL`
 #' @keywords internal
 #' @noRd
 tobit_parameters_table <- function(
@@ -245,7 +246,7 @@ tobit_parameters_table <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
-      vcov = describe_vcov(vcov),
+      vcov = vcov,
       model_sentences = model_sentences
     )
   ) |>

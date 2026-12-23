@@ -669,6 +669,37 @@ describe_vcov <- function(vcov) {
   paste0("Standard errors are ", type, ".")
 }
 
+#' Sentence about `vcov`, for models that may ignore it
+#'
+#' parameters (0.31.0) ignores `vcov`, with a warning, for some models (e.g.,
+#' `coxph`, `multinom`, and `betareg`), or for some of its values (e.g., names
+#' of sandwich estimators for `tobit`). The note must not name standard errors
+#' that the table does not have.
+#' @param fit the model
+#' @param ... arguments of the apa_parameters() method
+#' @returns the sentence of `describe_vcov()`, or `NULL` if the standard errors
+#'   are the model's own
+#' @keywords internal
+#' @noRd
+used_vcov_sentence <- function(fit, ...) {
+  dots <- list(...)
+  if (is.null(dots[["vcov"]])) {
+    return(NULL)
+  }
+  standard_errors <- function(args) {
+    # The table has given any warnings
+    suppressWarnings(suppressMessages(
+      do.call(parameters::model_parameters, c(list(fit), args))$SE
+    ))
+  }
+  given <- standard_errors(dots)
+  own <- standard_errors(dots[setdiff(names(dots), c("vcov", "vcov_args"))])
+  if (isTRUE(all.equal(given, own, tolerance = 1e-10))) {
+    return(NULL)
+  }
+  describe_vcov(dots[["vcov"]])
+}
+
 #' Record what a regression table's note needs
 #' @param note list from an apa_parameters method (vcov, df_method,
 #'   thresholds)
