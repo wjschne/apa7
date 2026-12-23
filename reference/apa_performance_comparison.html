@@ -64,7 +64,9 @@
 <span>  <span class="va">...</span>,</span>
 <span>  metrics <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vcov_args <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -86,6 +88,13 @@
 
 <dt id="arg-column-formats">column_formats<a class="anchor" aria-label="anchor" href="#arg-column-formats"></a></dt>
 <dd><p>column_formats object to format columns. If NULL, the default column_formats is used.</p></dd>
+
+
+<dt id="arg-vcov-vcov-args">vcov, vcov_args<a class="anchor" aria-label="anchor" href="#arg-vcov-vcov-args"></a></dt>
+<dd><p>for lists of <code>lm</code>, <code>glm</code>, <code>ivreg</code>, <code>fixest</code>, or <code>plm</code>
+models, the standard errors of the tests, as in <code><a href="apa_parameters.html">apa_parameters()</a></code> (e.g.,
+<code>vcov = "HC3"</code>). The tests are then Wald tests. If <code>NULL</code> (default), the
+tests are those described in Details.</p></dd>
 
 </dl></div>
     <div class="section level2">

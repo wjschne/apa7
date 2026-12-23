@@ -4,6 +4,26 @@
 
 ### Changes that can affect existing tables
 
+- Lists of [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
+  and fixest models given `vcov` (e.g.,
+  `apa_parameters(list(m1, m2), vcov = "HC3")`) test the change in fit
+  with the same standard errors as the coefficients. Before, the
+  coefficients had robust standard errors, but the tests (and the stars
+  of Δ*R*²) were the ordinary ones, and the note did not say so. The
+  tests are now Wald tests, as the note says.
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  has new arguments, `vcov` and `vcov_args`, for the same tests.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  tests the coefficients of fixest models with the degrees of freedom
+  that go with `vcov`. Before, clustering with `vcov` (e.g.,
+  `vcov = ~school`) gave the right standard errors, but the *t* tests
+  and confidence intervals used the residual degrees of freedom instead
+  of the number of clusters minus 1, so *p* could be much too small.
+  Models fit with clustered standard errors were not affected.
+
 - Lists of models of different kinds show each model’s fit without
   changes in fit or tests, and the note says so, in
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)

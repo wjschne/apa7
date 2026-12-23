@@ -9,7 +9,9 @@ apa_performance_comparison(
   ...,
   metrics = NULL,
   starred = NA,
-  column_formats = NULL
+  column_formats = NULL,
+  vcov = NULL,
+  vcov_args = NULL
 )
 ```
 
@@ -39,6 +41,14 @@ apa_performance_comparison(
 
   column_formats object to format columns. If NULL, the default
   column_formats is used.
+
+- vcov, vcov_args:
+
+  for lists of `lm`, `glm`, `ivreg`, `fixest`, or `plm` models, the
+  standard errors of the tests, as in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  (e.g., `vcov = "HC3"`). The tests are then Wald tests. If `NULL`
+  (default), the tests are those described in Details.
 
 ## Value
 

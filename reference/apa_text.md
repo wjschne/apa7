@@ -135,9 +135,9 @@ and
 models have a robust Wald test, survey-weighted models a design-based
 Wald test, and generalized estimating equations a Wald test. Panel and
 fixed-effects models have a Wald test against a model with only the
-fixed effects, if there are any, and the within *R*^2^ after *R*^2^. The
-test of `plm` models uses ordinary standard errors, but in lists of
-models it uses those of `vcov`.
+fixed effects, if there are any, and the within *R*^2^ after *R*^2^.
+These tests use the model's own standard errors, but in lists of models
+given `vcov`, they use those of `vcov`.
 [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) models have
 neither a test nor *R*^2^, so their text is the robust residual standard
 deviation (`"Sigma_robust"`). The table does not show the test.

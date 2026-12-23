@@ -883,8 +883,9 @@ apa_parameters(
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
   For example, `vcov = "HC3"` gives heteroskedasticity-consistent
   (robust) standard errors, and the test statistics, *p*-values, and
-  confidence intervals are based on them. `ci = .90` sets the confidence
-  level.
+  confidence intervals are based on them. In lists of `lm`, `glm`,
+  `ivreg`, `fixest`, and `plm` models, so are the tests of the change in
+  fit. `ci = .90` sets the confidence level.
 
 - labels:
 
@@ -1194,6 +1195,11 @@ of model are:
 | GAMs (`mgcv`) | *R*^2^ and \\\Delta R^2\\ | none | *AIC* |
 | Generalized least squares (`gls`) |  | likelihood ratio \\\chi^2\\ (refit by ML) | *AIC* |
 | Bayesian models (`stanreg`, `brmsfit`) | Bayesian *R*^2^ | none | ELPD and LOOIC |
+
+With other standard errors (`vcov`), lists of `lm` and `glm` models have
+Wald tests (*F*, or \\\chi^2\\ with a fixed dispersion) instead of the
+tests above, from the same covariance matrix as the standard errors of
+the coefficients.
 
 Lists of different kinds of models show the fit of each model, without
 changes in fit or tests, as the note says. Such models are not nested,

@@ -140,8 +140,8 @@ and <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html
 models a design-based Wald test, and generalized estimating equations a Wald
 test. Panel and fixed-effects models have a Wald test against a model with
 only the fixed effects, if there are any, and the within <em>R</em>^2^ after
-<em>R</em>^2^. The test of <code>plm</code> models uses ordinary standard errors, but in lists
-of models it uses those of <code>vcov</code>. <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code> models have neither a test nor <em>R</em>^2^, so their text
+<em>R</em>^2^. These tests use the model's own standard errors, but in
+lists of models given <code>vcov</code>, they use those of <code>vcov</code>. <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm()</a></code> models have neither a test nor <em>R</em>^2^, so their text
 is the robust residual standard deviation (<code>"Sigma_robust"</code>). The table does
 not show the test.</p>
 <p>The <code><a href="apa_performance.html">apa_performance()</a></code> table of an instrumental-variable model tests its
