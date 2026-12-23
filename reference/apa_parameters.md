@@ -354,6 +354,10 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   ci = 0.95,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
+  ci_method = NULL,
   ...,
   labels = NULL
 )
@@ -832,10 +836,11 @@ apa_parameters(
   [`fixest::feglm`](https://lrberge.github.io/fixest/reference/feglm.html),
   and several estimations at once, `fixest_multi`), panel
   ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)), pooled after
-  multiple imputation (`mice`: `mira` and `mipo` objects of `lm` and
-  `glm` analyses), or multivariate linear (`lm(cbind(y1, y2) ~ x)`)
-  models, or a named list of models of the same kind (see
-  `performance_parameters`)
+  multiple imputation (`mice`: `mira` and `mipo` objects of `lm`, `glm`,
+  [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html), and
+  [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html) analyses), or
+  multivariate linear (`lm(cbind(y1, y2) ~ x)`) models, or a named list
+  of models of the same kind (see `performance_parameters`)
 
 - predictor_parameters:
 
@@ -1187,6 +1192,7 @@ of model are:
 | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms |  |
 | Survey-weighted Cox models (`svycoxph`) | *C* | design-based Wald *F* of the added terms |  |
 | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \\\Delta R^2\\ (`lm` analyses only) | pooled Wald *F* of the added terms ([`mice::D1()`](https://amices.org/mice/reference/D1.html)) |  |
+| Pooled mixed models (`mira` of `lmer` and `glmer`) | marginal and conditional *R*^2^, averaged | pooled Wald *F* of the added fixed effects |  |
 | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients |  |
 | Linear fixed-effects models ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html)) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) |  |
 | Panel regressions (`plm`) | *R*^2^, and the within *R*^2^ for fixed-effects (within) models | Wald *F* of the added coefficients, from the covariance matrix of `vcov` (the first model against a model with only the fixed effects for within models) |  |
@@ -1551,10 +1557,40 @@ pooled object (`mipo`, from
 [`mice::pool()`](https://amices.org/mice/reference/pool.html)) gives the
 same table, but its note cannot name the link of `glm` analyses, so
 exponentiated coefficients are added only with `exponentiate = TRUE`.
-Only `lm` and `glm` analyses are supported. Lists of `mira` objects are
-compared with pooled Wald *F* tests of the terms each model adds to the
-previous one ([`mice::D1()`](https://amices.org/mice/reference/D1.html);
-Li et al., 1991).
+Lists of `mira` objects are compared with pooled Wald *F* tests of the
+terms each model adds to the previous one
+([`mice::D1()`](https://amices.org/mice/reference/D1.html); Li et al.,
+1991). The test of one coefficient is the square of its *t* test, with
+the same *df* and *p*. Tests of several coefficients are left out, with
+a warning, when there are too few imputations for them (when the number
+of coefficients times the number of imputations minus 1 is not more than
+4).
+
+Mixed models fit to each imputed data set (`with(imp, lme4::lmer(...))`
+or `with(imp, lme4::glmer(...))`) have the layout of other mixed models,
+with the same `random`, `effect_headings`, and `random_scale` arguments.
+Models fit to data imputed by other packages (e.g., pan, jomo, or mitml)
+can be converted with
+[`mice::as.mira()`](https://amices.org/mice/reference/as.mira.html). For
+`lmer` models, Rubin's rules start from the Kenward-Roger standard
+errors and degrees of freedom of each data set (`ci_method = "kenward"`,
+which requires the pbkrtest package), so that tests take the number of
+clusters into account. `"satterthwaite"` (which requires lmerTest) is
+faster with large data sets, and `"mice"` gives the results of
+[`mice::pool()`](https://amices.org/mice/reference/pool.html), whose
+degrees of freedom are based on the number of observations and can be
+much too large for tests of cluster-level predictors and random slopes.
+The pooled *df* are a little smaller than those of an ordinary `lmer`
+table even when no data are missing. `glmer` models have large-sample
+tests. Variances and covariances of the random effects are averaged
+across the data sets, and standard deviations and correlations are
+computed from the averages. In lists, the added fixed effects are tested
+with the same standard errors as the coefficients. The denominator *df*
+of a test of several combine those of Li et al. (1991) with the smallest
+*df* that the coefficients would have without missing data. Models whose
+random effects differ are not tested. Pooled objects (`mipo`) of `lmer`
+models show only the fixed effects, with the *df* of
+[`mice::pool()`](https://amices.org/mice/reference/pool.html).
 
 For multivariate linear models, fit with
 [`stats::lm()`](https://rdrr.io/r/stats/lm.html) and several outcomes

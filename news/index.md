@@ -23,6 +23,27 @@
   test whose degrees of freedom cannot be computed because there are too
   few imputations, with a warning. Before, the table showed *F*(1, NA).
 
+- Lists of pooled [`lm()`](https://rdrr.io/r/stats/lm.html) and
+  [`glm()`](https://rdrr.io/r/stats/glm.html) models after multiple
+  imputation (`mice`) test one added coefficient with its own pooled
+  degrees of freedom, so that the test of the change agrees with the
+  coefficient’s *t* test (*F* = *t*², with the same *p*). Before, the
+  degrees of freedom came from a formula of
+  [`mice::D1()`](https://amices.org/mice/reference/D1.html) that is not
+  valid for few imputations: with mice’s default of 5, the denominator
+  *df* was always 4, whatever the data (e.g., *F*(1, 4) = 7.46, *p* =
+  .052, for a coefficient with *t*(9.43) = 2.73, *p* = .022). With many
+  imputations, the *df* change slightly. Tests of several coefficients
+  are those of
+  [`mice::D1()`](https://amices.org/mice/reference/D1.html), as before,
+  but are left out, with a warning, when there are too few imputations
+  for its formula.
+
+- Notes of pooled models made with
+  [`mice::as.mira()`](https://amices.org/mice/reference/as.mira.html) no
+  longer say that mice imputed the missing values, because another
+  package may have done so.
+
 - [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
   labels the test of the moderators of a meta-regression *F*_(M), with
   both degrees of freedom, when the coefficients have *t* tests (e.g.,
@@ -411,6 +432,24 @@
   table.
 
 ### New models
+
+- Mixed models pooled after multiple imputation:
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+  and
+  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
+  support `mira` objects of
+  [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and
+  [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) models
+  (e.g., `with(imp, lme4::lmer(...))`, or
+  [`mice::as.mira()`](https://amices.org/mice/reference/as.mira.html)
+  for data imputed by other packages). Fixed effects are pooled with
+  Rubin’s rules from the Kenward–Roger standard errors and degrees of
+  freedom of each data set (`ci_method` also takes `"satterthwaite"` and
+  `"mice"`), random effects from their average variances and
+  covariances, and *R*² and ICC are averages. Lists of models have
+  pooled Wald tests of the added fixed effects.
 
 - [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),

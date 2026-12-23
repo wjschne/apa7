@@ -1577,7 +1577,9 @@ ratios are shown only with `exponentiate = TRUE`.
 `apa_performance` gives *R*² and adjusted *R*² pooled across the imputed
 data sets ([Harel, 2009](#ref-harelEstimationR2Adjusted2009)). Lists of
 models are compared with pooled Wald *F* tests of the terms each model
-adds ([Li et al., 1991](#ref-liLargesampleSignificanceLevels1991)), from
+adds ([Li et al., 1991](#ref-liLargesampleSignificanceLevels1991)). The
+test of one coefficient is the square of its *t* test, with the same
+degrees of freedom, and tests of several are those of
 [`mice::D1()`](https://amices.org/mice/reference/D1.html):
 
 ``` r
@@ -1605,7 +1607,7 @@ apa_parameters(
 |  | Body mass index |   6.10    |  2.31 |  2.64 | 10.12 |  .02  |
 |  | R2 |    .49    |  |  |  |  |
 |  | ΔR2 |    .32    |  |  |  |  |
-|  | F(1, 11.19) |   6.98\* |  |  |  |  |
+|  | F(1, 10.12) |   6.98\* |  |  |  |  |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. R2 = proportion of variance explained, pooled across imputed data sets ([Harel,](#ref-harelEstimationR2Adjusted2009)[ ](#ref-harelEstimationR2Adjusted2009)[2009](#ref-harelEstimationR2Adjusted2009)); ΔR2 = change in R2; F = pooled Wald test ([Li](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[et](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[al.,](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[1991](#ref-liLargesampleSignificanceLevels1991)) of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
 Table 40

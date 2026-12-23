@@ -153,7 +153,12 @@ multiple imputation (`mice` `mira` objects) are compared by pooled Wald
 ([`mice::D1()`](https://amices.org/mice/reference/D1.html), mice's
 default) and, for `lm` analyses, by *R*^2^ pooled with
 [`mice::pool.r.squared()`](https://amices.org/mice/reference/pool.r.squared.html)
-(Harel, 2009). Linear models with robust standard errors
+(Harel, 2009), or, for
+[`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html) and
+[`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html) analyses, by
+the averages of the marginal and conditional *R*^2^. Pooled mixed models
+whose random effects differ are not tested. Linear models with robust
+standard errors
 ([`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html))
 are compared by *R*^2^ and its change and robust Wald *F* tests of the
 added coefficients, from each model's covariance matrix (with the number

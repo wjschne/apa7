@@ -119,8 +119,10 @@ or
 [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html);
 [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) or
 [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html); mice (with
-[`lm()`](https://rdrr.io/r/stats/lm.html) or
-[`glm()`](https://rdrr.io/r/stats/glm.html) analyses);
+[`lm()`](https://rdrr.io/r/stats/lm.html),
+[`glm()`](https://rdrr.io/r/stats/glm.html),
+[`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), or
+[`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) analyses);
 [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or
 [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html);
 [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html);

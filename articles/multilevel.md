@@ -506,6 +506,131 @@ models in a list, or in `apa_performance_comparison`, are compared with
 likelihood ratio tests after models fit by REML are refit by maximum
 likelihood.
 
+### Missing data and multiple imputation
+
+`lmer` drops every observation with a missing value. When values are
+missing, they can be imputed several times, with a method that respects
+the nesting, and the models of the completed data sets pooled with
+Rubin’s rules ([Rubin,
+1987](#ref-rubinMultipleImputationNonresponse1987)). The
+`studentratings` data in the mitml package have the reading achievement
+of 750 students in 50 classrooms, with values missing from most
+variables. Here, mice ([van Buuren & Groothuis-Oudshoorn,
+2011](#ref-vanbuurenMiceMultivariateImputation2011)) imputes each
+student’s missing values 10 times with a two-level model (method
+`"2l.pan"`, from the pan package), and `apa_parameters` pools the
+models:
+
+``` r
+
+data(studentratings, package = "mitml")
+d_ratings <- studentratings |>
+  select(ID, ReadAchiev, ReadDis, SES)
+
+# ID is the cluster (-2); the other variables predict each other (1)
+setup_imp <- mice::mice(d_ratings, maxit = 0)
+predictors <- setup_imp$predictorMatrix
+predictors[, "ID"] <- -2
+diag(predictors) <- 0
+methods <- setup_imp$method
+methods[methods != ""] <- "2l.pan"
+
+imp_ratings <- mice::mice(
+  d_ratings,
+  m = 10,
+  method = methods,
+  predictorMatrix = predictors,
+  seed = 1,
+  printFlag = FALSE
+)
+
+labels_ratings <- c(
+  ID = "Classroom",
+  ReadDis = "Disruption in reading class",
+  SES = "Socioeconomic status"
+)
+fit_ses <- with(imp_ratings, lmer(ReadAchiev ~ SES + (1 | ID)))
+fit_disruption <- with(imp_ratings, lmer(ReadAchiev ~ SES + ReadDis + (1 | ID)))
+
+apa_parameters(fit_disruption, labels = labels_ratings) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | B | SE | t | df | p |
+|----|----|----|----|----|----|
+| Fixed effects |  |  |  |  |  |
+|  Constant | 507.46 | 18.64 | 27.22 | 108.66 | \<.001 |
+|  Socioeconomic status |   1.37 |  0.20 |  6.96 | 135.96 | \<.001 |
+|  Disruption in reading class | −31.77 |  5.27 | −6.03 | 129.68 | \<.001 |
+| Random effects (SD) |  |  |  |  |  |
+|  Classroom |  |  |  |  |  |
+|   Constant |  27.70 |  |  |  |  |
+|  Residual |  80.38 |  |  |  |  |
+| Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 10 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). Within each data set, standard errors and degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). Random-effect standard deviations are from variances averaged across the imputed data sets. N = 750 observations (Classroom: 50 clusters). SD = standard deviation. |  |  |  |  |  |
+
+Table 13
+
+Reading Achievement Predicted by Socioeconomic Status and Classroom
+Disruption, Pooled Across 10 Imputed Data Sets
+
+The standard errors and degrees of freedom start from the Kenward–Roger
+approximations of each data set, so the tests take the number of
+classrooms into account.
+[`mice::pool()`](https://amices.org/mice/reference/pool.html) starts
+from the number of students instead, which can make the tests of
+classroom-level predictors and random slopes too liberal. Use
+`ci_method = "mice"` for its results. Variances of the random effects
+are averaged across the data sets.
+
+`apa_performance` averages *R*² and the ICC. Lists of models show the
+pooled Wald tests of the fixed effects that each model adds ([Li et al.,
+1991](#ref-liLargesampleSignificanceLevels1991)):
+
+``` r
+
+apa_parameters(
+  list(`Model 1` = fit_ses, `Model 2` = fit_disruption),
+  labels = labels_ratings
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Model | Variable | B | SE | t | df | p |
+|----|----|----|----|----|----|----|
+| Model 1 |  |  |  |  |  |  |
+|  | Fixed effects |  |  |  |  |  |
+|  |  Constant | 418.04     | 10.96 | 38.14 | 133.24 | \<.001 |
+|  |  Socioeconomic status |   1.53     |  0.20 |  7.49 | 119.92 | \<.001 |
+|  | Random effects (SD) |  |  |  |  |  |
+|  |  Classroom |  |  |  |  |  |
+|  |   Constant |  30.80     |  |  |  |  |
+|  |  Residual |  82.57     |  |  |  |  |
+|  | R2marginal |    .09     |  |  |  |  |
+|  | R2conditional |    .20     |  |  |  |  |
+|  | F(1, 119.92) |  56.12\*\*\* |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |
+|  | Fixed effects |  |  |  |  |  |
+|  |  Constant | 507.46     | 18.64 | 27.22 | 108.66 | \<.001 |
+|  |  Socioeconomic status |   1.37     |  0.20 |  6.96 | 135.96 | \<.001 |
+|  |  Disruption in reading class | −31.77     |  5.27 | −6.03 | 129.68 | \<.001 |
+|  | Random effects (SD) |  |  |  |  |  |
+|  |  Classroom |  |  |  |  |  |
+|  |   Constant |  27.70     |  |  |  |  |
+|  |  Residual |  80.38     |  |  |  |  |
+|  | R2marginal |    .15     |  |  |  |  |
+|  | R2conditional |    .24     |  |  |  |  |
+|  | F(1, 129.68) |  36.33\*\*\* |  |  |  |  |
+| Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 10 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). Within each data set, standard errors and degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). Random-effect standard deviations are from variances averaged across the imputed data sets. N = 750 observations (Classroom: 50 clusters). SD = standard deviation; R2marginal = variance explained by fixed effects ([Nakagawa](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[&](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[Schielzeth,](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[2013](#ref-nakagawaGeneralSimpleMethod2013)), averaged across the imputed data sets; R2conditional = variance explained by fixed and random effects, averaged across the imputed data sets; F = pooled Wald test ([Li](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[et](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[al.,](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[1991](#ref-liLargesampleSignificanceLevels1991)) of the change in fit from the previous model (for the first model, from a model with only a constant and the random effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
+
+Table 14
+
+Models of Reading Achievement, Pooled Across 10 Imputed Data Sets
+
+Models that differ in their random effects are shown without a test. If
+another package imputed the data, fit the model to each data set and
+combine the fits with
+[`mice::as.mira()`](https://amices.org/mice/reference/as.mira.html).
+
 ## Generalized Linear Mixed Models
 
 `glmer` models are displayed like `glm` models, with exponentiated
@@ -563,7 +688,7 @@ apa_parameters(glmer_va)
 |  Item               |       |      |      |        |        |
 |   Constant          |  0.34 |      |      |        |        |
 
-Table 13
+Table 15
 
 Logistic Mixed Model of Endorsing Verbally Aggressive Reactions
 
@@ -612,7 +737,7 @@ apa_parameters(clmm_va) |>
 |   Constant |  0.33 |  |  |  |  |
 | Note. Thresholds (cutpoints) are on the logit scale and are not tested. N = 7,584 observations (Person: 316 clusters; Item: 24 clusters). OR = cumulative odds ratio; SD = standard deviation. |  |  |  |  |  |
 
-Table 14
+Table 16
 
 Ordinal Mixed Model of Responses to Verbally Aggressive Reactions
 
@@ -709,7 +834,7 @@ apa_parameters(tmb_nb)
 |  Person                 |       |      |      |       |        |
 |   Constant              |  0.49 |      |      |       |        |
 
-Table 15
+Table 17
 
 Negative Binomial Mixed Model of Daily Drinks
 
@@ -758,7 +883,7 @@ tbl_zip
 |   Constant               | −0.95 | 0.09 |      | −10.54 | \<.001 |
 |   Condition–Intervention |  1.18 | 0.12 |      |   9.74 | \<.001 |
 
-Table 16
+Table 18
 
 Zero-Inflated Poisson Mixed Model of Daily Drinks
 
@@ -795,7 +920,7 @@ apa_performance(
 | Negative binomial     | 5,989.98 | 6,017.12 |
 | Zero-inflated Poisson | 6,300.71 | 6,333.27 |
 
-Table 17
+Table 19
 
 Information Criteria of the Negative Binomial and Zero-Inflated Poisson
 Models
@@ -835,7 +960,7 @@ glmmTMB::glmmTMB(
 |   Constant               |  0.05 | 0.09 |      |  0.55 |  .58   |
 |   Condition–Intervention | −1.16 | 0.13 |      | −9.13 | \<.001 |
 
-Table 18
+Table 20
 
 Negative Binomial Mixed Model With Dispersion Depending on Condition
 
@@ -862,7 +987,7 @@ apa_performance_comparison(
 | Condition | .09 | .09 | .24 | .24 |  |  |  |
 | Condition and day | .14 | .05 | .29 | .04 | 62.11 | 1 | \<.001 |
 
-Table 19
+Table 21
 
 Comparison of Models of Daily Drinks With and Without Day of the Week
 
@@ -907,7 +1032,7 @@ apa_parameters(gee_smoking)
 | Maternal Smoking        |  0.27 | 0.18 | 1.30 |  1.49 | .14 |
 | Working correlation (α) |  0.35 | 0.06 |      |       |     |
 
-Table 20
+Table 22
 
 Generalized Estimating Equations Predicting Wheezing From Age and
 Maternal Smoking
@@ -942,7 +1067,7 @@ apa_performance(gee_smoking)
 |----------|----------|
 | 1,829.48 | 1,825.89 |
 
-Table 21
+Table 23
 
 Fit of the Generalized Estimating Equations Model
 
@@ -971,7 +1096,7 @@ apa_parameters(list(Age = gee_age, `Age and smoking` = gee_smoking))
 |                 | QIC                     | 1,829.48     |      |      |       |     |
 |                 | χ2(1)                   |     2.22     |      |      |       |     |
 
-Table 22
+Table 24
 
 Generalized Estimating Equations Predicting Wheezing, Adding Maternal
 Smoking
@@ -983,6 +1108,10 @@ with the same random effects, and they are usually further from 1.
 
 ## References
 
+Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
+multiple imputation. *Biometrika*, *86*(4), 948–955.
+<https://doi.org/10.1093/biomet/86.4.948>
+
 Belenky, G., Wesensten, N. J., Thorne, D. R., Thomas, M. L., Sing, H.
 C., Redmond, D. P., Russo, M. B., & Balkin, T. J. (2003). Patterns of
 performance degradation and restoration during sleep restriction and
@@ -990,10 +1119,32 @@ subsequent recovery: A sleep dose-response study. *Journal of Sleep
 Research*, *12*(1), 1–12.
 <https://doi.org/10.1046/j.1365-2869.2003.00337.x>
 
+Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed
+effects from restricted maximum likelihood. *Biometrics*, *53*(3),
+983–997. <https://doi.org/10.2307/2533558>
+
+Li, K. H., Raghunathan, T. E., & Rubin, D. B. (1991). Large-sample
+significance levels from multiply imputed data using moment-based
+statistics and an F reference distribution. *Journal of the American
+Statistical Association*, *86*(416), 1065–1073.
+<https://doi.org/10.1080/01621459.1991.10475152>
+
 Liang, K.-Y., & Zeger, S. L. (1986). Longitudinal data analysis using
 generalized linear models. *Biometrika*, *73*(1), 13–22.
 <https://doi.org/10.1093/biomet/73.1.13>
 
+Nakagawa, S., & Schielzeth, H. (2013). A general and simple method for
+obtaining *R*² from generalized linear mixed‐effects models. *Methods in
+Ecology and Evolution*, *4*(2), 133–142.
+<https://doi.org/10.1111/j.2041-210x.2012.00261.x>
+
 Pan, W. (2001). Akaike’s information criterion in generalized estimating
 equations. *Biometrics*, *57*(1), 120–125.
 <https://doi.org/10.1111/j.0006-341X.2001.00120.x>
+
+Rubin, D. B. (1987). *Multiple imputation for nonresponse in surveys*.
+Wiley. <https://doi.org/10.1002/9780470316696>
+
+van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate
+imputation by chained equations in R. *Journal of Statistical Software*,
+*45*(3), 1–67. <https://doi.org/10.18637/jss.v045.i03>
