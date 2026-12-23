@@ -56,15 +56,60 @@ apa_parameters.multinom <- function(
 
   mp <- parameters::model_parameters(fit, ...)
   d_b <- tibble::as_tibble(mp)
-
-  # Format variable names here, because headings are added below
-  name_formatter <- column_formats$Parameter@formatter
   pretty <- attr(mp, "pretty_names")
   labels <- unname(pretty[d_b$Parameter])
   labels[is.na(labels)] <- d_b$Parameter[is.na(labels)]
+  multinom_parameters_table(
+    fit,
+    d_b = d_b,
+    row_labels = labels,
+    categories = fit$lev,
+    predictor_parameters = predictor_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats,
+    t_with_df = t_with_df,
+    exponentiate = exponentiate,
+    category_headings = category_headings,
+    note = list(
+      n = model_n_sentence(fit),
+      vcov = used_vcov_sentence(fit, ...)
+    )
+  )
+}
+
+#' The table of a multinomial model
+#' @param d_b coefficients as from `parameters::model_parameters()`, with the
+#'   names of the coefficients in `Parameter` and the outcome category in
+#'   `Response`
+#' @param row_labels labels of the coefficients, before they are formatted
+#' @param categories outcome categories, of which the first is the reference
+#' @param note note record, without the reference category
+#' @keywords internal
+#' @noRd
+multinom_parameters_table <- function(
+  fit,
+  d_b,
+  row_labels,
+  categories,
+  predictor_parameters,
+  starred,
+  bolded,
+  column_formats,
+  t_with_df,
+  exponentiate,
+  category_headings,
+  note
+) {
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+  names(predictor_parameters) <- NULL
+  # Format variable names here, because headings are added below
+  name_formatter <- column_formats$Parameter@formatter
   # For apa_text(): original names, and the category of each coefficient
   d_b$text_name <- d_b$Parameter
-  d_b$Parameter <- name_formatter(labels)
+  d_b$Parameter <- name_formatter(row_labels)
 
   if (isTRUE(exponentiate)) {
     d_b <- add_exp_columns(d_b, predictor_parameters)
@@ -83,7 +128,6 @@ apa_parameters.multinom <- function(
     d_b$df_error <- NULL
   }
 
-  categories <- fit$lev
   reference <- categories[1]
   response <- insight::find_response(fit)
 
@@ -130,16 +174,14 @@ apa_parameters.multinom <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(
-      n = model_n_sentence(fit),
-      vcov = used_vcov_sentence(fit, ...),
+    note = c(note, list(
       multinomial = list(
         response = variable_name_formatter(response),
         reference = reference,
         exponentiated = isTRUE(exponentiate) &&
           "Exp_Coefficient" %in% predictor_parameters
       )
-    ),
+    )),
     text = text
   ) |>
     labels_formatted()

@@ -61,6 +61,7 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Labels of variables, named by the variables (FMT-9); after `...` in S3 generics and their methods, so that methods with extra arguments keep the generic's argument order (last in `apa_performance()`, whose generic has no `...`) | `labels` | `NULL` |
 | Statistics of one result to report, by column format name | `statistics` | `NULL` (the usual ones for the kind of table) |
 | Model fit statistics to show | `metrics` | per model class |
+| Coefficients of covariates, in models of a treatment's effect | `covariates` | `TRUE` |
 | Adjustment of *p*-values for multiple comparisons | `p_adjust` | `"none"`, except `"hochberg"` in `apa_pairwise()` (see below) |
 
 *Why:* 0.3.0 renamed `p_value`, `x`, `d`, and `variable_labels` because the
@@ -279,7 +280,9 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   `lm` and `glm` (`model_wald()`), `ivreg`, `fixest`, `plm`, and ordinal,
   `survreg`, `gls`, zero-inflated, and hurdle models (`named_wald()`). Otherwise,
   *F* for models with an estimated dispersion, likelihood ratio *&chi;*^2^ for
-  likelihood-based models, robust Wald *&chi;*^2^ for `lmrob`, Wald *F* of
+  likelihood-based models, robust Wald *&chi;*^2^ for `lmrob`, Wald *&chi;*^2^
+  for WeightIt's models (`anova()`, with no test when the weights differ, as
+  the note says), Wald *F* of
   the added coefficients for instrumental-variable, `fixest`, and
   `lm_robust` models (with the number of clusters minus 1 as the
   denominator *df* when standard errors are clustered) and
@@ -310,7 +313,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   and `survreg`, the design-based Wald test of all the terms of `svyglm`,
   `svyolr`, and `svycoxph`, the pooled test of all the terms of `mira`,
   the Wald test stored by `ivreg`, the robust *F* stored by `lm_robust`,
-  the Wald test of all the slopes of `plm` (whose null model, for within
+  the Wald test of all the coefficients except constants for WeightIt's
+  models, the Wald test of all the slopes of `plm` (whose null model, for within
   models, has only the fixed effects),
   and fixest's Wald test of all the
   coefficients, whose null model has only the fixed effects, as the note

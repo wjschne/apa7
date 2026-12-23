@@ -1252,7 +1252,8 @@ apa_flextable <- function(
 #'   (`geepack::geeglm`, `gee::gee`), survey-weighted (`survey::svyglm`, `survey::svyolr`, `survey::svycoxph`),
 #'   instrumental-variable (`ivreg::ivreg`), fixed-effects (`fixest::feols`,
 #'   `fixest::feglm`, and several estimations at once, `fixest_multi`), panel
-#'   (`plm::plm`), pooled after multiple imputation (`mice`: `mira` and
+#'   (`plm::plm`), weighted for covariate balance (WeightIt, e.g.,
+#'   `WeightIt::glm_weightit`), pooled after multiple imputation (`mice`: `mira` and
 #'   `mipo` objects of `lm`, `glm`, `lme4::lmer`, and `lme4::glmer` analyses), or multivariate linear
 #'   (`lm(cbind(y1, y2) ~ x)`) models, or a named list of models of the same
 #'   kind (see
@@ -1296,6 +1297,7 @@ apa_flextable <- function(
 #' | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \eqn{\chi^2}{chi^2} | *AIC* |
 #' | `lmrob` | robust *R*^2^ and its change | robust Wald \eqn{\chi^2}{chi^2} | |
 #' | `glmrob` | | robust Wald \eqn{\chi^2}{chi^2} | |
+#' | WeightIt models (e.g., `lm_weightit`) | | Wald \eqn{\chi^2}{chi^2} of the added terms, for models with the same weights | |
 #' | `lm_robust` | *R*^2^ and \eqn{\Delta R^2}{Delta R^2} | robust Wald *F* of the added coefficients | |
 #' | `rlm` | robust residual scale | none | |
 #' | `rq` | *R*^1^ | Wald *F* of the added coefficients ([quantreg::anova.rq()]) | *AIC* |
@@ -2453,7 +2455,7 @@ apa_parameters.list <- function(
     record$refit <- list_refit(fit, comparison, if (!use_vcov) changes)
     record$changes_left_out <- test_left_out
     if (!test_left_out && !is.null(row_defaults$test %||% changes)) {
-      record$random_effects_differ <- random_effects_differ_sentence(fit)
+      record$untested <- c(random_effects_differ_sentence(fit), weights_differ_sentence(fit))
     }
   }
   attr(d_fit, "apa_note") <- record
@@ -2678,7 +2680,7 @@ apa_performance.list <- function(
 #'
 #' Models of different kinds (e.g., `lm` and `lmrob` models, or `glm` models with different links) are shown without changes in fit or tests, because they are not nested or have likelihoods that cannot be compared. The note says so.
 #'
-#' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; robust GLMs (`robustbase::glmrob`) are compared with robust Wald tests only ([robustbase::anova.glmrob()]), because they have no likelihood; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
+#' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; robust GLMs (`robustbase::glmrob`) are compared with robust Wald tests only ([robustbase::anova.glmrob()]), because they have no likelihood, and so are models weighted for covariate balance with WeightIt (e.g., `WeightIt::lm_weightit()`), when they have the same weights, with Wald tests of the added terms; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
 #'
 #' Cox proportional hazards models (`survival::coxph`) are compared with likelihood ratio tests, and `R2` is Nagelkerke's pseudo-*R*^2^. So are beta regression models (`betareg::betareg`), with Ferrari and Cribari-Neto's pseudo-*R*^2^. Multivariate regressions (`lm(cbind(y1, y2) ~ x)`, class `mlm`) with the same outcomes are compared by Pillai's trace (*V*) of the added terms and its approximate *F* test ([stats::anova.mlm()]). Quantile regression models (`quantreg::rq`) are compared by the Koenker-Machado *R*^1^, *AIC*, and Wald *F* tests of the added coefficients ([quantreg::anova.rq()]); lists of models with several quantiles give an error.
 #'
@@ -2838,7 +2840,9 @@ apa_performance_comparison <- function(
   is_lmrob <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lmrob")))
   # Robust GLMs: robust Wald tests only (they have no likelihood)
   is_glmrob <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "glmrob")))
-  if (is_glmrob) {
+  # Weighted for covariate balance (WeightIt): Wald tests only
+  is_weightit <- length(models) > 0 && all(purrr::map_lgl(models, is_weightit_model))
+  if (is_glmrob || is_weightit) {
     if (is.null(metrics) || any(metrics == "all")) {
       metrics <- c("Chi2", "df", "p")
     }
@@ -3102,6 +3106,9 @@ apa_performance_comparison <- function(
       coxme_lr_tests(models)
     )
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "coxme", .before = 1)
+  } else if (is_weightit) {
+    cp <- weightit_wald_tests(models)
+    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "weightit", .before = 1)
   } else if (is_glmrob) {
     cp <- lmrob_wald_tests(models)
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "glmrob", .before = 1)
@@ -3155,7 +3162,7 @@ apa_performance_comparison <- function(
 
     # Robust GLMs have no likelihood, so no fit statistics
     # (in lists with other kinds of models)
-    cp[purrr::map_lgl(models, \(m) inherits(m, "glmrob")), setdiff(colnames(cp), c("Name", "Model"))] <- NA
+    cp[purrr::map_lgl(models, \(m) inherits(m, c("glmrob", weightit_classes))), setdiff(colnames(cp), c("Name", "Model"))] <- NA
 
     pr2 <- use_pseudo_r2(cp, column_formats)
     cp <- pr2$data
@@ -3314,6 +3321,8 @@ apa_performance_comparison <- function(
     "svy"
   } else if (is_mice) {
     "mice"
+  } else if (is_weightit) {
+    "weightit"
   } else if (is_lmrob || is_glmrob) {
     "wald"
   } else if (is_rlm || is_bayes || length(models) < 2) {
@@ -3336,8 +3345,8 @@ apa_performance_comparison <- function(
     se = se
   )
   attr(out, "apa_note")$changes_left_out <- changes_left_out
-  if (any(c("F", "p") %in% shown)) {
-    attr(out, "apa_note")$random_effects_differ <- random_effects_differ_sentence(models)
+  if (any(c("F", "Chi2", "p") %in% shown)) {
+    attr(out, "apa_note")$untested <- c(random_effects_differ_sentence(models), weights_differ_sentence(models))
   }
   attr(out, "apa7_text") <- text
   out
@@ -4126,7 +4135,9 @@ apa_parameters_ordinal <- function(
   t_with_df,
   exponentiate,
   thresholds,
-  ...
+  ...,
+  d_b = NULL,
+  note = NULL
 ) {
 
   if (is.null(column_formats)) {
@@ -4138,9 +4149,10 @@ apa_parameters_ordinal <- function(
     exponentiate <- link == "logit"
   }
 
-  d_b <- parameters::model_parameters(fit, ...) |>
+  # (Models whose coefficients parameters does not give are passed as `d_b`)
+  d_b <- d_b %||% (parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
-    dplyr::mutate(Parameter = parameters::format_parameters(fit))
+    dplyr::mutate(Parameter = parameters::format_parameters(fit)))
 
   # Thresholds are "alpha" (polr) or "intercept" (clm)
   # (parameters gives no component when there are no predictors)
@@ -4195,10 +4207,12 @@ apa_parameters_ordinal <- function(
     bolded = bolded,
     column_formats = column_formats,
     t_with_df = t_with_df,
-    note = list(
-      n = model_n_sentence(fit),
-      vcov = describe_vcov(list(...)$vcov),
-      thresholds = if (thresholds && any(is_threshold)) link
+    note = c(
+      note %||% list(
+        n = model_n_sentence(fit),
+        vcov = describe_vcov(list(...)$vcov)
+      ),
+      list(thresholds = if (thresholds && any(is_threshold)) link)
     ),
     text = list(kind = "coefficients")
   )

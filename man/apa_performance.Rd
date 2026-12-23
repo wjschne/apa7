@@ -2,7 +2,8 @@
 % Please edit documentation in R/tables.R, R/bayesian.R, R/betareg.R, R/clmm.R,
 %   R/coxme.R, R/estimatr.R, R/fixest.R, R/gam.R, R/gee.R, R/gls.R, R/ivreg.R,
 %   R/lavaan.R, R/meta.R, R/mice.R, R/mlm.R, R/multinom.R, R/plm.R, R/pscl.R,
-%   R/quantreg.R, R/rms.R, R/robust.R, R/survey.R, R/survival.R, R/tobit.R
+%   R/quantreg.R, R/rms.R, R/robust.R, R/survey.R, R/survival.R, R/tobit.R,
+%   R/weightit.R
 \name{apa_performance}
 \alias{apa_performance}
 \alias{apa_performance.stanreg}
@@ -51,6 +52,10 @@
 \alias{apa_performance.tobit}
 \alias{apa_performance.censReg}
 \alias{apa_performance.vglm}
+\alias{apa_performance.glm_weightit}
+\alias{apa_performance.ordinal_weightit}
+\alias{apa_performance.multinom_weightit}
+\alias{apa_performance.coxph_weightit}
 \title{format model performance metrics in APA style}
 \usage{
 apa_performance(
@@ -326,6 +331,14 @@ apa_performance(
   column_formats = NULL,
   labels = NULL
 )
+
+\method{apa_performance}{glm_weightit}(fit, ...)
+
+\method{apa_performance}{ordinal_weightit}(fit, ...)
+
+\method{apa_performance}{multinom_weightit}(fit, ...)
+
+\method{apa_performance}{coxph_weightit}(fit, ...)
 }
 \arguments{
 \item{fit}{a fitted model of any class that \code{\link[=apa_parameters]{apa_parameters()}} accepts
@@ -584,6 +597,11 @@ the model with a refit that has only a constant, so the data must still
 exist where the model was fit (otherwise the \emph{R}^2^ is left out, with a
 warning). Lists of \code{AER::tobit()} models are
 compared with likelihood ratio tests in \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
+
+Models weighted for covariate balance with WeightIt have no ordinary
+likelihood, so \code{apa_performance()} gives an error; nested models with the
+same weights are compared with Wald tests in
+\code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
 }
 \section{Other models}{
 

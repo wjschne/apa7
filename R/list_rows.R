@@ -24,6 +24,11 @@ list_row_defaults <- function(models) {
   if (all_of_class(c("stanreg", "brmsfit"))) {
     return(list(fit = "R2", test = NULL, extra = c("ELPD", "LOOIC")))
   }
+  # Weighted for covariate balance (WeightIt): Wald tests of the added terms,
+  # with no fit statistics, because the weights are not part of a likelihood
+  if (all_of_class(weightit_classes)) {
+    return(list(fit = character(0), test = "weightit", extra = character(0)))
+  }
   # Multivariate models: the approximate F of Pillai's trace for the added
   # terms (stats::anova.mlm()), with no fit statistic (each outcome has its
   # own R2)
@@ -188,6 +193,9 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
         tibble::tibble(statistic = if (test == "F") w$F else w$Chi2, df1 = w$df_diff, df2 = w$df, p = w$p)
       } else if (test == "wald") {
         w <- lmrob_wald_tests(models)
+        tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
+      } else if (test == "weightit") {
+        w <- weightit_wald_tests(models)
         tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
       } else if (test == "gee") {
         w <- gee_wald_tests(models, se = if (identical(se, "naive")) "naive" else "robust")
@@ -612,6 +620,10 @@ stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid
     w <- wald(fit, vcov = vcov, vcov_args = vcov_args)
     return(tibble::tibble(statistic = if (test == "F") w$F else w$Chi2, df1 = w$df_diff, df2 = w$df, p = w$p))
   }
+  # WeightIt models: the Wald test of all the coefficients except constants
+  if (is_weightit_model(fit)) {
+    return(weightit_null_test(fit))
+  }
   # GEE models have no likelihood or deviance test, so the null model is refit
   if (inherits(fit, "geeglm")) {
     return(NULL)
@@ -864,6 +876,7 @@ test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, firs
     chisq = "likelihood ratio test",
     wald = "robust Wald test",
     gee = "Wald test",
+    weightit = "Wald test",
     svy = "design-based Wald test",
     coef_wald = "Wald test",
     rq = "Wald test",
@@ -1228,6 +1241,7 @@ test_family <- function(fit) {
   # Most specific classes first (e.g., gam and svyglm models are also glm)
   groups <- list(
     bayes = c("stanreg", "brmsfit"),
+    weightit = weightit_classes,
     mlm = "mlm", rq = "rq", rlm = "rlm", lmrob = "lmrob", glmrob = "glmrob",
     gam = "gam", gls = "gls", rma = "rma", coxme = "coxme", clmm = "clmm",
     mixed = c("merMod", "glmmTMB", "lme"),
@@ -1257,6 +1271,7 @@ test_family <- function(fit) {
     },
     # Pooled models are compared as their analyses are
     mira = test_family(fit$analyses[[1]]),
+    weightit = paste(class(fit)[1], fit$family$family, fit$family$link),
     polr = fit$method,
     clm = fit$link,
     survreg = {

@@ -135,7 +135,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [x] `coxme`: `apa_parameters()`, `apa_performance()`, lists and `apa_performance_comparison()` (done 2026-12-21: hazard ratios, random-effect *SD*s and *r*s as for lme4, cases, events, and clusters in the note; AIC, BIC, and likelihood ratio tests from the integrated partial likelihood)
 - [x] `coxph`: `apa_parameters()`, `apa_performance()`
 - [x] `coxph.penal` (done 2026-12-21: frailty and ridge terms, with the frailty's variance and Wald test in the note; `pspline()` terms give an error)
-- [ ] `coxph_weightit`
+- [x] `coxph_weightit` (done 2026-12-23: *z* tests from WeightIt's `summary()`, `covariates = FALSE`, Wald comparisons of models with the same weights, no fit statistics)
 - [ ] `coxr`
 - [ ] `cpglm`
 - [ ] `cpglmm`
@@ -180,7 +180,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `glimML`
 - [x] `glm`: `apa_parameters()`, `apa_performance()` (also `MASS::glm.nb`)
 - [ ] `Glm`
-- [ ] `glm_weightit`
+- [x] `glm_weightit` (done 2026-12-23: *z* tests from WeightIt's `summary()`, `covariates = FALSE`, Wald comparisons of models with the same weights, no fit statistics)
 - [x] `glmerMod`: through the `merMod` methods
 - [ ] `glmgee`
 - [ ] `glmm`
@@ -259,7 +259,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] `mmrm_tmb`
 - [ ] `model_fit`
 - [x] `multinom`: `apa_parameters()`, `apa_performance()`
-- [ ] `multinom_weightit`
+- [x] `multinom_weightit` (done 2026-12-23: *z* tests from WeightIt's `summary()`, `covariates = FALSE`, Wald comparisons of models with the same weights, no fit statistics)
 - [ ] `mvord`
 - [ ] `negbinirr`
 - [ ] `negbinmfx`
@@ -268,7 +268,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [x] `ols` (done 2026-12-21: rms; refit as `lm`)
 - [ ] `onesampb`
 - [ ] `oohbchoice`
-- [ ] `ordinal_weightit`
+- [x] `ordinal_weightit` (done 2026-12-23: *z* tests from WeightIt's `summary()`, `covariates = FALSE`, Wald comparisons of models with the same weights, no fit statistics)
 - [x] `orm` (done 2026-12-21: rms; refit as `ordinal::clm()` with the matching link)
 - [ ] `pgmm`
 - [ ] `phyloglm`

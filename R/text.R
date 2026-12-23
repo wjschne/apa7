@@ -537,7 +537,7 @@ list_fit_text <- function(models, comparison, column_formats, tests = NULL, test
   # Robust GLMs and pooled glm analyses have no fit statistics, and
   # multivariate models have those of each outcome. The rows of lists of GAMs
   # and meta-regressions have other statistics than the tables of one model.
-  no_fit <- inherits(models[[1]], c("glmrob", "mlm")) ||
+  no_fit <- inherits(models[[1]], c("glmrob", "mlm", weightit_classes)) ||
     (inherits(models[[1]], "mira") && inherits(models[[1]]$analyses[[1]], "glm")) ||
     (inherits(models[[1]], c("gam", "rma")) && !is.null(changes))
   first <- if (!no_fit) {
@@ -628,6 +628,8 @@ has_fit_text <- function(x) {
     "mira",
     # Additive, quantile, beta, generalized least squares, and Tobit
     "gam", "bam", "rq", "betareg", "gls", "tobit", "censReg", "vglm",
+    # Weighted for covariate balance
+    "glm_weightit", "ordinal_weightit", "multinom_weightit", "coxph_weightit",
     # Multivariate, and meta-regressions
     "mlm", "rma.uni", "rma.mv"
   )

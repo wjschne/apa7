@@ -73,6 +73,11 @@ checked_model_classes <- list(
     gee = "gee",
     geeglm = "geeglm",
     glm = c("glm", "negbin"),
+    # Weighted for covariate balance (R/weightit.R)
+    glm_weightit = "glm_weightit",
+    ordinal_weightit = "ordinal_weightit",
+    multinom_weightit = "multinom_weightit",
+    coxph_weightit = "coxph_weightit",
     glmmTMB = "glmmTMB",
     gls = "gls",
     ivreg = "ivreg",
@@ -127,6 +132,8 @@ checked_model_classes <- list(
     lavaan = "lavaan",
     lm = c("lm", "aov"),
     lmrob = "lmrob",
+    # (Stops: they have no fit statistics)
+    glm_weightit = c("glm_weightit", "ordinal_weightit", "multinom_weightit", "coxph_weightit"),
     glmrob = "glmrob",
     merMod = c("lmerMod", "glmerMod", "lmerModLmerTest", "glmmTMB", "lme"),
     mira = "mira",

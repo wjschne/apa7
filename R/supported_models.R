@@ -120,7 +120,11 @@ model_class_limits <- list(
   ),
   apa_performance = c(
     censReg = "Not panel (random-effects) models, and not lists of models.",
-    vglm = "Only models with the `VGAM::tobit()` family and a constant standard deviation, and not lists of models."
+    vglm = "Only models with the `VGAM::tobit()` family and a constant standard deviation, and not lists of models.",
+    glm_weightit = "Not supported: Models fit with WeightIt have no ordinary likelihood, so they have no fit statistics. Use `apa_performance_comparison()` for Wald tests.",
+    ordinal_weightit = "Not supported: Models fit with WeightIt have no ordinary likelihood, so they have no fit statistics. Use `apa_performance_comparison()` for Wald tests.",
+    multinom_weightit = "Not supported: Models fit with WeightIt have no ordinary likelihood, so they have no fit statistics. Use `apa_performance_comparison()` for Wald tests.",
+    coxph_weightit = "Not supported: Models fit with WeightIt have no ordinary likelihood, so they have no fit statistics. Use `apa_performance_comparison()` for Wald tests."
   ),
   apa_anova = c(
     glm = "Not supported: Generalized linear models have no F tests. Use `apa_parameters()` or `apa_performance_comparison()`.",

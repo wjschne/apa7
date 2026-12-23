@@ -869,6 +869,7 @@ parameters_note_record <- function(
     n = note$n,
     # Sentences written by the method for its kind of model
     model_sentences = note$model_sentences,
+    weighting = note$weighting,
     robust_low = note$robust_low,
     starred = isTRUE(starred),
     bolded = isTRUE(bolded),
@@ -941,6 +942,7 @@ merge_parameters_note_records <- function(
     gam = purrr::compact(purrr::map(records, "gam"))[1][[1]],
     n = n_parts$n,
     model_sentences = n_parts$model_sentences,
+    weighting = merge_weighting_records(purrr::map(records, "weighting")),
     robust_low = unlist(purrr::map(records, "robust_low")),
     starred = any(purrr::map_lgl(records, "starred")),
     bolded = any(purrr::map_lgl(records, "bolded")),
@@ -1053,8 +1055,10 @@ changes_left_out_sentence <- function(record) {
     if (isTRUE(record$changes_left_out)) {
       "Changes in fit are not shown, because the models are of different kinds."
     },
-    # Pooled mixed models (see `random_effects_differ_sentence()`)
-    record$random_effects_differ
+    # Pooled mixed models with other random effects, and WeightIt models with
+    # other weights (see `random_effects_differ_sentence()` and
+    # `weights_differ_sentence()`)
+    record$untested
   )
 }
 
@@ -1138,6 +1142,9 @@ parameters_note_sentences <- function(record) {
 
   # Smoothing parameters and smooth-term tests of GAMs (mgcv)
   sentences <- c(sentences, gam_note_sentences(record$gam))
+
+  # Models weighted for covariate balance (WeightIt)
+  sentences <- c(sentences, unlist(record$weighting, use.names = FALSE))
 
   # Sample size (NOTE-6), after the sentences that describe the model
   sentences <- c(sentences, record$n)

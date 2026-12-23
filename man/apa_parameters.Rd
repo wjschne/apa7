@@ -3,7 +3,7 @@
 %   R/betareg.R, R/clmm.R, R/coxme.R, R/estimatr.R, R/fixest.R, R/gam.R,
 %   R/gee.R, R/gls.R, R/ivreg.R, R/lavaan.R, R/mediation.R, R/meta.R, R/mice.R,
 %   R/mlm.R, R/multinom.R, R/plm.R, R/pscl.R, R/quantreg.R, R/rms.R,
-%   R/robust.R, R/survey.R, R/survival.R, R/tobit.R
+%   R/robust.R, R/survey.R, R/survival.R, R/tobit.R, R/weightit.R
 \name{apa_parameters}
 \alias{apa_parameters}
 \alias{apa_parameters.glm}
@@ -62,6 +62,10 @@
 \alias{apa_parameters.tobit}
 \alias{apa_parameters.censReg}
 \alias{apa_parameters.vglm}
+\alias{apa_parameters.glm_weightit}
+\alias{apa_parameters.ordinal_weightit}
+\alias{apa_parameters.multinom_weightit}
+\alias{apa_parameters.coxph_weightit}
 \title{format model parameters in APA style}
 \usage{
 apa_parameters(
@@ -774,6 +778,64 @@ apa_parameters(
   ...,
   labels = NULL
 )
+
+\method{apa_parameters}{glm_weightit}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  covariates = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
+\method{apa_parameters}{ordinal_weightit}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  thresholds = TRUE,
+  covariates = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
+\method{apa_parameters}{multinom_weightit}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  category_headings = TRUE,
+  covariates = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
+
+\method{apa_parameters}{coxph_weightit}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = TRUE,
+  covariates = TRUE,
+  ci = 0.95,
+  ...,
+  labels = NULL
+)
 }
 \arguments{
 \item{fit}{a fitted model: \code{lm}, \code{glm} (including \code{MASS::glm.nb}), \code{aov},
@@ -796,7 +858,8 @@ ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
 (\code{geepack::geeglm}, \code{gee::gee}), survey-weighted (\code{survey::svyglm}, \code{survey::svyolr}, \code{survey::svycoxph}),
 instrumental-variable (\code{ivreg::ivreg}), fixed-effects (\code{fixest::feols},
 \code{fixest::feglm}, and several estimations at once, \code{fixest_multi}), panel
-(\code{plm::plm}), pooled after multiple imputation (\code{mice}: \code{mira} and
+(\code{plm::plm}), weighted for covariate balance (WeightIt, e.g.,
+\code{WeightIt::glm_weightit}), pooled after multiple imputation (\code{mice}: \code{mira} and
 \code{mipo} objects of \code{lm}, \code{glm}, \code{lme4::lmer}, and \code{lme4::glmer} analyses), or multivariate linear
 (\code{lm(cbind(y1, y2) ~ x)}) models, or a named list of models of the same
 kind (see
@@ -952,6 +1015,10 @@ each quantile's estimates side by side under a column spanner (e.g.,
 \item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^), except for models without a valid \emph{R}^2^ or nested tests: \code{R2}, \code{deltaR2}, and \code{AIC} for GAMs, \code{R1} and \code{AIC} for quantile regressions, \code{Pillai} for multivariate regressions, \code{Sigma_robust} for \code{rlm}, \code{QIC} for generalized estimating equations, \code{AIC} for \code{gls}, \code{zeroinfl}, and \code{hurdle} models, \code{R2}, \code{ELPD}, and \code{LOOIC} for Bayesian models, \code{Concordance} for survey-weighted Cox models, and, for instrumental-variable and \code{fixest} models, the residual \emph{SD} (IV models) or \emph{R}^2^ and the within \emph{R}^2^ (linear \code{fixest} models) or McFadden's pseudo-\emph{R}^2^ and \emph{AIC} (\code{fixest} GLMs), and, for panel regressions (\code{plm}), \emph{R}^2^ (and the within \emph{R}^2^ for within models).}
 
 \item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"rows"} (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out; \code{"columns"} (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.}
+
+\item{covariates}{for models fit with WeightIt, if \code{TRUE} (default), all
+coefficients are shown. If \code{FALSE}, only the constant (or thresholds) and
+the terms with the treatment, including its interactions, are shown.}
 }
 \value{
 \code{apa7_tbl} (tibble)
@@ -976,6 +1043,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    \code{tobit} \tab Nagelkerke's \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr
    \code{glmrob} \tab  \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr
+   WeightIt models (e.g., \code{lm_weightit}) \tab  \tab Wald \eqn{\chi^2}{chi^2} of the added terms, for models with the same weights \tab  \cr
    \code{lm_robust} \tab \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} \tab robust Wald \emph{F} of the added coefficients \tab  \cr
    \code{rlm} \tab robust residual scale \tab none \tab  \cr
    \code{rq} \tab \emph{R}^1^ \tab Wald \emph{F} of the added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}) \tab \emph{AIC} \cr
@@ -1464,6 +1532,24 @@ the number of observations and how many were censored at each limit.
 Panel (random-effects) models from \code{censReg::censReg()}, \code{vglm} models
 of the standard deviation, and lists of \code{censReg} and \code{vglm} models are
 not supported; fit the model with \code{AER::tobit()} to compare models.
+
+For outcome models weighted for covariate balance with WeightIt
+(\code{WeightIt::lm_weightit()}, \code{glm_weightit()}, \code{ordinal_weightit()},
+\code{multinom_weightit()}, and \code{coxph_weightit()}), tables have the layout of
+the unweighted model. Standard errors are those chosen when the model was
+fit (by default, asymptotic standard errors that account for the
+estimation of the weights), so \code{vcov} gives an error here; use the \code{vcov}
+and \code{cluster} arguments of the WeightIt function instead. As in
+WeightIt's \code{summary()}, tests are Wald \emph{z} tests, also for linear models.
+\code{\link[=apa_note]{apa_note()}} names the weighting method, the estimand (e.g., the average
+treatment effect in the treated), and the kind of standard errors. Only
+the treatment effect has a causal interpretation, which the note says when
+coefficients of covariates are shown (\code{covariates = FALSE} leaves them
+out). Odds, risk, and hazard ratios of models with covariates are
+conditional on the covariates; for marginal effects, use
+\code{marginaleffects::avg_comparisons()} with \code{\link[=apa_contrasts]{apa_contrasts()}}. In lists,
+the added terms are tested with Wald \eqn{\chi^2}{chi^2} tests (WeightIt's
+\code{anova()}), unless the models have different weights.
 }
 \section{Other models}{
 
@@ -1852,6 +1938,20 @@ if (requireNamespace("nlme", quietly = TRUE)) {
     apa_parameters()
 }
 }
+# Effect of job training on earnings, with propensity score weights
+\donttest{
+if (requireNamespace("WeightIt", quietly = TRUE) &&
+    requireNamespace("cobalt", quietly = TRUE)) {
+  data("lalonde", package = "cobalt")
+  w <- WeightIt::weightit(
+    treat ~ age + educ + race + re74,
+    data = lalonde,
+    estimand = "ATT"
+  )
+  WeightIt::lm_weightit(re78 ~ treat + age, data = lalonde, weightit = w) |>
+    apa_parameters()
+}
+}
 }
 \references{
 Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models
@@ -2005,4 +2105,21 @@ in Medicine, 11}(14--15), 1871--1879. \doi{10.1002/sim.4780111409}
 
 Tobin, J. (1958). Estimation of relationships for limited dependent
 variables. \emph{Econometrica, 26}(1), 24--36. \doi{10.2307/1907382}
+
+Hainmueller, J. (2012). Entropy balancing for causal effects: A
+multivariate reweighting method to produce balanced samples in
+observational studies. \emph{Political Analysis, 20}(1), 25--46.
+\doi{10.1093/pan/mpr025}
+
+Imai, K., & Ratkovic, M. (2014). Covariate balancing propensity score.
+\emph{Journal of the Royal Statistical Society Series B: Statistical
+Methodology, 76}(1), 243--263. \doi{10.1111/rssb.12027}
+
+Rosenbaum, P. R., & Rubin, D. B. (1983). The central role of the
+propensity score in observational studies for causal effects.
+\emph{Biometrika, 70}(1), 41--55. \doi{10.1093/biomet/70.1.41}
+
+Greifer, N. (2026). \emph{WeightIt: Weighting for covariate balance in
+observational studies} (R package).
+\doi{10.32614/CRAN.package.WeightIt}
 }
