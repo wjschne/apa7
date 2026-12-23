@@ -244,7 +244,7 @@ iv_first_stage_sentence <- function(fit, endogenous) {
   instruments <- display_names(vars$instruments, active_labels())
   several <- length(endogenous) > 1
   package <- if (inherits(fit, "fixest")) {
-    paste0(", fit with the fixest package ", cite("bergeFastUserfriendlyEconometrics2026"))
+    paste0(", fit with the fixest package ", cite("bergeFixestFastFeaturerich2026"))
   } else if (!is.null(fit$method)) {
     paste0(", fit with the ivreg package ", cite("foxIvregInstrumentalvariablesRegression2026"))
   } else {

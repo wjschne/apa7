@@ -1983,9 +1983,9 @@ cluster-robust variance estimation and hypothesis testing in fixed
 effects models. \emph{Journal of Business & Economic Statistics, 36}(4),
 672--683. \doi{10.1080/07350015.2016.1247004}
 
-Bergé, L., Butts, K., & McDermott, G. (2026). \emph{Fast and user-friendly
-econometrics estimations: The R package fixest} (arXiv:2601.21749).
-arXiv. \doi{10.48550/arXiv.2601.21749}
+Bergé, L., Butts, K., & McDermott, G. (2026). \emph{fixest: A fast and
+feature-rich framework for econometric estimations in R}
+(arXiv:2601.21749). arXiv. \doi{10.48550/arXiv.2601.21749}
 
 Halekoh, U., Højsgaard, S., & Yan, J. (2006). The R package geepack for
 generalized estimating equations. \emph{Journal of Statistical Software,

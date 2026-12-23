@@ -17,9 +17,9 @@
 #' the previous one (from `fixest::wald()`), when they have the same fixed
 #' effects.
 #' @references
-#' Bergé, L., Butts, K., & McDermott, G. (2026). *Fast and user-friendly
-#' econometrics estimations: The R package fixest* (arXiv:2601.21749).
-#' arXiv. \doi{10.48550/arXiv.2601.21749}
+#' Bergé, L., Butts, K., & McDermott, G. (2026). *fixest: A fast and
+#' feature-rich framework for econometric estimations in R*
+#' (arXiv:2601.21749). arXiv. \doi{10.48550/arXiv.2601.21749}
 #' @export
 #' @rdname apa_parameters
 #' @examples
@@ -459,7 +459,7 @@ fixest_note_sentences <- function(fit, vcov = NULL) {
     paste0(
       "Estimates are from ", model, fe,
       ", fit with the fixest package ",
-      cite("bergeFastUserfriendlyEconometrics2026"), "."
+      cite("bergeFixestFastFeaturerich2026"), "."
     ),
     if (iv) iv_instrument_sentence(iv_variables(fit)),
     fixest_se_sentence(fit, vcov),
