@@ -63,7 +63,7 @@ The default statistics are:
 |  |  |
 |----|----|
 | Table | Statistics |
-| [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md) | `"Coefficient"`, `"CI"`, `"t"` or `"z"`, `"p"` |
+| [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md) | `"Coefficient"`, `"CI"`, `"t"` or `"z"` (or `"Chi2"`), `"p"` |
 | [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md) | `"R2"` (or its counterpart, e.g., `"R1"` or `"R2_adjusted"`), `"F"` or `"Chi2"`, `"p"` |
 | [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md) | `"deltaR2"`, `"F"` or `"Chi2"`, `"p"` (`"R2"` for the first model) |
 | [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) | the correlation (`"r"`, `"rho"`, or `"tau"`), `"p"`, `"CI"` |
@@ -119,8 +119,11 @@ or
 or
 [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html);
 [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) or
-[`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html); mice (with
-[`lm()`](https://rdrr.io/r/stats/lm.html),
+[`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html);
+[`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html);
+WeightIt (e.g.,
+[`WeightIt::glm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html));
+mice (with [`lm()`](https://rdrr.io/r/stats/lm.html),
 [`glm()`](https://rdrr.io/r/stats/glm.html),
 [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), or
 [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) analyses);

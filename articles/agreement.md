@@ -166,8 +166,9 @@ is more dependable than one rater. If the analysis uses the mean, use
 ## Three or More Raters
 
 In the `wine` data from the ordinal package, nine judges rated the
-bitterness of eight wines, both on a continuous scale and in five
-categories. The data have one row per rating, so they need reshaping:
+bitterness of eight bottles of wine, both on a continuous scale and in
+five categories. The data have one row per rating, so they need
+reshaping:
 
 ``` r
 
@@ -201,7 +202,7 @@ Agreement of Nine Judges on the Bitterness of Eight Wines
 Fleiss’ *κ* ([Fleiss, 1971](#ref-fleissMeasuringNominalScale1971))
 treats every disagreement alike, even one between neighboring
 categories, so it is low here. The ICC of the continuous ratings is a
-better summary of these judgments. With only eight wines, its interval
+better summary of these judgments. With only eight bottles, its interval
 is wide.
 
 The mean of the nine judges is much more reliable than any one judge:

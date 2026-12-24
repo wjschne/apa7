@@ -514,8 +514,8 @@ the nesting, and the models of the completed data sets pooled with
 Rubin’s rules ([Rubin,
 1987](#ref-rubinMultipleImputationNonresponse1987)). The
 `studentratings` data in the mitml package have the reading achievement
-of 750 students in 50 classrooms, with values missing from most
-variables. Here, mice ([van Buuren & Groothuis-Oudshoorn,
+of 750 students in 50 schools, with values missing from most variables.
+Here, mice ([van Buuren & Groothuis-Oudshoorn,
 2011](#ref-vanbuurenMiceMultivariateImputation2011)) imputes each
 student’s missing values 10 times with a two-level model (method
 `"2l.pan"`, from the pan package), and `apa_parameters` pools the
@@ -545,7 +545,7 @@ imp_ratings <- mice::mice(
 )
 
 labels_ratings <- c(
-  ID = "Classroom",
+  ID = "School",
   ReadDis = "Disruption in reading class",
   SES = "Socioeconomic status"
 )
@@ -563,10 +563,10 @@ apa_parameters(fit_disruption, labels = labels_ratings) |>
 |  Socioeconomic status |   1.37 |  0.20 |  6.96 | 135.96 | \<.001 |
 |  Disruption in reading class | −31.77 |  5.27 | −6.03 | 129.68 | \<.001 |
 | Random effects (SD) |  |  |  |  |  |
-|  Classroom |  |  |  |  |  |
+|  School |  |  |  |  |  |
 |   Constant |  27.70 |  |  |  |  |
 |  Residual |  80.38 |  |  |  |  |
-| Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 10 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). Within each data set, standard errors and degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). Random-effect standard deviations are from variances averaged across the imputed data sets. N = 750 observations (Classroom: 50 clusters). SD = standard deviation. |  |  |  |  |  |
+| Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 10 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). Within each data set, standard errors and degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). Random-effect standard deviations are from variances averaged across the imputed data sets. N = 750 observations (School: 50 clusters). SD = standard deviation. |  |  |  |  |  |
 
 Table 13
 
@@ -574,11 +574,11 @@ Reading Achievement Predicted by Socioeconomic Status and Classroom
 Disruption, Pooled Across 10 Imputed Data Sets
 
 The standard errors and degrees of freedom start from the Kenward–Roger
-approximations of each data set, so the tests take the number of
-classrooms into account.
+approximations of each data set, so the tests take the number of schools
+into account.
 [`mice::pool()`](https://amices.org/mice/reference/pool.html) starts
 from the number of students instead, which can make the tests of
-classroom-level predictors and random slopes too liberal. Use
+school-level predictors and random slopes too liberal. Use
 `ci_method = "mice"` for its results. Variances of the random effects
 are averaged across the data sets.
 
@@ -602,7 +602,7 @@ apa_parameters(
 |  |  Constant | 418.04     | 10.96 | 38.14 | 133.24 | \<.001 |
 |  |  Socioeconomic status |   1.53     |  0.20 |  7.49 | 119.92 | \<.001 |
 |  | Random effects (SD) |  |  |  |  |  |
-|  |  Classroom |  |  |  |  |  |
+|  |  School |  |  |  |  |  |
 |  |   Constant |  30.80     |  |  |  |  |
 |  |  Residual |  82.57     |  |  |  |  |
 |  | R2marginal |    .09     |  |  |  |  |
@@ -614,13 +614,13 @@ apa_parameters(
 |  |  Socioeconomic status |   1.37     |  0.20 |  6.96 | 135.96 | \<.001 |
 |  |  Disruption in reading class | −31.77     |  5.27 | −6.03 | 129.68 | \<.001 |
 |  | Random effects (SD) |  |  |  |  |  |
-|  |  Classroom |  |  |  |  |  |
+|  |  School |  |  |  |  |  |
 |  |   Constant |  27.70     |  |  |  |  |
 |  |  Residual |  80.38     |  |  |  |  |
 |  | R2marginal |    .15     |  |  |  |  |
 |  | R2conditional |    .24     |  |  |  |  |
 |  | F(1, 129.68) |  36.33\*\*\* |  |  |  |  |
-| Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 10 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). Within each data set, standard errors and degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). Random-effect standard deviations are from variances averaged across the imputed data sets. N = 750 observations (Classroom: 50 clusters). SD = standard deviation; R2marginal = variance explained by fixed effects ([Nakagawa](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[&](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[Schielzeth,](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[2013](#ref-nakagawaGeneralSimpleMethod2013)), averaged across the imputed data sets; R2conditional = variance explained by fixed and random effects, averaged across the imputed data sets; F = pooled Wald test ([Li](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[et](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[al.,](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[1991](#ref-liLargesampleSignificanceLevels1991)) of the change in fit from the previous model (for the first model, from a model with only a constant and the random effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
+| Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 10 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). Within each data set, standard errors and degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). Random-effect standard deviations are from variances averaged across the imputed data sets. N = 750 observations (School: 50 clusters). SD = standard deviation; R2marginal = variance explained by fixed effects ([Nakagawa](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[&](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[Schielzeth,](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[2013](#ref-nakagawaGeneralSimpleMethod2013)), averaged across the imputed data sets; R2conditional = variance explained by fixed and random effects, averaged across the imputed data sets; F = pooled Wald test ([Li](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[et](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[al.,](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[1991](#ref-liLargesampleSignificanceLevels1991)) of the change in fit from the previous model (for the first model, from a model with only a constant and the random effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
 Table 14
 

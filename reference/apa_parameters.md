@@ -927,17 +927,18 @@ apa_parameters(
   columns to display, in order, named as in
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html):
   `"Parameter"`, `"Coefficient"`, `"SE"`, `"Std_Coefficient"`
-  (standardized coefficient, \\\beta\\), `"CI"`, `"t"`, `"z"`,
-  `"df_error"`, `"p"`, and, for models with a log or logit link,
-  `"Exp_Coefficient"` and `"Exp_CI"`. If named vector, column names will
-  be vector names. Columns not present in the model output (e.g., `t`
-  for a model tested with *z*) are silently dropped. For lists of
-  models, `NULL` (default) uses the default for each model's class. Add
-  `"CI"` to show confidence intervals as \[*LL*, *UL*\] (headed, e.g.,
-  "95% CI"), and, for `glm`, `polr`, and `clm` models, `"Exp_CI"` to
-  show confidence intervals of exponentiated coefficients (headed, e.g.,
-  "95% CI for *OR*"). Confidence intervals are not shown by default,
-  except for Firth logistic regressions (`logistf`).
+  (standardized coefficient, \\\beta\\), `"CI"`, `"t"`, `"z"`, `"Chi2"`
+  (Firth logistic regressions), `"df_error"`, `"p"`, and, for models
+  with a log or logit link, `"Exp_Coefficient"` and `"Exp_CI"`. If named
+  vector, column names will be vector names. Columns not present in the
+  model output (e.g., `t` for a model tested with *z*) are silently
+  dropped. For lists of models, `NULL` (default) uses the default for
+  each model's class. Add `"CI"` to show confidence intervals as \[*LL*,
+  *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm`
+  models, `"Exp_CI"` to show confidence intervals of exponentiated
+  coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals
+  are not shown by default, except for Firth logistic regressions
+  (`logistf`).
 
 - starred:
 
@@ -970,8 +971,9 @@ apa_parameters(
   For example, `vcov = "HC3"` gives heteroskedasticity-consistent
   (robust) standard errors, and the test statistics, *p*-values, and
   confidence intervals are based on them. In lists of most models, so
-  are the tests of the change in fit (see Details). `ci = .90` sets the
-  confidence level.
+  are the tests of the change in fit (see Details). `vcov = ~school`
+  gives standard errors clustered by school (see Details). `ci = .90`
+  sets the confidence level.
 
 - labels:
 
@@ -998,7 +1000,8 @@ apa_parameters(
   default to `TRUE` (hazard ratios), as do conditional logistic
   regressions
   ([`survival::clogit`](https://rdrr.io/pkg/survival/man/clogit.html),
-  odds ratios). Pooled estimates from
+  odds ratios), Firth logistic regressions (`logistf`), and the
+  multinomial and Cox models of WeightIt. Pooled estimates from
   [`mice::pool()`](https://amices.org/mice/reference/pool.html) (`mipo`)
   default to `FALSE`, because the link function of their analyses is not
   stored. If `TRUE`, exponentiated coefficients are always added. If
@@ -1057,12 +1060,17 @@ apa_parameters(
   ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)),
   robust linear
   ([`estimatr::lm_robust`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)),
-  survey-weighted ordinal
-  ([`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html)), and
-  pooled (`mice`: `mira` and `mipo`) models, the confidence level of the
-  intervals shown when `predictor_parameters` includes `"CI"` (default
-  .95). For `mediation` objects, the level is set by `conf.level` in
-  [`mediation::mediate()`](https://rdrr.io/pkg/mediation/man/mediate.html).
+  panel ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)),
+  [`gee::gee`](https://rdrr.io/pkg/gee/man/gee.html), survey-weighted
+  ordinal
+  ([`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html)),
+  WeightIt, and pooled (`mice`: `mira` and `mipo`) models, the
+  confidence level of the intervals shown when `predictor_parameters`
+  includes `"CI"` (default .95). For `mediation` objects, the level is
+  set by `conf.level` in
+  [`mediation::mediate()`](https://rdrr.io/pkg/mediation/man/mediate.html),
+  and for Firth logistic regressions, by `alpha` in
+  [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html).
   For other models, pass `ci` in `...` to
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
 
@@ -1291,7 +1299,7 @@ of model are:
 | Other survey-weighted GLMs (e.g., binomial, Poisson) | Nagelkerke's pseudo-*R*^2^ | design-based Wald *F* of the added terms |  |
 | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms |  |
 | Survey-weighted Cox models (`svycoxph`) | *C* | design-based Wald *F* of the added terms |  |
-| Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \\\Delta R^2\\ (`lm` analyses only) | pooled Wald *F* of the added terms ([`mice::D1()`](https://amices.org/mice/reference/D1.html)) |  |
+| Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \\\Delta R^2\\ (`lm` analyses only) | pooled Wald *F* of the added terms ([`mice::D1()`](https://amices.org/mice/reference/D1.html); for one coefficient, the square of its pooled *t* test) |  |
 | Pooled mixed models (`mira` of `lmer` and `glmer`) | marginal and conditional *R*^2^, averaged | pooled Wald *F* of the added fixed effects |  |
 | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients |  |
 | Linear fixed-effects models ([`fixest::feols`](https://lrberge.github.io/fixest/reference/feols.html)) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) |  |
@@ -1310,6 +1318,18 @@ and `plm` models and for `glm` models with an estimated dispersion, and
 Tobit, `gls`, zero-inflated, and hurdle models. The tests of
 multivariate, `lmrob`, `glmrob`, and mixed models (except `clmm`) do not
 use `vcov`, as the note says.
+
+Which values of `vcov` a model can use depends on the model. Names such
+as `"HC3"` need a model that the sandwich package supports: `lm`, `glm`,
+`ivreg`, and multivariate models (and `fixest` and `plm` models, with
+their own packages). A formula (e.g., `vcov = ~school`) gives
+cluster-robust standard errors, from
+[`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html),
+for these models and for `polr`, `clm`, zero-inflated, and hurdle
+models. (For `plm` models, which are clustered by unit, use a name such
+as `"HC1"`.) Other models that use `vcov`, such as `clmm`, `survreg`,
+Tobit, and `gls` models, need a covariance matrix or, in lists, a
+function that computes one from a model.
 
 Lists of different kinds of models show the fit of each model, without
 changes in fit or tests, as the note says. Such models are not nested,
@@ -2163,11 +2183,20 @@ Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
 multiple imputation. *Biometrika, 86*(4), 948–955.
 [doi:10.1093/biomet/86.4.948](https://doi.org/10.1093/biomet/86.4.948)
 
+Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed
+effects from restricted maximum likelihood. *Biometrics, 53*(3),
+983–997. [doi:10.2307/2533558](https://doi.org/10.2307/2533558)
+
 Li, K. H., Raghunathan, T. E., & Rubin, D. B. (1991). Large-sample
 significance levels from multiply imputed data using moment-based
 statistics and an *F* reference distribution. *Journal of the American
 Statistical Association, 86*(416), 1065–1073.
 [doi:10.1080/01621459.1991.10475152](https://doi.org/10.1080/01621459.1991.10475152)
+
+Nakagawa, S., & Schielzeth, H. (2013). A general and simple method for
+obtaining \\R^2\\ from generalized linear mixed-effects models. *Methods
+in Ecology and Evolution, 4*(2), 133–142.
+[doi:10.1111/j.2041-210x.2012.00261.x](https://doi.org/10.1111/j.2041-210x.2012.00261.x)
 
 Rubin, D. B. (1987). *Multiple imputation for nonresponse in surveys*.
 Wiley.

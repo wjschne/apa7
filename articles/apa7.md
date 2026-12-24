@@ -154,6 +154,7 @@ Each family of tables has an article with examples and options.
 | Marginal means, contrasts, simple slopes | `apa_means`, `apa_contrasts`, `apa_slopes` | [Marginal means](https://wjschne.github.io/apa7/articles/marginal-means.html) |
 | Average slopes, risk ratios, and predictions from marginaleffects | `apa_slopes`, `apa_contrasts`, `apa_means` | [marginaleffects](https://wjschne.github.io/apa7/articles/marginaleffects.html) |
 | *t* tests, Wilcoxon tests, correlation tests, chi-square tests | `apa_htest` | [Hypothesis tests](https://wjschne.github.io/apa7/articles/htest.html) |
+| Post hoc comparisons of groups | `apa_pairwise` | [Post hoc comparisons](https://wjschne.github.io/apa7/articles/posthoc.html) |
 | Descriptive statistics (“Table 1”) | `apa_descriptives` | [Descriptive statistics](https://wjschne.github.io/apa7/articles/descriptives.html) |
 | Correlation matrices | `apa_cor` | [Correlations](https://wjschne.github.io/apa7/articles/correlations.html) |
 | Contingency tables | `apa_chisq` | [Contingency tables](https://wjschne.github.io/apa7/articles/chisquare.html) |
@@ -164,6 +165,7 @@ Each family of tables has an article with examples and options.
 | Mediation (mediation, lavaan) | `apa_parameters` | [Mediation](https://wjschne.github.io/apa7/articles/mediation.html) |
 | Meta-analysis (metafor) | `apa_parameters`, `apa_performance`, `apa_publication_bias` | [Meta-analysis](https://wjschne.github.io/apa7/articles/meta-analysis.html) |
 | Propensity scores: covariate balance and weighted models (WeightIt, MatchIt) | `apa_balance`, `apa_parameters` | [Propensity scores](https://wjschne.github.io/apa7/articles/propensity.html) |
+| Statistics in sentences | `apa_text` | [Statistics in running text](https://wjschne.github.io/apa7/articles/running-text.html) |
 | Any data frame | `apa_flextable` and helpers | [Building tables by hand](https://wjschne.github.io/apa7/articles/summarize.html) |
 
 Here are a few more. A descriptive statistics table, with a column for

@@ -27,6 +27,7 @@ apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md),
   [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md),
   [`apa_factor_cor()`](https://wjschne.github.io/apa7/reference/apa_factor_cor.md),
   [`apa_n_factors()`](https://wjschne.github.io/apa7/reference/apa_n_factors.md),

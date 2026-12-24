@@ -551,8 +551,9 @@ statistics for `glm` analyses, so they give an error; compare nested
 models with
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
 instead, which tests them with pooled Wald tests
-([`mice::D1()`](https://amices.org/mice/reference/D1.html)). For mixed
-models ([`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and
+([`mice::D1()`](https://amices.org/mice/reference/D1.html), or, for one
+added coefficient, the square of its pooled *t* test). For mixed models
+([`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and
 [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) analyses),
 the marginal *R*^2^, conditional *R*^2^, and ICC are averaged across the
 data sets. One that cannot be computed in every data set is left out,

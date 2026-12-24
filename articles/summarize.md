@@ -696,7 +696,7 @@ column_formats()@get_tibble |>
 | Chi2_df | \*df\* | \$df\$ |
 | chisq | \*&chi;\*^2^ | \$\chi^2\$ |
 | Chisq | \*&chi;\*^2^ | \$\chi^2\$ |
-| CI | {round(ci \* 100)}% CI | {round(ci \* 100)}\\ CI |
+| CI | {round(ci \* 100, 2)}% CI | {round(ci \* 100, 2)}\\ CI |
 | CI_high | UL | UL |
 | CI_low | LL | LL |
 | CI_percent | {p}% CI | {p}\\ CI |
@@ -734,7 +734,7 @@ column_formats()@get_tibble |>
 | Eta2 | \*&eta;\*^2^ | \$\eta^2\$ |
 | Eta2_generalized | \*&eta;\*^2^~G~ | \$\eta^2_G\$ |
 | Eta2_partial | \*&eta;\*^2^~p~ | \$\eta^2_p\$ |
-| Exp_CI | {round(ci \* 100)}% CI for Exp(\*B\*) | {round(ci \* 100)}\\ CI for Exp(\$B\$) |
+| Exp_CI | {round(ci \* 100, 2)}% CI for Exp(\*B\*) | {round(ci \* 100, 2)}\\ CI for Exp(\$B\$) |
 | Exp_Coefficient | Exp(\*B\*) | Exp(\$B\$) |
 | F | \*F\* | \$F\$ |
 | FMI | \*FMI\* | \$FMI\$ |

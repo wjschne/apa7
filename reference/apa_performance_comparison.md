@@ -154,7 +154,8 @@ compared by the concordance and the same tests. Pooled models after
 multiple imputation (`mice` `mira` objects) are compared by pooled Wald
 *F* tests of the added terms
 ([`mice::D1()`](https://amices.org/mice/reference/D1.html), mice's
-default) and, for `lm` analyses, by *R*^2^ pooled with
+default, or, for one coefficient, the square of its pooled *t* test)
+and, for `lm` analyses, by *R*^2^ pooled with
 [`mice::pool.r.squared()`](https://amices.org/mice/reference/pool.r.squared.html)
 (Harel, 2009), or, for
 [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html) and
@@ -177,12 +178,12 @@ fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^
 when they have the same fixed effects. Panel regressions
 ([`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html)) are compared by
 *R*^2^ (and the within *R*^2^ for fixed-effects models) and Wald *F*
-tests of the coefficients each model adds, from plm's ordinary
-covariance matrices, when they have the same estimator and effects (in
-lists given to
-[`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
-the tests use the covariance matrix that `vcov` gives). Models of a
-class that
+tests of the coefficients each model adds, from the covariance matrix
+that `vcov` gives (plm's ordinary one by default), when they have the
+same estimator and effects. Firth logistic regressions
+([`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html))
+are compared by Tjur's *R*^2^ and penalized likelihood ratio tests of
+the added terms. Models of a class that
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
 has no table for give an error.
 
@@ -255,6 +256,15 @@ Statistics, 36*(10), 1109–1118.
 Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex
 survey data. *Journal of Survey Statistics and Methodology, 3*(1), 1–18.
 [doi:10.1093/jssam/smu021](https://doi.org/10.1093/jssam/smu021)
+
+Nagelkerke, N. J. D. (1991). A note on a general definition of the
+coefficient of determination. *Biometrika, 78*(3), 691–692.
+[doi:10.1093/biomet/78.3.691](https://doi.org/10.1093/biomet/78.3.691)
+
+Tjur, T. (2009). Coefficients of determination in logistic regression
+models—A new proposal: The coefficient of discrimination. *The American
+Statistician, 63*(4), 366–372.
+[doi:10.1198/tast.2009.08210](https://doi.org/10.1198/tast.2009.08210)
 
 Satorra, A. (2000). Scaled and adjusted restricted tests in multi-sample
 analysis of moment structures. In R. D. H. Heijmans, D. S. G. Pollock, &

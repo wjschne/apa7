@@ -401,7 +401,9 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 | `apa_text(tbl_tests, c("cor", "mpg"))` | *r*(30) = −.87, *p* \< .001, 95% CI \[−.93, −.74\] |
 | `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.76, .88\] |
 
-`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, and
-`apa_slopes`. Random effects are not available, because they have no
-tests. Tables of other models (e.g., Bayesian and structural equation
-models) are not supported and give an error.
+`apa_text` also reads the tables of `apa_means`, `apa_contrasts`,
+`apa_slopes`, and `apa_agreement`, and of Firth logistic regressions
+(logistf) and models weighted with WeightIt. Random effects are not
+available, because they have no tests. Tables of other models (e.g.,
+Bayesian and structural equation models) are not supported and give an
+error.

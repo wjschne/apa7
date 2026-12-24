@@ -285,7 +285,7 @@
 <p><strong>Will the analysis use one rater’s ratings or their mean?</strong> The default, <code>unit = "single"</code>, is for the ratings of one rater. Use it if, for example, two raters scored some of the essays to check their agreement and then one rater scored the rest. The mean of several raters is more dependable than one rater. If the analysis uses the mean, use <code>unit = "average"</code>, as in the next section.</p>
 </section><section class="section level2"><h2 id="three-or-more-raters">Three or More Raters<a class="anchor" aria-label="anchor" href="#three-or-more-raters"></a>
 </h2>
-<p>In the <code>wine</code> data from the ordinal package, nine judges rated the bitterness of eight wines, both on a continuous scale and in five categories. The data have one row per rating, so they need reshaping:</p>
+<p>In the <code>wine</code> data from the ordinal package, nine judges rated the bitterness of eight bottles of wine, both on a continuous scale and in five categories. The data have one row per rating, so they need reshaping:</p>
 <div class="cell fig-cap-location-top">
 <div class="sourceCode cell-code" id="cb5" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_wine</span> <span class="op">&lt;-</span> <span class="fu">ordinal</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/ordinal/man/wine.html" class="external-link">wine</a></span> <span class="op">|&gt;</span></span>
@@ -346,7 +346,7 @@
 </div>
 </div>
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
-<p>Fleiss’ <em>κ</em> <span class="citation" data-cites="fleissMeasuringNominalScale1971">(<a href="#ref-fleissMeasuringNominalScale1971" role="doc-biblioref">Fleiss, 1971</a>)</span> treats every disagreement alike, even one between neighboring categories, so it is low here. The ICC of the continuous ratings is a better summary of these judgments. With only eight wines, its interval is wide.</p>
+<p>Fleiss’ <em>κ</em> <span class="citation" data-cites="fleissMeasuringNominalScale1971">(<a href="#ref-fleissMeasuringNominalScale1971" role="doc-biblioref">Fleiss, 1971</a>)</span> treats every disagreement alike, even one between neighboring categories, so it is low here. The ICC of the continuous ratings is a better summary of these judgments. With only eight bottles, its interval is wide.</p>
 </div>
 <p>The mean of the nine judges is much more reliable than any one judge:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">

@@ -4,13 +4,46 @@
 
 ### Changes that can affect existing tables
 
+- `vcov = ~cluster` (e.g., `apa_parameters(fit, vcov = ~school)`) gives
+  cluster-robust standard errors for
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html), `polr()`, `clm()`,
+  `ivreg()`, zero-inflated, hurdle, multivariate, and rms models, and
+  the note names the clusters. Before, the formula was ignored without a
+  warning: the table had the ordinary standard errors, tests, and
+  *p*-values, and the note of most models said that the standard errors
+  were “from a user-supplied covariance matrix”. **Check tables made
+  this way.** Tables made with
+  `vcov = "vcovCL", vcov_args = list(cluster = ~school)`, and those of
+  fixest models, were right. Models that cannot use a formula give an
+  error, and quantile regressions, additive models, and generalized
+  estimating equations warn that they ignore `vcov`.
+
+- Tjur’s *R*² of logistic regressions fit with case weights
+  (`glm(weights = )`) counts each case by its weight, so it is the same
+  for a row with a weight of 5 as for 5 rows. Before, the weights were
+  ignored. The *R*² of weighted Gaussian
+  [`glm()`](https://rdrr.io/r/stats/glm.html) models also uses the
+  weights, as that of [`lm()`](https://rdrr.io/r/stats/lm.html) does.
+
+- Lists of models without a constant (e.g., `y ~ 0 + x`) say in their
+  notes that the first model is tested against a model with no
+  predictors. Before, the notes said that it was compared with a model
+  with only a constant. Models whose test needs that comparison (e.g.,
+  mixed models), but do not contain a constant, have no test of the
+  first model.
+
+- Levels of confidence that are not whole percentages are not rounded in
+  headers (e.g., “97.5% CI” instead of “98% CI”).
+
 - Lists of [`lm()`](https://rdrr.io/r/stats/lm.html),
   [`glm()`](https://rdrr.io/r/stats/glm.html),
   [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html),
   fixest, ordinal (`polr`, `clm`, `clmm`), `survreg`, Tobit, `gls`,
   zero-inflated, and hurdle models given `vcov` (e.g.,
-  `apa_parameters(list(m1, m2), vcov = "HC3")`) test the change in fit
-  with the same standard errors as the coefficients. Before, the
+  `apa_parameters(list(m1, m2), vcov = "HC3")` for
+  [`lm()`](https://rdrr.io/r/stats/lm.html) models) test the change in
+  fit with the same standard errors as the coefficients. Before, the
   coefficients had robust standard errors, but the tests (and the stars
   of Δ*R*²) were the ordinary ones, and the note did not say so. The
   tests are now Wald tests, as the note says. The tests of multivariate,
@@ -18,10 +51,6 @@
   that.
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   has new arguments, `vcov` and `vcov_args`, for the same tests.
-
-- Lists of pooled models after multiple imputation (`mice`) leave out a
-  test whose degrees of freedom cannot be computed because there are too
-  few imputations, with a warning. Before, the table showed *F*(1, NA).
 
 - Lists of pooled [`lm()`](https://rdrr.io/r/stats/lm.html) and
   [`glm()`](https://rdrr.io/r/stats/glm.html) models after multiple
@@ -31,10 +60,10 @@
   degrees of freedom came from a formula of
   [`mice::D1()`](https://amices.org/mice/reference/D1.html) that is not
   valid for few imputations: with mice’s default of 5, the denominator
-  *df* was always 4, whatever the data (e.g., *F*(1, 4) = 7.46, *p* =
-  .052, for a coefficient with *t*(9.43) = 2.73, *p* = .022). With many
-  imputations, the *df* change slightly. Tests of several coefficients
-  are those of
+  *df* was always 4 (and with fewer, the table could show *F*(1, NA)),
+  whatever the data (e.g., *F*(1, 4) = 7.46, *p* = .052, for a
+  coefficient with *t*(9.43) = 2.73, *p* = .022). With many imputations,
+  the *df* change slightly. Tests of several coefficients are those of
   [`mice::D1()`](https://amices.org/mice/reference/D1.html), as before,
   but are left out, with a warning, when there are too few imputations
   for its formula.
@@ -49,10 +78,6 @@
   both degrees of freedom, when the coefficients have *t* tests (e.g.,
   `metafor::rma(test = "knha")`). Before, the *F* statistic was labeled
   *Q*_(M), which is a chi-squared test. The values are the same.
-
-- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-  of additive models (`gam`, `bam`) can show confidence intervals of the
-  parametric terms (`"CI"` in `predictor_parameters`).
 
 - `se` reaches every test of lists of
   [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) and
@@ -430,9 +455,10 @@
   `fixest`), zero-inflated, hurdle (`zeroinfl`, `hurdle`), pooled
   (`mice`), additive (`gam`, `bam`), quantile (`rq`), beta (`betareg`),
   generalized least squares (`gls`), Tobit (`tobit`, `censReg`, `vglm`),
-  multivariate (`mlm`), and mixed ordinal and Cox (`clmm`, `coxme`)
-  regression models, generalized estimating equations (`geeglm`, `gee`),
-  and meta-analyses (`rma`, `rma.mv`), alone or in lists, from
+  multivariate (`mlm`), mixed ordinal and Cox (`clmm`, `coxme`), rms,
+  Firth (`logistf`), and weighted (WeightIt) regression models,
+  generalized estimating equations (`geeglm`, `gee`), and meta-analyses
+  (`rma`, `rma.mv`), alone or in lists, from
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
@@ -447,8 +473,9 @@
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md),
   and
-  [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md).
+  [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md).
   Results are found by variable name or by label, after the name of the
   model or test when a table has several (e.g.,
   `apa_text(tbl, c("Model 2", "wt"))`), or after the outcome category in
@@ -488,8 +515,10 @@
   [`coxph_weightit()`](https://ngreifer.github.io/WeightIt/reference/coxph_weightit.html),
   in
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
-  alone and in lists, and in
-  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+  alone and in lists, in
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+  and in
+  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md).
   Standard errors are those of the model, which by default account for
   the estimation of the weights, and the tests are the *z* tests of its
   [`summary()`](https://rdrr.io/r/base/summary.html). Notes name the
@@ -746,44 +775,43 @@
   for mixed models. emmeans output does not include the model, so its
   notes give no *N*.
 
-- Notes of robust GLMs
-  ([`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html))
-  write out the names of links (e.g., “square root” instead of “sqrt”).
-
-- The sample-size sentence of
-  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
-  notes gives the cases and events of survival models (e.g., “*N* = 432,
-  with 114 events.”), as the notes of their coefficient tables do, not
-  the number of events from
-  [`nobs()`](https://rdrr.io/r/stats/nobs.html).
-
 - [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
   works with
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   tables of every kind of model, not only `lavaan` models. The note
   gives the sample size (one sentence that names each model’s *N* when
-  they differ), defines the abbreviated headers and the test of the
-  change in fit (e.g., “*F* = Wald test of the change in fit from the
-  previous model”), and explains the stars when `starred` is used.
-  Before, it gave an error.
+  they differ, with the events of survival models), defines the
+  abbreviated headers and the test of the change in fit (e.g., “*F* =
+  Wald test of the change in fit from the previous model”), and explains
+  the stars when `starred` is used. Before, it gave an error.
 
 ### Other improvements and bug fixes
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  of additive models (`gam`, `bam`) can show confidence intervals of the
+  parametric terms (`"CI"` in `predictor_parameters`).
+
+- Factor levels that contain a colon (e.g., “No: other”) are shown as
+  levels. Before,
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  labeled them as interactions and did not use the variable’s label, and
+  tables of [`lm()`](https://rdrr.io/r/stats/lm.html) models gave an
+  error.
+
+- Lists of
+  [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html)
+  and pooled models test the added terms when the models name an
+  interaction in a different order (e.g., `x:z` and `z:x`). Before, the
+  test was missing.
+
+- Notes of lists of models define only the fit statistics that the table
+  shows, not others in `performance_parameters` that the models do not
+  have.
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   makes tables of ordinal models without predictors (e.g.,
   `ordinal::clm(y ~ 1)`), alone or as the first model in a list. Before,
   they gave an error.
-
-- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
-  shows the *R*² of rms models
-  ([`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) and
-  [`rms::orm()`](https://rdrr.io/pkg/rms/man/orm.html)) as it is shown
-  for the same models fit with
-  [`glm()`](https://rdrr.io/r/stats/glm.html) or
-  [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html), and in
-  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md).
-  Before, it showed an *R*² of 1 for `orm()` models, and another
-  pseudo-*R*², without its name, for `lrm()` models.
 
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   runs robust tests of trimmed means from the WRS2 package (Mair &
