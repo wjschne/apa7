@@ -436,6 +436,38 @@
 <blockquote>
 <p>Reaction times slowed with each day of sleep deprivation, <em>B</em> = 10.47, 95% CI [7.21, 13.73], <em>t</em>(17) = 6.77, <em>p</em> &lt; .001.</p>
 </blockquote>
+<p>Random effects have no tests, so their text is a standard deviation or a correlation. They are named by the cluster and the term, because the term alone is the fixed effect. For a correlation, copy its label from the table, or join the original names of the terms with <code>~</code>:</p>
+<table class="table caption-top">
+<thead><tr class="header">
+<th style="text-align: left;">Code</th>
+<th style="text-align: left;">Text</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>apa_text(tbl_mixed, c("Subject", "(Intercept)"))</code></td>
+<td style="text-align: left;">
+<em>SD</em> = 24.74</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>apa_text(tbl_mixed, c("Subject", "Days"))</code></td>
+<td style="text-align: left;">
+<em>SD</em> = 5.92</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>apa_text(tbl_mixed, c("Subject", "(Intercept)~Days"))</code></td>
+<td style="text-align: left;">
+<em>r</em> = .07</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>apa_text(tbl_mixed, "Residual")</code></td>
+<td style="text-align: left;">
+<em>SD</em> = 25.59</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The effect of sleep deprivation varied across people, <em>SD</em> = 5.92.</p>
+</blockquote>
 <p>The text of <code>apa_performance</code> is the marginal <em>R</em><sup>2</sup> (fixed effects) and the conditional <em>R</em><sup>2</sup> (fixed and random effects):</p>
 <blockquote>
 <p>The model explained most of the variance in reaction times, <em>R</em><sup>2</sup><sub>marginal</sub> = .28, <em>R</em><sup>2</sup><sub>conditional</sub> = .80.</p>
@@ -800,7 +832,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, <code>apa_slopes</code>, and <code>apa_agreement</code>, and of Firth logistic regressions (logistf) and models weighted with WeightIt. Random effects are not available, because they have no tests. Tables of other models (e.g., Bayesian and structural equation models) are not supported and give an error.</p>
+<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, <code>apa_slopes</code>, and <code>apa_agreement</code>, and of Firth logistic regressions (logistf) and models weighted with WeightIt. Tables of other models (e.g., Bayesian and structural equation models) are not supported and give an error.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

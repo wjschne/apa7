@@ -227,15 +227,28 @@ available.
 
 For mixed models (and `gls()` models), the results are the fixed
 effects, with the degrees of freedom of the table (e.g., Kenward-Roger).
-Random effects have no tests and are not available. When a `glmmTMB`
-model has several parts, a variable in more than one is named after its
-part, as in the table or in glmmTMB (e.g.,
+When a `glmmTMB` model has several parts, a variable in more than one is
+named after its part, as in the table or in glmmTMB (e.g.,
 `c("Zero-inflation model", "mined")` or
 `c("zero_inflated", "minedno")`), and in a list of models, after the
 model and the part. The fit of a mixed model is its marginal and
 conditional *R*^2^ (`"R2_marginal"` and `"R2_conditional"`), without a
 test. In lists of mixed models, the change in fit has a likelihood ratio
 test, and the changes in *R*^2^ if the table shows them.
+
+Random effects have no tests, so their text is the value in the table: a
+standard deviation (`"SD"`) or a correlation (`"r"`), or, with
+`random_scale = "variance"`, a variance (`"Var"`) or a covariance
+(`"Cov"`). They are named by their cluster and term (e.g.,
+`c("Subject", "Days")`, `c("Subject", "(Intercept)")`, or, for a
+correlation, `c("Subject", "(Intercept)~Days")`), because the name of a
+term alone is its fixed effect. The cluster alone is enough if it has
+one random effect, and `"Residual"` is the residual. The part of a
+`glmmTMB` model, if needed, comes before the cluster, and the name of a
+model in a list comes first (e.g., `c("Model 2", "Subject", "Days")`).
+The residual correlations and variance functions of
+[`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html) models are not
+available.
 
 In an
 [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
@@ -306,6 +319,17 @@ mgcv::gam(mpg ~ s(wt) + hp, data = mtcars) |>
   apa_parameters() |>
   apa_text("s(wt)")
 #> [1] "*edf* = 2.26, *F* = 21.20, *p* < .001"
+
+# A random effect, named by its cluster and term
+# \donttest{
+if (requireNamespace("lme4", quietly = TRUE) &&
+    requireNamespace("pbkrtest", quietly = TRUE)) {
+  lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy) |>
+    apa_parameters() |>
+    apa_text(c("Subject", "Days"))
+}
+#> [1] "*SD* = 5.92"
+# }
 
 # The correlation of two variables
 apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>

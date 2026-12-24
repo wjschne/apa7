@@ -186,6 +186,20 @@ tbl_mixed <- apa_parameters(fit_mixed)
 > Reaction times slowed with each day of sleep deprivation, *B* = 10.47,
 > 95% CI \[7.21, 13.73\], *t*(17) = 6.77, *p* \< .001.
 
+Random effects have no tests, so their text is a standard deviation or a
+correlation. They are named by the cluster and the term, because the
+term alone is the fixed effect. For a correlation, copy its label from
+the table, or join the original names of the terms with `~`:
+
+| Code                                                    | Text         |
+|:--------------------------------------------------------|:-------------|
+| `apa_text(tbl_mixed, c("Subject", "(Intercept)"))`      | *SD* = 24.74 |
+| `apa_text(tbl_mixed, c("Subject", "Days"))`             | *SD* = 5.92  |
+| `apa_text(tbl_mixed, c("Subject", "(Intercept)~Days"))` | *r* = .07    |
+| `apa_text(tbl_mixed, "Residual")`                       | *SD* = 25.59 |
+
+> The effect of sleep deprivation varied across people, *SD* = 5.92.
+
 The text of `apa_performance` is the marginal *R*² (fixed effects) and
 the conditional *R*² (fixed and random effects):
 
@@ -403,7 +417,6 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 
 `apa_text` also reads the tables of `apa_means`, `apa_contrasts`,
 `apa_slopes`, and `apa_agreement`, and of Firth logistic regressions
-(logistf) and models weighted with WeightIt. Random effects are not
-available, because they have no tests. Tables of other models (e.g.,
-Bayesian and structural equation models) are not supported and give an
-error.
+(logistf) and models weighted with WeightIt. Tables of other models
+(e.g., Bayesian and structural equation models) are not supported and
+give an error.

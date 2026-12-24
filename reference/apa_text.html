@@ -199,8 +199,7 @@ the test of that whole model, not its change. The fit of models of different
 kinds in one list (e.g., a Cox model and a parametric survival model) is not
 available.</p>
 <p>For mixed models (and <code>gls()</code> models), the results are the fixed effects, with the degrees of
-freedom of the table (e.g., Kenward-Roger). Random effects have no tests and
-are not available. When a <code>glmmTMB</code> model has several parts, a variable in
+freedom of the table (e.g., Kenward-Roger). When a <code>glmmTMB</code> model has several parts, a variable in
 more than one is named after its part, as in the table or in glmmTMB (e.g.,
 <code>c("Zero-inflation model", "mined")</code> or <code>c("zero_inflated", "minedno")</code>), and
 in a list of models, after the model and the part. The fit of a mixed model
@@ -208,6 +207,17 @@ is its marginal and conditional <em>R</em>^2^ (<code>"R2_marginal"</code> and
 <code>"R2_conditional"</code>), without a test. In lists of mixed models, the change in
 fit has a likelihood ratio test, and the changes in <em>R</em>^2^ if the table shows
 them.</p>
+<p>Random effects have no tests, so their text is the value in the table: a
+standard deviation (<code>"SD"</code>) or a correlation (<code>"r"</code>), or, with
+<code>random_scale = "variance"</code>, a variance (<code>"Var"</code>) or a covariance (<code>"Cov"</code>).
+They are named by their cluster and term (e.g., <code>c("Subject", "Days")</code>,
+<code>c("Subject", "(Intercept)")</code>, or, for a correlation,
+<code>c("Subject", "(Intercept)~Days")</code>), because the name of a term alone is its
+fixed effect. The cluster alone is enough if it has one random effect, and
+<code>"Residual"</code> is the residual. The part of a <code>glmmTMB</code> model, if needed, comes
+before the cluster, and the name of a model in a list comes first (e.g.,
+<code>c("Model 2", "Subject", "Days")</code>). The residual correlations and variance
+functions of <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code> models are not available.</p>
 <p>In an <code><a href="apa_htest.html">apa_htest()</a></code> table of several kinds of tests, a variable with more
 than one test is named after its test, either as in the <code>test</code> argument
 (e.g., <code>c("chisq", "cyl")</code>) or as shown in the table.</p>
@@ -271,6 +281,17 @@ an error.</p>
 <span class="r-in"><span>  <span class="fu"><a href="apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_text</span><span class="op">(</span><span class="st">"s(wt)"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "*edf* = 2.26, *F* = 21.20, *p* &lt; .001"</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A random effect, named by its cluster and term</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"lme4"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"pbkrtest"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="op">(</span><span class="va">Days</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>, data <span class="op">=</span> <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu">apa_text</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Subject"</span>, <span class="st">"Days"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "*SD* = 5.92"</span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The correlation of two variables</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="apa_cor.html">apa_cor</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>

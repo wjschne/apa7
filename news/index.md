@@ -481,9 +481,11 @@
   `apa_text(tbl, c("Model 2", "wt"))`), or after the outcome category in
   multinomial models (e.g., `c("fulltime", "income")`) or the part of
   zero-inflated and hurdle models (e.g., `c("zero", "income")`), and
-  `statistics` chooses what to report. Other tables give an error. The
-  new article “Statistics in Running Text” shows it with each kind of
-  table.
+  `statistics` chooses what to report. Random effects of mixed models
+  are named by their cluster and term (e.g., `c("Subject", "Days")`),
+  and their text is a standard deviation or a correlation. Other tables
+  give an error. The new article “Statistics in Running Text” shows it
+  with each kind of table.
 
 ### New models
 
@@ -786,6 +788,11 @@
   the stars when `starred` is used. Before, it gave an error.
 
 ### Other improvements and bug fixes
+
+- Lists in which two models have the same name (e.g.,
+  `list(A = m1, A = m2)`) give an error that asks for different names.
+  Before, the table put both models under one heading, without their
+  *R*².
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   of additive models (`gam`, `bam`) can show confidence intervals of the
