@@ -28,7 +28,7 @@ apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
 <<setup>>
 ```
 
-When observations are nested (trials within participants, students within classrooms) or crossed (participants responding to the same set of items), ordinary regression treats correlated observations as independent and understates uncertainty. Multilevel (mixed-effects) models account for the nesting with random effects. `apa_parameters` accepts models fit with `lme4::lmer`, `lme4::glmer`, `nlme::lme`, and `glmmTMB::glmmTMB` and displays the fixed effects as in an ordinary regression table, followed by the random-effect standard deviations and correlations, each under its own heading.
+When observations are nested (trials within participants, students within classrooms) or crossed (participants responding to the same set of items), ordinary regression treats correlated observations as independent and understates uncertainty. Multilevel (mixed-effects) models account for the nesting with random effects. `apa_parameters` accepts models fit with `lme4::lmer`, `lme4::glmer`, `nlme::lme`, `glmmTMB::glmmTMB`, and `robustlmm::rlmer` and displays the fixed effects as in an ordinary regression table, followed by the random-effect standard deviations and correlations, each under its own heading.
 
 # Linear Mixed Models
 
@@ -175,6 +175,28 @@ The comparison can also be displayed on its own with `apa_performance_comparison
 apa_performance_comparison(list(sleep0, sleep1, sleep2)) |>
   apa_flextable()
 ```
+
+## Outliers and robust models
+
+A few unusual reaction times, or a participant who differs greatly from the others, can distort a mixed model. The `rlmer` function of the robustlmm package [@kollerRobustlmmPackageRobust2016] fits the same model as `lmer`, but gives unusual observations and unusual clusters less weight. The two models of @tbl-sleep-robust have the same formula:
+
+```{r}
+#| label: tbl-sleep-robust
+#| tbl-cap: "Ordinary and Robust Random-Slope Models of Reaction Time"
+#| message: false
+#| eval: !expr requireNamespace("robustlmm", quietly = TRUE)
+sleep2_robust <- robustlmm::rlmer(
+  Reaction ~ Days + (Days | Participant),
+  data = d_sleep
+)
+apa_parameters(list(Ordinary = sleep2, Robust = sleep2_robust))
+```
+
+The fixed effects are similar: reaction times slow by about 11 to 12 ms per day in both models. What changes is the residual *SD*, which falls from 25.53 to 15.91 ms, because a few unusual reaction times no longer inflate it. The most unusual one, 454 ms from Participant 332, has a weight of only .16 (typical observations have a weight of 1). The conditional *R*^2^ is higher for the same reason. When the two models agree about the effects, as here, outliers are not driving the results.
+
+The *t* tests of the robust model use robust Satterthwaite degrees of freedom. For models with correlated random slopes, like this one, or with thousands of cases, they can take many minutes to compute. With `ci_method = "wald"`, `apa_parameters` gives *z* tests without the wait, but with few clusters their *p*-values can be too small.
+
+Robust models have no likelihood. In a list of robust models, each model is compared with the previous one by a robust Wald *F* test of the fixed effects that it adds. Models that differ in their random effects are not tested.
 
 ## Correlated residuals with nlme
 

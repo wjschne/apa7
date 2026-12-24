@@ -129,7 +129,8 @@ model_class_limits <- list(
   apa_anova = c(
     glm = "Not supported: Generalized linear models have no F tests. Use `apa_parameters()` or `apa_performance_comparison()`.",
     negbin = "Not supported: Generalized linear models have no F tests. Use `apa_parameters()` or `apa_performance_comparison()`.",
-    glmerMod = "Not supported: Generalized linear mixed models have no F tests. Use `apa_parameters()`."
+    glmerMod = "Not supported: Generalized linear mixed models have no F tests. Use `apa_parameters()`.",
+    rlmerMod = "Not supported: Use `apa_parameters()` or `apa_performance_comparison()` for robust mixed models."
   )
 )
 

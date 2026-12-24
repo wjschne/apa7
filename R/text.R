@@ -62,7 +62,7 @@
 #' `estimatr::lm_robust()`; `survey::svyglm()`, `survey::svyolr()`, or
 #' `survey::svycoxph()`; `geepack::geeglm()` or `gee::gee()`; `plm::plm()`,
 #' fixest (e.g., `fixest::feols()`), or `ivreg::ivreg()`; `pscl::zeroinfl()` or
-#' `pscl::hurdle()`; `logistf::logistf()`; WeightIt (e.g.,
+#' `pscl::hurdle()`; `logistf::logistf()`; `robustlmm::rlmer()`; WeightIt (e.g.,
 #' `WeightIt::glm_weightit()`); mice (with `lm()`,
 #' `glm()`, `lme4::lmer()`, or `lme4::glmer()` analyses); `mgcv::gam()` or
 #' `mgcv::bam()`; `quantreg::rq()`; `betareg::betareg()`; `nlme::gls()`;
@@ -744,7 +744,7 @@ is_mixed_model <- function(x) {
 #' @keywords internal
 #' @noRd
 has_random_effects <- function(x) {
-  is_mixed_model(x) || inherits(x, c("clmm", "coxme")) || is_mice_mixed(x)
+  is_mixed_model(x) || inherits(x, c("clmm", "coxme", "rlmerMod")) || is_mice_mixed(x)
 }
 
 #' Mixed models of one kind (linear and generalized linear ones count as one)
@@ -753,6 +753,7 @@ has_random_effects <- function(x) {
 are_mixed_models <- function(models) {
   all(vapply(models, is_mixed_model, logical(1))) ||
     all(vapply(models, inherits, logical(1), "clmm")) ||
+    all(vapply(models, inherits, logical(1), "rlmerMod")) ||
     all(vapply(models, inherits, logical(1), "coxme"))
 }
 

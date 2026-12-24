@@ -390,9 +390,18 @@ glmrob_note_sentences <- function(fit) {
 
 #' Note sentence for the cases that robust regressions all but excluded
 #' @param robust_low number of cases with weights below .10, one per model
+#' @param clusters the same, of the clusters of robust mixed models
 #' @keywords internal
 #' @noRd
-robust_low_sentence <- function(robust_low) {
+robust_low_sentence <- function(robust_low, clusters = NULL) {
+  if (length(clusters) > 0) {
+    return(c(
+      robust_low_sentence(robust_low),
+      # A cluster with an unusual random effect still informs the effects
+      # that vary within clusters
+      sub("^Cases", "The random effects of clusters", robust_low_sentence(clusters))
+    ))
+  }
   if (length(robust_low) == 0 || all(robust_low == 0)) {
     return(character(0))
   }

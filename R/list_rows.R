@@ -77,6 +77,11 @@ list_row_defaults <- function(models) {
   if (all_of_class(c("merMod", "glmmTMB", "lme", "clmm"))) {
     return(list(fit = c("R2", "R2_conditional"), test = "chisq", extra = "AIC"))
   }
+  # Robust mixed models have no likelihood: robust Wald tests of the added
+  # fixed effects
+  if (is_rlmer_list(models)) {
+    return(list(fit = c("R2", "R2_conditional"), test = rlmer_test_kind(models), extra = character(0)))
+  }
   # Survey-weighted Cox models (which inherit from coxph) have no
   # likelihood: the concordance and design-based Wald F tests
   if (all_of_class("svycoxph")) {
@@ -169,7 +174,8 @@ list_row_defaults <- function(models) {
 #' Each model is tested against the one before it, and the first against a
 #' model with only a constant (and the random effects of mixed models).
 #' @param test `"F"`, `"chisq"`, `"wald"`, `"gee"`, `"svy"`, `"coef_wald"`,
-#'   `"mice"`, `"rq"`, `"mlm"`, `"weightit"`, `"logistf"`, or `"logistf_ml"`
+#'   `"mice"`, `"rq"`, `"mlm"`, `"weightit"`, `"logistf"`, `"logistf_ml"`,
+#'   `"rlmer"`, or `"rlmer_wald"`
 #' @param se for quantile regressions, the kind of standard errors of the
 #'   tests (as in `apa_parameters.rq()`)
 #' @param vcov,vcov_args the covariance matrix of the tests, for models whose
@@ -179,6 +185,17 @@ list_row_defaults <- function(models) {
 #' @keywords internal
 #' @noRd
 change_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NULL) {
+  # (All at once, so that they are of one kind)
+  if (test %in% c("rlmer", "rlmer_wald")) {
+    w <- rlmer_wald_tests(models, null = TRUE)
+    chi <- test == "rlmer_wald"
+    return(tibble::tibble(
+      statistic = if (chi) w$F * w$df_diff else w$F,
+      df1 = w$df_diff,
+      df2 = if (chi) NA_real_ else w$df,
+      p = w$p
+    ))
+  }
   first <- null_test(models[[1]], test, se = se, vcov = vcov, vcov_args = vcov_args)
   rest <- if (length(models) > 1) {
     pairwise_tests(models, test, se = se, vcov = vcov, vcov_args = vcov_args)[-1, , drop = FALSE]
@@ -792,6 +809,9 @@ lacks_constant <- function(fit) {
   if (inherits(fit, c("ivreg", "fixest", "lm_robust", "plm"))) {
     return(!("(Intercept)" %in% names(stats::coef(fit))))
   }
+  if (inherits(fit, "rlmerMod")) {
+    return(!("(Intercept)" %in% names(lme4::fixef(fit))))
+  }
   terms <- tryCatch(stats::terms(fit), error = function(e) {
     tryCatch(stats::terms(stats::formula(fit)), error = function(e) NULL)
   })
@@ -835,6 +855,9 @@ nests_constant <- function(fit) {
 null_has_no_predictors <- function(fit, test, vcov = NULL, vcov_args = NULL) {
   if (inherits(fit, c("coxph", "svycoxph", "coxme"))) {
     return(TRUE)
+  }
+  if (inherits(fit, "rlmerMod")) {
+    return(lacks_constant(fit))
   }
   lacks_constant(fit) && !inherits(fit, "survreg") &&
     (!inherits(fit, "mira") || is_mice_mixed(fit)) &&
@@ -986,6 +1009,8 @@ test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, firs
     weightit = "Wald test",
     logistf = "penalized likelihood ratio test",
     logistf_ml = "likelihood ratio test",
+    rlmer = ,
+    rlmer_wald = "robust Wald test",
     svy = "design-based Wald test",
     coef_wald = "Wald test",
     rq = "Wald test",
@@ -1346,7 +1371,7 @@ tjur_r2 <- function(y, predicted, weights = NULL) {
 #' @keywords internal
 #' @noRd
 is_f_test <- function(test) {
-  isTRUE(test %in% c("F", "svy", "coef_wald", "mice", "rq", "mlm"))
+  isTRUE(test %in% c("F", "svy", "coef_wald", "mice", "rq", "mlm", "rlmer"))
 }
 
 #' Can the models of a list be tested against each other?
@@ -1370,7 +1395,7 @@ test_family <- function(fit) {
   groups <- list(
     bayes = c("stanreg", "brmsfit"),
     weightit = weightit_classes,
-    logistf = "logistf",
+    logistf = "logistf", rlmerMod = "rlmerMod",
     mlm = "mlm", rq = "rq", rlm = "rlm", lmrob = "lmrob", glmrob = "glmrob",
     gam = "gam", gls = "gls", rma = "rma", coxme = "coxme", clmm = "clmm",
     mixed = c("merMod", "glmmTMB", "lme"),

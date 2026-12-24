@@ -95,6 +95,7 @@ Suggests:
     quarto,
     ragg,
     robustbase,
+    robustlmm,
     rclipboard,
     readr,
     rmarkdown,

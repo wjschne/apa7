@@ -3,7 +3,8 @@
 %   R/betareg.R, R/clmm.R, R/coxme.R, R/estimatr.R, R/fixest.R, R/gam.R,
 %   R/gee.R, R/gls.R, R/ivreg.R, R/lavaan.R, R/logistf.R, R/mediation.R,
 %   R/meta.R, R/mice.R, R/mlm.R, R/multinom.R, R/plm.R, R/pscl.R, R/quantreg.R,
-%   R/rms.R, R/robust.R, R/survey.R, R/survival.R, R/tobit.R, R/weightit.R
+%   R/rlmer.R, R/rms.R, R/robust.R, R/survey.R, R/survival.R, R/tobit.R,
+%   R/weightit.R
 \name{apa_parameters}
 \alias{apa_parameters}
 \alias{apa_parameters.glm}
@@ -39,6 +40,7 @@
 \alias{apa_parameters.hurdle}
 \alias{apa_parameters.rq}
 \alias{apa_parameters.rqs}
+\alias{apa_parameters.rlmerMod}
 \alias{apa_parameters.ols}
 \alias{apa_parameters.lrm}
 \alias{apa_parameters.orm}
@@ -522,6 +524,20 @@ apa_parameters(
   labels = NULL
 )
 
+\method{apa_parameters}{rlmerMod}(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "z", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
+  ...,
+  labels = NULL
+)
+
 \method{apa_parameters}{ols}(fit, ..., labels = NULL)
 
 \method{apa_parameters}{lrm}(fit, ..., labels = NULL)
@@ -873,7 +889,7 @@ ordinal mixed (\code{ordinal::clmm}), generalized estimating equations
 instrumental-variable (\code{ivreg::ivreg}), fixed-effects (\code{fixest::feols},
 \code{fixest::feglm}, and several estimations at once, \code{fixest_multi}), panel
 (\code{plm::plm}), weighted for covariate balance (WeightIt, e.g.,
-\code{WeightIt::glm_weightit}), Firth logistic (\code{logistf::logistf}), pooled after multiple imputation (\code{mice}: \code{mira} and
+\code{WeightIt::glm_weightit}), Firth logistic (\code{logistf::logistf}), robust linear mixed (\code{robustlmm::rlmer}), pooled after multiple imputation (\code{mice}: \code{mira} and
 \code{mipo} objects of \code{lm}, \code{glm}, \code{lme4::lmer}, and \code{lme4::glmer} analyses), or multivariate linear
 (\code{lm(cbind(y1, y2) ~ x)}) models, or a named list of models of the same
 kind (see
@@ -1055,6 +1071,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    Mixed models (\code{lme4}, \code{glmmTMB}, \code{nlme}, \code{clmm}) \tab marginal and conditional \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{coxph}, \code{clogit}, \code{survreg}, \code{psm} \tab Nagelkerke's \emph{R}^2^ and \emph{C} \tab likelihood ratio \eqn{\chi^2}{chi^2} (Cox models: the first model against a model with no predictors) \tab \emph{AIC} \cr
    Meta-analyses (\code{metafor::rma} and \code{rma.mv}) \tab \eqn{R^2}{R^2}, the proportion of heterogeneity explained by the moderators (not for \code{rma.mv}) \tab likelihood ratio \eqn{\chi^2}{chi^2} (models with different moderators are refit by maximum likelihood) \tab \emph{AIC} \cr
+   Robust mixed models (\code{rlmer}) \tab marginal and conditional \emph{R}^2^ \tab robust Wald \emph{F} of the added fixed effects \tab  \cr
    Mixed-effects Cox models (\code{coxme}) \tab  \tab likelihood ratio \eqn{\chi^2}{chi^2} of the integrated partial likelihoods (the first model against a model with only the random effects) \tab \emph{AIC} \cr
    \code{tobit} \tab Nagelkerke's \emph{R}^2^ \tab likelihood ratio \eqn{\chi^2}{chi^2} \tab \emph{AIC} \cr
    \code{lmrob} \tab robust \emph{R}^2^ and its change \tab robust Wald \eqn{\chi^2}{chi^2} \tab  \cr
@@ -1451,6 +1468,24 @@ per unit of the predictor, tested with \emph{t} tests of the coefficient
 divided by its standard error (see \code{se}). \code{\link[=apa_note]{apa_note()}} names the quantile
 and the kind of standard errors. Models with several quantiles show the
 estimates of each quantile side by side (see \code{quantiles}).
+
+Robust linear mixed models fit with \code{robustlmm::rlmer()} get the table of
+\code{lme4::lmer()} models: fixed effects, and then random effects.
+Observations and clusters with unusual values have less weight in the
+estimates. Coefficients have \emph{t} tests with robustlmm's robust
+Satterthwaite degrees of freedom, whatever the size of the data set
+(robustlmm's \code{summary()} leaves them out for larger ones). Computing them
+takes seconds for a few hundred cases, but many minutes for models with
+correlated random effects (e.g., \code{(x | group)}) and for thousands of
+cases, once for each model. \code{ci_method = "wald"} gives \emph{z} tests without
+the wait, whose \emph{p}-values can be too small with few clusters. Fitting
+the model with \code{method = "DASvar"} is also faster. If the degrees of
+freedom are not available (e.g., with crossed random slopes), the table
+has \emph{z} tests, with a warning and a sentence in the note. With fewer than
+about 20 clusters, the degrees of freedom are imprecise, so \emph{p}-values
+near .05 deserve caution. \code{\link[=apa_note]{apa_note()}} names the estimator and gives the
+number of observations and clusters whose robustness weights are below
+.10. \code{vcov} gives an error, and there is no \code{apa_anova()} table.
 
 Regression models fit with the rms package (\code{rms::ols()}, \code{rms::lrm()},
 and \code{rms::orm()}) are refit with the functions whose tables apa7 makes
@@ -1871,6 +1906,16 @@ if (requireNamespace("quantreg", quietly = TRUE) &&
 }
 }
 \donttest{
+if (requireNamespace("robustlmm", quietly = TRUE)) {
+  # Robust mixed model
+  robustlmm::rlmer(
+    Reaction ~ Days + (1 | Subject),
+    data = lme4::sleepstudy
+  ) |>
+    apa_parameters()
+}
+}
+\donttest{
 if (requireNamespace("rms", quietly = TRUE)) {
   # Binary logistic regression with rms
   rms::lrm(am ~ wt + hp, data = mtcars) |>
@@ -2135,6 +2180,10 @@ Koenker, R., & Machado, J. A. F. (1999). Goodness of fit and related
 inference processes for quantile regression. \emph{Journal of the American
 Statistical Association, 94}(448), 1296--1310.
 \doi{10.1080/01621459.1999.10473882}
+
+Koller, M. (2016). robustlmm: An R package for robust estimation of linear
+mixed-effects models. \emph{Journal of Statistical Software, 75}(6), 1--24.
+\doi{10.18637/jss.v075.i06}
 
 Harrell, F. E., Jr. (2026). \emph{rms: Regression modeling strategies} (R
 package version 8.3.0) [Computer software].

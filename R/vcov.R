@@ -15,7 +15,7 @@ sandwich_cluster_classes <- c(
 #' @keywords internal
 #' @noRd
 own_vcov_classes <- c(
-  "fixest", "fixest_multi", "plm", "lm_robust", "logistf", "flic", "flac",
+  "fixest", "fixest_multi", "plm", "lm_robust", "logistf", "flic", "flac", "rlmerMod",
   "glm_weightit", "ordinal_weightit", "multinom_weightit", "coxph_weightit",
   "aov", "aovlist", "afex_aov", "mixed", "manova"
 )

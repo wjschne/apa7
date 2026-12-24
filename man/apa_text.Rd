@@ -77,7 +77,7 @@ Regression models are supported if they are fit with \code{lm()}, \code{glm()}, 
 \code{estimatr::lm_robust()}; \code{survey::svyglm()}, \code{survey::svyolr()}, or
 \code{survey::svycoxph()}; \code{geepack::geeglm()} or \code{gee::gee()}; \code{plm::plm()},
 fixest (e.g., \code{fixest::feols()}), or \code{ivreg::ivreg()}; \code{pscl::zeroinfl()} or
-\code{pscl::hurdle()}; \code{logistf::logistf()}; WeightIt (e.g.,
+\code{pscl::hurdle()}; \code{logistf::logistf()}; \code{robustlmm::rlmer()}; WeightIt (e.g.,
 \code{WeightIt::glm_weightit()}); mice (with \code{lm()},
 \code{glm()}, \code{lme4::lmer()}, or \code{lme4::glmer()} analyses); \code{mgcv::gam()} or
 \code{mgcv::bam()}; \code{quantreg::rq()}; \code{betareg::betareg()}; \code{nlme::gls()};

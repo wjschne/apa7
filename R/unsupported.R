@@ -96,6 +96,8 @@ checked_model_classes <- list(
     plm = "plm",
     polr = "polr",
     rlm = c("rlm", "lmrob"),
+    # Robust linear mixed models (R/rlmer.R)
+    rlmerMod = "rlmerMod",
     glmrob = "glmrob",
     rma = c("rma.uni", "rma.mv"),
     rq = "rq",
@@ -144,6 +146,7 @@ checked_model_classes <- list(
     multinom = "multinom",
     plm = "plm",
     rlm = "rlm",
+    rlmerMod = "rlmerMod",
     rma = c("rma.uni", "rma.mv"),
     rq = "rq",
     rqs = "rqs",
@@ -170,6 +173,7 @@ checked_model_classes <- list(
     mixed = "mixed",
     merMod = c("lmerMod", "lmerModLmerTest", "glmerMod"),
     mlm = c("mlm", "manova"),
+    rlmerMod = "rlmerMod",
     svyglm = c("svyglm", "svrepglm", "svyolr")
   )
 )

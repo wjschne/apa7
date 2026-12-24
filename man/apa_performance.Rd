@@ -2,8 +2,8 @@
 % Please edit documentation in R/tables.R, R/bayesian.R, R/betareg.R, R/clmm.R,
 %   R/coxme.R, R/estimatr.R, R/fixest.R, R/gam.R, R/gee.R, R/gls.R, R/ivreg.R,
 %   R/lavaan.R, R/logistf.R, R/meta.R, R/mice.R, R/mlm.R, R/multinom.R,
-%   R/plm.R, R/pscl.R, R/quantreg.R, R/rms.R, R/robust.R, R/survey.R,
-%   R/survival.R, R/tobit.R, R/weightit.R
+%   R/plm.R, R/pscl.R, R/quantreg.R, R/rlmer.R, R/rms.R, R/robust.R,
+%   R/survey.R, R/survival.R, R/tobit.R, R/weightit.R
 \name{apa_performance}
 \alias{apa_performance}
 \alias{apa_performance.stanreg}
@@ -31,6 +31,7 @@
 \alias{apa_performance.hurdle}
 \alias{apa_performance.rq}
 \alias{apa_performance.rqs}
+\alias{apa_performance.rlmerMod}
 \alias{apa_performance.ols}
 \alias{apa_performance.lrm}
 \alias{apa_performance.orm}
@@ -207,6 +208,13 @@ apa_performance(
 \method{apa_performance}{rqs}(
   fit,
   metrics = c("R1", "AIC"),
+  column_formats = NULL,
+  labels = NULL
+)
+
+\method{apa_performance}{rlmerMod}(
+  fit,
+  metrics = c("R2_marginal", "R2_conditional", "ICC"),
   column_formats = NULL,
   labels = NULL
 )
@@ -541,6 +549,13 @@ nested models with the same quantile are compared in
 added coefficients (\code{\link[quantreg:anova.rq]{quantreg::anova.rq()}}, with Hendricks-Koenker
 sandwich standard errors). Lists of models with several quantiles give an
 error: fit each quantile separately.
+
+Robust linear mixed models (\code{robustlmm::rlmer}) have the metrics of mixed
+models, computed from the robust estimates of the variances. They have no
+likelihood, so they have no \emph{AIC}. In \code{\link[=apa_performance_comparison]{apa_performance_comparison()}},
+nested models are compared with robust Wald \emph{F} tests of the added fixed
+effects, with Satterthwaite degrees of freedom (or \eqn{\chi^2}{chi^2}
+tests, where these are not available).
 
 Regression models fit with the rms package (\code{rms::ols()}, \code{rms::lrm()},
 and \code{rms::orm()}) get the fit statistics of the models they are refit as

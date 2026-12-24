@@ -885,6 +885,7 @@ parameters_note_record <- function(
     model_sentences = note$model_sentences,
     weighting = note$weighting,
     robust_low = note$robust_low,
+    robust_low_clusters = note$robust_low_clusters,
     starred = isTRUE(starred),
     bolded = isTRUE(bolded),
     performance = NULL,
@@ -958,6 +959,7 @@ merge_parameters_note_records <- function(
     model_sentences = n_parts$model_sentences,
     weighting = merge_weighting_records(purrr::map(records, "weighting")),
     robust_low = unlist(purrr::map(records, "robust_low")),
+    robust_low_clusters = unlist(purrr::map(records, "robust_low_clusters")),
     starred = any(purrr::map_lgl(records, "starred")),
     bolded = any(purrr::map_lgl(records, "bolded")),
     performance = performance_headers,
@@ -1165,7 +1167,7 @@ parameters_note_sentences <- function(record) {
 
   # Sentences written by the method (e.g., Cox and quantile regression)
   sentences <- c(sentences, record$model_sentences)
-  sentences <- c(sentences, robust_low_sentence(record$robust_low))
+  sentences <- c(sentences, robust_low_sentence(record$robust_low, clusters = record$robust_low_clusters))
 
   # Measure and model of meta-regressions (metafor)
   sentences <- c(sentences, meta_note_sentences(record$meta))
@@ -1375,6 +1377,8 @@ model_n_sentence <- function(fit, formatter = the$variable_name_formatter) {
 model_cluster_sizes <- function(fit) {
   sizes <- if (inherits(fit, "merMod")) {
     lme4::ngrps(fit)
+  } else if (inherits(fit, "rlmerMod")) {
+    vapply(fit@flist, nlevels, integer(1))
   } else if (inherits(fit, "glmmTMB")) {
     vapply(fit$modelInfo$reTrms$cond$flist, nlevels, integer(1))
   } else if (inherits(fit, "lme")) {
