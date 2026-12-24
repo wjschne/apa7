@@ -1015,6 +1015,141 @@ chi-square tests with Cramér’s *V*). A list of test results of different
 kinds, such as `list(t.test(...), chisq.test(...))`, gives the same
 layout.
 
+## Equivalence Tests
+
+A nonsignificant *t* test does not show that two means are about the
+same. It might only mean that the sample was too small. An equivalence
+test asks the question directly: Is the difference smaller than one that
+would matter? You choose the bounds, and two one-sided tests check
+whether the difference is above the lower bound and below the upper
+bound ([Lakens, 2017](#ref-lakensEquivalenceTestsPractical2017);
+[Schuirmann, 1987](#ref-schuirmannComparisonTwoOnesided1987)).
+
+Do men and women in `sat.act` have about the same SAT Verbal scores?
+Suppose that, before seeing the data, we had decided that a difference
+of less than 20 points is too small to matter:
+
+``` r
+
+d_sat_gender <- psych::sat.act |>
+  transmute(
+    Gender = factor(gender, levels = 1:2, labels = c("Men", "Women")),
+    `SAT-V` = SATV,
+    `SAT-Q` = SATQ
+  )
+
+tbl_equivalence <- apa_htest(
+  d_sat_gender,
+  `SAT-V` + `SAT-Q` ~ Gender,
+  equivalence = 20
+)
+```
+
+```` markdown
+```{r}
+#| label: tbl-equivalence
+#| apa7-width: landscape
+#| tbl-cap: "Equivalence Tests of SAT Scores"
+#| apa-note: !expr 'apa_note(tbl_equivalence)'
+
+tbl_equivalence
+```
+````
+
+| Variable | Men |  |  | Women |  | t | df | p | Mdiff | 90% CI | pequiv |
+|----|----|----|----|----|----|----|----|----|----|----|----|
+|  | M | SD |  | M | SD |  |  |  |  |  |  |
+| SAT-V | 615.11 | 114.16 |  | 610.66 | 112.31 | 0.50 | 498.58 |  .62  |  4.45 | \[−10.35, 19.24\] | .04 |
+| SAT-Q | 635.87 | 116.02 |  | 596.00 | 113.07 | 4.35 | 492.94 | \<.001 | 39.88 | \[ 24.79, 54.97\] | .98 |
+
+Table 21
+
+Equivalence Tests of SAT Scores
+
+*Note*. Welch’s *t* tests compare the groups of Gender without assuming
+equal variances. *p*_(equiv) is the larger *p*-value of two one-sided
+tests of whether each difference is between −20 and 20 ([Lakens,
+2017](#ref-lakensEquivalenceTestsPractical2017); [Schuirmann,
+1987](#ref-schuirmannComparisonTwoOnesided1987)), so a small value
+supports equivalence. *M*_(diff) = mean difference; CI = confidence
+interval for *M*_(diff).
+
+The usual *t* test comes first. The last column, *p*_(equiv), is the
+larger *p*-value of the two one-sided tests, so a small value supports
+equivalence. The mean difference and its 90% confidence interval take
+the place of Cohen’s *d* and its interval, because the 90% interval is
+inside the bounds exactly when *p*_(equiv) is less than .05. To add
+Cohen’s *d*, use `effect_size = "cohens_d"`.
+
+For SAT Verbal, the difference is not statistically significant, and
+*p*_(equiv) is less than .05, so the scores are equivalent within 20
+points. For SAT Quantitative, the difference is statistically
+significant, and there is no evidence that it is smaller than 20 points.
+In a sentence, `apa_text(tbl_equivalence, "SAT-V")` gives:
+*t*(498.58) = 0.50, *p* = .62, *M*_(diff) = 4.45, 90% CI \[−10.35,
+19.24\], *p*_(equiv) = .04.
+
+Bounds do not have to be symmetric, and they can differ by outcome:
+
+``` r
+
+apa_htest(
+  d_sat_gender,
+  `SAT-V` + `SAT-Q` ~ Gender,
+  equivalence = list(`SAT-V` = 20, `SAT-Q` = c(-10, 30))
+)
+```
+
+When the units of the outcome have no clear meaning, the bounds can be
+in standard deviations (i.e., bounds of Cohen’s *d*):
+
+``` r
+
+tbl_equivalence_sd <- apa_htest(
+  d_sat_gender,
+  `SAT-V` + `SAT-Q` ~ Gender,
+  equivalence = .2,
+  equivalence_units = "sd"
+)
+```
+
+```` markdown
+```{r}
+#| label: tbl-equivalence-sd
+#| apa7-width: landscape
+#| tbl-cap: "Equivalence Tests With Bounds in Standard Deviations"
+#| apa-note: !expr 'apa_note(tbl_equivalence_sd)'
+
+tbl_equivalence_sd
+```
+````
+
+| Variable | Men |  |  | Women |  | t | df | p | Cohen’s d | 90% CI | pequiv |
+|----|----|----|----|----|----|----|----|----|----|----|----|
+|  | M | SD |  | M | SD |  |  |  |  |  |  |
+| SAT-V | 615.11 | 114.16 |  | 610.66 | 112.31 | 0.50 | 498.58 |  .62  | 0.04 | \[−0.09, 0.17\] | .02 |
+| SAT-Q | 635.87 | 116.02 |  | 596.00 | 113.07 | 4.35 | 492.94 | \<.001 | 0.35 | \[ 0.22, 0.48\] | .97 |
+
+Table 22
+
+Equivalence Tests With Bounds in Standard Deviations
+
+*Note*. Welch’s *t* tests compare the groups of Gender without assuming
+equal variances. *p*_(equiv) is the larger *p*-value of two one-sided
+tests of whether each difference is between −0.2 and 0.2 standard
+deviations ([Lakens, 2017](#ref-lakensEquivalenceTestsPractical2017);
+[Schuirmann, 1987](#ref-schuirmannComparisonTwoOnesided1987)), so a
+small value supports equivalence. These tests are approximate, because
+the standard deviations are estimated from the data. Cohen’s *d* uses
+the average of the two groups’ variances. CI = confidence interval for
+Cohen’s *d*.
+
+Equivalence tests also work with paired tests, one-sample tests (the
+difference between the mean and `mu`), Pearson correlations (e.g.,
+`test = "cor", equivalence = .1`), and the output of
+[`t.test()`](https://rdrr.io/r/stats/t.test.html) and
+[`cor.test()`](https://rdrr.io/r/stats/cor.test.html).
+
 ## Customizing Hypothesis Test Tables
 
 ### Notes
@@ -1061,7 +1196,7 @@ tbl_film
 | Positive Affect | −0.35 | 0.91 |  |  0.34 | 0.97 | −4.74\*\*\* | 164.57 | \<.001 | −0.73 | \[−1.05, −0.42\] |
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 
-Table 21
+Table 23
 
 Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy
 
@@ -1086,7 +1221,7 @@ apa_flextable(tbl_film, note = TRUE)
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 | Note. Welch’s t tests compare the groups of Film without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |
 
-Table 22
+Table 24
 
 Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy With a
 Generated Note
@@ -1115,7 +1250,7 @@ apa_htest(
 | Energetic Arousal | −0.25 | 0.90 |  |  0.24 | 1.04 | −3.27 | 162.32 |  .001 | −0.51 | \[−0.81, −0.20\] |
 | Tense Arousal |  0.43 | 1.07 |  | −0.42 | 0.71 |  6.00 | 142.09 | \<.001 |  0.93 | \[ 0.61,  1.25\] |
 
-Table 23
+Table 25
 
 Welch’s *t* Tests With Significant *p*-Values in Bold
 
@@ -1139,7 +1274,7 @@ apa_htest(
 | Energetic Arousal | −3.27 | 162.32 |  .001  |
 | Tense Arousal     |  6.00 | 142.09 | \<.001 |
 
-Table 24
+Table 26
 
 Welch’s *t* Tests Without Descriptive Statistics or Effect Sizes
 
@@ -1187,7 +1322,7 @@ apa_htest(neuroticism_tests) |>
 | Extraversion | 231 | .04 | \[−.09, .17\] |  0.56 |  .57  |
 | Note. Results are from Pearson correlation tests. CI = confidence interval for r. |  |  |  |  |  |
 
-Table 25
+Table 27
 
 Correlations of Neuroticism With Depression, Anxiety, and Extraversion
 
@@ -1221,7 +1356,7 @@ t.test(`Negative Affect` ~ Film, data = d_film) |>
 | Negative Affect by Film | 10.32 | \<.001 | 1.84 | \[1.42, 2.26\] |
 | Note. The result is from Welch’s t test. Cohen’s d is approximated from t and its degrees of freedom (2t/√df), which assumes groups of equal size. CI = confidence interval for Cohen’s d. |  |  |  |  |
 
-Table 26
+Table 28
 
 Welch’s *t* Test of Negative Affect by Film
 
@@ -1258,7 +1393,7 @@ list(
 | Extraversion | .03 | \[−.09, .16\] | 0.18       |
 | Note. Bayes factors (BF10) compare the alternative hypothesis with the null hypothesis (ρ = 0), computed with the BayesFactor package ([Morey](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[&](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[Rouder,](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[2026](#ref-moreyBayesFactorComputationBayes2026)), with a stretched beta prior on ρ with scale 0.33 ([Ly](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[et](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[al.,](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[2016](#ref-lyHaroldJeffreyssDefault2016)). Estimates are posterior medians with equal-tailed credible intervals. ρ = correlation (posterior median); CrI = credible interval; BF = Bayes factor. |  |  |  |
 
-Table 27
+Table 29
 
 Bayesian Correlations of Neuroticism With Depression, Anxiety, and
 Extraversion
@@ -1275,6 +1410,10 @@ Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 cumulative science: A practical primer for t-tests and ANOVAs.
 *Frontiers in Psychology*, *4*, Article 863.
 <https://doi.org/10.3389/fpsyg.2013.00863>
+
+Lakens, D. (2017). Equivalence tests: A practical primer for *t* tests,
+correlations, and meta-analyses. *Social Psychological and Personality
+Science*, *8*(4), 355–362. <https://doi.org/10.1177/1948550617697177>
 
 Ly, A., Verhagen, J., & Wagenmakers, E.-J. (2016). Harold Jeffreys’s
 default Bayes factor hypothesis tests: Explanation, extension, and
@@ -1302,6 +1441,12 @@ Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., & Iverson, G.
 (2009). Bayesian *t* tests for accepting and rejecting the null
 hypothesis. *Psychonomic Bulletin & Review*, *16*(2), 225–237.
 <https://doi.org/10.3758/PBR.16.2.225>
+
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests
+procedure and the power approach for assessing the equivalence of
+average bioavailability. *Journal of Pharmacokinetics and
+Biopharmaceutics*, *15*(6), 657–680.
+<https://doi.org/10.1007/BF01068419>
 
 Venables, W. N., & Ripley, B. D. (2002). *Modern applied statistics with
 S* (4th ed.). Springer. <https://www.stats.ox.ac.uk/pub/MASS4/>

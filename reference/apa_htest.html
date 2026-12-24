@@ -107,6 +107,8 @@ effect sizes are computed from the data with the effectsize package (e.g.,
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  equivalence <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  equivalence_units <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"raw"</span>, <span class="st">"sd"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -214,8 +216,8 @@ variables), and Hedges' <em>g</em> versions with a small-sample correction
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
 <dd><p>confidence level of the effect size interval (for correlation
-tests, the interval of Pearson's <em>r</em>), default .95. Intervals are
-two-sided.</p></dd>
+tests, the interval of Pearson's <em>r</em>), default .95, or .90 with
+<code>equivalence</code> (see <strong>Equivalence tests</strong>). Intervals are two-sided.</p></dd>
 
 
 <dt id="arg-var-equal">var_equal<a class="anchor" aria-label="anchor" href="#arg-var-equal"></a></dt>
@@ -286,6 +288,23 @@ Default <code>NA</code> (none).</p></dd>
 <dt id="arg-column-formats">column_formats<a class="anchor" aria-label="anchor" href="#arg-column-formats"></a></dt>
 <dd><p>column_formats object to format columns. If NULL, the
 default column_formats is used.</p></dd>
+
+
+<dt id="arg-equivalence">equivalence<a class="anchor" aria-label="anchor" href="#arg-equivalence"></a></dt>
+<dd><p>equivalence bounds of <em>t</em> tests and Pearson
+correlations: the smallest differences (or correlations) that would
+matter. A single number <em>x</em> means \(-x\) and \(x\), and two numbers
+are the lower and upper bounds (e.g., <code>c(-1, 3)</code>). For different bounds
+for each outcome, use a list named by the outcomes (e.g.,
+<code>list(anxiety = 2, stress = c(-1, 3))</code>; pairs are named like
+<code>"pre vs. post"</code>). <code>NULL</code> (default) means no equivalence tests. See
+<strong>Equivalence tests</strong>.</p></dd>
+
+
+<dt id="arg-equivalence-units">equivalence_units<a class="anchor" aria-label="anchor" href="#arg-equivalence-units"></a></dt>
+<dd><p>units of the bounds of <em>t</em> tests: <code>"raw"</code>
+(default) for the units of the outcome, or <code>"sd"</code> for standard
+deviations (i.e., bounds of Cohen's <em>d</em>)</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -423,6 +442,34 @@ ANOVA tables, fit the model with rstanarm or brms and use
 <code><a href="apa_parameters.html">apa_parameters()</a></code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="equivalence-tests">Equivalence tests<a class="anchor" aria-label="anchor" href="#equivalence-tests"></a></h2>
+
+
+<p>A nonsignificant <em>t</em> test does not show that two means are about the same.
+With <code>equivalence</code>, the table adds a test of whether the difference is
+smaller than you consider important: two one-sided <em>t</em> tests (Schuirmann,
+1987; Lakens, 2017), of whether the difference is above the lower bound and
+below the upper bound. The column <em>p</em>~equiv~ has the larger of their two
+<em>p</em>-values, so a small value supports equivalence. The usual test stays in
+the table. There are no default bounds, because what is too small to matter
+depends on the outcome. Choose the bounds before seeing the data.</p>
+<p>The mean difference and its interval take the place of Cohen's <em>d</em> and its
+interval. By default, the interval is a 90% interval, which is inside the
+bounds exactly when <em>p</em>~equiv~ is less than .05. Cohen's <em>d</em> (without an
+interval) is added if you give <code>effect_size</code>.</p>
+<p>With <code>equivalence_units = "sd"</code>, the bounds are multiplied by the standard
+deviation that Cohen's <em>d</em> uses (for paired tests, that of <code>effect_size</code>:
+<code>"d_av"</code>, the default, <code>"d_z"</code>, or <code>"d_rm"</code>), and the table shows Cohen's
+<em>d</em> with the interval of the mean difference divided by that standard
+deviation. These tests are approximate, because the standard deviation is
+estimated from the data.</p>
+<p>One-sample tests compare the difference between the mean and <code>mu</code> with the
+bounds. Pearson correlations are compared with bounds that are
+correlations, with Fisher's <em>z</em>. <code>htest</code> objects from <code><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">stats::t.test()</a></code> and
+<code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">stats::cor.test()</a></code> work with <code>"raw"</code> bounds. Other tests, one-sided tests,
+and tables of different kinds of tests have no equivalence tests.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Algina, J., Keselman, H. J., &amp; Penfield, R. D. (2005). An alternative to
 Cohen's standardized mean difference effect size: A robust parameter and
@@ -431,6 +478,9 @@ Methods, 10</em>(3), 317–328. <a href="https://doi.org/10.1037/1082-989X.10.3.
 <p>Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 cumulative science: A practical primer for <em>t</em>-tests and ANOVAs. <em>Frontiers
 in Psychology, 4</em>, Article 863. <a href="https://doi.org/10.3389/fpsyg.2013.00863" class="external-link">doi:10.3389/fpsyg.2013.00863</a></p>
+<p>Lakens, D. (2017). Equivalence tests: A practical primer for <em>t</em> tests,
+correlations, and meta-analyses. <em>Social Psychological and Personality
+Science, 8</em>(4), 355–362. <a href="https://doi.org/10.1177/1948550617697177" class="external-link">doi:10.1177/1948550617697177</a></p>
 <p>Ly, A., Verhagen, J., &amp; Wagenmakers, E.-J. (2016). Harold Jeffreys's
 default Bayes factor hypothesis tests: Explanation, extension, and
 application in psychology. <em>Journal of Mathematical Psychology, 72</em>,
@@ -445,6 +495,10 @@ factors for common designs</em> (Version 0.9.12-4.8) [Computer software].
 (2009). Bayesian <em>t</em> tests for accepting and rejecting the null
 hypothesis. <em>Psychonomic Bulletin &amp; Review, 16</em>(2), 225–237.
 <a href="https://doi.org/10.3758/PBR.16.2.225" class="external-link">doi:10.3758/PBR.16.2.225</a></p>
+<p>Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure
+and the power approach for assessing the equivalence of average
+bioavailability. <em>Journal of Pharmacokinetics and Biopharmaceutics, 15</em>(6),
+657–680. <a href="https://doi.org/10.1007/BF01068419" class="external-link">doi:10.1007/BF01068419</a></p>
 <p>Wilcox, R. R., &amp; Tian, T. S. (2011). Measuring effect size: A robust
 heteroscedastic approach for two or more groups. <em>Journal of Applied
 Statistics, 38</em>(7), 1359–1368. <a href="https://doi.org/10.1080/02664763.2010.498507" class="external-link">doi:10.1080/02664763.2010.498507</a></p>
@@ -490,6 +544,15 @@ variances. <em>Biometrika, 61</em>(1), 165–170. <a href="https://doi.org/10.10
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Drug1 vs. Dr… 0.75        1.79         2.33        2.00         −4.06    .003 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: `*d*~av~` &lt;chr&gt;, `95% CI` &lt;chr&gt;</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Equivalence test: Do the means differ by less than 3 seconds?</span></span></span>
+<span class="r-in"><span><span class="fu">apa_htest</span><span class="op">(</span><span class="va">d</span>, <span class="va">qsec</span> <span class="op">~</span> <span class="va">am</span>, equivalence <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 10</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `Automatic_*M*` `Automatic_*SD*` `Manual_*M*` `Manual_*SD*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Qsec     18.18           1.75             17.36        1.79         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: `*t*(25.53)` &lt;chr&gt;, `*p*` &lt;chr&gt;, `*M*~diff~` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `90% CI` &lt;chr&gt;, `*p*~equiv~` &lt;chr&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Wilcoxon rank-sum tests with rank-biserial correlations</span></span></span>
 <span class="r-in"><span><span class="fu">apa_htest</span><span class="op">(</span><span class="va">d</span>, <span class="va">mpg</span> <span class="op">+</span> <span class="va">hp</span> <span class="op">~</span> <span class="va">am</span>, test <span class="op">=</span> <span class="st">"wilcoxon"</span>, exact <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>

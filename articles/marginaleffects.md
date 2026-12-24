@@ -218,7 +218,7 @@ hypotheses(predicted, ~ pairwise, multcomp = "holm") |>
   apa_flextable(note = TRUE)
 ```
 
-| Treatment | Difference | SE | 95% CI | z | p |
+| Treatment | Mdiff | SE | 95% CI | z | p |
 |----|----|----|----|----|----|
 | Cognitive behavioral − Control | .21 | .13 | \[−.10, .52\] | 1.58 | .23 |
 | Family − Control | .35 | .14 | \[ .03, .68\] | 2.53 | .03 |

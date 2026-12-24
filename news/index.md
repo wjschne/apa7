@@ -471,6 +471,26 @@
   [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
   table and explains the choice of `p_adjust`.
 
+### Equivalence tests
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  has a new argument, `equivalence`, which tests whether a difference or
+  correlation is too small to matter, with two one-sided tests (Lakens,
+  2017; Schuirmann, 1987):
+  `apa_htest(d, anxiety ~ group, equivalence = 2)`. The usual test stays
+  in the table, the mean difference and its 90% confidence interval take
+  the place of Cohen’s *d*, and *p*_(equiv) is the *p*-value of the
+  equivalence test. Bounds can be asymmetric (`c(-1, 3)`), differ by
+  outcome (a named list), or be in standard deviations
+  (`equivalence_units = "sd"`). It works with two-group, paired, and
+  one-sample *t* tests, Pearson correlations, and the output of
+  [`t.test()`](https://rdrr.io/r/stats/t.test.html) and
+  [`cor.test()`](https://rdrr.io/r/stats/cor.test.html).
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+  gives the bounds, and
+  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
+  reports the test.
+
 ### Statistics in running text
 
 - The new function

@@ -33,6 +33,8 @@ apa_htest(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
+  equivalence = NULL,
+  equivalence_units = c("raw", "sd"),
   ...
 )
 ```
@@ -175,7 +177,8 @@ apa_htest(
 - ci:
 
   confidence level of the effect size interval (for correlation tests,
-  the interval of Pearson's *r*), default .95. Intervals are two-sided.
+  the interval of Pearson's *r*), default .95, or .90 with `equivalence`
+  (see **Equivalence tests**). Intervals are two-sided.
 
 - var_equal:
 
@@ -247,6 +250,22 @@ apa_htest(
 
   column_formats object to format columns. If NULL, the default
   column_formats is used.
+
+- equivalence:
+
+  equivalence bounds of *t* tests and Pearson correlations: the smallest
+  differences (or correlations) that would matter. A single number *x*
+  means \\-x\\ and \\x\\, and two numbers are the lower and upper bounds
+  (e.g., `c(-1, 3)`). For different bounds for each outcome, use a list
+  named by the outcomes (e.g., `list(anxiety = 2, stress = c(-1, 3))`;
+  pairs are named like `"pre vs. post"`). `NULL` (default) means no
+  equivalence tests. See **Equivalence tests**.
+
+- equivalence_units:
+
+  units of the bounds of *t* tests: `"raw"` (default) for the units of
+  the outcome, or `"sd"` for standard deviations (i.e., bounds of
+  Cohen's *d*)
 
 - ...:
 
@@ -407,6 +426,38 @@ give an error; for Bayesian regression and ANOVA tables, fit the model
 with rstanarm or brms and use
 [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md).
 
+## Equivalence tests
+
+A nonsignificant *t* test does not show that two means are about the
+same. With `equivalence`, the table adds a test of whether the
+difference is smaller than you consider important: two one-sided *t*
+tests (Schuirmann, 1987; Lakens, 2017), of whether the difference is
+above the lower bound and below the upper bound. The column *p*~equiv~
+has the larger of their two *p*-values, so a small value supports
+equivalence. The usual test stays in the table. There are no default
+bounds, because what is too small to matter depends on the outcome.
+Choose the bounds before seeing the data.
+
+The mean difference and its interval take the place of Cohen's *d* and
+its interval. By default, the interval is a 90% interval, which is
+inside the bounds exactly when *p*~equiv~ is less than .05. Cohen's *d*
+(without an interval) is added if you give `effect_size`.
+
+With `equivalence_units = "sd"`, the bounds are multiplied by the
+standard deviation that Cohen's *d* uses (for paired tests, that of
+`effect_size`: `"d_av"`, the default, `"d_z"`, or `"d_rm"`), and the
+table shows Cohen's *d* with the interval of the mean difference divided
+by that standard deviation. These tests are approximate, because the
+standard deviation is estimated from the data.
+
+One-sample tests compare the difference between the mean and `mu` with
+the bounds. Pearson correlations are compared with bounds that are
+correlations, with Fisher's *z*. `htest` objects from
+[`stats::t.test()`](https://rdrr.io/r/stats/t.test.html) and
+[`stats::cor.test()`](https://rdrr.io/r/stats/cor.test.html) work with
+`"raw"` bounds. Other tests, one-sided tests, and tables of different
+kinds of tests have no equivalence tests.
+
 ## References
 
 Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
@@ -419,6 +470,11 @@ Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 cumulative science: A practical primer for *t*-tests and ANOVAs.
 *Frontiers in Psychology, 4*, Article 863.
 [doi:10.3389/fpsyg.2013.00863](https://doi.org/10.3389/fpsyg.2013.00863)
+
+Lakens, D. (2017). Equivalence tests: A practical primer for *t* tests,
+correlations, and meta-analyses. *Social Psychological and Personality
+Science, 8*(4), 355–362.
+[doi:10.1177/1948550617697177](https://doi.org/10.1177/1948550617697177)
 
 Ly, A., Verhagen, J., & Wagenmakers, E.-J. (2016). Harold Jeffreys's
 default Bayes factor hypothesis tests: Explanation, extension, and
@@ -438,6 +494,12 @@ Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., & Iverson, G.
 (2009). Bayesian *t* tests for accepting and rejecting the null
 hypothesis. *Psychonomic Bulletin & Review, 16*(2), 225–237.
 [doi:10.3758/PBR.16.2.225](https://doi.org/10.3758/PBR.16.2.225)
+
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests
+procedure and the power approach for assessing the equivalence of
+average bioavailability. *Journal of Pharmacokinetics and
+Biopharmaceutics, 15*(6), 657–680.
+[doi:10.1007/BF01068419](https://doi.org/10.1007/BF01068419)
 
 Wilcox, R. R., & Tian, T. S. (2011). Measuring effect size: A robust
 heteroscedastic approach for two or more groups. *Journal of Applied
@@ -487,6 +549,15 @@ apa_htest(d_sleep, Pair(drug1, drug2) ~ 1)
 #>   <chr>         <chr>       <chr>        <chr>       <chr>        <chr>    <chr>
 #> 1 Drug1 vs. Dr… 0.75        1.79         2.33        2.00         −4.06    .003 
 #> # ℹ 2 more variables: `*d*~av~` <chr>, `95% CI` <chr>
+
+# Equivalence test: Do the means differ by less than 3 seconds?
+apa_htest(d, qsec ~ am, equivalence = 3)
+#> # A tibble: 1 × 10
+#>   Variable `Automatic_*M*` `Automatic_*SD*` `Manual_*M*` `Manual_*SD*`
+#>   <chr>    <chr>           <chr>            <chr>        <chr>        
+#> 1 Qsec     18.18           1.75             17.36        1.79         
+#> # ℹ 5 more variables: `*t*(25.53)` <chr>, `*p*` <chr>, `*M*~diff~` <chr>,
+#> #   `90% CI` <chr>, `*p*~equiv~` <chr>
 
 # Wilcoxon rank-sum tests with rank-biserial correlations
 apa_htest(d, mpg + hp ~ am, test = "wilcoxon", exact = FALSE)

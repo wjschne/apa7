@@ -721,6 +721,7 @@ column_formats()@get_tibble |>
 | df | \*df\* | \$df\$ |
 | df_diff | &Delta;\*df\* | \$\Delta df\$ |
 | df_error | \*df\* | \$df\$ |
+| Difference | \*M\*~diff~ | \$M\_{\text{diff}}\$ |
 | edf | \*edf\* | \$edf\$ |
 | ELPD | ELPD | ELPD |
 | ELPD_diff | &Delta;ELPD | \$\Delta\$ELPD |
@@ -765,6 +766,7 @@ column_formats()@get_tibble |>
 | Omega2_partial | \*&omega;\*^2^~p~ | \$\omega^2_p\$ |
 | p | \*p\* | \$p\$ |
 | p_Chi2 | \*p\* | \$p\$ |
+| p_equivalence | \*p\*~equiv~ | \$p\_{\text{equiv}}\$ |
 | Parameter | Variable | Variable |
 | pd | \*pd\* | \$pd\$ |
 | phi | &phi; | \$\phi\$ |

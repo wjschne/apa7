@@ -125,7 +125,7 @@ apa_means(fit, by = c(`Partner Status`, Authoritarianism)) |>
 | Partner Status: Low |  |  |  |
 |  Low |  8.90 | 1.45 | \[ 5.97, 11.83\] |
 |  Medium |  7.25 | 2.29 | \[ 2.62, 11.88\] |
-|  High | 12.63 | 1.62 | \[ 9.35, 15.90\] |
+|  High | 12.62 | 1.62 | \[ 9.35, 15.90\] |
 | Partner Status: High |  |  |  |
 |  Low | 17.40 | 2.05 | \[13.26, 21.54\] |
 |  Medium | 14.27 | 1.38 | \[11.48, 17.07\] |
@@ -150,7 +150,7 @@ apa_contrasts(fit,
   apa_flextable(note = TRUE)
 ```
 
-| Authoritarianism | Difference | SE | 95% CI | d | 95% CI for d | t(39) | p |
+| Authoritarianism | Mdiff | SE | 95% CI | d | 95% CI for d | t(39) | p |
 |----|----|----|----|----|----|----|----|
 | Medium − Low | −2.39 | 1.83 | \[−6.10, 1.32\] | −0.52 | \[−1.34, 0.30\] | −1.30 | .60 |
 | High − Low | −0.91 | 1.73 | \[−4.40, 2.58\] | −0.20 | \[−0.96, 0.56\] | −0.53 | .83 |
@@ -180,7 +180,7 @@ apa_contrasts(fit,
       Please rename your variables (e.g., `Partner.Status` instead of `Partner
       Status`) and fit the model again.
 
-| Authoritarianism | Difference | SE | 95% CI | d | 95% CI for d | t(39) | p |
+| Authoritarianism | Mdiff | SE | 95% CI | d | 95% CI for d | t(39) | p |
 |----|----|----|----|----|----|----|----|
 | Partner Status: Low |  |  |  |  |  |  |  |
 |  Medium − Low | −1.65 | 2.71 | \[ −7.13,  3.83\] | −0.36 | \[−1.56, 0.84\] | −0.61 | .64 |
@@ -240,7 +240,7 @@ emmeans::emmeans(fit, ~ Authoritarianism | `Partner Status`) |>
   apa_flextable(note = TRUE)
 ```
 
-| Authoritarianism | Difference | SE | 95% CI | t(39) | p |
+| Authoritarianism | Mdiff | SE | 95% CI | t(39) | p |
 |----|----|----|----|----|----|
 | Partner Status: Low |  |  |  |  |  |
 |  Low − Medium |  1.65 | 2.71 | \[ −4.95,  8.25\] |  0.61 | .82 |
@@ -488,7 +488,7 @@ apa_contrasts(fit_protest, contrast = Protest, by = Sexism) |>
   apa_flextable(note = TRUE)
 ```
 
-| Protest | Difference | SE | 95% CI | d | 95% CI for d | t(123) | p |
+| Protest | Mdiff | SE | 95% CI | d | 95% CI for d | t(123) | p |
 |----|----|----|----|----|----|----|----|
 | Sexism: −1SD (4.33) |  |  |  |  |  |  |  |
 |  Individual − None | −0.22 | 0.32 | \[−0.86, 0.41\] | −0.22 | \[−0.87, 0.42\] | −0.69 |  .49  |
@@ -568,7 +568,7 @@ apa_contrasts(fit_logistic, contrast = Treatment, p_adjust = "holm") |>
   apa_flextable(note = TRUE)
 ```
 
-| Treatment | Difference | SE | 95% CI | z | p |
+| Treatment | Mdiff | SE | 95% CI | z | p |
 |----|----|----|----|----|----|
 | Cognitive behavioral − Control | .21 | .13 | \[−.05, .47\] | 1.57 | .23 |
 | Family − Control | .36 | .14 | \[ .08, .64\] | 2.52 | .04 |
@@ -591,7 +591,7 @@ apa_contrasts(fit_logistic,
   apa_flextable(note = TRUE)
 ```
 
-| Treatment | Difference | SE | 95% CI | z | p |
+| Treatment | Mdiff | SE | 95% CI | z | p |
 |----|----|----|----|----|----|
 | Cognitive behavioral − Control | 0.85 | 0.56 | \[−0.24, 1.95\] | 1.53 | .25 |
 | Family − Control | 1.56 | 0.71 | \[ 0.18, 2.95\] | 2.21 | .08 |

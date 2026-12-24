@@ -500,7 +500,7 @@
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>tbl_greater</span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-one-sided" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top" data-apa-note="Welch's *t* test compares the groups of Film without assuming equal variances. The *p*-value is one-sided (alternative: greater). Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*." data-apa-note-written="18833271">
+<div id="tbl-one-sided" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note="Welch's *t* test compares the groups of Film without assuming equal variances. The *p*-value is one-sided (alternative: greater). Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*." data-apa-note-written="18833271">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-one-sided-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 3</p>
 </div>
@@ -1130,7 +1130,7 @@
 <span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr 'apa_note(tbl_oneway)'</span></span>
 <span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>tbl_oneway</span>
 <span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-oneway" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top" data-apa-note="Welch's one-way analyses of variance compare the groups of Film without assuming equal variances. *η*^2^ is approximated from Welch's *F* and its degrees of freedom. *η*^2^ = eta squared; CI = confidence interval for *η*^2^." data-apa-note-written="18833271">
+<div id="tbl-oneway" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note="Welch's one-way analyses of variance compare the groups of Film without assuming equal variances. *η*^2^ is approximated from Welch's *F* and its degrees of freedom. *η*^2^ = eta squared; CI = confidence interval for *η*^2^." data-apa-note-written="18833271">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-oneway-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 10</p>
 </div>
@@ -1984,13 +1984,218 @@
 <p>Because the tests report different statistics, the table has the same columns for every test. The Test column names each test and its statistic, the effect size is named in each row, and correlations show <em>r</em> with its degrees of freedom. The numbers are the same as in the tables of one kind of test above. Descriptive statistics differ by kind of test, so they are left out; <a href="#tbl-descriptives" class="quarto-xref">Table 15</a> shows how to report them with <code>apa_descriptives</code>.</p>
 </div>
 <p><code>effect_size</code> applies to the tests it concerns (e.g., <code>effect_size = "hedges_g"</code> changes the <em>t</em> tests and leaves the chi-square tests with Cramér’s <em>V</em>). A list of test results of different kinds, such as <code>list(t.test(...), chisq.test(...))</code>, gives the same layout.</p>
+</section><section class="section level2"><h2 id="equivalence-tests">Equivalence Tests<a class="anchor" aria-label="anchor" href="#equivalence-tests"></a>
+</h2>
+<p>A nonsignificant <em>t</em> test does not show that two means are about the same. It might only mean that the sample was too small. An equivalence test asks the question directly: Is the difference smaller than one that would matter? You choose the bounds, and two one-sided tests check whether the difference is above the lower bound and below the upper bound <span class="citation" data-cites="schuirmannComparisonTwoOnesided1987 lakensEquivalenceTestsPractical2017">(<a href="#ref-lakensEquivalenceTestsPractical2017" role="doc-biblioref">Lakens, 2017</a>; <a href="#ref-schuirmannComparisonTwoOnesided1987" role="doc-biblioref">Schuirmann, 1987</a>)</span>.</p>
+<p>Do men and women in <code>sat.act</code> have about the same SAT Verbal scores? Suppose that, before seeing the data, we had decided that a difference of less than 20 points is too small to matter:</p>
+<div class="cell fig-cap-location-top">
+<div class="sourceCode cell-code" id="cb37" data-cap-location="top"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d_sat_gender</span> <span class="op">&lt;-</span> <span class="fu">psych</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psych/man/sat.act.html" class="external-link">sat.act</a></span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
+<span>    Gender <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">gender</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Men"</span>, <span class="st">"Women"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    `SAT-V` <span class="op">=</span> <span class="va">SATV</span>,</span>
+<span>    `SAT-Q` <span class="op">=</span> <span class="va">SATQ</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">tbl_equivalence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span></span>
+<span>  <span class="va">d_sat_gender</span>,</span>
+<span>  <span class="va">`SAT-V`</span> <span class="op">+</span> <span class="va">`SAT-Q`</span> <span class="op">~</span> <span class="va">Gender</span>,</span>
+<span>  equivalence <span class="op">=</span> <span class="fl">20</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="Welch's *t* tests compare the groups of Gender without assuming equal variances. *p*~equiv~ is the larger *p*-value of two one-sided tests of whether each difference is between −20 and 20 [@lakensEquivalenceTestsPractical2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. *M*~diff~ = mean difference; CI = confidence interval for *M*~diff~." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-equivalence</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Equivalence Tests of SAT Scores"</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr 'apa_note(tbl_equivalence)'</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>tbl_equivalence</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div id="tbl-equivalence" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note="Welch's *t* tests compare the groups of Gender without assuming equal variances. *p*~equiv~ is the larger *p*-value of two one-sided tests of whether each difference is between −20 and 20 [@lakensEquivalenceTestsPractical2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. *M*~diff~ = mean difference; CI = confidence interval for *M*~diff~." data-apa-note-written="18833271">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-equivalence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 21</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Equivalence Tests of SAT Scores</p>
+</div>
+</figcaption><div aria-describedby="tbl-equivalence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-5430bca3{font-family:'DejaVu Sans';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-c9730fb2{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:-0.84pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-af093c23{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.164;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-beb59a9f{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.164;background-color:transparent;}.cl-a5b7f3b4{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:9.1pt;padding-right:6.1pt;line-height: 1.442;background-color:transparent;}.cl-8970cded{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:15.9pt;padding-right:12.9pt;line-height: 1.442;background-color:transparent;}.cl-ce20c7ea{width:0.939in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fd6b6e44{width:0.798in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-16fb946d{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-cb2b1f20{width:0.557in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-03085893{width:0.677in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b55be3c2{width:1.582in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c4bdc076{width:0.529in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-971c5cd0{width:0.939in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5a1adc5b{width:0.798in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53385828{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-426df5a0{width:0.557in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2710c299{width:0.677in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5d4d0a84{width:1.582in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a2ec07b9{width:0.529in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5344a2ee{width:0.939in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dc1cb440{width:0.798in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-76ad1ad5{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-23dcac8d{width:0.557in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-80a6907b{width:0.677in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1beffa55{width:1.582in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b60e6e45{width:0.529in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead>
+<tr style="overflow-wrap:break-word;">
+<th rowspan="2" class="cl-ce20c7ea"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th colspan="2" class="cl-fd6b6e44"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Men</span></p></th>
+<th rowspan="2" class="cl-16fb946d"><p class="cl-af093c23"><span class="cl-5430bca3"></span></p></th>
+<th colspan="2" class="cl-fd6b6e44"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Women</span></p></th>
+<th rowspan="2" class="cl-cb2b1f20"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">t</span></p></th>
+<th rowspan="2" class="cl-fd6b6e44"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">df</span></p></th>
+<th rowspan="2" class="cl-03085893"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+<th rowspan="2" class="cl-03085893"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">M</span><span class="cl-c9730fb2">diff</span></p></th>
+<th rowspan="2" class="cl-b55be3c2"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">90%</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">CI</span></p></th>
+<th rowspan="2" class="cl-c4bdc076"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span><span class="cl-c9730fb2">equiv</span></p></th>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<th class="cl-fd6b6e44"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">M</span></p></th>
+<th class="cl-fd6b6e44"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SD</span></p></th>
+<th class="cl-fd6b6e44"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">M</span></p></th>
+<th class="cl-fd6b6e44"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SD</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-971c5cd0"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SAT-V</span></p></td>
+<td class="cl-5a1adc5b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">615.11</span></p></td>
+<td class="cl-5a1adc5b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">114.16</span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-5a1adc5b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">610.66</span></p></td>
+<td class="cl-5a1adc5b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">112.31</span></p></td>
+<td class="cl-426df5a0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.50</span></p></td>
+<td class="cl-5a1adc5b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">498.58</span></p></td>
+<td class="cl-2710c299"><p class="cl-a5b7f3b4"><span class="cl-cbf2dfd9"> .62 </span></p></td>
+<td class="cl-2710c299"><p class="cl-a5b7f3b4"><span class="cl-cbf2dfd9"> 4.45</span></p></td>
+<td class="cl-5d4d0a84"><p class="cl-8970cded"><span class="cl-cbf2dfd9">[−10.35,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">19.24]</span></p></td>
+<td class="cl-a2ec07b9"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.04</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-5344a2ee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SAT-Q</span></p></td>
+<td class="cl-dc1cb440"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">635.87</span></p></td>
+<td class="cl-dc1cb440"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">116.02</span></p></td>
+<td class="cl-76ad1ad5"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-dc1cb440"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">596.00</span></p></td>
+<td class="cl-dc1cb440"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">113.07</span></p></td>
+<td class="cl-23dcac8d"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">4.35</span></p></td>
+<td class="cl-dc1cb440"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">492.94</span></p></td>
+<td class="cl-80a6907b"><p class="cl-a5b7f3b4"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+<td class="cl-80a6907b"><p class="cl-a5b7f3b4"><span class="cl-cbf2dfd9">39.88</span></p></td>
+<td class="cl-1beffa55"><p class="cl-8970cded"><span class="cl-cbf2dfd9">[ 24.79,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">54.97]</span></p></td>
+<td class="cl-b60e6e45"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.98</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure><div>
+<div class="FigureNote NoIndent" data-custom-style="FigureNote">
+<em>Note</em>. Welch’s <em>t</em> tests compare the groups of Gender without assuming equal variances. <em>p</em><sub>equiv</sub> is the larger <em>p</em>-value of two one-sided tests of whether each difference is between −20 and 20 <span class="citation" data-cites="lakensEquivalenceTestsPractical2017 schuirmannComparisonTwoOnesided1987">(<a href="#ref-lakensEquivalenceTestsPractical2017" role="doc-biblioref">Lakens, 2017</a>; <a href="#ref-schuirmannComparisonTwoOnesided1987" role="doc-biblioref">Schuirmann, 1987</a>)</span>, so a small value supports equivalence. <em>M</em><sub>diff</sub> = mean difference; CI = confidence interval for <em>M</em><sub>diff</sub>.
+</div>
+</div>
+</div>
+</div>
+<p>The usual <em>t</em> test comes first. The last column, <em>p</em><sub>equiv</sub>, is the larger <em>p</em>-value of the two one-sided tests, so a small value supports equivalence. The mean difference and its 90% confidence interval take the place of Cohen’s <em>d</em> and its interval, because the 90% interval is inside the bounds exactly when <em>p</em><sub>equiv</sub> is less than .05. To add Cohen’s <em>d</em>, use <code>effect_size = "cohens_d"</code>.</p>
+<p>For SAT Verbal, the difference is not statistically significant, and <em>p</em><sub>equiv</sub> is less than .05, so the scores are equivalent within 20 points. For SAT Quantitative, the difference is statistically significant, and there is no evidence that it is smaller than 20 points. In a sentence, <code>apa_text(tbl_equivalence, "SAT-V")</code> gives: <em>t</em>(498.58) = 0.50, <em>p</em> = .62, <em>M</em><sub>diff</sub> = 4.45, 90% CI [−10.35, 19.24], <em>p</em><sub>equiv</sub> = .04.</p>
+<p>Bounds do not have to be symmetric, and they can differ by outcome:</p>
+<div class="cell fig-cap-location-top">
+<div class="sourceCode cell-code" id="cb39" data-cap-location="top"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span></span>
+<span>  <span class="va">d_sat_gender</span>,</span>
+<span>  <span class="va">`SAT-V`</span> <span class="op">+</span> <span class="va">`SAT-Q`</span> <span class="op">~</span> <span class="va">Gender</span>,</span>
+<span>  equivalence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>`SAT-V` <span class="op">=</span> <span class="fl">20</span>, `SAT-Q` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<p>When the units of the outcome have no clear meaning, the bounds can be in standard deviations (i.e., bounds of Cohen’s <em>d</em>):</p>
+<div class="cell fig-cap-location-top">
+<div class="sourceCode cell-code" id="cb40" data-cap-location="top"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tbl_equivalence_sd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span></span>
+<span>  <span class="va">d_sat_gender</span>,</span>
+<span>  <span class="va">`SAT-V`</span> <span class="op">+</span> <span class="va">`SAT-Q`</span> <span class="op">~</span> <span class="va">Gender</span>,</span>
+<span>  equivalence <span class="op">=</span> <span class="fl">.2</span>,</span>
+<span>  equivalence_units <span class="op">=</span> <span class="st">"sd"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="Welch's *t* tests compare the groups of Gender without assuming equal variances. *p*~equiv~ is the larger *p*-value of two one-sided tests of whether each difference is between −0.2 and 0.2 standard deviations [@lakensEquivalenceTestsPractical2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. These tests are approximate, because the standard deviations are estimated from the data. Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-equivalence-sd</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Equivalence Tests With Bounds in Standard Deviations"</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr 'apa_note(tbl_equivalence_sd)'</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>tbl_equivalence_sd</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div id="tbl-equivalence-sd" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note="Welch's *t* tests compare the groups of Gender without assuming equal variances. *p*~equiv~ is the larger *p*-value of two one-sided tests of whether each difference is between −0.2 and 0.2 standard deviations [@lakensEquivalenceTestsPractical2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. These tests are approximate, because the standard deviations are estimated from the data. Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*." data-apa-note-written="18833271">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-equivalence-sd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 22</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Equivalence Tests With Bounds in Standard Deviations</p>
+</div>
+</figcaption><div aria-describedby="tbl-equivalence-sd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-5430bca3{font-family:'DejaVu Sans';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-c9730fb2{font-family:'Open Sans';font-size:7.8pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;vertical-align:-0.84pt;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-af093c23{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.164;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-beb59a9f{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.164;background-color:transparent;}.cl-063a91e0{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:8.6pt;padding-right:5.6pt;line-height: 1.442;background-color:transparent;}.cl-4ac73201{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:13.1pt;padding-right:10.1pt;line-height: 1.442;background-color:transparent;}.cl-fd8ff4ef{width:0.922in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9029c523{width:0.783in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-16fb946d{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f20d4680{width:0.546in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-226f5385{width:0.665in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fcb14f00{width:1.068in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-765e7875{width:1.316in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0bf9840f{width:0.519in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f9e09a7c{width:0.922in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1bfa9f78{width:0.783in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53385828{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-31db27e0{width:0.546in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4cc0dde1{width:0.665in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-eebec2e7{width:1.068in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b1d5e2c1{width:1.316in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-95344e21{width:0.519in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-51f9caee{width:0.922in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7c775d13{width:0.783in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-76ad1ad5{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0a038db4{width:0.546in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a6612146{width:0.665in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-369b1e03{width:1.068in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-59775f29{width:1.316in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ec9e7f86{width:0.519in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead>
+<tr style="overflow-wrap:break-word;">
+<th rowspan="2" class="cl-fd8ff4ef"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th colspan="2" class="cl-9029c523"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Men</span></p></th>
+<th rowspan="2" class="cl-16fb946d"><p class="cl-af093c23"><span class="cl-5430bca3"></span></p></th>
+<th colspan="2" class="cl-9029c523"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Women</span></p></th>
+<th rowspan="2" class="cl-f20d4680"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">t</span></p></th>
+<th rowspan="2" class="cl-9029c523"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">df</span></p></th>
+<th rowspan="2" class="cl-226f5385"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+<th rowspan="2" class="cl-fcb14f00"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Cohen’s</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">d</span></p></th>
+<th rowspan="2" class="cl-765e7875"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">90%</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">CI</span></p></th>
+<th rowspan="2" class="cl-0bf9840f"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span><span class="cl-c9730fb2">equiv</span></p></th>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<th class="cl-9029c523"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">M</span></p></th>
+<th class="cl-9029c523"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SD</span></p></th>
+<th class="cl-9029c523"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">M</span></p></th>
+<th class="cl-9029c523"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SD</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f9e09a7c"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SAT-V</span></p></td>
+<td class="cl-1bfa9f78"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">615.11</span></p></td>
+<td class="cl-1bfa9f78"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">114.16</span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-1bfa9f78"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">610.66</span></p></td>
+<td class="cl-1bfa9f78"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">112.31</span></p></td>
+<td class="cl-31db27e0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.50</span></p></td>
+<td class="cl-1bfa9f78"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">498.58</span></p></td>
+<td class="cl-4cc0dde1"><p class="cl-063a91e0"><span class="cl-cbf2dfd9"> .62 </span></p></td>
+<td class="cl-eebec2e7"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.04</span></p></td>
+<td class="cl-b1d5e2c1"><p class="cl-4ac73201"><span class="cl-cbf2dfd9">[−0.09,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">0.17]</span></p></td>
+<td class="cl-95344e21"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.02</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-51f9caee"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SAT-Q</span></p></td>
+<td class="cl-7c775d13"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">635.87</span></p></td>
+<td class="cl-7c775d13"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">116.02</span></p></td>
+<td class="cl-76ad1ad5"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7c775d13"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">596.00</span></p></td>
+<td class="cl-7c775d13"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">113.07</span></p></td>
+<td class="cl-0a038db4"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">4.35</span></p></td>
+<td class="cl-7c775d13"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">492.94</span></p></td>
+<td class="cl-a6612146"><p class="cl-063a91e0"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+<td class="cl-369b1e03"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.35</span></p></td>
+<td class="cl-59775f29"><p class="cl-4ac73201"><span class="cl-cbf2dfd9">[ 0.22,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">0.48]</span></p></td>
+<td class="cl-ec9e7f86"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.97</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure><div>
+<div class="FigureNote NoIndent" data-custom-style="FigureNote">
+<em>Note</em>. Welch’s <em>t</em> tests compare the groups of Gender without assuming equal variances. <em>p</em><sub>equiv</sub> is the larger <em>p</em>-value of two one-sided tests of whether each difference is between −0.2 and 0.2 standard deviations <span class="citation" data-cites="lakensEquivalenceTestsPractical2017 schuirmannComparisonTwoOnesided1987">(<a href="#ref-lakensEquivalenceTestsPractical2017" role="doc-biblioref">Lakens, 2017</a>; <a href="#ref-schuirmannComparisonTwoOnesided1987" role="doc-biblioref">Schuirmann, 1987</a>)</span>, so a small value supports equivalence. These tests are approximate, because the standard deviations are estimated from the data. Cohen’s <em>d</em> uses the average of the two groups’ variances. CI = confidence interval for Cohen’s <em>d</em>.
+</div>
+</div>
+</div>
+</div>
+<p>Equivalence tests also work with paired tests, one-sample tests (the difference between the mean and <code>mu</code>), Pearson correlations (e.g., <code>test = "cor", equivalence = .1</code>), and the output of <code><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">t.test()</a></code> and <code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">cor.test()</a></code>.</p>
 </section><section class="section level2"><h2 id="customizing-hypothesis-test-tables">Customizing Hypothesis Test Tables<a class="anchor" aria-label="anchor" href="#customizing-hypothesis-test-tables"></a>
 </h2>
 <section class="level2"><h3 id="notes">Notes<a class="anchor" aria-label="anchor" href="#notes"></a>
 </h3>
 <p><code>apa_htest</code> records how the tests were done, and <code>apa_note</code> turns that record into note text. The note names the test, explains the effect size and the abbreviations, and, when used, explains stars and bold values. The text is in markdown, and it does not start with “<em>Note</em>.” because apaquarto adds that.</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb37" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb42" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_film</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span></span>
 <span>  <span class="va">d_film</span>,</span>
 <span>  <span class="va">`Positive Affect`</span> <span class="op">+</span> <span class="va">`Negative Affect`</span> <span class="op">~</span> <span class="va">Film</span>,</span>
@@ -2003,17 +2208,17 @@
 </div>
 <p>With <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>, use <code>apa_note</code> in the <code>apa-note</code> chunk option with <code>!expr</code>. Chunk options are evaluated before the chunk runs, so make the table in an earlier chunk (as <code>tbl_film</code> was made above) and display it in the chunk with the note:</p>
 <div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="Welch's *t* tests compare the groups of Film without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-film-note</span></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| column: page-right</span></span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Welch's *t* Tests Comparing Affect After a Sad Film and a Comedy</span></span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_film)</span></span>
-<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>tbl_film</span>
-<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-film-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top" data-apa-note="Welch's *t* tests compare the groups of Film without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="18833271">
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-film-note</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| column: page-right</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Welch's *t* Tests Comparing Affect After a Sad Film and a Comedy</span></span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_film)</span></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>tbl_film</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div id="tbl-film-note" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape" data-apa-note="Welch's *t* tests compare the groups of Film without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. CI = confidence interval for Cohen's *d*. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="18833271">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-film-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 21</p>
+<p>Table 23</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Welch’s <em>t</em> Tests Comparing Affect After a Sad Film and a Comedy</p>
@@ -2083,11 +2288,11 @@
 </div>
 <p>Without apaquarto, <code>apa_flextable(tbl, note = TRUE)</code> puts the same note below the table. Do not combine it with the <code>apa-note</code> chunk option, or the note will appear twice.</p>
 <div class="cell FigureWithoutNote" data-apa7-width="landscape" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="va">tbl_film</span>, note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-note-flextable" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-note-flextable-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 22</p>
+<p>Table 24</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Welch’s <em>t</em> Tests Comparing Affect After a Sad Film and a Comedy With a Generated Note</p>
@@ -2159,7 +2364,7 @@
 </h3>
 <p><code>starred</code> puts significance stars on the columns you name, and <code>bolded</code> bolds significant values:</p>
 <div class="cell FigureWithoutNote" data-apa7-width="landscape" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span></span>
 <span>  <span class="va">d_film</span>,</span>
 <span>  <span class="va">`Energetic Arousal`</span> <span class="op">+</span> <span class="va">`Tense Arousal`</span> <span class="op">~</span> <span class="va">Film</span>,</span>
@@ -2167,7 +2372,7 @@
 <span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-bolded" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bolded-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 23</p>
+<p>Table 25</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Welch’s <em>t</em> Tests With Significant <em>p</em>-Values in Bold</p>
@@ -2235,7 +2440,7 @@
 </h3>
 <p><code>descriptives = FALSE</code> drops the descriptive statistics, and <code>effect_size = "none"</code> drops the effect size:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span></span>
 <span>  <span class="va">d_film</span>,</span>
 <span>  <span class="va">`Energetic Arousal`</span> <span class="op">+</span> <span class="va">`Tense Arousal`</span> <span class="op">~</span> <span class="va">Film</span>,</span>
@@ -2244,7 +2449,7 @@
 <span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-fewer" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fewer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 24</p>
+<p>Table 26</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Welch’s <em>t</em> Tests Without Descriptive Statistics or Effect Sizes</p>
@@ -2291,7 +2496,7 @@
 </h2>
 <p>Functions like <code>t.test</code> return <code>htest</code> objects, which have the test statistic and <em>p</em>-value but not the data. <code>apa_htest</code> also accepts these objects, or a list of objects of the same kind, with one row per test. The names of the list label the rows:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">neuroticism_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  Depression <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">cor.test</a></span><span class="op">(</span><span class="va">d_personality</span><span class="op">$</span><span class="va">Neuroticism</span>, <span class="va">d_personality</span><span class="op">$</span><span class="va">Depression</span><span class="op">)</span>,</span>
 <span>  Anxiety <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">cor.test</a></span><span class="op">(</span><span class="va">d_personality</span><span class="op">$</span><span class="va">Neuroticism</span>, <span class="va">d_personality</span><span class="op">$</span><span class="va">Anxiety</span><span class="op">)</span>,</span>
@@ -2301,7 +2506,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-htest-objects" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-htest-objects-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 25</p>
+<p>Table 27</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Correlations of Neuroticism With Depression, Anxiety, and Extraversion</p>
@@ -2395,13 +2600,13 @@
 </table>
 <p>For two groups, the approximation can be noticeably off when the groups differ in size or variance. Negative affect varied much more after the sad film (<em>SD</em> = 5.35) than after the comedy (<em>SD</em> = 2.88), so the approximate <em>d</em> here is 1.84, rather than the 1.60 computed from the data in the first table. The note says that it is an approximation:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">t.test</a></span><span class="op">(</span><span class="va">`Negative Affect`</span> <span class="op">~</span> <span class="va">Film</span>, data <span class="op">=</span> <span class="va">d_film</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-htest-object-welch" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-htest-object-welch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 26</p>
+<p>Table 28</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Welch’s <em>t</em> Test of Negative Affect by Film</p>
@@ -2440,7 +2645,7 @@
 </h2>
 <p><code>apa_htest</code> also makes tables of Bayes factor tests from the BayesFactor package: <code>ttestBF</code>, <code>correlationBF</code>, <code>proportionBF</code>, and <code>contingencyTableBF</code>, or a list of results of one kind. Each row shows the posterior median of the effect (here, the correlation <em>ρ</em>), its equal-tailed credible interval, and the Bayes factor of the alternative over the null hypothesis (BF<sub>10</sub>). The posterior is summarized from random draws, so set a seed for values that do not change from run to run:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  Depression <span class="op">=</span> <span class="fu">BayesFactor</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/BayesFactor/man/correlationBF.html" class="external-link">correlationBF</a></span><span class="op">(</span><span class="va">d_personality</span><span class="op">$</span><span class="va">Neuroticism</span>, <span class="va">d_personality</span><span class="op">$</span><span class="va">Depression</span><span class="op">)</span>,</span>
@@ -2451,7 +2656,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-htest-bayes-factors" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-htest-bayes-factors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 27</p>
+<p>Table 29</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Bayesian Correlations of Neuroticism With Depression, Anxiety, and Extraversion</p>
@@ -2504,6 +2709,9 @@
 <div id="ref-lakensCalculatingReportingEffect2013" class="csl-entry" role="listitem">
 Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science: A practical primer for t-tests and <span>ANOVAs</span>. <em>Frontiers in Psychology</em>, <em>4</em>, Article 863. <a href="https://doi.org/10.3389/fpsyg.2013.00863" class="external-link">https://doi.org/10.3389/fpsyg.2013.00863</a>
 </div>
+<div id="ref-lakensEquivalenceTestsPractical2017" class="csl-entry" role="listitem">
+Lakens, D. (2017). Equivalence tests: <span>A</span> practical primer for <span><span><em>t</em></span></span> tests, correlations, and meta-analyses. <em>Social Psychological and Personality Science</em>, <em>8</em>(4), 355–362. <a href="https://doi.org/10.1177/1948550617697177" class="external-link">https://doi.org/10.1177/1948550617697177</a>
+</div>
 <div id="ref-lyHaroldJeffreyssDefault2016" class="csl-entry" role="listitem">
 Ly, A., Verhagen, J., &amp; Wagenmakers, E.-J. (2016). Harold <span>Jeffreys</span>’s default <span>Bayes</span> factor hypothesis tests: <span>Explanation</span>, extension, and application in psychology. <em>Journal of Mathematical Psychology</em>, <em>72</em>, 19–32. <a href="https://doi.org/10.1016/j.jmp.2015.06.004" class="external-link">https://doi.org/10.1016/j.jmp.2015.06.004</a>
 </div>
@@ -2521,6 +2729,9 @@ Revelle, W. (2026). <em><span class="nocase">psych</span>: <span>Procedures</spa
 </div>
 <div id="ref-rouderBayesianTestsAccepting2009" class="csl-entry" role="listitem">
 Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., &amp; Iverson, G. (2009). Bayesian <span><span><em>t</em></span></span> tests for accepting and rejecting the null hypothesis. <em>Psychonomic Bulletin &amp; Review</em>, <em>16</em>(2), 225–237. <a href="https://doi.org/10.3758/PBR.16.2.225" class="external-link">https://doi.org/10.3758/PBR.16.2.225</a>
+</div>
+<div id="ref-schuirmannComparisonTwoOnesided1987" class="csl-entry" role="listitem">
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. <em>Journal of Pharmacokinetics and Biopharmaceutics</em>, <em>15</em>(6), 657–680. <a href="https://doi.org/10.1007/BF01068419" class="external-link">https://doi.org/10.1007/BF01068419</a>
 </div>
 <div id="ref-ripleyModernApplied2002" class="csl-entry" role="listitem">
 Venables, W. N., &amp; Ripley, B. D. (2002). <em>Modern applied statistics with <span>S</span></em> (4th ed.). Springer. <a href="https://www.stats.ox.ac.uk/pub/MASS4/" class="external-link">https://www.stats.ox.ac.uk/pub/MASS4/</a>

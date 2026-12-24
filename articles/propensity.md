@@ -267,7 +267,7 @@ avg_comparisons(
   apa_flextable(note = TRUE)
 ```
 
-| Job training | Difference | SE | 95% CI | z | p |
+| Job training | Mdiff | SE | 95% CI | z | p |
 |----|----|----|----|----|----|
 | 1 − 0 | .04 | .05 | \[−.07, .14\] | 0.71 | .48 |
 | Note. Values are average differences in the predicted probability of Employed 1978 (the first value minus the second). Estimates were computed for each case and then averaged over the 185 selected cases. N = 614. CI = confidence interval. |  |  |  |  |  |
