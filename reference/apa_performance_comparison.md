@@ -183,7 +183,13 @@ that `vcov` gives (plm's ordinary one by default), when they have the
 same estimator and effects. Firth logistic regressions
 ([`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html))
 are compared by Tjur's *R*^2^ and penalized likelihood ratio tests of
-the added terms. Models of a class that
+the added terms. Robust mixed models
+([`robustlmm::rlmer()`](https://rdrr.io/pkg/robustlmm/man/rlmer.html))
+are compared by the marginal and conditional *R*^2^ and robust Wald *F*
+tests of the added fixed effects
+([`robustlmm::contrast_test()`](https://rdrr.io/pkg/robustlmm/man/contrast_test.html)),
+when they have the same cases, random effects, and robustness settings.
+Models of a class that
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
 has no table for give an error.
 

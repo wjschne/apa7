@@ -491,6 +491,21 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'rlmerMod'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "z", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'ols'
 apa_parameters(fit, ..., labels = NULL)
 
@@ -916,6 +931,8 @@ apa_parameters(
   [`WeightIt::glm_weightit`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html)),
   Firth logistic
   ([`logistf::logistf`](https://rdrr.io/pkg/logistf/man/logistf.html)),
+  robust linear mixed
+  ([`robustlmm::rlmer`](https://rdrr.io/pkg/robustlmm/man/rlmer.html)),
   pooled after multiple imputation (`mice`: `mira` and `mipo` objects of
   `lm`, `glm`, [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
   and [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html)
@@ -1285,6 +1302,7 @@ of model are:
 | Mixed models (`lme4`, `glmmTMB`, `nlme`, `clmm`) | marginal and conditional *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
 | `coxph`, `clogit`, `survreg`, `psm` | Nagelkerke's *R*^2^ and *C* | likelihood ratio \\\chi^2\\ (Cox models: the first model against a model with no predictors) | *AIC* |
 | Meta-analyses ([`metafor::rma`](https://wviechtb.github.io/metafor/reference/rma.uni.html) and `rma.mv`) | \\R^2\\, the proportion of heterogeneity explained by the moderators (not for `rma.mv`) | likelihood ratio \\\chi^2\\ (models with different moderators are refit by maximum likelihood) | *AIC* |
+| Robust mixed models (`rlmer`) | marginal and conditional *R*^2^ | robust Wald *F* of the added fixed effects |  |
 | Mixed-effects Cox models (`coxme`) |  | likelihood ratio \\\chi^2\\ of the integrated partial likelihoods (the first model against a model with only the random effects) | *AIC* |
 | `tobit` | Nagelkerke's *R*^2^ | likelihood ratio \\\chi^2\\ | *AIC* |
 | `lmrob` | robust *R*^2^ and its change | robust Wald \\\chi^2\\ |  |
@@ -1816,6 +1834,31 @@ names the quantile and the kind of standard errors. Models with several
 quantiles show the estimates of each quantile side by side (see
 `quantiles`).
 
+Robust linear mixed models fit with
+[`robustlmm::rlmer()`](https://rdrr.io/pkg/robustlmm/man/rlmer.html) get
+the table of [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html)
+models: fixed effects, and then random effects. Observations and
+clusters with unusual values have less weight in the estimates.
+Coefficients have *t* tests with robustlmm's robust Satterthwaite
+degrees of freedom, whatever the size of the data set (robustlmm's
+[`summary()`](https://rdrr.io/r/base/summary.html) leaves them out for
+larger ones). Computing them takes seconds for a few hundred cases, but
+many minutes for models with correlated random effects (e.g.,
+`(x | group)`) and for thousands of cases, once for each model.
+`ci_method = "wald"` gives *z* tests without the wait, whose *p*-values
+can be too small with few clusters. Fitting the model with
+`method = "DASvar"` is also faster. If the degrees of freedom are not
+available (e.g., with crossed random slopes), the table has *z* tests,
+with a warning and a sentence in the note. With fewer than about 20
+clusters, the degrees of freedom are imprecise, so *p*-values near .05
+deserve caution.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the estimator and gives the number of observations and clusters
+whose robustness weights are below .10. `vcov` gives an error, and there
+is no
+[`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+table.
+
 Regression models fit with the rms package
 ([`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html),
 [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), and
@@ -2223,6 +2266,10 @@ Koenker, R., & Machado, J. A. F. (1999). Goodness of fit and related
 inference processes for quantile regression. *Journal of the American
 Statistical Association, 94*(448), 1296–1310.
 [doi:10.1080/01621459.1999.10473882](https://doi.org/10.1080/01621459.1999.10473882)
+
+Koller, M. (2016). robustlmm: An R package for robust estimation of
+linear mixed-effects models. *Journal of Statistical Software, 75*(6),
+1–24. [doi:10.18637/jss.v075.i06](https://doi.org/10.18637/jss.v075.i06)
 
 Harrell, F. E., Jr. (2026). *rms: Regression modeling strategies* (R
 package version 8.3.0) \[Computer software\].

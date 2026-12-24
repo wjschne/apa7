@@ -103,7 +103,7 @@ can display.
 ``` r
 models <- apa_supported_models()
 models
-#> # A tibble: 175 × 5
+#> # A tibble: 178 × 5
 #>    class     apa_function    method    supported note 
 #>    <chr>     <chr>           <chr>     <lgl>     <chr>
 #>  1 afex_aov  apa_anova       afex_aov  TRUE      NA   
@@ -116,7 +116,7 @@ models
 #>  8 aovlist   apa_anova       aovlist   TRUE      NA   
 #>  9 aovlist   apa_parameters  aov       TRUE      NA   
 #> 10 bam       apa_parameters  gam       TRUE      NA   
-#> # ℹ 165 more rows
+#> # ℹ 168 more rows
 
 # Is a class supported, and by which functions?
 models[models$class == "lmerMod", ]
@@ -146,10 +146,10 @@ unique(models$class[models$apa_function == "apa_parameters" & models$supported])
 #> [43] "mlm"               "multinom"          "multinom_weightit"
 #> [46] "negbin"            "ols"               "ordinal_weightit" 
 #> [49] "orm"               "plm"               "polr"             
-#> [52] "psm"               "rlm"               "rma.mv"           
-#> [55] "rma.uni"           "rq"                "rqs"              
-#> [58] "stanreg"           "survreg"           "svrepcoxph"       
-#> [61] "svrepglm"          "svycoxph"          "svyglm"           
-#> [64] "svyolr"            "tobit"             "vglm"             
-#> [67] "zeroinfl"         
+#> [52] "psm"               "rlm"               "rlmerMod"         
+#> [55] "rma.mv"            "rma.uni"           "rq"               
+#> [58] "rqs"               "stanreg"           "survreg"          
+#> [61] "svrepcoxph"        "svrepglm"          "svycoxph"         
+#> [64] "svyglm"            "svyolr"            "tobit"            
+#> [67] "vglm"              "zeroinfl"         
 ```

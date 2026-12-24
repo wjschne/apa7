@@ -18,8 +18,9 @@ models account for the nesting with random effects. `apa_parameters`
 accepts models fit with
 [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
 [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html),
-[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html), and
-[`glmmTMB::glmmTMB`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) and
+[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html),
+[`glmmTMB::glmmTMB`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html), and
+[`robustlmm::rlmer`](https://rdrr.io/pkg/robustlmm/man/rlmer.html) and
 displays the fixed effects as in an ordinary regression table, followed
 by the random-effect standard deviations and correlations, each under
 its own heading.
@@ -374,6 +375,74 @@ Table 9
 
 Comparison of Three Multilevel Models of Reaction Time
 
+### Outliers and robust models
+
+A few unusual reaction times, or a participant who differs greatly from
+the others, can distort a mixed model. The `rlmer` function of the
+robustlmm package ([Koller,
+2016](#ref-kollerRobustlmmPackageRobust2016)) fits the same model as
+`lmer`, but gives unusual observations and unusual clusters less weight.
+The two models of [Table 10](#tbl-sleep-robust) have the same formula:
+
+``` r
+
+sleep2_robust <- robustlmm::rlmer(
+  Reaction ~ Days + (Days | Participant),
+  data = d_sleep
+)
+apa_parameters(list(Ordinary = sleep2, Robust = sleep2_robust))
+```
+
+| Model    | Variable             | B      | SE   | t     | df    | p      |
+|----------|----------------------|--------|------|-------|-------|--------|
+| Ordinary |                      |        |      |       |       |        |
+|          | Fixed effects        |        |      |       |       |        |
+|          |  Constant            | 267.97 | 8.27 | 32.42 | 17.00 | \<.001 |
+|          |  Days                |  11.44 | 1.85 |  6.20 | 17.00 | \<.001 |
+|          | Random effects (SD)  |        |      |       |       |        |
+|          |  Participant         |        |      |       |       |        |
+|          |   Constant           |  30.96 |      |       |       |        |
+|          |   Days               |   6.77 |      |       |       |        |
+|          |   r (Constant, Days) |    .18 |      |       |       |        |
+|          |  Residual            |  25.53 |      |       |       |        |
+|          | R2marginal           |    .21 |      |       |       |        |
+|          | R2conditional        |    .81 |      |       |       |        |
+| Robust   |                      |        |      |       |       |        |
+|          | Fixed effects        |        |      |       |       |        |
+|          |  Constant            | 267.20 | 8.40 | 31.80 | 25.16 | \<.001 |
+|          |  Days                |  11.83 | 1.91 |  6.19 | 25.88 | \<.001 |
+|          | Random effects (SD)  |        |      |       |       |        |
+|          |  Participant         |        |      |       |       |        |
+|          |   Constant           |  33.58 |      |       |       |        |
+|          |   Days               |   7.60 |      |       |       |        |
+|          |   r (Constant, Days) |    .07 |      |       |       |        |
+|          |  Residual            |  15.91 |      |       |       |        |
+|          | R2marginal           |    .23 |      |       |       |        |
+|          | R2conditional        |    .92 |      |       |       |        |
+
+Table 10
+
+Ordinary and Robust Random-Slope Models of Reaction Time
+
+The fixed effects are similar: reaction times slow by about 11 to 12 ms
+per day in both models. What changes is the residual *SD*, which falls
+from 25.53 to 15.91 ms, because a few unusual reaction times no longer
+inflate it. The most unusual one, 454 ms from Participant 332, has a
+weight of only .16 (typical observations have a weight of 1). The
+conditional *R*² is higher for the same reason. When the two models
+agree about the effects, as here, outliers are not driving the results.
+
+The *t* tests of the robust model use robust Satterthwaite degrees of
+freedom. For models with correlated random slopes, like this one, or
+with thousands of cases, they can take many minutes to compute. With
+`ci_method = "wald"`, `apa_parameters` gives *z* tests without the wait,
+but with few clusters their *p*-values can be too small.
+
+Robust models have no likelihood. In a list of robust models, each model
+is compared with the previous one by a robust Wald *F* test of the fixed
+effects that it adds. Models that differ in their random effects are not
+tested.
+
 ### Correlated residuals with nlme
 
 lme4 assumes that, after the random effects are taken into account, a
@@ -409,7 +478,7 @@ tbl_sleep_lme
 |  Residual                     |  30.91 |      |        |        |
 |  Residual autocorrelation (φ) |    .45 |      |        |        |
 
-Table 10
+Table 11
 
 Random-Slope Model With First-Order Autoregressive Residuals
 
@@ -450,7 +519,7 @@ apa_performance_comparison(
 | Independent residuals | .21 | .21 | .81 |  .81 |  |  |  |
 | AR(1) residuals | .22 | .01 | .72 | −.09 | 9.59 | 1 | .002 |
 
-Table 11
+Table 12
 
 Comparison of Models With Independent and Autoregressive Residuals
 
@@ -495,7 +564,7 @@ apa_parameters(sleep_gls) |>
 |  Residual SD ratio: Days 4-7 |   1.47 |  |  |  |
 | Note. Estimates are from generalized least squares, fit by restricted maximum likelihood (REML). Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. Each level of Half has its own residual SD. The residual SD is that of Days 0-3, and the others are shown as ratios to it. N = 144 observations (Participant: 18 clusters). |  |  |  |  |
 
-Table 12
+Table 13
 
 Generalized Least Squares Model With Autoregressive Residuals
 
@@ -568,7 +637,7 @@ apa_parameters(fit_disruption, labels = labels_ratings) |>
 |  Residual |  80.38 |  |  |  |  |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 10 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). Within each data set, standard errors and degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). Random-effect standard deviations are from variances averaged across the imputed data sets. N = 750 observations (School: 50 clusters). SD = standard deviation. |  |  |  |  |  |
 
-Table 13
+Table 14
 
 Reading Achievement Predicted by Socioeconomic Status and Classroom
 Disruption, Pooled Across 10 Imputed Data Sets
@@ -622,7 +691,7 @@ apa_parameters(
 |  | F(1, 129.68) |  36.33\*\*\* |  |  |  |  |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 10 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). Within each data set, standard errors and degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). Random-effect standard deviations are from variances averaged across the imputed data sets. N = 750 observations (School: 50 clusters). SD = standard deviation; R2marginal = variance explained by fixed effects ([Nakagawa](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[&](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[Schielzeth,](#ref-nakagawaGeneralSimpleMethod2013)[ ](#ref-nakagawaGeneralSimpleMethod2013)[2013](#ref-nakagawaGeneralSimpleMethod2013)), averaged across the imputed data sets; R2conditional = variance explained by fixed and random effects, averaged across the imputed data sets; F = pooled Wald test ([Li](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[et](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[al.,](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[1991](#ref-liLargesampleSignificanceLevels1991)) of the change in fit from the previous model (for the first model, from a model with only a constant and the random effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 14
+Table 15
 
 Models of Reading Achievement, Pooled Across 10 Imputed Data Sets
 
@@ -688,7 +757,7 @@ apa_parameters(glmer_va)
 |  Item               |       |      |      |        |        |
 |   Constant          |  0.34 |      |      |        |        |
 
-Table 15
+Table 16
 
 Logistic Mixed Model of Endorsing Verbally Aggressive Reactions
 
@@ -737,7 +806,7 @@ apa_parameters(clmm_va) |>
 |   Constant |  0.33 |  |  |  |  |
 | Note. Thresholds (cutpoints) are on the logit scale and are not tested. N = 7,584 observations (Person: 316 clusters; Item: 24 clusters). OR = cumulative odds ratio; SD = standard deviation. |  |  |  |  |  |
 
-Table 16
+Table 17
 
 Ordinal Mixed Model of Responses to Verbally Aggressive Reactions
 
@@ -834,7 +903,7 @@ apa_parameters(tmb_nb)
 |  Person                 |       |      |      |       |        |
 |   Constant              |  0.49 |      |      |       |        |
 
-Table 17
+Table 18
 
 Negative Binomial Mixed Model of Daily Drinks
 
@@ -883,7 +952,7 @@ tbl_zip
 |   Constant               | −0.95 | 0.09 |      | −10.54 | \<.001 |
 |   Condition–Intervention |  1.18 | 0.12 |      |   9.74 | \<.001 |
 
-Table 18
+Table 19
 
 Zero-Inflated Poisson Mixed Model of Daily Drinks
 
@@ -920,7 +989,7 @@ apa_performance(
 | Negative binomial     | 5,989.98 | 6,017.12 |
 | Zero-inflated Poisson | 6,300.71 | 6,333.27 |
 
-Table 19
+Table 20
 
 Information Criteria of the Negative Binomial and Zero-Inflated Poisson
 Models
@@ -960,7 +1029,7 @@ glmmTMB::glmmTMB(
 |   Constant               |  0.05 | 0.09 |      |  0.55 |  .58   |
 |   Condition–Intervention | −1.16 | 0.13 |      | −9.13 | \<.001 |
 
-Table 20
+Table 21
 
 Negative Binomial Mixed Model With Dispersion Depending on Condition
 
@@ -987,7 +1056,7 @@ apa_performance_comparison(
 | Condition | .09 | .09 | .24 | .24 |  |  |  |
 | Condition and day | .14 | .05 | .29 | .04 | 62.11 | 1 | \<.001 |
 
-Table 21
+Table 22
 
 Comparison of Models of Daily Drinks With and Without Day of the Week
 
@@ -1032,7 +1101,7 @@ apa_parameters(gee_smoking)
 | Maternal Smoking        |  0.27 | 0.18 | 1.30 |  1.49 | .14 |
 | Working correlation (α) |  0.35 | 0.06 |      |       |     |
 
-Table 22
+Table 23
 
 Generalized Estimating Equations Predicting Wheezing From Age and
 Maternal Smoking
@@ -1067,7 +1136,7 @@ apa_performance(gee_smoking)
 |----------|----------|
 | 1,829.48 | 1,825.89 |
 
-Table 23
+Table 24
 
 Fit of the Generalized Estimating Equations Model
 
@@ -1096,7 +1165,7 @@ apa_parameters(list(Age = gee_age, `Age and smoking` = gee_smoking))
 |                 | QIC                     | 1,829.48     |      |      |       |     |
 |                 | χ2(1)                   |     2.22     |      |      |       |     |
 
-Table 24
+Table 25
 
 Generalized Estimating Equations Predicting Wheezing, Adding Maternal
 Smoking
@@ -1122,6 +1191,10 @@ Research*, *12*(1), 1–12.
 Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed
 effects from restricted maximum likelihood. *Biometrics*, *53*(3),
 983–997. <https://doi.org/10.2307/2533558>
+
+Koller, M. (2016). robustlmm: An R package for robust estimation of
+linear mixed-effects models. *Journal of Statistical Software*, *75*(6),
+1–24. <https://doi.org/10.18637/jss.v075.i06>
 
 Li, K. H., Raghunathan, T. E., & Rubin, D. B. (1991). Large-sample
 significance levels from multiply imputed data using moment-based

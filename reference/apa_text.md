@@ -121,6 +121,7 @@ or
 [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) or
 [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html);
 [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html);
+[`robustlmm::rlmer()`](https://rdrr.io/pkg/robustlmm/man/rlmer.html);
 WeightIt (e.g.,
 [`WeightIt::glm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html));
 mice (with [`lm()`](https://rdrr.io/r/stats/lm.html),

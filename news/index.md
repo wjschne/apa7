@@ -456,9 +456,9 @@
   (`mice`), additive (`gam`, `bam`), quantile (`rq`), beta (`betareg`),
   generalized least squares (`gls`), Tobit (`tobit`, `censReg`, `vglm`),
   multivariate (`mlm`), mixed ordinal and Cox (`clmm`, `coxme`), rms,
-  Firth (`logistf`), and weighted (WeightIt) regression models,
-  generalized estimating equations (`geeglm`, `gee`), and meta-analyses
-  (`rma`, `rma.mv`), alone or in lists, from
+  Firth (`logistf`), robust mixed (`rlmer`), and weighted (WeightIt)
+  regression models, generalized estimating equations (`geeglm`, `gee`),
+  and meta-analyses (`rma`, `rma.mv`), alone or in lists, from
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   and
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
@@ -488,6 +488,23 @@
   with each kind of table.
 
 ### New models
+
+- Robust linear mixed models
+  ([`robustlmm::rlmer()`](https://rdrr.io/pkg/robustlmm/man/rlmer.html)),
+  which give unusual observations and clusters less weight:
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  alone and in lists,
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+  and
+  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md).
+  Coefficients have *t* tests with robustlmm’s robust Satterthwaite
+  degrees of freedom, whatever the size of the data set
+  (`ci_method = "wald"` gives *z* tests, which avoid a wait of many
+  minutes for models with correlated random slopes or thousands of
+  cases). Lists have robust Wald *F* tests of the added fixed effects.
+  Notes give the number of observations and clusters whose robustness
+  weights are below .10.
 
 - Firth logistic regressions
   ([`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html)),

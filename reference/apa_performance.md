@@ -184,6 +184,14 @@ apa_performance(
   labels = NULL
 )
 
+# S3 method for class 'rlmerMod'
+apa_performance(
+  fit,
+  metrics = c("R2_marginal", "R2_conditional", "ICC"),
+  column_formats = NULL,
+  labels = NULL
+)
+
 # S3 method for class 'ols'
 apa_performance(fit, ...)
 
@@ -602,6 +610,15 @@ by *R*^1^, *AIC*, and Wald *F* tests of the added coefficients
 ([`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html),
 with Hendricks-Koenker sandwich standard errors). Lists of models with
 several quantiles give an error: fit each quantile separately.
+
+Robust linear mixed models
+([`robustlmm::rlmer`](https://rdrr.io/pkg/robustlmm/man/rlmer.html))
+have the metrics of mixed models, computed from the robust estimates of
+the variances. They have no likelihood, so they have no *AIC*. In
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
+nested models are compared with robust Wald *F* tests of the added fixed
+effects, with Satterthwaite degrees of freedom (or \\\chi^2\\ tests,
+where these are not available).
 
 Regression models fit with the rms package
 ([`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html),
