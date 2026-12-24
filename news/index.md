@@ -4,6 +4,24 @@
 
 ### Changes that can affect existing tables
 
+- The marginal *R*² of mixed models
+  ([`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), `glmmTMB()`,
+  `lme()`, and `clmm()`) always takes the random effects into account,
+  and the conditional *R*² and ICC are shown when a random-effect
+  variance is near 0. **Check the marginal *R*² of mixed models whose
+  tables had no conditional *R*².** Before, if one of several variances
+  was 0, or a correlation of random effects was 1 or −1, the marginal
+  *R*² was computed as if the model had no random effects, so it was too
+  large. This also happened to models without such problems when the
+  outcome had small units: for a random-slope model of
+  [`lme4::sleepstudy`](https://rdrr.io/pkg/lme4/man/sleepstudy.html),
+  the marginal *R*² was .28 with reaction times in milliseconds, but .58
+  in seconds, because the easystats packages compare the variances with
+  a fixed limit. The averages of pooled mixed models (`mice`), which
+  were left out in these cases, are now shown. Coefficients and tests
+  were not affected.
+
 - `vcov = ~cluster` (e.g., `apa_parameters(fit, vcov = ~school)`) gives
   cluster-robust standard errors for
   [`lm()`](https://rdrr.io/r/stats/lm.html),
