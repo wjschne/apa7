@@ -45,10 +45,10 @@ test_that("a formula in vcov works for other models that sandwich can cluster", 
 
 test_that("tests of lists use the clusters", {
   skip_if_not_installed("sandwich")
-  skip_if_not_installed("lmtest")
   m1 <- lm(mpg ~ wt, data = d)
   m2 <- lm(mpg ~ wt + hp, data = d)
-  expected <- lmtest::waldtest(m1, m2, vcov = \(m) sandwich::vcovCL(m, ~clinic))$F[2]
+  # One added coefficient: F is the square of its clustered t
+  expected <- coef(m2)[["hp"]]^2 / sandwich::vcovCL(m2, ~clinic)["hp", "hp"]
   tbl <- apa_parameters(list(m1, m2), vcov = ~clinic)
   test <- tbl[["*B*"]][grepl("*F*(1, 29)", tbl$Variable, fixed = TRUE)]
   expect_match(test, rounded(expected), fixed = TRUE)
