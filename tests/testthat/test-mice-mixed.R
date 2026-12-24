@@ -226,6 +226,8 @@ test_that("text, labels, and notes of one pooled mixed model", {
   expect_true(any(grepl("Person", tbl$Variable)))
   d <- pool_mixed_estimates(mixed_estimates(fit))
   expect_match(apa_text(tbl, "Days awake"), sprintf("*t*(%s)", format(round(d$df_error[2], 2))), fixed = TRUE)
+  # Random effects, as in the table
+  expect_match(apa_text(tbl, "Residual"), "^\\*SD\\*")
   note <- plain_mixed(apa_note(tbl))
   expect_match(note, "Estimates were pooled across 4 imputed data sets with Rubin's rules (Rubin, 1987)", fixed = TRUE)
   expect_match(note, "standard errors and degrees of freedom are Kenward", fixed = TRUE)

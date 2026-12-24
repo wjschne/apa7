@@ -205,8 +205,10 @@ the `kind` of table, to `format_apa_parameters()`; if it adds rows or an
 effect size afterward, it updates the record (`n_rows`,
 `text_effect_size()`). Tables made in other ways build the record
 themselves (`fit_text()`, `comparison_text()`, `correlation_text()`).
-Tables with rows that are not results (random effects) make the record from
-the results alone (`fixed_effects_text()`; GEE working correlations), and
+Tables with rows that are not results (GEE working correlations) make the
+record from the results alone (`fixed_effects_text()`). Random effects have a
+record of their own (`random`, from `random_effects_text()`), named by cluster
+and term, so that a term alone is always the fixed effect; and
 tables in parts (outcomes, quantiles) name each part (`parts_text()`,
 `fit_rows_text()`). Tables whose cells are formatted one by one use
 `fit_values_text()`, which also sets the default statistics. Classes

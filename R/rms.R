@@ -28,7 +28,12 @@
 apa_parameters.ols <- function(fit, ..., labels = NULL) {
   check_model_class(fit, "apa_parameters", "ols")
   refit <- rms_refit(fit)
-  out <- apa_parameters(refit, ..., labels = labels)
+  dots <- list(...)
+  # (Some of rms's matrices are from the Matrix package)
+  if (is.matrix(dots[["vcov"]]) || inherits(dots[["vcov"]], "Matrix")) {
+    dots$vcov <- rms_refit_vcov(fit, refit, as.matrix(dots$vcov))
+  }
+  out <- rlang::inject(apa_parameters(refit, !!!dots, labels = labels))
   attr(out, "apa_note") <- add_rms_note_sentences(attr(out, "apa_note", exact = TRUE), list(refit))
   out
 }
@@ -132,6 +137,41 @@ rms_refit <- function(fit, call = rlang::caller_env()) {
   refit <- tryCatch(eval(new_call, env), error = function(e) stop_rms_refit(kind, e, call))
   attr(refit, "apa7_rms") <- kind
   refit
+}
+
+#' Covariance matrix of an rms model (e.g., from `rms::robcov()`) for its refit
+#'
+#' rms names its coefficients differently (e.g., "Intercept"), and the
+#' thresholds of `ordinal::clm()` are the negatives of its intercepts.
+#' @param vcov matrix given by the user
+#' @returns the matrix with the names (and signs) of the refit model
+#' @keywords internal
+#' @noRd
+rms_refit_vcov <- function(fit, refit, vcov, call = rlang::caller_env()) {
+  coefs <- stats::coef(refit)
+  if (identical(rownames(vcov), names(coefs))) {
+    return(vcov)
+  }
+  signs <- rep(1, length(coefs))
+  if (inherits(refit, "clm")) {
+    signs[seq_along(refit$alpha)] <- -1
+  }
+  same <- all(dim(vcov) == length(coefs)) &&
+    isTRUE(all.equal(unname(stats::coef(fit)), unname(coefs * signs), tolerance = 1e-2))
+  if (!same) {
+    kind <- class(fit)[1]
+    cli::cli_abort(
+      c(
+        "The covariance matrix in {.arg vcov} does not match the coefficients of the {.cls {kind}} model.",
+        i = "It needs a row and a column for each of the {length(coefs)} coefficients, in the order of the model.",
+        i = if (kind == "orm") "{.code vcov(fit, intercepts = \"all\")} includes every intercept."
+      ),
+      call = call
+    )
+  }
+  vcov <- vcov * outer(signs, signs)
+  dimnames(vcov) <- list(names(coefs), names(coefs))
+  vcov
 }
 
 #' Stop when an rms model cannot be refit (e.g., its data are gone)

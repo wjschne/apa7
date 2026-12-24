@@ -137,8 +137,7 @@
 #' available.
 #'
 #' For mixed models (and `gls()` models), the results are the fixed effects, with the degrees of
-#' freedom of the table (e.g., Kenward-Roger). Random effects have no tests and
-#' are not available. When a `glmmTMB` model has several parts, a variable in
+#' freedom of the table (e.g., Kenward-Roger). When a `glmmTMB` model has several parts, a variable in
 #' more than one is named after its part, as in the table or in glmmTMB (e.g.,
 #' `c("Zero-inflation model", "mined")` or `c("zero_inflated", "minedno")`), and
 #' in a list of models, after the model and the part. The fit of a mixed model
@@ -146,6 +145,18 @@
 #' `"R2_conditional"`), without a test. In lists of mixed models, the change in
 #' fit has a likelihood ratio test, and the changes in *R*^2^ if the table shows
 #' them.
+#'
+#' Random effects have no tests, so their text is the value in the table: a
+#' standard deviation (`"SD"`) or a correlation (`"r"`), or, with
+#' `random_scale = "variance"`, a variance (`"Var"`) or a covariance (`"Cov"`).
+#' They are named by their cluster and term (e.g., `c("Subject", "Days")`,
+#' `c("Subject", "(Intercept)")`, or, for a correlation,
+#' `c("Subject", "(Intercept)~Days")`), because the name of a term alone is its
+#' fixed effect. The cluster alone is enough if it has one random effect, and
+#' `"Residual"` is the residual. The part of a `glmmTMB` model, if needed, comes
+#' before the cluster, and the name of a model in a list comes first (e.g.,
+#' `c("Model 2", "Subject", "Days")`). The residual correlations and variance
+#' functions of `nlme::lme()` models are not available.
 #'
 #' In an [apa_htest()] table of several kinds of tests, a variable with more
 #' than one test is named after its test, either as in the `test` argument
@@ -202,6 +213,16 @@
 #'   apa_parameters() |>
 #'   apa_text("s(wt)")
 #'
+#' # A random effect, named by its cluster and term
+#' \donttest{
+#' if (requireNamespace("lme4", quietly = TRUE) &&
+#'     requireNamespace("pbkrtest", quietly = TRUE)) {
+#'   lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy) |>
+#'     apa_parameters() |>
+#'     apa_text(c("Subject", "Days"))
+#' }
+#' }
+#'
 #' # The correlation of two variables
 #' apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>
 #'   apa_text(c("mpg", "wt"))
@@ -227,7 +248,13 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
     text <- found$text
     i <- found$i
   } else {
-    i <- if (is.null(text$pairs)) text_row(text, row) else text_pair(text, row)
+    random <- text_random(text, row)
+    if (!is.null(random)) {
+      text <- random$text
+      i <- random$i
+    } else {
+      i <- if (is.null(text$pairs)) text_row(text, row) else text_pair(text, row)
+    }
   }
   out <- text_statistics(text, i, statistics)
   if (knitr::is_latex_output()) text_greek_math(out) else out
@@ -320,6 +347,64 @@ fixed_effects_text <- function(d, names, column_formats, headings = NULL) {
     text$heading_names <- d$Component
   }
   text_record(d, column_formats %||% the$column_formats, text, labels = d$Parameter)
+}
+
+#' Values of the random effects of a mixed model
+#'
+#' They have an estimate but no test. They are kept in their own record (in
+#' `random`), named by cluster and term, so that a name alone is that of a
+#' fixed effect.
+#' @param values formatted values
+#' @param is_cor whether each is a correlation (or covariance)
+#' @param symbols symbols of the values (see `random_effect_symbols()`)
+#' @param cluster,group clusters as shown and as in the model (`cluster` is
+#'   `NA` for the residual)
+#' @param term,name terms as shown and as in the model
+#' @keywords internal
+#' @noRd
+random_effects_text <- function(values, is_cor, symbols, cluster, group, term, name) {
+  statistics <- gsub("*", "", symbols, fixed = TRUE)
+  values <- text_clean(values, missing = is.na(values) | grepl("NA|NaN", values))
+  list(
+    kind = "random",
+    values = stats::setNames(
+      list(replace(values, is_cor, NA_character_), replace(values, !is_cor, NA_character_)),
+      statistics
+    ),
+    headers = stats::setNames(symbols, statistics),
+    default = unname(statistics),
+    # (Labels are "Residual *SD*" when there are no headings)
+    parameters = ifelse(is.na(cluster), "Residual", unname(term)),
+    names = name,
+    heading = cluster,
+    heading_names = ifelse(is.na(cluster), NA, group),
+    labels = ifelse(is.na(cluster), unname(term), paste0(cluster, ": ", term))
+  )
+}
+
+#' Random effects of a model in parts (glmmTMB)
+#' @param records list of records from `random_effects_text()`
+#' @param component,headings names of the parts, in glmmTMB and as shown
+#' @keywords internal
+#' @noRd
+random_parts_text <- function(records, component, headings) {
+  if (length(records) < 2) {
+    return(records[[1]])
+  }
+  out <- records[[1]]
+  n <- lengths(lapply(records, \(r) r$labels))
+  join <- function(name) unlist(lapply(records, \(r) r[[name]]))
+  for (name in c("parameters", "names", "heading", "heading_names", "labels")) {
+    out[[name]] <- join(name)
+  }
+  out$values <- lapply(
+    stats::setNames(out$default, out$default),
+    \(v) unlist(lapply(records, \(r) r$values[[v]]))
+  )
+  out$component <- rep(component, n)
+  out$component_heading <- unname(headings[out$component])
+  out$labels <- paste0(out$component_heading, ": ", out$labels)
+  out
 }
 
 #' Values of the coefficients of a table in parts, each with a heading (e.g.,
@@ -741,8 +826,8 @@ text_row <- function(text, row, call = rlang::caller_env()) {
       cli::cli_abort("The table has no tests to report.", call = call)
     }
     cli::cli_abort(c(
-      "{.arg row} is needed, because the table has {length(rows)} results.",
-      i = "Choose one of {.val {describe(rows)}}."
+      "{.arg row} is needed, because the table has {length(rows) + length(text$random$labels)} results.",
+      i = "Choose one of {.val {c(describe(rows), text$random$labels)}}."
     ), call = call)
   }
   if (!is.character(row) || !(length(row) %in% 1:2) || anyNA(row)) {
@@ -753,6 +838,12 @@ text_row <- function(text, row, call = rlang::caller_env()) {
   }
   candidates <- rows
   if (length(row) == 2) {
+    if (is.null(text$heading) && !is.null(text$random)) {
+      cli::cli_abort(c(
+        "The table has no cluster {.val {row[1]}}.",
+        i = "Name a fixed effect by itself, and a random effect after its cluster: {.val {text$random$labels}}."
+      ), call = call)
+    }
     if (is.null(text$heading)) {
       cli::cli_abort("{.arg row} must be one name, because the table has no headings.", call = call)
     }
@@ -769,7 +860,7 @@ text_row <- function(text, row, call = rlang::caller_env()) {
   if (length(found) == 0) {
     cli::cli_abort(c(
       "The table has no result named {.val {row[length(row)]}}.",
-      i = "Choose one of {.val {describe(candidates)}}."
+      i = "Choose one of {.val {c(describe(candidates), if (length(row) == 1) text$random$labels)}}."
     ), call = call)
   }
   if (length(found) > 1) {
@@ -779,6 +870,81 @@ text_row <- function(text, row, call = rlang::caller_env()) {
     ), call = call)
   }
   found
+}
+
+#' The random effect that `row` names, if it names one
+#'
+#' `row` is a cluster and a term (e.g., `c("Subject", "Days")`), after the part
+#' of the model if there are several. One name is a fixed effect if there is
+#' one, and otherwise a term, a cluster with one random effect, or the
+#' residual.
+#' @param model the model that `row` names, in a list of models
+#' @returns list of `text` (the record of the random effects) and `i`, or `NULL`
+#' @keywords internal
+#' @noRd
+text_random <- function(text, row, model = NULL, call = rlang::caller_env()) {
+  random <- text$random
+  if (is.null(random) || !is.character(row) || !(length(row) %in% 1:3) || anyNA(row)) {
+    return(NULL)
+  }
+  terms <- random[c("parameters", "names", "labels")]
+  clusters <- random[c("heading_names", "heading")]
+  rows <- seq_along(random$labels)
+  name <- row[length(row)]
+
+  fixed <- text_results(text)
+  if (length(row) == 2) {
+    fixed <- text_match(row[1], text[c("heading_names", "heading")], fixed)
+  }
+  if (length(row) < 3 && length(text_match(name, text[c("parameters", "names", "labels")], fixed)) > 0) {
+    return(NULL)
+  }
+
+  # The part of a model (glmmTMB) and one name
+  part <- if (length(row) == 2 && length(text_match(row[1], clusters, rows)) == 0) {
+    text_match(row[1], random[c("component", "component_heading")], rows)
+  }
+  if (length(row) == 1 || length(part) > 0) {
+    rows <- if (length(part) > 0) part else rows
+    found <- text_match(name, terms, rows)
+    if (length(found) == 0) {
+      found <- text_match(name, clusters, rows)
+    }
+  } else {
+    if (length(row) == 3) {
+      rows <- text_match(row[1], random[c("component", "component_heading")], rows)
+    }
+    rows <- text_match(row[length(row) - 1], clusters, rows)
+    found <- text_match(name, terms, rows)
+    if (length(rows) > 0 && length(found) == 0) {
+      cli::cli_abort(c(
+        "The table has no random effect of {.val {row[length(row) - 1]}} named {.val {name}}.",
+        i = "Choose one of {.val {random$labels[rows]}}."
+      ), call = call)
+    }
+  }
+  if (length(found) == 0) {
+    return(NULL)
+  }
+  if (length(found) > 1) {
+    example <- c(
+      model,
+      random$component[found[1]],
+      random$heading_names[found[1]],
+      random$names[found[1]]
+    )
+    cli::cli_abort(c(
+      "{.val {name}} names {length(found)} random effects: {.val {random$labels[found]}}.",
+      i = "Give the {if (!is.null(random$component)) 'part of the model, the '}cluster{if (!is.null(random$component)) ','} and the term (e.g., {.code row = c({paste0('\"', example, '\"', collapse = ', ')})})."
+    ), call = call)
+  }
+  if (all(vapply(random$values, \(v) is.na(v[found]), logical(1)))) {
+    cli::cli_abort(
+      "{.val {random$labels[found]}} has no estimate, because the model could not estimate it.",
+      call = call
+    )
+  }
+  list(text = random, i = found)
 }
 
 #' Rows that are results
@@ -809,7 +975,7 @@ text_results <- function(text) {
 #' @noRd
 text_in_parts <- function(text, row, call = rlang::caller_env()) {
   models <- !is.null(text$fit)
-  if (!is.null(row) && (!is.character(row) || !(length(row) %in% 1:3) || anyNA(row))) {
+  if (!is.null(row) && (!is.character(row) || !(length(row) %in% 1:4) || anyNA(row))) {
     cli::cli_abort(
       "{.arg row} must be the name of one result, or a model or test and a name (e.g., {.code c(\"{text$headings[1]}\", \"name\")}).",
       call = call
@@ -870,10 +1036,20 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
       ), call = call)
     }
   }
+  # Random effects, after the model
+  if (length(row) > 1 && length(parts) == 1) {
+    random <- text_random(text$parts[[parts]], row[-1], model = row[1], call = call)
+    if (!is.null(random)) {
+      return(random)
+    }
+  }
   name <- row[length(row)]
   found <- lapply(parts, \(k) {
     part <- text$parts[[k]]
     rows <- text_results(part)
+    if (length(row) == 4) {
+      return(integer(0))
+    }
     if (length(row) == 3) {
       rows <- text_match(row[2], list(part$heading_names, part$heading), rows)
     }
@@ -882,7 +1058,20 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
   part <- rep(parts, lengths(found))
   i <- unlist(found)
   if (length(i) == 0) {
+    in_random <- vapply(text$parts, \(part) {
+      length(text_match(name, part$random[c("parameters", "names", "labels", "heading_names", "heading")], seq_along(part$random$labels))) > 0
+    }, logical(1))
+    if (length(row) == 1 && any(in_random)) {
+      cli::cli_abort(c(
+        "{.val {name}} is a random effect, which needs the name of its model.",
+        i = "Give the model first (e.g., {.code row = c(\"{text$headings[which(in_random)[1]]}\", \"{name}\")})."
+      ), call = call)
+    }
     choices <- results[results$part %in% parts, ]
+    random <- unlist(lapply(parts, \(k) {
+      labels <- text$parts[[k]]$random$labels
+      if (!is.null(labels)) paste0(text$headings[k], ": ", labels)
+    }))
     # The tables of models without fit statistics have no changes to report
     no_fit <- !models && is.null(text$heading_names) && length(row) == 1 && name %in% text$headings
     cli::cli_abort(c(
@@ -891,7 +1080,7 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
       } else {
         "The table has no result named {.val {name}}."
       },
-      i = "Choose one of {.val {describe(choices$part, choices$i)}}."
+      i = "Choose one of {.val {c(describe(choices$part, choices$i), random)}}."
     ), call = call)
   }
   if (length(i) > 1) {

@@ -1804,6 +1804,7 @@ apa_parameters.merMod <- function(
       symbols_in_labels = !effect_headings
     )
     kinds <- attr(random_rows, "kinds")
+    text$random <- attr(random_rows, "text")
     random_abbreviations <- random_effect_abbreviations(random_scale, kinds)
     d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_formats@accuracy)
     d_b <- mixed_effect_sections(
@@ -1958,8 +1959,13 @@ apa_parameters.glmmTMB <- function(
       rows$Component <- component
       rows$.kinds <- paste(kinds, collapse = " ")
       rows
-    }) |>
-      dplyr::bind_rows()
+    })
+    text$random <- random_parts_text(
+      purrr::map(d_r, \(rows) attr(rows, "text")),
+      component = purrr::map_chr(d_r, \(rows) rows$Component[1]),
+      headings = component_headings
+    )
+    d_r <- dplyr::bind_rows(d_r)
     random_abbreviations <- random_effect_abbreviations(
       random_scale,
       unlist(strsplit(unique(d_r$.kinds), " ", fixed = TRUE))
@@ -2107,6 +2113,7 @@ apa_parameters.lme <- function(
       symbols_in_labels = !effect_headings
     )
     kinds <- attr(random_rows, "kinds")
+    text$random <- attr(random_rows, "text")
     random_abbreviations <- random_effect_abbreviations(random_scale, kinds)
     # Residual correlations and variance functions are random-effect
     # parameters, too
@@ -4650,6 +4657,18 @@ random_effect_rows <- function(d_r, formatter, accuracy, scale = "sd", symbols_i
     rows <- dplyr::bind_rows(c(pieces, list(residual_rows)))
   }
   attr(rows, "kinds") <- c(if (any(!is_cor)) "spread", if (any(is_cor)) "association")
+  names_in_model <- purrr::map_chr(strsplit(inner, "~", fixed = TRUE), \(x) {
+    paste(ifelse(x == "Intercept", "(Intercept)", x), collapse = "~")
+  })
+  attr(rows, "text") <- random_effects_text(
+    coef_chr,
+    is_cor = is_cor,
+    symbols = symbols,
+    cluster = ifelse(is_residual, NA, cluster),
+    group = group,
+    term = term_text,
+    name = ifelse(is_residual, "Residual", names_in_model)
+  )
   rows
 }
 
@@ -5204,7 +5223,7 @@ has_fixed_dispersion <- function(fit) {
 #' Uses the list's names, and "Model 1", "Model 2", ... for unnamed elements.
 #' @keywords internal
 #' @noRd
-model_names <- function(models) {
+model_names <- function(models, call = rlang::caller_env()) {
   default <- paste("Model", seq_along(models))
   labels <- names(models)
   if (is.null(labels)) {
@@ -5212,6 +5231,18 @@ model_names <- function(models) {
   }
   unnamed <- is.na(labels) | labels == ""
   labels[unnamed] <- default[unnamed]
+  repeated <- unique(labels[duplicated(labels)])
+  if (length(repeated) > 0) {
+    # Rows are matched to their models by name
+    cli::cli_abort(
+      c(
+        "Each model in a list needs its own name.",
+        x = "{.val {repeated}} {?names/name} more than one model.",
+        i = if (any(unnamed)) "Models without a name are named by their position (e.g., {.val {default[unnamed][1]}})."
+      ),
+      call = call
+    )
+  }
   labels
 }
 

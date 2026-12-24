@@ -137,3 +137,21 @@ test_that("comparisons of rms models have the fit statistics of their refits", {
   expect_equal(lrms, glms, ignore_attr = TRUE)
   expect_identical(apa_text(orms, "Model 2"), apa_text(clms, "Model 2"))
 })
+
+test_that("covariance matrices of rms models have the names and signs of the refit", {
+  skip_on_cran()
+  d <- transform(mtcars, cyl = factor(cyl), gear = factor(gear, ordered = TRUE))
+  shown <- \(tbl) as.numeric(trimws(gsub("[\u2007\u00a0]", " ", tbl[["*SE*"]])))
+  fit <- rms::ols(mpg ~ cyl * hp + wt, data = d, x = TRUE, y = TRUE)
+  robust <- vcov(rms::robcov(fit))
+  expect_equal(shown(apa_parameters(fit, vcov = robust)), unname(round(sqrt(diag(robust)), 2)))
+
+  ordinal <- rms::orm(gear ~ hp, data = d, x = TRUE, y = TRUE)
+  every <- as.matrix(vcov(ordinal, intercepts = "all")) * 4
+  # (Slopes come before thresholds in the table)
+  expect_equal(shown(apa_parameters(ordinal, vcov = every)), unname(round(sqrt(diag(every)), 2))[c(3, 1, 2)])
+  converted <- rms_refit_vcov(ordinal, rms_refit(ordinal), every)
+  expect_equal(converted[1, 3], -every[1, 3])
+  expect_equal(converted[1, 2], every[1, 2])
+  expect_error(apa_parameters(ordinal, vcov = every[-1, -1]), "does not match the coefficients")
+})

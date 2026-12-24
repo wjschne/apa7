@@ -1327,3 +1327,13 @@ test_that("errors of the models in a list name the user's call and the model", {
   expect_no_match(conditionMessage(err), "In index")
   expect_match(rlang::call_name(err$call), "^apa_parameters")
 })
+
+test_that("models in a list need different names", {
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- lm(mpg ~ wt + hp, data = mtcars)
+  expect_error(apa_parameters(list(A = m1, A = m2)), "needs its own name")
+  expect_error(apa_performance(list(A = m1, A = m2)), "needs its own name")
+  expect_error(suppressMessages(apa_performance_comparison(A = m1, A = m2)), "needs its own name")
+  # A model without a name is named by its position
+  expect_error(apa_parameters(list("Model 2" = m1, m2)), "named by their position")
+})

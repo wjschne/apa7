@@ -160,6 +160,17 @@ tbl_mixed <- apa_parameters(fit_mixed)
 
 > Reaction times slowed with each day of sleep deprivation, `r apa_text(tbl_mixed, "Days")`.
 
+Random effects have no tests, so their text is a standard deviation or a correlation. They are named by the cluster and the term, because the term alone is the fixed effect. For a correlation, copy its label from the table, or join the original names of the terms with `~`:
+
+| Code | Text |
+|:-----|:-----|
+| `apa_text(tbl_mixed, c("Subject", "(Intercept)"))` | `r apa_text(tbl_mixed, c("Subject", "(Intercept)"))` |
+| `apa_text(tbl_mixed, c("Subject", "Days"))` | `r apa_text(tbl_mixed, c("Subject", "Days"))` |
+| `apa_text(tbl_mixed, c("Subject", "(Intercept)~Days"))` | `r apa_text(tbl_mixed, c("Subject", "(Intercept)~Days"))` |
+| `apa_text(tbl_mixed, "Residual")` | `r apa_text(tbl_mixed, "Residual")` |
+
+> The effect of sleep deprivation varied across people, `r apa_text(tbl_mixed, c("Subject", "Days"))`.
+
 The text of `apa_performance` is the marginal *R*^2^ (fixed effects) and the conditional *R*^2^ (fixed and random effects):
 
 > The model explained most of the variance in reaction times, `r apa_text(apa_performance(fit_mixed))`.
@@ -307,4 +318,4 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 | `apa_text(tbl_tests, c("cor", "mpg"))` | `r apa_text(tbl_tests, c("cor", "mpg"))` |
 | `apa_text(tbl_tests, "hp")` | `r apa_text(tbl_tests, "hp")` |
 
-`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, `apa_slopes`, and `apa_agreement`, and of Firth logistic regressions (logistf) and models weighted with WeightIt. Random effects are not available, because they have no tests. Tables of other models (e.g., Bayesian and structural equation models) are not supported and give an error.
+`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, `apa_slopes`, and `apa_agreement`, and of Firth logistic regressions (logistf) and models weighted with WeightIt. Tables of other models (e.g., Bayesian and structural equation models) are not supported and give an error.

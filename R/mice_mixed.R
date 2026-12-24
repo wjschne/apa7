@@ -374,6 +374,7 @@ mice_mixed_table <- function(
       symbols_in_labels = !effect_headings
     )
     kinds <- attr(random_rows, "kinds")
+    text$random <- attr(random_rows, "text")
     random_abbreviations <- random_effect_abbreviations(random_scale, kinds)
     d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_formats@accuracy)
     d_b <- mixed_effect_sections(

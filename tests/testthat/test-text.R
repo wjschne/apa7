@@ -460,8 +460,8 @@ test_that("apa_text() reports the fixed effects of lme4 models", {
   expect_identical(apa_text(tbl, "Days awake"), apa_text(tbl, "Days"))
   # The same with and without the rows of random effects
   expect_identical(apa_text(apa_parameters(fit, random = FALSE), "Days"), apa_text(tbl, "Days"))
-  # Random effects are not results
-  expect_error(apa_text(tbl, "Residual"), "no result named")
+  # A table without random effects has none to report
+  expect_error(apa_text(apa_parameters(fit, random = FALSE), "Residual"), "no result named")
 
   # Different df for each coefficient, as in the table's column
   fit_1 <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
@@ -1171,7 +1171,7 @@ test_that("apa_text() reports ordinal and Cox models with random effects", {
   z <- summary(fits[[2]])$coefficients["tempwarm", "z value"]
   expect_equal(said(tbl, "tempwarm", "z"), paste0("*z* = ", two(z)))
   expect_match(said(tbl, "1|2"), "^\\*B\\* = .*\\]$")
-  expect_error(apa_text(tbl, "Judge"), "no result named")
+  expect_match(said(tbl, "Judge"), "^\\*SD\\* = ")
   chi2 <- 2 * (as.numeric(logLik(fits[[2]])) - as.numeric(logLik(fits[[1]])))
   expect_equal(said(apa_parameters(fits), "Model 2", "Chi2"), paste0("*&chi;*^2^(1) = ", two(chi2)))
   expect_match(said(apa_performance(fits[[2]])), "marginal~ = [.0-9]+, .*conditional~ = [.0-9]+$")
@@ -1252,4 +1252,82 @@ test_that("apa_text() reports first-stage regressions", {
   expect_equal(said(tbl, "disp", "t"), paste0("*t*(29) = ", two(t)))
   expect_equal(said(tbl, c("wt", "disp"), "t"), paste0("*t*(29) = ", two(t)))
   expect_equal(said(tbl, c("Wt", "disp"), "t"), paste0("*t*(29) = ", two(t)))
+})
+
+test_that("apa_text() reports random effects by cluster and term", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("pbkrtest")
+  fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
+  tbl <- apa_parameters(fit, labels = c(Days = "Days awake"))
+  v <- as.data.frame(lme4::VarCorr(fit))
+  sd <- function(x) sprintf("*SD* = %.2f", x)
+  expect_identical(said(tbl, c("Subject", "(Intercept)")), sd(v$sdcor[1]))
+  expect_identical(said(tbl, c("Subject", "Constant")), sd(v$sdcor[1]))
+  expect_identical(said(tbl, c("Subject", "Days")), sd(v$sdcor[2]))
+  expect_identical(said(tbl, c("Subject", "Days awake")), sd(v$sdcor[2]))
+  expect_identical(said(tbl, "Residual"), sd(v$sdcor[4]))
+  r <- sub("0", "", sprintf("*r* = %.2f", v$sdcor[3]))
+  expect_identical(said(tbl, c("Subject", "(Intercept)~Days")), r)
+  expect_identical(said(tbl, c("Subject", "r (Constant, Days awake)")), r)
+  # A term by itself is its fixed effect
+  expect_match(said(tbl, "Days"), "^\\*B\\*")
+
+  # On the variance scale, without headings
+  variance <- apa_parameters(fit, random_scale = "variance", effect_headings = FALSE)
+  expect_identical(said(variance, c("Subject", "Days")), sprintf("*Var* = %.2f", v$vcov[2]))
+  expect_identical(said(variance, c("Subject", "(Intercept)~Days")), sprintf("*Cov* = %.2f", v$vcov[3]))
+  expect_identical(said(variance, "Residual *Var*"), said(variance, "Residual"))
+
+  expect_error(apa_text(tbl, "Subject"), "names 3 random effects")
+  expect_error(apa_text(tbl, c("Subject", "hp")), "no random effect of")
+  expect_error(apa_text(tbl, c("School", "Days")), "no cluster")
+  expect_error(apa_text(tbl, c("Subject", "Days"), "p"), "no statistic named")
+  expect_error(apa_text(tbl, "hp"), "Subject: Constant")
+
+  # In a list of models. A cluster with one random effect does not need a term
+  fit_1 <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  models <- suppressMessages(apa_parameters(list(fit_1, fit)))
+  expect_identical(said(models, c("Model 1", "Subject")), said(apa_parameters(fit_1), "Subject"))
+  expect_identical(said(models, c("Model 2", "Subject", "Days")), sd(v$sdcor[2]))
+  expect_identical(said(models, c("Model 2", "Residual")), sd(v$sdcor[4]))
+  expect_error(apa_text(models, "Residual"), "name of its model")
+  expect_error(apa_text(models, c("Model 2", "Subject")), "Model 2.*Subject.*Intercept")
+  expect_error(apa_text(models, c("Model 2", "a", "b", "c")), "no result named")
+})
+
+test_that("apa_text() reports the random effects of other mixed models", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  # Nested clusters
+  nested <- nlme::lme(pixel ~ day, random = ~ 1 | Dog / Side, data = nlme::Pixel)
+  sds <- as.numeric(nlme::VarCorr(nested)[c(2, 4), "StdDev"])
+  expect_identical(said(apa_parameters(nested), "Dog"), sprintf("*SD* = %.2f", sds[1]))
+  expect_identical(said(apa_parameters(nested), "Side"), sprintf("*SD* = %.2f", sds[2]))
+
+  skip_if_not_installed("ordinal")
+  wine <- ordinal::clmm(rating ~ temp + (1 | judge), data = ordinal::wine)
+  expect_identical(said(apa_parameters(wine), "judge"), sprintf("*SD* = %.2f", wine$ST[[1]][1]))
+
+  skip_if_not_installed("coxme")
+  cox <- coxme::coxme(survival::Surv(time, status) ~ age + (1 | inst), data = survival::lung)
+  expect_identical(
+    said(apa_parameters(cox), "inst"),
+    sprintf("*SD* = %.2f", sqrt(unlist(coxme::VarCorr(cox))[[1]]))
+  )
+
+  # The parts of a glmmTMB model can have the same cluster
+  skip_if_not_installed("glmmTMB")
+  data("Salamanders", package = "glmmTMB", envir = environment())
+  parts <- suppressWarnings(glmmTMB::glmmTMB(
+    count ~ mined + (1 | site),
+    ziformula = ~ mined + (1 | site), family = poisson, data = Salamanders
+  ))
+  tbl <- apa_parameters(parts)
+  sd_of <- \(part) sprintf("*SD* = %.2f", attr(glmmTMB::VarCorr(parts)[[part]]$site, "stddev"))
+  expect_identical(said(tbl, c("conditional", "site", "(Intercept)")), sd_of("cond"))
+  expect_identical(said(tbl, c("Zero-inflation model", "Site", "Constant")), sd_of("zi"))
+  expect_identical(said(tbl, c("zero_inflated", "site")), sd_of("zi"))
+  expect_error(apa_text(tbl, "site"), "part of the model")
+  expect_match(said(tbl, c("conditional", "minedno")), "^\\*B\\*")
 })

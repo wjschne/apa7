@@ -152,8 +152,7 @@ kinds in one list (e.g., a Cox model and a parametric survival model) is not
 available.
 
 For mixed models (and \code{gls()} models), the results are the fixed effects, with the degrees of
-freedom of the table (e.g., Kenward-Roger). Random effects have no tests and
-are not available. When a \code{glmmTMB} model has several parts, a variable in
+freedom of the table (e.g., Kenward-Roger). When a \code{glmmTMB} model has several parts, a variable in
 more than one is named after its part, as in the table or in glmmTMB (e.g.,
 \code{c("Zero-inflation model", "mined")} or \code{c("zero_inflated", "minedno")}), and
 in a list of models, after the model and the part. The fit of a mixed model
@@ -161,6 +160,18 @@ is its marginal and conditional \emph{R}^2^ (\code{"R2_marginal"} and
 \code{"R2_conditional"}), without a test. In lists of mixed models, the change in
 fit has a likelihood ratio test, and the changes in \emph{R}^2^ if the table shows
 them.
+
+Random effects have no tests, so their text is the value in the table: a
+standard deviation (\code{"SD"}) or a correlation (\code{"r"}), or, with
+\code{random_scale = "variance"}, a variance (\code{"Var"}) or a covariance (\code{"Cov"}).
+They are named by their cluster and term (e.g., \code{c("Subject", "Days")},
+\code{c("Subject", "(Intercept)")}, or, for a correlation,
+\code{c("Subject", "(Intercept)~Days")}), because the name of a term alone is its
+fixed effect. The cluster alone is enough if it has one random effect, and
+\code{"Residual"} is the residual. The part of a \code{glmmTMB} model, if needed, comes
+before the cluster, and the name of a model in a list comes first (e.g.,
+\code{c("Model 2", "Subject", "Days")}). The residual correlations and variance
+functions of \code{nlme::lme()} models are not available.
 
 In an \code{\link[=apa_htest]{apa_htest()}} table of several kinds of tests, a variable with more
 than one test is named after its test, either as in the \code{test} argument
@@ -214,6 +225,16 @@ nnet::multinom(gear ~ wt, data = mtcars, trace = FALSE) |>
 mgcv::gam(mpg ~ s(wt) + hp, data = mtcars) |>
   apa_parameters() |>
   apa_text("s(wt)")
+
+# A random effect, named by its cluster and term
+\donttest{
+if (requireNamespace("lme4", quietly = TRUE) &&
+    requireNamespace("pbkrtest", quietly = TRUE)) {
+  lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy) |>
+    apa_parameters() |>
+    apa_text(c("Subject", "Days"))
+}
+}
 
 # The correlation of two variables
 apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>
