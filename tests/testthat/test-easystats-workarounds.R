@@ -192,6 +192,14 @@ test_that("performance still leaves random effects out of R2 when their variance
   expect_equal(as.numeric(r2$R2_marginal), .58, tolerance = .01)
 })
 
+test_that("effectsize's intervals of omega squared still come from a reduced F", {
+  skip_on_cran()
+  # Workarounds: f_es_ci() and unbiased_es_ci() (R/anova.R)
+  for (f in list(effectsize::F_to_omega2, effectsize::F_to_epsilon2)) {
+    expect_equal(f(.5, 1, 76, alternative = "two.sided")$CI_high, 0)
+  }
+})
+
 test_that("performance's Tjur R2 still ignores weights", {
   skip_on_cran()
   # Workaround: correct_criteria() (R/list_rows.R)

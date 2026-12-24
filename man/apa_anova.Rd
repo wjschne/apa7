@@ -235,7 +235,7 @@ apa_anova(
 
 \item{type}{type of sums of squares for \code{aov} and \code{lm} models: \code{1} (sequential, default, as in \code{\link[stats:anova]{stats::anova()}}), \code{2}, or \code{3}. Types 2 and 3 are computed with \code{car::Anova()}. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., \code{contr.sum}) and covariates are centered. For linear mixed models, the type of hypothesis tests: \code{3} (default, as in lmerTest), \code{2}, or \code{1}. For survey-weighted models, \code{2} (default) or \code{3}. Ignored for ANOVA tables and \code{afex} models, which already have a type.}
 
-\item{ci}{confidence level for the effect size interval, shown if \code{anova_parameters} includes \code{"CI"}. Intervals are two-sided, so a 90\% interval excludes 0 when the \emph{F} test is significant at \eqn{\alpha}{alpha} = .05, and its lower bound is 0 otherwise. Intervals are not shown for generalized \eqn{\eta^2}{eta^2}, because those computed by \code{effectsize} can exclude the point estimate. Nor are they shown for non-partial effect sizes (\code{partial = FALSE}) in designs with more than one effect or with repeated measures, because \code{effectsize} counts the other effects (or the differences between subjects) as error, which makes the intervals too wide.}
+\item{ci}{confidence level for the effect size interval, shown if \code{anova_parameters} includes \code{"CI"}. Intervals are two-sided, so a 90\% interval excludes 0 when the \emph{F} test is significant at \eqn{\alpha}{alpha} = .05, and its lower bound is 0 otherwise. Intervals of \eqn{\omega^2}{omega^2} and \eqn{\epsilon^2}{epsilon^2} are computed from the observed \emph{F} (Steiger, 2004). Intervals are not shown for generalized \eqn{\eta^2}{eta^2}, because those computed by \code{effectsize} can exclude the point estimate. Nor are they shown for non-partial effect sizes (\code{partial = FALSE}) in designs with more than one effect or with repeated measures, because \code{effectsize} counts the other effects (or the differences between subjects) as error, which makes the intervals too wide. Nor are they shown for \eqn{\omega^2}{omega^2} in designs with repeated measures, because its denominator includes the differences between subjects, which \emph{F} does not reflect.}
 
 \item{residual_label}{label for residual (error) rows}
 
@@ -413,6 +413,11 @@ statistics: Measures of effect size for some common research designs.
 Satterthwaite, F. E. (1946). An approximate distribution of estimates
 of variance components. \emph{Biometrics Bulletin, 2}(6), 110--114.
 \doi{10.2307/3002019}
+
+Steiger, J. H. (2004). Beyond the \emph{F} test: Effect size confidence
+intervals and tests of close fit in the analysis of variance and contrast
+analysis. \emph{Psychological Methods, 9}(2), 164--182.
+\doi{10.1037/1082-989X.9.2.164}
 
 Pillai, K. C. S. (1955). Some new test criteria in multivariate analysis.
 \emph{The Annals of Mathematical Statistics, 26}(1), 117--121.

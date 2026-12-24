@@ -338,9 +338,8 @@ apa_manova_table <- function(
       tibble::as_tibble()
     es_col <- intersect(colnames(d_es), anova_es_columns)[1]
     d[[es_col]] <- d_es[[es_col]]
-    if (show_ci && all(c("CI_low", "CI_high") %in% colnames(d_es))) {
-      d$CI_low <- d_es$CI_low
-      d$CI_high <- d_es$CI_high
+    if (show_ci) {
+      d[c("CI_low", "CI_high")] <- f_es_ci(effect_size, d$F, d$df, d$df_error, ci)
       d$CI <- ci
     }
   }

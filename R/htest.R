@@ -1397,6 +1397,9 @@ htest_oneway_es <- function(f, df, df_error, effect_size, ci) {
     epsilon_squared = effectsize::F_to_epsilon2
   )
   es <- htest_es(es_fun, f, df, df_error, ci = ci)
+  if (effect_size != "eta_squared") {
+    es[c("CI_low", "CI_high")] <- f_es_ci(sub("_squared", "", effect_size), f, df, df_error, ci)
+  }
   # In a one-way design, the partial effect size is the effect size
   colnames(es)[1] <- switch(
     effect_size,

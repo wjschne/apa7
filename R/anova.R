@@ -10,7 +10,7 @@
 #' @param partial if `TRUE` (default), partial effect sizes (e.g., \eqn{\eta^2_p}{eta^2_p}) are displayed. For one-way designs, partial and non-partial effect sizes are the same.
 #' @param generalized if `TRUE`, generalized \eqn{\eta^2}{eta^2} (\eqn{\eta^2_G}{eta^2_G}) is displayed instead, which is comparable across between- and within-subjects designs. Only for `effect_size = "eta"`.
 #' @param type type of sums of squares for `aov` and `lm` models: `1` (sequential, default, as in [stats::anova()]), `2`, or `3`. Types 2 and 3 are computed with `car::Anova()`. Type 3 tests are interpretable only when factors have sum-to-zero contrasts (e.g., `contr.sum`) and covariates are centered. For linear mixed models, the type of hypothesis tests: `3` (default, as in lmerTest), `2`, or `1`. For survey-weighted models, `2` (default) or `3`. Ignored for ANOVA tables and `afex` models, which already have a type.
-#' @param ci confidence level for the effect size interval, shown if `anova_parameters` includes `"CI"`. Intervals are two-sided, so a 90% interval excludes 0 when the *F* test is significant at \eqn{\alpha}{alpha} = .05, and its lower bound is 0 otherwise. Intervals are not shown for generalized \eqn{\eta^2}{eta^2}, because those computed by `effectsize` can exclude the point estimate. Nor are they shown for non-partial effect sizes (`partial = FALSE`) in designs with more than one effect or with repeated measures, because `effectsize` counts the other effects (or the differences between subjects) as error, which makes the intervals too wide.
+#' @param ci confidence level for the effect size interval, shown if `anova_parameters` includes `"CI"`. Intervals are two-sided, so a 90% interval excludes 0 when the *F* test is significant at \eqn{\alpha}{alpha} = .05, and its lower bound is 0 otherwise. Intervals of \eqn{\omega^2}{omega^2} and \eqn{\epsilon^2}{epsilon^2} are computed from the observed *F* (Steiger, 2004). Intervals are not shown for generalized \eqn{\eta^2}{eta^2}, because those computed by `effectsize` can exclude the point estimate. Nor are they shown for non-partial effect sizes (`partial = FALSE`) in designs with more than one effect or with repeated measures, because `effectsize` counts the other effects (or the differences between subjects) as error, which makes the intervals too wide. Nor are they shown for \eqn{\omega^2}{omega^2} in designs with repeated measures, because its denominator includes the differences between subjects, which *F* does not reflect.
 #' @param residual_label label for residual (error) rows
 #' @param starred columns to star with significant *p*-values (e.g., `"F"`)
 #' @param bolded columns to bold, if significant
@@ -61,6 +61,11 @@
 #' Satterthwaite, F. E. (1946). An approximate distribution of estimates
 #' of variance components. *Biometrics Bulletin, 2*(6), 110--114.
 #' \doi{10.2307/3002019}
+#'
+#' Steiger, J. H. (2004). Beyond the *F* test: Effect size confidence
+#' intervals and tests of close fit in the analysis of variance and contrast
+#' analysis. *Psychological Methods, 9*(2), 164--182.
+#' \doi{10.1037/1082-989X.9.2.164}
 #' @return `apa7_tbl` (tibble)
 #' @export
 #'
@@ -398,11 +403,28 @@ apa_anova.afex_aov <- function(
     d <- dplyr::left_join(d, d_es, by = dplyr::join_by(Parameter))
   }
 
+  repeated <- length(attr(fit, "within")) > 0
+  if (show_ci && effect_size != "eta") {
+    if (effect_size == "omega" && isTRUE(partial)) {
+      anova_parameters <- drop_repeated_omega_ci(anova_parameters, repeated)
+    }
+    eta <- effectsize::eta_squared(fit, partial = TRUE, ci = ci, alternative = "two.sided", verbose = FALSE)
+    rows <- match(d$Parameter, eta$Parameter)
+    d[c("CI_low", "CI_high")] <- unbiased_es_ci(
+      effect_size,
+      eta$CI_low[rows],
+      eta$CI_high[rows],
+      d$df,
+      d[["df_error"]] %||% d$df[d$Parameter == "Residuals"],
+      n = if (!repeated) sum(d$df[d$Parameter != "(Intercept)"]) + 1
+    )
+  }
+
   if (show_ci && !isTRUE(partial)) {
     anova_parameters <- drop_nonpartial_ci(
       anova_parameters,
       d$Parameter,
-      repeated = length(attr(fit, "within")) > 0
+      repeated = repeated
     )
   }
 
@@ -901,9 +923,8 @@ apa_anova_mixed <- function(
       tibble::as_tibble()
     es_col <- intersect(colnames(d_es), anova_es_columns)[1]
     d[[es_col]] <- d_es[[es_col]]
-    if (show_ci && all(c("CI_low", "CI_high") %in% colnames(d_es))) {
-      d$CI_low <- d_es$CI_low
-      d$CI_high <- d_es$CI_high
+    if (show_ci) {
+      d[c("CI_low", "CI_high")] <- f_es_ci(effect_size, d$F, d$df, d$df_error, ci)
       d$CI <- ci
     }
   }
@@ -1217,6 +1238,8 @@ apa_anova_table <- function(
   # Effect size and its confidence interval
   if (show_ci && !isTRUE(partial)) {
     anova_parameters <- drop_nonpartial_ci(anova_parameters, d$Parameter, repeated = has_strata, call = call)
+  } else if (show_ci && identical(effect_size, "omega")) {
+    anova_parameters <- drop_repeated_omega_ci(anova_parameters, has_strata, call = call)
   }
   es_col <- intersect(colnames(d), anova_es_columns)[1]
   if (is.na(es_col)) {
@@ -1229,6 +1252,20 @@ apa_anova_table <- function(
       d$CI_low <- d[[ci_low]]
       d$CI_high <- d[[ci_high]]
       d$CI <- ci
+      if (effect_size != "eta") {
+        # The error term of each effect is that of its stratum or outcome
+        groups <- do.call(paste, c(list(rep("", nrow(d))), d[intersect(c("Group", "Response"), colnames(d))]))
+        errors <- which(d$Parameter == "Residuals")
+        n <- stats::ave(ifelse(d$Parameter == "(Intercept)", 0, d$df), groups, FUN = sum) + 1
+        d[c("CI_low", "CI_high")] <- f_es_ci(
+          effect_size,
+          d$F,
+          d$df,
+          d$df[errors[match(groups, groups[errors])]],
+          ci,
+          n = n
+        )
+      }
     } else {
       anova_parameters <- setdiff(anova_parameters, "CI")
     }
@@ -1349,6 +1386,73 @@ drop_generalized_ci <- function(anova_parameters, generalized, call = rlang::cal
     cli::cli_warn(c(
       "Confidence intervals are not shown for generalized eta squared, because those computed by effectsize can exclude the point estimate.",
       i = "Use {.code generalized = FALSE} for intervals of partial eta squared."
+    ), call = call)
+    anova_parameters <- setdiff(anova_parameters, "CI")
+  }
+  anova_parameters
+}
+
+#' Interval of omega squared or epsilon squared from that of partial eta
+#' squared
+#'
+#' The limits of the noncentrality parameter come from the observed *F*, and
+#' are then converted to the metric of the effect size (Steiger, 2004).
+#' effectsize (1.0.3) instead uses the *F*
+#' that corresponds to omega or epsilon squared, whose bias correction makes
+#' it smaller than the observed *F*. Those intervals are too low (e.g., \[0, 0\]
+#' for every *F* below 1), and cover small effects too rarely.
+#'
+#' Both estimates replace the noncentrality parameter with *df*(*F* - 1), so
+#' the interval contains the estimate.
+#' @param low,high limits of partial eta squared
+#' @param df,df_error degrees of freedom of the effect and its error
+#' @param n sample size. By default, that of a design with one effect
+#' @returns tibble with `CI_low` and `CI_high`
+#' @keywords internal
+#' @noRd
+unbiased_es_ci <- function(effect_size, low, high, df, df_error, n = NULL) {
+  total <- if (effect_size == "omega") n %||% (df + df_error + 1) else df + df_error
+  convert <- function(eta) {
+    ncp <- df_error * eta / (1 - eta)
+    ncp / (ncp + total)
+  }
+  tibble::tibble(CI_low = convert(low), CI_high = convert(high))
+}
+
+#' Interval of a partial effect size from *F* and its degrees of freedom
+#' @param effect_size `"eta"`, `"omega"`, or `"epsilon"`
+#' @param f *F*, missing for rows without a test
+#' @inheritParams unbiased_es_ci
+#' @returns tibble with `CI_low` and `CI_high`
+#' @keywords internal
+#' @noRd
+f_es_ci <- function(effect_size, f, df, df_error, ci, n = NULL) {
+  tests <- !is.na(f)
+  eta <- effectsize::F_to_eta2(
+    f[tests],
+    df[tests],
+    df_error[tests],
+    ci = ci,
+    alternative = "two.sided"
+  )
+  limits <- tibble::tibble(CI_low = rep(NA_real_, length(f)), CI_high = NA_real_)
+  limits[tests, ] <- if (effect_size == "eta") {
+    tibble::tibble(CI_low = eta$CI_low, CI_high = eta$CI_high)
+  } else {
+    unbiased_es_ci(effect_size, eta$CI_low, eta$CI_high, df[tests], df_error[tests], n[tests])
+  }
+  limits
+}
+
+#' The denominator of omega squared in repeated-measures designs includes the
+#' differences between subjects, so *F* does not give its interval
+#' @keywords internal
+#' @noRd
+drop_repeated_omega_ci <- function(anova_parameters, repeated, call = rlang::caller_env()) {
+  if (repeated && "CI" %in% anova_parameters) {
+    cli::cli_warn(c(
+      "Confidence intervals are not shown for omega squared in repeated-measures designs, because those computed by effectsize are inaccurate.",
+      i = "Use {.code effect_size = \"eta\"} or {.code effect_size = \"epsilon\"} for effect sizes with intervals."
     ), call = call)
     anova_parameters <- setdiff(anova_parameters, "CI")
   }

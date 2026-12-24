@@ -234,8 +234,8 @@ By default, `apa_anova` displays partial eta squared (*&eta;*^2^~p~), the most c
 | `effect_size = "eta"` (default) | partial *&eta;*^2^ (*&eta;*^2^~p~) |
 | `effect_size = "eta", partial = FALSE` | *&eta;*^2^ |
 | `effect_size = "eta", generalized = TRUE` | generalized *&eta;*^2^ (*&eta;*^2^~G~) |
-| `effect_size = "omega"` | *&omega;*^2^~p~ |
-| `effect_size = "omega", partial = FALSE` | partial *&omega;*^2^ (*&omega;*^2^~p~) |
+| `effect_size = "omega"` | partial *&omega;*^2^ (*&omega;*^2^~p~) |
+| `effect_size = "omega", partial = FALSE` | *&omega;*^2^ |
 | `effect_size = "epsilon"` | partial *&epsilon;*^2^ (*&epsilon;*^2^~p~) |
 | `effect_size = NULL` | no effect size |
 
@@ -267,7 +267,7 @@ apa_anova(
 
 Intervals are two-sided. Because *F* tests are one-sided, a 90% interval is a natural companion to an *F* test with *&alpha;* = .05: the interval excludes 0 if and only if the *F* test is significant [@steigerTestEffectSize2004]. Its lower bound is 0 when the test is not significant. Set `ci = 0.95` for 95% intervals.
 
-Intervals are not shown for generalized *&eta;*^2^, because the intervals computed by effectsize for it can exclude the point estimate. If you request them, `apa_anova` gives a warning and leaves them out.
+Intervals are not shown for generalized *&eta;*^2^, because the intervals computed by effectsize for it can exclude the point estimate. If you request them, `apa_anova` gives a warning and leaves them out. The same is true of *&omega;*^2^ in repeated-measures designs, whose denominator includes the differences between subjects. Use partial *&eta;*^2^ or *&epsilon;*^2^ instead.
 
 # Unbalanced Designs and Types of Sums of Squares
 
