@@ -297,13 +297,17 @@ apa_anova(
   confidence level for the effect size interval, shown if
   `anova_parameters` includes `"CI"`. Intervals are two-sided, so a 90%
   interval excludes 0 when the *F* test is significant at \\\alpha\\ =
-  .05, and its lower bound is 0 otherwise. Intervals are not shown for
-  generalized \\\eta^2\\, because those computed by `effectsize` can
-  exclude the point estimate. Nor are they shown for non-partial effect
-  sizes (`partial = FALSE`) in designs with more than one effect or with
-  repeated measures, because `effectsize` counts the other effects (or
-  the differences between subjects) as error, which makes the intervals
-  too wide.
+  .05, and its lower bound is 0 otherwise. Intervals of \\\omega^2\\ and
+  \\\epsilon^2\\ are computed from the observed *F* (Steiger, 2004).
+  Intervals are not shown for generalized \\\eta^2\\, because those
+  computed by `effectsize` can exclude the point estimate. Nor are they
+  shown for non-partial effect sizes (`partial = FALSE`) in designs with
+  more than one effect or with repeated measures, because `effectsize`
+  counts the other effects (or the differences between subjects) as
+  error, which makes the intervals too wide. Nor are they shown for
+  \\\omega^2\\ in designs with repeated measures, because its
+  denominator includes the differences between subjects, which *F* does
+  not reflect.
 
 - residual_label:
 
@@ -498,6 +502,11 @@ Satterthwaite, F. E. (1946). An approximate distribution of estimates of
 variance components. *Biometrics Bulletin, 2*(6), 110–114.
 [doi:10.2307/3002019](https://doi.org/10.2307/3002019)
 
+Steiger, J. H. (2004). Beyond the *F* test: Effect size confidence
+intervals and tests of close fit in the analysis of variance and
+contrast analysis. *Psychological Methods, 9*(2), 164–182.
+[doi:10.1037/1082-989X.9.2.164](https://doi.org/10.1037/1082-989X.9.2.164)
+
 Pillai, K. C. S. (1955). Some new test criteria in multivariate
 analysis. *The Annals of Mathematical Statistics, 26*(1), 117–121.
 [doi:10.1214/aoms/1177728599](https://doi.org/10.1214/aoms/1177728599)
@@ -539,9 +548,9 @@ apa_anova(
 #> # A tibble: 4 × 8
 #>   Source   `*SS*` `*df*` `*MS*` `*F*`   `*p*`   `*&omega;*^2^~p~` `90% CI`    
 #>   <chr>    <chr>  <chr>  <chr>  <chr>   <chr>   <chr>             <chr>       
-#> 1 Cyl      824.78  2     412.39 "44.85" "<.001" ".73"             "[.56, .82]"
-#> 2 Am        36.77  1      36.77 " 4.00" " .06 " ".09"             "[.00, .29]"
-#> 3 Cyl × Am  25.44  2      12.72 " 1.38" " .27 " ".02"             "[.00, .13]"
+#> 1 Cyl      824.78  2     412.39 "44.85" "<.001" ".73"             "[.58, .82]"
+#> 2 Am        36.77  1      36.77 " 4.00" " .06 " ".09"             "[.00, .30]"
+#> 3 Cyl × Am  25.44  2      12.72 " 1.38" " .27 " ".02"             "[.00, .23]"
 #> 4 Error    239.06 26       9.19 ""      ""      ""                ""          
 
 # Type 2 sums of squares (requires the car package)

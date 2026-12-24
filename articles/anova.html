@@ -645,13 +645,13 @@
 </tr>
 <tr class="even">
 <td><code>effect_size = "omega"</code></td>
-<td>
-<em>ω</em><sup>2</sup><sub>p</sub>
-</td>
+<td>partial <em>ω</em><sup>2</sup> (<em>ω</em><sup>2</sup><sub>p</sub>)</td>
 </tr>
 <tr class="odd">
 <td><code>effect_size = "omega", partial = FALSE</code></td>
-<td>partial <em>ω</em><sup>2</sup> (<em>ω</em><sup>2</sup><sub>p</sub>)</td>
+<td>
+<em>ω</em><sup>2</sup>
+</td>
 </tr>
 <tr class="even">
 <td><code>effect_size = "epsilon"</code></td>
@@ -812,7 +812,7 @@
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
 <p>Intervals are two-sided. Because <em>F</em> tests are one-sided, a 90% interval is a natural companion to an <em>F</em> test with <em>α</em> = .05: the interval excludes 0 if and only if the <em>F</em> test is significant <span class="citation" data-cites="steigerTestEffectSize2004">(<a href="#ref-steigerTestEffectSize2004" role="doc-biblioref">Steiger, 2004</a>)</span>. Its lower bound is 0 when the test is not significant. Set <code>ci = 0.95</code> for 95% intervals.</p>
 </div>
-<p>Intervals are not shown for generalized <em>η</em><sup>2</sup>, because the intervals computed by effectsize for it can exclude the point estimate. If you request them, <code>apa_anova</code> gives a warning and leaves them out.</p>
+<p>Intervals are not shown for generalized <em>η</em><sup>2</sup>, because the intervals computed by effectsize for it can exclude the point estimate. If you request them, <code>apa_anova</code> gives a warning and leaves them out. The same is true of <em>ω</em><sup>2</sup> in repeated-measures designs, whose denominator includes the differences between subjects. Use partial <em>η</em><sup>2</sup> or <em>ε</em><sup>2</sup> instead.</p>
 </section></section><section class="section level2"><h2 id="unbalanced-designs-and-types-of-sums-of-squares">Unbalanced Designs and Types of Sums of Squares<a class="anchor" aria-label="anchor" href="#unbalanced-designs-and-types-of-sums-of-squares"></a>
 </h2>
 <p>When cell sizes are unequal, the effects in a factorial design are correlated, and the sums of squares depend on how the variance they share is divided. In the <code>Moore</code> data set from the carData package, participants were paired with a partner of high or low status, and the number of times they conformed to their partner’s judgments was recorded. Participants’ authoritarianism was classified as low, medium, or high. The cell sizes are unequal:</p>
@@ -2751,7 +2751,7 @@
 <div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="va">fit_adler</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<div id="tbl-flextable" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
+<div id="tbl-flextable" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-flextable-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 29</p>
 </div>

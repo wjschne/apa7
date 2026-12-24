@@ -22,6 +22,21 @@
   were left out in these cases, are now shown. Coefficients and tests
   were not affected.
 
+- Confidence intervals of *ω*² and *ε*² (`effect_size = "omega"` or
+  `"epsilon"`) are computed from the observed *F* (Steiger, 2004) in
+  [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
+  tables with a `"CI"` column and in one-way tests of
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
+  which show them by default. **Replace any such intervals from earlier
+  versions.** They came from effectsize, which computes them from a
+  smaller *F*, so they were too low: whenever *F* was below 1 they were
+  \[.00, .00\], and they could include 0 when *F* was significant. In
+  simulated samples of 80 cases, 95% intervals contained a true effect
+  of .05 only 83% of the time. In repeated-measures designs, *ω*² no
+  longer has an interval, because its denominator includes the
+  differences between subjects, which *F* does not reflect. The effect
+  sizes themselves, and the intervals of *η*², have not changed.
+
 - `vcov = ~cluster` (e.g., `apa_parameters(fit, vcov = ~school)`) gives
   cluster-robust standard errors for
   [`lm()`](https://rdrr.io/r/stats/lm.html),

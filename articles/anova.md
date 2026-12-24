@@ -310,8 +310,8 @@ arguments:
 | `effect_size = "eta"` (default)           | partial *η*² (*η*²_(p))     |
 | `effect_size = "eta", partial = FALSE`    | *η*²                        |
 | `effect_size = "eta", generalized = TRUE` | generalized *η*² (*η*²_(G)) |
-| `effect_size = "omega"`                   | *ω*²_(p)                    |
-| `effect_size = "omega", partial = FALSE`  | partial *ω*² (*ω*²_(p))     |
+| `effect_size = "omega"`                   | partial *ω*² (*ω*²_(p))     |
+| `effect_size = "omega", partial = FALSE`  | *ω*²                        |
 | `effect_size = "epsilon"`                 | partial *ε*² (*ε*²_(p))     |
 | `effect_size = NULL`                      | no effect size              |
 
@@ -376,7 +376,9 @@ test is not significant. Set `ci = 0.95` for 95% intervals.
 
 Intervals are not shown for generalized *η*², because the intervals
 computed by effectsize for it can exclude the point estimate. If you
-request them, `apa_anova` gives a warning and leaves them out.
+request them, `apa_anova` gives a warning and leaves them out. The same
+is true of *ω*² in repeated-measures designs, whose denominator includes
+the differences between subjects. Use partial *η*² or *ε*² instead.
 
 ## Unbalanced Designs and Types of Sums of Squares
 
