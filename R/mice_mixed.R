@@ -442,32 +442,19 @@ mice_mixed_sentences <- function(fit, estimates, random_kinds = NULL, random_sca
 #' Marginal and conditional *R*^2^ and *ICC*, averaged across the imputed data
 #' sets
 #'
-#' A statistic that cannot be computed in every data set (e.g., because a
-#' random-effect variance is 0) is missing.
+#' A statistic that cannot be computed in every data set is missing.
 #' @param warn warn about statistics that are missing
 #' @keywords internal
 #' @noRd
 mice_mixed_performance <- function(fit, warn = FALSE, call = rlang::caller_env()) {
   metrics <- c("R2_marginal", "R2_conditional", "ICC")
-  each <- purrr::map(fit$analyses, \(m) {
-    # (Not model_performance(), which prints a message for singular fits even
-    # when it is not verbose)
-    d <- suppressMessages(suppressWarnings(list(
-      r2 = as.list(performance::r2(m, verbose = FALSE)),
-      icc = as.list(performance::icc(m, verbose = FALSE))
-    )))
-    purrr::map_dbl(
-      list(d$r2$R2_marginal, d$r2$R2_conditional, d$icc$ICC_adjusted),
-      \(x) as.numeric(x %||% NA_real_)[1]
-    )
-  })
+  each <- purrr::map(fit$analyses, \(m) unlist(mixed_r2(m)[metrics]))
   values <- matrix(unlist(each), nrow = length(metrics))
   if (warn && anyNA(values)) {
     incomplete <- rowSums(is.na(values)) > 0
     cli::cli_warn(
       c(
-        "The {.val {metrics[incomplete]}} of {max(rowSums(is.na(values)))} of the {length(fit$analyses)} imputed data sets could not be computed, so {?it is/they are} left out.",
-        i = "This happens when a random-effect variance is 0 (see {.help lme4::isSingular})."
+        "The {.val {metrics[incomplete]}} of {max(rowSums(is.na(values)))} of the {length(fit$analyses)} imputed data sets could not be computed, so {?it is/they are} left out."
       ),
       class = "apa7_mixed_performance",
       call = call
@@ -493,8 +480,7 @@ warn_mixed_performance <- function(cp, metrics, models, call = rlang::caller_env
   if (any(incomplete)) {
     cli::cli_warn(
       c(
-        "Fit statistics that could not be computed in every imputed data set are left out for {.val {model_names(models)[incomplete]}}.",
-        i = "This happens when a random-effect variance is 0 (see {.help lme4::isSingular})."
+        "Fit statistics that could not be computed in every imputed data set are left out for {.val {model_names(models)[incomplete]}}."
       ),
       class = "apa7_mixed_performance",
       call = call

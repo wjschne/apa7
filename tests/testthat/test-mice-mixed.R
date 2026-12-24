@@ -239,7 +239,7 @@ test_that("text, labels, and notes of one pooled mixed model", {
   expect_match(starred[["*B*"]][3], "*", fixed = TRUE)
 })
 
-test_that("singular fits give warnings, and fit that cannot be averaged is empty", {
+test_that("singular fits give warnings, and their fit is averaged with the others", {
   skip_if_no_mixed()
   set.seed(3)
   d <- data.frame(g = rep(1:10, each = 8), x = rnorm(80))
@@ -250,6 +250,17 @@ test_that("singular fits give warnings, and fit that cannot be averaged is empty
   singular <- sum(sapply(fit$analyses, lme4::isSingular))
   expect_gt(singular, 0)
   expect_warning(apa_parameters(fit), paste0("Singular.*: ", singular), class = "apa7_mixed_analyses")
+  expect_no_warning(tbl <- apa_performance(fit))
+  d <- mice_mixed_performance(fit)
+  # The ICC of the singular fits, whose only random effect has no variance, is 0
+  icc <- sapply(fit$analyses, \(m) {
+    v <- as.numeric(lme4::VarCorr(m)$g)
+    v / (v + stats::sigma(m)^2)
+  })
+  expect_equal(d$ICC, mean(icc))
+  expect_no_match(unlist(tbl), "NA|NaN")
+
+  local_mocked_bindings(mixed_r2 = \(fit) list(R2_marginal = .1, R2_conditional = NA_real_, ICC = NA_real_))
   expect_warning(tbl <- apa_performance(fit), "could not be computed", class = "apa7_mixed_performance")
   expect_no_match(unlist(tbl), "NA|NaN")
 })

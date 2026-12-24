@@ -180,6 +180,18 @@ test_that("easystats still misreads factor levels with colons", {
   expect_error(parameters::standardise_parameters(fit, method = "basic"))
 })
 
+test_that("performance still leaves random effects out of R2 when their variances are small", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  # Workaround: correct_mixed_r2() (R/list_rows.R)
+  sleep <- transform(lme4::sleepstudy, Reaction = Reaction / 1000)
+  fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), sleep)
+  expect_false(lme4::isSingular(fit))
+  utils::capture.output(r2 <- suppressMessages(suppressWarnings(performance::r2(fit))))
+  expect_true(is.na(r2$R2_conditional))
+  expect_equal(as.numeric(r2$R2_marginal), .58, tolerance = .01)
+})
+
 test_that("performance's Tjur R2 still ignores weights", {
   skip_on_cran()
   # Workaround: correct_criteria() (R/list_rows.R)

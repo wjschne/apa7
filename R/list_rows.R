@@ -1286,6 +1286,69 @@ glm_change_tests <- function(models) {
   )
 }
 
+#' Marginal and conditional *R*^2^ and *ICC* of a mixed model
+#'
+#' insight (1.8.0) treats a model as singular when the determinant of the
+#' covariance matrix of its random effects is below a tolerance, and then
+#' performance (0.20.0) leaves all the random effects out of the marginal
+#' *R*^2^, which is too large, and has no conditional *R*^2^ or *ICC*. This
+#' happens if one of several variances is 0 or a correlation is 1 or -1, and
+#' for models that are not singular if the outcome has small units (e.g.,
+#' seconds instead of milliseconds). No determinant is below a negative
+#' tolerance. (With a tolerance of 0, those that rounding makes negative
+#' are.)
+#' @returns list with `R2_marginal`, `R2_conditional`, and `ICC`, which are
+#'   missing if they cannot be computed
+#' @keywords internal
+#' @noRd
+mixed_r2 <- function(fit) {
+  compute <- function(f) {
+    tryCatch(
+      quiet_output(suppressMessages(suppressWarnings(
+        as.list(f(fit, tolerance = -1, verbose = FALSE))
+      ))),
+      error = function(e) NULL
+    )
+  }
+  value <- \(x) if (is.numeric(x) && length(x) == 1) as.numeric(x) else NA_real_
+  r2 <- compute(performance::r2)
+  icc <- compute(performance::icc)
+  list(
+    R2_marginal = value(r2$R2_marginal),
+    R2_conditional = value(r2$R2_conditional),
+    ICC = value(icc$ICC_adjusted)
+  )
+}
+
+#' Replace the *R*^2^ and *ICC* of mixed models that performance computed
+#' without their random effects (see `mixed_r2()`)
+#'
+#' Those have no conditional *R*^2^. The others are not computed again,
+#' because that can be slow (it refits the null model of `glmer()` models).
+#' @param d data frame with one row per model
+#' @keywords internal
+#' @noRd
+correct_mixed_r2 <- function(d, models) {
+  for (i in which(purrr::map_lgl(models, \(m) is_mixed_model(m) || inherits(m, "clmm")))) {
+    if ("R2_conditional" %in% colnames(d) && !is.na(d$R2_conditional[i])) {
+      next
+    }
+    values <- mixed_r2(models[[i]])
+    # (e.g., glmmTMB models without random effects)
+    if (is.na(values$R2_conditional)) {
+      next
+    }
+    for (column in names(values)) {
+      if (!column %in% colnames(d)) {
+        d[[column]] <- NA_real_
+      }
+      d[[column]] <- as.numeric(d[[column]])
+      d[[column]][i] <- values[[column]]
+    }
+  }
+  d
+}
+
 #' Information criteria as stats computes them
 #'
 #' Replaces the AIC, AICc, and BIC of performance for some models (and the
@@ -1308,6 +1371,7 @@ glm_change_tests <- function(models) {
 #' @keywords internal
 #' @noRd
 correct_criteria <- function(d, models, fits = NULL) {
+  d <- correct_mixed_r2(d, models)
   as_stats <- purrr::map_lgl(models, \(m) {
     class(m)[1] %in% c("glm", "gam") || inherits(m, "gls") ||
       (inherits(m, "coxph") && !inherits(m, "svycoxph"))

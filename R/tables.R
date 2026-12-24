@@ -3360,7 +3360,8 @@ apa_performance_comparison <- function(
       cp <- dplyr::bind_cols(cp, bayes_elpd_differences(models))
     }
   } else {
-    cp <- muffle_backtick_warning(performance::performance(models[[1]], metrics = "all"))
+    cp <- quiet_output(muffle_backtick_warning(performance::performance(models[[1]], metrics = "all"))) |>
+      correct_mixed_r2(models)
   }
 
   # Survival models: the concordance index of each model

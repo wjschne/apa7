@@ -316,23 +316,7 @@ rlmer_converged <- function(fit) {
 #' @keywords internal
 #' @noRd
 rlmer_performance <- function(fit) {
-  # With the default tolerance, a random effect whose variance is near 0
-  # removes all the random effects from the marginal R2
-  r2 <- tryCatch(
-    quiet_output(quiet_robustlmm(performance::r2_nakagawa(fit, tolerance = 0, verbose = FALSE))),
-    error = function(e) NULL
-  )
-  icc <- tryCatch(
-    quiet_output(quiet_robustlmm(performance::icc(fit, tolerance = 0, verbose = FALSE))),
-    error = function(e) NULL
-  )
-  value <- \(x) if (is.numeric(x) && length(x) == 1) as.numeric(x) else NA_real_
-  tibble::tibble(
-    R2_marginal = value(r2$R2_marginal),
-    R2_conditional = value(r2$R2_conditional),
-    ICC = value(icc$ICC_adjusted),
-    Sigma = stats::sigma(fit)
-  )
+  tibble::as_tibble(c(mixed_r2(fit), Sigma = stats::sigma(fit)))
 }
 
 # Robust Wald tests of lists of models ----

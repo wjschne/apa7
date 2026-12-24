@@ -163,10 +163,19 @@ apa_performance.clmm <- function(
     metrics <- c("R2_marginal", "R2_conditional", "AIC", "BIC")
   }
   # performance says that it cannot compute scoring rules for ordinal models
-  d <- suppressMessages(muffle_backtick_warning(
-    performance::model_performance(fit, metrics = c("AIC", "BIC", "R2"))
-  )) |>
-    tibble::as_tibble()
+  d <- quiet_output(suppressMessages(muffle_backtick_warning(
+    withCallingHandlers(
+      performance::model_performance(fit, metrics = c("AIC", "BIC", "R2")),
+      # (correct_mixed_r2() computes them)
+      warning = \(w) {
+        if (grepl("Some variance components equal zero", conditionMessage(w), fixed = TRUE)) {
+          invokeRestart("muffleWarning")
+        }
+      }
+    )
+  ))) |>
+    tibble::as_tibble() |>
+    correct_mixed_r2(list(fit))
   format_performance(d, metrics, column_formats) |>
     add_fit_text(fit, d, column_formats)
 }
