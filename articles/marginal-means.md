@@ -150,7 +150,7 @@ apa_contrasts(fit,
   apa_flextable(note = TRUE)
 ```
 
-| Authoritarianism | Mdiff | SE | 95% CI | d | 95% CI for d | t(39) | p |
+| Authoritarianism | Difference | SE | 95% CI | d | 95% CI for d | t(39) | p |
 |----|----|----|----|----|----|----|----|
 | Medium − Low | −2.39 | 1.83 | \[−6.10, 1.32\] | −0.52 | \[−1.34, 0.30\] | −1.30 | .60 |
 | High − Low | −0.91 | 1.73 | \[−4.40, 2.58\] | −0.20 | \[−0.96, 0.56\] | −0.53 | .83 |
@@ -180,7 +180,7 @@ apa_contrasts(fit,
       Please rename your variables (e.g., `Partner.Status` instead of `Partner
       Status`) and fit the model again.
 
-| Authoritarianism | Mdiff | SE | 95% CI | d | 95% CI for d | t(39) | p |
+| Authoritarianism | Difference | SE | 95% CI | d | 95% CI for d | t(39) | p |
 |----|----|----|----|----|----|----|----|
 | Partner Status: Low |  |  |  |  |  |  |  |
 |  Medium − Low | −1.65 | 2.71 | \[ −7.13,  3.83\] | −0.36 | \[−1.56, 0.84\] | −0.61 | .64 |
@@ -226,6 +226,45 @@ apa_contrasts(fit_mixed, contrast = condition, sd = 12.5)
 models, whose differences (e.g., in probabilities) are already on an
 interpretable scale.
 
+### Equivalence tests
+
+The levels of authoritarianism did not differ significantly, but does
+that mean that they are about the same? An equivalence test asks whether
+each difference is smaller than one that would matter ([Lakens,
+2017](#ref-lakensEquivalenceTestsPractical2017); [Schuirmann,
+1987](#ref-schuirmannComparisonTwoOnesided1987)). Suppose that, before
+seeing the data, we had decided that a difference of less than 3
+conforming judgments is too small to matter:
+
+``` r
+
+apa_contrasts(fit,
+              contrast = Authoritarianism,
+              equivalence = 3) |>
+  apa_flextable(note = TRUE)
+```
+
+| Authoritarianism | Difference | SE | 90% CI | t(39) | p | pequiv |
+|----|----|----|----|----|----|----|
+| Medium − Low | −2.39 | 1.83 | \[−5.48, 0.70\] | −1.30 | .20 | .37 |
+| High − Low | −0.91 | 1.73 | \[−3.82, 2.00\] | −0.53 | .60 | .12 |
+| High − Medium |  1.48 | 1.79 | \[−1.53, 4.49\] |  0.83 | .41 | .20 |
+| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). Estimates are averaged over the levels of Partner Status. p-values are not adjusted for multiple comparisons. pequiv is the larger p-value of two one-sided tests of whether each difference is between −3 and 3 ([Lakens,](#ref-lakensEquivalenceTestsPractical2017)[ ](#ref-lakensEquivalenceTestsPractical2017)[2017](#ref-lakensEquivalenceTestsPractical2017); [Schuirmann,](#ref-schuirmannComparisonTwoOnesided1987)[ ](#ref-schuirmannComparisonTwoOnesided1987)[1987](#ref-schuirmannComparisonTwoOnesided1987)), so a small value supports equivalence. N = 45. CI = confidence interval. |  |  |  |  |  |  |
+
+Table 6
+
+Equivalence Tests of Levels of Authoritarianism
+
+None of the values of *p*_(equiv) is less than .05, so with only 45
+participants, we cannot say that the levels are about the same. Each 90%
+confidence interval extends past a bound.
+
+Bounds in standard deviations
+(`equivalence = .5, equivalence_units = "sd"`) are bounds of Cohen’s
+*d*. For odds ratios, the bounds are ratios. The equivalence tests are
+not adjusted for multiple comparisons, even when the other *p*-values
+are.
+
 ### Contrasts from emmeans
 
 `apa_means` and `apa_contrasts` also take the output of the
@@ -240,7 +279,7 @@ emmeans::emmeans(fit, ~ Authoritarianism | `Partner Status`) |>
   apa_flextable(note = TRUE)
 ```
 
-| Authoritarianism | Mdiff | SE | 95% CI | t(39) | p |
+| Authoritarianism | Difference | SE | 95% CI | t(39) | p |
 |----|----|----|----|----|----|
 | Partner Status: Low |  |  |  |  |  |
 |  Low − Medium |  1.65 | 2.71 | \[ −4.95,  8.25\] |  0.61 | .82 |
@@ -252,7 +291,7 @@ emmeans::emmeans(fit, ~ Authoritarianism | `Partner Status`) |>
 |  Medium − High |  2.42 | 2.21 | \[ −2.98,  7.81\] |  1.09 | .53 |
 | Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). p-values and confidence intervals are adjusted for multiple comparisons with Tukey’s method ([Kramer,](#ref-kramerExtensionMultipleRange1956)[ ](#ref-kramerExtensionMultipleRange1956)[1956](#ref-kramerExtensionMultipleRange1956); [Tukey,](#ref-tukeyProblemMultipleComparisons1994)[ ](#ref-tukeyProblemMultipleComparisons1994)[1953/1994](#ref-tukeyProblemMultipleComparisons1994)), separately for each level of Partner Status. CI = confidence interval. |  |  |  |  |  |
 
-Table 6
+Table 7
 
 Pairwise Comparisons of Levels of Authoritarianism Within Each Partner
 Status, From emmeans
@@ -307,7 +346,7 @@ apa_parameters(fit_mod) |>
 | Negative Emotions × Age                      |  0.01 | 0.00 |  .51 |  4.48  | \<.001 |
 | Note. N = 815. β = standardized coefficient. |       |      |      |        |        |
 
-Table 7
+Table 8
 
 Regression of Support for Government Action on Negative Emotions, Age,
 and Their Interaction
@@ -325,7 +364,7 @@ apa_slopes(fit_mod, trend = `Negative Emotions`) |>
 | Negative Emotions | 0.50 | 0.03 | \[0.45, 0.55\] | 19.81 | \<.001 |
 | Note. The estimate is the average slope of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions). N = 815. CI = confidence interval. |  |  |  |  |  |
 
-Table 8
+Table 9
 
 Average Slope of Negative Emotions
 
@@ -347,7 +386,7 @@ apa_slopes(fit_mod,
 | 70 | 0.65 | 0.04 | \[0.57, 0.72\] | 16.41 | \<.001 |
 | Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). N = 815. CI = confidence interval. |  |  |  |  |  |
 
-Table 9
+Table 10
 
 Simple Slopes of Negative Emotions at Selected Ages
 
@@ -398,7 +437,7 @@ apa_slopes(fit_volunteer, trend = Extraversion, by = Neuroticism) |>
 | +1SD (16.37) | 0.01 | 0.00 | \[0.00, 0.02\] | 1.47 |  .14  |
 | Note. Values are simple slopes of Extraversion (the expected change in Volunteered for a one-unit increase in Extraversion) at each value of Neuroticism. Slopes are on the response scale (back-transformed from the logit scale). Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Extraversion (on the logit scale) is significant (p ≤ .05) when Neuroticism is from 0 to 15.59 (observed range: 0 to 24). N = 1,421. CI = confidence interval. |  |  |  |  |  |
 
-Table 10
+Table 11
 
 Simple Slopes of Extraversion on the Probability of Volunteering
 
@@ -432,7 +471,7 @@ apa_slopes(fit_mod, trend = `Negative Emotions`, by = Age) |>
 | +1SD (65.87) | 0.62 | 0.03 | \[0.55, 0.69\] | 17.85 | \<.001 |
 | Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). N = 815. CI = confidence interval. |  |  |  |  |  |
 
-Table 11
+Table 12
 
 Simple Slopes of Negative Emotions at the Mean Age and 1 *SD* Above and
 Below It
@@ -456,7 +495,7 @@ apa_slopes(fit_mod, trend = `Negative Emotions`,
 | Max (87) | 0.77 | 0.06 | \[0.64, 0.89\] | 12.25 | \<.001 |
 | Note. Values are simple slopes of Negative Emotions (the expected change in Support for a one-unit increase in Negative Emotions) at each value of Age. Johnson–Neyman intervals ([Johnson](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[&](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[Neyman,](#ref-johnsonTestsCertainLinear1936)[ ](#ref-johnsonTestsCertainLinear1936)[1936](#ref-johnsonTestsCertainLinear1936)): the slope of Negative Emotions is significant (p ≤ .05) across the observed range of Age (17 to 87). N = 815. CI = confidence interval; Q1 = first quartile (lower hinge); Q3 = third quartile (upper hinge). |  |  |  |  |  |
 
-Table 12
+Table 13
 
 Simple Slopes of Negative Emotions at the Five-Number Summary of Age
 
@@ -488,7 +527,7 @@ apa_contrasts(fit_protest, contrast = Protest, by = Sexism) |>
   apa_flextable(note = TRUE)
 ```
 
-| Protest | Mdiff | SE | 95% CI | d | 95% CI for d | t(123) | p |
+| Protest | Difference | SE | 95% CI | d | 95% CI for d | t(123) | p |
 |----|----|----|----|----|----|----|----|
 | Sexism: −1SD (4.33) |  |  |  |  |  |  |  |
 |  Individual − None | −0.22 | 0.32 | \[−0.86, 0.41\] | −0.22 | \[−0.87, 0.42\] | −0.69 |  .49  |
@@ -504,7 +543,7 @@ apa_contrasts(fit_protest, contrast = Protest, by = Sexism) |>
 |  Collective − Individual | −0.09 | 0.30 | \[−0.68, 0.50\] | −0.09 | \[−0.68, 0.50\] | −0.30 |  .76  |
 | Note. Values are differences between estimated marginal means of Liking (the first level minus the second). d = difference divided by the residual standard deviation of the model (1.00); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are not adjusted for multiple comparisons. N = 129. CI = confidence interval. |  |  |  |  |  |  |  |
 
-Table 13
+Table 14
 
 Differences in Liking Between Protest Conditions at Three Levels of
 Perceived Sexism
@@ -558,7 +597,7 @@ apa_means(fit_logistic, by = Treatment) |>
 | Family | .77 | \[.52, .91\] |
 | Note. Values are estimated probabilities of Weight Gain. Baseline is held at its mean (82.41). Estimates are on the response scale (back-transformed from the logit scale). N = 72. CI = confidence interval. |  |  |
 
-Table 14
+Table 15
 
 Estimated Probabilities of Gaining Weight by Treatment
 
@@ -568,14 +607,14 @@ apa_contrasts(fit_logistic, contrast = Treatment, p_adjust = "holm") |>
   apa_flextable(note = TRUE)
 ```
 
-| Treatment | Mdiff | SE | 95% CI | z | p |
+| Treatment | Difference | SE | 95% CI | z | p |
 |----|----|----|----|----|----|
 | Cognitive behavioral − Control | .21 | .13 | \[−.05, .47\] | 1.57 | .23 |
 | Family − Control | .36 | .14 | \[ .08, .64\] | 2.52 | .04 |
 | Family − Cognitive behavioral | .15 | .14 | \[−.12, .41\] | 1.09 | .28 |
 | Note. Values are differences between estimated probabilities of Weight Gain (the first level minus the second). Baseline is held at its mean (82.41). Differences are on the response scale (back-transformed from the logit scale). p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. N = 72. CI = confidence interval. |  |  |  |  |  |
 
-Table 15
+Table 16
 
 Differences in the Probability of Gaining Weight Between Treatments
 
@@ -591,14 +630,14 @@ apa_contrasts(fit_logistic,
   apa_flextable(note = TRUE)
 ```
 
-| Treatment | Mdiff | SE | 95% CI | z | p |
+| Treatment | Difference | SE | 95% CI | z | p |
 |----|----|----|----|----|----|
 | Cognitive behavioral − Control | 0.85 | 0.56 | \[−0.24, 1.95\] | 1.53 | .25 |
 | Family − Control | 1.56 | 0.71 | \[ 0.18, 2.95\] | 2.21 | .08 |
 | Family − Cognitive behavioral | 0.71 | 0.69 | \[−0.64, 2.07\] | 1.03 | .30 |
 | Note. Values are differences between estimated marginal means of Weight Gain (the first level minus the second). Baseline is held at its mean (82.41). Differences are on the logit scale. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. N = 72. CI = confidence interval. |  |  |  |  |  |
 
-Table 16
+Table 17
 
 Differences in the Log Odds of Gaining Weight Between Treatments
 
@@ -639,9 +678,19 @@ Kramer, C. Y. (1956). Extension of multiple range tests to group means
 with unequal numbers of replications. *Biometrics*, *12*(3), 307–310.
 <https://doi.org/10.2307/3001469>
 
+Lakens, D. (2017). Equivalence tests: A practical primer for *t* tests,
+correlations, and meta-analyses. *Social Psychological and Personality
+Science*, *8*(4), 355–362. <https://doi.org/10.1177/1948550617697177>
+
 Moore, J. C., & Krupat, E. (1971). Relationship between source status,
 authoritarianism, and conformity in a social influence setting.
 *Sociometry*, *34*(1), 122–134. <https://doi.org/10.2307/2786355>
+
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests
+procedure and the power approach for assessing the equivalence of
+average bioavailability. *Journal of Pharmacokinetics and
+Biopharmaceutics*, *15*(6), 657–680.
+<https://doi.org/10.1007/BF01068419>
 
 Tukey, J. W. (1994). The problem of multiple comparisons. In H. I. Braun
 (Ed.), *The collected works of John W. Tukey: Vol. VIII. Multiple

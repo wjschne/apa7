@@ -26,6 +26,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  equivalence = NULL,
   ...,
   labels = NULL
 )
@@ -670,6 +671,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  equivalence = NULL,
   ...,
   labels = NULL
 )
@@ -715,6 +717,7 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  equivalence = NULL,
   ...,
   labels = NULL
 )
@@ -1023,6 +1026,15 @@ apa_parameters(
   default to `FALSE`, because the link function of their analyses is not
   stored. If `TRUE`, exponentiated coefficients are always added. If
   `FALSE`, they are never added.
+
+- equivalence:
+
+  equivalence bounds of coefficients, named by the predictors: a single
+  number *x* for \\-x\\ and \\x\\, or two numbers for the lower and
+  upper bounds (e.g., `list(age = .5, group = c(-1, 3))`). When the
+  table shows exponentiated coefficients (e.g., odds ratios), the bounds
+  are ratios. `NULL` (default) means no equivalence tests. Not for lists
+  of models. See **Equivalence tests**.
 
 - random:
 
@@ -2123,7 +2135,52 @@ basic table without an apa7 note
 To ask for support of a model, open an issue at
 <https://github.com/wjschne/apa7/issues>.
 
+## Equivalence tests
+
+With `equivalence`, the table of an
+[`lm()`](https://rdrr.io/r/stats/lm.html),
+[`glm()`](https://rdrr.io/r/stats/glm.html),
+[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
+[`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), or
+[`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model adds a
+test of whether a coefficient is too small to matter: two one-sided
+tests (Schuirmann, 1987; Lakens, 2017) of whether it is above the lower
+bound and below the upper bound. The column *p*~equiv~ has the larger of
+their two *p*-values, so a small value supports equivalence. Choose the
+bounds before seeing the data.
+
+Coefficients can be in different units, so `equivalence` is a list named
+by the predictors (e.g., `list(age = .5, group = 2)`), and only the
+predictors that it names are tested. A name is a variable or term of the
+model's formula (which covers all levels of a factor), or one
+coefficient (e.g., `"groupB"`), whose bounds replace those of its term.
+Models with one predictor do not need the name.
+
+When the table shows exponentiated coefficients (e.g., odds ratios), the
+bounds are ratios: `1.25` means ratios between 1/1.25 = 0.80 and 1.25.
+The test is on the log scale. With `exponentiate = FALSE`, the bounds
+are on the scale of *B*.
+
+The table also gets a confidence interval of each coefficient, by
+default a 90% interval (change it with `ci`), which is inside the bounds
+exactly when *p*~equiv~ is less than .05. The tests use the standard
+errors and degrees of freedom of the table, including robust standard
+errors (`vcov`). For [`glm()`](https://rdrr.io/r/stats/glm.html) models,
+the intervals are Wald intervals, because the profile likelihood
+intervals that are shown otherwise can disagree with the test.
+
 ## References
+
+Lakens, D. (2017). Equivalence tests: A practical primer for *t* tests,
+correlations, and meta-analyses. *Social Psychological and Personality
+Science, 8*(4), 355–362.
+[doi:10.1177/1948550617697177](https://doi.org/10.1177/1948550617697177)
+
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests
+procedure and the power approach for assessing the equivalence of
+average bioavailability. *Journal of Pharmacokinetics and
+Biopharmaceutics, 15*(6), 657–680.
+[doi:10.1007/BF01068419](https://doi.org/10.1007/BF01068419)
 
 Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models
 using Stan. *Journal of Statistical Software, 80*(1).

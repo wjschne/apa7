@@ -157,7 +157,7 @@ apa_contrasts(fit_recall,
   apa_flextable(note = TRUE)
 ```
 
-| Presentation Format | Mdiff | SE | 95% CI | t(27) | p |
+| Presentation Format | Difference | SE | 95% CI | t(27) | p |
 |----|----|----|----|----|----|
 | First − Standard | 6.30 | 2.47 | \[ 1.23, 11.37\] | 2.55 |  .04 |
 | Mixed In − Standard | 6.30 | 2.47 | \[ 1.23, 11.37\] | 2.55 |  .04 |
@@ -547,7 +547,7 @@ apa_contrasts(fit_moore, contrast = `Partner Status`, by = Authoritarianism, eff
       Please rename your variables (e.g., `Partner.Status` instead of `Partner
       Status`) and fit the model again.
 
-| Partner Status | Mdiff | SE | 95% CI | t(39) | p |
+| Partner Status | Difference | SE | 95% CI | t(39) | p |
 |----|----|----|----|----|----|
 | Authoritarianism: Low |  |  |  |  |  |
 |  High − Low |  8.50 | 2.51 | \[ 3.43, 13.57\] |  3.39 | .002 |

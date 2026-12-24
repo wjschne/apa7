@@ -91,7 +91,7 @@ tbl_t
 ```
 ````
 
-| Film | Mdiff | SE | 95% CI | Cohen’s d | 95% CI for Cohen’s d | t | df | p |
+| Film | Difference | SE | 95% CI | Cohen’s d | 95% CI for Cohen’s d | t | df | p |
 |----|----|----|----|----|----|----|----|----|
 | Sad − Fear | −0.81 | 0.96 | \[−2.70,  1.08\] | −0.13 | \[−0.44,  0.18\] | −0.85 | 157.28 |  .50  |
 | Sad − Neutral | −1.49 | 0.96 | \[−3.37,  0.40\] | −0.24 | \[−0.54,  0.06\] | −1.56 | 165.41 |  .36  |
@@ -142,7 +142,7 @@ tbl_student <- apa_pairwise(d_films, `Positive Affect` ~ Film, var_equal = TRUE)
 tbl_student
 ```
 
-| Film | Mdiff | SE | 95% CI | Cohen’s d | 95% CI for Cohen’s d | t | df | p |
+| Film | Difference | SE | 95% CI | Cohen’s d | 95% CI for Cohen’s d | t | df | p |
 |----|----|----|----|----|----|----|----|----|
 | Sad − Fear | −0.81 | 0.95 | \[−2.70,  1.07\] | −0.13 | \[−0.44,  0.18\] | −0.85 | 159 |  .50  |
 | Sad − Neutral | −1.49 | 0.96 | \[−3.37,  0.40\] | −0.24 | \[−0.54,  0.06\] | −1.55 | 166 |  .37  |
@@ -278,7 +278,7 @@ tbl_both <- apa_pairwise(d_films, `Positive Affect` + `Negative Affect` ~ Film)
 tbl_both
 ```
 
-| Film | Mdiff | SE | 95% CI | Cohen’s d | 95% CI for Cohen’s d | t | df | p |
+| Film | Difference | SE | 95% CI | Cohen’s d | 95% CI for Cohen’s d | t | df | p |
 |----|----|----|----|----|----|----|----|----|
 | Positive Affect |  |  |  |  |  |  |  |  |
 |  Sad − Fear | −0.81 | 0.96 | \[−2.70,  1.08\] | −0.13 | \[−0.44,  0.18\] | −0.85 | 157.28 |  .50  |
@@ -356,7 +356,7 @@ tbl_paired
 ```
 ````
 
-| Phase | Mdiff | SE | 95% CI | dav | 95% CI for dav | t(15) | p |
+| Phase | Difference | SE | 95% CI | dav | 95% CI for dav | t(15) | p |
 |----|----|----|----|----|----|----|----|
 | Pretest − Posttest | −1.38 | 0.44 | \[−2.31, −0.44\] | −0.76 | \[−1.23, −0.29\] | −3.15 |  .01  |
 | Pretest − Follow-up | −2.00 | 0.41 | \[−2.87, −1.13\] | −1.12 | \[−1.57, −0.67\] | −4.90 | \<.001 |
@@ -448,7 +448,7 @@ tbl_yuen
 ```
 ````
 
-| Film | Mdiff | SE | 95% CI | dR | 95% CI for dR | t | df | p |
+| Film | Difference | SE | 95% CI | dR | 95% CI for dR | t | df | p |
 |----|----|----|----|----|----|----|----|----|
 | Sad − Fear | 3.61 | 0.83 | \[ 1.39, 5.83\] | 0.71 | \[ 0.35, 1.01\] |  4.34 | 96.41 | \<.001 |
 | Sad − Neutral | 6.47 | 0.72 | \[ 4.53, 8.41\] | 1.47 | \[ 1.00, 1.90\] |  8.97 | 81.75 | \<.001 |
@@ -506,7 +506,7 @@ tbl_yuen_paired <- apa_pairwise(d_obk, Score ~ Phase | id, test = "yuen")
 tbl_yuen_paired
 ```
 
-| Phase | Mdiff | SE | 95% CI | dR | 95% CI for dR | t(9) | p |
+| Phase | Difference | SE | 95% CI | dR | 95% CI for dR | t(9) | p |
 |----|----|----|----|----|----|----|----|
 | Pretest − Posttest | −1.60 | 0.53 | \[−3.14, −0.06\] | −0.81 | \[−3.01, −0.21\] | −3.04 | .01  |
 | Pretest − Follow-up | −2.10 | 0.54 | \[−3.68, −0.52\] | −1.04 | \[−2.18, −0.55\] | −3.90 | .007 |
@@ -573,7 +573,7 @@ tbl_holm <- apa_pairwise(d_films, `Positive Affect` ~ Film, p_adjust = "holm")
 tbl_holm
 ```
 
-| Film | Mdiff | SE | 95% CI | Cohen’s d | 95% CI for Cohen’s d | t | df | p |
+| Film | Difference | SE | 95% CI | Cohen’s d | 95% CI for Cohen’s d | t | df | p |
 |----|----|----|----|----|----|----|----|----|
 | Sad − Fear | −0.81 | 0.96 | \[−2.70,  1.08\] | −0.13 | \[−0.44,  0.18\] | −0.85 | 157.28 |  .80  |
 | Sad − Neutral | −1.49 | 0.96 | \[−3.37,  0.40\] | −0.24 | \[−0.54,  0.06\] | −1.56 | 165.41 |  .36  |

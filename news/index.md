@@ -491,6 +491,24 @@
   [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
   reports the test.
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  has the same argument for [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
+  [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), and
+  [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) models,
+  with bounds named by the predictors
+  (`equivalence = list(age = .5, group = 2)`). When the table shows odds
+  ratios or other ratios, the bounds are ratios (`list(age = 1.25)` for
+  0.80 to 1.25). Other models and lists of models give an error.
+
+- [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  has the same argument for contrasts of models and for the output of
+  modelbased, emmeans, and marginaleffects, with one set of bounds for
+  all contrasts, in the units of the differences, as ratios, or in
+  standard deviations (`equivalence_units = "sd"`). The equivalence
+  tests are not adjusted for multiple comparisons, and the note says so.
+
 ### Statistics in running text
 
 - The new function

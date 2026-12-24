@@ -83,6 +83,7 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  equivalence <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -727,6 +728,7 @@
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  equivalence <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -772,6 +774,7 @@
 <span>  random <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  effect_headings <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  random_scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sd"</span>, <span class="st">"variance"</span><span class="op">)</span>,</span>
+<span>  equivalence <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -996,6 +999,16 @@ replace them for the variables they name.</p></dd>
 
 <dt id="arg-exponentiate">exponentiate<a class="anchor" aria-label="anchor" href="#arg-exponentiate"></a></dt>
 <dd><p>if <code>NULL</code> (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (<code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/psm.html" class="external-link">rms::psm</a></code>), when the distribution models log time (time ratios). Cox models (<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code>) default to <code>TRUE</code> (hazard ratios), as do conditional logistic regressions (<code><a href="https://rdrr.io/pkg/survival/man/clogit.html" class="external-link">survival::clogit</a></code>, odds ratios), Firth logistic regressions (<code>logistf</code>), and the multinomial and Cox models of WeightIt. Pooled estimates from <code><a href="https://amices.org/mice/reference/pool.html" class="external-link">mice::pool()</a></code> (<code>mipo</code>) default to <code>FALSE</code>, because the link function of their analyses is not stored. If <code>TRUE</code>, exponentiated coefficients are always added. If <code>FALSE</code>, they are never added.</p></dd>
+
+
+<dt id="arg-equivalence">equivalence<a class="anchor" aria-label="anchor" href="#arg-equivalence"></a></dt>
+<dd><p>equivalence bounds of coefficients, named by the
+predictors: a single number <em>x</em> for \(-x\) and \(x\), or two numbers
+for the lower and upper bounds (e.g.,
+<code>list(age = .5, group = c(-1, 3))</code>). When the table shows exponentiated
+coefficients (e.g., odds ratios), the bounds are ratios. <code>NULL</code> (default)
+means no equivalence tests. Not for lists of models. See <strong>Equivalence
+tests</strong>.</p></dd>
 
 
 <dt id="arg-random">random<a class="anchor" aria-label="anchor" href="#arg-random"></a></dt>
@@ -1688,8 +1701,42 @@ without an apa7 note (<code>parameters::model_parameters(fit) |&gt; apa_format_c
 <a href="https://github.com/wjschne/apa7/issues" class="external-link">https://github.com/wjschne/apa7/issues</a>.</p>
     </div>
     <div class="section level2">
+    <h2 id="equivalence-tests">Equivalence tests<a class="anchor" aria-label="anchor" href="#equivalence-tests"></a></h2>
+
+
+<p>With <code>equivalence</code>, the table of an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>,
+<code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code>, or <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code> model adds a test of whether a
+coefficient is too small to matter: two one-sided tests (Schuirmann, 1987;
+Lakens, 2017) of whether it is above the lower bound and below the upper
+bound. The column <em>p</em>~equiv~ has the larger of their two <em>p</em>-values, so a
+small value supports equivalence. Choose the bounds before seeing the data.</p>
+<p>Coefficients can be in different units, so <code>equivalence</code> is a list named by
+the predictors (e.g., <code>list(age = .5, group = 2)</code>), and only the predictors
+that it names are tested. A name is a variable or term of the model's formula (which
+covers all levels of a factor), or one coefficient (e.g., <code>"groupB"</code>),
+whose bounds replace those of its term. Models with one predictor do not
+need the name.</p>
+<p>When the table shows exponentiated coefficients (e.g., odds ratios), the
+bounds are ratios: <code>1.25</code> means ratios between 1/1.25 = 0.80 and 1.25. The
+test is on the log scale. With <code>exponentiate = FALSE</code>, the bounds are on
+the scale of <em>B</em>.</p>
+<p>The table also gets a confidence interval of each coefficient, by default a
+90% interval (change it with <code>ci</code>), which is inside the bounds exactly when
+<em>p</em>~equiv~ is less than .05. The tests use the standard errors and degrees
+of freedom of the table, including robust standard errors (<code>vcov</code>). For
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> models, the intervals are Wald intervals, because the profile
+likelihood intervals that are shown otherwise can disagree with the test.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models
+    <p>Lakens, D. (2017). Equivalence tests: A practical primer for <em>t</em> tests,
+correlations, and meta-analyses. <em>Social Psychological and Personality
+Science, 8</em>(4), 355–362. <a href="https://doi.org/10.1177/1948550617697177" class="external-link">doi:10.1177/1948550617697177</a></p>
+<p>Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure
+and the power approach for assessing the equivalence of average
+bioavailability. <em>Journal of Pharmacokinetics and Biopharmaceutics, 15</em>(6),
+657–680. <a href="https://doi.org/10.1007/BF01068419" class="external-link">doi:10.1007/BF01068419</a></p>
+<p>Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models
 using Stan. <em>Journal of Statistical Software, 80</em>(1).
 <a href="https://doi.org/10.18637/jss.v080.i01" class="external-link">doi:10.18637/jss.v080.i01</a></p>
 <p>Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., &amp; Lüdecke, D. (2019).
@@ -1884,6 +1931,15 @@ observational studies</em> (R package).
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6              Cyl −1.51 0.41   −.45 −3.64   29  .001                      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7               Wt −3.19 0.76   −.52 −4.22   29 &lt;.001                      </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># Equivalence test: Is the coefficient of horsepower between -0.05 and 0.05?</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">hp</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>   <span class="fu">apa_parameters</span><span class="op">(</span>equivalence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hp <span class="op">=</span> <span class="fl">.05</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `*B*` `90% CI`       `*SE*` `&amp;beta;` `*t*(29)` `*p*` `*p*~equiv~`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant 37.23 [34.51, 39.94] 1.60   <span style="color: #949494;">""</span>       23.28     &lt;.001 <span style="color: #949494;">""</span>          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Wt       −3.88 [−4.95, −2.80] 0.63   <span style="color: #949494;">"</span>−.63<span style="color: #949494;">"</span>   −6.13     &lt;.001 <span style="color: #949494;">""</span>          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Hp       −0.03 [−0.05, −0.02] 0.01   <span style="color: #949494;">"</span>−.36<span style="color: #949494;">"</span>   −3.52      .001 <span style="color: #949494;">"</span>.03<span style="color: #949494;">"</span>       </span>
 <span class="r-in"><span><span class="co"># Logistic regression, with odds ratios</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">am</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">hp</span>, data <span class="op">=</span> <span class="va">mtcars</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>   <span class="fu">apa_parameters</span><span class="op">(</span><span class="op">)</span></span></span>

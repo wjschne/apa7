@@ -274,6 +274,72 @@ section](https://wjschne.github.io/apa7/articles/anova.html#multivariate-analysi
 of the ANOVA article for an example, with multivariate tests of each
 predictor.
 
+### Equivalence tests
+
+A nonsignificant coefficient is not evidence that the predictor has no
+effect, and a significant one can be too small to matter. An equivalence
+test asks whether a coefficient is within bounds that you consider
+negligible ([Lakens, 2017](#ref-lakensEquivalenceTestsPractical2017);
+[Schuirmann, 1987](#ref-schuirmannComparisonTwoOnesided1987)).
+Predictors have different units, so name the bounds by predictor.
+Suppose that, before seeing the data, we had decided that less than 0.1
+ACT points per year of age and less than 1 point between genders are too
+small to matter:
+
+``` r
+
+tbl_equivalence <- apa_parameters(
+  lm1,
+  equivalence = list(age = .1, gender = 1)
+)
+```
+
+```` markdown
+```{r}
+#| label: tbl-lm-equivalence
+#| apa7-width: landscape
+#| tbl-cap: "Regression of ACT Scores on Age and Gender With Equivalence Tests"
+#| apa-note: !expr 'apa_note(tbl_equivalence)'
+
+tbl_equivalence
+```
+````
+
+| Variable      | B     | 90% CI           | SE   | β    | t(684) | p      | pequiv |
+|---------------|-------|------------------|------|------|--------|--------|--------|
+| Constant      | 27.35 | \[26.38, 28.32\] | 0.59 |      | 46.55  | \<.001 |        |
+| Age           |  0.06 | \[ 0.02,  0.09\] | 0.02 |  .11 |  2.93  |  .003  | .01    |
+| Gender–Female | −0.40 | \[−1.03,  0.23\] | 0.38 | −.04 | −1.03  |  .30   | .06    |
+
+Table 7
+
+Regression of ACT Scores on Age and Gender With Equivalence Tests
+
+*Note*. *p*_(equiv) is the larger *p*-value of two one-sided tests of
+whether each coefficient is within its equivalence bounds ([Lakens,
+2017](#ref-lakensEquivalenceTestsPractical2017); [Schuirmann,
+1987](#ref-schuirmannComparisonTwoOnesided1987)), so a small value
+supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for
+Gender–Female. *N* = 687. CI = confidence interval; β = standardized
+coefficient.
+
+The coefficient of age is statistically significant, but *p*_(equiv)
+shows that it is also smaller than 0.1 points per year. The difference
+between genders is not significant, but it is not shown to be smaller
+than 1 point, either, because its 90% confidence interval extends past
+−1.
+
+For models whose tables show odds ratios or other ratios, the bounds are
+ratios (e.g., `equivalence = list(age = 1.25)` for odds ratios between
+0.80 and 1.25). Equivalence tests work with `lm`, `glm`,
+[`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
+[`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html), and
+[`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html) models. For *t*
+tests and correlations, see [Hypothesis
+Tests](https://wjschne.github.io/apa7/articles/htest.html#equivalence-tests),
+and for contrasts, see [Marginal
+Means](https://wjschne.github.io/apa7/articles/marginal-means.html#equivalence-tests).
+
 ## Binary Logistic Regression
 
 `apa_parameters` also accepts `glm` objects. The table reports
@@ -313,7 +379,7 @@ apa_parameters(glm1)
 | Neuroticism  |  0.01 | 0.01 | 1.01 |  0.56 |  .58   |
 | Sex–Male     | −0.24 | 0.11 | 0.79 | −2.12 |  .03   |
 
-Table 7
+Table 8
 
 Logistic Regression of Volunteering on Personality and Sex
 
@@ -335,7 +401,7 @@ apa_parameters(glm1, exponentiate = FALSE)
 | Neuroticism  |  0.01 | 0.01 |  0.56 |  .58   |
 | Sex–Male     | −0.24 | 0.11 | −2.12 |  .03   |
 
-Table 8
+Table 9
 
 Logistic Regression Coefficients on the Log-Odds Scale
 
@@ -358,7 +424,7 @@ apa_parameters(
 | Neuroticism  | 1.01 |  0.56 |  .58   |
 | Sex–Male     | 0.79 | −2.12 |  .03   |
 
-Table 9
+Table 10
 
 Logistic Regression With Selected Columns
 
@@ -376,7 +442,7 @@ apa_parameters(glm1, starred = "Coefficient", bolded = "p")
 | Neuroticism  |  0.01       | 0.01 | 1.01 |  0.56 |  .58   |
 | Sex–Male     | −0.24\*     | 0.11 | 0.79 | −2.12 |  .03   |
 
-Table 10
+Table 11
 
 Logistic Regression With Significance Stars and Bold *p*-Values
 
@@ -411,7 +477,7 @@ apa_parameters(list(glm0, glm1))
 |         | χ2(2)        |     5.42       |      |      |       |        |
 |         | AIC          | 1,914.06       |      |      |       |        |
 
-Table 11
+Table 12
 
 Two Logistic Regression Models of Volunteering
 
@@ -428,7 +494,7 @@ apa_performance_comparison(list(glm0, glm1))
 | Model 1 | .02    | .02     |      |     |     |
 | Model 2 | .02    | .00     | 5.42 | 2   | .07 |
 
-Table 12
+Table 13
 
 Comparison of Two Logistic Regression Models of Volunteering
 
@@ -463,7 +529,7 @@ apa_parameters(firth2, labels = uti_labels) |>
 | Diaphragm |  2.77 | 1.47 | 16.03 | \[1.84, 2.12×103\] | 7.23 | .007 |
 | Note. Estimates are from a logistic regression fit with Firth’s penalized likelihood ([Firth,](#ref-firthBiasReductionMaximum1993)[ ](#ref-firthBiasReductionMaximum1993)[1993](#ref-firthBiasReductionMaximum1993); [Heinze](#ref-heinzeSolutionProblemSeparation2002)[ ](#ref-heinzeSolutionProblemSeparation2002)[&](#ref-heinzeSolutionProblemSeparation2002)[ ](#ref-heinzeSolutionProblemSeparation2002)[Schemper,](#ref-heinzeSolutionProblemSeparation2002)[ ](#ref-heinzeSolutionProblemSeparation2002)[2002](#ref-heinzeSolutionProblemSeparation2002)). Tests of coefficients are penalized likelihood ratio tests with 1 degree of freedom, and confidence intervals are from the profile penalized likelihood; neither is based on the standard errors. N = 239. OR = odds ratio; CI = confidence interval. |  |  |  |  |  |  |
 
-Table 13
+Table 14
 
 Firth Logistic Regression of Urinary Tract Infection on Age and
 Contraceptive Use
@@ -497,7 +563,7 @@ apa_parameters(list(firth1, firth2), labels = uti_labels) |>
 |  | χ2(1) |  7.23\*\* |  |  |  |  |  |
 | Note. Estimates are from a logistic regression fit with Firth’s penalized likelihood ([Firth,](#ref-firthBiasReductionMaximum1993)[ ](#ref-firthBiasReductionMaximum1993)[1993](#ref-firthBiasReductionMaximum1993); [Heinze](#ref-heinzeSolutionProblemSeparation2002)[ ](#ref-heinzeSolutionProblemSeparation2002)[&](#ref-heinzeSolutionProblemSeparation2002)[ ](#ref-heinzeSolutionProblemSeparation2002)[Schemper,](#ref-heinzeSolutionProblemSeparation2002)[ ](#ref-heinzeSolutionProblemSeparation2002)[2002](#ref-heinzeSolutionProblemSeparation2002)). Tests of coefficients are penalized likelihood ratio tests with 1 degree of freedom, and confidence intervals are from the profile penalized likelihood; neither is based on the standard errors. N = 239. OR = odds ratio; CI = confidence interval; R2Tjur = Tjur’s coefficient of discrimination ([Tjur,](#ref-tjurCoefficientsDeterminationLogistic2009)[ ](#ref-tjurCoefficientsDeterminationLogistic2009)[2009](#ref-tjurCoefficientsDeterminationLogistic2009)); χ2 = penalized likelihood ratio test of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |
 
-Table 14
+Table 15
 
 Two Firth Logistic Regressions of Urinary Tract Infection
 
@@ -547,7 +613,7 @@ apa_parameters(multinom1) |>
 |  Knowledge | −0.23 | 0.07 |  0.79 |  −3.12 |  .002 |
 | Note. Coefficients compare each category of Vote with the reference category (Conservative). N = 1,525. OR = odds ratio (relative to the reference category). |  |  |  |  |  |
 
-Table 15
+Table 16
 
 Multinomial Logistic Regression of Vote on Euroscepticism and Political
 Knowledge
@@ -576,7 +642,7 @@ apa_performance_comparison(list(multinom0, multinom1))
 | Model 1 | .08        | .08         |       |     |        |
 | Model 2 | .10        | .02         | 75.16 | 2   | \<.001 |
 
-Table 16
+Table 17
 
 Comparison of Multinomial Models of Vote
 
@@ -609,7 +675,7 @@ apa_parameters(glm_pois)
 | Sex–Male     | 0.18 | 0.04 |  1.20 |  4.43 | \<.001 |
 | Learner–Slow | 0.12 | 0.04 |  1.12 |  2.84 |  .005  |
 
-Table 17
+Table 18
 
 Poisson Regression of School Absences on Sex and Learner Status
 
@@ -632,7 +698,7 @@ apa_parameters(glm_qpois)
 | Sex–Male     | 0.18 | 0.16 |  1.20 |  1.11  |  .27   |
 | Learner–Slow | 0.12 | 0.17 |  1.12 |  0.71  |  .48   |
 
-Table 18
+Table 19
 
 Quasi-Poisson Regression of School Absences on Sex and Learner Status
 
@@ -692,7 +758,7 @@ apa_parameters(zinb) |>
 |  Religiousness |  0.25 | 0.09 |  |  2.74 |  .006 |
 | Note. The count model is negative binomial with dispersion parameter θ = 1.34, and its coefficients are on the log scale. Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the count model). N = 601. IRR = incidence rate ratio. |  |  |  |  |  |
 
-Table 19
+Table 20
 
 Zero-Inflated Negative Binomial Regression of Extramarital Affairs
 
@@ -777,7 +843,7 @@ apa_parameters(fit_beta) |>
 |  IQ |  1.23 | 0.27 |  |  4.60 | \<.001 |
 | Note. Estimates are from a beta regression ([Ferrari](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[&](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[Cribari-Neto,](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[2004](#ref-ferrariBetaRegressionModelling2004); [Smithson](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[&](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[Verkuilen,](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[2006](#ref-smithsonBetterLemonSqueezer2006)) with a logit link for the mean. N = 44. Mean coefficients are log odds of the mean proportion. Higher precision (φ) means less variability around the mean. Precision coefficients are on the log scale. OR = odds ratio of the mean proportion. |  |  |  |  |  |
 
-Table 20
+Table 21
 
 Beta Regression of Reading Accuracy on Dyslexia and IQ
 
@@ -814,7 +880,7 @@ apa_performance_comparison(list(
 | Constant precision | .61      |  .61      |       |     |        |
 | Modeled precision  | .58      | −.03      | 29.10 | 2   | \<.001 |
 
-Table 21
+Table 22
 
 Comparison of Beta Regressions of Reading Accuracy With Constant and
 Modeled Precision
@@ -870,7 +936,7 @@ apa_parameters(fit_cox) |>
 | Prior Convictions |  0.10 | 0.03 | 1.10 |  3.56 | \<.001 |
 | Note. Estimates are from a Cox proportional hazards model ([Cox,](#ref-coxRegressionModelsLifetables1972)[ ](#ref-coxRegressionModelsLifetables1972)[1972](#ref-coxRegressionModelsLifetables1972)). N = 432, with 114 events. HR = hazard ratio. |  |  |  |  |  |
 
-Table 22
+Table 23
 
 Cox Regression of Time to Rearrest
 
@@ -897,7 +963,7 @@ apa_performance(fit_cox)
 |--------------|-----|----------|
 | .07          | .63 | 1,327.71 |
 
-Table 23
+Table 24
 
 Fit of the Cox Regression of Time to Rearrest
 
@@ -914,7 +980,7 @@ apa_performance_comparison(list(fit_cox0, fit_cox))
 | Model 1 | .01          | .01           |       |     |        |
 | Model 2 | .07          | .06           | 25.21 | 2   | \<.001 |
 
-Table 24
+Table 25
 
 Comparison of Cox Regressions of Time to Rearrest
 
@@ -949,7 +1015,7 @@ apa_parameters(fit_weibull) |>
 | Log(scale) | −0.34 | 0.09 |  | −3.77 | \<.001 |
 | Note. Estimates are from an accelerated failure time model ([Wei,](#ref-weiAcceleratedFailureTime1992)[ ](#ref-weiAcceleratedFailureTime1992)[1992](#ref-weiAcceleratedFailureTime1992)) with a Weibull distribution. Coefficients are changes in log survival time. The test of Log(scale) is a test of the exponential model (scale = 1). N = 432, with 114 events. TR = time ratio. |  |  |  |  |  |
 
-Table 25
+Table 26
 
 Weibull Accelerated Failure Time Model of Time to Rearrest
 
@@ -1009,7 +1075,7 @@ apa_parameters(fit_tobit) |>
 | Marriage Rating | −2.27 | 0.41 | −5.56 | \<.001 |
 | Note. Estimates are from a Tobit model ([Tobin,](#ref-tobinEstimationRelationshipsLimited1958)[ ](#ref-tobinEstimationRelationshipsLimited1958)[1958](#ref-tobinEstimationRelationshipsLimited1958)). Coefficients are effects on the latent, uncensored outcome. N = 601, of which 451 were left-censored at 0. |  |  |  |  |
 
-Table 26
+Table 27
 
 Tobit Model of the Number of Extramarital Affairs
 
@@ -1038,7 +1104,7 @@ apa_performance(fit_tobit) |>
 |--------------|------|----------|
 | .13          | 8.27 | 1,424.81 |
 
-Table 27
+Table 28
 
 Fit of the Tobit Model of Extramarital Affairs
 
@@ -1085,7 +1151,7 @@ apa_parameters(fit_gam) |>
 |  s(Recovery) |  |  |  | 1.00 | 1.27 |  .26  |
 | Note. Smoothing parameters were estimated by restricted maximum likelihood (REML). Smooth terms are tested with approximate F tests. N = 200. edf = effective degrees of freedom. |  |  |  |  |  |  |
 
-Table 28
+Table 29
 
 Generalized Additive Model of Performance IQ After a Coma
 
@@ -1115,7 +1181,7 @@ apa_performance(fit_gam)
 |-------|------------------------|----------|
 | .08   | 9.8                    | 1,612.78 |
 
-Table 29
+Table 30
 
 Fit of the Generalized Additive Model
 
@@ -1170,7 +1236,7 @@ apa_parameters(list(OLS = fit_ols, Robust = fit_robust), performance_parameters 
 | Measured Weight × Sex–Male |  −0.02 | 0.03 |  |  −0.59 | 179 |  .56  |
 | Note. Estimates are from a robust regression using MM-estimation with bisquare weights ([Yohai,](#ref-yohaiHighBreakdownpointHigh1987)[ ](#ref-yohaiHighBreakdownpointHigh1987)[1987](#ref-yohaiHighBreakdownpointHigh1987)). Standard errors are robust estimates. N = 183. Cases with weights below .10 (n = 5) had almost no influence on the estimates. β = standardized coefficient. |  |  |  |  |  |  |
 
-Table 30
+Table 31
 
 Ordinary and Robust Regressions of Reported Weight on Measured Weight
 and Sex
@@ -1237,7 +1303,7 @@ apa_parameters(fit_quantiles) |>
 | Gender–Female | −0.67 | 0.69 | −0.97 |  .33  |  | −1.40 | 0.54 | −2.57 |  .01  |  | −1.00 | 0.30 | −3.35 | \<.001 |
 | Note. Estimates are from quantile regressions ([Koenker](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[&](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[Bassett,](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[1978](#ref-koenkerRegressionQuantiles1978)) of ACT at τ = .25, .50, and .75. Standard errors are Hendricks–Koenker sandwich estimates ([Hendricks](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[&](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[Koenker,](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[1992](#ref-hendricksHierarchicalSplineModels1992)). N = 700. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 31
+Table 32
 
 Quantile Regressions of ACT Scores on Education and Gender
 
@@ -1270,7 +1336,7 @@ apa_performance(fit_quantiles)
 | .50      | .02 | 4,253.28 |
 | .75      | .00 | 4,204.82 |
 
-Table 32
+Table 33
 
 Fit of the Quantile Regressions of ACT Scores
 
@@ -1308,7 +1374,7 @@ list(
 |  | AIC | 4,253.28   |  |  |  |  |
 | Note. Estimates are from a quantile regression ([Koenker](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[&](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[Bassett,](#ref-koenkerRegressionQuantiles1978)[ ](#ref-koenkerRegressionQuantiles1978)[1978](#ref-koenkerRegressionQuantiles1978)) of the median of ACT (τ = .50). Standard errors are Hendricks–Koenker sandwich estimates ([Hendricks](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[&](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[Koenker,](#ref-hendricksHierarchicalSplineModels1992)[ ](#ref-hendricksHierarchicalSplineModels1992)[1992](#ref-hendricksHierarchicalSplineModels1992)). N = 700. R1 = Koenker–Machado goodness of fit ([Koenker](#ref-koenkerGoodnessFitRelated1999)[ ](#ref-koenkerGoodnessFitRelated1999)[&](#ref-koenkerGoodnessFitRelated1999)[ ](#ref-koenkerGoodnessFitRelated1999)[Machado,](#ref-koenkerGoodnessFitRelated1999)[ ](#ref-koenkerGoodnessFitRelated1999)[1999](#ref-koenkerGoodnessFitRelated1999)); AIC = Akaike information criterion; F = Wald test of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 33
+Table 34
 
 Median Regressions of ACT Scores
 
@@ -1345,7 +1411,7 @@ apa_parameters(fit_bayes) |>
 | SATQ | 0.02 | \[0.01,  0.02\] | 1.000 |
 | Note. Estimates are posterior medians from a Bayesian linear regression fit with rstanarm ([Goodrich](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[et](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[al.,](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[2025](#ref-goodrichRstanarmBayesianApplied2025)), with 2 chains of 2,000 iterations (1,000 of them warmup). Priors: Constant ~ Normal(28.55, 12.08); Age ~ Normal(0.00, 1.27); SATV ~ Normal(0.00, 0.11); SATQ ~ Normal(0.00, 0.10). Credible intervals are equal-tailed, and pd is the probability that the coefficient has the sign of its median ([Makowski](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[et](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[al.,](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[2019](#ref-makowskiIndicesEffectExistence2019)). All R̂ ≤ 1.01 and all tail effective sample sizes ≥ 400. N = 687. Mdn = posterior median; CrI = credible interval; pd = probability of direction. |  |  |  |
 
-Table 34
+Table 35
 
 Bayesian Regression of ACT Scores
 
@@ -1391,7 +1457,7 @@ apa_parameters(fit_bayes_slopes) |>
 |  Residual |  25.77 | \[ 23.08,  29.24\] |  |
 | Note. Estimates are posterior medians from a Bayesian linear regression fit with rstanarm ([Goodrich](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[et](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[al.,](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[2025](#ref-goodrichRstanarmBayesianApplied2025)), with 2 chains of 2,000 iterations (1,000 of them warmup). Priors: Constant ~ Normal(298.51, 140.82); Days ~ Normal(0.00, 48.89). Credible intervals are equal-tailed, and pd is the probability that the coefficient has the sign of its median ([Makowski](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[et](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[al.,](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[2019](#ref-makowskiIndicesEffectExistence2019)). All R̂ ≤ 1.01 and all tail effective sample sizes ≥ 400. N = 180 observations (Subject: 18 clusters). Mdn = posterior median; CrI = credible interval; pd = probability of direction; SD = standard deviation; r = correlation. |  |  |  |
 
-Table 35
+Table 36
 
 Bayesian Mixed Model of Reaction Times Over Days of Sleep Deprivation
 
@@ -1425,7 +1491,7 @@ apa_performance_comparison(
 | Random intercepts            | .70 | −884.75 | −24.58 | 11.62   |
 | Random intercepts and slopes | .79 | −860.17 |   0.00 |         |
 
-Table 36
+Table 37
 
 Comparison of Bayesian Mixed Models of Reaction Times
 
@@ -1468,7 +1534,7 @@ apa_parameters(
 | Free or reduced-price meals (%) |  −3.11 | 0.28 | −11.28 | \<.001 |
 | Note. Estimates are from a survey-weighted linear regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. Standard errors are design-based (Taylor series linearization) estimates, and t tests use the design’s degrees of freedom. N = 200 (sum of weights = 6,194). |  |  |  |  |
 
-Table 37
+Table 38
 
 Survey-Weighted Regression of School Academic Performance
 
@@ -1513,7 +1579,7 @@ apa_parameters(
 |  | F(1, 195) | 127.24\*\*\* |  |  |  |  |
 | Note. Estimates are from a survey-weighted linear regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. Standard errors are design-based (Taylor series linearization) estimates, and t tests use the design’s degrees of freedom. N = 200 (sum of weights = 6,194). ΔR2 = change in R2; F = design-based Wald test of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 38
+Table 39
 
 Hierarchical Survey-Weighted Regression of School Academic Performance
 
@@ -1543,7 +1609,7 @@ apa_anova(
 | School type | 2 | 193 |  79.99 | \<.001 |
 | Note. F tests are design-based Wald tests of each term (Type II) of a survey-weighted linear regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. The tests use the design-based (Taylor series linearization) covariances of the coefficients and the design’s degrees of freedom. N = 200 (sum of weights = 6,194). |  |  |  |  |
 
-Table 39
+Table 40
 
 Design-Based Tests of the Predictors of School Academic Performance
 
@@ -1577,7 +1643,7 @@ apa_parameters(
 | (50,75\] \| (75,100\] |  −5.32 | 1.45 |  |  |  |
 | Note. Estimates are from a survey-weighted ordinal (proportional odds) logistic regression, fit with the survey package ([Lumley,](#ref-lumleyAnalysisComplexSurvey2004)[ ](#ref-lumleyAnalysisComplexSurvey2004)[2004](#ref-lumleyAnalysisComplexSurvey2004)). Thresholds (cutpoints) are on the logit scale and are not tested. The survey design had 3 strata, independently sampled units, sampling weights, and a finite population correction. Standard errors are design-based (Taylor series linearization) estimates, and t tests use the design’s degrees of freedom. N = 200 (sum of weights = 6,194). OR = cumulative odds ratio. |  |  |  |  |  |
 
-Table 40
+Table 41
 
 Survey-Weighted Ordinal Regression of the Percentage of Students
 Eligible for Subsidized Meals
@@ -1620,7 +1686,7 @@ apa_parameters(fit_mice, labels = labels_nhanes) |>
 | Body mass index |  5.52 |  2.20 | 2.51 | 12.56 | .03 |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. |  |  |  |  |  |
 
-Table 41
+Table 42
 
 Regression of Cholesterol on Age and Body Mass Index, Pooled Across 20
 Imputed Data Sets
@@ -1674,7 +1740,7 @@ apa_parameters(
 |  | F(1, 12.56) |   6.29\* |  |  |  |  |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. R2 = proportion of variance explained, pooled across imputed data sets ([Harel,](#ref-harelEstimationR2Adjusted2009)[ ](#ref-harelEstimationR2Adjusted2009)[2009](#ref-harelEstimationR2Adjusted2009)); ΔR2 = change in R2; F = pooled Wald test ([Li](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[et](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[al.,](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[1991](#ref-liLargesampleSignificanceLevels1991)) of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 42
+Table 43
 
 Hierarchical Regression of Cholesterol, Pooled Across 20 Imputed Data
 Sets
@@ -1747,7 +1813,7 @@ apa_parameters(fit_iv, labels = labels_iv) |>
 | South–Yes | −0.14 | 0.03 | −4.19 | \<.001 |
 | Note. Estimates are from two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[et](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[al.,](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[2026](#ref-foxIvregInstrumentalvariablesRegression2026)). Education (years) was instrumented by College proximity. N = 3,010. |  |  |  |  |
 
-Table 43
+Table 44
 
 Two-Stage Least Squares Regression of Log Wages on Education
 
@@ -1773,7 +1839,7 @@ apa_performance(fit_iv, labels = labels_iv) |>
 | Wu–Hausman (F) |  1.30 | 1, 3,004 |  .25  |
 | Note. Weak instruments = first-stage F test of the excluded instruments for each instrumented predictor, whose small values mean weak instruments ([Stock](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[&](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[Yogo,](#ref-stockTestingWeakInstruments2005)[ ](#ref-stockTestingWeakInstruments2005)[2005](#ref-stockTestingWeakInstruments2005)); Wu–Hausman = test of whether the instrumented predictors are endogenous (if they are not, ordinary least squares estimates are consistent and more precise). |  |  |  |
 
-Table 44
+Table 45
 
 Tests of the Instrument
 
@@ -1797,7 +1863,7 @@ apa_parameters(fit_iv, stage = "first", labels = labels_iv) |>
 |  South–Yes | −0.58 | 0.08 |  −7.61 | \<.001 |
 | Note. Estimates are from the first stage of a two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[et](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[al.,](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[2026](#ref-foxIvregInstrumentalvariablesRegression2026)): the regression of Education (years) on the excluded instrument (College proximity) and the other predictors. N = 3,010. |  |  |  |  |
 
-Table 45
+Table 46
 
 First-Stage Regression of Education
 
@@ -1841,7 +1907,7 @@ apa_parameters(fit_fe, labels = labels_star) |>
 | Teacher experience (years) | 0.32 | 0.14 | 2.31 |  .02  |
 | Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[et](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[al.,](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[2026](#ref-bergeFixestFastFeaturerich2026)). Standard errors are clustered by school (79 clusters). N = 5,769. |  |  |  |  |
 
-Table 46
+Table 47
 
 Fixed-Effects Regression of Kindergarten Reading Scores on Class Type
 
@@ -1891,7 +1957,7 @@ apa_parameters(
 |  | F(1, 78) | 5.31\*   |  |  |  |  |
 | Note. Estimates are from a linear regression with fixed effects for school (79 levels), fit with the fixest package ([Bergé](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[et](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[al.,](#ref-bergeFixestFastFeaturerich2026)[ ](#ref-bergeFixestFastFeaturerich2026)[2026](#ref-bergeFixestFastFeaturerich2026)). Standard errors are clustered by school (79 clusters). N = 5,769. R2within = variance within the fixed-effect groups explained by the predictors; F = Wald test of the change in fit from the previous model (for the first model, from a model with only the fixed effects). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
-Table 47
+Table 48
 
 Hierarchical Fixed-Effects Regression of Kindergarten Reading Scores
 
@@ -1959,7 +2025,7 @@ apa_parameters(
 |  | F(1, 78) |  12.25\*\*\* |  |  |  |  |  |
 | Note. Standard errors are cluster-robust (CR2), clustered by school (79 clusters). t tests have Bell–McCaffrey degrees of freedom ([Pustejovsky](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[ ](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[&](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[ ](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[Tipton,](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[ ](#ref-pustejovskySmallsampleMethodsClusterrobust2018)[2018](#ref-pustejovskySmallsampleMethodsClusterrobust2018)). N = 5,769. β = standardized coefficient; ΔR2 = change in R2; F = Wald test of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |
 
-Table 48
+Table 49
 
 Regression of Kindergarten Reading Scores on Class Type With
 Cluster-Robust Standard Errors
@@ -1997,7 +2063,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 49
+Table 50
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -2024,7 +2090,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 50
+Table 51
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -2045,7 +2111,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 51
+Table 52
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -2150,7 +2216,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 52
+Table 53
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -2181,7 +2247,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 53
+Table 54
 
 Logistic Regression With a Generated Note
 
@@ -2356,6 +2422,10 @@ inference processes for quantile regression. *Journal of the American
 Statistical Association*, *94*(448), 1296–1310.
 <https://doi.org/10.1080/01621459.1999.10473882>
 
+Lakens, D. (2017). Equivalence tests: A practical primer for *t* tests,
+correlations, and meta-analyses. *Social Psychological and Personality
+Science*, *8*(4), 355–362. <https://doi.org/10.1177/1948550617697177>
+
 Li, K. H., Raghunathan, T. E., & Rubin, D. B. (1991). Large-sample
 significance levels from multiply imputed data using moment-based
 statistics and an F reference distribution. *Journal of the American
@@ -2386,6 +2456,12 @@ crime: Experimental evidence*. Academic Press.
 
 Rubin, D. B. (1987). *Multiple imputation for nonresponse in surveys*.
 Wiley. <https://doi.org/10.1002/9780470316696>
+
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests
+procedure and the power approach for assessing the equivalence of
+average bioavailability. *Journal of Pharmacokinetics and
+Biopharmaceutics*, *15*(6), 657–680.
+<https://doi.org/10.1007/BF01068419>
 
 Smithson, M., & Verkuilen, J. (2006). A better lemon squeezer?
 Maximum-likelihood regression with beta-distributed dependent variables.

@@ -26,6 +26,8 @@ apa_contrasts(
   ...,
   effect_size = NULL,
   sd = NULL,
+  equivalence = NULL,
+  equivalence_units = c("raw", "sd"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -128,6 +130,19 @@ apa_slopes(
   divided by to compute Cohen's *d*. If `NULL` (default), the model's
   residual standard deviation is used (not for mixed models or emmeans
   output).
+
+- equivalence:
+
+  in `apa_contrasts()`, equivalence bounds: a single number *x* for
+  \\-x\\ and \\x\\ (for ratios, 1/*x* and *x*), or two numbers for the
+  lower and upper bounds (e.g., `c(-1, 3)`). `NULL` (default) means no
+  equivalence tests. See **Equivalence tests**.
+
+- equivalence_units:
+
+  units of the bounds: `"raw"` (default) for the units of the
+  differences, or `"sd"` for standard deviations (i.e., bounds of
+  Cohen's *d*)
 
 - trend:
 
@@ -289,6 +304,33 @@ interaction).
 
 Bayesian models are not yet supported.
 
+## Equivalence tests
+
+With `equivalence`, `apa_contrasts()` adds a test of whether each
+difference is too small to matter: two one-sided tests (Schuirmann,
+1987; Lakens, 2017) of whether it is above the lower bound and below the
+upper bound. The column *p*~equiv~ has the larger of their two
+*p*-values, so a small value supports equivalence. Choose the bounds
+before seeing the data. The bounds apply to every contrast, so the
+contrasts must be of one variable.
+
+The bounds are in the units of the differences. For ratios (e.g., odds
+ratios), they are ratios: `1.25` means ratios between 1/1.25 = 0.80 and
+1.25, tested on the log scale. With `equivalence_units = "sd"`, they are
+multiplied by the standard deviation that Cohen's *d* uses (the residual
+standard deviation, or `sd`), and the interval of *d* is that of the
+difference divided by it. These tests are approximate when the standard
+deviation is estimated from the data. With bounds in raw units, *d* is
+shown only with `effect_size = TRUE` or `sd`.
+
+The confidence intervals are 90% intervals, unless `ci` is given, also
+when `fit` is output of modelbased, emmeans, or marginaleffects. A 90%
+interval is inside the bounds exactly when *p*~equiv~ is less than .05.
+Neither the equivalence tests nor these intervals are adjusted for
+multiple comparisons, even when the other *p*-values are. Showing that
+all of the differences are too small to matter needs no adjustment, but
+claims about some of them do.
+
 ## References
 
 Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
@@ -308,6 +350,17 @@ Kramer, C. Y. (1956). Extension of multiple range tests to group means
 with unequal numbers of replications. *Biometrics, 12*(3), 307–310.
 [doi:10.2307/3001469](https://doi.org/10.2307/3001469)
 
+Lakens, D. (2017). Equivalence tests: A practical primer for *t* tests,
+correlations, and meta-analyses. *Social Psychological and Personality
+Science, 8*(4), 355–362.
+[doi:10.1177/1948550617697177](https://doi.org/10.1177/1948550617697177)
+
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests
+procedure and the power approach for assessing the equivalence of
+average bioavailability. *Journal of Pharmacokinetics and
+Biopharmaceutics, 15*(6), 657–680.
+[doi:10.1007/BF01068419](https://doi.org/10.1007/BF01068419)
+
 Tukey, J. W. (1994). The problem of multiple comparisons. In H. I. Braun
 (Ed.), *The collected works of John W. Tukey: Vol. VIII. Multiple
 comparisons, 1948–1983* (pp. 1–300). Chapman & Hall.
@@ -324,6 +377,9 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
 
   # Pairwise comparisons, with Holm-adjusted p-values
   apa_contrasts(fit, contrast = "Species", p_adjust = "holm")
+
+  # Do any two species differ by less than 0.5?
+  apa_contrasts(fit, contrast = "Species", equivalence = .5)
 
   # Simple slopes of sepal length in each species
   apa_slopes(fit, trend = "Sepal.Length", by = "Species")
