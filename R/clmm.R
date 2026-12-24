@@ -130,7 +130,7 @@ apa_parameters.clmm <- function(
     t_with_df = t_with_df,
     note = list(
       n = model_n_sentence(fit),
-      vcov = describe_vcov(list(...)$vcov),
+      vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]]),
       thresholds = if (thresholds && any(is_threshold)) link,
       random_abbreviations = random_abbreviations
     )

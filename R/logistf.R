@@ -178,6 +178,22 @@ logistf_coefficients <- function(fit) {
   se <- sqrt(diag(as.matrix(fit$var)))
   # The z statistic keeps the precision that a very small p loses
   wald <- fit$method.ci == "Wald"
+  chi2 <- ifelse(wald, unname((b / se)^2), stats::qchisq(p, 1, lower.tail = FALSE))
+  # logistf stores p as 1 minus a probability, which is 0 for a chi-squared
+  # above about 70, so these tests are computed again
+  lost <- which(!wald & !is.na(p) & p < 1e-8)
+  if (length(lost) > 0) {
+    design <- logistf_design(fit)
+    for (i in lost) {
+      test <- if (!is.null(design)) {
+        logistf_lr_test(fit, design, setdiff(seq_along(b), i), "The chi-squared of a coefficient is not shown")
+      }
+      chi2[i] <- test$Chi2 %||% NA_real_
+      if (!is.na(chi2[i])) {
+        p[i] <- test$p
+      }
+    }
+  }
   tibble::tibble(
     Parameter = pretty_parameter_names(fit, names(b)),
     Coefficient = unname(b),
@@ -185,7 +201,7 @@ logistf_coefficients <- function(fit) {
     CI = fit$conflev,
     CI_low = only_tested(fit$ci.lower),
     CI_high = only_tested(fit$ci.upper),
-    Chi2 = ifelse(wald, unname((b / se)^2), stats::qchisq(p, 1, lower.tail = FALSE)),
+    Chi2 = chi2,
     df = ifelse(tested, 1, NA_real_),
     p = p,
     Name = names(b)
@@ -336,10 +352,12 @@ apa_performance.logistf <- function(
 #' @keywords internal
 #' @noRd
 logistf_performance <- function(fit) {
-  y <- as.numeric(fit$y)
-  tibble::tibble(
-    R2_Tjur = mean(fit$predict[y == 1]) - mean(fit$predict[y == 0])
-  )
+  weights <- logistf_weights(fit)
+  if (is.null(weights) && is.null(fit$model) && !is.null(fit$call$weights)) {
+    # (With `model = FALSE`, the weights are not kept)
+    return(tibble::tibble(R2_Tjur = NA_real_))
+  }
+  tibble::tibble(R2_Tjur = tjur_r2(as.numeric(fit$y), fit$predict, weights))
 }
 
 # Comparisons ----
@@ -377,13 +395,6 @@ logistf_design <- function(fit) {
   )
 }
 
-#' Names of interactions with their parts in one order ("b:a" is "a:b")
-#' @keywords internal
-#' @noRd
-sort_interactions <- function(x) {
-  vapply(strsplit(x, ":", fixed = TRUE), \(p) paste(sort(p), collapse = ":"), character(1))
-}
-
 #' Penalized log-likelihood of a logistf model with some coefficients at 0
 #'
 #' The penalty is that of the whole model (Heinze & Schemper, 2002). logistf's
@@ -392,9 +403,10 @@ sort_interactions <- function(x) {
 #' coefficients it names in another order (e.g., "hp:g1" and "g1:hp").
 #' @param design from `logistf_design()`
 #' @param keep columns of the design matrix whose coefficients are estimated
+#' @param consequence what the warning says if the model does not converge
 #' @keywords internal
 #' @noRd
-logistf_restricted_loglik <- function(fit, design, keep) {
+logistf_restricted_loglik <- function(fit, design, keep, consequence = "A test of the change in fit is left out") {
   data <- as.data.frame(unname(design$x))
   names(data) <- paste0("x", seq_along(data))
   formula <- stats::reformulate(names(data), "outcome", intercept = FALSE)
@@ -422,7 +434,7 @@ logistf_restricted_loglik <- function(fit, design, keep) {
     refit <- tryCatch(refit_with("IRLS"), error = function(e) NULL)
   }
   if (failed(refit)) {
-    cli::cli_warn("A test of the change in fit is left out, because the smaller Firth logistic regression did not converge.", call = NULL)
+    cli::cli_warn("{consequence}, because the smaller Firth logistic regression did not converge.", call = NULL)
     return(NA_real_)
   }
   refit$loglik[["full"]]
@@ -432,9 +444,9 @@ logistf_restricted_loglik <- function(fit, design, keep) {
 #' @returns tibble with `Chi2`, `df`, and `p`
 #' @keywords internal
 #' @noRd
-logistf_lr_test <- function(fit, design, keep) {
+logistf_lr_test <- function(fit, design, keep, ...) {
   df <- ncol(design$x) - length(keep)
-  chi2 <- 2 * (fit$loglik[["full"]] - logistf_restricted_loglik(fit, design, keep))
+  chi2 <- 2 * (fit$loglik[["full"]] - logistf_restricted_loglik(fit, design, keep, ...))
   if (is.na(chi2)) {
     df <- NA_real_
   }

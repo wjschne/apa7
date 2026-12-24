@@ -236,8 +236,8 @@ same_random_effects <- function(fit1, fit0) {
 #' @noRd
 mice_mixed_test <- function(fit1, fit0) {
   terms <- \(fit) names(lme4::fixef(fit$analyses[[1]]))
-  added <- setdiff(terms(fit1), terms(fit0))
-  if (length(added) == 0 || !all(terms(fit0) %in% terms(fit1)) || !same_random_effects(fit1, fit0)) {
+  added <- added_coefficients(terms(fit1), terms(fit0))
+  if (length(added) == 0 || !same_random_effects(fit1, fit0)) {
     return(tibble::tibble(F = NA_real_, df_diff = NA_real_, df = NA_real_, p = NA_real_))
   }
   mixed_pooled_wald(mixed_estimates(fit1), added)
@@ -352,7 +352,7 @@ mice_mixed_table <- function(
   # Format variable names here, because random-effect labels are built below
   name_formatter <- column_formats$Parameter@formatter
   original_names <- gsub("`", "", d_b$Parameter, fixed = TRUE)
-  d_b$Parameter <- name_formatter(parameters::format_parameters(first))
+  d_b$Parameter <- name_formatter(format_model_terms(first))
 
   if (inherits(first, "glmerMod")) {
     exponentiate <- exponentiate %||% (stats::family(first)$link %in% c("logit", "log"))

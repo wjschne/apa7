@@ -1058,7 +1058,7 @@ modelbased_table <- function(
   }
   if (!is.null(es)) {
     d_header <- "*d*"
-    d_ci_header <- paste0(round(ci * 100), "% CI for *d*")
+    d_ci_header <- paste0(round(ci * 100, 2), "% CI for *d*")
     tbl[[d_header]] <- align_chr(es$d, accuracy = the$accuracy)
     tbl[[d_ci_header]] <- ci_md(
       align_chr(es$CI_low, accuracy = the$accuracy),

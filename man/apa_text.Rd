@@ -41,7 +41,7 @@ rounding, so the text and the table agree.
 \details{
 The default statistics are:\tabular{ll}{
    Table \tab Statistics \cr
-   \code{apa_parameters()} \tab \code{"Coefficient"}, \code{"CI"}, \code{"t"} or \code{"z"}, \code{"p"} \cr
+   \code{apa_parameters()} \tab \code{"Coefficient"}, \code{"CI"}, \code{"t"} or \code{"z"} (or \code{"Chi2"}), \code{"p"} \cr
    \code{apa_performance()} \tab \code{"R2"} (or its counterpart, e.g., \code{"R1"} or \code{"R2_adjusted"}), \code{"F"} or \code{"Chi2"}, \code{"p"} \cr
    \code{apa_performance_comparison()} \tab \code{"deltaR2"}, \code{"F"} or \code{"Chi2"}, \code{"p"} (\code{"R2"} for the first model) \cr
    \code{apa_cor()} \tab the correlation (\code{"r"}, \code{"rho"}, or \code{"tau"}), \code{"p"}, \code{"CI"} \cr
@@ -77,7 +77,8 @@ Regression models are supported if they are fit with \code{lm()}, \code{glm()}, 
 \code{estimatr::lm_robust()}; \code{survey::svyglm()}, \code{survey::svyolr()}, or
 \code{survey::svycoxph()}; \code{geepack::geeglm()} or \code{gee::gee()}; \code{plm::plm()},
 fixest (e.g., \code{fixest::feols()}), or \code{ivreg::ivreg()}; \code{pscl::zeroinfl()} or
-\code{pscl::hurdle()}; mice (with \code{lm()},
+\code{pscl::hurdle()}; \code{logistf::logistf()}; WeightIt (e.g.,
+\code{WeightIt::glm_weightit()}); mice (with \code{lm()},
 \code{glm()}, \code{lme4::lmer()}, or \code{lme4::glmer()} analyses); \code{mgcv::gam()} or
 \code{mgcv::bam()}; \code{quantreg::rq()}; \code{betareg::betareg()}; \code{nlme::gls()};
 \code{ordinal::clmm()} or \code{coxme::coxme()}; \code{AER::tobit()}, \code{censReg::censReg()},

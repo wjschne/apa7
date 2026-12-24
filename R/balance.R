@@ -71,9 +71,26 @@
 #' Greifer, N. (2026). *cobalt: Covariate balance tables and plots*
 #' (R package). \doi{10.32614/CRAN.package.cobalt}
 #'
+#' Greifer, N. (2026). *WeightIt: Weighting for covariate balance in
+#' observational studies* (R package).
+#' \doi{10.32614/CRAN.package.WeightIt}
+#'
+#' Hainmueller, J. (2012). Entropy balancing for causal effects: A
+#' multivariate reweighting method to produce balanced samples in
+#' observational studies. *Political Analysis, 20*(1), 25--46.
+#' \doi{10.1093/pan/mpr025}
+#'
 #' Ho, D. E., Imai, K., King, G., & Stuart, E. A. (2011). MatchIt:
 #' Nonparametric preprocessing for parametric causal inference. *Journal of
 #' Statistical Software, 42*(8), 1--28. \doi{10.18637/jss.v042.i08}
+#'
+#' Imai, K., & Ratkovic, M. (2014). Covariate balancing propensity score.
+#' *Journal of the Royal Statistical Society Series B: Statistical
+#' Methodology, 76*(1), 243--263. \doi{10.1111/rssb.12027}
+#'
+#' Rosenbaum, P. R., & Rubin, D. B. (1983). The central role of the
+#' propensity score in observational studies for causal effects.
+#' *Biometrika, 70*(1), 41--55. \doi{10.1093/biomet/70.1.41}
 #' @export
 #' @examples
 #' \donttest{
@@ -178,6 +195,7 @@ apa_balance <- function(
     type = b$type,
     groups = balance_group(b$groups),
     denominator = b$denominator,
+    focal = b$focal,
     stats = stats,
     raw = binary == "raw" && any(b$binary) && b$type != "continuous",
     proportions = means && any(b$binary),
@@ -347,6 +365,7 @@ balance_values <- function(fit, stats, binary) {
     binary = row_type == "Binary",
     bounded = row_type == "Binary" | (row_type == "Distance" & !balance_linear_score(fit)),
     denominator = denominator,
+    focal = length(fit$focal) == 1,
     n = vapply(in_group, sum, numeric(1), USE.NAMES = FALSE),
     matched = vapply(in_group, \(i) sum(w[i] > 0), numeric(1), USE.NAMES = FALSE),
     effective = vapply(in_group, \(i) {
@@ -418,7 +437,7 @@ balance_linear_score <- function(fit) {
 #' @keywords internal
 #' @noRd
 balance_means <- function(x, bounded, formatter) {
-  text <- gsub("[\\s\u2007\u2008\u2002\u2003]", "", formatter(x), perl = TRUE)
+  text <- gsub("[\\s\u2007\u2008\u2002\u2003\u200a]", "", formatter(x), perl = TRUE)
   # (A rounded proportion of 1 keeps its 1)
   text[bounded] <- sub("^(\u2212?)0[.]", "\\1.", text[bounded])
   text[is.na(x)] <- NA
@@ -513,7 +532,10 @@ matching_sentence <- function(m) {
   }
   method <- paste0(tolower(substring(method, 1, 1)), substring(method, 2))
   distance <- m$info$distance
-  on <- if (is_propensity_distance(distance)) {
+  on <- if (isTRUE(m$info$mahalanobis) && is_propensity_distance(distance)) {
+    # `mahvars`: propensity scores are used only for calipers
+    "Mahalanobis distances"
+  } else if (is_propensity_distance(distance)) {
     if (distance == "glm") {
       weightit_method_text("glm")
     } else {
@@ -560,8 +582,10 @@ balance_note_sentences <- function(record) {
   several <- record$type == "multinomial"
   groups <- record$groups
   sd_text <- if (!continuous) {
+    # A group can have the name of a kind (e.g., "control")
+    kind <- if (record$focal) "focal" else record$denominator
     switch(
-      record$denominator,
+      kind,
       pooled = paste0("the pooled standard deviation of the groups before ", record$process),
       weighted = "the standard deviation of the weighted sample",
       treated = paste0("the standard deviation of the ", groups[1], " group before ", record$process),

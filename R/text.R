@@ -28,7 +28,7 @@
 #'
 #' | Table | Statistics |
 #' |---|---|
-#' | `apa_parameters()` | `"Coefficient"`, `"CI"`, `"t"` or `"z"`, `"p"` |
+#' | `apa_parameters()` | `"Coefficient"`, `"CI"`, `"t"` or `"z"` (or `"Chi2"`), `"p"` |
 #' | `apa_performance()` | `"R2"` (or its counterpart, e.g., `"R1"` or `"R2_adjusted"`), `"F"` or `"Chi2"`, `"p"` |
 #' | `apa_performance_comparison()` | `"deltaR2"`, `"F"` or `"Chi2"`, `"p"` (`"R2"` for the first model) |
 #' | `apa_cor()` | the correlation (`"r"`, `"rho"`, or `"tau"`), `"p"`, `"CI"` |
@@ -62,7 +62,8 @@
 #' `estimatr::lm_robust()`; `survey::svyglm()`, `survey::svyolr()`, or
 #' `survey::svycoxph()`; `geepack::geeglm()` or `gee::gee()`; `plm::plm()`,
 #' fixest (e.g., `fixest::feols()`), or `ivreg::ivreg()`; `pscl::zeroinfl()` or
-#' `pscl::hurdle()`; mice (with `lm()`,
+#' `pscl::hurdle()`; `logistf::logistf()`; WeightIt (e.g.,
+#' `WeightIt::glm_weightit()`); mice (with `lm()`,
 #' `glm()`, `lme4::lmer()`, or `lme4::glmer()` analyses); `mgcv::gam()` or
 #' `mgcv::bam()`; `quantreg::rq()`; `betareg::betareg()`; `nlme::gls()`;
 #' `ordinal::clmm()` or `coxme::coxme()`; `AER::tobit()`, `censReg::censReg()`,
@@ -400,7 +401,7 @@ text_effect_size <- function(text, values, intervals, ci, header, name) {
 
 #' @keywords internal
 #' @noRd
-text_ci_header <- function(ci) paste0(round(ci * 100), "% CI")
+text_ci_header <- function(ci) paste0(round(ci * 100, 2), "% CI")
 
 #' Formatted values without the spaces that align them, and NA for blanks
 #' @keywords internal

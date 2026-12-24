@@ -80,7 +80,7 @@ apa_parameters.svyglm <- function(
 
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
-    dplyr::mutate(Parameter = parameters::format_parameters(fit))
+    dplyr::mutate(Parameter = format_model_terms(fit))
   text <- list(kind = "coefficients", names = names(d_b$Parameter))
 
   if (exponentiate) {

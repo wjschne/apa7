@@ -882,7 +882,7 @@ kind (see
 \item{predictor_parameters}{columns to display, in order, named as in
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}}: \code{"Parameter"}, \code{"Coefficient"}, \code{"SE"},
 \code{"Std_Coefficient"} (standardized coefficient, \eqn{\beta}{beta}), \code{"CI"}, \code{"t"},
-\code{"z"}, \code{"df_error"}, \code{"p"}, and, for models with a log or logit link,
+\code{"z"}, \code{"Chi2"} (Firth logistic regressions), \code{"df_error"}, \code{"p"}, and, for models with a log or logit link,
 \code{"Exp_Coefficient"} and \code{"Exp_CI"}. If named vector, column names will be vector names. Columns not present in the model output (e.g., \code{t} for a model tested with \emph{z}) are silently dropped. For lists of models, \code{NULL} (default) uses the default for each model's class. Add \code{"CI"} to show confidence intervals as [\emph{LL}, \emph{UL}] (headed, e.g., "95\% CI"), and, for \code{glm}, \code{polr}, and \code{clm} models, \code{"Exp_CI"} to show confidence intervals of exponentiated coefficients (headed, e.g., "95\% CI for \emph{OR}"). Confidence intervals are not shown by default, except for Firth logistic regressions (\code{logistf}).}
 
 \item{starred}{columns to which significance stars are added (e.g., \code{"Coefficient"} or \code{"p"}). \code{NULL} or \code{NA} for none.}
@@ -894,7 +894,7 @@ kind (see
 
 \item{t_with_df}{if \code{TRUE} (default), the \emph{t} column header includes the degrees of freedom (e.g., \emph{t}(29)), and the \emph{df} column is dropped, when all rows have the same \emph{df}. If \code{FALSE}, \emph{t} and \emph{df} are separate columns.}
 
-\item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, \code{clm}, \code{stanreg}, and \code{brmsfit} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. In lists of most models, so are the tests of the change in fit (see Details). \code{ci = .90} sets the confidence level.}
+\item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, \code{clm}, \code{stanreg}, and \code{brmsfit} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. In lists of most models, so are the tests of the change in fit (see Details). \code{vcov = ~school} gives standard errors clustered by school (see Details). \code{ci = .90} sets the confidence level.}
 
 \item{labels}{named character vector of variable labels, named by the
 variables (e.g., \code{c(ses = "Socioeconomic status")}). Each variable is
@@ -905,7 +905,7 @@ not labeled. They are added to the default labels set with
 \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
 replace them for the variables they name.}
 
-\item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}, \code{rms::psm}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios), as do conditional logistic regressions (\code{survival::clogit}, odds ratios). Pooled estimates from \code{mice::pool()} (\code{mipo}) default to \code{FALSE}, because the link function of their analyses is not stored. If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
+\item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}, \code{rms::psm}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios), as do conditional logistic regressions (\code{survival::clogit}, odds ratios), Firth logistic regressions (\code{logistf}), and the multinomial and Cox models of WeightIt. Pooled estimates from \code{mice::pool()} (\code{mipo}) default to \code{FALSE}, because the link function of their analyses is not stored. If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
 
 \item{random}{for mixed models, if \code{TRUE} (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.}
 
@@ -925,10 +925,12 @@ and hurdle models (\code{pscl::zeroinfl}, \code{pscl::hurdle}).}
 
 \item{ci}{for quantile regression (\code{quantreg::rq}), \code{lavaan},
 generalized estimating equation (\code{geepack::geeglm}), robust linear
-(\code{estimatr::lm_robust}), survey-weighted ordinal (\code{survey::svyolr}), and
+(\code{estimatr::lm_robust}), panel (\code{plm::plm}), \code{gee::gee}, survey-weighted
+ordinal (\code{survey::svyolr}), WeightIt, and
 pooled (\code{mice}: \code{mira} and \code{mipo}) models, the confidence level of the intervals shown when \code{predictor_parameters}
 includes \code{"CI"} (default .95). For \code{mediation} objects, the level is set
-by \code{conf.level} in \code{mediation::mediate()}. For other models, pass \code{ci} in
+by \code{conf.level} in \code{mediation::mediate()}, and for Firth logistic
+regressions, by \code{alpha} in \code{logistf::logistf()}. For other models, pass \code{ci} in
 \code{...} to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
 
 \item{stage}{for instrumental-variable models (\code{ivreg}, and \code{fixest}
@@ -1067,7 +1069,7 @@ starred, and the note defines it. The defaults by kind of model are:\tabular{lll
    Other survey-weighted GLMs (e.g., binomial, Poisson) \tab Nagelkerke's pseudo-\emph{R}^2^ \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Survey-weighted ordinal models (\code{svyolr}) \tab McFadden's pseudo-\emph{R}^2^ \tab design-based Wald \emph{F} of the added terms \tab  \cr
    Survey-weighted Cox models (\code{svycoxph}) \tab \emph{C} \tab design-based Wald \emph{F} of the added terms \tab  \cr
-   Pooled models after multiple imputation (\code{mira}) \tab pooled \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} (\code{lm} analyses only) \tab pooled Wald \emph{F} of the added terms (\code{mice::D1()}) \tab  \cr
+   Pooled models after multiple imputation (\code{mira}) \tab pooled \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2} (\code{lm} analyses only) \tab pooled Wald \emph{F} of the added terms (\code{mice::D1()}; for one coefficient, the square of its pooled \emph{t} test) \tab  \cr
    Pooled mixed models (\code{mira} of \code{lmer} and \code{glmer}) \tab marginal and conditional \emph{R}^2^, averaged \tab pooled Wald \emph{F} of the added fixed effects \tab  \cr
    Instrumental-variable models (\code{ivreg}, and \code{fixest} models with instruments) \tab residual \emph{SD} \tab Wald \emph{F} of the added coefficients \tab  \cr
    Linear fixed-effects models (\code{fixest::feols}) \tab \emph{R}^2^ and the within \emph{R}^2^ \tab Wald \emph{F} of the added coefficients (the first model against a model with only the fixed effects) \tab  \cr
@@ -1088,6 +1090,16 @@ for \code{glm} models with an estimated dispersion, and
 survival, Tobit, \code{gls}, zero-inflated, and hurdle models. The tests of
 multivariate, \code{lmrob}, \code{glmrob}, and mixed models (except \code{clmm}) do not use
 \code{vcov}, as the note says.
+
+Which values of \code{vcov} a model can use depends on the model. Names such as
+\code{"HC3"} need a model that the sandwich package supports: \code{lm}, \code{glm},
+\code{ivreg}, and multivariate models (and \code{fixest} and \code{plm} models, with their
+own packages). A formula (e.g., \code{vcov = ~school}) gives cluster-robust
+standard errors, from \code{sandwich::vcovCL()}, for these models and for \code{polr},
+\code{clm}, zero-inflated, and hurdle models. (For \code{plm} models, which are
+clustered by unit, use a name such as \code{"HC1"}.) Other models that use
+\code{vcov}, such as \code{clmm}, \code{survreg}, Tobit, and \code{gls} models, need a
+covariance matrix or, in lists, a function that computes one from a model.
 
 Lists of different kinds of models show the fit of each model, without changes
 in fit or tests, as the note says. Such models are not nested, or have
@@ -2085,11 +2097,20 @@ Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
 multiple imputation. \emph{Biometrika, 86}(4), 948--955.
 \doi{10.1093/biomet/86.4.948}
 
+Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed
+effects from restricted maximum likelihood. \emph{Biometrics, 53}(3), 983--997.
+\doi{10.2307/2533558}
+
 Li, K. H., Raghunathan, T. E., & Rubin, D. B. (1991). Large-sample
 significance levels from multiply imputed data using moment-based
 statistics and an \emph{F} reference distribution. \emph{Journal of the American
 Statistical Association, 86}(416), 1065--1073.
 \doi{10.1080/01621459.1991.10475152}
+
+Nakagawa, S., & Schielzeth, H. (2013). A general and simple method for
+obtaining \eqn{R^2} from generalized linear mixed-effects models. \emph{Methods
+in Ecology and Evolution, 4}(2), 133--142.
+\doi{10.1111/j.2041-210x.2012.00261.x}
 
 Rubin, D. B. (1987). \emph{Multiple imputation for nonresponse in surveys}.
 Wiley. \doi{10.1002/9780470316696}

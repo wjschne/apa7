@@ -60,7 +60,7 @@ apa_parameters.zeroinfl <- function(
   name_formatter <- column_formats$Parameter@formatter
   # For apa_text(): original names, without pscl's prefix of the part
   d_b$text_name <- sub("^(count|zero)_", "", d_b$Parameter)
-  pretty <- attr(mp, "pretty_names")
+  pretty <- repair_colon_levels(attr(mp, "pretty_names"), fit)
   labels <- unname(pretty[d_b$Parameter])
   labels[is.na(labels)] <- d_b$Parameter[is.na(labels)]
   d_b$Parameter <- name_formatter(labels)
@@ -131,7 +131,7 @@ apa_parameters.zeroinfl <- function(
     t_with_df = t_with_df,
     note = list(
       n = model_n_sentence(fit),
-      vcov = describe_vcov(list(...)$vcov),
+      vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]]),
       count_zero = count_zero_record(fit)
     ),
     text = text

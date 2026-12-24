@@ -316,7 +316,7 @@ weightit_coefficients <- function(fit, predictor_parameters, covariates = TRUE, 
 #' @noRd
 weightit_coefficient_names <- function(fit) {
   full <- names(stats::coef(fit))
-  labels <- unname(parameters::format_parameters(fit))
+  labels <- unname(format_model_terms(fit))
   threshold <- rep(FALSE, length(full))
   response <- rep(NA_character_, length(full))
   name <- full
@@ -639,10 +639,13 @@ weightit_wald_tests <- function(models) {
     if (i == 1 || !same_weights(models[[i]], models[[i - 1]])) {
       return(empty)
     }
+    # The larger model has the coefficients that are tested
+    pair <- models[c(i - 1, i)]
+    pair <- pair[order(purrr::map_dbl(pair, \(m) sum(!is.na(stats::coef(m)))))]
     test <- tryCatch(
       # (It warns when the models have different standard errors, and uses
       # those of the larger model, as the note says of the tests)
-      suppressWarnings(as.data.frame(stats::anova(models[[i]], models[[i - 1]]))),
+      suppressWarnings(as.data.frame(stats::anova(pair[[2]], pair[[1]]))),
       error = function(e) NULL
     )
     if (is.null(test)) {

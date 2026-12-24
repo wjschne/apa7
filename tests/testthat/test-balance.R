@@ -204,3 +204,31 @@ test_that("unsupported input of apa_balance() gives errors", {
   expect_error(apa_balance(w, stats = "t"), "must contain only")
   expect_error(apa_balance(w, means = NA), "must be")
 })
+
+test_that("a focal group can have the name of a kind of standard deviation", {
+  skip_on_cran()
+  skip_if_not_installed("WeightIt")
+  skip_if_not_installed("cobalt")
+  data("lalonde", package = "cobalt", envir = environment())
+  lalonde$arm <- factor(rep(c("control", "drug A", "pooled"), length.out = nrow(lalonde)))
+  for (group in levels(lalonde$arm)) {
+    w <- WeightIt::weightit(arm ~ age + educ, lalonde, method = "glm", estimand = "ATT", focal = group)
+    expect_match(apa_note(apa_balance(w)), paste("standard deviation of the", group, "group"), fixed = TRUE)
+  }
+})
+
+test_that("mahvars and negative means are handled", {
+  skip_on_cran()
+  skip_if_not_installed("MatchIt")
+  skip_if_not_installed("cobalt")
+  data("lalonde", package = "cobalt", envir = environment())
+  m <- MatchIt::matchit(treat ~ age + educ, lalonde, mahvars = ~age)
+  note <- apa_note(apa_balance(m))
+  expect_match(note, "on Mahalanobis distances in MatchIt", fixed = TRUE)
+  expect_no_match(note, "propensity scores", fixed = TRUE)
+  # Proportions have no leading zero in a column with negative means (FMT-3)
+  lalonde$z <- as.numeric(scale(lalonde$age))
+  tbl <- apa_balance(MatchIt::matchit(treat ~ z + married, lalonde))
+  married <- unlist(tbl[tbl$Variable == "Married", grepl("\\*M\\*", names(tbl))])
+  expect_no_match(married, "0[.]")
+})

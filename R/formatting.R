@@ -2376,8 +2376,8 @@ the$columns <- list(
   ),
   CI = column_format(
     name = "CI",
-    header = "{round(ci * 100)}% CI",
-    latex = "{round(ci * 100)}\\% CI",
+    header = "{round(ci * 100, 2)}% CI",
+    latex = "{round(ci * 100, 2)}\\% CI",
     formatter = \(l, u, accuracy = the$accuracy, ...) {
       ci_md(
         align_chr(l, accuracy = accuracy, ...),
@@ -2605,8 +2605,8 @@ the$columns <- list(
   ),
   Exp_CI = column_format(
     name = "Exp_CI",
-    header = "{round(ci * 100)}% CI for Exp(*B*)",
-    latex = "{round(ci * 100)}\\% CI for Exp($B$)",
+    header = "{round(ci * 100, 2)}% CI for Exp(*B*)",
+    latex = "{round(ci * 100, 2)}\\% CI for Exp($B$)",
     formatter = \(l, u, digits = 2, ...) {
       ci_md(
         sci_md(l, digits = digits, align = TRUE),

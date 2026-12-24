@@ -70,7 +70,7 @@ apa_performance.lavaan <- function(
   }
 
   # Headers
-  ci_level <- round(info$rmsea_ci_level * 100)
+  ci_level <- round(info$rmsea_ci_level * 100, 2)
   cf <- column_formats
   cf$RMSEA_CI <- column_format(
     name = "RMSEA_CI",

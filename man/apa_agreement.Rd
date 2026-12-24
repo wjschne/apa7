@@ -114,7 +114,8 @@ ICCs come from \code{\link[psych:ICC]{psych::ICC()}}, computed from mean squares
 Cohen's \eqn{\kappa}{kappa} uses the standard error of Fleiss et al. (1969),
 and that of Fleiss' \eqn{\kappa}{kappa} the standard error of Gwet (2008)
 for a sample of cases and the \emph{t} distribution. No interval is shown when
-the standard error is 0 (e.g., with perfect agreement).
+the standard error is 0 (e.g., with perfect agreement) or when that of an ICC
+cannot be computed. Agreement that is not perfect is never rounded to 100\%.
 
 Each variable uses the cases that all of its raters rated. The note gives
 their number.

@@ -47,7 +47,7 @@ apa_parameters.lm_robust <- function(
   Parameter <- Std_Coefficient <- NULL
   names(predictor_parameters) <- NULL
   dots <- list(...)
-  if (!is.null(dots$vcov)) {
+  if (!is.null(dots[["vcov"]])) {
     cli::cli_warn(c(
       "{.arg vcov} is ignored for {.cls lm_robust} models.",
       i = "Set the type of standard errors when fitting the model (e.g., {.code estimatr::lm_robust(se_type = \"HC3\")})."
@@ -56,7 +56,7 @@ apa_parameters.lm_robust <- function(
 
   d_b <- lm_robust_parameters(fit, ci)
   text <- list(kind = "coefficients", names = d_b$Parameter)
-  pretty <- parameters::format_parameters(fit)
+  pretty <- format_model_terms(fit)
   d_b$Parameter <- pretty_or_raw(pretty, d_b$Parameter)
 
   # Standardized coefficients ("basic"), as for lm models

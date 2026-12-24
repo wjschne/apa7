@@ -289,3 +289,17 @@ test_that("CODE-2: errors about pooled mixed models name apa_parameters()", {
     expect_match(rlang::call_name(e$call), "^apa_parameters")
   }
 })
+
+test_that("models that name an interaction in another order are tested", {
+  skip_on_cran()
+  set.seed(3)
+  d <- data.frame(x = rnorm(80), z = rnorm(80), f = rnorm(80), g = rep(1:10, 8))
+  d$y <- d$x * d$z + rnorm(80) + rep(rnorm(10), 8)
+  d$x[1:6] <- NA
+  imp <- mice::mice(d, m = 3, printFlag = FALSE, seed = 1)
+  m1 <- with(imp, lme4::lmer(y ~ x + z + x:z + (1 | g)))
+  m2 <- with(imp, lme4::lmer(y ~ z + x + f + x:z + (1 | g)))
+  same_order <- with(imp, lme4::lmer(y ~ x + z + f + x:z + (1 | g)))
+  expect_equal(mice_mixed_test(m2, m1), mice_mixed_test(same_order, m1), tolerance = 1e-4)
+  expect_false(is.na(mice_mixed_test(m2, m1)$F))
+})

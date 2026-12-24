@@ -54,11 +54,20 @@
 #' multiple imputation. *Biometrika, 86*(4), 948--955.
 #' \doi{10.1093/biomet/86.4.948}
 #'
+#' Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed
+#' effects from restricted maximum likelihood. *Biometrics, 53*(3), 983--997.
+#' \doi{10.2307/2533558}
+#'
 #' Li, K. H., Raghunathan, T. E., & Rubin, D. B. (1991). Large-sample
 #' significance levels from multiply imputed data using moment-based
 #' statistics and an *F* reference distribution. *Journal of the American
 #' Statistical Association, 86*(416), 1065--1073.
 #' \doi{10.1080/01621459.1991.10475152}
+#'
+#' Nakagawa, S., & Schielzeth, H. (2013). A general and simple method for
+#' obtaining \eqn{R^2} from generalized linear mixed-effects models. *Methods
+#' in Ecology and Evolution, 4*(2), 133--142.
+#' \doi{10.1111/j.2041-210x.2012.00261.x}
 #'
 #' Rubin, D. B. (1987). *Multiple imputation for nonresponse in surveys*.
 #' Wiley. \doi{10.1002/9780470316696}
@@ -132,7 +141,7 @@ apa_parameters.mira <- function(
   pooled <- mice::pool(fit)
   mice_parameters_table(
     pooled = pooled,
-    names = parameters::format_parameters(first),
+    names = format_model_terms(first),
     exp_label = exp_coefficient_label(first),
     predictor_parameters = predictor_parameters,
     starred = starred,
@@ -174,7 +183,7 @@ apa_parameters.mipo <- function(
     pooled = fit,
     # format_parameters() finds the model by evaluating the pool() call, which
     # can fail (then the raw names are used)
-    names = tryCatch(parameters::format_parameters(fit), error = function(e) NULL),
+    names = tryCatch(format_model_terms(fit), error = function(e) NULL),
     exp_label = NULL,
     predictor_parameters = predictor_parameters,
     starred = starred,
@@ -193,7 +202,8 @@ apa_parameters.mipo <- function(
 #' `mice::pool.r.squared()` (Harel, 2009), which pools only `lm` analyses.
 #' mice pools no fit statistics for `glm` analyses, so they give an error;
 #' compare nested models with [apa_performance_comparison()] instead, which
-#' tests them with pooled Wald tests (`mice::D1()`). For mixed models
+#' tests them with pooled Wald tests (`mice::D1()`, or, for one added
+#' coefficient, the square of its pooled *t* test). For mixed models
 #' (`lme4::lmer()` and `lme4::glmer()` analyses), the marginal *R*^2^,
 #' conditional *R*^2^, and ICC are averaged across the data sets. One that
 #' cannot be computed in every data set is left out, with a warning.
@@ -453,10 +463,11 @@ mice_d1 <- function(fit1, fit0) {
   if (is_mice_mixed(fit1) && is_mice_mixed(fit0)) {
     return(mice_mixed_test(fit1, fit0))
   }
-  test <- mice::D1(fit1, fit0)$result
+  # (It warns of NaNs when the degrees of freedom cannot be computed)
+  test <- suppressWarnings(mice::D1(fit1, fit0))$result
   terms <- \(fit) names(stats::coef(fit$analyses[[1]]))
-  added <- setdiff(terms(fit1), terms(fit0))
-  if (test[1, 2] == 1 && length(added) == 1 && all(terms(fit0) %in% terms(fit1))) {
+  added <- added_coefficients(terms(fit1), terms(fit0))
+  if (test[1, 2] == 1 && length(added) == 1) {
     pooled <- summary(mice::pool(fit1))
     pooled <- pooled[as.character(pooled$term) == added, ]
     return(tibble::tibble(F = pooled$statistic^2, df_diff = 1, df = pooled$df, p = pooled$p.value))

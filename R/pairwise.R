@@ -420,7 +420,7 @@ add_pairwise_effect_sizes <- function(tbl, es, es_col, ci, column_formats, headi
   record <- attr(tbl, "apa_note", exact = TRUE)
   es_format <- column_formats[[es_col]]
   d_header <- if (is.null(es_format)) es_col else es_format@header
-  ci_header <- paste0(round(ci * 100), "% CI for ", d_header)
+  ci_header <- paste0(round(ci * 100, 2), "% CI for ", d_header)
   bounded <- es_col %in% htest_bounded_es
   number <- \(x) align_chr(x, accuracy = the$accuracy, trim_leading_zeros = bounded, format_integers = bounded)
   tbl[[d_header]] <- if (bounded || is.null(es_format)) number(es$ES) else es_format@formatter(es$ES)

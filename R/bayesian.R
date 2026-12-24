@@ -229,8 +229,8 @@ bayes_parameters <- function(
   ci <- if ("CI" %in% colnames(d_b)) d_b$CI[1] else 0.95
 
   # Intervals are credible intervals
-  column_formats$CI@header <- "{round(ci * 100)}% CrI"
-  column_formats$CI@latex <- "{round(ci * 100)}\\% CrI"
+  column_formats$CI@header <- "{round(ci * 100, 2)}% CrI"
+  column_formats$CI@latex <- "{round(ci * 100, 2)}\\% CrI"
   column_formats$CI@abbreviation <- c(CrI = "credible interval")
 
   # Exponentiated medians and interval limits are the medians and limits of
@@ -331,7 +331,7 @@ bayes_parameters <- function(
 #' @noRd
 bayes_parameter_names <- function(fit, raw) {
   if (!inherits(fit, "brmsfit")) {
-    formatted <- tryCatch(parameters::format_parameters(fit), error = function(e) NULL)
+    formatted <- tryCatch(format_model_terms(fit), error = function(e) NULL)
     out <- unname(formatted[raw])
     return(ifelse(is.na(out), raw, out))
   }

@@ -160,3 +160,30 @@ test_that("effectsize's intervals of non-partial eta squared still count other e
   expect_lt(anova(fit)["supp", "Pr(>F)"], .001)
   expect_equal(es$CI_low[es$Parameter == "supp"], 0)
 })
+
+test_that("parameters still ignores a formula in vcov", {
+  skip_on_cran()
+  # Workaround: cluster_vcov() (R/vcov.R)
+  fit <- lm(mpg ~ wt, data = mtcars)
+  expect_equal(
+    parameters::model_parameters(fit, vcov = ~carb)$SE,
+    parameters::model_parameters(fit)$SE
+  )
+})
+
+test_that("easystats still misreads factor levels with colons", {
+  skip_on_cran()
+  # Workarounds: format_model_terms() and basic_standardized() (R/quantreg.R)
+  d <- transform(mtcars, g = factor(ifelse(vs == 1, "No: other", "Condom")))
+  fit <- lm(mpg ~ g + hp, data = d)
+  expect_match(parameters::format_parameters(fit)[[2]], "\u00d7", fixed = TRUE)
+  expect_error(parameters::standardise_parameters(fit, method = "basic"))
+})
+
+test_that("performance's Tjur R2 still ignores weights", {
+  skip_on_cran()
+  # Workaround: correct_criteria() (R/list_rows.R)
+  weighted <- glm(am ~ hp, binomial, mtcars, weights = rep(c(1, 5), 16))
+  y <- mtcars$am
+  expect_equal(performance::r2_tjur(weighted)[[1]], tjur_r2(y, fitted(weighted)), tolerance = 1e-6)
+})

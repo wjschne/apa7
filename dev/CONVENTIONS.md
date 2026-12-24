@@ -119,7 +119,9 @@ of models use the same kind (as does `apa_performance_comparison(se = )`). So ar
 functions; in lists of models, they reach the tests of the change through
 `...`. Lists of models are tested with the `vcov` of their coefficients where
 that is possible (`tests_use_vcov()`); otherwise, the note says that the test
-does not use it (`tests_ignore_vcov()`). Also,
+does not use it (`tests_ignore_vcov()`). A formula (`vcov = ~cluster`) means
+clusters in every method: `cluster_vcov()` turns it into `sandwich::vcovCL()`,
+or gives an error for models that cannot use it. Also,
 `apa_performance_comparison()` has `vcov` and `vcov_args` for the same tests. Methods whose
 intervals come from `parameters::model_parameters()` pass `ci` through
 `...`, and the `ci` documentation says which models are which.
@@ -808,3 +810,14 @@ recorded under NOTE-6), 38 (`glmrob` notes use `link_name()`, NOTE-5), 39
 NEWS entry on robust tests moved under a listed heading, NEWS-1), 41
 (heading in `R/coxme.R` renamed, CODE-4), 42 (`inst/WORDLIST` updated,
 TEST-5), and 43 (missing tests of note sentences added, TEST-1).
+
+Found in the release review of 2026-12-23 (the work since the review of
+2026-12-22: `vcov` in lists, note options, pooled mixed models, WeightIt and
+Firth models, `apa_balance()`, and `apa_agreement()`), and resolved the same
+day: 44 (a formula in `vcov` clusters the standard errors or gives an error,
+ARG-2), 45 (errors of the models in a list are not wrapped by purrr, CODE-2),
+46 (proportions in `apa_balance()` columns with negative means have no leading
+zero, FMT-3), 47 (notes define only what lists show, and name the null model
+of models without a constant, TAB-7), and 48 (references added to the help of
+`apa_balance()`, `apa_parameters()`, and `apa_performance_comparison()`,
+DOC-5).

@@ -129,7 +129,7 @@ If each case was rated by different raters, their strictness cannot be separated
 
 # Three or More Raters
 
-In the `wine` data from the ordinal package, nine judges rated the bitterness of eight wines, both on a continuous scale and in five categories. The data have one row per rating, so they need reshaping:
+In the `wine` data from the ordinal package, nine judges rated the bitterness of eight bottles of wine, both on a continuous scale and in five categories. The data have one row per rating, so they need reshaping:
 
 ```{r}
 #| label: wine
@@ -151,7 +151,7 @@ apa_agreement(
   apa_flextable(note = TRUE)
 ```
 
-Fleiss' *κ* [@fleissMeasuringNominalScale1971] treats every disagreement alike, even one between neighboring categories, so it is low here. The ICC of the continuous ratings is a better summary of these judgments. With only eight wines, its interval is wide.
+Fleiss' *κ* [@fleissMeasuringNominalScale1971] treats every disagreement alike, even one between neighboring categories, so it is low here. The ICC of the continuous ratings is a better summary of these judgments. With only eight bottles, its interval is wide.
 
 The mean of the nine judges is much more reliable than any one judge:
 

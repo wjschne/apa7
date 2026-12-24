@@ -169,7 +169,7 @@ apa_reliability <- function(
   bounded <- function(x) {
     align_chr(x, accuracy = .1^digits, trim_leading_zeros = TRUE, format_integers = TRUE)
   }
-  ci_header <- paste0(round(ci * 100), "% CI")
+  ci_header <- paste0(round(ci * 100, 2), "% CI")
   scale_labels <- label(names(scales))
 
   if (level == "scales") {
@@ -418,7 +418,7 @@ reliability_note_sentences <- function(record) {
       )
     )
   }
-  ci <- paste0(round(record$ci * 100), "%")
+  ci <- paste0(round(record$ci * 100, 2), "%")
   defs <- c(
     if (record$level == "items") c(
       "*r*~it~" = paste0("corrected item", intToUtf8(8211), "total correlation (the correlation of the item with the sum of the other items)"),

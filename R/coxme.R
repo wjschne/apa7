@@ -62,7 +62,7 @@ apa_parameters.coxme <- function(
   # Format variable names here, because random-effect labels are built below
   name_formatter <- column_formats$Parameter@formatter
   original_names <- d_b$Parameter
-  d_b$Parameter <- name_formatter(muffle_coxme_nesting_warning(parameters::format_parameters(fit)))
+  d_b$Parameter <- name_formatter(muffle_coxme_nesting_warning(format_model_terms(fit)))
 
   names(predictor_parameters) <- NULL
   if (isTRUE(exponentiate)) {

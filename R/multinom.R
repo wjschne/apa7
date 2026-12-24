@@ -56,7 +56,7 @@ apa_parameters.multinom <- function(
 
   mp <- parameters::model_parameters(fit, ...)
   d_b <- tibble::as_tibble(mp)
-  pretty <- attr(mp, "pretty_names")
+  pretty <- repair_colon_levels(attr(mp, "pretty_names"), fit)
   labels <- unname(pretty[d_b$Parameter])
   labels[is.na(labels)] <- d_b$Parameter[is.na(labels)]
   multinom_parameters_table(

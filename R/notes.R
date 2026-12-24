@@ -149,7 +149,7 @@
 #' @param x a table made by an apa7 table function: [apa_anova()],
 #'   [apa_parameters()], [apa_performance()] (for `lavaan`, `metafor`, and
 #'   instrumental-variable models), [apa_performance_comparison()], [apa_htest()], [apa_chisq()], [apa_cor()], [apa_descriptives()], [apa_means()],
-#'   [apa_contrasts()], [apa_slopes()], [apa_loadings()], [apa_factor_cor()],
+#'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], [apa_loadings()], [apa_factor_cor()],
 #'   [apa_n_factors()], [apa_clusters()], [apa_reliability()], [apa_agreement()], [apa_collinearity()], [apa_balance()],
 #'   [apa_publication_bias()], or [apa_subgroups()]. Call `apa_note()` before
 #'   changing the table, because some operations (e.g., [dplyr::bind_rows()])
@@ -760,10 +760,11 @@ cfa_intro_sentences <- function(record) {
 # Regression table notes ----
 
 #' Sentence about the covariance matrix behind the standard errors
-#' @param vcov the `vcov` argument passed to parameters::model_parameters()
+#' @param vcov,vcov_args the arguments passed to
+#'   parameters::model_parameters()
 #' @keywords internal
 #' @noRd
-describe_vcov <- function(vcov) {
+describe_vcov <- function(vcov, vcov_args = NULL) {
   if (is.null(vcov)) {
     return(NULL)
   }
@@ -778,7 +779,8 @@ describe_vcov <- function(vcov) {
   } else if (grepl("^CR[0-9]", v)) {
     paste0("cluster-robust (", v, ")")
   } else if (v %in% c("vcovCL", "vcovCR", "CR")) {
-    "cluster-robust"
+    clusters <- if (v == "vcovCL") cluster_names(vcov_args)
+    paste0("cluster-robust", if (!is.null(clusters)) paste0(", clustered by ", clusters))
   } else if (v %in% c("vcovHAC", "HAC", "NeweyWest", "vcovPL", "kernHAC")) {
     "heteroskedasticity- and autocorrelation-consistent"
   } else if (v %in% c("vcovBS", "BS", "bootstrap")) {
@@ -806,7 +808,7 @@ used_vcov_sentence <- function(fit, ...) {
   if (!standard_errors_use_vcov(fit, dots)) {
     return(NULL)
   }
-  describe_vcov(dots[["vcov"]])
+  describe_vcov(dots[["vcov"]], dots[["vcov_args"]])
 }
 
 #' Replace the sentence about a model's own standard errors, if the table has

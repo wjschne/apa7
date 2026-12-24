@@ -49,7 +49,7 @@ apa_parameters.gls <- function(
   # Names are formatted here, because the residual rows are built below
   name_formatter <- column_formats$Parameter@formatter
   original_names <- d_b$Parameter
-  d_b$Parameter <- name_formatter(parameters::format_parameters(fit))
+  d_b$Parameter <- name_formatter(format_model_terms(fit))
   # Before the rows of the residual structure, which have no tests, are added
   text <- fixed_effects_text(d_b, original_names, column_formats)
   d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_formats@accuracy)
@@ -80,7 +80,7 @@ apa_parameters.gls <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     note = list(
-      vcov = describe_vcov(list(...)$vcov),
+      vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]]),
       # How the model was fit comes before its residual structures
       residual = c(gls_note_sentences(fit), residual$note),
       model_sentences = gls_n_sentence(fit)

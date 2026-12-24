@@ -242,7 +242,7 @@ As in the `lme` table above, the residual *SD*, the residual autocorrelation, an
 
 ## Missing data and multiple imputation
 
-`lmer` drops every observation with a missing value. When values are missing, they can be imputed several times, with a method that respects the nesting, and the models of the completed data sets pooled with Rubin's rules [@rubinMultipleImputationNonresponse1987]. The `studentratings` data in the mitml package have the reading achievement of 750 students in 50 classrooms, with values missing from most variables. Here, mice [@vanbuurenMiceMultivariateImputation2011] imputes each student's missing values 10 times with a two-level model (method `"2l.pan"`, from the pan package), and `apa_parameters` pools the models:
+`lmer` drops every observation with a missing value. When values are missing, they can be imputed several times, with a method that respects the nesting, and the models of the completed data sets pooled with Rubin's rules [@rubinMultipleImputationNonresponse1987]. The `studentratings` data in the mitml package have the reading achievement of 750 students in 50 schools, with values missing from most variables. Here, mice [@vanbuurenMiceMultivariateImputation2011] imputes each student's missing values 10 times with a two-level model (method `"2l.pan"`, from the pan package), and `apa_parameters` pools the models:
 
 ```{r}
 #| label: tbl-mice-mixed
@@ -269,7 +269,7 @@ imp_ratings <- mice::mice(
 )
 
 labels_ratings <- c(
-  ID = "Classroom",
+  ID = "School",
   ReadDis = "Disruption in reading class",
   SES = "Socioeconomic status"
 )
@@ -280,7 +280,7 @@ apa_parameters(fit_disruption, labels = labels_ratings) |>
   apa_flextable(note = TRUE)
 ```
 
-The standard errors and degrees of freedom start from the Kenward–Roger approximations of each data set, so the tests take the number of classrooms into account. `mice::pool()` starts from the number of students instead, which can make the tests of classroom-level predictors and random slopes too liberal. Use `ci_method = "mice"` for its results. Variances of the random effects are averaged across the data sets.
+The standard errors and degrees of freedom start from the Kenward–Roger approximations of each data set, so the tests take the number of schools into account. `mice::pool()` starts from the number of students instead, which can make the tests of school-level predictors and random slopes too liberal. Use `ci_method = "mice"` for its results. Variances of the random effects are averaged across the data sets.
 
 `apa_performance` averages *R*^2^ and the ICC. Lists of models show the pooled Wald tests of the fixed effects that each model adds [@liLargesampleSignificanceLevels1991]:
 

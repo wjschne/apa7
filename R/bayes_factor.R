@@ -108,8 +108,8 @@ bayes_factor_table <- function(data, data_label, ci = 0.95, starred = NA, bolded
 
   # The effect's symbol heads its column
   column_formats$Parameter@formatter <- \(x, ...) x
-  column_formats$CI@header <- "{round(ci * 100)}% CrI"
-  column_formats$CI@latex <- "{round(ci * 100)}\\% CrI"
+  column_formats$CI@header <- "{round(ci * 100, 2)}% CrI"
+  column_formats$CI@latex <- "{round(ci * 100, 2)}\\% CrI"
   column_formats$CI@abbreviation <- c(CrI = "credible interval")
   effect <- bayes_factor_effect(kind)
   if (!is.null(effect)) {

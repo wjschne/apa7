@@ -275,7 +275,7 @@ apa_performance.rma <- function(
     )
   }
   level <- meta_level(fit)
-  ci_header <- paste0(round(level * 100), "% CI")
+  ci_header <- paste0(round(level * 100, 2), "% CI")
   qe_df <- fit$k - fit$p
   qe_sub <- if (int_only) "" else "~E~"
   qm_df2 <- meta_moderator_df2(fit)
@@ -534,7 +534,7 @@ meta_study_table <- function(fit, info, weights = TRUE, column_formats = NULL) {
   estimates <- format_estimate(est)
   intervals <- ci_md(format_estimate(lo), format_estimate(hi))
   d[[info$header]] <- estimates
-  d[[paste0(round(level * 100), "% CI")]] <- intervals
+  d[[paste0(round(level * 100, 2), "% CI")]] <- intervals
   if (isTRUE(weights)) {
     w <- as.vector(stats::weights(fit))
     d[["Weight (%)"]] <- c(align_chr(w, accuracy = 0.1), "")
@@ -791,7 +791,7 @@ meta_note_sentences <- function(record) {
       ", ", meta_p_text(pooled$p),
       if (!is.null(pooled$pi)) {
         paste0(
-          "; ", round(record$ci * 100), "% PI ",
+          "; ", round(record$ci * 100, 2), "% PI ",
           gsub("[\u2002-\u200a ]+", " ", trimws(ci_md(trimws(estimate(pooled$pi[1])), trimws(estimate(pooled$pi[2])))))
         )
       } else {

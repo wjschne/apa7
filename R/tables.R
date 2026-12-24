@@ -1261,7 +1261,7 @@ apa_flextable <- function(
 #' @param predictor_parameters columns to display, in order, named as in
 #'   [parameters::model_parameters()]: `"Parameter"`, `"Coefficient"`, `"SE"`,
 #'   `"Std_Coefficient"` (standardized coefficient, \eqn{\beta}{beta}), `"CI"`, `"t"`,
-#'   `"z"`, `"df_error"`, `"p"`, and, for models with a log or logit link,
+#'   `"z"`, `"Chi2"` (Firth logistic regressions), `"df_error"`, `"p"`, and, for models with a log or logit link,
 #'   `"Exp_Coefficient"` and `"Exp_CI"`. If named vector, column names will be vector names. Columns not present in the model output (e.g., `t` for a model tested with *z*) are silently dropped. For lists of models, `NULL` (default) uses the default for each model's class. Add `"CI"` to show confidence intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of exponentiated coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals are not shown by default, except for Firth logistic regressions (`logistf`).
 #' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
 #' @param bolded columns whose values are bolded when *p* \eqn{\le}{<=} .05
@@ -1276,7 +1276,7 @@ apa_flextable <- function(
 #'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
 #'   replace them for the variables they name.
 #' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
-#' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, `clm`, `stanreg`, and `brmsfit` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. In lists of most models, so are the tests of the change in fit (see Details). `ci = .90` sets the confidence level.
+#' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, `clm`, `stanreg`, and `brmsfit` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. In lists of most models, so are the tests of the change in fit (see Details). `vcov = ~school` gives standard errors clustered by school (see Details). `ci = .90` sets the confidence level.
 #' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Pillai` for multivariate regressions, `Sigma_robust` for `rlm`, `QIC` for generalized estimating equations, `AIC` for `gls`, `zeroinfl`, and `hurdle` models, `R2`, `ELPD`, and `LOOIC` for Bayesian models, `Concordance` for survey-weighted Cox models, and, for instrumental-variable and `fixest` models, the residual *SD* (IV models) or *R*^2^ and the within *R*^2^ (linear `fixest` models) or McFadden's pseudo-*R*^2^ and *AIC* (`fixest` GLMs), and, for panel regressions (`plm`), *R*^2^ (and the within *R*^2^ for within models).
 #' @details
 #' For lists of models in rows (the default layout), each model's statistics
@@ -1307,7 +1307,7 @@ apa_flextable <- function(
 #' | Other survey-weighted GLMs (e.g., binomial, Poisson) | Nagelkerke's pseudo-*R*^2^ | design-based Wald *F* of the added terms | |
 #' | Survey-weighted ordinal models (`svyolr`) | McFadden's pseudo-*R*^2^ | design-based Wald *F* of the added terms | |
 #' | Survey-weighted Cox models (`svycoxph`) | *C* | design-based Wald *F* of the added terms | |
-#' | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \eqn{\Delta R^2}{Delta R^2} (`lm` analyses only) | pooled Wald *F* of the added terms (`mice::D1()`) | |
+#' | Pooled models after multiple imputation (`mira`) | pooled *R*^2^ and \eqn{\Delta R^2}{Delta R^2} (`lm` analyses only) | pooled Wald *F* of the added terms (`mice::D1()`; for one coefficient, the square of its pooled *t* test) | |
 #' | Pooled mixed models (`mira` of `lmer` and `glmer`) | marginal and conditional *R*^2^, averaged | pooled Wald *F* of the added fixed effects | |
 #' | Instrumental-variable models (`ivreg`, and `fixest` models with instruments) | residual *SD* | Wald *F* of the added coefficients | |
 #' | Linear fixed-effects models (`fixest::feols`) | *R*^2^ and the within *R*^2^ | Wald *F* of the added coefficients (the first model against a model with only the fixed effects) | |
@@ -1326,6 +1326,16 @@ apa_flextable <- function(
 #' survival, Tobit, `gls`, zero-inflated, and hurdle models. The tests of
 #' multivariate, `lmrob`, `glmrob`, and mixed models (except `clmm`) do not use
 #' `vcov`, as the note says.
+#'
+#' Which values of `vcov` a model can use depends on the model. Names such as
+#' `"HC3"` need a model that the sandwich package supports: `lm`, `glm`,
+#' `ivreg`, and multivariate models (and `fixest` and `plm` models, with their
+#' own packages). A formula (e.g., `vcov = ~school`) gives cluster-robust
+#' standard errors, from `sandwich::vcovCL()`, for these models and for `polr`,
+#' `clm`, zero-inflated, and hurdle models. (For `plm` models, which are
+#' clustered by unit, use a name such as `"HC1"`.) Other models that use
+#' `vcov`, such as `clmm`, `survreg`, Tobit, and `gls` models, need a
+#' covariance matrix or, in lists, a function that computes one from a model.
 #'
 #' Lists of different kinds of models show the fit of each model, without changes
 #' in fit or tests, as the note says. Such models are not nested, or have
@@ -1396,6 +1406,23 @@ apa_parameters <- function(
   ...,
   labels = NULL
 ) {
+  vcov <- list(...)[["vcov"]]
+  if (!is.null(vcov)) {
+    is_list <- is.list(fit) && !is.object(fit)
+    if (!is_list) {
+      warn_vcov_ignored(fit, vcov)
+    }
+    clustered <- cluster_vcov(if (is_list) fit else list(fit), vcov, list(...)[["vcov_args"]])
+    if (!is.null(clustered)) {
+      # The same call, so that methods see which arguments were given
+      new_call <- match.call()
+      new_call[[1]] <- quote(apa7::apa_parameters)
+      new_call$fit <- fit
+      new_call$vcov <- clustered$vcov
+      new_call$vcov_args <- clustered$vcov_args
+      return(eval(new_call, parent.frame()))
+    }
+  }
   UseMethod("apa_parameters")
 }
 
@@ -1430,17 +1457,16 @@ apa_parameters.lm <- function(
   # Get and format parameters
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
-    dplyr::mutate(Parameter = parameters::format_parameters(fit))
+    dplyr::mutate(Parameter = format_model_terms(fit))
 
   # Get standardized parameters and merge them into other parameters
   if ("Std_Coefficient" %in% predictor_parameters) {
-    d_std <- parameters::standardise_parameters(fit, method = "basic") |>
-      tibble::as_tibble() |>
+    d_std <- basic_standardized(fit) |>
       # The constant's beta is 0 by construction, so it is left blank (FMT-10)
       dplyr::mutate(Std_Coefficient = dplyr::if_else(
         Parameter == "(Intercept)", NA_real_, Std_Coefficient
       )) |>
-      dplyr::mutate(Parameter = parameters::format_parameters(fit)) |>
+      dplyr::mutate(Parameter = format_model_terms(fit)) |>
       dplyr::select(Parameter, Std_Coefficient)
 
     d_b <- d_b |>
@@ -1456,13 +1482,13 @@ apa_parameters.lm <- function(
     t_with_df = t_with_df,
     note = list(
       n = model_n_sentence(fit),
-      vcov = describe_vcov(list(...)$vcov)
+      vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]])
     ),
     text = list(kind = "coefficients")
   )
 }
 
-#' @param exponentiate if `NULL` (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (`survival::survreg`, `rms::psm`), when the distribution models log time (time ratios). Cox models (`survival::coxph`) default to `TRUE` (hazard ratios), as do conditional logistic regressions (`survival::clogit`, odds ratios). Pooled estimates from `mice::pool()` (`mipo`) default to `FALSE`, because the link function of their analyses is not stored. If `TRUE`, exponentiated coefficients are always added. If `FALSE`, they are never added.
+#' @param exponentiate if `NULL` (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (`survival::survreg`, `rms::psm`), when the distribution models log time (time ratios). Cox models (`survival::coxph`) default to `TRUE` (hazard ratios), as do conditional logistic regressions (`survival::clogit`, odds ratios), Firth logistic regressions (`logistf`), and the multinomial and Cox models of WeightIt. Pooled estimates from `mice::pool()` (`mipo`) default to `FALSE`, because the link function of their analyses is not stored. If `TRUE`, exponentiated coefficients are always added. If `FALSE`, they are never added.
 #' @details
 #' For `glm` objects (including `MASS::glm.nb`), the test statistic is *z* for families with a fixed dispersion parameter (binomial, Poisson, negative binomial) and *t* for families with an estimated dispersion parameter (Gaussian, Gamma, inverse Gaussian, quasi families). Whichever statistic applies is displayed. The exponentiated coefficient column (`Exp_Coefficient`) is labeled *OR* for logit links, *IRR* for log links in count models (Poisson, quasi-Poisson, negative binomial), *RR* for log links in binomial models, and Exp(*B*) otherwise.
 #' @export apa_parameters.glm
@@ -1536,7 +1562,7 @@ glm_parameters_table <- function(
 
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
-    dplyr::mutate(Parameter = parameters::format_parameters(fit))
+    dplyr::mutate(Parameter = format_model_terms(fit))
 
   # With an estimated dispersion, the statistic is t, but with its default
   # profile intervals parameters takes p from the normal distribution
@@ -1561,13 +1587,12 @@ glm_parameters_table <- function(
   }
 
   if ("Std_Coefficient" %in% predictor_parameters) {
-    d_std <- parameters::standardise_parameters(fit, method = "basic") |>
-      tibble::as_tibble() |>
+    d_std <- basic_standardized(fit) |>
       # The constant's beta is 0 by construction, so it is left blank (FMT-10)
       dplyr::mutate(Std_Coefficient = dplyr::if_else(
         Parameter == "(Intercept)", NA_real_, Std_Coefficient
       )) |>
-      dplyr::mutate(Parameter = parameters::format_parameters(fit)) |>
+      dplyr::mutate(Parameter = format_model_terms(fit)) |>
       dplyr::select(Parameter, Std_Coefficient)
 
     d_b <- d_b |>
@@ -1588,7 +1613,7 @@ glm_parameters_table <- function(
     t_with_df = t_with_df,
     note = list(
       n = model_n_sentence(fit),
-      vcov = describe_vcov(list(...)$vcov)
+      vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]])
     ),
     text = list(kind = "coefficients")
   )
@@ -1745,7 +1770,7 @@ apa_parameters.merMod <- function(
   # Format variable names here, because random-effect labels are built below
   name_formatter <- column_formats$Parameter@formatter
   original_names <- d_b$Parameter
-  d_b$Parameter <- name_formatter(parameters::format_parameters(fit))
+  d_b$Parameter <- name_formatter(format_model_terms(fit))
 
   if (is_glmm) {
     if (is.null(exponentiate)) {
@@ -1869,7 +1894,7 @@ apa_parameters.glmmTMB <- function(
   # Format variable names here, because headings and random-effect labels are
   # built below
   name_formatter <- column_formats$Parameter@formatter
-  pretty <- attr(mp, "pretty_names")
+  pretty <- repair_colon_levels(attr(mp, "pretty_names"), fit)
   labels <- unname(pretty[d_b$Parameter])
   labels[is.na(labels)] <- d_b$Parameter[is.na(labels)]
   original_names <- d_b$Parameter
@@ -2057,7 +2082,7 @@ apa_parameters.lme <- function(
   # Format variable names here, because random-effect labels are built below
   name_formatter <- column_formats$Parameter@formatter
   original_names <- d_b$Parameter
-  d_b$Parameter <- name_formatter(parameters::format_parameters(fit))
+  d_b$Parameter <- name_formatter(format_model_terms(fit))
 
   # Before the rows of random effects, which have no tests, are added
   text <- fixed_effects_text(d_b, original_names, column_formats)
@@ -2295,11 +2320,12 @@ apa_parameters.list <- function(
   fit <- lapply(fit, \(m) {
     if (is_mice_mixed(m)) set_mice_ci_method(m, ci_method, call = call) else m
   })
-  model_tables <- purrr::map(
-    fit,
-    \(f1) {
+  # (Not purrr::map(), whose errors do not name the user's call, CODE-2)
+  model_tables <- lapply(
+    rlang::set_names(seq_along(fit), names(fit)),
+    \(i) {
       args <- list(
-        f1,
+        fit[[i]],
         column_formats = column_formats,
         t_with_df = FALSE,
         starred = starred,
@@ -2310,7 +2336,12 @@ apa_parameters.list <- function(
       if (!is.null(predictor_parameters)) {
         args$predictor_parameters <- predictor_parameters
       }
-      do.call(apa_parameters, args)
+      rlang::try_fetch(
+        do.call("apa_parameters", args),
+        error = \(cnd) {
+          cli::cli_abort("The table of {.val {names(fit)[i]}} could not be made.", parent = cnd, call = call)
+        }
+      )
     }
   )
   d_fit <- dplyr::bind_rows(model_tables, .id = "Model")
@@ -2429,7 +2460,7 @@ apa_parameters.list <- function(
       purrr::map(model_tables, \(x) attr(x, "apa_note", exact = TRUE)),
       names(fit)
     ),
-    performance = if (show_performance) performance_parameters,
+    performance = if (show_performance) shown_statistics(performance_parameters, comparison, note_formats),
     performance_starred = show_performance && any(starred %in% performance_parameters),
     column_formats = note_formats
   )
@@ -2444,7 +2475,8 @@ apa_parameters.list <- function(
         row_defaults$test,
         mixed,
         fixed_effects = all(purrr::map_lgl(fit, has_absorbed_fixed_effects)),
-        no_constant = all(purrr::map_lgl(fit, \(m) inherits(m, c("coxph", "svycoxph", "coxme")))),
+        first = is.null(changes) || !is.na(changes$statistic[1]),
+        no_constant = null_has_no_predictors(fit[[1]], row_defaults$test, if (use_vcov) dots[["vcov"]], dots[["vcov_args"]]),
         vcov = use_vcov,
         ignores_vcov = tests_ignore_vcov(fit, dots[["vcov"]], dots[["vcov_args"]])
       )
@@ -2470,6 +2502,23 @@ apa_parameters.list <- function(
     fit = if (show_performance) list_fit_text(fit, comparison, column_formats, changes, row_defaults$test)
   )
   as_apa7_tbl(d_fit)
+}
+
+#' Which of the requested fit statistics does a list of models show?
+#' @param comparison the list's `apa_performance_comparison()` table
+#' @returns the names of the statistics that at least one model has, so that
+#'   the note does not define others
+#' @keywords internal
+#' @noRd
+shown_statistics <- function(statistics, comparison, column_formats = NULL) {
+  statistics <- statistics[!is.na(statistics)]
+  formats <- column_formats %||% the$column_formats
+  has_values <- purrr::map_lgl(statistics, \(m) {
+    header <- if (is.null(formats[[m]])) m else formats[[m]]@header
+    values <- comparison[[header]]
+    !is.null(values) && any(!is.na(values) & trimws(values) != "")
+  })
+  statistics[has_values]
 }
 
 # Performance tables ----
@@ -2689,7 +2738,7 @@ apa_performance.list <- function(
 #'
 #' Bayesian regression models (`rstanarm` and `brms`) are compared without tests, by the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and each model's difference in ELPD from the best model (`ELPD_diff`, which is 0 for the best model) with its standard error (`ELPD_diff_SE`), from [loo::loo_compare()].
 #'
-#' Conditional logistic regressions (`survival::clogit`) and penalized Cox models (`coxph.penal`) are compared like Cox models, from their conditional or penalized partial likelihoods. Mixed-effects Cox models (`coxme::coxme`) are compared by *AIC*, *BIC*, and likelihood ratio tests of their integrated partial likelihoods. Parametric survival models (`survival::survreg` and `rms::psm`) are compared like Cox models, and Tobit models (`AER::tobit`) by Nagelkerke's *R*^2^ and likelihood ratio tests. Generalized estimating equations (`geepack::geeglm` and `gee::gee`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`, or, for `gee` models, from the robust covariance matrix of the larger model). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009), or, for `lme4::lmer` and `lme4::glmer` analyses, by the averages of the marginal and conditional *R*^2^. Pooled mixed models whose random effects differ are not tested. Linear models with robust standard errors (`estimatr::lm_robust()`) are compared by *R*^2^ and its change and robust Wald *F* tests of the added coefficients, from each model's covariance matrix (with the number of clusters minus 1 as the denominator degrees of freedom when standard errors are clustered). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Panel regressions (`plm::plm()`) are compared by *R*^2^ (and the within *R*^2^ for fixed-effects models) and Wald *F* tests of the coefficients each model adds, from plm's ordinary covariance matrices, when they have the same estimator and effects (in lists given to [apa_parameters()], the tests use the covariance matrix that `vcov` gives). Models of a class that [apa_performance()] has no table for give an error.
+#' Conditional logistic regressions (`survival::clogit`) and penalized Cox models (`coxph.penal`) are compared like Cox models, from their conditional or penalized partial likelihoods. Mixed-effects Cox models (`coxme::coxme`) are compared by *AIC*, *BIC*, and likelihood ratio tests of their integrated partial likelihoods. Parametric survival models (`survival::survreg` and `rms::psm`) are compared like Cox models, and Tobit models (`AER::tobit`) by Nagelkerke's *R*^2^ and likelihood ratio tests. Generalized estimating equations (`geepack::geeglm` and `gee::gee`) have no likelihood, so they are compared by QIC and Wald tests of the added terms (from geepack's `anova()`, or, for `gee` models, from the robust covariance matrix of the larger model). Survey-weighted GLMs (`survey::svyglm`) have no likelihood either, so they are compared by *R*^2^ and its change (Nagelkerke's pseudo-*R*^2^ alone for binomial and Poisson models) and design-based Wald *F* tests of the added terms (from `survey::regTermTest()`); with `"all"`, the design-based *AIC* (Lumley & Scott, 2015) is added; survey-weighted Cox models (`survey::svycoxph`) are compared by the concordance and the same tests. Pooled models after multiple imputation (`mice` `mira` objects) are compared by pooled Wald *F* tests of the added terms (`mice::D1()`, mice's default, or, for one coefficient, the square of its pooled *t* test) and, for `lm` analyses, by *R*^2^ pooled with `mice::pool.r.squared()` (Harel, 2009), or, for `lme4::lmer` and `lme4::glmer` analyses, by the averages of the marginal and conditional *R*^2^. Pooled mixed models whose random effects differ are not tested. Linear models with robust standard errors (`estimatr::lm_robust()`) are compared by *R*^2^ and its change and robust Wald *F* tests of the added coefficients, from each model's covariance matrix (with the number of clusters minus 1 as the denominator degrees of freedom when standard errors are clustered). Instrumental-variable models (`ivreg::ivreg()`, and `fixest` models with instruments) are compared by their residual *SD* and Wald *F* tests of the coefficients each model adds, from its covariance matrix (changes in *R*^2^ are not valid for them), and fixed-effects models (`fixest`) by *R*^2^ and the within *R*^2^ (McFadden's pseudo-*R*^2^ and *AIC* for GLMs) and Wald *F* tests from `fixest::wald()`, when they have the same fixed effects. Panel regressions (`plm::plm()`) are compared by *R*^2^ (and the within *R*^2^ for fixed-effects models) and Wald *F* tests of the coefficients each model adds, from the covariance matrix that `vcov` gives (plm's ordinary one by default), when they have the same estimator and effects. Firth logistic regressions (`logistf::logistf()`) are compared by Tjur's *R*^2^ and penalized likelihood ratio tests of the added terms. Models of a class that [apa_performance()] has no table for give an error.
 #'
 #' Mixed models (`lme4::lmer`, `lme4::glmer`, `glmmTMB::glmmTMB`, `nlme::lme`, and `ordinal::clmm`) are compared with likelihood ratio tests. Models fit by restricted maximum likelihood (REML, the default of `lmer` and `lme`) are refit by maximum likelihood for these tests when their fixed effects differ, because REML likelihoods cannot compare such models. When only the random effects or the residual structure differ, `lme4` models are also refit, and the REML likelihoods of `lme` and `glmmTMB` models are compared, as `anova()` does for each. The information criteria (e.g., `AIC`) are those of the models that the tests compare. `R2` is the marginal *R*^2^ (variance explained by the fixed effects), and by default the conditional *R*^2^ (fixed and random effects) and its change (`R2_conditional`, `deltaR2_conditional`) are shown too, because adding random effects changes the conditional but not the marginal *R*^2^.
 #'
@@ -2719,6 +2768,14 @@ apa_performance.list <- function(
 #' Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex
 #' survey data. *Journal of Survey Statistics and Methodology, 3*(1), 1--18.
 #' \doi{10.1093/jssam/smu021}
+#'
+#' Nagelkerke, N. J. D. (1991). A note on a general definition of the
+#' coefficient of determination. *Biometrika, 78*(3), 691--692.
+#' \doi{10.1093/biomet/78.3.691}
+#'
+#' Tjur, T. (2009). Coefficients of determination in logistic regression
+#' models---A new proposal: The coefficient of discrimination. *The American
+#' Statistician, 63*(4), 366--372. \doi{10.1198/tast.2009.08210}
 #'
 #' Satorra, A. (2000). Scaled and adjusted restricted tests in
 #' multi-sample analysis of moment structures. In R. D. H. Heijmans, D. S. G.
@@ -2797,6 +2854,11 @@ apa_performance_comparison <- function(
     ))
   }
   se <- test_se(models, se)
+  clustered <- cluster_vcov(models, vcov, vcov_args)
+  if (!is.null(clustered)) {
+    vcov <- clustered$vcov
+    vcov_args <- clustered$vcov_args
+  }
   use_vcov <- tests_use_vcov(models, vcov, vcov_args)
   if (!is.null(vcov) && !use_vcov) {
     cli::cli_warn(c(
@@ -3162,10 +3224,10 @@ apa_performance_comparison <- function(
       dplyr::bind_rows(purrr::map(models, \(m) bayes_multivariate_fit(m)[c("ELPD", "LOOIC")])) |>
         tibble::add_column(Name = paste("Model", seq_along(models)), Model = "brmsfit", .before = 1)
     } else {
-      muffle_backtick_warning(performance::compare_performance(
+      quiet_output(muffle_backtick_warning(performance::compare_performance(
         ...,
         metrics = if (is_cox) c("AIC", "AICc", "BIC", "R2") else "all"
-      ))
+      )))
     }
     cp <- cp |>
       tibble::as_tibble() |>
@@ -3871,6 +3933,17 @@ pivot_wider_name_first <- function(
 
 # Fit-index tables from the performance package ----
 
+#' Evaluate an expression without what it prints
+#'
+#' performance prints (not as a message) that it cannot compute a statistic
+#' (e.g., "Can't calculate log-loss."), which the table does not show.
+#' @keywords internal
+#' @noRd
+quiet_output <- function(expr) {
+  utils::capture.output(out <- expr)
+  out
+}
+
 #' The fit-index table of apa_performance.lm(), which other methods share
 #'
 #' Called by the methods directly (not through apa_performance()), so that
@@ -3896,7 +3969,7 @@ performance_table <- function(
 
   names(metrics) <- NULL
 
-  d <- muffle_backtick_warning(performance::model_performance(fit, metrics = "all")) |>
+  d <- quiet_output(muffle_backtick_warning(performance::model_performance(fit, metrics = "all"))) |>
     tibble::as_tibble() |>
     correct_criteria(list(fit))
   # Multinomial models report McFadden's R2 as R2
@@ -4184,7 +4257,7 @@ apa_parameters_ordinal <- function(
   # (Models whose coefficients parameters does not give are passed as `d_b`)
   d_b <- d_b %||% (parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
-    dplyr::mutate(Parameter = parameters::format_parameters(fit)))
+    dplyr::mutate(Parameter = format_model_terms(fit)))
 
   # Thresholds are "alpha" (polr) or "intercept" (clm)
   # (parameters gives no component when there are no predictors)
@@ -4242,7 +4315,7 @@ apa_parameters_ordinal <- function(
     note = c(
       note %||% list(
         n = model_n_sentence(fit),
-        vcov = describe_vcov(list(...)$vcov)
+        vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]])
       ),
       list(thresholds = if (thresholds && any(is_threshold)) link)
     ),
@@ -4673,11 +4746,11 @@ label_exp_columns <- function(column_formats, label) {
       identical(column_formats$Exp_CI@header, the$columns$Exp_CI@header)
   ) {
     column_formats$Exp_CI@header <- paste0(
-      "{round(ci * 100)}% CI for ",
+      "{round(ci * 100, 2)}% CI for ",
       label[["header"]]
     )
     column_formats$Exp_CI@latex <- paste0(
-      "{round(ci * 100)}\\% CI for ",
+      "{round(ci * 100, 2)}\\% CI for ",
       label[["latex"]]
     )
   }

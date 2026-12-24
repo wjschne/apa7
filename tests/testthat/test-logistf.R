@@ -318,6 +318,45 @@ test_that("logistf's anova() still needs replacing", {
   expect_lt(unname(test$chisq), 0)
 })
 
+test_that("the chi-squared of a strong predictor is not infinite", {
+  skip_on_cran()
+  # logistf stores its p as 0
+  set.seed(1)
+  x <- rnorm(500)
+  strong <- data.frame(x, z = rnorm(500), y = rbinom(500, 1, plogis(1.2 * x)))
+  fit <- logistf::logistf(y ~ x + z, data = strong)
+  expect_equal(unname(fit$prob["x"]), 0)
+  restricted <- logistf::logistf(
+    y ~ x + z,
+    data = strong, pl = FALSE, modcontrol = logistf::logistf.mod.control(terms.fit = c(1, 3))
+  )
+  d <- logistf_coefficients(fit)
+  chi2 <- 2 * (fit$loglik[["full"]] - restricted$loglik[["full"]])
+  expect_equal(d$Chi2[2], chi2, tolerance = 1e-4)
+  expect_gt(d$p[2], 0)
+  # Without its data, the model cannot be tested again
+  no_data <- logistf::logistf(y ~ x + z, data = strong, model = FALSE)
+  expect_true(is.na(logistf_coefficients(no_data)$Chi2[2]))
+})
+
+test_that("Tjur's R2 counts cases by their weights", {
+  counts <- aggregate(list(n = rep(1, nrow(sex2))), sex2[c("case", "age", "vic")], sum)
+  counts$n <- as.numeric(counts$n)
+  long <- logistf::logistf(case ~ age + vic, data = sex2)
+  short <- logistf::logistf(case ~ age + vic, data = counts, weights = n)
+  expect_equal(logistf_performance(short)$R2_Tjur, logistf_performance(long)$R2_Tjur, tolerance = 1e-5)
+  no_data <- logistf::logistf(case ~ age + vic, data = counts, weights = n, model = FALSE)
+  expect_true(is.na(logistf_performance(no_data)$R2_Tjur))
+})
+
+test_that("notes describe only the tests that lists show", {
+  no_constant <- list(logistf::logistf(case ~ 0 + age, data = sex2), logistf::logistf(case ~ 0 + age + oc, data = sex2))
+  note <- note_of(apa_parameters(no_constant))
+  expect_match(note, "change in fit from the previous model")
+  expect_no_match(note, "for the first model")
+  expect_no_match(note_of(apa_parameters(list(m1, m2), performance_parameters = c("R2", "AIC"))), "AIC")
+})
+
 # Clean up ----
 
 # formula.tools changes as.character() of formulas for the rest of the R

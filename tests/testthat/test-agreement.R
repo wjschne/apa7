@@ -138,7 +138,7 @@ test_that("undefined values are dashes and intervals without width are left out"
   expect_identical(tbl$`95% CI`, rep("", 6))
   note <- note_of(tbl)
   expect_match(note, "A dash means that &kappa; or the ICC is undefined", fixed = TRUE)
-  expect_match(note, "No confidence interval is shown for Perfect, One, and Equal", fixed = TRUE)
+  expect_match(note, "for Perfect and One, because the standard error is 0. No confidence interval is shown for Equal, because the interval", fixed = TRUE)
   expect_no_match(note, "CI = ", fixed = TRUE)
   expect_error(text_of(tbl, "Same"), "no result named")
   expect_identical(squish(text_of(tbl, "Perfect")), "&kappa;=1.00")
@@ -240,4 +240,26 @@ test_that("ratings that cannot be compared give errors", {
   expect_error(apa_agreement(d, list(X = c(a, b)), ci = 95), "between 0 and 1")
   e <- tryCatch(apa_agreement(d, list(X = c(a, n))), error = identity)
   expect_identical(rlang::call_name(e$call), "apa_agreement")
+})
+
+test_that("agreement that is not perfect is not rounded to 100%", {
+  a <- rep(c("x", "y", "z"), 100)
+  b <- replace(a, 1, "y")
+  tbl <- apa_agreement(data.frame(a, b))
+  expect_match(tbl$Agreement, "&gt;99%", fixed = TRUE)
+  expect_match(apa_text(tbl, statistics = "Agreement"), "&gt;99%", fixed = TRUE)
+  expect_match(apa_agreement(data.frame(a, b = a))$Agreement, "100%", fixed = TRUE)
+  expect_equal(agreement_percent(c(.001, 0, NA), c("0", "0", NA)), c("&lt;1%", "0%", "NA%"))
+})
+
+test_that("an ICC without an interval does not blame a standard error", {
+  skip_if_not_installed("psych")
+  note <- apa_note(apa_agreement(data.frame(a = 1:4, b = 4:1), statistic = "icc"))
+  expect_match(note, "because the interval of the ICC cannot be computed", fixed = TRUE)
+  expect_no_match(note, "standard error", fixed = TRUE)
+})
+
+test_that("decimal categories that differ only by rounding error are the same", {
+  tbl <- apa_agreement(data.frame(a = c(.1 + .2, .5, 1), b = c(.3, .5, 1)), statistic = "kappa")
+  expect_match(tbl$Agreement, "100%", fixed = TRUE)
 })

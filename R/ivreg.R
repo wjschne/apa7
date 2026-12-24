@@ -82,7 +82,7 @@ apa_parameters.ivreg <- function(
 
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
-    dplyr::mutate(Parameter = parameters::format_parameters(fit))
+    dplyr::mutate(Parameter = format_model_terms(fit))
 
   format_apa_parameters(
     d_b,
@@ -94,7 +94,7 @@ apa_parameters.ivreg <- function(
     # N comes last (NOTE-6)
     note = list(model_sentences = c(
       iv_note_sentences(fit),
-      describe_vcov(list(...)$vcov),
+      describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]]),
       model_n_sentence(fit)
     )),
     text = list(kind = "coefficients")
@@ -214,9 +214,9 @@ iv_first_stage_table <- function(
     parts_text(column_formats, headings = names(models), heading_names = attr(models, "endogenous"))
   # Names were formatted above
   column_formats$Parameter@formatter <- \(x, ...) x
-  vcov <- list(...)$vcov
+  vcov <- list(...)[["vcov"]]
   first <- models[[1]]
-  se <- if (inherits(first, "fixest")) fixest_se_sentence(first, vcov) else describe_vcov(vcov)
+  se <- if (inherits(first, "fixest")) fixest_se_sentence(first, vcov) else describe_vcov(vcov, list(...)[["vcov_args"]])
   n <- if (inherits(first, "fixest")) n_sentence(first$nobs) else model_n_sentence(first)
   format_apa_parameters(
     dplyr::bind_rows(pieces),
@@ -493,8 +493,8 @@ coef_wald_tests <- function(models, vcov = NULL, vcov_args = NULL) {
     m1 <- models[[i]]
     b0 <- names(stats::coef(m0))
     b1 <- names(stats::coef(m1))
-    added <- setdiff(b1, b0)
-    if (length(added) == 0 || !all(b0 %in% b1)) {
+    added <- added_coefficients(b1, b0)
+    if (length(added) == 0) {
       return(empty)
     }
     if (inherits(m1, "fixest")) {

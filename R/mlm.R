@@ -68,7 +68,7 @@ apa_parameters.mlm <- function(
   )
   d_b$raw <- NULL
   note <- list(
-    vcov = describe_vcov(list(...)$vcov),
+    vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]]),
     model_sentences = mlm_note_sentences(labels, stats::nobs(fit))
   )
   # Names were formatted above

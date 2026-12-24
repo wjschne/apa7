@@ -239,3 +239,16 @@ test_that("labels name the variables of WeightIt models", {
   tbl <- apa_parameters(fit, labels = c(treat = "Job training"), covariates = FALSE)
   expect_equal(tbl$Variable, c("Constant", "Job training", "Job training \u00d7 Age"))
 })
+
+test_that("a smaller model after a larger one is tested", {
+  skip_on_cran()
+  skip_if_not_installed("cobalt")
+  data("lalonde", package = "cobalt", envir = environment())
+  w <- WeightIt::weightit(treat ~ age + educ, lalonde, method = "glm", estimand = "ATT")
+  small <- WeightIt::lm_weightit(re78 ~ treat, lalonde, weightit = w)
+  large <- WeightIt::lm_weightit(re78 ~ treat + age, lalonde, weightit = w)
+  expect_equal(weightit_wald_tests(list(large, small))[2, ], weightit_wald_tests(list(small, large))[2, ])
+  expect_false(is.na(weightit_wald_tests(list(large, small))$Chi2[2]))
+  # Nothing is printed about statistics that these models do not have
+  expect_silent(apa_parameters(list(lm(re78 ~ treat, lalonde), small)))
+})

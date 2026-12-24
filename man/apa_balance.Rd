@@ -119,7 +119,24 @@ samples. \emph{Statistics in Medicine, 28}(25), 3083--3107.
 Greifer, N. (2026). \emph{cobalt: Covariate balance tables and plots}
 (R package). \doi{10.32614/CRAN.package.cobalt}
 
+Greifer, N. (2026). \emph{WeightIt: Weighting for covariate balance in
+observational studies} (R package).
+\doi{10.32614/CRAN.package.WeightIt}
+
+Hainmueller, J. (2012). Entropy balancing for causal effects: A
+multivariate reweighting method to produce balanced samples in
+observational studies. \emph{Political Analysis, 20}(1), 25--46.
+\doi{10.1093/pan/mpr025}
+
 Ho, D. E., Imai, K., King, G., & Stuart, E. A. (2011). MatchIt:
 Nonparametric preprocessing for parametric causal inference. \emph{Journal of
 Statistical Software, 42}(8), 1--28. \doi{10.18637/jss.v042.i08}
+
+Imai, K., & Ratkovic, M. (2014). Covariate balancing propensity score.
+\emph{Journal of the Royal Statistical Society Series B: Statistical
+Methodology, 76}(1), 243--263. \doi{10.1111/rssb.12027}
+
+Rosenbaum, P. R., & Rubin, D. B. (1983). The central role of the
+propensity score in observational studies for causal effects.
+\emph{Biometrika, 70}(1), 41--55. \doi{10.1093/biomet/70.1.41}
 }

@@ -171,7 +171,7 @@ apa_subgroups <- function(
   d <- tibble::tibble(Subgroup = c(rows$Subgroup, overall_label))
   d[["*k*"]] <- as.character(c(rows$k, fit$k))
   d[[info$header]] <- estimate(f(est))
-  d[[paste0(round(level * 100), "% CI")]] <- ci_md(estimate(f(lo)), estimate(f(hi)))
+  d[[paste0(round(level * 100, 2), "% CI")]] <- ci_md(estimate(f(lo)), estimate(f(hi)))
   d[["*p*"]] <- align_chr(apa_p(c(rows$p, fit$pval)), center = ".")
   if (tau2 == "separate") {
     d[["*I*^2^ (%)"]] <- align_chr(c(rows$I2, fit$I2), accuracy = 0.1)

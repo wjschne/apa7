@@ -160,7 +160,7 @@ apa_publication_bias <- function(
   }
   r <- dplyr::bind_rows(rows)
 
-  ci_header <- paste0(round(level * 100), "% CI")
+  ci_header <- paste0(round(level * 100, 2), "% CI")
   has_estimate <- any(!is.na(r$est))
   d <- tibble::tibble(Method = r$Method, Statistic = r$Statistic, Value = align_chr(r$Value))
   d[["*p*"]] <- ifelse(is.na(r$p), "", align_chr(apa_p(r$p), center = "."))
@@ -217,7 +217,7 @@ publication_bias_note_sentences <- function(record) {
   sentences <- paste0(
     "The unadjusted pooled estimate of the ", record$k, " studies is ",
     record$header, " = ", estimate(pooled[1]),
-    ", ", round(record$ci * 100), "% CI [",
+    ", ", round(record$ci * 100, 2), "% CI [",
     estimate(pooled[2]), ", ", estimate(pooled[3]), "]."
   )
   methods <- record$methods

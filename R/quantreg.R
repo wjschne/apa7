@@ -13,10 +13,12 @@
 #'   in fit use the same kind of standard errors.
 #' @param ci for quantile regression (`quantreg::rq`), `lavaan`,
 #'   generalized estimating equation (`geepack::geeglm`), robust linear
-#'   (`estimatr::lm_robust`), survey-weighted ordinal (`survey::svyolr`), and
+#'   (`estimatr::lm_robust`), panel (`plm::plm`), `gee::gee`, survey-weighted
+#'   ordinal (`survey::svyolr`), WeightIt, and
 #'   pooled (`mice`: `mira` and `mipo`) models, the confidence level of the intervals shown when `predictor_parameters`
 #'   includes `"CI"` (default .95). For `mediation` objects, the level is set
-#'   by `conf.level` in `mediation::mediate()`. For other models, pass `ci` in
+#'   by `conf.level` in `mediation::mediate()`, and for Firth logistic
+#'   regressions, by `alpha` in `logistf::logistf()`. For other models, pass `ci` in
 #'   `...` to [parameters::model_parameters()].
 #' @param quantiles for quantile regression models with several quantiles
 #'   (`quantreg::rq(tau = c(.25, .5, .75))`), `"columns"` (default) to show
@@ -269,11 +271,91 @@ rq_coefficients <- function(s, fit, ci) {
 #' @keywords internal
 #' @noRd
 pretty_parameter_names <- function(fit, raw) {
-  pretty <- parameters::format_parameters(fit)
+  pretty <- format_model_terms(fit)
   names(pretty) <- gsub("`", "", names(pretty), fixed = TRUE)
   out <- unname(pretty[gsub("`", "", raw, fixed = TRUE)])
   out[is.na(out)] <- raw[is.na(out)]
   out
+}
+
+#' Readable names of a model's terms
+#'
+#' parameters (0.32.0) reads every colon in the name of a coefficient as an
+#' interaction, even one in a factor level (e.g., "No: other").
+#' @returns character vector named by the coefficients
+#' @keywords internal
+#' @noRd
+format_model_terms <- function(fit) {
+  repair_colon_levels(parameters::format_parameters(fit), fit)
+}
+
+#' Write terms that have a factor level with a colon as "g [No: other]"
+#' @param pretty readable names, named by the coefficients
+#' @keywords internal
+#' @noRd
+repair_colon_levels <- function(pretty, fit) {
+  if (is.null(names(pretty)) || !any(grepl(":", names(pretty), fixed = TRUE))) {
+    return(pretty)
+  }
+  frame <- tryCatch(as.list(stats::model.frame(fit)), error = function(e) NULL)
+  factors <- purrr::keep(frame, \(x) is.factor(x) || is.character(x))
+  levels_of <- purrr::map(factors, \(x) if (is.factor(x)) levels(x) else unique(x[!is.na(x)]))
+  if (!any(grepl(":", unlist(levels_of), fixed = TRUE))) {
+    return(pretty)
+  }
+  # The coefficient of each level, and how it is written
+  known <- purrr::imap(levels_of, \(values, variable) {
+    shown <- if (grepl("^(as[.])?(factor|ordered)[(]", variable)) all.vars(str2lang(variable))[1] else variable
+    stats::setNames(paste0(shown, " [", values, "]"), paste0(variable, values))
+  })
+  known <- unlist(unname(known))
+  known <- known[order(-nchar(names(known)))]
+  has_colon <- which(grepl(":", names(known), fixed = TRUE))
+  # Private characters stand for the levels while the name is split
+  marks <- intToUtf8(0xE000 + seq_along(known), multiple = TRUE)
+  raw <- gsub("`", "", names(pretty), fixed = TRUE)
+  raw <- sub("^(count|zero)_", "", raw)
+  for (i in which(purrr::map_lgl(raw, \(r) any(purrr::map_lgl(names(known)[has_colon], grepl, r, fixed = TRUE))))) {
+    term <- raw[i]
+    for (j in seq_along(known)) {
+      term <- sub(paste0("(^|:)\\Q", names(known)[j], "\\E(?=:|$)"), paste0("\\1", marks[j]), term, perl = TRUE)
+    }
+    if (!any(marks %in% strsplit(term, "")[[1]])) {
+      next
+    }
+    parts <- strsplit(term, ":", fixed = TRUE)[[1]]
+    is_level <- parts %in% marks
+    parts[is_level] <- known[match(parts[is_level], marks)]
+    others <- match(parts[!is_level], raw)
+    parts[!is_level] <- ifelse(is.na(others), parts[!is_level], pretty[others])
+    pretty[i] <- paste(parts, collapse = " \u00d7 ")
+  }
+  pretty
+}
+
+#' Standardized coefficients (each times the standard deviation of its column
+#' of the design matrix, divided by that of the outcome of a linear model)
+#'
+#' effectsize (1.0.3) stops if a factor level has a colon, so they are
+#' computed here for those models.
+#' @returns tibble with `Parameter` and `Std_Coefficient`
+#' @keywords internal
+#' @noRd
+basic_standardized <- function(fit) {
+  tryCatch(
+    tibble::as_tibble(parameters::standardise_parameters(fit, method = "basic")),
+    error = function(e) {
+      b <- stats::coef(fit)
+      x <- stats::model.matrix(fit)
+      w <- stats::weights(fit) %||% rep(1, nrow(x))
+      sd_of <- \(v) sqrt(sum(w * (v - stats::weighted.mean(v, w))^2) / (sum(w) - sum(w) / sum(w > 0)))
+      sd_y <- if (isTRUE(insight::model_info(fit, verbose = FALSE)$is_linear)) sd_of(stats::model.response(stats::model.frame(fit))) else 1
+      tibble::tibble(
+        Parameter = names(b),
+        Std_Coefficient = unname(b * apply(x, 2, sd_of)[names(b)] / sd_y)
+      )
+    }
+  )
 }
 
 #' Fit statistics of a quantile regression model, one row per quantile

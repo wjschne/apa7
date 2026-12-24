@@ -350,7 +350,7 @@ vcov_test_sentence <- function(fit, vcov, vcov_args = NULL) {
   } else if (inherits(fit, "plm")) {
     plm_se_sentence(fit, plm_vcov(fit, vcov, vcov_args))
   } else {
-    describe_vcov(vcov)
+    describe_vcov(vcov, vcov_args)
   }
   if (is.null(se)) {
     return(NULL)
@@ -442,10 +442,10 @@ empty_wald <- function() {
 named_wald <- function(fit, null = NULL, vcov = NULL, vcov_args = NULL) {
   names_of <- \(m) names(stats::coef(m))[!is.na(stats::coef(m))]
   tested <- if (!is.null(null)) {
-    if (!all(names_of(null) %in% names_of(fit)) || insight::n_obs(null) != insight::n_obs(fit)) {
+    if (insight::n_obs(null) != insight::n_obs(fit)) {
       return(empty_wald())
     }
-    setdiff(names_of(fit), names_of(null))
+    added_coefficients(names_of(fit), names_of(null))
   } else if (inherits(fit, c("clm", "clmm"))) {
     # Slopes that differ between thresholds (nominal) are with the thresholds
     # (e.g., "3|4.wt"), and the null model keeps the scale predictors
@@ -542,6 +542,30 @@ model_wald <- function(fit, null = NULL, vcov = NULL, vcov_args = NULL) {
   )
 }
 
+#' Names of interactions with their parts in one order ("b:a" is "a:b")
+#' @keywords internal
+#' @noRd
+sort_interactions <- function(x) {
+  vapply(strsplit(x, ":", fixed = TRUE), \(p) paste(sort(p), collapse = ":"), character(1))
+}
+
+#' Coefficients that a model adds to a smaller one
+#'
+#' R names an interaction by the order of the variables in the formula, so
+#' "a:b" and "b:a" are the same coefficient.
+#' @param larger,smaller names of the coefficients of the models
+#' @returns names in `larger`, or `NULL` if the smaller model has coefficients
+#'   that the larger one does not
+#' @keywords internal
+#' @noRd
+added_coefficients <- function(larger, smaller) {
+  in_smaller <- sort_interactions(larger) %in% sort_interactions(smaller)
+  if (sum(in_smaller) != length(smaller)) {
+    return(NULL)
+  }
+  larger[!in_smaller]
+}
+
 # Tests against the null model ----
 
 #' Test of a model against a model with only a constant
@@ -561,6 +585,9 @@ null_test <- function(fit, test, se = "nid", vcov = NULL, vcov_args = NULL) {
   )
   if (!is.null(stored)) {
     return(stored)
+  }
+  if (!nests_constant(fit)) {
+    return(empty)
   }
   null_fit <- tryCatch(
     if (inherits(fit, "rq")) {
@@ -618,6 +645,10 @@ null_lrt <- function(null_fit, fit) {
 #' @keywords internal
 #' @noRd
 stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid") {
+  # (Their null models have a constant, so they would not be nested)
+  if ((inherits(fit, "survreg") || (inherits(fit, "mira") && !is_mice_mixed(fit))) && !nests_constant(fit)) {
+    return(NULL)
+  }
   # Models with other standard errors: the Wald test of all the slopes,
   # instead of the test that the model stores
   if (
@@ -744,6 +775,70 @@ stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid
     ))
   }
   NULL
+}
+
+#' Was a model fit without a constant (e.g., `y ~ 0 + x`)?
+#'
+#' Models that absorb fixed effects have constants, and Cox models never do.
+#' @keywords internal
+#' @noRd
+lacks_constant <- function(fit) {
+  if (inherits(fit, "mira")) {
+    fit <- fit$analyses[[1]]
+  }
+  if (has_absorbed_fixed_effects(fit) || inherits(fit, c("coxph", "coxme", "rma"))) {
+    return(FALSE)
+  }
+  if (inherits(fit, c("ivreg", "fixest", "lm_robust", "plm"))) {
+    return(!("(Intercept)" %in% names(stats::coef(fit))))
+  }
+  terms <- tryCatch(stats::terms(fit), error = function(e) {
+    tryCatch(stats::terms(stats::formula(fit)), error = function(e) NULL)
+  })
+  identical(as.numeric(attr(terms, "intercept")), 0)
+}
+
+#' Is a model with only a constant nested in this one?
+#'
+#' It is if the model has a constant, or predictors that add up to one (e.g.,
+#' an indicator of each group).
+#' @keywords internal
+#' @noRd
+nests_constant <- function(fit) {
+  if (!lacks_constant(fit)) {
+    return(TRUE)
+  }
+  if (inherits(fit, "mira")) {
+    fit <- fit$analyses[[1]]
+  }
+  x <- tryCatch(as.matrix(stats::model.matrix(fit)), error = function(e) {
+    # (e.g., gls models have no model.matrix() method)
+    tryCatch(
+      stats::model.matrix(
+        stats::delete.response(stats::terms(stats::formula(fit))),
+        insight::get_data(fit, verbose = FALSE)
+      ),
+      error = function(e) NULL
+    )
+  })
+  !is.null(x) && qr(cbind(1, x))$rank == qr(x)$rank
+}
+
+#' Is the first model of a list tested against one with no predictors at all?
+#'
+#' The tests that models store, and Wald tests of all the coefficients, are,
+#' if the model has no constant. (Null models that are fit for the test have
+#' one.)
+#' @param test,vcov,vcov_args as in `null_test()`
+#' @keywords internal
+#' @noRd
+null_has_no_predictors <- function(fit, test, vcov = NULL, vcov_args = NULL) {
+  if (inherits(fit, c("coxph", "svycoxph", "coxme"))) {
+    return(TRUE)
+  }
+  lacks_constant(fit) && !inherits(fit, "survreg") &&
+    (!inherits(fit, "mira") || is_mice_mixed(fit)) &&
+    !is.null(tryCatch(stored_null_test(fit, test, vcov = vcov, vcov_args = vcov_args), error = function(e) NULL))
 }
 
 #' A model with only a constant (and the random effects of mixed models),
@@ -1210,7 +1305,15 @@ correct_criteria <- function(d, models, fits = NULL) {
     }
     if ("R2" %in% colnames(d) && class(fit)[1] == "glm" && stats::family(fit)$family %in% c("gaussian", "inverse.gaussian")) {
       y <- stats::model.response(stats::model.frame(fit))
-      d$R2[i] <- 1 - sum((y - stats::fitted(fit))^2) / sum((y - mean(y))^2)
+      w <- stats::weights(fit, "prior") %||% rep(1, length(y))
+      d$R2[i] <- 1 - sum(w * (y - stats::fitted(fit))^2) / sum(w * (y - stats::weighted.mean(y, w))^2)
+    }
+    # performance (0.20.0) ignores the weights in Tjur's R2
+    if ("R2_Tjur" %in% colnames(d) && class(fit)[1] == "glm" && !is.na(d$R2_Tjur[i])) {
+      w <- stats::weights(fit, "prior")
+      if (length(unique(w)) > 1 && all(fit$y %in% c(0, 1))) {
+        d$R2_Tjur[i] <- tjur_r2(fit$y, stats::fitted(fit, na.action = NULL), w)
+      }
     }
   }
   # The weights of the models follow from the corrected values
@@ -1224,6 +1327,17 @@ correct_criteria <- function(d, models, fits = NULL) {
     }
   }
   d
+}
+
+#' Tjur's R2: the difference in mean predicted probability between the cases
+#' with and without the outcome, each counted by its weight
+#' @param y outcome, 0 or 1
+#' @keywords internal
+#' @noRd
+tjur_r2 <- function(y, predicted, weights = NULL) {
+  weights <- weights %||% rep(1, length(y))
+  mean_of <- \(value) stats::weighted.mean(predicted[y == value], weights[y == value])
+  mean_of(1) - mean_of(0)
 }
 
 # Lists of models of different kinds ----

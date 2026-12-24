@@ -775,3 +775,54 @@ test_that("se reaches the tests of comparison tables and of lists in columns", {
   robust <- apa_performance_comparison(g1, g2)
   expect_equal(number(robust[["*&chi;*^2^"]][2]), round(wald_by_hand(g2, added, g2$robust.variance), 2))
 })
+
+test_that("interactions named in another order are the same coefficients", {
+  expect_equal(added_coefficients(c("a", "b", "b:a", "c"), c("a", "b", "a:b")), "c")
+  expect_null(added_coefficients(c("a", "b"), c("a", "d")))
+  expect_equal(added_coefficients(c("a", "b"), c("a", "b")), character(0))
+  skip_if_not_installed("ivreg")
+  m1 <- ivreg::ivreg(mpg ~ wt + hp + wt:hp, data = mtcars)
+  m2 <- ivreg::ivreg(mpg ~ hp + wt + qsec + wt:hp, data = mtcars)
+  expect_equal(coef_wald_tests(list(m1, m2))$F[2], summary(m2)$coefficients["qsec", "t value"]^2)
+})
+
+test_that("notes of models without a constant name their null model", {
+  note <- \(...) gsub("\u00a0", " ", apa_note(apa_parameters(...)))
+  m1 <- lm(mpg ~ 0 + hp, data = mtcars)
+  m2 <- lm(mpg ~ 0 + hp + wt, data = mtcars)
+  expect_match(note(list(m1, m2)), "from a model with no predictors", fixed = TRUE)
+  expect_match(note(list(lm(mpg ~ hp, data = mtcars), lm(mpg ~ hp + wt, data = mtcars))), "from a model with only a constant", fixed = TRUE)
+  expect_true(lacks_constant(m1))
+  expect_false(nests_constant(m1))
+  expect_true(nests_constant(lm(mpg ~ 0 + factor(cyl), data = mtcars)))
+  # A model with only a constant is not nested in this one
+  skip_if_not_installed("nlme")
+  g1 <- nlme::gls(mpg ~ 0 + hp, data = mtcars)
+  g2 <- nlme::gls(mpg ~ 0 + hp + wt, data = mtcars)
+  expect_true(is.na(null_test(g1, "chisq")$statistic))
+  expect_no_match(note(list(g1, g2)), "for the first model", fixed = TRUE)
+  groups <- nlme::gls(mpg ~ 0 + factor(am), data = mtcars)
+  expect_equal(
+    null_test(groups, "chisq")$statistic,
+    null_test(nlme::gls(mpg ~ factor(am), data = mtcars), "chisq")$statistic
+  )
+})
+
+test_that("notes define only the fit statistics that lists show", {
+  models <- list(lm(mpg ~ hp, data = mtcars), lm(mpg ~ hp + wt, data = mtcars))
+  note <- apa_note(apa_parameters(models, performance_parameters = c("R2", "ICC", "RMSE")))
+  expect_no_match(note, "ICC", fixed = TRUE)
+  expect_match(note, "root mean square error", fixed = TRUE)
+})
+
+test_that("R2 of weighted GLMs uses the weights", {
+  counts <- aggregate(list(n = rep(1, 32)), mtcars[c("am", "vs", "gear")], sum)
+  r2 <- \(fit) as.numeric(gsub("[^0-9.]", "", apa_performance(fit, metrics = "R2")[[1]]))
+  d <- tibble::tibble(R2_Tjur = 0, R2 = 0)
+  long <- glm(am ~ vs, binomial, mtcars)
+  short <- glm(am ~ vs, binomial, counts, weights = n)
+  expect_equal(correct_criteria(d, list(short))$R2_Tjur, performance::r2_tjur(long)[[1]], tolerance = 1e-6)
+  expect_equal(r2(short), r2(long))
+  gaussian <- glm(mpg ~ wt, data = mtcars, weights = hp)
+  expect_equal(correct_criteria(d["R2"], list(gaussian))$R2, summary(lm(mpg ~ wt, mtcars, weights = hp))$r.squared)
+})

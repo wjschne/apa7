@@ -130,7 +130,7 @@ apa_collinearity <- function(
   bounded <- function(v) {
     align_chr(v, accuracy = .1^digits, trim_leading_zeros = TRUE, format_integers = TRUE)
   }
-  ci_header <- paste0(round(ci * 100), "% CI")
+  ci_header <- paste0(round(ci * 100, 2), "% CI")
 
   vif <- num(d_cc$VIF)
   # Terms with several df are judged by GVIF^(1/df), on the scale of a 1-df VIF

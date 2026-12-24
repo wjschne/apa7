@@ -1301,3 +1301,29 @@ test_that("mixed models passed one by one are all compared", {
   expect_match(note, "*N*\u00A0=\u00A0180 observations (Subject: 18 clusters).", fixed = TRUE)
   expect_match(note, "*&chi;*^2^\u00A0=\u00A0likelihood ratio test of the change in fit from the previous model.", fixed = TRUE)
 })
+
+test_that("factor levels with a colon are not interactions", {
+  d <- transform(mtcars, g = factor(ifelse(vs == 1, "No: other", "Condom")), h = factor(ifelse(vs == 1, "b", "a")))
+  fit <- lm(mpg ~ g * hp, data = d)
+  tbl <- apa_parameters(fit, labels = c(g = "Method"))
+  expect_equal(tbl$Variable, c("Constant", "Method\u2013No: other", "Hp", "Method\u2013No: other \u00d7 Hp"))
+  # The standardized coefficients are those of levels without a colon
+  same <- apa_parameters(lm(mpg ~ h * hp, data = d))
+  expect_equal(tbl[["&beta;"]], same[["&beta;"]])
+  weighted <- \(f) basic_standardized(lm(f, data = d, weights = wt))$Std_Coefficient
+  expect_equal(weighted(mpg ~ g + hp), weighted(mpg ~ h + hp))
+  expect_equal(apa_parameters(glm(am ~ factor(g), binomial, d))$Variable[2], "G\u2013No: other")
+})
+
+test_that("confidence levels are not rounded to whole percentages", {
+  tbl <- apa_parameters(lm(mpg ~ wt, data = mtcars), predictor_parameters = c("Coefficient", "CI"), ci = .975)
+  expect_true("97.5% CI" %in% colnames(tbl))
+  expect_true("97.5% CI" %in% apa_flextable(tbl)$col_keys)
+})
+
+test_that("errors of the models in a list name the user's call and the model", {
+  models <- list(First = lm(mpg ~ wt, data = mtcars), Second = lm(mpg ~ hp, data = mtcars))
+  err <- expect_error(apa_parameters(models, ci = "wide"), "First")
+  expect_no_match(conditionMessage(err), "In index")
+  expect_match(rlang::call_name(err$call), "^apa_parameters")
+})

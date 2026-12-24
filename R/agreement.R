@@ -50,7 +50,8 @@
 #' Cohen's \eqn{\kappa}{kappa} uses the standard error of Fleiss et al. (1969),
 #' and that of Fleiss' \eqn{\kappa}{kappa} the standard error of Gwet (2008)
 #' for a sample of cases and the *t* distribution. No interval is shown when
-#' the standard error is 0 (e.g., with perfect agreement).
+#' the standard error is 0 (e.g., with perfect agreement) or when that of an ICC
+#' cannot be computed. Agreement that is not perfect is never rounded to 100%.
 #'
 #' Each variable uses the cases that all of its raters rated. The note gives
 #' their number.
@@ -216,7 +217,7 @@ apa_agreement <- function(
   d <- tibble::tibble(Variable = variables)
   if (percent && any(!is_icc)) {
     d$Agreement <- ""
-    d$Agreement[!is_icc] <- paste0(align_chr(100 * agree[!is_icc], accuracy = 1), "%")
+    d$Agreement[!is_icc] <- agreement_percent(agree[!is_icc], align_chr(100 * agree[!is_icc], accuracy = 1))
   }
   if (any(!is_icc)) {
     d[[the$column_formats$kappa@header]] <- column(!is_icc)
@@ -229,7 +230,7 @@ apa_agreement <- function(
   if (any(has_ci)) {
     intervals[has_ci] <- ci_md(bounded(low[has_ci]), bounded(high[has_ci]))
   }
-  d[[paste0(round(ci * 100), "% CI")]] <- intervals
+  d[[paste0(round(ci * 100, 2), "% CI")]] <- intervals
 
   attr(d, "no_format_columns") <- "Variable"
   attr(d, "apa_note") <- list(
@@ -345,7 +346,8 @@ agreement_ratings <- function(x, name, statistic, weights, call = rlang::caller_
     levels(x[[1]])
   } else if (all(numeric)) {
     # (weights depend on the distance of numbers, so gaps are kept)
-    if (out$weights == "none") sort(unique(unlist(x))) else seq(min(x), max(x))
+    # (as many digits as as.character() writes, so that .1 + .2 is .3)
+    if (out$weights == "none") sort(unique(signif(unlist(x), 15))) else seq(min(x), max(x))
   } else {
     sort(unique(unlist(lapply(x, as.character))))
   }
@@ -469,7 +471,7 @@ agreement_text <- function(names, labels, estimate, low, high, agree, is_icc, ci
       CI = ci_md(formatter(low), formatter(high))
     )
   )
-  text$values$Agreement <- ifelse(is_icc, NA_character_, paste0(round(100 * agree), "%"))
+  text$values$Agreement <- ifelse(is_icc, NA_character_, agreement_percent(agree, round(100 * agree)))
   text$headers[["Agreement"]] <- "agreement"
   text$default <- c("kappa", "ICC", "CI")
   text
@@ -491,7 +493,14 @@ agreement_note_sentences <- function(record) {
       paste0("A dash means that ", paste(what, collapse = " or "), " is undefined, because all of the ratings were the same.")
     },
     if (any(record$no_ci)) {
-      paste0("No confidence interval is shown for ", among(record$no_ci), ", because the standard error is 0.")
+      c(
+        if (any(record$no_ci & !is_icc)) {
+          paste0("No confidence interval is shown for ", among(record$no_ci & !is_icc), ", because the standard error is 0.")
+        },
+        if (any(record$no_ci & is_icc)) {
+          paste0("No confidence interval is shown for ", among(record$no_ci & is_icc), ", because the interval of the ICC cannot be computed.")
+        }
+      )
     },
     agreement_raters_sentence(record),
     agreement_n_sentence(record),
@@ -560,6 +569,22 @@ agreement_icc_sentence <- function(record) {
     cite(c("mcgrawFormingInferencesIntraclass1996", "shroutIntraclassCorrelationsUses1979")),
     "."
   )
+}
+
+#' Percentages that do not round to 100% (or 0%) unless agreement was complete
+#' (or absent)
+#' @param agree proportions
+#' @param text the rounded percentages
+#' @keywords internal
+#' @noRd
+agreement_percent <- function(agree, text) {
+  percent <- round(100 * agree)
+  almost <- !is.na(agree) & agree < 1 & percent == 100
+  barely <- !is.na(agree) & agree > 0 & percent == 0
+  text <- as.character(text)
+  text[almost] <- sub("100", "&gt;99", text[almost], fixed = TRUE)
+  text[barely] <- sub("0", "&lt;1", text[barely], fixed = TRUE)
+  paste0(text, "%")
 }
 
 #' What the percentage of agreement is
