@@ -60,7 +60,10 @@ emmeans_estimates <- function(x, fun, call = rlang::caller_env()) {
   if (!identical(as.numeric(attr(s, "side")), 0) || !identical(as.numeric(attr(s, "delta")), 0) ||
     any(misc$null != 0)) {
     cli::cli_abort(
-      "One-sided tests, equivalence tests, and tests against values other than 0 are not supported for {.pkg emmeans} output.",
+      c(
+        "One-sided tests, equivalence tests, and tests against values other than 0 are not supported for {.pkg emmeans} output.",
+        i = "For equivalence tests, use {.arg equivalence} in {.fn apa_contrasts} instead."
+      ),
       call = call
     )
   }

@@ -24,6 +24,8 @@ apa_contrasts(
   ...,
   effect_size = NULL,
   sd = NULL,
+  equivalence = NULL,
+  equivalence_units = c("raw", "sd"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -97,6 +99,15 @@ when it cannot be computed.}
 divided by to compute Cohen's \emph{d}. If \code{NULL} (default), the model's
 residual standard deviation is used (not for mixed models or emmeans
 output).}
+
+\item{equivalence}{in \code{apa_contrasts()}, equivalence bounds: a single number
+\emph{x} for \eqn{-x} and \eqn{x} (for ratios, 1/\emph{x} and \emph{x}), or two numbers
+for the lower and upper bounds (e.g., \code{c(-1, 3)}). \code{NULL} (default) means
+no equivalence tests. See \strong{Equivalence tests}.}
+
+\item{equivalence_units}{units of the bounds: \code{"raw"} (default) for the
+units of the differences, or \code{"sd"} for standard deviations (i.e., bounds
+of Cohen's \emph{d})}
 
 \item{trend}{predictor whose slopes are estimated (e.g., \code{trend = wt}),
 quoted or unquoted. Passed to \code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}}.}
@@ -239,6 +250,33 @@ other variables (e.g., a three-way interaction).
 
 Bayesian models are not yet supported.
 }
+\section{Equivalence tests}{
+
+With \code{equivalence}, \code{apa_contrasts()} adds a test of whether each difference
+is too small to matter: two one-sided tests (Schuirmann, 1987; Lakens,
+2017) of whether it is above the lower bound and below the upper bound. The
+column \emph{p}~equiv~ has the larger of their two \emph{p}-values, so a small value
+supports equivalence. Choose the bounds before seeing the data. The bounds
+apply to every contrast, so the contrasts must be of one variable.
+
+The bounds are in the units of the differences. For ratios (e.g., odds
+ratios), they are ratios: \code{1.25} means ratios between 1/1.25 = 0.80 and
+1.25, tested on the log scale. With \code{equivalence_units = "sd"}, they are
+multiplied by the standard deviation that Cohen's \emph{d} uses (the residual
+standard deviation, or \code{sd}), and the interval of \emph{d} is that of the
+difference divided by it. These tests are approximate when the standard
+deviation is estimated from the data. With bounds in raw units, \emph{d} is
+shown only with \code{effect_size = TRUE} or \code{sd}.
+
+The confidence intervals are 90\% intervals, unless \code{ci} is given, also when
+\code{fit} is output of modelbased, emmeans, or marginaleffects. A 90\% interval
+is inside the bounds exactly when \emph{p}~equiv~ is less than .05. Neither the
+equivalence tests nor these intervals are adjusted for multiple
+comparisons, even when the other \emph{p}-values are. Showing that all of the
+differences are too small to matter needs no adjustment, but claims about
+some of them do.
+}
+
 \examples{
 if (requireNamespace("modelbased", quietly = TRUE) &&
     requireNamespace("marginaleffects", quietly = TRUE)) {
@@ -249,6 +287,9 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
 
   # Pairwise comparisons, with Holm-adjusted p-values
   apa_contrasts(fit, contrast = "Species", p_adjust = "holm")
+
+  # Do any two species differ by less than 0.5?
+  apa_contrasts(fit, contrast = "Species", equivalence = .5)
 
   # Simple slopes of sepal length in each species
   apa_slopes(fit, trend = "Sepal.Length", by = "Species")
@@ -303,6 +344,15 @@ Memoirs, 1}, 57--93.
 Kramer, C. Y. (1956). Extension of multiple range tests to group means
 with unequal numbers of replications. \emph{Biometrics, 12}(3), 307--310.
 \doi{10.2307/3001469}
+
+Lakens, D. (2017). Equivalence tests: A practical primer for \emph{t} tests,
+correlations, and meta-analyses. \emph{Social Psychological and Personality
+Science, 8}(4), 355--362. \doi{10.1177/1948550617697177}
+
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure
+and the power approach for assessing the equivalence of average
+bioavailability. \emph{Journal of Pharmacokinetics and Biopharmaceutics, 15}(6),
+657--680. \doi{10.1007/BF01068419}
 
 Tukey, J. W. (1994). The problem of multiple comparisons. In H. I.
 Braun (Ed.), \emph{The collected works of John W. Tukey: Vol. VIII. Multiple

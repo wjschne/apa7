@@ -886,6 +886,7 @@ parameters_note_record <- function(
     weighting = note$weighting,
     robust_low = note$robust_low,
     robust_low_clusters = note$robust_low_clusters,
+    equivalence = note$equivalence,
     starred = isTRUE(starred),
     bolded = isTRUE(bolded),
     performance = NULL,
@@ -1140,6 +1141,10 @@ parameters_note_sentences <- function(record) {
         )
       )
     }
+  }
+
+  if (!is.null(record$equivalence)) {
+    sentences <- c(sentences, equivalence_sentences(record$equivalence, one = !record$equivalence$several))
   }
 
   # Ordinal thresholds

@@ -63,8 +63,8 @@ check_equivalence_one_kind <- function(equivalence, call = rlang::caller_env()) 
 #' @noRd
 one_sample_difference <- function(column_formats, mu) {
   mu <- unique(mu)
-  if (!is.null(column_formats$Difference)) {
-    column_formats$Difference@abbreviation <- paste(
+  if (!is.null(column_formats$Mean_difference)) {
+    column_formats$Mean_difference@abbreviation <- paste(
       "difference between the mean and",
       if (length(mu) == 1) sub("-", "\u2212", format(mu), fixed = TRUE) else "the hypothesized mean"
     )
@@ -80,7 +80,14 @@ one_sample_difference <- function(column_formats, mu) {
 #' @returns list of numeric vectors of length 2, in the order of `names`
 #' @keywords internal
 #' @noRd
-equivalence_bounds <- function(equivalence, names, correlation = FALSE, call = rlang::caller_env()) {
+equivalence_bounds <- function(
+  equivalence,
+  names,
+  correlation = FALSE,
+  ratio = FALSE,
+  probability = FALSE,
+  call = rlang::caller_env()
+) {
   by_test <- is.list(equivalence) || !is.null(names(equivalence))
   if (by_test) {
     equivalence <- as.list(equivalence)
@@ -114,6 +121,9 @@ equivalence_bounds <- function(equivalence, names, correlation = FALSE, call = r
       ), call = call)
     }
     b <- unname(as.numeric(b))
+    if (ratio) {
+      return(ratio_bounds(b, call = call))
+    }
     if (length(b) == 1) {
       if (b <= 0) {
         cli::cli_abort("A single {.arg equivalence} bound must be greater than 0, not {b}.", call = call)
@@ -126,11 +136,36 @@ equivalence_bounds <- function(equivalence, names, correlation = FALSE, call = r
         call = call
       )
     }
-    if (correlation && (b[1] <= -1 || b[2] >= 1)) {
-      cli::cli_abort("{.arg equivalence} bounds of correlations must be between -1 and 1.", call = call)
+    if ((correlation || probability) && (b[1] <= -1 || b[2] >= 1)) {
+      cli::cli_abort(
+        "{.arg equivalence} bounds of {if (correlation) 'correlations' else 'differences in probabilities'} must be between -1 and 1.",
+        call = call
+      )
     }
     b
   })
+}
+
+#' Bounds of ratios (e.g., odds ratios): one number *x* gives 1/*x* and *x*
+#' @keywords internal
+#' @noRd
+ratio_bounds <- function(b, call = rlang::caller_env()) {
+  if (any(b <= 0) || (length(b) == 1 && b == 1)) {
+    cli::cli_abort(c(
+      "{.arg equivalence} bounds of ratios (e.g., odds ratios) must be greater than 0, and a single bound cannot be 1.",
+      i = "For example, {.code 1.25} means ratios between 0.8 and 1.25."
+    ), call = call)
+  }
+  if (length(b) == 1) {
+    b <- sort(c(1 / b, b))
+  }
+  if (b[1] >= b[2]) {
+    cli::cli_abort(
+      "The lower {.arg equivalence} bound ({b[1]}) must be less than the upper bound ({b[2]}).",
+      call = call
+    )
+  }
+  b
 }
 
 #' *p*-value of an equivalence test: the larger of those of two one-sided
@@ -189,7 +224,7 @@ add_equivalence <- function(row, test, bounds, sd = NULL, ci = 0.9) {
   scale <- sd %||% 1
   es_col <- intersect(htest_es_columns, colnames(row))[1]
   if (is.null(sd)) {
-    es_col <- "Difference"
+    es_col <- "Mean_difference"
   }
   row[[es_col]] <- difference / scale
   limits <- (difference + c(-1, 1) * stats::qt((1 + ci) / 2, df) * se) / scale
@@ -222,6 +257,324 @@ equivalence_sd <- function(values, effect_size, var_equal = FALSE) {
   )
 }
 
+#' Equivalence tests of estimates with a standard error
+#'
+#' @param estimate,se,df vectors (`df` is `Inf` for *z* tests)
+#' @param bounds list with the bounds of each estimate, or `NULL` for
+#'   estimates that are not tested
+#' @returns tibble with `CI_low`, `CI_high`, and `p_equivalence`
+#' @keywords internal
+#' @noRd
+equivalence_tests <- function(estimate, se, df, bounds, ci = 0.9) {
+  df <- rep_len(df, length(estimate))
+  width <- stats::qt((1 + ci) / 2, df) * se
+  p <- purrr::pmap_dbl(list(estimate, se, df, bounds), \(e, s, k, b) {
+    if (is.null(b) || anyNA(c(e, s, k))) NA_real_ else equivalence_p(e, s, b, k)
+  })
+  tibble::tibble(CI_low = estimate - width, CI_high = estimate + width, p_equivalence = p)
+}
+
+# Coefficients ----
+
+#' Stop when apa_parameters() has no equivalence tests for a model
+#' @keywords internal
+#' @noRd
+check_equivalence_model <- function(fit, call = rlang::caller_env()) {
+  supported <- c("lm", "glm", "negbin", "lmerMod", "lmerModLmerTest", "glmerMod")
+  if (is.list(fit) && !is.object(fit)) {
+    cli::cli_abort(c(
+      "{.arg equivalence} does not work with lists of models.",
+      i = "Make a table for each model."
+    ), call = call)
+  }
+  if (!(class(fit)[1] %in% supported)) {
+    cli::cli_abort(
+      "{.arg equivalence} works only with models from {.fn lm}, {.fn glm}, {.fn MASS::glm.nb}, {.fn lme4::lmer}, and {.fn lme4::glmer}, not with {.cls {class(fit)[1]}} objects.",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+#' The term of the model's formula that each coefficient belongs to
+#' @param coefficients names of the coefficients
+#' @returns character vector (`NA` for the intercept)
+#' @keywords internal
+#' @noRd
+coefficient_terms <- function(fit, coefficients) {
+  x <- stats::model.matrix(fit)
+  assign <- attr(x, "assign")
+  labels <- attr(stats::terms(fit), "term.labels")
+  assign[assign == 0] <- NA
+  labels[assign][match(coefficients, colnames(x))]
+}
+
+#' Bounds of each coefficient
+#'
+#' @param equivalence as the user gave it
+#' @param coefficients names of the coefficients
+#' @param shown the coefficients as the table shows them
+#' @param ratio whether the bounds are ratios
+#' @returns list with `bounds` (of each coefficient, or `NULL`), and `given`
+#'   and `names`, the bounds and what they are of, for the note
+#' @keywords internal
+#' @noRd
+coefficient_bounds <- function(equivalence, fit, coefficients, shown, ratio = FALSE, call = rlang::caller_env()) {
+  terms <- coefficient_terms(fit, coefficients)
+  known <- unique(terms[!is.na(terms)])
+  if (!is.list(equivalence) && is.null(names(equivalence))) {
+    if (length(known) != 1) {
+      cli::cli_abort(c(
+        "{.arg equivalence} must name the predictors, because coefficients can be in different units.",
+        i = "For example, {.code equivalence = list({known[1] %||% 'x'} = {if (ratio) 1.25 else 0.5})}.",
+        i = "The model's terms are {.val {known}}."
+      ), call = call)
+    }
+    equivalence <- stats::setNames(list(equivalence), known)
+  }
+  equivalence <- as.list(equivalence)
+  if (any((names(equivalence) %||% "") %in% c(NA, ""))) {
+    cli::cli_abort(c(
+      "Each element of {.arg equivalence} needs the name of a predictor.",
+      i = "The model's terms are {.val {known}}."
+    ), call = call)
+  }
+  plain <- \(x) gsub("[` ]", "", x)
+  # Interactions in either order
+  key <- \(x) vapply(strsplit(plain(x), ":", fixed = TRUE), \(p) paste(sort(p), collapse = ":"), character(1))
+  # A variable stands for the only term it is in (e.g., factor(cyl))
+  variables <- vapply(known, \(t) {
+    v <- all.vars(str2lang(t))
+    if (length(v) == 1) v else NA_character_
+  }, character(1))
+  variables[variables %in% variables[duplicated(variables)]] <- NA
+  rows <- lapply(names(equivalence), \(name) {
+    in_term <- which(!is.na(terms) & key(ifelse(is.na(terms), "", terms)) == key(name))
+    if (length(in_term) > 0) {
+      return(in_term)
+    }
+    one <- which(plain(coefficients) == plain(name))
+    if (length(one) > 0) {
+      return(one)
+    }
+    which(terms %in% known[plain(variables) %in% plain(name)])
+  })
+  unknown <- names(equivalence)[lengths(rows) == 0]
+  if (length(unknown) > 0) {
+    cli::cli_abort(c(
+      "{.arg equivalence} has bounds for {.val {unknown}}, which {?is/are} not in the model.",
+      i = "The model's terms are {.val {known}}, and its coefficients are {.val {coefficients}}."
+    ), call = call)
+  }
+  given <- equivalence_bounds(equivalence, names(equivalence), ratio = ratio, call = call)
+  bounds <- vector("list", length(coefficients))
+  # The bounds of one coefficient replace those of its term
+  for (i in order(-lengths(rows))) {
+    bounds[rows[[i]]] <- given[i]
+  }
+  label <- the$column_formats$Parameter@formatter
+  names <- vapply(seq_along(rows), \(i) {
+    if (length(rows[[i]]) == 1) {
+      return(shown[rows[[i]]])
+    }
+    parts <- all.vars(str2lang(terms[rows[[i]][1]]))
+    paste(label(parts), collapse = " \u00d7 ")
+  }, character(1))
+  list(bounds = bounds, given = given, names = names, several = length(unique(unlist(rows))) > 1)
+}
+
+#' Add equivalence tests to a table of coefficients
+#'
+#' @param d_b unformatted parameters, one row per coefficient
+#' @param coefficients their names in the model
+#' @param df degrees of freedom (`Inf` for *z* tests)
+#' @param ratio header of the exponentiated coefficients when the bounds are
+#'   ratios, or `NULL`
+#' @returns list with `d_b`, `predictor_parameters` (with the added columns),
+#'   and `note`
+#' @keywords internal
+#' @noRd
+add_coefficient_equivalence <- function(
+  d_b,
+  fit,
+  coefficients,
+  equivalence,
+  predictor_parameters,
+  column_formats,
+  df,
+  ci = NULL,
+  ratio = NULL,
+  wald = FALSE,
+  call = rlang::caller_env()
+) {
+  ci <- equivalence_ci(ci, call = call)
+  shown <- column_formats$Parameter@formatter(d_b$Parameter)
+  b <- coefficient_bounds(equivalence, fit, coefficients, shown, ratio = !is.null(ratio), call = call)
+  tested <- if (is.null(ratio)) b$bounds else lapply(b$bounds, \(x) if (!is.null(x)) log(x))
+  results <- equivalence_tests(d_b$Coefficient, d_b$SE, df, tested, ci = ci)
+  d_b$CI <- ci
+  d_b[colnames(results)] <- results
+  # The interval follows the estimates that it is of
+  if (is.null(ratio)) {
+    estimate <- "Coefficient"
+    interval <- "CI"
+  } else {
+    estimate <- "Exp_Coefficient"
+    interval <- "Exp_CI"
+  }
+  if (!(interval %in% predictor_parameters)) {
+    after <- match(estimate, predictor_parameters, nomatch = length(predictor_parameters))
+    predictor_parameters <- append(predictor_parameters, interval, after = after)
+  }
+  predictor_parameters <- union(predictor_parameters, "p_equivalence")
+  what <- if (is.null(ratio)) "coefficient" else ratio
+  list(
+    d_b = d_b,
+    predictor_parameters = predictor_parameters,
+    note = list(
+      bounds = b$given,
+      names = b$names,
+      units = "raw",
+      header = column_formats$p_equivalence@header,
+      what = what,
+      of = TRUE,
+      several = b$several,
+      wald = wald
+    )
+  )
+}
+
+#' Confidence level of the intervals of equivalence tests
+#' @keywords internal
+#' @noRd
+equivalence_ci <- function(ci, call = rlang::caller_env()) {
+  if (is.null(ci)) {
+    return(0.9)
+  }
+  if (!is.numeric(ci) || length(ci) != 1 || is.na(ci) || ci <= 0 || ci >= 1) {
+    cli::cli_abort("{.arg ci} must be a single number between 0 and 1.", call = call)
+  }
+  ci
+}
+
+#' Name of the ratio that exponentiated coefficients are, for the note
+#' @keywords internal
+#' @noRd
+ratio_name <- function(fit) {
+  label <- exp_coefficient_label(fit)
+  if ("abbreviation" %in% names(label)) label[["abbreviation"]] else "exponentiated coefficient"
+}
+
+# Contrasts ----
+
+#' Standard errors of the logarithms of ratios
+#'
+#' @param d data frame of contrasts, as `modelbased_table()` reads it
+#' @param estimate the ratios
+#' @param me what only marginaleffects output has, or `NULL`
+#' @keywords internal
+#' @noRd
+log_ratio_se <- function(d, estimate, ci, me = NULL, call = rlang::caller_env()) {
+  df <- if ("df" %in% colnames(d)) d$df else rep(Inf, nrow(d))
+  stat <- d[[c(intersect(c("t", "z"), colnames(d)), "t")[1]]]
+  # As in emmeans, whose standard errors are of the ratios (delta method)
+  if (!is.null(d$SE) && !is.null(stat)) {
+    se <- d$SE / estimate
+    if (isTRUE(all.equal(log(estimate) / se, stat, tolerance = 1e-4))) {
+      return(se)
+    }
+  }
+  # marginaleffects gives only the interval, unless it was adjusted
+  if (isTRUE(me$ratio$log) && is.null(me$ci_adjust) && !is.null(d$CI_high)) {
+    return((log(d$CI_high) - log(d$CI_low)) / (2 * stats::qt((1 + ci) / 2, df)))
+  }
+  cli::cli_abort(c(
+    "The standard errors that equivalence tests of these ratios need are not in {.arg fit}.",
+    i = "They work with ratios that were tested on the log scale, without adjusted confidence intervals (e.g., {.code comparison = \"lnoravg\", transform = \"exp\"} in {.pkg marginaleffects})."
+  ), call = call)
+}
+
+#' Equivalence tests of contrasts
+#'
+#' @param d data frame of contrasts, as `modelbased_table()` reads it
+#' @param d_b the table's unformatted columns
+#' @param ci confidence level of the table's intervals
+#' @param read_ci confidence level of the intervals in `d`
+#' @param scale standard deviation by which the bounds are multiplied, or
+#'   `NULL`
+#' @returns list with `d_b` and `note`
+#' @keywords internal
+#' @noRd
+add_contrast_equivalence <- function(
+  d_b,
+  d,
+  equivalence,
+  units,
+  coef_name,
+  probability,
+  ci,
+  read_ci,
+  me = NULL,
+  scale = NULL,
+  adjusted = FALSE,
+  header,
+  call = rlang::caller_env()
+) {
+  if (is.list(equivalence) || !is.null(names(equivalence))) {
+    cli::cli_abort(c(
+      "In {.fn apa_contrasts}, {.arg equivalence} is one or two numbers, which apply to every contrast.",
+      i = "For example, {.code equivalence = 2} or {.code equivalence = c(-1, 3)}."
+    ), call = call)
+  }
+  other <- !is.null(me$rows) && !isTRUE(me$rows$pairs)
+  if (length(unique(me$contrasts$terms)) > 1 || other) {
+    cli::cli_abort(c(
+      if (other) {
+        "{.arg equivalence} works with differences and ratios, not with other hypotheses."
+      } else {
+        "{.arg equivalence} needs contrasts of one variable, because contrasts of different variables are not in the same units."
+      },
+      i = "Make a table for each variable (e.g., with {.arg variables} in {.fn marginaleffects::avg_comparisons})."
+    ), call = call)
+  }
+  ratio <- coef_name %in% c("Odds ratio", "Ratio") || !is.null(me$ratio)
+  bounds <- equivalence_bounds(equivalence, "x", ratio = ratio, probability = probability, call = call)[[1]]
+  df <- if ("df" %in% colnames(d)) d$df else Inf
+  estimate <- d_b$Estimate
+  if (ratio) {
+    se <- log_ratio_se(d, estimate, read_ci, me, call = call)
+    results <- equivalence_tests(log(estimate), se, df, rep(list(log(bounds)), nrow(d_b)), ci = ci)
+    results[c("CI_low", "CI_high")] <- exp(results[c("CI_low", "CI_high")])
+  } else {
+    if (is.null(d$SE) || all(is.na(d$SE))) {
+      cli::cli_abort("Equivalence tests need standard errors, which {.arg fit} does not have.", call = call)
+    }
+    results <- equivalence_tests(estimate, d$SE, df, rep(list(bounds * (scale %||% 1)), nrow(d_b)), ci = ci)
+  }
+  d_b$CI <- ci
+  d_b[colnames(results)] <- results
+  list(
+    d_b = d_b,
+    note = list(
+      bounds = list(bounds),
+      units = if (units == "sd") "sd" else if (probability && !ratio) "r" else "raw",
+      header = header,
+      what = if (ratio) {
+        if (coef_name == "Odds ratio") "odds ratio" else "ratio"
+      } else if (coef_name == "Difference") {
+        "difference"
+      } else {
+        "estimate"
+      },
+      several = nrow(d_b) > 1,
+      one_sd = TRUE,
+      adjusted = adjusted
+    )
+  )
+}
+
+# Two-group and paired tests ----
+
 #' Two-group and paired tests have no hypothesized difference besides the
 #' bounds
 #' @keywords internal
@@ -248,17 +601,25 @@ equivalence_sentences <- function(equivalence, one) {
   bounds <- equivalence$bounds
   number <- function(x) {
     # (15 digits without trailing zeros, as the bounds were written)
-    x <- vapply(x, \(v) format(v, digits = 15, trim = TRUE, scientific = FALSE), character(1))
+    # Computed bounds (e.g., 1 / 1.5) are rounded
+    x <- vapply(x, \(v) {
+      written <- format(v, digits = 15, trim = TRUE, scientific = FALSE)
+      if (nchar(written) > 10) format(signif(v, 3), trim = TRUE, scientific = FALSE) else written
+    }, character(1))
     if (equivalence$units == "r") {
       x <- sub("^(-?)0\\.", "\\1.", x)
     }
     sub("-", "\u2212", x, fixed = TRUE)
   }
   pair <- function(b, sep = " and ") paste(number(b), collapse = sep)
-  what <- if (equivalence$units == "r") "correlation" else "difference"
+  what <- equivalence$what %||% if (equivalence$units == "r") "correlation" else "difference"
   what <- paste(if (one) "the" else "each", what)
+  # Not all coefficients are tested, so the note says which are
+  if (isTRUE(equivalence$of) && length(bounds) == 1) {
+    what <- paste(what, "of", equivalence$names)
+  }
   sds <- if (equivalence$units == "sd") " standard deviations"
-  same <- length(unique(bounds)) == 1
+  same <- if (isTRUE(equivalence$of)) length(bounds) == 1 else length(unique(bounds)) == 1
   where <- if (same) {
     paste0(what, " is between ", pair(bounds[[1]]), sds)
   } else {
@@ -280,13 +641,19 @@ equivalence_sentences <- function(equivalence, one) {
         "."
       )
     },
-    if (equivalence$units == "sd") {
+    if (equivalence$units == "sd" && !isFALSE(equivalence$estimated_sd)) {
       paste0(
         if (one) "This test is" else "These tests are",
         " approximate, because ",
-        if (one) "the standard deviation is" else "the standard deviations are",
+        if (one || isTRUE(equivalence$one_sd)) "the standard deviation is" else "the standard deviations are",
         " estimated from the data."
       )
+    },
+    if (isTRUE(equivalence$adjusted)) {
+      "The equivalence tests are not adjusted for multiple comparisons."
+    },
+    if (isTRUE(equivalence$wald)) {
+      "Confidence intervals are Wald intervals, which match the tests."
     }
   )
 }

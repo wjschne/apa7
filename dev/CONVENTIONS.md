@@ -104,6 +104,13 @@ instrumental-variable model a table shows (`ivreg`, `fixest`). The
 first-stage regressions are of different outcomes (the instrumented
 predictors), so each goes under a heading row, as with `outcomes = "rows"`.
 
+Bounds in `equivalence` are one number (*x* for &minus;*x* and *x*) or two.
+They are named by outcome or predictor where rows can be in different units
+(`apa_htest()`, `apa_parameters()`), and are the same for every row where they
+cannot (`apa_contrasts()`). When the table shows ratios (e.g., *OR*), the
+bounds are ratios (*x* for 1/*x* and *x*). *p*~equiv~ is never adjusted for
+multiple comparisons, and the note says so when the other *p*-values are.
+
 `effect_size` values in `apa_htest()` are the names of the effectsize
 functions that compute them (`"cohens_d"`, `"cramers_v"`,
 `"eta_squared"`), because most of its effect sizes have no shorter name in

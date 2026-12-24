@@ -130,6 +130,31 @@
 #'
 #' Bayesian models are not yet supported.
 #'
+#' @section Equivalence tests:
+#' With `equivalence`, `apa_contrasts()` adds a test of whether each difference
+#' is too small to matter: two one-sided tests (Schuirmann, 1987; Lakens,
+#' 2017) of whether it is above the lower bound and below the upper bound. The
+#' column *p*~equiv~ has the larger of their two *p*-values, so a small value
+#' supports equivalence. Choose the bounds before seeing the data. The bounds
+#' apply to every contrast, so the contrasts must be of one variable.
+#'
+#' The bounds are in the units of the differences. For ratios (e.g., odds
+#' ratios), they are ratios: `1.25` means ratios between 1/1.25 = 0.80 and
+#' 1.25, tested on the log scale. With `equivalence_units = "sd"`, they are
+#' multiplied by the standard deviation that Cohen's *d* uses (the residual
+#' standard deviation, or `sd`), and the interval of *d* is that of the
+#' difference divided by it. These tests are approximate when the standard
+#' deviation is estimated from the data. With bounds in raw units, *d* is
+#' shown only with `effect_size = TRUE` or `sd`.
+#'
+#' The confidence intervals are 90% intervals, unless `ci` is given, also when
+#' `fit` is output of modelbased, emmeans, or marginaleffects. A 90% interval
+#' is inside the bounds exactly when *p*~equiv~ is less than .05. Neither the
+#' equivalence tests nor these intervals are adjusted for multiple
+#' comparisons, even when the other *p*-values are. Showing that all of the
+#' differences are too small to matter needs no adjustment, but claims about
+#' some of them do.
+#'
 #' @param fit a model, or output of [modelbased::estimate_means()] (for
 #'   `apa_means()`), [modelbased::estimate_contrasts()] (for
 #'   `apa_contrasts()`), or [modelbased::estimate_slopes()] (for
@@ -169,6 +194,13 @@
 #'   divided by to compute Cohen's *d*. If `NULL` (default), the model's
 #'   residual standard deviation is used (not for mixed models or emmeans
 #'   output).
+#' @param equivalence in `apa_contrasts()`, equivalence bounds: a single number
+#'   *x* for \eqn{-x} and \eqn{x} (for ratios, 1/*x* and *x*), or two numbers
+#'   for the lower and upper bounds (e.g., `c(-1, 3)`). `NULL` (default) means
+#'   no equivalence tests. See **Equivalence tests**.
+#' @param equivalence_units units of the bounds: `"raw"` (default) for the
+#'   units of the differences, or `"sd"` for standard deviations (i.e., bounds
+#'   of Cohen's *d*)
 #' @param format_variable_names if `TRUE` (default), variable names are
 #'   formatted (e.g., `"Sepal.Length"` becomes "Sepal length"). Factor levels
 #'   are shown as they are.
@@ -196,6 +228,15 @@
 #' with unequal numbers of replications. *Biometrics, 12*(3), 307--310.
 #' \doi{10.2307/3001469}
 #'
+#' Lakens, D. (2017). Equivalence tests: A practical primer for *t* tests,
+#' correlations, and meta-analyses. *Social Psychological and Personality
+#' Science, 8*(4), 355--362. \doi{10.1177/1948550617697177}
+#'
+#' Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure
+#' and the power approach for assessing the equivalence of average
+#' bioavailability. *Journal of Pharmacokinetics and Biopharmaceutics, 15*(6),
+#' 657--680. \doi{10.1007/BF01068419}
+#'
 #' Tukey, J. W. (1994). The problem of multiple comparisons. In H. I.
 #' Braun (Ed.), *The collected works of John W. Tukey: Vol. VIII. Multiple
 #' comparisons, 1948--1983* (pp. 1--300). Chapman & Hall.
@@ -211,6 +252,9 @@
 #'
 #'   # Pairwise comparisons, with Holm-adjusted p-values
 #'   apa_contrasts(fit, contrast = "Species", p_adjust = "holm")
+#'
+#'   # Do any two species differ by less than 0.5?
+#'   apa_contrasts(fit, contrast = "Species", equivalence = .5)
 #'
 #'   # Simple slopes of sepal length in each species
 #'   apa_slopes(fit, trend = "Sepal.Length", by = "Species")
@@ -279,12 +323,15 @@ apa_contrasts <- function(
   ...,
   effect_size = NULL,
   sd = NULL,
+  equivalence = NULL,
+  equivalence_units = c("raw", "sd"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
   format_variable_names = TRUE,
   labels = NULL
 ) {
+  equivalence_units <- match.arg(equivalence_units)
   local_call_labels(labels, column_formats, fit)
   if (!is.null(effect_size) && !(isTRUE(effect_size) || isFALSE(effect_size))) {
     cli::cli_abort("{.arg effect_size} must be {.code NULL}, {.code TRUE}, or {.code FALSE}.")
@@ -292,7 +339,24 @@ apa_contrasts <- function(
   if (!is.null(sd) && !(is.numeric(sd) && length(sd) == 1 && !is.na(sd) && sd > 0)) {
     cli::cli_abort("{.arg sd} must be {.code NULL} or a single positive number.")
   }
-  x <- modelbased_call(fit, "estimate_contrasts", list(contrast = rlang::enquo(contrast), by = rlang::enquo(by)), ...)
+  args <- rlang::enquos(...)
+  equivalence_level <- NULL
+  if (!is.null(equivalence)) {
+    # apa7 computes the intervals that match the equivalence tests
+    equivalence_level <- equivalence_ci(rlang::eval_tidy(args[["ci"]]))
+    args <- args[names(args) != "ci"]
+    if (equivalence_units == "sd" && isFALSE(effect_size)) {
+      cli::cli_abort(
+        "With {.code equivalence_units = \"sd\"}, the table shows Cohen's {.emph d}, so {.arg effect_size} cannot be {.code FALSE}."
+      )
+    }
+  }
+  x <- modelbased_call(
+    fit,
+    "estimate_contrasts",
+    list(contrast = rlang::enquo(contrast), by = rlang::enquo(by)),
+    !!!args
+  )
   modelbased_table(
     x,
     kind = "contrasts",
@@ -301,7 +365,10 @@ apa_contrasts <- function(
     column_formats = column_formats,
     format_variable_names = format_variable_names,
     effect_size = effect_size,
-    sd = sd
+    sd = sd,
+    equivalence = equivalence,
+    equivalence_units = equivalence_units,
+    equivalence_level = equivalence_level
   )
 }
 
@@ -832,6 +899,9 @@ modelbased_table <- function(
   effect_size = FALSE,
   sd = NULL,
   johnson_neyman = FALSE,
+  equivalence = NULL,
+  equivalence_units = "raw",
+  equivalence_level = NULL,
   call = rlang::caller_env()
 ) {
   d <- as.data.frame(x)
@@ -987,13 +1057,64 @@ modelbased_table <- function(
       d_b$p <- d$p
     }
   }
+  # Probabilities and differences between them are bounded
+  probability <- (isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli) || !is.null(me$category)) &&
+    !identical(a$predict, "link") &&
+    kind != "slopes" &&
+    !isTRUE(me$unbounded)
+  es <- NULL
+  equivalence_note <- NULL
+  if (!is.null(equivalence)) {
+    read_ci <- ci
+    ci <- equivalence_level
+    in_sd <- equivalence_units == "sd"
+    if (in_sd) {
+      # The standard deviation that Cohen's d uses
+      es <- contrast_effect_sizes(
+        d,
+        model = a[["model"]],
+        info = info,
+        probability = probability,
+        sd = sd,
+        ci = ci,
+        required = TRUE,
+        call = call
+      )
+    } else if (is.null(effect_size) && is.null(sd)) {
+      effect_size <- FALSE
+    }
+    added <- add_contrast_equivalence(
+      d_b,
+      d,
+      equivalence,
+      units = equivalence_units,
+      coef_name = coef_col,
+      probability = probability,
+      ci = ci,
+      read_ci = read_ci,
+      me = me,
+      scale = attr(es, "sd"),
+      adjusted = !is.null(a$p_adjust) && !identical(a$p_adjust, "none"),
+      header = (column_formats %||% the$column_formats)$p_equivalence@header,
+      call = call
+    )
+    d_b <- added$d_b
+    equivalence_note <- added$note
+    if (in_sd) {
+      es$CI_low <- d_b$CI_low / attr(es, "sd")
+      es$CI_high <- d_b$CI_high / attr(es, "sd")
+      equivalence_note$estimated_sd <- identical(attr(es, "source"), "sigma")
+    }
+    if (!is.null(emm)) emm$ci_adjust <- "none"
+    if (!is.null(me)) me["ci_adjust"] <- list(NULL)
+  }
   predictor_parameters <- c(
     "Parameter",
     "Estimate",
     intersect("SE", colnames(d_b)),
     if ("CI_low" %in% colnames(d_b)) "CI",
     stat,
-    intersect("p", colnames(d_b))
+    intersect(c("p", "p_equivalence"), colnames(d_b))
   )
 
   # Column formats
@@ -1013,10 +1134,6 @@ modelbased_table <- function(
   }
   cf$Parameter@formatter <- \(x, ...) x
   # Probabilities and differences between them have no leading zero
-  probability <- (isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli) || !is.null(me$category)) &&
-    !identical(a$predict, "link") &&
-    kind != "slopes" &&
-    !isTRUE(me$unbounded)
   if (probability) {
     bounded <- \(x, accuracy = the$accuracy, ...) {
       align_chr(x, accuracy = accuracy, trim_leading_zeros = TRUE, format_integers = TRUE)
@@ -1043,8 +1160,7 @@ modelbased_table <- function(
   text <- attr(tbl, "apa7_text", exact = TRUE)
 
   # Standardized differences (Cohen's d)
-  es <- NULL
-  if (kind == "contrasts" && !isFALSE(effect_size)) {
+  if (is.null(es) && kind == "contrasts" && !isFALSE(effect_size)) {
     es <- contrast_effect_sizes(
       d,
       # Not a$model, which would match model_info when there is no model
@@ -1192,7 +1308,7 @@ modelbased_table <- function(
   record$predict <- a$predict
   record$p_adjust <- if ("p" %in% colnames(d)) a$p_adjust else NULL
   if (kind == "contrasts" && !own_estimate && !is.null(record$p_adjust) && !identical(record$p_adjust, "none")) {
-    record$ci_adjust <- contrast_ci_adjustment(d, coef_col, ci, record$p_adjust)
+    record$ci_adjust <- if (is.null(equivalence)) contrast_ci_adjustment(d, coef_col, ci, record$p_adjust) else "none"
   }
   # The number of cases (NOTE-6), unless the note says how many were averaged.
   # emmeans output does not have the model.
@@ -1211,7 +1327,16 @@ modelbased_table <- function(
     record$emmeans$by <- if (length(emm$by) > 0) label(emm$by)
     record$emmeans$covariates <- stats::setNames(emm$covariates, label(names(emm$covariates)))
   }
-  record$effect_size <- if (!is.null(es)) list(sd = attr(es, "sd"), source = attr(es, "source"), ci = ci)
+  record$effect_size <- if (!is.null(es)) {
+    list(
+      sd = attr(es, "sd"),
+      source = attr(es, "source"),
+      ci = ci,
+      # Its interval is that of the equivalence test
+      test_ci = !is.null(equivalence) && equivalence_units == "sd"
+    )
+  }
+  record$equivalence <- equivalence_note
 
   attr(tbl, "apa_note") <- record
   attr(tbl, "no_format_columns") <- first_header
@@ -1470,7 +1595,7 @@ effect_size_sentence <- function(es) {
     paste0(
       "*d* = difference divided by the residual standard deviation of the model (",
       sd_text,
-      "); its confidence interval accounts for the uncertainty in the residual standard deviation."
+      if (isTRUE(es$test_ci)) ")." else "); its confidence interval accounts for the uncertainty in the residual standard deviation."
     )
   } else {
     paste0("*d* = difference divided by ", sd_text, ".")
@@ -1496,10 +1621,20 @@ effect_size_sentence <- function(es) {
 #'   or NULL
 #' @keywords internal
 #' @noRd
-contrast_effect_sizes <- function(d, model, info, probability, sd = NULL, ci = 0.95, required = FALSE) {
+contrast_effect_sizes <- function(
+  d,
+  model,
+  info,
+  probability,
+  sd = NULL,
+  ci = 0.95,
+  required = FALSE,
+  call = rlang::caller_env(2)
+) {
+  force(call)
   fail <- function(...) {
     if (required) {
-      cli::cli_abort(c(...), call = rlang::caller_env(3))
+      cli::cli_abort(c(...), call = call)
     }
     NULL
   }

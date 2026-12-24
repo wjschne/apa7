@@ -801,7 +801,7 @@ htest_format <- function(
   es_col <- es_cols[1]
   # With an equivalence test, an effect size can follow the mean difference,
   # whose interval the table shows
-  noted_es <- setdiff(es_cols, "Difference")
+  noted_es <- setdiff(es_cols, "Mean_difference")
   cf <- column_formats
   cf <- htest_group_formats(cf, groups)
   # Row labels are already formatted (e.g., "Pre vs. Post")
@@ -858,7 +858,7 @@ htest_format <- function(
     stat_cols,
     df_cols,
     "p",
-    if ("Difference" %in% es_cols) noted_es,
+    if ("Mean_difference" %in% es_cols) noted_es,
     if (test != "cor" && !is.na(es_col)) c(es_col, "CI"),
     if ("p_equivalence" %in% colnames(d)) "p_equivalence"
   )
@@ -912,7 +912,7 @@ htest_bounded_es <- c(
 #' @noRd
 htest_es_columns <- c(
   # Of equivalence tests
-  "Difference",
+  "Mean_difference",
   "Cohens_d",
   "Hedges_g",
   "d_av",

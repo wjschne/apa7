@@ -91,6 +91,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  equivalence = NULL,
   ...,
   labels = NULL
 )
@@ -687,6 +688,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  equivalence = NULL,
   ...,
   labels = NULL
 )
@@ -729,6 +731,7 @@ apa_parameters(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  equivalence = NULL,
   ...,
   labels = NULL
 )
@@ -922,6 +925,14 @@ not labeled. They are added to the default labels set with
 replace them for the variables they name.}
 
 \item{exponentiate}{if \code{NULL} (default), exponentiated coefficients are added when the model's link function is logit or log (i.e., odds ratios, risk ratios, or incidence rate ratios); for beta regression models, only for a logit link of the mean; for parametric survival models (\code{survival::survreg}, \code{rms::psm}), when the distribution models log time (time ratios). Cox models (\code{survival::coxph}) default to \code{TRUE} (hazard ratios), as do conditional logistic regressions (\code{survival::clogit}, odds ratios), Firth logistic regressions (\code{logistf}), and the multinomial and Cox models of WeightIt. Pooled estimates from \code{mice::pool()} (\code{mipo}) default to \code{FALSE}, because the link function of their analyses is not stored. If \code{TRUE}, exponentiated coefficients are always added. If \code{FALSE}, they are never added.}
+
+\item{equivalence}{equivalence bounds of coefficients, named by the
+predictors: a single number \emph{x} for \eqn{-x} and \eqn{x}, or two numbers
+for the lower and upper bounds (e.g.,
+\code{list(age = .5, group = c(-1, 3))}). When the table shows exponentiated
+coefficients (e.g., odds ratios), the bounds are ratios. \code{NULL} (default)
+means no equivalence tests. Not for lists of models. See \strong{Equivalence
+tests}.}
 
 \item{random}{for mixed models, if \code{TRUE} (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.}
 
@@ -1647,6 +1658,35 @@ without an apa7 note (\code{parameters::model_parameters(fit) |> apa_format_colu
 \url{https://github.com/wjschne/apa7/issues}.
 }
 
+\section{Equivalence tests}{
+
+With \code{equivalence}, the table of an \code{lm()}, \code{glm()}, \code{MASS::glm.nb()},
+\code{lme4::lmer()}, or \code{lme4::glmer()} model adds a test of whether a
+coefficient is too small to matter: two one-sided tests (Schuirmann, 1987;
+Lakens, 2017) of whether it is above the lower bound and below the upper
+bound. The column \emph{p}~equiv~ has the larger of their two \emph{p}-values, so a
+small value supports equivalence. Choose the bounds before seeing the data.
+
+Coefficients can be in different units, so \code{equivalence} is a list named by
+the predictors (e.g., \code{list(age = .5, group = 2)}), and only the predictors
+that it names are tested. A name is a variable or term of the model's formula (which
+covers all levels of a factor), or one coefficient (e.g., \code{"groupB"}),
+whose bounds replace those of its term. Models with one predictor do not
+need the name.
+
+When the table shows exponentiated coefficients (e.g., odds ratios), the
+bounds are ratios: \code{1.25} means ratios between 1/1.25 = 0.80 and 1.25. The
+test is on the log scale. With \code{exponentiate = FALSE}, the bounds are on
+the scale of \emph{B}.
+
+The table also gets a confidence interval of each coefficient, by default a
+90\% interval (change it with \code{ci}), which is inside the bounds exactly when
+\emph{p}~equiv~ is less than .05. The tests use the standard errors and degrees
+of freedom of the table, including robust standard errors (\code{vcov}). For
+\code{glm()} models, the intervals are Wald intervals, because the profile
+likelihood intervals that are shown otherwise can disagree with the test.
+}
+
 \examples{
 lm(mpg ~ cyl + wt, data = mtcars) |>
    apa_parameters() |>
@@ -1676,6 +1716,9 @@ apa_parameters(models)
 \donttest{
 apa_parameters(models, performance_layout = "columns")
 }
+# Equivalence test: Is the coefficient of horsepower between -0.05 and 0.05?
+lm(mpg ~ wt + hp, data = mtcars) |>
+   apa_parameters(equivalence = list(hp = .05))
 # Logistic regression, with odds ratios
 glm(am ~ wt + hp, data = mtcars, family = binomial) |>
    apa_parameters()
@@ -2055,6 +2098,15 @@ if (requireNamespace("WeightIt", quietly = TRUE) &&
 }
 }
 \references{
+Lakens, D. (2017). Equivalence tests: A practical primer for \emph{t} tests,
+correlations, and meta-analyses. \emph{Social Psychological and Personality
+Science, 8}(4), 355--362. \doi{10.1177/1948550617697177}
+
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure
+and the power approach for assessing the equivalence of average
+bioavailability. \emph{Journal of Pharmacokinetics and Biopharmaceutics, 15}(6),
+657--680. \doi{10.1007/BF01068419}
+
 Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models
 using Stan. \emph{Journal of Statistical Software, 80}(1).
 \doi{10.18637/jss.v080.i01}

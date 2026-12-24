@@ -136,6 +136,24 @@ apa_contrasts(fit_mixed, contrast = condition, sd = 12.5)
 
 *d* is not computed for logistic regression and other generalized linear models, whose differences (e.g., in probabilities) are already on an interpretable scale.
 
+## Equivalence tests
+
+The levels of authoritarianism did not differ significantly, but does that mean that they are about the same? An equivalence test asks whether each difference is smaller than one that would matter [@schuirmannComparisonTwoOnesided1987; @lakensEquivalenceTestsPractical2017]. Suppose that, before seeing the data, we had decided that a difference of less than 3 conforming judgments is too small to matter:
+
+```{r}
+#| label: tbl-contrasts-equivalence
+#| apa7-width: landscape
+#| tbl-cap: "Equivalence Tests of Levels of Authoritarianism"
+apa_contrasts(fit,
+              contrast = Authoritarianism,
+              equivalence = 3) |>
+  apa_flextable(note = TRUE)
+```
+
+None of the values of *p*~equiv~ is less than .05, so with only 45 participants, we cannot say that the levels are about the same. Each 90% confidence interval extends past a bound.
+
+Bounds in standard deviations (`equivalence = .5, equivalence_units = "sd"`) are bounds of Cohen's *d*. For odds ratios, the bounds are ratios. The equivalence tests are not adjusted for multiple comparisons, even when the other *p*-values are.
+
 ## Contrasts from emmeans
 
 `apa_means` and `apa_contrasts` also take the output of the [emmeans](https://rvlenth.github.io/emmeans/) package, so tables can be made from analyses that already use it:

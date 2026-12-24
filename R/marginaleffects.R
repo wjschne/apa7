@@ -626,7 +626,10 @@ check_marginaleffects <- function(read, ratio, info, call = rlang::caller_env())
   if ("p.value.equiv" %in% colnames(s) || !known_null ||
     !(is.null(read$direction) || identical(read$direction, "="))) {
     cli::cli_abort(
-      "One-sided tests, equivalence tests, and tests against values other than 0 are not supported for {.pkg marginaleffects} output.",
+      c(
+        "One-sided tests, equivalence tests, and tests against values other than 0 are not supported for {.pkg marginaleffects} output.",
+        i = "For equivalence tests, use {.arg equivalence} in {.fn apa_contrasts} instead."
+      ),
       call = call
     )
   }
@@ -1322,6 +1325,7 @@ marginaleffects_method_sentences <- function(record, probability) {
         ),
         switch(
           if (is.null(me$ci_adjust)) "none" else me$ci_adjust,
+          none = if (!is.null(record$equivalence)) "Confidence intervals are not adjusted.",
           bonferroni = if (record$p_adjust == "bonferroni") {
             "Confidence intervals are adjusted with the same method."
           } else {

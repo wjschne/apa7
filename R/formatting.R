@@ -3062,8 +3062,9 @@ the$columns <- list(
     latex = "$\\kappa$",
     formatter = the$trim_leading_zero
   ),
-  Difference = column_format(
-    name = "Difference",
+  # (Not "Difference", the header of other tables' columns)
+  Mean_difference = column_format(
+    name = "Mean_difference",
     header = "*M*~diff~",
     latex = "$M_{\\text{diff}}$",
     formatter = the$number_formatter,

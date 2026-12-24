@@ -1276,6 +1276,13 @@ apa_flextable <- function(
 #'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
 #'   replace them for the variables they name.
 #' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
+#' @param equivalence equivalence bounds of coefficients, named by the
+#'   predictors: a single number *x* for \eqn{-x} and \eqn{x}, or two numbers
+#'   for the lower and upper bounds (e.g.,
+#'   `list(age = .5, group = c(-1, 3))`). When the table shows exponentiated
+#'   coefficients (e.g., odds ratios), the bounds are ratios. `NULL` (default)
+#'   means no equivalence tests. Not for lists of models. See **Equivalence
+#'   tests**.
 #' @param ... arguments passed to methods. For `lm`, `glm`, `polr`, `clm`, `stanreg`, and `brmsfit` models, further arguments are passed to [parameters::model_parameters()]. For example, `vcov = "HC3"` gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, *p*-values, and confidence intervals are based on them. In lists of most models, so are the tests of the change in fit (see Details). `vcov = ~school` gives standard errors clustered by school (see Details). `ci = .90` sets the confidence level.
 #' @param performance_parameters for lists of models, model comparison metrics passed to [apa_performance_comparison()]. If `NULL`, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (`performance_layout = "rows"`), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, `R2` and `deltaR2` (and, for mixed models, `R2_conditional` and `deltaR2_conditional`, with `R2` the marginal *R*^2^), except for models without a valid *R*^2^ or nested tests: `R2`, `deltaR2`, and `AIC` for GAMs, `R1` and `AIC` for quantile regressions, `Pillai` for multivariate regressions, `Sigma_robust` for `rlm`, `QIC` for generalized estimating equations, `AIC` for `gls`, `zeroinfl`, and `hurdle` models, `R2`, `ELPD`, and `LOOIC` for Bayesian models, `Concordance` for survey-weighted Cox models, and, for instrumental-variable and `fixest` models, the residual *SD* (IV models) or *R*^2^ and the within *R*^2^ (linear `fixest` models) or McFadden's pseudo-*R*^2^ and *AIC* (`fixest` GLMs), and, for panel regressions (`plm`), *R*^2^ (and the within *R*^2^ for within models).
 #' @details
@@ -1389,6 +1396,41 @@ apa_flextable <- function(
 #' without an apa7 note (`parameters::model_parameters(fit) |> apa_format_columns() |>
 #' apa_flextable()`). To ask for support of a model, open an issue at
 #' <https://github.com/wjschne/apa7/issues>.
+#' @section Equivalence tests:
+#' With `equivalence`, the table of an `lm()`, `glm()`, `MASS::glm.nb()`,
+#' `lme4::lmer()`, or `lme4::glmer()` model adds a test of whether a
+#' coefficient is too small to matter: two one-sided tests (Schuirmann, 1987;
+#' Lakens, 2017) of whether it is above the lower bound and below the upper
+#' bound. The column *p*~equiv~ has the larger of their two *p*-values, so a
+#' small value supports equivalence. Choose the bounds before seeing the data.
+#'
+#' Coefficients can be in different units, so `equivalence` is a list named by
+#' the predictors (e.g., `list(age = .5, group = 2)`), and only the predictors
+#' that it names are tested. A name is a variable or term of the model's formula (which
+#' covers all levels of a factor), or one coefficient (e.g., `"groupB"`),
+#' whose bounds replace those of its term. Models with one predictor do not
+#' need the name.
+#'
+#' When the table shows exponentiated coefficients (e.g., odds ratios), the
+#' bounds are ratios: `1.25` means ratios between 1/1.25 = 0.80 and 1.25. The
+#' test is on the log scale. With `exponentiate = FALSE`, the bounds are on
+#' the scale of *B*.
+#'
+#' The table also gets a confidence interval of each coefficient, by default a
+#' 90% interval (change it with `ci`), which is inside the bounds exactly when
+#' *p*~equiv~ is less than .05. The tests use the standard errors and degrees
+#' of freedom of the table, including robust standard errors (`vcov`). For
+#' `glm()` models, the intervals are Wald intervals, because the profile
+#' likelihood intervals that are shown otherwise can disagree with the test.
+#' @references
+#' Lakens, D. (2017). Equivalence tests: A practical primer for *t* tests,
+#' correlations, and meta-analyses. *Social Psychological and Personality
+#' Science, 8*(4), 355--362. \doi{10.1177/1948550617697177}
+#'
+#' Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure
+#' and the power approach for assessing the equivalence of average
+#' bioavailability. *Journal of Pharmacokinetics and Biopharmaceutics, 15*(6),
+#' 657--680. \doi{10.1007/BF01068419}
 #' @order 1
 apa_parameters <- function(
   fit,
@@ -1424,6 +1466,9 @@ apa_parameters <- function(
       return(eval(new_call, parent.frame()))
     }
   }
+  if (!is.null(list(...)[["equivalence"]])) {
+    check_equivalence_model(fit)
+  }
   UseMethod("apa_parameters")
 }
 
@@ -1445,6 +1490,7 @@ apa_parameters.lm <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
+  equivalence = NULL,
   ...,
   labels = NULL
 ) {
@@ -1457,8 +1503,25 @@ apa_parameters.lm <- function(
 
   # Get and format parameters
   d_b <- parameters::model_parameters(fit, ...) |>
-    tibble::as_tibble() |>
-    dplyr::mutate(Parameter = format_model_terms(fit))
+    tibble::as_tibble()
+  coefficients <- d_b$Parameter
+  d_b <- dplyr::mutate(d_b, Parameter = format_model_terms(fit))
+  equivalence_note <- NULL
+  if (!is.null(equivalence)) {
+    added <- add_coefficient_equivalence(
+      d_b,
+      fit,
+      coefficients,
+      equivalence,
+      predictor_parameters = predictor_parameters,
+      column_formats = column_formats %||% the$column_formats,
+      df = d_b$df_error,
+      ci = list(...)[["ci"]]
+    )
+    d_b <- added$d_b
+    predictor_parameters <- added$predictor_parameters
+    equivalence_note <- added$note
+  }
 
   # Get standardized parameters and merge them into other parameters
   if ("Std_Coefficient" %in% predictor_parameters) {
@@ -1483,7 +1546,8 @@ apa_parameters.lm <- function(
     t_with_df = t_with_df,
     note = list(
       n = model_n_sentence(fit),
-      vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]])
+      vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]]),
+      equivalence = equivalence_note
     ),
     text = list(kind = "coefficients")
   )
@@ -1497,6 +1561,9 @@ apa_parameters.lm <- function(
 #' @rdname apa_parameters
 #' @order 2
 #' @examples
+#' # Equivalence test: Is the coefficient of horsepower between -0.05 and 0.05?
+#' lm(mpg ~ wt + hp, data = mtcars) |>
+#'    apa_parameters(equivalence = list(hp = .05))
 #' # Logistic regression, with odds ratios
 #' glm(am ~ wt + hp, data = mtcars, family = binomial) |>
 #'    apa_parameters()
@@ -1517,6 +1584,7 @@ apa_parameters.glm <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
+  equivalence = NULL,
   ...,
   labels = NULL
 ) {
@@ -1530,6 +1598,7 @@ apa_parameters.glm <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     exponentiate = exponentiate,
+    equivalence = equivalence,
     ...
   )
 }
@@ -1545,7 +1614,9 @@ glm_parameters_table <- function(
   column_formats,
   t_with_df,
   exponentiate,
-  ...
+  ...,
+  equivalence = NULL,
+  call = rlang::caller_env()
 ) {
   # Prevent warnings
   Parameter <- Std_Coefficient <- Coefficient <- NULL
@@ -1561,9 +1632,16 @@ glm_parameters_table <- function(
     exponentiate <- link %in% c("logit", "log")
   }
 
-  d_b <- parameters::model_parameters(fit, ...) |>
-    tibble::as_tibble() |>
-    dplyr::mutate(Parameter = format_model_terms(fit))
+  parameter_args <- list(...)
+  if (!is.null(equivalence)) {
+    # Equivalence tests have their own (Wald) intervals
+    parameter_args <- parameter_args[setdiff(names(parameter_args), "ci")]
+    parameter_args["ci"] <- list(NULL)
+  }
+  d_b <- rlang::inject(parameters::model_parameters(fit, !!!parameter_args)) |>
+    tibble::as_tibble()
+  coefficients <- d_b$Parameter
+  d_b <- dplyr::mutate(d_b, Parameter = format_model_terms(fit))
 
   # With an estimated dispersion, the statistic is t, but with its default
   # profile intervals parameters takes p from the normal distribution
@@ -1576,6 +1654,29 @@ glm_parameters_table <- function(
       ci = NULL,
       ci_method = "residual"
     ))$p
+  }
+
+  equivalence_note <- NULL
+  text <- list(kind = "coefficients")
+  if (!is.null(equivalence)) {
+    ratio <- if (exponentiate && any(c("Exp_Coefficient", "Exp_CI") %in% predictor_parameters)) ratio_name(fit)
+    added <- add_coefficient_equivalence(
+      d_b,
+      fit,
+      coefficients,
+      equivalence,
+      predictor_parameters = predictor_parameters,
+      column_formats = column_formats,
+      df = if (has_estimated_dispersion(fit)) stats::df.residual(fit) else Inf,
+      ci = list(...)[["ci"]],
+      ratio = ratio,
+      wald = TRUE,
+      call = call
+    )
+    d_b <- added$d_b
+    predictor_parameters <- added$predictor_parameters
+    equivalence_note <- added$note
+    if (!is.null(ratio)) text$default <- ratio_text_statistics
   }
 
   if (exponentiate) {
@@ -1614,11 +1715,15 @@ glm_parameters_table <- function(
     t_with_df = t_with_df,
     note = list(
       n = model_n_sentence(fit),
-      vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]])
+      vcov = describe_vcov(list(...)[["vcov"]], list(...)[["vcov_args"]]),
+      equivalence = equivalence_note
     ),
-    text = list(kind = "coefficients")
+    text = text
   )
 }
+
+# Statistics of apa_text() when the equivalence bounds are ratios
+ratio_text_statistics <- c("Exp_Coefficient", "Exp_CI", "t", "z", "p", "p_equivalence")
 
 # Parameter tables of ordinal models ----
 
@@ -1745,6 +1850,7 @@ apa_parameters.merMod <- function(
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
+  equivalence = NULL,
   ...,
   labels = NULL
 ) {
@@ -1773,10 +1879,33 @@ apa_parameters.merMod <- function(
   original_names <- d_b$Parameter
   d_b$Parameter <- name_formatter(format_model_terms(fit))
 
-  if (is_glmm) {
-    if (is.null(exponentiate)) {
-      exponentiate <- stats::family(fit)$link %in% c("logit", "log")
+  if (is_glmm && is.null(exponentiate)) {
+    exponentiate <- stats::family(fit)$link %in% c("logit", "log")
+  }
+  equivalence_note <- ratio <- NULL
+  if (!is.null(equivalence)) {
+    if (is_glmm && exponentiate && any(c("Exp_Coefficient", "Exp_CI") %in% predictor_parameters)) {
+      ratio <- ratio_name(fit)
     }
+    shown_formats <- column_formats
+    shown_formats$Parameter@formatter <- \(x, ...) x
+    added <- add_coefficient_equivalence(
+      d_b,
+      fit,
+      original_names,
+      equivalence,
+      predictor_parameters = predictor_parameters,
+      column_formats = shown_formats,
+      df = d_b$df_error %||% Inf,
+      ci = dots[["ci"]],
+      ratio = ratio
+    )
+    d_b <- added$d_b
+    predictor_parameters <- added$predictor_parameters
+    equivalence_note <- added$note
+  }
+
+  if (is_glmm) {
     if (exponentiate) {
       d_b <- add_exp_columns(d_b, predictor_parameters)
       column_formats <- label_exp_columns(
@@ -1792,6 +1921,7 @@ apa_parameters.merMod <- function(
   }
   # Before the rows of random effects, which have no tests, are added
   text <- fixed_effects_text(d_b, original_names, column_formats)
+  if (!is.null(ratio)) text$default <- ratio_text_statistics
 
   random_abbreviations <- NULL
   if (random) {
@@ -1830,7 +1960,8 @@ apa_parameters.merMod <- function(
       n = model_n_sentence(fit),
       vcov = used_vcov_sentence(fit, ...),
       df_method = if (!is_glmm) dots$ci_method,
-      random_abbreviations = random_abbreviations
+      random_abbreviations = random_abbreviations,
+      equivalence = equivalence_note
     )
   ) |>
     labels_formatted() |>

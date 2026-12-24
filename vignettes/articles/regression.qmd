@@ -129,6 +129,32 @@ To use the same labels in every table, set them once with `apa7_defaults(labels 
 
 A regression with several outcomes (`lm(cbind(y1, y2) ~ x)`) gets a block of coefficients for each outcome. See the [multivariate analysis of variance section](anova.html#multivariate-analysis-of-variance) of the ANOVA article for an example, with multivariate tests of each predictor.
 
+## Equivalence tests
+
+A nonsignificant coefficient is not evidence that the predictor has no effect, and a significant one can be too small to matter. An equivalence test asks whether a coefficient is within bounds that you consider negligible [@schuirmannComparisonTwoOnesided1987; @lakensEquivalenceTestsPractical2017]. Predictors have different units, so name the bounds by predictor. Suppose that, before seeing the data, we had decided that less than 0.1 ACT points per year of age and less than 1 point between genders are too small to matter:
+
+```{r}
+#| label: equivalence
+tbl_equivalence <- apa_parameters(
+  lm1,
+  equivalence = list(age = .1, gender = 1)
+)
+```
+
+```{r}
+#| label: tbl-lm-equivalence
+#| apa7-width: landscape
+#| tbl-cap: "Regression of ACT Scores on Age and Gender With Equivalence Tests"
+#| apa-note: !expr 'apa_note(tbl_equivalence)'
+#| echo: fenced
+
+tbl_equivalence
+```
+
+The coefficient of age is statistically significant, but *p*~equiv~ shows that it is also smaller than 0.1 points per year. The difference between genders is not significant, but it is not shown to be smaller than 1 point, either, because its 90% confidence interval extends past &minus;1.
+
+For models whose tables show odds ratios or other ratios, the bounds are ratios (e.g., `equivalence = list(age = 1.25)` for odds ratios between 0.80 and 1.25). Equivalence tests work with `lm`, `glm`, `MASS::glm.nb`, `lme4::lmer`, and `lme4::glmer` models. For *t* tests and correlations, see [Hypothesis Tests](htest.html#equivalence-tests), and for contrasts, see [Marginal Means](marginal-means.html#equivalence-tests).
+
 # Binary Logistic Regression
 
 `apa_parameters` also accepts `glm` objects. The table reports coefficients on the link scale (*B*), their standard errors, the exponentiated coefficient, and the test statistic. For logistic regression, the exponentiated coefficient is the odds ratio (*OR*), and the test statistic is *z*.
