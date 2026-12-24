@@ -103,8 +103,8 @@
 #'   (`"g_av"`, `"g_z"`, `"g_rm"`; `"hedges_g"` is `"g_av"`). These come from
 #'   [effectsize::repeated_measures_d()].
 #' @param ci confidence level of the effect size interval (for correlation
-#'   tests, the interval of Pearson's *r*), default .95. Intervals are
-#'   two-sided.
+#'   tests, the interval of Pearson's *r*), default .95, or .90 with
+#'   `equivalence` (see **Equivalence tests**). Intervals are two-sided.
 #' @param var_equal if `TRUE`, two-group *t* tests assume equal variances
 #'   (Student's *t* test), and Cohen's *d* uses the pooled standard deviation.
 #'   If `FALSE` (default), Welch's *t* test is used, and Cohen's *d* uses the
@@ -142,6 +142,17 @@
 #' @param bolded columns to bold, if significant. Default `NA` (none).
 #' @param column_formats column_formats object to format columns. If NULL, the
 #'   default column_formats is used.
+#' @param equivalence equivalence bounds of *t* tests and Pearson
+#'   correlations: the smallest differences (or correlations) that would
+#'   matter. A single number *x* means \eqn{-x} and \eqn{x}, and two numbers
+#'   are the lower and upper bounds (e.g., `c(-1, 3)`). For different bounds
+#'   for each outcome, use a list named by the outcomes (e.g.,
+#'   `list(anxiety = 2, stress = c(-1, 3))`; pairs are named like
+#'   `"pre vs. post"`). `NULL` (default) means no equivalence tests. See
+#'   **Equivalence tests**.
+#' @param equivalence_units units of the bounds of *t* tests: `"raw"`
+#'   (default) for the units of the outcome, or `"sd"` for standard
+#'   deviations (i.e., bounds of Cohen's *d*)
 #' @param ... further arguments passed to the test function (e.g.,
 #'   `alternative = "greater"`, or `correct = FALSE` for [stats::chisq.test()]
 #'   and [stats::mcnemar.test()])
@@ -268,6 +279,34 @@
 #' [BayesFactor::regressionBF()]) give an error; for Bayesian regression and
 #' ANOVA tables, fit the model with rstanarm or brms and use
 #' [apa_parameters()].
+#' @section Equivalence tests:
+#' A nonsignificant *t* test does not show that two means are about the same.
+#' With `equivalence`, the table adds a test of whether the difference is
+#' smaller than you consider important: two one-sided *t* tests (Schuirmann,
+#' 1987; Lakens, 2017), of whether the difference is above the lower bound and
+#' below the upper bound. The column *p*~equiv~ has the larger of their two
+#' *p*-values, so a small value supports equivalence. The usual test stays in
+#' the table. There are no default bounds, because what is too small to matter
+#' depends on the outcome. Choose the bounds before seeing the data.
+#'
+#' The mean difference and its interval take the place of Cohen's *d* and its
+#' interval. By default, the interval is a 90% interval, which is inside the
+#' bounds exactly when *p*~equiv~ is less than .05. Cohen's *d* (without an
+#' interval) is added if you give `effect_size`.
+#'
+#' With `equivalence_units = "sd"`, the bounds are multiplied by the standard
+#' deviation that Cohen's *d* uses (for paired tests, that of `effect_size`:
+#' `"d_av"`, the default, `"d_z"`, or `"d_rm"`), and the table shows Cohen's
+#' *d* with the interval of the mean difference divided by that standard
+#' deviation. These tests are approximate, because the standard deviation is
+#' estimated from the data.
+#'
+#' One-sample tests compare the difference between the mean and `mu` with the
+#' bounds. Pearson correlations are compared with bounds that are
+#' correlations, with Fisher's *z*. `htest` objects from [stats::t.test()] and
+#' [stats::cor.test()] work with `"raw"` bounds. Other tests, one-sided tests,
+#' and tables of different kinds of tests have no equivalence tests.
+#'
 #' @references
 #' Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
 #' Cohen's standardized mean difference effect size: A robust parameter and
@@ -277,6 +316,10 @@
 #' Lakens, D. (2013). Calculating and reporting effect sizes to facilitate
 #' cumulative science: A practical primer for *t*-tests and ANOVAs. *Frontiers
 #' in Psychology, 4*, Article 863. \doi{10.3389/fpsyg.2013.00863}
+#'
+#' Lakens, D. (2017). Equivalence tests: A practical primer for *t* tests,
+#' correlations, and meta-analyses. *Social Psychological and Personality
+#' Science, 8*(4), 355--362. \doi{10.1177/1948550617697177}
 #'
 #' Ly, A., Verhagen, J., & Wagenmakers, E.-J. (2016). Harold Jeffreys's
 #' default Bayes factor hypothesis tests: Explanation, extension, and
@@ -295,6 +338,11 @@
 #' (2009). Bayesian *t* tests for accepting and rejecting the null
 #' hypothesis. *Psychonomic Bulletin & Review, 16*(2), 225--237.
 #' \doi{10.3758/PBR.16.2.225}
+#'
+#' Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure
+#' and the power approach for assessing the equivalence of average
+#' bioavailability. *Journal of Pharmacokinetics and Biopharmaceutics, 15*(6),
+#' 657--680. \doi{10.1007/BF01068419}
 #'
 #' Wilcox, R. R., & Tian, T. S. (2011). Measuring effect size: A robust
 #' heteroscedastic approach for two or more groups. *Journal of Applied
@@ -320,6 +368,9 @@
 #' # Paired t test with d_av
 #' d_sleep <- data.frame(drug1 = sleep$extra[1:10], drug2 = sleep$extra[11:20])
 #' apa_htest(d_sleep, Pair(drug1, drug2) ~ 1)
+#'
+#' # Equivalence test: Do the means differ by less than 3 seconds?
+#' apa_htest(d, qsec ~ am, equivalence = 3)
 #'
 #' # Wilcoxon rank-sum tests with rank-biserial correlations
 #' apa_htest(d, mpg + hp ~ am, test = "wilcoxon", exact = FALSE)
@@ -417,10 +468,20 @@ apa_htest <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
+  equivalence = NULL,
+  equivalence_units = c("raw", "sd"),
   ...
 ) {
+  equivalence_units <- match.arg(equivalence_units)
+  # The interval that corresponds to an equivalence test at .05
+  if (!is.null(equivalence) && missing(ci)) {
+    ci <- 0.9
+  }
   # Bayes factor tests from the BayesFactor package
   if (is_bayes_factor_input(data)) {
+    if (!is.null(equivalence)) {
+      check_equivalence_test("bayes")
+    }
     return(bayes_factor_table(
       data,
       # A single object is labeled by its name
@@ -437,6 +498,7 @@ apa_htest <- function(
     kinds <- vapply(tests, htest_kind, character(1), call = rlang::current_env())
     # Different kinds of tests are stacked in one table
     if (length(unique(kinds)) > 1) {
+      check_equivalence_one_kind(equivalence)
       return(htest_stack_objects(tests, kinds, effect_size, ci, starred, bolded, column_formats))
     }
     return(htest_from_objects(
@@ -445,7 +507,9 @@ apa_htest <- function(
       ci = ci,
       starred = starred,
       bolded = bolded,
-      column_formats = column_formats
+      column_formats = column_formats,
+      equivalence = equivalence,
+      equivalence_units = equivalence_units
     ))
   }
   test <- match.arg(test)
@@ -456,6 +520,7 @@ apa_htest <- function(
   }
   # A list of formulas, one for each kind of test, gives one stacked table
   if (is.list(formula) && !inherits(formula, "formula")) {
+    check_equivalence_one_kind(equivalence)
     return(htest_stack_formulas(
       data,
       formula,
@@ -548,6 +613,26 @@ apa_htest <- function(
     cli::cli_abort("{.arg data} has no {cli::qty(missing_vars)} column{?s} {.val {missing_vars}}.")
   }
 
+  bounds <- NULL
+  if (!is.null(equivalence)) {
+    check_equivalence_test(
+      test,
+      equivalence_units,
+      method = method,
+      effect_size = effect_size,
+      alternative = list(...)$alternative %||% "two.sided"
+    )
+    check_equivalence_mu(mu, one_sample)
+    bounds <- equivalence_bounds(
+      equivalence,
+      vapply(outcomes, paste, character(1), collapse = " vs. "),
+      correlation = test == "cor"
+    )
+    # The mean difference takes the place of the effect size
+    if (equivalence_units == "raw" && is.null(effect_size)) {
+      effect_size <- "none"
+    }
+  }
   effect_size <- htest_effect_size(test, effect_size, paired)
 
   if (is.null(column_formats)) {
@@ -578,6 +663,21 @@ apa_htest <- function(
   # Errors name the user's call (CODE-2), so lapply() rather than purrr::map(),
   # which would wrap them
   user_call <- rlang::current_env()
+  # Adds the equivalence test, if any, to the row of a test
+  with_equivalence <- function(row, v, values) {
+    test_result <- attr(row, "test")
+    attr(row, "test") <- NULL
+    if (is.null(bounds)) {
+      return(row)
+    }
+    add_equivalence(
+      row,
+      test_result,
+      bounds[[match(list(v), as.list(outcomes))]],
+      sd = if (equivalence_units == "sd") equivalence_sd(values(), effect_size, var_equal),
+      ci = ci
+    )
+  }
   rows <- lapply(outcomes, \(v) {
     if (paired) {
       row <- switch(
@@ -587,6 +687,7 @@ apa_htest <- function(
         mcnemar = htest_mcnemar(data[[v[1]]], data[[v[2]]], v, effect_size, ci, ..., call = user_call),
         yuen = htest_yuen_paired(data[[v[1]]], data[[v[2]]], v, trim, effect_size, ci, ..., call = user_call)
       )
+      row <- with_equivalence(row, v, \() htest_pairs(data[[v[1]]], data[[v[2]]], v, "t", call = user_call))
       row$Parameter <- paste(name_formatter(v[1]), "vs.", name_formatter(v[2]))
       return(row)
     }
@@ -606,6 +707,7 @@ apa_htest <- function(
       t1way = htest_t1way(y, x, groups, v, trim, effect_size, ci, ..., call = user_call),
       rmanova = htest_rmanova(y, x, data[[block]], groups, v, block, trim, ..., call = user_call)
     )
+    row <- with_equivalence(row, v, \() if (one_sample) list(y) else htest_split(y, x, groups))
     row$Parameter <- name_formatter(v)
     row
   })
@@ -614,6 +716,9 @@ apa_htest <- function(
   d <- dplyr::bind_rows(rows)
   d <- dplyr::relocate(d, "Parameter")
 
+  if (!is.null(bounds) && one_sample) {
+    column_formats <- one_sample_difference(column_formats, mu)
+  }
   formatted <- htest_format(
     d,
     test = test,
@@ -626,7 +731,7 @@ apa_htest <- function(
     names = vapply(outcomes, paste, character(1), collapse = " vs. ")
   )
   d_new <- formatted$data
-  es_col <- formatted$es_col
+  es_col <- formatted$noted_es
   cf <- formatted$cf
 
   record <- attr(d_new, "apa_note", exact = TRUE)
@@ -642,13 +747,21 @@ apa_htest <- function(
     method_names = method_names,
     alternative = alternative,
     effect_size = es_col,
-    effect_size_header = formatted$es_header,
+    effect_size_header = if (!is.null(es_col)) cf[[es_col]]@header,
     predictor = if (one_sample || paired) NULL else name_formatter(predictor),
     block = if (!is.null(block)) name_formatter(block),
     pair = if (paired && length(outcomes) == 1) name_formatter(outcomes[[1]]) else NULL,
     abbreviations = htest_trimmed_abbreviation(record$abbreviations, trim),
     starred = record$starred,
-    bolded = record$bolded
+    bolded = record$bolded,
+    equivalence = if (!is.null(bounds)) {
+      list(
+        bounds = bounds,
+        names = d$Parameter,
+        units = if (test == "cor") "r" else equivalence_units,
+        header = cf$p_equivalence@header
+      )
+    }
   )
   if (isTRUE(the$htest_keep_raw)) {
     attr(d_new, "apa7_htest_raw") <- htest_raw(
@@ -684,7 +797,11 @@ htest_format <- function(
   names = NULL
 ) {
   # Columns and their formats
-  es_col <- intersect(colnames(d), htest_es_columns)[1]
+  es_cols <- intersect(htest_es_columns, colnames(d))
+  es_col <- es_cols[1]
+  # With an equivalence test, an effect size can follow the mean difference,
+  # whose interval the table shows
+  noted_es <- setdiff(es_cols, "Difference")
   cf <- column_formats
   cf <- htest_group_formats(cf, groups)
   # Row labels are already formatted (e.g., "Pre vs. Post")
@@ -741,7 +858,9 @@ htest_format <- function(
     stat_cols,
     df_cols,
     "p",
-    if (test != "cor" && !is.na(es_col)) c(es_col, "CI")
+    if ("Difference" %in% es_cols) noted_es,
+    if (test != "cor" && !is.na(es_col)) c(es_col, "CI"),
+    if ("p_equivalence" %in% colnames(d)) "p_equivalence"
   )
   htest_parameters <- unique(htest_parameters[!is.na(htest_parameters)])
 
@@ -763,6 +882,7 @@ htest_format <- function(
     data = d_new,
     cf = cf,
     es_col = if (is.na(es_col)) NULL else es_col,
+    noted_es = if (test == "cor") es_col else if (length(noted_es) > 0) noted_es[1],
     es_header = if (is.na(es_col) || is.null(cf[[es_col]])) NULL else cf[[es_col]]@header
   )
 }
@@ -791,6 +911,8 @@ htest_bounded_es <- c(
 #' @keywords internal
 #' @noRd
 htest_es_columns <- c(
+  # Of equivalence tests
+  "Difference",
   "Cohens_d",
   "Hedges_g",
   "d_av",
@@ -1051,6 +1173,8 @@ htest_row <- function(row, test_result) {
   } else {
     test_result$alternative
   }
+  # For equivalence tests
+  attr(row, "test") <- test_result
   row
 }
 
@@ -1614,7 +1738,8 @@ htest_note_record <- function(
   bolded = FALSE,
   from_object = FALSE,
   kind = NULL,
-  null_values = NULL
+  null_values = NULL,
+  equivalence = NULL
 ) {
   list(
     table = "htest",
@@ -1638,7 +1763,8 @@ htest_note_record <- function(
     pair = pair,
     abbreviations = abbreviations,
     starred = isTRUE(starred),
-    bolded = isTRUE(bolded)
+    bolded = isTRUE(bolded),
+    equivalence = equivalence
   )
 }
 
@@ -1804,6 +1930,10 @@ htest_note_sentences <- function(record) {
         ")."
       )
     )
+  }
+
+  if (!is.null(record$equivalence)) {
+    sentences <- c(sentences, equivalence_sentences(record$equivalence, one))
   }
 
   # How the effect size was computed

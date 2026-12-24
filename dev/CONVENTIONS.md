@@ -50,7 +50,9 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Columns that get significance stars | `starred` | `NA` (none) |
 | Columns that are bolded when *p* ≤ .05 | `bolded` | `NA` (none) |
 | *p*-value thresholds for stars, largest first | `alpha` | `c(.05, .01, .001)` |
-| Confidence level | `ci` | `.95` |
+| Confidence level | `ci` | `.95` (`.90` with `equivalence`) |
+| Bounds of equivalence tests | `equivalence` | `NULL` (no test; never a default bound) |
+| Units of those bounds | `equivalence_units` | `"raw"` (or `"sd"`) |
 | Decimals shown by a table function | `digits` | `2` |
 | Rounding of a formatter (e.g., `.01`) | `accuracy` | `NULL` (the setting in `apa7_defaults()`) |
 | Column formats | `column_formats` | `NULL` (the setting in `apa7_defaults()`) |

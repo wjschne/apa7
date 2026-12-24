@@ -1193,8 +1193,8 @@ text_default <- function(text) {
     # (edf is that of the smooth terms of additive models)
     coefficients = c("Coefficient", "CI", "edf", tests, "p"),
     anova = c("F", "Chi2", "p", es, "CI"),
-    htest = c(tests, "p", es, "CI"),
-    correlation = c(es, "p", "CI"),
+    htest = c(tests, "p", es, "CI", "p_equivalence"),
+    correlation = c(es, "p", "CI", "p_equivalence"),
     fit = c(r2, "R1", "R2_within", "F", "Chi2", "p"),
     comparison = c("deltaR2", "deltaR2_conditional", "Pillai", "F", "Chi2", "p"),
     estimates = c("Estimate", "CI", tests, "p", es, "Effect_Size_CI")

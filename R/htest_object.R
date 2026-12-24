@@ -12,6 +12,8 @@ htest_from_objects <- function(
   starred = NA,
   bolded = NA,
   column_formats = NULL,
+  equivalence = NULL,
+  equivalence_units = "raw",
   call = rlang::caller_env()
 ) {
   tests <- if (inherits(x, "htest")) list(x) else x
@@ -24,6 +26,26 @@ htest_from_objects <- function(
   }
   kind <- kinds[1]
   test <- sub("_.*", "", kind)
+  alternative <- unique(purrr::map_chr(tests, \(h) {
+    if (is.null(h$alternative)) "two.sided" else h$alternative
+  }))
+  if (!is.null(equivalence)) {
+    check_equivalence_test(test, method = sub("^cor_", "", kind), alternative = alternative, call = call)
+    if (equivalence_units == "sd") {
+      cli::cli_abort(c(
+        "{.code equivalence_units = \"sd\"} needs the data, because test results do not include the standard deviations.",
+        i = "Give {.arg equivalence} in the units of the outcome, or give {.fn apa_htest} the data."
+      ), call = call)
+    }
+    check_equivalence_mu(
+      if (test == "t") purrr::map_dbl(tests, \(h) unname(h$null.value)) else 0,
+      one_sample = kind == "t_one",
+      call = call
+    )
+    if (is.null(effect_size)) {
+      effect_size <- "none"
+    }
+  }
   effect_size <- htest_object_effect_size(kind, effect_size, call = call)
   if (!is.numeric(ci) || length(ci) != 1 || is.na(ci) || ci <= 0 || ci >= 1) {
     cli::cli_abort("{.arg ci} must be a number between 0 and 1.", call = call)
@@ -38,9 +60,17 @@ htest_from_objects <- function(
     labels[named] <- unname(names(tests)[named])
   }
   rows <- lapply(tests, \(h) htest_object_row(h, kind, effect_size, ci, call = call))
+  bounds <- NULL
+  if (!is.null(equivalence)) {
+    bounds <- equivalence_bounds(equivalence, labels, correlation = test == "cor", call = call)
+    rows <- Map(\(row, h, b) add_equivalence(row, h, b, ci = ci), rows, tests, bounds)
+  }
   d <- dplyr::bind_rows(rows)
   d <- tibble::add_column(d, Parameter = labels, .before = 1)
 
+  if (!is.null(bounds) && kind == "t_one") {
+    column_formats <- one_sample_difference(column_formats, purrr::map_dbl(tests, \(h) unname(h$null.value)))
+  }
   formatted <- htest_format(
     d,
     test = test,
@@ -61,17 +91,23 @@ htest_from_objects <- function(
     one_sample = kind == "t_one",
     paired = kind == "t_paired",
     method_names = unique(purrr::map_chr(tests, "method")),
-    alternative = unique(purrr::map_chr(tests, \(h) {
-      if (is.null(h$alternative)) "two.sided" else h$alternative
-    })),
-    effect_size = formatted$es_col,
-    effect_size_header = formatted$es_header,
+    alternative = alternative,
+    effect_size = formatted$noted_es,
+    effect_size_header = if (!is.null(formatted$noted_es)) formatted$cf[[formatted$noted_es]]@header,
     abbreviations = record$abbreviations,
     starred = record$starred,
     bolded = record$bolded,
     from_object = TRUE,
     kind = kind,
-    null_values = null_values[!is.na(null_values)]
+    null_values = null_values[!is.na(null_values)],
+    equivalence = if (!is.null(bounds)) {
+      list(
+        bounds = bounds,
+        names = labels,
+        units = if (test == "cor") "r" else "raw",
+        header = formatted$cf$p_equivalence@header
+      )
+    }
   )
   if (isTRUE(the$htest_keep_raw)) {
     attr(d_new, "apa7_htest_raw") <- htest_raw(d, kind, formatted, attr(d_new, "apa_note", exact = TRUE))
@@ -369,6 +405,10 @@ htest_object_sentences <- function(record) {
         ")."
       )
     )
+  }
+
+  if (!is.null(record$equivalence)) {
+    sentences <- c(sentences, equivalence_sentences(record$equivalence, one))
   }
 
   es <- record$effect_size_header

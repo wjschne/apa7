@@ -207,3 +207,19 @@ test_that("performance's Tjur R2 still ignores weights", {
   y <- mtcars$am
   expect_equal(performance::r2_tjur(weighted)[[1]], tjur_r2(y, fitted(weighted)), tolerance = 1e-6)
 })
+
+test_that("parameters' equivalence test still has the wrong p-value (equivalence_p())", {
+  skip_on_cran()
+  # Checked with parameters 0.32.0. The p-value is the sum of those of the
+  # two one-sided tests, with the sign of the estimate reversed, so it is
+  # near 1 for an estimate well inside asymmetric bounds. Workaround:
+  # equivalence_p() computes it.
+  set.seed(1)
+  d <- data.frame(x = rnorm(200))
+  d$y <- 1.5 * d$x + rnorm(200)
+  fit <- stats::lm(y ~ x, data = d)
+  p <- suppressMessages(as.data.frame(parameters::equivalence_test(fit, range = c(0, 3))))$p[2]
+  s <- summary(fit)$coefficients["x", ]
+  expect_lt(equivalence_p(s[[1]], s[[2]], c(0, 3), 198), .001)
+  expect_gt(p, .9)
+})

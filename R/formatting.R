@@ -3062,6 +3062,19 @@ the$columns <- list(
     latex = "$\\kappa$",
     formatter = the$trim_leading_zero
   ),
+  Difference = column_format(
+    name = "Difference",
+    header = "*M*~diff~",
+    latex = "$M_{\\text{diff}}$",
+    formatter = the$number_formatter,
+    abbreviation = "mean difference"
+  ),
+  p_equivalence = column_format(
+    name = "p_equivalence",
+    header = "*p*~equiv~",
+    latex = "$p_{\\text{equiv}}$",
+    formatter = the$pvalue_formatter
+  ),
   SMD = column_format(
     name = "SMD",
     header = "*SMD*",
