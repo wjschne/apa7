@@ -497,7 +497,15 @@ function or model family (TEST-1), plus `tests.R`, an older file of
 formatting tests that testthat also runs. `test-conventions.R` checks the
 rules marked *Checked* in CONVENTIONS by introspecting the namespace and
 the help pages; `test-easystats-workarounds.R` holds the canaries (TEST-7).
-There are no snapshot tests: values and note text are compared directly.
+There are no snapshot tests in the suite: values and note phrases are
+compared directly, so a refactor can change a header, a column order, or a
+sentence without failing a test. For that, `dev/snapshots.R` (outside the
+suite, because it needs many model packages) records the cells, note, and
+attribute names of about 200 tables (each model class alone, in lists in
+rows and columns, and in `apa_performance_comparison()`, plus a few other
+table functions) to `dev/snapshots/<label>/` (gitignored), and compares two
+runs with `git diff --no-index`. A case whose package is missing is recorded
+as skipped. Usage is at the top of the script; the rule is in TEST-4.
 Suggested packages are skipped when missing (TEST-2), slow tests are
 skipped on CRAN (TEST-6), and cadence is TEST-4. CI runs
 `R-CMD-check.yaml`, `easystats-dev.yaml`, `pkgdown.yaml`, and `rhub.yaml`.

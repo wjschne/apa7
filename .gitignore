@@ -34,3 +34,6 @@ math-rendered-by-lua-filter.html
 *.rmarkdown
 tests/testthat/_problems/
 tests/testthat/testthat-problems.rds
+
+# Before-and-after table snapshots (dev/snapshots.R)
+dev/snapshots/

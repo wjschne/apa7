@@ -631,7 +631,11 @@ in the matrix (rstanarm, since 2026-12-21), so the job still checks apa7. The fu
 local `R CMD check --as-cran`, win-builder, and R-hub run before a CRAN
 submission. `easystats-dev.yaml` checks the development versions of the
 easystats packages weekly; its failures warn of changes to come, not of
-broken code now.
+broken code now. A change meant to leave tables alone (a refactor) is also
+checked with `dev/snapshots.R`: record a run before the change and one after,
+and compare them (see ARCHITECTURE.md, Testing); every difference is fixed or
+explained in the commit message, and both runs use the same installed
+packages.
 
 **TEST-6: Tests that take more than about a second are skipped on CRAN**
 (`skip_on_cran()` as the first line of the test). CRAN wants the whole
