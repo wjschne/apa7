@@ -42,7 +42,7 @@ has_conditional_r2 <- function(x) {
 #'
 #' @param models list of fitted models
 #' @returns list of `fit` (metrics shown before the test, e.g., `"R2"` and
-#'   `"deltaR2"`), `test` (`"F"`, `"chisq"`, `"wald"`, or `NULL` for none),
+#'   `"deltaR2"`), `test` (a name of `change_test_kinds`, or `NULL` for none),
 #'   and `extra` (metrics after the test, e.g., `"AIC"`), or `NULL` when the
 #'   models are of different kinds or of a kind without defaults
 #' @keywords internal
@@ -198,15 +198,136 @@ list_row_defaults <- function(models) {
   NULL
 }
 
+# Kinds of tests of change ----
+
+#' Tests with an *F* or a *&chi;*^2^, as `pairwise_tests()` returns them
+#' @param w tests of a kind of model, one row per model: `F`, `df_diff`, `df`,
+#'   and `p`, or `Chi2`, `df` (that of the difference), and `p`
+#' @keywords internal
+#' @noRd
+f_change <- function(w) {
+  tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
+}
+
+chi2_change <- function(w, df = w$df) {
+  tibble::tibble(statistic = w$Chi2, df1 = df, df2 = NA_real_, p = w$p)
+}
+
+#' Kinds of tests of the change in fit between models (TAB-7)
+#'
+#' Keyed by the `test` of `list_row_defaults()`. Each entry has:
+#'
+#' - `statistic`: `"F"` or `"Chi2"`
+#' - `wording`: what the note calls the test (see `test_row_definition()`)
+#' - `run`: a function of the list of models (and `se`, `vcov`, and
+#'   `vcov_args`) that tests each model against the one before it, and
+#'   returns what `pairwise_tests()` does. It calls functions of other files,
+#'   so it is a function even where it only names one (files are loaded in
+#'   alphabetical order).
+#' - `run_all`, instead of `run`, for tests that include that of the first
+#'   model against its null model, because all must be of one kind
+#' @keywords internal
+#' @noRd
+change_test_kinds <- list(
+  F = list(
+    statistic = "F",
+    wording = "test",
+    run = \(models, ...) mean_square_tests(models)
+  ),
+  chisq = list(
+    statistic = "Chi2",
+    wording = "likelihood ratio test",
+    run = \(models, ...) likelihood_ratio_tests(models)
+  ),
+  wald = list(
+    statistic = "Chi2",
+    wording = "robust Wald test",
+    run = \(models, ...) chi2_change(lmrob_wald_tests(models))
+  ),
+  gee = list(
+    statistic = "Chi2",
+    wording = "Wald test",
+    run = \(models, se, ...) {
+      chi2_change(gee_wald_tests(models, se = if (identical(se, "naive")) "naive" else "robust"))
+    }
+  ),
+  weightit = list(
+    statistic = "Chi2",
+    wording = "Wald test",
+    run = \(models, ...) chi2_change(weightit_wald_tests(models))
+  ),
+  # Firth logistic regressions, with a penalized or an ordinary likelihood
+  logistf = list(
+    statistic = "Chi2",
+    wording = "penalized likelihood ratio test",
+    run = \(models, ...) chi2_change(logistf_lr_tests(models))
+  ),
+  logistf_ml = list(
+    statistic = "Chi2",
+    wording = "likelihood ratio test",
+    run = \(models, ...) chi2_change(logistf_lr_tests(models))
+  ),
+  # Robust mixed models, with and without denominator degrees of freedom
+  rlmer = list(
+    statistic = "F",
+    wording = "robust Wald test",
+    run_all = \(models) f_change(rlmer_wald_tests(models, null = TRUE))
+  ),
+  rlmer_wald = list(
+    statistic = "Chi2",
+    wording = "robust Wald test",
+    run_all = \(models) {
+      w <- rlmer_wald_tests(models, null = TRUE)
+      w$Chi2 <- w$F * w$df_diff
+      chi2_change(w, df = w$df_diff)
+    }
+  ),
+  svy = list(
+    statistic = "F",
+    wording = "design-based Wald test",
+    run = \(models, ...) f_change(svy_wald_tests(models))
+  ),
+  coef_wald = list(
+    statistic = "F",
+    wording = "Wald test",
+    run = \(models, vcov, vcov_args, ...) {
+      f_change(coef_wald_tests(models, vcov = vcov, vcov_args = vcov_args))
+    }
+  ),
+  rq = list(
+    statistic = "F",
+    wording = "Wald test",
+    run = \(models, se, ...) f_change(rq_wald_tests(models, se = se))
+  ),
+  mlm = list(
+    statistic = "F",
+    wording = paste0(
+      "approximate *F* of Pillai's trace ", cite("pillaiNewTestCriteria1955"),
+      ", a multivariate test"
+    ),
+    run = \(models, ...) f_change(mlm_change_tests(models))
+  ),
+  mice = list(
+    statistic = "F",
+    wording = paste0("pooled Wald test ", cite("liLargesampleSignificanceLevels1991")),
+    run = \(models, ...) f_change(mice_wald_tests(models))
+  )
+)
+
+#' Is this kind of test (see `change_test_kinds`) an *F* test?
+#' @keywords internal
+#' @noRd
+is_f_test <- function(test) {
+  !is.null(test) && identical(change_test_kinds[[test]]$statistic, "F")
+}
+
 # Tests of change ----
 
 #' Test of each model's change in fit
 #'
 #' Each model is tested against the one before it, and the first against a
 #' model with only a constant (and the random effects of mixed models).
-#' @param test `"F"`, `"chisq"`, `"wald"`, `"gee"`, `"svy"`, `"coef_wald"`,
-#'   `"mice"`, `"rq"`, `"mlm"`, `"weightit"`, `"logistf"`, `"logistf_ml"`,
-#'   `"rlmer"`, or `"rlmer_wald"`
+#' @param test kind of test, a name of `change_test_kinds`
 #' @param se for quantile regressions, the kind of standard errors of the
 #'   tests (as in `apa_parameters.rq()`)
 #' @param vcov,vcov_args the covariance matrix of the tests, for models whose
@@ -217,15 +338,9 @@ list_row_defaults <- function(models) {
 #' @noRd
 change_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NULL) {
   # (All at once, so that they are of one kind)
-  if (test %in% c("rlmer", "rlmer_wald")) {
-    w <- rlmer_wald_tests(models, null = TRUE)
-    chi <- test == "rlmer_wald"
-    return(tibble::tibble(
-      statistic = if (chi) w$F * w$df_diff else w$F,
-      df1 = w$df_diff,
-      df2 = if (chi) NA_real_ else w$df,
-      p = w$p
-    ))
+  run_all <- change_test_kinds[[test]][["run_all"]]
+  if (!is.null(run_all)) {
+    return(run_all(models))
   }
   first <- null_test(models[[1]], test, se = se, vcov = vcov, vcov_args = vcov_args)
   rest <- if (length(models) > 1) {
@@ -243,67 +358,9 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
     {
       if (test %in% c("F", "chisq") && tests_use_vcov(models, vcov, vcov_args)) {
         w <- model_wald_tests(models, vcov = vcov, vcov_args = vcov_args)
-        tibble::tibble(statistic = if (test == "F") w$F else w$Chi2, df1 = w$df_diff, df2 = w$df, p = w$p)
-      } else if (test == "wald") {
-        w <- lmrob_wald_tests(models)
-        tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
-      } else if (test == "weightit") {
-        w <- weightit_wald_tests(models)
-        tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
-      } else if (test %in% c("logistf", "logistf_ml")) {
-        w <- logistf_lr_tests(models)
-        tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
-      } else if (test == "gee") {
-        w <- gee_wald_tests(models, se = if (identical(se, "naive")) "naive" else "robust")
-        tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
-      } else if (test == "svy") {
-        w <- svy_wald_tests(models)
-        tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
-      } else if (test == "mice") {
-        w <- mice_wald_tests(models)
-        tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
-      } else if (test == "mlm") {
-        w <- mlm_change_tests(models)
-        tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
-      } else if (test == "rq") {
-        w <- rq_wald_tests(models, se = se)
-        tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
-      } else if (test == "coef_wald") {
-        w <- coef_wald_tests(models, vcov = vcov, vcov_args = vcov_args)
-        tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p)
-      } else if (test == "chisq") {
-        if (all(purrr::map_lgl(models, \(m) inherits(m, "gls")))) {
-          # From the log-likelihoods of ML refits (REML likelihoods cannot
-          # compare different fixed effects)
-          t <- gls_lr_tests(models)
-        } else if (all(purrr::map_lgl(models, \(m) inherits(m, "coxme")))) {
-          t <- coxme_lr_tests(models)
-        } else if (all(purrr::map_lgl(models, \(m) inherits(m, "rma")))) {
-          # The table of fit statistics has given any warnings
-          t <- suppressWarnings(meta_lr_tests(models))
-        } else if (is_reml_list(models)) {
-          t <- mixed_lr_tests(models)
-        } else if (is_glm_test_list(models)) {
-          t <- glm_change_tests(models)
-        } else {
-          t <- tibble::as_tibble(suppressMessages(muffle_backtick_warning(
-            do.call(
-              performance::test_likelihoodratio,
-              c(unname(models), lrt_estimator(models))
-            )
-          )))
-        }
-        tibble::tibble(statistic = t$Chi2, df1 = abs(t$df_diff), df2 = NA_real_, p = t$p)
+        tibble::tibble(statistic = w[[change_test_kinds[[test]]$statistic]], df1 = w$df_diff, df2 = w$df, p = w$p)
       } else {
-        t <- if (is_glm_test_list(models)) {
-          glm_change_tests(models)
-        } else {
-          tibble::as_tibble(suppressMessages(muffle_backtick_warning(
-            do.call(performance::test_wald, unname(models))
-          )))
-        }
-        t$df <- wald_error_df(t$df)
-        tibble::tibble(statistic = t$F, df1 = abs(t$df_diff), df2 = t$df, p = t$p)
+        change_test_kinds[[test]][["run"]](models, se = se, vcov = vcov, vcov_args = vcov_args)
       }
     },
     error = function(e) NULL
@@ -312,6 +369,55 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
     out <- empty[rep(1, length(models)), ]
   }
   out
+}
+
+#' Likelihood ratio tests of each model against the one before it
+#'
+#' From models refit by maximum likelihood where they were fit by REML, whose
+#' likelihoods cannot compare different fixed effects.
+#' @returns tibble like that of `pairwise_tests()`
+#' @keywords internal
+#' @noRd
+likelihood_ratio_tests <- function(models) {
+  all_of_class <- \(cls) all(purrr::map_lgl(models, \(m) inherits(m, cls)))
+  t <- if (all_of_class("gls")) {
+    gls_lr_tests(models)
+  } else if (all_of_class("coxme")) {
+    coxme_lr_tests(models)
+  } else if (all_of_class("rma")) {
+    # The table of fit statistics has given any warnings
+    suppressWarnings(meta_lr_tests(models))
+  } else if (is_reml_list(models)) {
+    mixed_lr_tests(models)
+  } else if (is_glm_test_list(models)) {
+    glm_change_tests(models)
+  } else {
+    tibble::as_tibble(suppressMessages(muffle_backtick_warning(
+      do.call(
+        performance::test_likelihoodratio,
+        c(unname(models), lrt_estimator(models))
+      )
+    )))
+  }
+  chi2_change(t, df = abs(t$df_diff))
+}
+
+#' *F* tests of each model against the one before it, from the residual mean
+#' square (or the dispersion) of the largest model
+#' @returns tibble like that of `pairwise_tests()`
+#' @keywords internal
+#' @noRd
+mean_square_tests <- function(models) {
+  t <- if (is_glm_test_list(models)) {
+    glm_change_tests(models)
+  } else {
+    tibble::as_tibble(suppressMessages(muffle_backtick_warning(
+      do.call(performance::test_wald, unname(models))
+    )))
+  }
+  t$df <- wald_error_df(t$df)
+  t$df_diff <- abs(t$df_diff)
+  f_change(t)
 }
 
 #' Error degrees of freedom of performance::test_wald()
@@ -1059,6 +1165,7 @@ has_absorbed_fixed_effects <- function(m) {
 }
 
 #' Note definition of the test rows
+#' @param test kind of test, a name of `change_test_kinds`
 #' @param no_constant whether the models have no constant (Cox models), so
 #'   that the first is tested against a model with no predictors (or, for
 #'   mixed-effects Cox models, with only the random effects)
@@ -1084,25 +1191,7 @@ test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, firs
   } else {
     "for the first model, from a model with only a constant"
   }
-  kind <- switch(test,
-    F = "test",
-    chisq = "likelihood ratio test",
-    wald = "robust Wald test",
-    gee = "Wald test",
-    weightit = "Wald test",
-    logistf = "penalized likelihood ratio test",
-    logistf_ml = "likelihood ratio test",
-    rlmer = ,
-    rlmer_wald = "robust Wald test",
-    svy = "design-based Wald test",
-    coef_wald = "Wald test",
-    rq = "Wald test",
-    mlm = paste0(
-      "approximate *F* of Pillai's trace ", cite("pillaiNewTestCriteria1955"),
-      ", a multivariate test"
-    ),
-    mice = paste0("pooled Wald test ", cite("liLargesampleSignificanceLevels1991"))
-  )
+  kind <- change_test_kinds[[test]]$wording
   if (vcov) {
     # Not the F or likelihood ratio test of ordinary standard errors
     kind <- "Wald test, based on these standard errors,"
@@ -1513,13 +1602,6 @@ tjur_r2 <- function(y, predicted, weights = NULL) {
 }
 
 # Lists of models of different kinds ----
-
-#' Is this kind of test (see `list_row_defaults()`) an *F* test?
-#' @keywords internal
-#' @noRd
-is_f_test <- function(test) {
-  isTRUE(test %in% c("F", "svy", "coef_wald", "mice", "rq", "mlm", "rlmer"))
-}
 
 #' Can the models of a list be tested against each other?
 #'

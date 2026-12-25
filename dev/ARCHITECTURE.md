@@ -200,7 +200,8 @@ A new class with lists of models touches, besides its own file:
 |---|---|
 | `unsupported.R`: `checked_model_classes` | The classes each generic was checked for (TAB-9); also feeds `apa_supported_models()` |
 | `list_rows.R`: `list_row_defaults()` | Fit, test key, and extras for rows (order matters: GEE and `svycoxph` models also inherit `glm` and `coxph`) |
-| `list_rows.R`: `pairwise_tests()`, `stored_null_test()` or `null_model()`, `test_row_definition()`, and `test_rows()` if the test is an *F* | The test of the change and its wording |
+| `list_rows.R`: `change_test_kinds` | Only for a new kind of test: its statistic (*F* or *&chi;*^2^), its wording in the note, and the function that computes it |
+| `list_rows.R`: `stored_null_test()` or `null_model()` | The test of the first model |
 | `tables.R`: `apa_performance_comparison()` | All three chains |
 | `tables.R`: `apa_parameters.list()` | Columns-layout defaults, if the class has no valid *R*^2^ |
 | `tables.R`: roxygen | `@param fit` list, the TAB-7 table in `apa_parameters()`'s Details, the comparison Details |
@@ -424,7 +425,9 @@ Everything mutable lives in `the`:
 Without `Collate`, R sources `R/*.R` alphabetically at build time. This
 works because the build-time code (the S7 classes, `the`, and the
 `the$columns` list in `formatting.R`) uses only its own file, S7, and
-psych, and no other file runs top-level code that touches `the`. A new
+psych, and no other file runs top-level code that touches `the`.
+`change_test_kinds` (`list_rows.R`) calls `cite()` when it is built, and
+wraps the functions of later files in functions of its own. A new
 file whose top-level code needs something from a file later in the
 alphabet would break the build; aliases such as
 `apa_performance.polr <- apa_performance.glm` must come after the function
@@ -465,8 +468,9 @@ upgrade.
 Recorded so a change does not make it worse; roughly in order of payoff.
 Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 
-1. **Per-class decisions live in parallel chains.** The defaults for lists
-   are in `apa_parameters.list()` (columns), `list_row_defaults()` (rows),
+1. **Per-class decisions live in parallel chains.** The kinds of tests
+   are in one table (`change_test_kinds`, `list_rows.R`), but the defaults for
+   lists are in `apa_parameters.list()` (columns), `list_row_defaults()` (rows),
    `apa_performance_comparison()` (three chains over about 20 flags), and
    the roxygen table, which must agree by hand; the test key is derived
    twice. `list_rows.R` has about 70 `inherits()` calls and `tables.R`

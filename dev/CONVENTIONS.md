@@ -367,6 +367,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   is added there. Models with different links or distributions are of
   different kinds, except where one is a limit of the other (Poisson and
   negative binomial; exponential and Weibull).
+* Each kind of test has an entry in `change_test_kinds` (`R/list_rows.R`):
+  its statistic, its wording in the note, and the function that computes it.
 * The note defines the test (`test_row_definition()`) and explains the stars.
   `apa_performance_comparison()` tables define their test the same way, in
   their own note record, without the test of the first model (which they do

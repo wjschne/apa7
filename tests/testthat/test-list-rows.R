@@ -826,3 +826,20 @@ test_that("R2 of weighted GLMs uses the weights", {
   gaussian <- glm(mpg ~ wt, data = mtcars, weights = hp)
   expect_equal(correct_criteria(d["R2"], list(gaussian))$R2, summary(lm(mpg ~ wt, mtcars, weights = hp))$r.squared)
 })
+
+test_that("every kind of test in the default rows has a complete entry", {
+  # The kinds that list_row_defaults() names, and those it gets from functions
+  code <- paste(deparse(list_row_defaults), collapse = " ")
+  named <- regmatches(code, gregexpr('test = "[A-Za-z_]+"', code))[[1]]
+  used <- c(gsub('test = |"', "", named), "logistf", "logistf_ml", "rlmer", "rlmer_wald")
+  expect_setequal(names(change_test_kinds), used)
+  for (test in names(change_test_kinds)) {
+    kind <- change_test_kinds[[test]]
+    expect_true(kind$statistic %in% c("F", "Chi2"), label = test)
+    expect_true(is.character(kind$wording) && nzchar(kind$wording), label = test)
+    # One function or the other
+    expect_equal(sum(c("run", "run_all") %in% names(kind)), 1, label = test)
+    expect_equal(is_f_test(test), kind$statistic == "F", label = test)
+  }
+  expect_false(is_f_test(NULL))
+})
