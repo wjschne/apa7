@@ -472,11 +472,27 @@
 <blockquote>
 <p>The model explained most of the variance in reaction times, <em>R</em><sup>2</sup><sub>marginal</sub> = .28, <em>R</em><sup>2</sup><sub>conditional</sub> = .80.</p>
 </blockquote>
+</section><section class="section level2"><h2 id="bayesian-models">Bayesian Models<a class="anchor" aria-label="anchor" href="#bayesian-models"></a>
+</h2>
+<p>Models fit with <code>rstanarm</code> or <code>brms</code> have no tests or <em>p</em>-values. The text of a coefficient is its posterior median, its credible interval, and its probability of direction (<em>pd</em>):</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_bayes_1</span> <span class="op">&lt;-</span> <span class="fu">rstanarm</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glm.html" class="external-link">stan_glm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span>, refresh <span class="op">=</span> <span class="fl">0</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">fit_bayes_2</span> <span class="op">&lt;-</span> <span class="fu">rstanarm</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glm.html" class="external-link">stan_glm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">hp</span>, data <span class="op">=</span> <span class="va">mtcars</span>, refresh <span class="op">=</span> <span class="fl">0</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">tbl_bayes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_bayes_2</span><span class="op">)</span></span></code></pre></div>
+</div>
+<blockquote>
+<p>Heavier cars had lower mileage, <em>Mdn</em> = −3.86, 95% CrI [−5.18, −2.55], <em>pd</em> = 1.000.</p>
+</blockquote>
+<p>The text of <code>apa_performance</code> is the Bayesian <em>R</em><sup>2</sup>. The text of <code>apa_performance_comparison</code> is a model’s difference in expected log pointwise predictive density (ELPD) from the best model, with its standard error:</p>
+<blockquote>
+<p>The model without horsepower predicted mileage less well, ΔELPD = −4.53, <em>SE</em> = 1.98.</p>
+</blockquote>
 </section><section class="section level2"><h2 id="ordinal-multinomial-and-survival-models">Ordinal, Multinomial, and Survival Models<a class="anchor" aria-label="anchor" href="#ordinal-multinomial-and-survival-models"></a>
 </h2>
 <p>These models are reported like logistic regression models. For a Cox model, <code>"Exp_Coefficient"</code> is the hazard ratio:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_lung</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sex</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"male"</span>, <span class="st">"female"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_cox</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, data <span class="op">=</span> <span class="va">d_lung</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -489,7 +505,7 @@
 </blockquote>
 <p>In a multinomial model, each variable has a coefficient for each outcome category, so <code>row</code> gives the category and then the variable:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_work</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Womenlf.html" class="external-link">Womenlf</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>partic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/relevel.html" class="external-link">relevel</a></span><span class="op">(</span><span class="va">partic</span>, ref <span class="op">=</span> <span class="st">"not.work"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_work</span> <span class="op">&lt;-</span> <span class="fu">nnet</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">multinom</a></span><span class="op">(</span><span class="va">partic</span> <span class="op">~</span> <span class="va">hincome</span> <span class="op">+</span> <span class="va">children</span>, data <span class="op">=</span> <span class="va">d_work</span>, trace <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -597,7 +613,7 @@
 </h2>
 <p>Models from the survey, geepack, gee, plm, fixest, ivreg, estimatr, and pscl packages are reported with the tests of their tables. For example, survey-weighted models have design-based tests:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">api</span>, package <span class="op">=</span> <span class="st">"survey"</span><span class="op">)</span></span>
 <span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">svydesign</a></span><span class="op">(</span>id <span class="op">=</span> <span class="op">~</span><span class="va">dnum</span>, weights <span class="op">=</span> <span class="op">~</span><span class="va">pw</span>, data <span class="op">=</span> <span class="va">apiclus1</span>, fpc <span class="op">=</span> <span class="op">~</span><span class="va">fpc</span><span class="op">)</span></span>
 <span><span class="va">fit_survey</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm</a></span><span class="op">(</span><span class="va">api00</span> <span class="op">~</span> <span class="va">ell</span> <span class="op">+</span> <span class="va">meals</span>, design <span class="op">=</span> <span class="va">design</span><span class="op">)</span></span>
@@ -608,7 +624,7 @@
 </blockquote>
 <p>Zero-inflated and hurdle models have two parts, so <code>row</code> gives the part and then the variable:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">bioChemists</span>, package <span class="op">=</span> <span class="st">"pscl"</span><span class="op">)</span></span>
 <span><span class="va">tbl_articles</span> <span class="op">&lt;-</span> <span class="fu">pscl</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">hurdle</a></span><span class="op">(</span><span class="va">art</span> <span class="op">~</span> <span class="va">fem</span> <span class="op">+</span> <span class="va">ment</span>, data <span class="op">=</span> <span class="va">bioChemists</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>fem <span class="op">=</span> <span class="st">"Gender"</span>, ment <span class="op">=</span> <span class="st">"Mentor's articles"</span><span class="op">)</span><span class="op">)</span></span>
@@ -711,7 +727,7 @@
 </blockquote>
 <p>For an instrumental-variable model, the text of <code>apa_performance</code> is a test of the instruments:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_instruments</span> <span class="op">&lt;-</span> <span class="fu">ivreg</span><span class="fu">::</span><span class="fu"><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">|</span> <span class="va">disp</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stderr">
@@ -727,7 +743,7 @@
 </h2>
 <p>Regressions of multiply imputed data (from <code>mice</code>) are reported from their pooled estimates, with the pooled degrees of freedom:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">imputed</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="fu">mice</span><span class="fu">::</span><span class="va"><a href="https://amices.org/mice/reference/nhanes2.html" class="external-link">nhanes2</a></span>, m <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">fits_pooled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  `Body mass` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">imputed</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">chl</span> <span class="op">~</span> <span class="va">bmi</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -740,7 +756,7 @@
 </blockquote>
 <p>The smooth terms of additive models (from <code>mgcv</code>) have effective degrees of freedom and a test, but no coefficient:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_smooth</span> <span class="op">&lt;-</span> <span class="fu">mgcv</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">gam</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">wt</span><span class="op">)</span> <span class="op">+</span> <span class="va">hp</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -751,7 +767,7 @@
 </h2>
 <p>For <code>apa_cor</code>, <code>row</code> names two variables, in either order:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_cor</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_cor.html">apa_cor</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 </div>
 <blockquote>
@@ -761,7 +777,7 @@
 </h2>
 <p>Each kind of table has its own default statistics. A table with one result does not need a row.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">mtcars</span>, cyl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_anova</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_anova.html">apa_anova</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">cyl</span> <span class="op">*</span> <span class="va">am</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tbl_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span><span class="op">)</span></span>
@@ -802,7 +818,7 @@
 <p>In the last table, each outcome has a heading with the same comparisons below it, so <code>row</code> gives the heading and then the comparison.</p>
 <p>In an <code>apa_htest</code> table that combines different kinds of tests, a variable with more than one test needs the name of the test first:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_htest.html">apa_htest</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>t <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span>, cor <span class="op">=</span> <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, kruskal <span class="op">=</span> <span class="va">hp</span> <span class="op">~</span> <span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <table class="table caption-top">
@@ -832,7 +848,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, <code>apa_slopes</code>, and <code>apa_agreement</code>, and of Firth logistic regressions (logistf), robust mixed models (robustlmm), and models weighted with WeightIt. Tables of other models (e.g., Bayesian and structural equation models) are not supported and give an error.</p>
+<p><code>apa_text</code> also reads the tables of <code>apa_means</code>, <code>apa_contrasts</code>, <code>apa_slopes</code>, and <code>apa_agreement</code>, and of Firth logistic regressions (logistf), robust mixed models (robustlmm), and models weighted with WeightIt. Tables of other models (e.g., structural equation models) are not supported and give an error.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

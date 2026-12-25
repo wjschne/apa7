@@ -18,6 +18,16 @@ functions.
 - Departures found in existing code go in the “Open inconsistencies”
   table rather than being fixed silently.
 
+## How it works
+
+Read `dev/ARCHITECTURE.md` to find where something happens (how a model
+becomes a table, the note record and
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md),
+citations, labels, column formats and settings, output, lists of models
+and the places a new model class touches). When a change alters how the
+package works, update it in the same commit. It links to rules by ID and
+does not repeat them.
+
 ## Other project files
 
 - `dev/priorities.md`: roadmap, release checklist, and backlog.

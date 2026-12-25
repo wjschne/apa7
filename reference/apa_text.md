@@ -66,6 +66,7 @@ The default statistics are:
 | [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md) | `"Coefficient"`, `"CI"`, `"t"` or `"z"` (or `"Chi2"`), `"p"` |
 | [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md) | `"R2"` (or its counterpart, e.g., `"R1"` or `"R2_adjusted"`), `"F"` or `"Chi2"`, `"p"` |
 | [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md) | `"deltaR2"`, `"F"` or `"Chi2"`, `"p"` (`"R2"` for the first model) |
+| Bayesian models | `"Median"`, `"CI"`, `"pd"` (coefficients); `"R2"` (fit); `"ELPD_diff"`, `"ELPD_diff_SE"` (comparisons) |
 | [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) | the correlation (`"r"`, `"rho"`, or `"tau"`), `"p"`, `"CI"` |
 | [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md) | `"F"` (or `"Chi2"`), `"p"`, `"Effect_Size"`, `"CI"` |
 | [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md) | the test statistic (e.g., `"t"`, `"Chi2"`, `"W"`), `"p"`, `"Effect_Size"`, `"CI"` |
@@ -143,7 +144,7 @@ mice (with [`lm()`](https://rdrr.io/r/stats/lm.html),
 [`metafor::rma()`](https://wviechtb.github.io/metafor/reference/rma.uni.html)
 or
 [`metafor::rma.mv()`](https://wviechtb.github.io/metafor/reference/rma.mv.html);
-or the rms package.
+rstanarm or brms; or the rms package.
 
 With
 [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
@@ -225,6 +226,16 @@ table of a list of models, the name of a model gives the test of that
 whole model, not its change. The fit of models of different kinds in one
 list (e.g., a Cox model and a parametric survival model) is not
 available.
+
+Bayesian models (`rstanarm` and `brms`) have no tests or *p*-values, so
+the text of a coefficient is its posterior median, its credible
+interval, and its probability of direction. The random effects have
+credible intervals too. In
+[`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+tables, the text of a model is its difference in ELPD from the best
+model, with the standard error of the difference. In lists of models,
+the name of a model gives its Bayesian *R*^2^, unless
+`performance_parameters` include `"ELPD_diff"`.
 
 For mixed models (and `gls()` models), the results are the fixed
 effects, with the degrees of freedom of the table (e.g., Kenward-Roger).

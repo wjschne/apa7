@@ -403,6 +403,15 @@
   is tested when the outcome is computed in the formula (e.g.,
   `status == 2`). Before, it had no test.
 
+- `apa7_defaults(number_formatter = )` and
+  `apa7_defaults(trim_leading_zero = )` change the numbers in tables, as
+  documented: coefficients, standard errors, test statistics, and fit
+  statistics use `number_formatter`, and standardized coefficients,
+  correlations, and *R*² use `trim_leading_zero`. Before, the column
+  formats kept the default formatters, so these settings changed only a
+  few values (e.g., in `lavaan` fit tables and Bayes factor tables).
+  **Check tables made after setting either one.**
+
 ### New table functions
 
 - [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md)
@@ -557,6 +566,14 @@
   and their text is a standard deviation or a correlation. Other tables
   give an error. The new article “Statistics in Running Text” shows it
   with each kind of table.
+
+- [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
+  supports Bayesian models (`rstanarm` and `brms`): the posterior
+  median, credible interval, and probability of direction of a
+  coefficient (e.g., “*Mdn* = −3.22, 95% CrI \[−4.96, −1.57\], *pd* =
+  1.000”), the credible intervals of random effects, the Bayesian *R*²
+  of a model, and the difference in ELPD between models with its
+  standard error.
 
 ### New models
 
@@ -903,6 +920,22 @@
   shows, not others in `performance_parameters` that the models do not
   have.
 
+- Notes of
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  tables of pooled models (`mice`) give *N*.
+
+- Lists of pooled [`glm()`](https://rdrr.io/r/stats/glm.html) models in
+  columns (`performance_layout = "columns"`) no longer have empty *R*²
+  and Δ*R*² columns, because mice pools no fit statistics for them.
+
+- Tables of hurdle models
+  ([`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html)) no
+  longer give the warning “NaNs produced”.
+
+- Lists of Bayesian models that show the difference in ELPD from the
+  best model (`"ELPD_diff"` in `performance_parameters`) show it for the
+  first model too. Before, only its standard error was shown.
+
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   makes tables of ordinal models without predictors (e.g.,
   `ordinal::clm(y ~ 1)`), alone or as the first model in a list. Before,
@@ -955,6 +988,28 @@
   does, so the residual *SD* that survey’s
   [`deviance()`](https://rdrr.io/r/stats/deviance.html) method for
   `coxph` made NaN is no longer computed.
+
+- [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  and lists of models support
+  [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html)
+  models of left- or interval-censored outcomes, alone or in a list with
+  other survival models (e.g., a Tobit model). Before, they gave the
+  error “left or interval censored data is not supported”, because the
+  survival package has no concordance index for these outcomes. The
+  index is left out for them.
+
+- Notes of lists of models in columns (`performance_layout = "columns"`)
+  explain stars only if the table has them. Before, the notes of
+  `glmrob`, `coxme`,
+  [`metafor::rma.mv()`](https://wviechtb.github.io/metafor/reference/rma.mv.html),
+  WeightIt, and pooled [`glm()`](https://rdrr.io/r/stats/glm.html)
+  models explained stars that were not there.
+
+- Lists of one Cox or conditional logistic regression model no longer
+  warn that weighted residuals cannot be calculated, and lists of
+  [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html)
+  and other fixest models without a residual *SD* no longer warn about
+  an unknown column `Sigma`. The tables have not changed.
 
 ## apa7 0.4.0 *2026-12-21*
 

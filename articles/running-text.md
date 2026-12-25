@@ -206,6 +206,30 @@ the conditional *R*² (fixed and random effects):
 > The model explained most of the variance in reaction times,
 > *R*²_(marginal) = .28, *R*²_(conditional) = .80.
 
+## Bayesian Models
+
+Models fit with `rstanarm` or `brms` have no tests or *p*-values. The
+text of a coefficient is its posterior median, its credible interval,
+and its probability of direction (*pd*):
+
+``` r
+
+fit_bayes_1 <- rstanarm::stan_glm(mpg ~ wt, data = mtcars, refresh = 0, seed = 1)
+fit_bayes_2 <- rstanarm::stan_glm(mpg ~ wt + hp, data = mtcars, refresh = 0, seed = 1)
+tbl_bayes <- apa_parameters(fit_bayes_2)
+```
+
+> Heavier cars had lower mileage, *Mdn* = −3.86, 95% CrI \[−5.18,
+> −2.55\], *pd* = 1.000.
+
+The text of `apa_performance` is the Bayesian *R*². The text of
+`apa_performance_comparison` is a model’s difference in expected log
+pointwise predictive density (ELPD) from the best model, with its
+standard error:
+
+> The model without horsepower predicted mileage less well,
+> ΔELPD = −4.53, *SE* = 1.98.
+
 ## Ordinal, Multinomial, and Survival Models
 
 These models are reported like logistic regression models. For a Cox
@@ -418,5 +442,5 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 `apa_text` also reads the tables of `apa_means`, `apa_contrasts`,
 `apa_slopes`, and `apa_agreement`, and of Firth logistic regressions
 (logistf), robust mixed models (robustlmm), and models weighted with
-WeightIt. Tables of other models (e.g., Bayesian and structural equation
-models) are not supported and give an error.
+WeightIt. Tables of other models (e.g., structural equation models) are
+not supported and give an error.

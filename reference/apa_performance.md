@@ -684,9 +684,9 @@ are compared with likelihood ratio tests in
 For parametric survival models
 ([`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)),
 `R2` is Nagelkerke's pseudo-*R*^2^ and `Concordance` is the concordance
-index (Harrell's *C*), as for Cox models. The default metrics are `R2`,
-`Concordance`, and `AIC`, and nested models are compared with likelihood
-ratio tests in
+index (Harrell's *C*), as for Cox models, which is left out for left- or
+interval-censored outcomes. The default metrics are `R2`, `Concordance`,
+and `AIC`, and nested models are compared with likelihood ratio tests in
 [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
 
 For `glm` objects, `R2` is the pseudo-*R*^2^ that
