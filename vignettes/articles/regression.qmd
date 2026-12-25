@@ -140,6 +140,25 @@ list(
   apa_parameters()
 ```
 
+With `models = "columns"`, the models go side by side, so that readers can compare each predictor across outcomes. To save more room, `"Coefficient_SE"` puts each estimate and its standard error in one cell:
+
+```{r}
+#| label: tbl-lm-side-by-side
+#| tbl-cap: "Regressions of ACT and SAT Scores Side by Side"
+list(
+  ACT = lm(ACT ~ age + gender, d),
+  `SAT Verbal` = lm(SATV ~ age + gender, d),
+  `SAT Quantitative` = lm(SATQ ~ age + gender, d)
+) |>
+  apa_parameters(
+    models = "columns",
+    predictor_parameters = "Coefficient_SE",
+    starred = "Coefficient"
+  )
+```
+
+Nested models can go side by side, too, with the tests of the change in fit below the coefficients.
+
 Lists of the same model in different samples (e.g., one model for men and one for women) work the same way.
 
 A regression with several outcomes (`lm(cbind(y1, y2) ~ x)`) gets a block of coefficients for each outcome. See the [multivariate analysis of variance section](anova.html#multivariate-analysis-of-variance) of the ANOVA article for an example, with multivariate tests of each predictor.

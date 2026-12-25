@@ -106,7 +106,12 @@ and `"rows"` puts each under a heading row. The default is `"columns"` when
 the fits estimate the same parameters of the same outcome (quantiles,
 groups), so readers compare them across a row, and `"rows"` when the fits
 are of different outcomes, whose coefficients are on different scales
-(`mlm`).
+(`mlm`). Lists of models follow the same pattern with `models`, whose default
+is `"rows"`. Side by side, the coefficients have one row for all the models,
+and by default standardized coefficients and test statistics are left out for
+room (decided 2026-12-25). (`performance_layout` is about where the fit
+statistics of models in rows go. With `models = "columns"`, they are always in
+rows.)
 
 `stage = c("second", "first")` chooses which regressions of an
 instrumental-variable model a table shows (`ivreg`, `fixest`). The
@@ -339,6 +344,9 @@ its entry in `model_kinds` (`R/model_kinds.R`), listed in the Details of
   where nested tests are not valid (GAMs, `rlm`) or not used (Bayesian
   models, compared by ELPD and LOOIC instead). The stars go on this row,
   not on &Delta;*R*^2^, and there is no *p* row.
+* *Side by side* (`models = "columns"`): the same statistics in rows below
+  the coefficients. If the degrees of freedom of the tests differ, they have a
+  *df* row of their own, because the models share the label.
 * *First model*: tested against a model with only a constant (and the random
   effects of mixed models), from what the model stores where it can (the
   overall *F* of `lm`, the deviances of `glm`, the tests stored by `coxph`

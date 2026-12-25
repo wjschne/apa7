@@ -1659,6 +1659,62 @@ realign_ci <- function(x) {
   )
 }
 
+#' Estimates and standard errors in one cell, e.g., "0.06 (0.01)"
+#'
+#' Estimates without a standard error (e.g., the *SD*s of random effects) are
+#' shown alone.
+#' @param estimate,se formatted values
+#' @param stars markdown to put after each estimate
+#' @keywords internal
+#' @noRd
+estimate_se <- function(estimate, se, stars = "") {
+  is_blank <- \(x) is.na(x) | !nzchar(trimws(x))
+  no_estimate <- is_blank(estimate)
+  no_se <- is_blank(se) | no_estimate
+  estimate <- ifelse(no_estimate, NA_character_, paste0(estimate, stars))
+  se[no_se] <- NA_character_
+  # The spaces that align the standard errors go after the parentheses, which
+  # would look empty at the start with them, e.g., "( 0.46)"
+  se <- align_chr(se)
+  digits <- trimws(se, whitespace = "[\\h\\v]")
+  se <- paste0("(", digits, ")", strrep("\u2007", nchar(se) - nchar(digits)))
+  out <- paste0(align_chr(estimate), " ", se)
+  out[no_se] <- align_chr(estimate)[no_se]
+  out[no_estimate] <- ""
+  out
+}
+
+#' Re-align formatted values that were formatted separately (e.g., one table
+#' per model)
+#' @param x character vector of numbers, intervals, or estimates with standard
+#'   errors
+#' @keywords internal
+#' @noRd
+realign_values <- function(x) {
+  if (is_ci_md(x)) {
+    return(realign_ci(x))
+  }
+  # Pairs of degrees of freedom (e.g., "1, 30") have no decimal to align
+  pairs <- grepl("^[^\\[(]+, ", x)
+  if (any(pairs)) {
+    x[pairs] <- trimws(x[pairs], whitespace = "[\\h\\v]")
+    x[!pairs] <- realign_values(x[!pairs])
+    return(x)
+  }
+  # (Perl patterns, because \s does not match the figure spaces of align_chr())
+  pattern <- "^([^()]+) \\(([^()]+)\\)\\h*$"
+  bold <- grepl("^\\*\\*[^*].*\\)\\h*\\*\\*$", x, perl = TRUE)
+  plain <- ifelse(bold, substr(x, 3, nchar(x) - 2), x)
+  combined <- grepl(pattern, plain, perl = TRUE)
+  if (!any(combined)) {
+    return(align_chr(x))
+  }
+  se <- rep(NA_character_, length(x))
+  se[combined] <- trimws(sub(pattern, "\\2", plain[combined], perl = TRUE), whitespace = "[\\h\\v]")
+  plain[combined] <- trimws(sub(pattern, "\\1", plain[combined], perl = TRUE), whitespace = "[\\h\\v]")
+  tagger(estimate_se(plain, se), ifelse(bold, "**", ""))
+}
+
 #' Is a character vector made of formatted "\[LL, UL\]" intervals?
 #' @keywords internal
 #' @noRd
@@ -2446,6 +2502,12 @@ the$columns <- list(
     header = "*B*",
     latex = "$B$",
     formatter = number_formatter_setting
+  ),
+  Coefficient_SE = column_format(
+    name = "Coefficient_SE",
+    header = "*B* (*SE*)",
+    latex = "$B$ ($SE$)",
+    formatter = \(x, ...) x
   ),
   Cohens_g = column_format(
     name = "Cohens_g",

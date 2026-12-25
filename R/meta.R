@@ -942,16 +942,7 @@ align_meta_fit <- function(tables) {
     }
     d
   })
-  # (A column that earlier models lack goes before the next one that they have)
-  columns <- character(0)
-  for (d in tables) {
-    own <- colnames(d)
-    for (k in which(!own %in% columns)) {
-      following <- intersect(own[-seq_len(k)], columns)
-      at <- if (length(following) > 0) match(following[1], columns) - 1 else length(columns)
-      columns <- append(columns, own[k], after = at)
-    }
-  }
+  columns <- merge_orders(lapply(tables, colnames))
   # (The first table has every column, so that bind_rows() keeps the order)
   tables[[1]][setdiff(columns, colnames(tables[[1]]))] <- NA_character_
   tables[[1]] <- tables[[1]][columns]

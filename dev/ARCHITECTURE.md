@@ -185,7 +185,11 @@ one-row tibble themselves (`svy_performance()`, `mice_performance()`,
    (`pairwise_tests()`, with the function in `change_test_kinds`). `test_rows()`
    labels them (`*F*(1, 4)`), and `performance_rows()` (`list_rows.R`) puts the
    statistics and the test under each model's coefficients. Columns layout:
-   the comparison is joined on as columns.
+   the comparison is joined on as columns. Models side by side
+   (`models = "columns"`): `models_in_columns()` (`list_rows.R`) spreads the
+   stacked rows under column spanners. It matches rows by label and the
+   headings above them (`row_paths()`), and merges the models' orders
+   (`merge_orders()`).
 6. Merge the models' note records (`merge_parameters_note_records()`,
    `notes.R`), add `test_row_definition()` for the test row.
 

@@ -5,7 +5,8 @@
 # Table cells and headers ----
 
 #' What is wrong with the cells and headers of a table?
-table_problems <- function(tbl) {
+#' @param spanners whether the names of the columns have spanners (TAB-1)
+table_problems <- function(tbl, spanners = FALSE) {
   if (!inherits(tbl, "apa7_tbl")) {
     return("RET-1: not an apa7_tbl")
   }
@@ -14,6 +15,7 @@ table_problems <- function(tbl) {
   }
   helper <- grepl("^apa7breakcolumn|apa7(star|list)column$", colnames(tbl))
   headers <- colnames(tbl)[!helper]
+  if (spanners) headers <- gsub("^([^_]+)_", "\\1 ", headers)
   values <- as.character(unlist(as.data.frame(tbl)[-1], use.names = FALSE))
   values <- values[!is.na(values)]
   empty <- vapply(as.data.frame(tbl)[!helper], \(x) all(is.na(x) | trimws(x) == ""), NA)
@@ -44,7 +46,8 @@ note_problems <- function(tbl, needs_n = TRUE) {
   has_stars <- any(grepl("^\\*", cells, fixed = TRUE))
   explained <- grepl("^\\*", text, fixed = TRUE)
   # Statistics of the table: headers of columns and labels of rows
-  shown <- unique(trimws(c(colnames(tbl), cells)))
+  # (without column spanners)
+  shown <- unique(trimws(c(sub("^[^_*]+_", "", colnames(tbl)), cells)))
   formats <- get("the", asNamespace("apa7"))$columns
   formats <- Filter(\(f) length(f@abbreviation) == 1 && !is.na(f@abbreviation) && nzchar(f@abbreviation), formats)
   symbols <- unique(vapply(formats, \(f) f@header, ""))
@@ -58,7 +61,7 @@ note_problems <- function(tbl, needs_n = TRUE) {
     if (length(apa_note(tbl, collapse = NULL, exclude = c("n", "abbreviations", "probability", "methods")))) "NOTE-8: a sentence of no kind",
     if (has_stars && !explained) "stars that the note does not explain",
     # (The test may not be significant, but the table must have one)
-    if (!has_stars && explained && !any(grepl("^&Delta;|^\\*(F|&chi;)\\*.*[(]", shown))) {
+    if (!has_stars && explained && !any(grepl("^&Delta;|^\\*(F|&chi;)\\*(\\^2\\^)?([(]|$)", shown))) {
       "a note that explains stars the table does not have"
     },
     if (any(is_shown & !defined)) paste("NOTE-3: not defined:", paste(symbols[is_shown & !defined], collapse = ", "))
@@ -135,9 +138,9 @@ model_problems <- function(example) {
     }
     tbl
   }
-  check <- function(what, tbl, needs_n = TRUE) {
+  check <- function(what, tbl, needs_n = TRUE, spanners = FALSE) {
     if (is.null(tbl)) return(invisible())
-    add(what, table_problems(tbl))
+    add(what, table_problems(tbl, spanners))
     # (Tables of the fit of one model have a note only for some classes)
     if (needs_n || !is.null(attr(tbl, "apa_note", exact = TRUE))) add(what, note_problems(tbl, needs_n))
     add(what, text_problems(tbl))
@@ -150,6 +153,42 @@ model_problems <- function(example) {
   rows <- make("list in rows", apa_parameters(fits), "apa_parameters")
   check("list in rows", rows)
   check("list in columns", make("list in columns", apa_parameters(fits, performance_layout = "columns"), "apa_parameters"))
+  beside <- make("models side by side", apa_parameters(fits, models = "columns"), "apa_parameters")
+  check("models side by side", beside, spanners = TRUE)
+  # Every value of the stacked table is in the table side by side
+  numbers <- \(tbl) {
+    tbl <- as.data.frame(tbl)
+    tbl <- tbl[setdiff(colnames(tbl), c("Model", "Variable", "Parameter"))]
+    cells <- trimws(gsub("[^0-9.<]+", " ", unlist(tbl, use.names = FALSE)))
+    cells[nzchar(cells)]
+  }
+  if (!is.null(beside)) {
+    for (part in list("Model 1", "Model 2")) {
+      if (!any(startsWith(colnames(beside), paste0(part, "_")))) add("models side by side", paste("no columns for", part))
+    }
+    if (nrow(beside) == 0 || anyDuplicated(paste(beside[[1]], do.call(paste, beside[-1])))) {
+      add("models side by side", "duplicate rows")
+    }
+  }
+  if (!is.null(beside) && "*SE*" %in% colnames(parameters)) {
+    same <- make("same columns", apa_parameters(fits, predictor_parameters = c("Coefficient", "SE", "p")), "apa_parameters")
+    same_beside <- make("same columns", apa_parameters(fits, predictor_parameters = c("Coefficient", "SE", "p"), models = "columns"), "apa_parameters")
+    lost <- setdiff(numbers(same), numbers(same_beside))
+    if (length(lost)) add("models side by side", paste("missing values", paste(utils::head(lost), collapse = "; ")))
+  }
+  if ("*SE*" %in% colnames(parameters)) {
+    one_cell <- make("estimate and SE", apa_parameters(larger, predictor_parameters = c("Coefficient_SE", "p")), "apa_parameters")
+    check("estimate and SE", one_cell)
+    if (!is.null(one_cell) && !any(grepl("(*SE*)", colnames(one_cell), fixed = TRUE))) {
+      add("estimate and SE", "no column with both")
+    }
+    narrow <- make(
+      "estimate and SE side by side",
+      apa_parameters(fits, predictor_parameters = "Coefficient_SE", starred = "Coefficient", models = "columns"),
+      "apa_parameters"
+    )
+    check("estimate and SE side by side", narrow, spanners = TRUE)
+  }
   check("list of one", make("list of one", apa_parameters(fits[2]), "apa_parameters"))
   check("comparison", make("comparison", apa_performance_comparison(fits), "apa_performance_comparison"))
   check("comparison, all", make("comparison, all", apa_performance_comparison(fits, metrics = "all"), "apa_performance_comparison"))

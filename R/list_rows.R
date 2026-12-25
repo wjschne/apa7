@@ -958,7 +958,7 @@ performance_rows <- function(d_fit, comparison, tests = NULL, after_tests = char
   # it is)
   if (!is_ci_md(d_fit[[value_column]])) {
     blank <- is.na(d[[value_column]]) | d[[value_column]] == ""
-    d[[value_column]][!blank] <- align_chr(d[[value_column]][!blank])
+    d[[value_column]][!blank] <- realign_values(d[[value_column]][!blank])
   }
   d[] <- lapply(d, \(x) if (is.character(x)) dplyr::replace_values(x, from = NA, to = "") else x)
   d
@@ -1447,6 +1447,132 @@ tjur_r2 <- function(y, predicted, weights = NULL) {
   weights <- weights %||% rep(1, length(y))
   mean_of <- \(value) stats::weighted.mean(predicted[y == value], weights[y == value])
   mean_of(1) - mean_of(0)
+}
+
+# Models side by side ----
+
+#' The default columns of a model that is beside others
+#'
+#' Those of the model's own table, without the standardized coefficients and
+#' the test statistic and its degrees of freedom, which leave little room.
+#' @returns names of columns, or `NULL` if the method has no fixed default
+#' @keywords internal
+#' @noRd
+narrow_parameters <- function(fit) {
+  # (is() has the parents of S4 classes, e.g., merMod)
+  for (cls in if (isS4(fit)) methods::is(fit) else class(fit)) {
+    method <- utils::getS3method("apa_parameters", cls, optional = TRUE, envir = asNamespace("apa7"))
+    if (!is.null(method)) {
+      own <- eval(formals(method)$predictor_parameters, asNamespace("apa7"))
+      return(if (is.null(own)) NULL else setdiff(own, c("Std_Coefficient", "t", "z", "df_error")))
+    }
+  }
+  NULL
+}
+
+#' Rows for the tests of change that models side by side can share
+#'
+#' The labels of tests have their degrees of freedom (e.g., "*F*(1, 29)"). If
+#' these differ between models, they go in a row of their own.
+#' @param tests output of `test_rows()`
+#' @keywords internal
+#' @noRd
+shared_test_rows <- function(tests) {
+  if (length(unique(tests$label)) < 2) {
+    return(tests)
+  }
+  pattern <- "^(.*)[(](.*)[)]$"
+  df <- tests
+  df$value <- sub(pattern, "\\2", tests$label)
+  df$label <- "*df*"
+  tests$label <- sub(pattern, "\\1", tests$label)
+  dplyr::bind_rows(tests, df)
+}
+
+#' Combine the orders of several vectors
+#'
+#' A value that the earlier vectors lack goes before the next one that they
+#' have.
+#' @param orders list of character vectors, each without duplicates
+#' @returns the values of all the vectors
+#' @keywords internal
+#' @noRd
+merge_orders <- function(orders) {
+  out <- character(0)
+  for (own in orders) {
+    for (k in which(!own %in% out)) {
+      following <- intersect(own[-seq_len(k)], out)
+      at <- if (length(following) > 0) match(following[1], out) - 1 else length(out)
+      out <- append(out, own[k], after = at)
+    }
+  }
+  out
+}
+
+#' Names of rows that are the same in the tables of several models
+#'
+#' Rows under headings have the headings in their names, because a label can be
+#' under more than one (e.g., the constant of the fixed effects, and that of
+#' the random effects).
+#' @param labels row labels, indented with em spaces under their headings
+#' @keywords internal
+#' @noRd
+row_paths <- function(labels) {
+  level <- nchar(sub("^(\u2003*).*$", "\\1", labels))
+  above <- character(0)
+  paths <- character(length(labels))
+  for (i in seq_along(labels)) {
+    above <- c(above[seq_len(min(level[i], length(above)))], trimws(labels[i], whitespace = "[\\h\\v]"))
+    paths[i] <- paste(c(level[i], above), collapse = "\r")
+  }
+  make.unique(paths, sep = "\n")
+}
+
+#' Put stacked tables of models side by side
+#'
+#' @param d stacked tables, with `Model` first and the labels second, in which
+#'   each model's fit statistics follow its parameters
+#' @param models names of the models
+#' @param n_parameters number of rows of each model's parameters
+#' @returns tibble with a row per parameter and statistic, and columns named
+#'   by model and statistic (TAB-1)
+#' @keywords internal
+#' @noRd
+models_in_columns <- function(d, models, n_parameters) {
+  d <- tibble::as_tibble(d)
+  label <- colnames(d)[2]
+  statistics <- colnames(d)[-(1:2)]
+  blocks <- lapply(models, \(m) d[d$Model == m, ])
+  blocks <- purrr::map2(blocks, n_parameters, \(b, n) {
+    is_fit <- seq_len(nrow(b)) > n
+    b$path <- c(paste0("parameter\r", row_paths(b[[label]][!is_fit])), paste0("fit\r", b[[label]][is_fit]))[seq_len(nrow(b))]
+    b
+  })
+  paths <- lapply(blocks, \(b) b$path)
+  # The fit statistics go below the parameters of every model
+  rows <- c(
+    merge_orders(lapply(paths, \(p) p[startsWith(p, "parameter")])),
+    merge_orders(lapply(paths, \(p) p[startsWith(p, "fit")]))
+  )
+  all <- dplyr::bind_rows(blocks)
+  out <- tibble::tibble(all[[label]][match(rows, all$path)], .name_repair = \(x) label)
+  for (i in seq_along(blocks)) {
+    b <- blocks[[i]]
+    at <- match(rows, b$path)
+    # (Underscores in names would make more spanners)
+    spanner <- gsub("_", " ", models[i], fixed = TRUE)
+    for (s in statistics) {
+      x <- b[[s]][at]
+      x[is.na(x)] <- ""
+      filled <- trimws(x) != ""
+      # (e.g., z in a list that also has models with t)
+      if (!any(filled)) next
+      x[filled] <- realign_values(x[filled])
+      x[!filled] <- ""
+      out[[paste0(spanner, "_", s)]] <- x
+    }
+  }
+  out
 }
 
 # Lists of models that cannot be compared ----

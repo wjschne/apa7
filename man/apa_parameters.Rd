@@ -775,6 +775,7 @@ apa_parameters(
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
   performance_layout = c("rows", "columns"),
+  models = c("rows", "columns"),
   ...,
   labels = NULL
 )
@@ -900,6 +901,7 @@ kind (see
 
 \item{predictor_parameters}{columns to display, in order, named as in
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}}: \code{"Parameter"}, \code{"Coefficient"}, \code{"SE"},
+\code{"Coefficient_SE"} (the coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
 \code{"Std_Coefficient"} (standardized coefficient, \eqn{\beta}{beta}), \code{"CI"}, \code{"t"},
 \code{"z"}, \code{"Chi2"} (Firth logistic regressions), \code{"df_error"}, \code{"p"}, and, for models with a log or logit link,
 \code{"Exp_Coefficient"} and \code{"Exp_CI"}. If named vector, column names will be vector names. Columns not present in the model output (e.g., \code{t} for a model tested with \emph{z}) are silently dropped. For lists of models, \code{NULL} (default) uses the default for each model's class. Add \code{"CI"} to show confidence intervals as [\emph{LL}, \emph{UL}] (headed, e.g., "95\% CI"), and, for \code{glm}, \code{polr}, and \code{clm} models, \code{"Exp_CI"} to show confidence intervals of exponentiated coefficients (headed, e.g., "95\% CI for \emph{OR}"). Confidence intervals are not shown by default, except for Firth logistic regressions (\code{logistf}).}
@@ -1058,6 +1060,8 @@ each quantile's estimates side by side under a column spanner (e.g.,
 \item{performance_parameters}{for lists of models, model comparison metrics passed to \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}. If \code{NULL}, no metrics are added. By default, they depend on the kind of model and the layout (see Details): in rows (\code{performance_layout = "rows"}), each model's fit, its change, the test of the change (with its degrees of freedom in the label and its stars), and an information criterion; in columns, \code{R2} and \code{deltaR2} (and, for mixed models, \code{R2_conditional} and \code{deltaR2_conditional}, with \code{R2} the marginal \emph{R}^2^), except for models without a valid \emph{R}^2^ or nested tests: \code{R2}, \code{deltaR2}, and \code{AIC} for GAMs, \code{R1} and \code{AIC} for quantile regressions, \code{Pillai} for multivariate regressions, \code{Sigma_robust} for \code{rlm}, \code{QIC} for generalized estimating equations, \code{AIC} for \code{gls}, \code{zeroinfl}, and \code{hurdle} models, \code{R2}, \code{ELPD}, and \code{LOOIC} for Bayesian models, \code{Concordance} for survey-weighted Cox models, and, for instrumental-variable and \code{fixest} models, the residual \emph{SD} (IV models) or \emph{R}^2^ and the within \emph{R}^2^ (linear \code{fixest} models) or McFadden's pseudo-\emph{R}^2^ and \emph{AIC} (\code{fixest} GLMs), and, for panel regressions (\code{plm}), \emph{R}^2^ (and the within \emph{R}^2^ for within models).}
 
 \item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"rows"} (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out; \code{"columns"} (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.}
+
+\item{models}{for lists of models, where each model goes: \code{"rows"} (default), under a heading row, or \code{"columns"}, side by side under a column spanner, e.g., for the same predictors of several outcomes. Side by side, each parameter has one row for all the models, the fit statistics are in rows below, and the degrees of freedom of the tests of change have a row of their own if they differ. To leave room for several models, standardized coefficients, \emph{t} or \emph{z}, and their degrees of freedom are left out unless \code{predictor_parameters} includes them. For an even narrower table, use \code{predictor_parameters = "Coefficient_SE"} with \code{starred = "Coefficient"}.}
 
 \item{covariates}{for models fit with WeightIt, if \code{TRUE} (default), all
 coefficients are shown. If \code{FALSE}, only the constant (or thresholds) and
@@ -1719,6 +1723,14 @@ models <- list(
   `Model 2` = lm(mpg ~ cyl + wt, data = mtcars)
 )
 apa_parameters(models)
+
+# The models side by side, with *SE*s in parentheses
+apa_parameters(
+  models,
+  models = "columns",
+  predictor_parameters = "Coefficient_SE",
+  starred = "Coefficient"
+)
 
 # The same statistics in columns
 \donttest{

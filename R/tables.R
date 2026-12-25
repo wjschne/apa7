@@ -1287,6 +1287,7 @@ apa_flextable <- function(
 #'   `performance_parameters`)
 #' @param predictor_parameters columns to display, in order, named as in
 #'   [parameters::model_parameters()]: `"Parameter"`, `"Coefficient"`, `"SE"`,
+#'   `"Coefficient_SE"` (the coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
 #'   `"Std_Coefficient"` (standardized coefficient, \eqn{\beta}{beta}), `"CI"`, `"t"`,
 #'   `"z"`, `"Chi2"` (Firth logistic regressions), `"df_error"`, `"p"`, and, for models with a log or logit link,
 #'   `"Exp_Coefficient"` and `"Exp_CI"`. If named vector, column names will be vector names. Columns not present in the model output (e.g., `t` for a model tested with *z*) are silently dropped. For lists of models, `NULL` (default) uses the default for each model's class. Add `"CI"` to show confidence intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of exponentiated coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals are not shown by default, except for Firth logistic regressions (`logistf`).
@@ -1388,6 +1389,7 @@ apa_flextable <- function(
 #' binomial models can be tested against each other. Give
 #' `performance_parameters` to choose the statistics yourself.
 #' @param performance_layout for lists of models, where the model comparison metrics go: `"rows"` (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., *R*^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in *R*^2^ of the first model) are left out; `"columns"` (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.
+#' @param models for lists of models, where each model goes: `"rows"` (default), under a heading row, or `"columns"`, side by side under a column spanner, e.g., for the same predictors of several outcomes. Side by side, each parameter has one row for all the models, the fit statistics are in rows below, and the degrees of freedom of the tests of change have a row of their own if they differ. To leave room for several models, standardized coefficients, *t* or *z*, and their degrees of freedom are left out unless `predictor_parameters` includes them. For an even narrower table, use `predictor_parameters = "Coefficient_SE"` with `starred = "Coefficient"`.
 #'
 #' @return `apa7_tbl` (tibble)
 #' @export
@@ -1416,6 +1418,14 @@ apa_flextable <- function(
 #'   `Model 2` = lm(mpg ~ cyl + wt, data = mtcars)
 #' )
 #' apa_parameters(models)
+#'
+#' # The models side by side, with *SE*s in parentheses
+#' apa_parameters(
+#'   models,
+#'   models = "columns",
+#'   predictor_parameters = "Coefficient_SE",
+#'   starred = "Coefficient"
+#' )
 #'
 #' # The same statistics in columns
 #' \donttest{
@@ -2327,6 +2337,7 @@ apa_parameters.list <- function(
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
   performance_layout = c("rows", "columns"),
+  models = c("rows", "columns"),
   ...,
   labels = NULL
 ) {
@@ -2350,6 +2361,13 @@ apa_parameters.list <- function(
   Model <- NULL
   stop_multivariate_list(fit)
   performance_layout <- match.arg(performance_layout)
+  side_by_side <- match.arg(models) == "columns"
+  if (side_by_side && performance_layout == "columns") {
+    cli::cli_abort(c(
+      "{.code performance_layout = \"columns\"} does not work with {.code models = \"columns\"}.",
+      i = "The fit statistics of models that are side by side go in rows below the coefficients."
+    ))
+  }
   performance_missing <- missing(performance_parameters)
   starred_missing <- missing(starred)
 
@@ -2427,6 +2445,10 @@ apa_parameters.list <- function(
         bolded = bolded,
         ...
       )
+      # Models side by side have fewer columns by default
+      if (side_by_side && is.null(predictor_parameters)) {
+        predictor_parameters <- narrow_parameters(fit[[i]])
+      }
       # If NULL, use the default predictor_parameters of each model's method
       if (!is.null(predictor_parameters)) {
         args$predictor_parameters <- predictor_parameters
@@ -2444,14 +2466,11 @@ apa_parameters.list <- function(
   # Each model was aligned separately; re-align values across all models.
   # Skip Model and the variable-name column that follows it.
   value_columns <- setdiff(colnames(d_fit), colnames(d_fit)[1:2])
-  ci_value_columns <- value_columns[purrr::map_lgl(d_fit[value_columns], is_ci_md)]
   d_fit <- d_fit |>
     dplyr::mutate(
-      dplyr::across(dplyr::all_of(ci_value_columns), realign_ci),
       dplyr::across(
-        dplyr::all_of(setdiff(value_columns, ci_value_columns)) &
-          dplyr::where(is.character),
-        align_chr
+        dplyr::all_of(value_columns) & dplyr::where(is.character),
+        realign_values
       )
     )
 
@@ -2523,6 +2542,9 @@ apa_parameters.list <- function(
           warn_few_imputations(changes$df2, fit)
         }
         tests <- test_rows(changes, names(fit), row_defaults$test)
+        if (side_by_side) {
+          tests <- shared_test_rows(tests)
+        }
       }
       extra_headers <- vapply(
         row_defaults$extra,
@@ -2532,9 +2554,12 @@ apa_parameters.list <- function(
         },
         character(1)
       )
-      d_fit <- performance_rows(d_fit, comparison, tests = tests, after_tests = extra_headers) |>
-        flextable::as_grouped_data(groups = "Model") |>
-        dplyr::mutate(dplyr::across(.cols = dplyr::where(is.character), \(x) dplyr::replace_values(x, from = NA, to = "")))
+      d_fit <- performance_rows(d_fit, comparison, tests = tests, after_tests = extra_headers)
+      if (!side_by_side) {
+        d_fit <- d_fit |>
+          flextable::as_grouped_data(groups = "Model") |>
+          dplyr::mutate(dplyr::across(.cols = dplyr::where(is.character), \(x) dplyr::replace_values(x, from = NA, to = "")))
+      }
     } else {
       d_fit <- d_fit |>
         flextable::as_grouped_data(groups = "Model") |>
@@ -2547,11 +2572,13 @@ apa_parameters.list <- function(
   }
 
   # Labels of each model's table were formatted when it was made
-  if (
-    (show_performance && performance_layout == "rows") ||
-      any(purrr::map_lgl(model_tables, \(x) !is.null(attr(x, "no_format_columns", exact = TRUE))))
-  ) {
-    attr(d_fit, "no_format_columns") <- colnames(d_fit)[2]
+  labels_done <- (show_performance && performance_layout == "rows") ||
+    any(purrr::map_lgl(model_tables, \(x) !is.null(attr(x, "no_format_columns", exact = TRUE))))
+  if (side_by_side) {
+    d_fit <- models_in_columns(d_fit, names(fit), purrr::map_int(model_tables, nrow))
+  }
+  if (labels_done) {
+    attr(d_fit, "no_format_columns") <- colnames(d_fit)[if (side_by_side) 1 else 2]
   }
 
   shown <- if (show_performance) shown_statistics(performance_parameters, comparison, note_formats)
@@ -4628,8 +4655,31 @@ format_apa_parameters <- function(
   # Before stars and bold
   formatted <- d_b_new[intersect(predictor_parameters, colnames(d_b_new))]
 
+  # The estimate and its standard error in one column, headed as the two are
+  # (stars of either column go after the estimate)
+  if ("Coefficient_SE" %in% predictor_parameters && all(c("Coefficient", "SE") %in% colnames(d_b))) {
+    as_shown <- \(name) {
+      f <- column_formats[[name]]
+      if (is.null(f)) as.character(d_b[[name]]) else f@formatter(d_b[[name]])
+    }
+    pstar <- if (any(c("Coefficient", "Coefficient_SE") %in% starred)) {
+      dplyr::coalesce(p2stars(d_b$p, superscript = TRUE), "")
+    } else {
+      ""
+    }
+    d_b_new$Coefficient_SE <- estimate_se(as_shown("Coefficient"), as_shown("SE"), pstar)
+    if (!is.null(column_formats$Coefficient_SE)) {
+      header_of <- \(name, slot) if (is.null(column_formats[[name]])) name else methods::slot(column_formats[[name]], slot)
+      if (identical(column_formats$Coefficient_SE@header, the$columns$Coefficient_SE@header)) {
+        column_formats$Coefficient_SE@header <- paste0(header_of("Coefficient", "header"), " (", header_of("SE", "header"), ")")
+        column_formats$Coefficient_SE@latex <- paste0(header_of("Coefficient", "latex"), " (", header_of("SE", "latex"), ")")
+      }
+    }
+  }
+
   # add starred column
-  starred <- starred[starred %in% colnames(d_b_new)]
+  combined_stars <- "Coefficient_SE" %in% colnames(d_b_new) && any(c("Coefficient", "Coefficient_SE") %in% starred)
+  starred <- setdiff(starred[starred %in% colnames(d_b_new)], "Coefficient_SE")
   is_starred <- length(starred) > 0 && !anyNA(starred) && all(starred != "")
   if (is_starred) {
     pstar <- p2stars(d_b$p, superscript = TRUE)
@@ -4644,6 +4694,9 @@ format_apa_parameters <- function(
   }
 
   # bold star
+  if ("Coefficient_SE" %in% colnames(d_b_new) && "Coefficient" %in% bolded) {
+    bolded <- c(bolded, "Coefficient_SE")
+  }
   is_bolded <- length(bolded) > 0 && !anyNA(bolded) && !all(bolded == "") &&
     any(bolded %in% colnames(d_b_new))
   if (is_bolded) {
@@ -4670,8 +4723,12 @@ format_apa_parameters <- function(
   attr(d_b_new, "apa_note") <- parameters_note_record(
     note,
     headers = stats::setNames(names(shown), shown),
-    abbreviations = column_abbreviations(unname(shown), column_formats),
-    starred = is_starred,
+    abbreviations = column_abbreviations(
+      # (The combined column has the abbreviations of its parts)
+      unlist(lapply(unname(shown), \(x) if (x == "Coefficient_SE") c("Coefficient", "SE") else x)),
+      column_formats
+    ),
+    starred = is_starred || combined_stars,
     bolded = is_bolded
   )
   if (!is.null(text)) {
