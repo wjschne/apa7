@@ -93,6 +93,7 @@
 * Notes of `apa_anova()` tables with `type = 3` say when factors have contrasts that do not sum to zero (e.g., R's default contrasts), because effects that are part of an interaction with them are then not tested as averages over their levels.
 
 * The first model of a list of `lme4::glmer()` or `lme4::lmer()` models in `apa_parameters()` is tested when the outcome is computed in the formula (e.g., `status == 2`). Before, it had no test.
+* `apa7_defaults(number_formatter = )` and `apa7_defaults(trim_leading_zero = )` change the numbers in tables, as documented: coefficients, standard errors, test statistics, and fit statistics use `number_formatter`, and standardized coefficients, correlations, and *R*^2^ use `trim_leading_zero`. Before, the column formats kept the default formatters, so these settings changed only a few values (e.g., in `lavaan` fit tables and Bayes factor tables). **Check tables made after setting either one.**
 
 ## New table functions
 

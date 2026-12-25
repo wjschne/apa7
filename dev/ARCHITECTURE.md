@@ -334,7 +334,10 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   settings, the formatter functions, `the$columns` (the default column
   formats, about 140, built when the package is built) and
   `the$column_formats`, and per-call or per-document state (see [Shared
-  state](#shared-state)).
+  state](#shared-state)). Default formats call `number_formatter_setting()`
+  or `trim_leading_zero_setting()`, which look up `the$number_formatter`
+  and `the$trim_leading_zero` at each call, so `apa7_defaults()` can
+  replace them; a format must not hold a copy of a setting.
 - **Options.** Fourteen settings are R options (`apa7.accuracy`,
   `apa7.font_family`, `apa7.page_width`, `apa7.print`, ...), listed in
   `apa7_option_settings`. `.onLoad` calls `bind_option_settings()`, which
@@ -470,27 +473,20 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    `formatting.R` holds settings, S7 classes, alignment, *p*-values, name
    formatting, width measurement, and about 950 lines of column formats.
    Splitting needs a `Collate` field (see [Load order](#load-order)).
-3. **`apa7_defaults(number_formatter =)` does not reach the tables.** The
-   column formats copy `the$number_formatter` when the package is built
-   (77 `formatter = the$number_formatter` entries), so a new formatter
-   changes only the few functions that call `the$number_formatter`
-   directly, not coefficient columns, though its help says it formats
-   them (checked 2026-12-24: `lm` coefficients unchanged). The same holds
-   for `trim_leading_zero`. Found while writing this file; not fixed here.
-4. **Note records have no schema.** Two constructors and about 20 inline
+3. **Note records have no schema.** Two constructors and about 20 inline
    lists; `parameters_note_record()` keeps a fixed set of fields, so a new
    field is silently dropped until it is added there.
-5. **Global state for labels and list membership** (`the$call_labels`,
+4. **Global state for labels and list membership** (`the$call_labels`,
    `the$in_model_list`), set and restored with `on.exit()`.
-6. **Accuracy is pushed into formatters by rewriting their formals**
+5. **Accuracy is pushed into formatters by rewriting their formals**
    (`column_formats@accuracy`'s setter).
-7. **Errors in nested-model tests become blank cells** (`tryCatch()` in
+6. **Errors in nested-model tests become blank cells** (`tryCatch()` in
    `pairwise_tests()` and `null_test()`), which hides real failures.
-8. **Dead scaffolding.** `unsupported_reasons` (`unsupported.R`) is an empty
+7. **Dead scaffolding.** `unsupported_reasons` (`unsupported.R`) is an empty
    list, so `stop_unsupported()` and `is_unsupported_model()` never fire;
    the `{df}`/`{p}` glue templates of the `t_df` and `CI_percent` formats
    are unused; a commented-out old `apa_style()` remains in `tables.R`.
-9. **Lists of mixed-model classes are written out in several places**
+8. **Lists of mixed-model classes are written out in several places**
    (e.g., `c("merMod", "glmmTMB", "lme", "clmm")`) and do not all list the
    same classes.
 

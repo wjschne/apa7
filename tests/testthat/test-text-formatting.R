@@ -428,6 +428,27 @@ test_that("apa7_defaults", {
   expect_no_error(apa7_defaults(reset = TRUE))
 })
 
+test_that("apa7_defaults(number_formatter, trim_leading_zero) reach tables", {
+  withr::defer(apa7_defaults(reset = TRUE))
+  fit <- lm(mpg ~ wt, mtcars)
+  apa7_defaults(
+    number_formatter = function(x, ...) paste0("<", round(x, 3), ">"),
+    trim_leading_zero = function(x, ...) rep("tz", length(x))
+  )
+  tbl <- apa_parameters(fit)
+  expect_equal(tbl[["*B*"]], c("<37.285>", "<-5.344>"))
+  expect_equal(tbl[["&beta;"]], c("tz", "tz"))
+  expect_equal(column_formats()$B@formatter(2.5), "<2.5>")
+
+  # The accuracy setting is passed on to the formatter
+  apa7_defaults(number_formatter = function(x, accuracy, ...) as.character(accuracy))
+  apa7_defaults(accuracy = .001)
+  expect_equal(unique(apa_parameters(fit)[["*B*"]]), "0.001")
+
+  apa7_defaults(reset = TRUE)
+  expect_equal(trimws(apa_parameters(fit)[["*B*"]], whitespace = "[\\h\\v]"), c("37.29", "\u22125.34"))
+})
+
 # apa_format_columns ----
 test_that("apa_format_columns", {
   d <- tibble::tibble(`t(45)` = 2, `CI` = .95, `CI_low` = 45, `CI_high` = 89) |>

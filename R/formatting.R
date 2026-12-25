@@ -2169,6 +2169,17 @@ default_trim_leading_zero <- function(x, accuracy = the$accuracy, ...) {
 the$trim_leading_zero <- default_trim_leading_zero
 the$variable_name_formatter <- variable_name_formatter
 
+# The column formats call the current setting rather than a copy of the
+# default, so that apa7_defaults(number_formatter = , trim_leading_zero = )
+# changes the tables. The accuracy setter of column_formats rewrites the
+# `accuracy` default of these wrappers, which pass it on.
+number_formatter_setting <- function(x, accuracy = the$accuracy, ...) {
+  the$number_formatter(x, accuracy = accuracy, ...)
+}
+trim_leading_zero_setting <- function(x, accuracy = the$accuracy, ...) {
+  the$trim_leading_zero(x, accuracy = accuracy, ...)
+}
+
 the$summary_functions <- list(
   IQR = IQR,
   `Interquartile Range` = IQR,
@@ -2195,51 +2206,51 @@ the$columns <- list(
     name = "alpha",
     header = "&alpha;",
     latex = "$\\alpha$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   AIC = column_format(
     name = "AIC",
     header = "*AIC*",
     latex = "$AIC$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "Akaike information criterion"
   ),
   AICc = column_format(
     name = "AICc",
     header = "*AICc*",
     latex = "$AICc$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "corrected Akaike information criterion"
   ),
   AIC_wt = column_format(
     name = "AIC_wt",
     header = "*AIC* weight",
     latex = "$AIC$ weight",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   AICc_wt = column_format(
     name = "AICc_wt",
     header = "*AICc* weight",
     latex = "$AICc$ weight",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   B = column_format(
     name = "B",
     header = "*B*",
     latex = "$B$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   b = column_format(
     name = "b",
     header = "*b*",
     latex = "$b$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   beta = column_format(
     name = "beta",
     header = "&beta;",
     latex = "$\\beta$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   BF = column_format(
     name = "BF",
@@ -2252,71 +2263,71 @@ the$columns <- list(
     name = "BIC",
     header = "*BIC*",
     latex = "$BIC$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "Bayesian information criterion"
   ),
   BICc = column_format(
     name = "BICc",
     header = "*BICc*",
     latex = "$BICc$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "corrected Bayesian information criterion"
   ),
   BIC_wt = column_format(
     name = "BIC_wt",
     header = "*BIC* weight",
     latex = "$BIC$ weight",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Chi2 = column_format(
     name = "Chi2",
     header = "*&chi;*^2^",
     latex = "$\\chi^2$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   `Chi2 value` = column_format(
     name = "Chi2 value",
     header = "*&chi;*^2^",
     latex = "$\\chi^2$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Chi2_df = column_format(
     name = "Chi2_df",
     header = "*df*",
     latex = "$df$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   chisq = column_format(
     name = "chisq",
     header = "*&chi;*^2^",
     latex = "$\\chi^2$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Chisq = column_format(
     name = "Chisq",
     header = "*&chi;*^2^",
     latex = "$\\chi^2$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Median = column_format(
     name = "Median",
     header = "*Mdn*",
     latex = "$Mdn$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "posterior median"
   ),
   WAIC = column_format(
     name = "WAIC",
     header = "WAIC",
     latex = "WAIC",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "widely applicable information criterion"
   ),
   LOOIC = column_format(
     name = "LOOIC",
     header = "LOOIC",
     latex = "LOOIC",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "leave-one-out information criterion"
   ),
   ESS_tail = column_format(
@@ -2344,21 +2355,21 @@ the$columns <- list(
     name = "ELPD",
     header = "ELPD",
     latex = "ELPD",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "expected log pointwise predictive density (leave-one-out)"
   ),
   ELPD_diff = column_format(
     name = "ELPD_diff",
     header = "&Delta;ELPD",
     latex = "$\\Delta$ELPD",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "difference in ELPD from the best model"
   ),
   ELPD_diff_SE = column_format(
     name = "ELPD_diff_SE",
     header = "*SE*~&Delta;ELPD~",
     latex = "$SE_{\\Delta \\text{ELPD}}$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "standard error of the difference in ELPD"
   ),
   p_Chi2 = column_format(
@@ -2371,7 +2382,7 @@ the$columns <- list(
     name = "CFI",
     header = "CFI",
     latex = "CFI",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "comparative fit index"
   ),
   CI = column_format(
@@ -2391,14 +2402,14 @@ the$columns <- list(
     name = "CI_high",
     header = "UL",
     latex = "UL",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "upper limit"
   ),
   CI_low = column_format(
     name = "CI_low",
     header = "LL",
     latex = "LL",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "lower limit"
   ),
   CI_percent = column_format(
@@ -2423,177 +2434,177 @@ the$columns <- list(
     name = "cohens_d",
     header = "Cohen's *d*",
     latex = "Cohen's $d$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Cohens_d = column_format(
     name = "Cohens_d",
     header = "Cohen's *d*",
     latex = "Cohen's $d$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Coefficient = column_format(
     name = "Coefficient",
     header = "*B*",
     latex = "$B$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Cohens_g = column_format(
     name = "Cohens_g",
     header = "Cohen's *g*",
     latex = "Cohen's $g$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   Cohens_w = column_format(
     name = "Cohens_w",
     header = "Cohen's *w*",
     latex = "Cohen's $w$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Cramers_v = column_format(
     name = "Cramers_v",
     header = "Cram\u00E9r's *V*",
     latex = "Cram\u00E9r's $V$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   cronbach = column_format(
     name = "cronbach",
     header = "Cronbach's &alpha;",
     latex = "Cronbach's $\\alpha$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   d_av = column_format(
     name = "d_av",
     header = "*d*~av~",
     latex = "$d_{\\text{av}}$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   d_z = column_format(
     name = "d_z",
     header = "*d*~z~",
     latex = "$d_{\\text{z}}$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   d_rm = column_format(
     name = "d_rm",
     header = "*d*~rm~",
     latex = "$d_{\\text{rm}}$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   g_av = column_format(
     name = "g_av",
     header = "*g*~av~",
     latex = "$g_{\\text{av}}$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   g_z = column_format(
     name = "g_z",
     header = "*g*~z~",
     latex = "$g_{\\text{z}}$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   g_rm = column_format(
     name = "g_rm",
     header = "*g*~rm~",
     latex = "$g_{\\text{rm}}$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   deltaR2 = column_format(
     name = "deltaR2",
     header = "&Delta;*R*^2^",
     latex = "$\\Delta R^2$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "change in *R*^2^"
   ),
   deltaR2_conditional = column_format(
     name = "deltaR2_conditional",
     header = "&Delta;*R*^2^~conditional~",
     latex = "$\\Delta R^2_{\\text{conditional}}$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "change in *R*^2^~conditional~"
   ),
   deltaAIC = column_format(
     name = "deltaAIC",
     header = "&Delta;*AIC*",
     latex = "$\\Delta AIC$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   deltaBIC = column_format(
     name = "deltaBIC",
     header = "&Delta;*BIC*",
     latex = "$\\Delta BIC$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   deltachi2 = column_format(
     name = "deltachi2",
     header = "&Delta;&chi;^2^",
     latex = "$\\Delta \\chi^2$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   df = column_format(
     name = "df",
     header = "*df*",
     latex = "$df$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   edf = column_format(
     name = "edf",
     header = "*edf*",
     latex = "$edf$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "effective degrees of freedom"
   ),
   df_diff = column_format(
     name = "df_diff",
     header = "&Delta;*df*",
     latex = "$\\Delta df$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   df_error = column_format(
     name = "df",
     header = "*df*",
     latex = "$df$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   eta2 = column_format(
     name = "eta2",
     header = "*&eta;*^2^",
     latex = "$\\eta^2$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "eta squared"
   ),
   Eta2 = column_format(
     name = "eta2",
     header = "*&eta;*^2^",
     latex = "$\\eta^2$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "eta squared"
   ),
   Eta2_partial = column_format(
     name = "Eta2_partial",
     header = "*&eta;*^2^~p~",
     latex = "$\\eta^2_p$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "partial eta squared"
   ),
   Eta2_generalized = column_format(
     name = "Eta2_generalized",
     header = "*&eta;*^2^~G~",
     latex = "$\\eta^2_G$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = paste0("generalized eta squared ", cite("olejnikGeneralizedEtaOmega2003"))
   ),
   Epsilon2 = column_format(
     name = "Epsilon2",
     header = "*&epsilon;*^2^",
     latex = "$\\epsilon^2$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "epsilon squared"
   ),
   Epsilon2_partial = column_format(
     name = "Epsilon2_partial",
     header = "*&epsilon;*^2^~p~",
     latex = "$\\epsilon^2_p$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "partial epsilon squared"
   ),
   Exp_Coefficient = column_format(
@@ -2620,76 +2631,76 @@ the$columns <- list(
     name = "F",
     header = "*F*",
     latex = "$F$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   m = column_format(
     name = "m",
     header = "*m*",
     latex = "$m$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   M = column_format(
     name = "M",
     header = "*M*",
     latex = "$M$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Mean = column_format(
     name = "Mean",
     header = "*Mean*",
     latex = "$Mean$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Mdn = column_format(
     name = "Mdn",
     header = "*Mdn*",
     latex = "$Mdn$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   n = column_format(
     name = "n",
     header = "*n*",
     latex = "$n$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   N = column_format(
     name = "N",
     header = "*N*",
     latex = "$N$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   NFI = column_format(
     name = "NFI",
     header = "NFI",
     latex = "NFI",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "normed fit index"
   ),
   omega = column_format(
     name = "omega",
     header = "&omega;",
     latex = "$\\omega$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   Omega2 = column_format(
     name = "Omega2",
     header = "*&omega;*^2^",
     latex = "$\\omega^2$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "omega squared"
   ),
   Omega2_partial = column_format(
     name = "Omega2_partial",
     header = "*&omega;*^2^~p~",
     latex = "$\\omega^2_p$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "partial omega squared"
   ),
   Mean_Square = column_format(
     name = "Mean_Square",
     header = "*MS*",
     latex = "$MS$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   p = column_format(
     name = "p",
@@ -2714,7 +2725,7 @@ the$columns <- list(
     name = "Pillai",
     header = "*V*",
     latex = "$V$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = paste0("Pillai's trace ", cite("pillaiNewTestCriteria1955"))
   ),
   ROPE_Percentage = column_format(
@@ -2735,101 +2746,101 @@ the$columns <- list(
     name = "Wilks",
     header = "*&Lambda;*",
     latex = "$\\Lambda$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = paste0("Wilks's lambda ", cite("wilksCertainGeneralizationsAnalysis1932"))
   ),
   Hotelling_Lawley = column_format(
     name = "Hotelling_Lawley",
     header = "*T*",
     latex = "$T$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = paste0("Hotelling", intToUtf8(8211), "Lawley trace")
   ),
   QIC = column_format(
     name = "QIC",
     header = "*QIC*",
     latex = "$QIC$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = paste0("quasi-likelihood under the independence model criterion ", cite("panAkaikesInformationCriterion2001"))
   ),
   QICu = column_format(
     name = "QICu",
     header = "*QIC*~u~",
     latex = "$QIC_u$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "QIC without its penalty for the working correlation (for comparing mean models)"
   ),
   CIC = column_format(
     name = "CIC",
     header = "*CIC*",
     latex = "$CIC$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "correlation information criterion"
   ),
   Roy = column_format(
     name = "Roy",
     header = "*&Theta;*",
     latex = "$\\Theta$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "Roy's largest root"
   ),
   phi = column_format(
     name = "phi",
     header = "&phi;",
     latex = "$\\phi$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   Phi = column_format(
     name = "Phi",
     header = "&Phi;",
     latex = "$\\Phi$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   r = column_format(
     name = "r",
     header = "*r*",
     latex = "$r$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   r_rank_biserial = column_format(
     name = "r_rank_biserial",
     header = "*r*~rb~",
     latex = "$r_{\\text{rb}}$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "rank-biserial correlation"
   ),
   rank_epsilon_squared = column_format(
     name = "rank_epsilon_squared",
     header = "*&epsilon;*^2^~R~",
     latex = "$\\epsilon^2_R$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "rank epsilon squared"
   ),
   rank_eta_squared = column_format(
     name = "rank_eta_squared",
     header = "*&eta;*^2^~H~",
     latex = "$\\eta^2_H$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "rank eta squared"
   ),
   rho = column_format(
     name = "rho",
     header = "&rho;",
     latex = "$\\rho$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "Spearman's rank correlation"
   ),
   R2 = column_format(
     name = "R2",
     header = "*R*^2^",
     latex = "$R^2$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   R1 = column_format(
     name = "R1",
     header = "*R*^1^",
     latex = "$R^1$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = paste0(
       "Koenker",
       intToUtf8(8211),
@@ -2841,181 +2852,181 @@ the$columns <- list(
     name = "Concordance",
     header = "*C*",
     latex = "$C$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = paste0("concordance index ", cite("harrellEvaluatingYieldMedical1982"))
   ),
   R2_adjusted = column_format(
     name = "R2_adjusted",
     header = "adj*R*^2^",
     latex = "$\\text{adj}R^2$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   R2_conditional = column_format(
     name = "R2_conditional",
     header = "*R*^2^~conditional~",
     latex = "$R^2_{\\text{conditional}}$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "variance explained by fixed and random effects"
   ),
   R2_marginal = column_format(
     name = "R2_marginal",
     header = "*R*^2^~marginal~",
     latex = "$R^2_{\\text{marginal}}$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "variance explained by fixed effects"
   ),
   R2_within = column_format(
     name = "R2_within",
     header = "*R*^2^~within~",
     latex = "$R^2_{\\text{within}}$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "variance within the fixed-effect groups explained by the predictors"
   ),
   R2_within_adjusted = column_format(
     name = "R2_within_adjusted",
     header = "adj*R*^2^~within~",
     latex = "$\\text{adj}R^2_{\\text{within}}$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "adjusted within *R*^2^"
   ),
   Hedges_g = column_format(
     name = "Hedges_g",
     header = "Hedges' *g*",
     latex = "Hedges' $g$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Odds_ratio = column_format(
     name = "Odds_ratio",
     header = "*OR*",
     latex = "$OR$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "odds ratio"
   ),
   Kendalls_W = column_format(
     name = "Kendalls_W",
     header = "Kendall's *W*",
     latex = "Kendall's $W$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   Xi = column_format(
     name = "Xi",
     header = "*&xi;*",
     latex = "$\\xi$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "explanatory measure of effect size"
   ),
   AKP = column_format(
     name = "AKP",
     header = "*d*~R~",
     latex = "$d_R$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "robust standardized difference"
   ),
   Mt = column_format(
     name = "Mt",
     header = "*M*~t~",
     latex = "$M_t$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "trimmed mean"
   ),
   h2 = column_format(
     name = "h2",
     header = "*h*^2^",
     latex = "$h^2$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "communality"
   ),
   u2 = column_format(
     name = "u2",
     header = "*u*^2^",
     latex = "$u^2$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "uniqueness"
   ),
   Complexity = column_format(
     name = "Complexity",
     header = "Complexity",
     latex = "Complexity",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "Hofmann's complexity index"
   ),
   FMI = column_format(
     name = "FMI",
     header = "*FMI*",
     latex = "$FMI$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "fraction of missing information"
   ),
   ICC = column_format(
     name = "ICC",
     header = "ICC",
     latex = "ICC",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "intraclass correlation coefficient"
   ),
   RMSE = column_format(
     name = "RMSE",
     header = "*RMSE*",
     latex = "$RMSE$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "root mean square error"
   ),
   RMSEA = column_format(
     name = "RMSEA",
     header = "RMSEA",
     latex = "RMSEA",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "root mean square error of approximation"
   ),
   SRMR = column_format(
     name = "SRMR",
     header = "SRMR",
     latex = "SRMR",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "standardized root mean square residual"
   ),
   TLI = column_format(
     name = "TLI",
     header = "TLI",
     latex = "TLI",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "Tucker\u2013Lewis index"
   ),
   s = column_format(
     name = "s",
     header = "*s*",
     latex = "$s$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   SD = column_format(
     name = "SD",
     header = "*SD*",
     latex = "$SD$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   SE = column_format(
     name = "SE",
     header = "*SE*",
     latex = "$SE$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Sum_Squares = column_format(
     name = "Sum_Squares",
     header = "*SS*",
     latex = "$SS$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   SE_B = column_format(
     name = "SE_B",
     header = "*SE_B*",
     latex = "$SE~B$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Sigma = column_format(
     name = "Sigma",
     header = "&sigma;~*e*~",
     latex = "$\\sigma_{e}$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "residual standard deviation"
   ),
   rho_sensitivity = column_format(
@@ -3053,21 +3064,21 @@ the$columns <- list(
     name = "Sigma_robust",
     header = "*s*~robust~",
     latex = "$s_{\\text{robust}}$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "robust residual scale"
   ),
   kappa = column_format(
     name = "kappa",
     header = "&kappa;",
     latex = "$\\kappa$",
-    formatter = the$trim_leading_zero
+    formatter = trim_leading_zero_setting
   ),
   # (Not "Difference", the header of other tables' columns)
   Mean_difference = column_format(
     name = "Mean_difference",
     header = "*M*~diff~",
     latex = "$M_{\\text{diff}}$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "mean difference"
   ),
   p_equivalence = column_format(
@@ -3080,53 +3091,53 @@ the$columns <- list(
     name = "SMD",
     header = "*SMD*",
     latex = "$SMD$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "standardized mean difference"
   ),
   V_ratio = column_format(
     name = "V_ratio",
     header = "*VR*",
     latex = "$VR$",
-    formatter = the$number_formatter,
+    formatter = number_formatter_setting,
     abbreviation = "ratio of variances"
   ),
   KS = column_format(
     name = "KS",
     header = "*KS*",
     latex = "$KS$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "Kolmogorov\u2013Smirnov statistic"
   ),
   Std_Coefficient = column_format(
     name = "Std_Coefficient",
     header = "&beta;",
     latex = "$\\beta$",
-    formatter = the$trim_leading_zero,
+    formatter = trim_leading_zero_setting,
     abbreviation = "standardized coefficient"
   ),
   t = column_format(
     name = "t",
     header = "*t*",
     latex = "$t$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   t_df = column_format(
     name = "t_df",
     header = "*t*({df})",
     latex = "$t$({df})",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   tau = column_format(
     name = "tau",
     header = "&tau;",
     latex = "$\\tau$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   V = column_format(
     name = "V",
     header = "*V*",
     latex = "$V$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   Variable = column_format(
     name = "Variable",
@@ -3138,13 +3149,13 @@ the$columns <- list(
     name = "W",
     header = "*W*",
     latex = "$W$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   ),
   z = column_format(
     name = "z",
     header = "*z*",
     latex = "$z$",
-    formatter = the$number_formatter
+    formatter = number_formatter_setting
   )
 )
 
@@ -3184,7 +3195,7 @@ apa7_current_defaults <- function() {
     options_now[c("accuracy", "font_family", "font_size", "line_spacing", "intercept_text")],
     list(
       column_formats = the$column_formats,
-      number_formatter = the$number_formatter,
+      number_formatter = number_formatter_setting,
       trim_leading_zero = the$trim_leading_zero
     ),
     options_now[c("width_aware_padding", "page_width", "landscape_width", "column_width", "table_width", "print", "citations")],
