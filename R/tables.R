@@ -2321,7 +2321,7 @@ apa_parameters.list <- function(
   # Mixed models also show the conditional R2 and its change by default
   if (
     missing(performance_parameters) &&
-      all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "rlmerMod", "glmmTMB", "lme", "clmm")) || is_mice_mixed(m)))
+      all(purrr::map_lgl(fit, \(m) has_conditional_r2(m) || is_mice_mixed(m)))
   ) {
     performance_parameters <- c(
       "R2",
@@ -2613,7 +2613,7 @@ apa_parameters.list <- function(
   record$model_sentences <- drop_shorter_random_sentence(record$model_sentences)
   # The test rows are defined, and their stars explained
   if (show_performance && performance_layout == "rows" && !is.null(row_defaults$test)) {
-    mixed <- all(purrr::map_lgl(fit, \(m) inherits(m, c("merMod", "rlmerMod", "glmmTMB", "lme", "clmm", "coxme")) || is_mice_mixed(m)))
+    mixed <- all(purrr::map_lgl(fit, has_random_effects))
     record$abbreviations <- combine_abbreviations(
       record$abbreviations,
       test_row_definition(
@@ -3034,7 +3034,7 @@ apa_performance_comparison <- function(
   stop_tobit_list(models)
   is_rq <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rq")))
   # Mixed models have marginal and conditional R2
-  is_mixed <- all(purrr::map_lgl(models, \(m) inherits(m, c("merMod", "rlmerMod", "glmmTMB", "lme", "clmm"))))
+  is_mixed <- all(purrr::map_lgl(models, has_conditional_r2))
   conditional_r2 <- if (is_mixed) c("R2_conditional", "deltaR2_conditional")
 
   if (is.null(metrics) && is_gam) {

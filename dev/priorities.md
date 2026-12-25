@@ -381,7 +381,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 
 - [ ] **Reduce structural debt** (2026-12-25; the list is in `dev/ARCHITECTURE.md`, "Structural debt"). Order:
   - [x] A before-and-after harness, `dev/snapshots.R` (TEST-4), so that refactors are checked against whole tables and notes.
-  - [ ] Cleanup: remove dead code (`unsupported_reasons` and its readers, unused glue templates, the commented-out old `apa_style()`), move `performance_rows()` to `R/list_rows.R`, and replace the written-out lists of mixed-model classes with one helper after checking whether each difference is intended.
+  - [x] Cleanup (done 2026-12-25): removed the commented-out gt `apa_style()` and moved `performance_rows()` to `R/list_rows.R`; `has_conditional_r2()` and `has_random_effects()` replace the written-out lists of mixed-model classes in `R/tables.R`. `unsupported_reasons` and the CI header's glue template turned out to be in use and stay.
   - [ ] One registry of per-class decisions for lists of models (fit statistics, test key, test function, null test, note wording), replacing `list_row_defaults()`, the columns-layout defaults, and the three chains of `apa_performance_comparison()`, in stages; plan it first.
   - [ ] Then split `R/tables.R` and `R/formatting.R` (needs a `Collate` field).
   - Install the missing suggested packages first (coxme, fixest, gee, ivreg, estimatr, logistf, rms, robustlmm, censReg, VGAM, rstanarm, brms, loo, BayesFactor, WeightIt, cobalt, MatchIt, emmeans, WRS2 were missing on one machine on 2026-12-25), so the snapshots cover every class.

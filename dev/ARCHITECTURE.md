@@ -487,9 +487,17 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    (`column_formats@accuracy`'s setter).
 6. **Errors in nested-model tests become blank cells** (`tryCatch()` in
    `pairwise_tests()` and `null_test()`), which hides real failures.
-7. **Lists of mixed-model classes are written out in several places**
-   (e.g., `c("merMod", "glmmTMB", "lme", "clmm")`) and do not all list the
-   same classes.
+7. **Kinds of mixed models.** `list_rows.R` ("Kinds of mixed models")
+   has three helpers for three questions: `is_mixed_model()` (lme4,
+   glmmTMB, and nlme models), `has_random_effects()` (any mixed model,
+   including ordinal, Cox, robust, and pooled ones), and
+   `has_conditional_r2()`. Two other lists are written out on purpose:
+   classes whose fixed-effect standard errors follow `vcov`
+   (`standard_errors_use_vcov()`, `list_rows.R` and `notes.R`), and the
+   comparability groups of `are_comparable()`. `list_row_defaults()` still
+   writes out its own list, because robust mixed models (`rlmerMod`, which
+   does not inherit from `merMod`) have a branch of their own after it; the
+   registry (item 1) would remove that.
 
 ## Testing
 

@@ -5,6 +5,37 @@
 # constant (and the random effects of mixed models). See CONVENTIONS.md
 # (TAB-7).
 
+# Kinds of mixed models ----
+
+#' Is x a linear or generalized linear mixed model of lme4, glmmTMB, or nlme?
+#' @keywords internal
+#' @noRd
+is_mixed_model <- function(x) {
+  inherits(x, c("lmerMod", "glmerMod", "glmmTMB", "lme")) && !inherits(x, "glmmPQL")
+}
+
+#' Does x have random effects? (Mixed models of any kind, including ordinal,
+#' Cox, robust, and pooled ones.) Their text has no test when they are alone
+#' in a table, and the test of the first model in a list is against a model
+#' with the random effects.
+#' @keywords internal
+#' @noRd
+has_random_effects <- function(x) {
+  is_mixed_model(x) || inherits(x, c("clmm", "coxme", "rlmerMod")) || is_mice_mixed(x)
+}
+
+#' Does x have a marginal and a conditional *R*^2^? Lists of these models
+#' show both, and their changes, by default.
+#'
+#' Not used by list_row_defaults(), which tests robust mixed models
+#' (`rlmerMod`, which does not inherit from `merMod`) in a branch of its own
+#' after this kind.
+#' @keywords internal
+#' @noRd
+has_conditional_r2 <- function(x) {
+  inherits(x, c("merMod", "rlmerMod", "glmmTMB", "lme", "clmm"))
+}
+
 # Default rows of lists of models ----
 
 #' Default statistics for the rows of a list of models

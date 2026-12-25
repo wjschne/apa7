@@ -736,19 +736,6 @@ have_comparison_text <- function(models) {
   all(vapply(models, has_fit_text, logical(1))) && are_comparable(models)
 }
 
-#' @keywords internal
-#' @noRd
-is_mixed_model <- function(x) {
-  inherits(x, c("lmerMod", "glmerMod", "glmmTMB", "lme")) && !inherits(x, "glmmPQL")
-}
-
-#' Mixed models, whose text has no test when they are alone in a table
-#' @keywords internal
-#' @noRd
-has_random_effects <- function(x) {
-  is_mixed_model(x) || inherits(x, c("clmm", "coxme", "rlmerMod")) || is_mice_mixed(x)
-}
-
 #' Mixed models of one kind (linear and generalized linear ones count as one)
 #' @keywords internal
 #' @noRd
