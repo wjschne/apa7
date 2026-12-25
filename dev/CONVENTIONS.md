@@ -4,10 +4,18 @@ The rules apa7 follows, so that new functions look and behave like the
 existing ones. Each rule has an ID (e.g., ARG-4) that commits, NEWS
 entries, and reviews can refer to.
 
+This file says what to do. [`ARCHITECTURE.md`](ARCHITECTURE.md) says how
+apa7 works: how a model becomes a table, the note record, citations,
+labels, column formats and settings, output, and the places a new model
+class touches. A rule here that depends on one of those facts links to it
+rather than repeating it, so that each fact has one home.
+
 **Keeping this document current**
 
 * A change that sets or changes a convention updates this file in the same
-  commit.
+  commit. A change to how apa7 works (a new shared helper, a new kind of
+  note record, a new test key for lists of models, a moved file) updates
+  `ARCHITECTURE.md` instead.
 * Rules marked *Checked* are enforced by `tests/testthat/test-conventions.R`.
   Others rely on review. Prefer adding a check over adding prose.
 * Before each CRAN release, review this file against the code (see
@@ -26,7 +34,8 @@ For a new table function (or a new method of an existing one):
 - [ ] Note sentences cite methods through `inst/apa7.bib` ([NOTE](#table-notes-and-citations)), and the help page lists them under `@references` ([DOC-5](#documentation))
 - [ ] Help page: description, Details for anything with several steps, examples that run ([DOC](#documentation))
 - [ ] Listed in the `apa7_tbl` help page, in `note_functions()` (R/notes.R) if its tables have notes, and in `_pkgdown.yml`
-- [ ] Lists of models: default rows in `list_row_defaults()`, model 1's test, and the table in the Details of `apa_parameters()` ([TAB-7](#tables))
+- [ ] Lists of models: default rows in `list_row_defaults()`, model 1's test, and the table in the Details of `apa_parameters()` ([TAB-7](#tables)); the other places a model class touches are in ARCHITECTURE.md's [table](ARCHITECTURE.md#adding-a-model-class)
+- [ ] A new file is in ARCHITECTURE.md's [layer table](ARCHITECTURE.md#layers-of-the-package)
 - [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
 - [ ] Tests, including note text and missing-package skips ([TEST](#tests))
 - [ ] NEWS entry under the right heading ([NEWS](#news-and-versions))
