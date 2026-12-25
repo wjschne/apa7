@@ -369,6 +369,13 @@ its entry in `model_kinds` (`R/model_kinds.R`), listed in the Details of
   is added there. Models with different links or distributions are of
   different kinds, except where one is a limit of the other (Poisson and
   negative binomial; exponential and Weibull).
+* *Models of different outcomes or samples* also have no changes in fit and
+  no tests, and the note says which of the two it is (`different_data()`,
+  through `why_not_comparable()`). Models are of different samples if they
+  have the same predictors and other cases, or if none has all the cases of
+  another. Nested models that lost cases to missing values are not treated as
+  samples. Functions in `comparison_tables.R` do not compute tests when
+  `opts$compare` is `FALSE`.
 * Each kind of test has an entry in `change_test_kinds` (`R/list_rows.R`):
   its statistic, its wording in the note, and the function that computes it.
 * The note defines the test (`test_row_definition()`) and explains the stars.

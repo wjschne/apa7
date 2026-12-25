@@ -1064,13 +1064,23 @@ threshold_sentence <- function(link) {
   )
 }
 
-#' Why a list of models of different kinds has no changes in fit (TAB-7)
+#' Why a list of models that cannot be compared has no changes in fit (TAB-7)
+#' @param record `changes_left_out` is from `why_not_comparable()`
 #' @keywords internal
 #' @noRd
 changes_left_out_sentence <- function(record) {
   c(
-    if (isTRUE(record$changes_left_out)) {
-      "Changes in fit are not shown, because the models are of different kinds."
+    if (!is.null(record$changes_left_out)) {
+      paste0(
+        "Changes in fit are not shown, because the models ",
+        switch(
+          record$changes_left_out,
+          kinds = "are of different kinds",
+          outcomes = "have different outcomes",
+          samples = "are of different samples"
+        ),
+        "."
+      )
     },
     # Pooled mixed models with other random effects, and WeightIt models with
     # other weights (see `random_effects_differ_sentence()` and

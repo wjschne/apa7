@@ -62,7 +62,7 @@ model_kinds <- list(
       metrics = c("Chi2", "df", "p"),
       all = c("Chi2", "df", "p")
     ),
-    table = \(models, opts) list(data = name_comparison_rows(weightit_wald_tests(models), models)),
+    table = \(models, opts) test_only_table(models, opts, weightit_wald_tests),
     null_test = \(fit, ...) weightit_null_test(fit)
   ),
   # Firth logistic regressions: Tjur's R2 and penalized likelihood ratio
@@ -88,7 +88,7 @@ model_kinds <- list(
       metrics = c("Pillai", "F", "df", "p"),
       all = c("Pillai", "F", "df", "p")
     ),
-    table = \(models, opts) list(data = name_comparison_rows(mlm_change_tests(models), models))
+    table = \(models, opts) test_only_table(models, opts, mlm_change_tests)
   ),
   # Quantile regressions: Wald F tests of the added coefficients
   # (quantreg::anova.rq())
@@ -131,7 +131,7 @@ model_kinds <- list(
       metrics = c("Chi2", "df", "p"),
       all = c("Chi2", "df", "p")
     ),
-    table = \(models, opts) list(data = name_comparison_rows(lmrob_wald_tests(models), models))
+    table = \(models, opts) test_only_table(models, opts, lmrob_wald_tests)
   ),
   # Nested tests are not well defined for penalized smooths, so GAMs are
   # compared by R2 and AIC, without p-values or stars

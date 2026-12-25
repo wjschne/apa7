@@ -466,7 +466,7 @@ test_that("GAMs and mixed models have the same tables when the outcome is comput
 
 test_that("models are of the same kind only when they can be compared", {
   skip_on_cran()
-  same <- function(...) apa7:::are_comparable(list(...))
+  same <- function(...) apa7:::test_kinds(list(...)) == 1
   m <- transform(mtcars, gear = factor(gear))
   linear <- lm(mpg ~ wt, data = m)
   logit <- glm(am ~ wt, family = binomial, data = m)
@@ -526,6 +526,116 @@ test_that("lists of models of different kinds have fit, but no changes or tests"
   expect_equal(as.numeric(gsub(",", "", strip(aic))), round(sapply(lists[[1]], AIC), 2))
   # Nothing was left out when no changes were asked for
   expect_no_match(apa_note(apa_performance_comparison(lists[[1]], metrics = "AIC")), sentence, fixed = TRUE)
+})
+
+# Models of different outcomes or samples ----
+
+test_that("models of different outcomes or samples are recognized", {
+  skip_on_cran()
+  why <- function(...) apa7:::why_not_comparable(list(...))
+  m <- mtcars
+  m1 <- lm(mpg ~ wt, data = m)
+  expect_null(why(m1, lm(mpg ~ wt + hp, data = m)))
+  expect_equal(why(m1, lm(qsec ~ wt, data = m)), "outcomes")
+  expect_equal(why(m1, lm(log(mpg) ~ wt, data = m)), "outcomes")
+  # An outcome with the same values in another order is another outcome
+  m$other <- rev(m$mpg)
+  expect_equal(why(m1, lm(other ~ wt, data = m)), "outcomes")
+  # One outcome written in two ways
+  binary <- function(f) glm(f, family = binomial, data = m)
+  expect_null(why(binary(am ~ wt), binary(factor(am) ~ wt + hp)))
+  manual <- m[m$am == 1, ]
+  automatic <- m[m$am == 0, ]
+  expect_equal(why(lm(mpg ~ wt, data = manual), lm(mpg ~ wt, data = automatic)), "samples")
+  expect_equal(why(lm(mpg ~ wt, data = manual), lm(mpg ~ hp, data = automatic)), "samples")
+  expect_equal(why(m1, lm(mpg ~ wt, data = manual)), "samples")
+  # Nested models that lost cases to missing values are not samples
+  m$hp[1:3] <- NA
+  expect_null(why(m1, lm(mpg ~ wt + hp, data = m)))
+  # The same cases in another order
+  expect_null(why(m1, lm(mpg ~ wt + qsec, data = m[nrow(m):1, ])))
+  skip_if_not_installed("survival")
+  Surv <- survival::Surv
+  lung <- survival::lung
+  cox <- survival::coxph(Surv(time, status) ~ age, data = lung)
+  expect_null(why(cox, survival::coxph(survival::Surv(time, status) ~ age + sex, data = lung)))
+  expect_equal(why(cox, survival::coxph(Surv(time, sex) ~ age, data = lung)), "outcomes")
+  # (length() of the formula of a plm model is that of its parts)
+  skip_if_not_installed("plm")
+  data("Grunfeld", package = "plm", envir = environment())
+  panel <- function(f) plm::plm(f, data = Grunfeld)
+  expect_null(why(panel(inv ~ value), panel(inv ~ value + capital)))
+  expect_equal(why(panel(inv ~ value), panel(capital ~ value)), "outcomes")
+})
+
+test_that("lists of models of different outcomes or samples have fit, but no changes or tests", {
+  skip_on_cran()
+  sleep <- lme4::sleepstudy
+  sleep$other <- sleep$Reaction * (1 + sleep$Days / 100)
+  imputed <- if (requireNamespace("mice", quietly = TRUE)) mice::mice(mice::nhanes, m = 5, printFlag = FALSE, seed = 1)
+  outcomes <- list(
+    lm = list(lm(mpg ~ wt, data = mtcars), lm(qsec ~ wt, data = mtcars)),
+    glm = list(glm(am ~ wt, binomial, data = mtcars), glm(vs ~ wt, binomial, data = mtcars)),
+    lmer = list(
+      lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleep),
+      lme4::lmer(other ~ Days + (1 | Subject), data = sleep)
+    ),
+    gls = list(nlme::gls(mpg ~ wt, data = mtcars), nlme::gls(qsec ~ wt, data = mtcars)),
+    lmrob = if (requireNamespace("robustbase", quietly = TRUE)) {
+      list(robustbase::lmrob(mpg ~ wt, data = mtcars), robustbase::lmrob(qsec ~ wt, data = mtcars))
+    },
+    rq = if (requireNamespace("quantreg", quietly = TRUE)) {
+      list(quantreg::rq(mpg ~ wt, data = mtcars), quantreg::rq(qsec ~ wt, data = mtcars))
+    },
+    feols = if (requireNamespace("fixest", quietly = TRUE)) {
+      list(fixest::feols(mpg ~ wt | cyl, data = mtcars), fixest::feols(qsec ~ wt | cyl, data = mtcars))
+    },
+    # (These have no fit statistics of their own)
+    mlm = list(lm(cbind(mpg, hp) ~ wt, data = mtcars), lm(cbind(mpg, disp) ~ wt, data = mtcars)),
+    mira = if (!is.null(imputed)) list(with(imputed, lm(chl ~ age)), with(imputed, lm(bmi ~ age)))
+  )
+  sample <- function(fit) list(Manual = fit(mtcars[mtcars$am == 1, ]), Automatic = fit(mtcars[mtcars$am == 0, ]))
+  samples <- list(
+    sample(\(d) lm(mpg ~ wt, data = d)),
+    sample(\(d) glm(gear ~ wt, poisson, data = d)),
+    list(
+      lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleep, subset = as.integer(Subject) < 10),
+      lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleep, subset = as.integer(Subject) >= 10)
+    )
+  )
+  change <- "Delta|&chi;|^[*]F[*]|^[*]p[*]|^[*]df[*]|^[*]V[*]"
+  check <- function(models, sentence, label) {
+    expect_no_message(expect_no_warning(tbl <- apa_parameters(models)))
+    expect_false(any(grepl(change, strip(tbl$Variable))), label = label)
+    expect_match(apa_note(tbl), sentence, fixed = TRUE, label = label)
+    expect_no_match(apa_note(tbl), "change in fit|refit", label = label)
+    expect_no_message(expect_no_warning(comparison <- apa_performance_comparison(models)))
+    expect_false(any(grepl(change, colnames(comparison))), label = label)
+    expect_match(apa_note(comparison), sentence, fixed = TRUE, label = label)
+  }
+  outcomes <- purrr::compact(outcomes)
+  for (k in names(outcomes)) {
+    check(outcomes[[k]], "Changes in fit are not shown, because the models have different outcomes.", k)
+  }
+  for (models in samples) {
+    check(models, "Changes in fit are not shown, because the models are of different samples.", class(models[[1]])[1])
+  }
+  # Each model's own fit is kept, also of models fit by REML
+  tbl <- apa_parameters(outcomes$lm)
+  r2 <- tbl[["*B*"]][strip(tbl$Variable) == "*R*^2^"]
+  expect_equal(as.numeric(strip(r2)), round(sapply(outcomes$lm, \(m) summary(m)$r.squared), 2))
+  tbl <- apa_parameters(outcomes$lmer)
+  aic <- tbl[["*B*"]][strip(tbl$Variable) == "*AIC*"]
+  expect_equal(as.numeric(gsub(",", "", strip(aic))), round(sapply(outcomes$lmer, AIC), 2))
+  # Running text has the fit of each model
+  tbl <- apa_parameters(list(Mileage = outcomes$lm[[1]], Speed = outcomes$lm[[2]]))
+  expect_equal(apa_text(tbl, "Speed"), apa_text(apa_performance(outcomes$lm[[2]])))
+  # Nothing was left out when no changes were asked for
+  expect_no_match(
+    apa_note(apa_performance_comparison(outcomes$lm, metrics = "AIC")),
+    "Changes in fit",
+    fixed = TRUE
+  )
 })
 
 test_that("robust GLMs have no fit statistics in lists with other models", {

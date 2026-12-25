@@ -647,6 +647,21 @@ text_parts <- function(headings, parts, n_rows, names = NULL, fit = NULL) {
 #' @keywords internal
 #' @noRd
 list_fit_text <- function(models, comparison, column_formats, tests = NULL, test = NULL) {
+  # Models of different outcomes or samples have the fit of their own tables
+  # (which takes long to compute again for Bayesian models)
+  bayes <- purrr::map_lgl(models, inherits, c("stanreg", "brmsfit"))
+  if (!are_comparable(models) && test_kinds(models) == 1 && !any(bayes)) {
+    own <- lapply(seq_along(models), \(i) {
+      table <- tryCatch(
+        suppressWarnings(suppressMessages(apa_performance(models[[i]], column_formats = column_formats))),
+        error = \(e) NULL
+      )
+      text <- attr(table, "apa7_text", exact = TRUE)
+      if (identical(text$kind, "fit")) list(text = text, i = 1L)
+    })
+    # (The models are found by their places in the list)
+    return(if (all(lengths(own) > 0)) own)
+  }
   if (!are_mixed_models(models) && !have_comparison_text(models)) {
     return(NULL)
   }

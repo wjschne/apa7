@@ -170,6 +170,9 @@ one-row tibble themselves (`svy_performance()`, `mice_performance()`,
    them); for the rows layout (the default), `list_row_defaults()` gives
    `list(fit, test, extra)`, where `test` is a name of `change_test_kinds`
    (`"F"`, `"chisq"`, `"svy"`, `"gee"`, `"mice"`, `"coef_wald"`, ...) (TAB-7).
+   If the models are of different kinds, outcomes, or samples
+   (`why_not_comparable()`, `list_rows.R`), the changes in fit and the test
+   are dropped, and the note record's `changes_left_out` has the reason.
 3. Make each model's table with `t_with_df = FALSE`, bind them, and realign.
 4. `apa_performance_comparison()` gives the fit statistics of each model.
    The `model_kinds` entry has its default metrics, its test, and the

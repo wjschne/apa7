@@ -6,12 +6,18 @@
 # Each function takes the list of models and `opts`, a list of what
 # apa_performance_comparison() was asked for: `metrics`; `column_formats`;
 # `test`, a name of `change_test_kinds`, or `NULL` if the changes in fit are
-# not tested; `vcov` (`NULL` if the tests
+# not tested; `compare`, `FALSE` if the models have different outcomes or
+# samples, so that they have no tests or changes in fit; `vcov` (`NULL` if the tests
 # do not use it) and `vcov_args`; `se`; and `call`, the environment that errors
 # and warnings name. Each returns a list of `data`, with one row per model,
 # and, where they differ from what was asked for, `column_formats` and
 # `metrics`, and `refit`, whether the tests are of models refit by maximum
 # likelihood.
+
+#' Statistics of the change from one model to the next, or from the best model
+#' @keywords internal
+#' @noRd
+change_metrics <- c("deltaR2", "deltaR2_conditional", "F", "Chi2", "df", "p", "V", "ELPD_diff", "ELPD_diff_SE")
 
 # Rows of comparisons ----
 
@@ -46,6 +52,15 @@ comparison_rows <- function(models, performance, tests = NULL) {
   dplyr::bind_cols(dplyr::bind_rows(purrr::map(models, performance)), tests)
 }
 
+#' Rows of a comparison of models that have tests, but no fit statistics
+#' @param tests function of the list of models
+#' @keywords internal
+#' @noRd
+test_only_table <- function(models, opts, tests) {
+  cp <- if (opts$compare) tests(models) else tibble::tibble(.rows = length(models))
+  list(data = name_comparison_rows(cp, models))
+}
+
 #' The value of the first model, and then the change from the previous one
 #' @keywords internal
 #' @noRd
@@ -58,7 +73,7 @@ change_from_previous <- function(x) c(x[1], diff(x))
 pseudo_r2_comparison <- function(cp, models, opts, changes = character(0)) {
   pr2 <- use_pseudo_r2(cp, opts$column_formats)
   cp <- pr2$data
-  for (r2 in intersect(changes, colnames(cp))) {
+  for (r2 in if (opts$compare) intersect(changes, colnames(cp))) {
     cp[[paste0("delta", r2)]] <- change_from_previous(cp[[r2]])
   }
   list(data = name_comparison_rows(cp, models), column_formats = pr2$column_formats)
@@ -99,7 +114,7 @@ meta_comparison_table <- function(models, opts) {
 #' @keywords internal
 #' @noRd
 rq_comparison_table <- function(models, opts) {
-  cp <- comparison_rows(models, rq_performance, rq_wald_tests(models, se = opts$se %||% "nid"))
+  cp <- comparison_rows(models, rq_performance, if (opts$compare) rq_wald_tests(models, se = opts$se %||% "nid"))
   list(data = name_comparison_rows(cp, models))
 }
 
@@ -114,7 +129,7 @@ gee_comparison_table <- function(models, opts) {
       call = opts$call
     )
   }
-  cp <- comparison_rows(models, gee_performance, gee_wald_tests(models, se = opts$se %||% "robust"))
+  cp <- comparison_rows(models, gee_performance, if (opts$compare) gee_wald_tests(models, se = opts$se %||% "robust"))
   list(data = name_comparison_rows(cp, models))
 }
 
@@ -123,7 +138,7 @@ gee_comparison_table <- function(models, opts) {
 #' @keywords internal
 #' @noRd
 econ_comparison_table <- function(models, opts) {
-  tests <- coef_wald_tests(models, vcov = opts$vcov, vcov_args = opts$vcov_args)
+  tests <- if (opts$compare) coef_wald_tests(models, vcov = opts$vcov, vcov_args = opts$vcov_args)
   cp <- comparison_rows(models, econ_performance, tests)
   pseudo_r2_comparison(cp, models, opts, changes = if ("deltaR2" %in% opts$metrics) "R2")
 }
@@ -133,7 +148,7 @@ econ_comparison_table <- function(models, opts) {
 #' @noRd
 svy_comparison_table <- function(models, opts) {
   rlang::check_installed("survey", reason = "for comparisons of survey-weighted models.", call = opts$call)
-  cp <- comparison_rows(models, svy_performance, svy_wald_tests(models))
+  cp <- comparison_rows(models, svy_performance, if (opts$compare) svy_wald_tests(models))
   pseudo_r2_comparison(cp, models, opts, changes = if ("deltaR2" %in% opts$metrics) "R2")
 }
 
@@ -142,8 +157,10 @@ svy_comparison_table <- function(models, opts) {
 #' @noRd
 mice_comparison_table <- function(models, opts) {
   mixed <- all(purrr::map_lgl(models, is_mice_mixed))
-  cp <- comparison_rows(models, mice_performance, mice_wald_tests(models))
-  warn_few_imputations(cp$df, models, call = opts$call)
+  cp <- comparison_rows(models, mice_performance, if (opts$compare) mice_wald_tests(models))
+  if (opts$compare) {
+    warn_few_imputations(cp$df, models, call = opts$call)
+  }
   if (mixed) {
     warn_mixed_performance(cp, opts$metrics, models, call = opts$call)
     out <- pseudo_r2_comparison(cp, models, opts, changes = c("R2", "R2_conditional"))
@@ -188,7 +205,7 @@ check_mice_comparison <- function(models, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 coxme_comparison_table <- function(models, opts) {
-  cp <- comparison_rows(models, coxme_fit_statistics, coxme_lr_tests(models))
+  cp <- comparison_rows(models, coxme_fit_statistics, if (opts$compare) coxme_lr_tests(models))
   list(data = name_comparison_rows(cp, models))
 }
 
@@ -197,7 +214,7 @@ coxme_comparison_table <- function(models, opts) {
 #' @keywords internal
 #' @noRd
 logistf_comparison_table <- function(models, opts) {
-  cp <- comparison_rows(models, logistf_performance, logistf_lr_tests(models))
+  cp <- comparison_rows(models, logistf_performance, if (opts$compare) logistf_lr_tests(models))
   pseudo_r2_comparison(cp, models, opts, changes = "R2")
 }
 
@@ -206,7 +223,7 @@ logistf_comparison_table <- function(models, opts) {
 #' @keywords internal
 #' @noRd
 rlmer_comparison_table <- function(models, opts) {
-  tests <- rlmer_wald_tests(models)
+  tests <- if (opts$compare) rlmer_wald_tests(models)
   if (identical(opts$test, "rlmer_wald")) {
     tests <- tibble::tibble(Chi2 = tests$F * tests$df_diff, df = tests$df_diff, p = tests$p)
   }
@@ -222,7 +239,7 @@ robust_comparison_table <- function(models, opts) {
   if (!all(purrr::map_lgl(models, \(m) inherits(m, "lmrob")))) {
     return(list(data = name_comparison_rows(comparison_rows(models, robust_performance), models)))
   }
-  cp <- comparison_rows(models, robust_performance, lmrob_wald_tests(models))
+  cp <- comparison_rows(models, robust_performance, if (opts$compare) lmrob_wald_tests(models))
   cp$deltaR2 <- change_from_previous(cp$R2_robust)
   pseudo_r2_comparison(cp, models, opts)
 }
@@ -269,7 +286,10 @@ usual_comparison_table <- function(..., .models, .opts) {
   }
   # Likelihoods of REML models with different fixed effects cannot be
   # compared, so the tests and the information criteria are those of refits
-  fits <- if (all_of_class("gls")) {
+  # (Models that are not compared are shown as they were fit)
+  fits <- if (!opts$compare) {
+    NULL
+  } else if (all_of_class("gls")) {
     ml_refit_gls(models)
   } else if (is_reml_list(models)) {
     mixed_comparison_fits(models)
@@ -280,14 +300,19 @@ usual_comparison_table <- function(..., .models, .opts) {
     dplyr::bind_rows(purrr::map(models, \(m) bayes_multivariate_fit(m)[c("ELPD", "LOOIC")])) |>
       tibble::add_column(Name = paste("Model", seq_along(models)), Model = "brmsfit", .before = 1)
   } else {
-    quiet_output(muffle_backtick_warning(performance::compare_performance(
+    # (performance has a message about models of different data, which the note
+    # of the table explains)
+    hide <- if (opts$compare) identity else suppressMessages
+    hide(quiet_output(muffle_backtick_warning(performance::compare_performance(
       ...,
       metrics = performance_metrics
-    )))
+    ))))
   }
   cp <- cp |>
     tibble::as_tibble() |>
-    correct_criteria(models, fits) |>
+    # (Models fit by REML that are not compared have the criteria of base R, as
+    # in their own tables)
+    correct_criteria(models, if (!opts$compare && is_reml_list(models)) models else fits) |>
     name_own_r2(models)
 
   # Robust GLMs have no likelihood, so no fit statistics

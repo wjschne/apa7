@@ -1449,18 +1449,129 @@ tjur_r2 <- function(y, predicted, weights = NULL) {
   mean_of(1) - mean_of(0)
 }
 
-# Lists of models of different kinds ----
+# Lists of models that cannot be compared ----
 
 #' Can the models of a list be tested against each other?
 #'
 #' Models of different kinds (e.g., a Cox and a parametric survival model, or
 #' an `lm` and an `lmrob` model) are never nested, or have likelihoods that
 #' cannot be compared, even where a statistic can be computed. Neither can
-#' their *R*^2^ values, so they have no changes in fit (TAB-7).
+#' their *R*^2^ values, so they have no changes in fit (TAB-7). Nor do models
+#' of different outcomes, or of different samples.
 #' @keywords internal
 #' @noRd
 are_comparable <- function(models) {
-  length(unique(purrr::map_chr(models, test_family))) < 2
+  is.null(why_not_comparable(models))
+}
+
+#' Why the models of a list cannot be tested against each other
+#' @returns `"kinds"`, `"outcomes"`, `"samples"`, or `NULL` if they can be
+#' @keywords internal
+#' @noRd
+why_not_comparable <- function(models) {
+  if (test_kinds(models) > 1) {
+    return("kinds")
+  }
+  different_data(models)
+}
+
+#' How many families of models does a list have?
+#' @keywords internal
+#' @noRd
+test_kinds <- function(models) {
+  length(unique(purrr::map_chr(models, test_family)))
+}
+
+#' Do the models of a list have different outcomes or samples?
+#'
+#' Models with the same outcome have different samples (e.g., one model for
+#' men and one for women) if none has all the cases of another, or if they
+#' have the same predictors. Models that differ in both predictors and cases
+#' may be nested models that lost cases to missing values, which are not
+#' samples, so they are left to the tests.
+#' @returns `"outcomes"`, `"samples"`, or `NULL`
+#' @keywords internal
+#' @noRd
+different_data <- function(models) {
+  # (Meta-analyses are checked by meta_comparison_fits(), and lavaan models
+  # have their own comparisons)
+  if (length(models) < 2 || any(purrr::map_lgl(models, \(m) inherits(m, c("rma", "lavaan"))))) {
+    return(NULL)
+  }
+  models <- lapply(unname(models), \(m) if (inherits(m, "mira")) m$analyses[[1]] else m)
+  formulas <- lapply(models, model_formula)
+  if (any(lengths(formulas) < 3)) {
+    return(NULL)
+  }
+  # (Surv() and survival::Surv() are the same)
+  side <- function(i) {
+    purrr::map_chr(formulas, \(f) gsub("[[:alnum:].]+:::?", "", paste(deparse(f[[i]]), collapse = " ")))
+  }
+  outcomes <- side(2)
+  values <- lapply(models, outcome_values)
+  same_values <- purrr::map_lgl(values[-1], identical, values[[1]])
+  # (An outcome may be written in two ways, e.g., am and factor(am))
+  if (any(outcomes[-1] != outcomes[1] & (!same_values | lengths(values[-1]) == 0))) {
+    return("outcomes")
+  }
+  # The same cases may be in another order
+  values <- lapply(values, sort)
+  if (length(unique(values)) == 1 || any(lengths(values) == 0)) {
+    return(NULL)
+  }
+  if (length(unique(side(3))) == 1) {
+    return("samples")
+  }
+  counts <- lapply(values, table)
+  contains <- function(x, y) all(names(y) %in% names(x)) && all(x[names(y)] >= y)
+  nested <- utils::combn(counts, 2, \(x) contains(x[[1]], x[[2]]) || contains(x[[2]], x[[1]]))
+  if (all(nested)) NULL else "samples"
+}
+
+#' The formula of a model, or `NULL` if it has none with an outcome
+#' @keywords internal
+#' @noRd
+model_formula <- function(fit) {
+  f <- tryCatch(stats::formula(fit), error = \(e) NULL)
+  if (inherits(f, "brmsformula")) {
+    f <- f$formula
+  }
+  # (length() of a Formula, e.g., of a plm model, is that of its parts)
+  if (inherits(f, "Formula")) {
+    class(f) <- "formula"
+  }
+  if (inherits(f, "formula") && length(f) == 3) f
+}
+
+#' The outcome of each case of a model, as text, in order
+#' @keywords internal
+#' @noRd
+outcome_values <- function(fit) {
+  y <- tryCatch(
+    suppressWarnings(stats::model.response(stats::model.frame(fit))),
+    error = \(e) NULL
+  )
+  if (is.null(y)) {
+    y <- tryCatch(quiet_output(suppressWarnings(insight::get_response(fit, verbose = FALSE))), error = \(e) NULL)
+  }
+  if (is.null(y)) {
+    return(NULL)
+  }
+  as_text <- function(x) {
+    # (e.g., 0 and 1 as a factor)
+    number <- if (is.factor(x)) suppressWarnings(as.numeric(as.character(x)))
+    if (!is.null(number) && !anyNA(number)) {
+      x <- number
+    }
+    if (is.numeric(x)) format(signif(as.numeric(x), 10), digits = 10, trim = TRUE, scientific = TRUE) else as.character(x)
+  }
+  # (Outcomes with several columns, e.g., those of survival models)
+  if (is.matrix(y) || is.data.frame(y)) {
+    columns <- lapply(seq_len(ncol(y)), \(i) as_text(if (is.data.frame(y)) y[[i]] else unclass(y)[, i]))
+    do.call(paste, columns)
+  } else {
+    as_text(y)
+  }
 }
 
 #' The family of models that a model can be tested against

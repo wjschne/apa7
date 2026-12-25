@@ -1129,8 +1129,14 @@ clustered by unit, use a name such as \code{"HC1"}.) Other models that use
 \code{vcov}, such as \code{clmm}, \code{survreg}, Tobit, and \code{gls} models, need a
 covariance matrix or, in lists, a function that computes one from a model.
 
-Lists of different kinds of models show the fit of each model, without changes
-in fit or tests, as the note says. Such models are not nested, or have
+Lists of models of different outcomes (e.g., the same predictors of several
+outcomes) or of different samples (e.g., a model for men and one for women)
+show the fit of each model, without changes in fit or tests, as the note
+says. Name the list to label the models (e.g.,
+\code{list(Reading = m1, Math = m2)}).
+
+Lists of different kinds of models also show the fit of each model, without changes
+in fit or tests. Such models are not nested, or have
 likelihoods that cannot be compared (e.g., a Cox model and a parametric
 survival model, \code{lm} and \code{lmrob} models, a model with and one without random
 effects, or \code{glm} models with different links). Poisson and negative

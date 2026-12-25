@@ -127,6 +127,21 @@ apa_parameters(
 
 To use the same labels in every table, set them once with `apa7_defaults(labels = )`, as described in [Getting Started](apa7.html#variable-labels).
 
+Models of different outcomes can also go in one list. They are not nested, so the table has the fit of each model, without changes in fit or tests, and the note says so. The names of the list label the models:
+
+```{r}
+#| label: tbl-lm-outcomes
+#| tbl-cap: "Regressions of ACT and SAT Scores on Age and Gender"
+list(
+  ACT = lm(ACT ~ age + gender, d),
+  `SAT Verbal` = lm(SATV ~ age + gender, d),
+  `SAT Quantitative` = lm(SATQ ~ age + gender, d)
+) |>
+  apa_parameters()
+```
+
+Lists of the same model in different samples (e.g., one model for men and one for women) work the same way.
+
 A regression with several outcomes (`lm(cbind(y1, y2) ~ x)`) gets a block of coefficients for each outcome. See the [multivariate analysis of variance section](anova.html#multivariate-analysis-of-variance) of the ANOVA article for an example, with multivariate tests of each predictor.
 
 ## Equivalence tests
