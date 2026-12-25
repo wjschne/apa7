@@ -61,6 +61,70 @@ Table labels are those of the extracted text and can differ from the published n
 | Prinzing | 2023-02-13 | [10.1037/pspi0000418](https://doi.org/10.1037/pspi0000418) | T1: summary of the studies |
 | Newman | 2023-01-09 | [10.1037/pspp0000454](https://doi.org/10.1037/pspp0000454) | T6: within and between variance, ICC, and reliability. T7: a row per predictor, each from its own model, for four outcomes. T8: lagged effects in both directions |
 
+## Trial: *Psychological Assessment* (2026-12-25, draft)
+
+### Sample and its limits
+
+11 articles published from December 2024 to July 2026: every one of the 55 found in Europe PMC (June 2024 to December 2026) whose full text NCBI's text-mining service returned. The limits of the *JPSP* trial apply here too (text only, long tables as excerpts), and:
+
+- Only one is formally open access (Sewerynek). The others are author manuscripts, mostly clinical, and several are about ecological momentary assessment.
+- **The journal's main topic is underrepresented.** Nine of the 55 titles name measurement invariance, but only two of those had text to read (Schick, Ali). No exploratory factor analysis was in the sample.
+- "Tried" means with the committed version (eb0fa38).
+
+### Ideas
+
+| Idea | Articles | apa7 now | Suggestion |
+|---|---|---|---|
+| **7. Factor loadings by group side by side**, with items under a heading for each factor | 1: Ali (all three tables) | Tried: `apa_loadings()` stops for multiple-group lavaan models and for lists. `apa_parameters()` shows the groups side by side, but as paths (V → X1) with *SE* and *p* | Support multiple-group models in `apa_loadings()`. One article, but central to invariance studies |
+| **4. Separate columns for *M*, *SD*, range, and other statistics** (again) | 2: Shono, Kleiman | As before. `apa_cor()` can show them if given functions (tried with minimum, maximum, skewness, and kurtosis), but only beside a correlation matrix and not by group | As before; add reliability as an optional column (Shono) |
+| **2. Correlations between two sets of variables** (again) | 2: Shono, Edershile (each cell has *r* and *&beta;*, with and without zeros) | As before | As before |
+| **1. Several outcomes side by side** (again) | 1: Kleiman | As before | As before |
+| **5. Within- and between-person statistics** (again) | 1: Edershile (*&omega;*, and separate tables of associations) | As before | As before |
+| **8. Several sequences of model comparisons under headings** | 1: Schick (invariance by race, sex, and time, for two versions of a scale); also Ringwald in *JPSP* | `apa_performance_comparison()` makes one sequence per table | A heading for each sequence |
+| **9. Both triangles of a correlation matrix used** | 1: Shono (one test below the diagonal, another above); also Weidmann in *JPSP* | No option found in `apa_cor()` | An option for the upper triangle |
+
+Seen in one article only: response options of rating items in columns, *n* (%) in each cell (Piccirillo; tried: `apa_descriptives()` puts them in rows), and sample characteristics by two groupings side by side (Schick; tried: `by` takes one variable).
+
+### Already covered
+
+- **Invariance tests** (Schick): tried, and `apa_performance_comparison()` gives the change in *&chi;*^2^, CFI, and RMSEA by default. The article also had columns for the comparison model and the decision.
+- **Loading matrices** (Schick): `apa_loadings()`.
+- **Sample characteristics by group** (5 articles: Edershile, Kleiman, Mohamed, Schick, Shono): `apa_descriptives()`, with tests if wanted.
+
+No new problems in apa7 were found.
+
+### Articles
+
+| First author | Published online | DOI | Tables of interest |
+|---|---|---|---|
+| Victor | 2026-07-20 | [10.1037/pas0001491](https://doi.org/10.1037/pas0001491) | T1: a row per item, with *r*, *t*(*df*), *p*, and *d* [CI] |
+| Edershile | 2026-07-20 | [10.1037/pas0001489](https://doi.org/10.1037/pas0001489) | T2: three sets of items side by side, with *&omega;*. T3 and T4: *r* and *&beta;* in each cell, within and between persons |
+| Schick | 2026-07-09 | [10.1037/pas0001486](https://doi.org/10.1037/pas0001486) | T1: characteristics by race and by sex. T2 and T3: loadings. T4: invariance tests |
+| Dmitrieva | 2026-05-07 | [10.1037/pas0001471](https://doi.org/10.1037/pas0001471) | T1: item wording |
+| Mohamed | 2026-03-05 | [10.1037/pas0001449](https://doi.org/10.1037/pas0001449) | T1: characteristics by group |
+| Ali | 2026-01-08 | [10.1037/pas0001453](https://doi.org/10.1037/pas0001453) | T1–T3: loadings overall and by group |
+| Petersen | 2025-12-04 | [10.1037/pas0001441](https://doi.org/10.1037/pas0001441) | T1: correlations with eight summary rows below. T2: Bayesian model with Lower and Upper columns. T3: two outcomes under headings |
+| Piccirillo | 2025-11-01 | [10.1037/pas0001381](https://doi.org/10.1037/pas0001381) | T2: response options in columns. T3: *n* (%) and *M* (*SD*), range |
+| Sewerynek | 2025-05-15 | [10.1037/pas0001390](https://doi.org/10.1037/pas0001390) | T1: definitions |
+| Kleiman | 2025-04-07 | [10.1037/pas0001371](https://doi.org/10.1037/pas0001371) | T2: *M*, *SD*, and range by group, then omnibus and post hoc tests. T3: mixed models of two outcomes side by side |
+| Shono | 2024-12-01 | [10.1037/pas0001350](https://doi.org/10.1037/pas0001350) | T2: descriptives and reliabilities in columns. T3: both triangles used. T4: scores by criterion measures |
+
+## Across journals
+
+Articles with each idea, of 24 (13 *JPSP*, 11 *Psychological Assessment*):
+
+| Idea | *JPSP* | *PA* | Total |
+|---|---|---|---|
+| 1. Several outcomes side by side | 5 | 1 | 6 |
+| 2. Correlations between two sets of variables | 3 | 2 | 5 |
+| 4. Separate columns for *M*, *SD*, range, and others | 2 | 2 | 4 |
+| 3. One row per model | 3 | 0 | 3 |
+| 5. Within- and between-person statistics | 2 | 1 | 3 |
+| 6. Several meta-analyses in one table | 2 | 0 | 2 |
+| 8. Sequences of model comparisons under headings | 1 | 1 | 2 |
+| 9. Both triangles of a correlation matrix | 1 | 1 | 2 |
+| 7. Loadings by group side by side | 0 | 1 | 1 |
+
 ---
 
 Drafted with AI assistance (Claude Opus 5.6, Anthropic). Reviewed and edited by [name and title, after review], CEHD, Temple University.
