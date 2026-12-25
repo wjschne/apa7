@@ -34,7 +34,13 @@ apa_parameters.tobit <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "tobit")
-  d_b <- parameters::model_parameters(fit, ...) |>
+  # (parameters stops for tobit models with redundant predictors, but not for
+  # the survreg models that they are)
+  shown <- fit
+  if (anyNA(stats::coef(fit))) {
+    class(shown) <- "survreg"
+  }
+  d_b <- parameters::model_parameters(shown, ...) |>
     tibble::as_tibble()
   d_b <- d_b[d_b$Parameter != "Log(scale)", ]
   dist <- if (is.character(fit$dist)) fit$dist else "gaussian"

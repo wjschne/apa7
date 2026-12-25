@@ -177,7 +177,8 @@ apa_performance.betareg <- function(
     performance::model_performance(fit, metrics = c("AIC", "AICc", "BIC", "R2"))
   ) |>
     tibble::as_tibble() |>
-    dplyr::rename(R2_pseudo = "R2")
+    # (A model with only a constant has no pseudo-R2)
+    dplyr::rename(dplyr::any_of(c(R2_pseudo = "R2")))
   format_performance(d, metrics, column_formats) |>
     add_fit_text(fit, d, column_formats)
 }

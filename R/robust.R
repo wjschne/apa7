@@ -264,7 +264,10 @@ lmrob_wald_tests <- function(models) {
     if (length(stats::coef(pair[[2]])) > length(stats::coef(pair[[1]]))) {
       pair <- rev(pair)
     }
-    a <- as.data.frame(stats::anova(pair[[1]], pair[[2]]))
+    a <- run_test(as.data.frame(stats::anova(pair[[1]], pair[[2]])))
+    if (is.null(a)) {
+      return(tibble::tibble(Chi2 = NA_real_, df = NA_real_, p = NA_real_))
+    }
     # The signs of the statistic and df depend on the order of the models
     tibble::tibble(Chi2 = abs(a$Test.Stat[2]), df = abs(a$Df[2]), p = a[["Pr(>chisq)"]][2])
   })

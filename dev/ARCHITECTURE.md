@@ -198,7 +198,13 @@ the test out with a warning of class `apa7_test_failed`. Use it, not
 `tryCatch()`, in the test of a new kind of model, around each pair of models,
 so that one failure does not remove the other tests. It is silent about models
 that are not nested, because the note says why they have no test
-(`not_nested_sentence()`). `null_test()` warns only if neither the stored test
+(`not_nested_sentence()`). performance's tests stop if any model of a list is
+not nested, so they go through `test_nested_stretches()`, which then tests each
+stretch of nested models on its own. The likelihood ratio tests of mixed, `gls`,
+and `coxme` models would test any two models, so `nested_with_previous()`
+checks them first (by the names of the coefficients, then by whether the
+predictors of one model produce those of the other, `design_spans()`).
+`null_test()` warns only if neither the stored test
 nor the null model gives the test. A missing package must be checked before
 the tests (e.g., in `list_row_defaults()`), not inside.
 

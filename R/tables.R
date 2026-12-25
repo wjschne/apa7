@@ -1550,7 +1550,7 @@ apa_parameters.lm <- function(
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble()
   coefficients <- d_b$Parameter
-  d_b <- dplyr::mutate(d_b, Parameter = format_model_terms(fit))
+  d_b <- dplyr::mutate(d_b, Parameter = format_model_terms(fit, Parameter))
   equivalence_note <- NULL
   if (!is.null(equivalence)) {
     added <- add_coefficient_equivalence(
@@ -1575,7 +1575,7 @@ apa_parameters.lm <- function(
       dplyr::mutate(Std_Coefficient = dplyr::if_else(
         Parameter == "(Intercept)", NA_real_, Std_Coefficient
       )) |>
-      dplyr::mutate(Parameter = format_model_terms(fit)) |>
+      dplyr::mutate(Parameter = format_model_terms(fit, Parameter)) |>
       dplyr::select(Parameter, Std_Coefficient)
 
     d_b <- d_b |>
@@ -1686,7 +1686,7 @@ glm_parameters_table <- function(
   d_b <- rlang::inject(parameters::model_parameters(fit, !!!parameter_args)) |>
     tibble::as_tibble()
   coefficients <- d_b$Parameter
-  d_b <- dplyr::mutate(d_b, Parameter = format_model_terms(fit))
+  d_b <- dplyr::mutate(d_b, Parameter = format_model_terms(fit, Parameter))
 
   # With an estimated dispersion, the statistic is t, but with its default
   # profile intervals parameters takes p from the normal distribution
@@ -1739,7 +1739,7 @@ glm_parameters_table <- function(
       dplyr::mutate(Std_Coefficient = dplyr::if_else(
         Parameter == "(Intercept)", NA_real_, Std_Coefficient
       )) |>
-      dplyr::mutate(Parameter = format_model_terms(fit)) |>
+      dplyr::mutate(Parameter = format_model_terms(fit, Parameter)) |>
       dplyr::select(Parameter, Std_Coefficient)
 
     d_b <- d_b |>
@@ -1844,6 +1844,13 @@ apa_parameters.clm <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "clm")
+  # (parameters stops for models with redundant predictors)
+  if (anyNA(fit$beta)) {
+    estimated <- !is.na(fit$beta)
+    fit$beta <- fit$beta[estimated]
+    fit$aliased$beta <- fit$aliased$beta[estimated]
+    fit$coefficients <- fit$coefficients[!is.na(fit$coefficients)]
+  }
   apa_parameters_ordinal(
     fit,
     link = as.character(fit$link),
@@ -2878,7 +2885,7 @@ apa_performance.list <- function(
 #' @details
 #' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. The *F* tests of GLMs with an estimated dispersion parameter (e.g., Gamma and quasi families) are those of `anova(test = "F")`, with the dispersion of the largest model. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
 #'
-#' Models of different kinds (e.g., `lm` and `lmrob` models, or `glm` models with different links) are shown without changes in fit or tests, because they are not nested or have likelihoods that cannot be compared. The note says so. So are models of different outcomes, or of different samples (e.g., a model for men and one for women), and models that were fit to different cases, usually because a predictor has missing values (with a warning).
+#' Models of different kinds (e.g., `lm` and `lmrob` models, or `glm` models with different links) are shown without changes in fit or tests, because they are not nested or have likelihoods that cannot be compared. The note says so. So are models of different outcomes, or of different samples (e.g., a model for men and one for women), and models that were fit to different cases, usually because a predictor has missing values (with a warning). A model that is not nested with the one before it (neither has all the predictors of the other) has no test of the change in fit, and the note says so; the other models keep their tests.
 #'
 #' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; robust GLMs (`robustbase::glmrob`) are compared with robust Wald tests only ([robustbase::anova.glmrob()]), because they have no likelihood, and so are models weighted for covariate balance with WeightIt (e.g., `WeightIt::lm_weightit()`), when they have the same weights, with Wald tests of the added terms; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
 #'
@@ -3062,14 +3069,25 @@ apa_performance_comparison <- function(
     call = rlang::current_env()
   )
   make_table <- model_kind(models)$table
-  comparison <- if (is.null(make_table)) {
-    usual_comparison_table(..., .models = models, .opts = opts)
-  } else {
-    make_table(models, opts)
-  }
+  test_failed <- FALSE
+  comparison <- withCallingHandlers(
+    if (is.null(make_table)) {
+      usual_comparison_table(..., .models = models, .opts = opts)
+    } else {
+      make_table(models, opts)
+    },
+    apa7_test_failed = function(w) test_failed <<- TRUE,
+    apa7_few_imputations = function(w) test_failed <<- TRUE
+  )
   cp <- comparison$data
   column_formats <- comparison$column_formats %||% column_formats
   metrics <- comparison$metrics %||% metrics
+  # For the note, before the columns are formatted
+  tests <- comparison$data
+  statistic <- intersect(c("F", "Chi2"), colnames(tests))
+  tests <- if (length(statistic) > 0 && "p" %in% colnames(tests)) {
+    tibble::tibble(statistic = tests[[statistic[1]]], df1 = tests[["df_diff"]] %||% tests[["df"]])
+  }
   # Were the models refit by maximum likelihood for the tests?
   refit <- isTRUE(comparison$refit)
 
@@ -3176,6 +3194,9 @@ apa_performance_comparison <- function(
       random_effects_differ_sentence(models), weights_differ_sentence(models), logistf_untested_sentence(models),
       rlmer_untested_sentence(models)
     )
+    if (is.null(attr(out, "apa_note")$untested) && is.null(unlike) && !test_failed && !is.null(tests)) {
+      attr(out, "apa_note")$untested <- not_nested_sentence(tests, model_labels)
+    }
   }
   attr(out, "apa7_text") <- text
   out
@@ -4006,7 +4027,7 @@ apa_parameters_ordinal <- function(
   # (Models whose coefficients parameters does not give are passed as `d_b`)
   d_b <- d_b %||% (parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
-    dplyr::mutate(Parameter = format_model_terms(fit)))
+    dplyr::mutate(Parameter = format_model_terms(fit, Parameter)))
 
   # Thresholds are "alpha" (polr) or "intercept" (clm)
   # (parameters gives no component when there are no predictors)

@@ -212,14 +212,14 @@ gls_lr_tests <- function(models) {
 #' @param ml list of models fit by maximum likelihood
 #' @keywords internal
 #' @noRd
-likelihood_tests <- function(ml) {
+likelihood_tests <- function(ml, nested = nested_with_previous(ml)) {
   ll <- purrr::map(ml, stats::logLik)
   value <- purrr::map_dbl(ll, as.numeric)
   df <- purrr::map_dbl(ll, \(x) attr(x, "df"))
   chisq <- c(NA_real_, abs(2 * diff(value)))
   df_diff <- c(NA_real_, abs(diff(df)))
   # Models with the same number of parameters are not nested
-  same <- !is.na(df_diff) & df_diff == 0
+  same <- !is.na(df_diff) & (df_diff == 0 | !nested)
   df_diff[same] <- NA_real_
   chisq[same] <- NA_real_
   tibble::tibble(

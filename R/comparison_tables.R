@@ -353,22 +353,28 @@ usual_comparison_table <- function(..., .models, .opts) {
       Name = cp$Name, Model = cp$Model,
       df = NA_real_, df_diff = NA_real_, Chi2 = NA_real_, p = NA_real_
     )
-  } else if (is_glm_test_list(models)) {
-    dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), glm_change_tests(models))
-  } else if (use_lrt) {
-    if (length(lrt_estimator(models)) > 0) {
-      muffle_backtick_warning(performance::test_likelihoodratio(..., estimator = "ML"))
-    } else {
-      muffle_backtick_warning(performance::test_likelihoodratio(...))
-    }
   } else {
-    muffle_backtick_warning(performance::test_wald(...))
+    run <- if (is_glm_test_list(models)) {
+      glm_change_tests
+    } else if (use_lrt) {
+      \(m) muffle_backtick_warning(do.call(performance::test_likelihoodratio, c(unname(m), lrt_estimator(models))))
+    } else {
+      \(m) muffle_backtick_warning(do.call(performance::test_wald, unname(m)))
+    }
+    tests <- test_nested_stretches(models, \(m) {
+      t <- tibble::as_tibble(run(m))
+      if ("F" %in% colnames(t)) {
+        t$df <- wald_error_df(t$df)
+      }
+      t
+    }, if (use_lrt) "Chi2" else "F")
+    dplyr::bind_cols(
+      tibble::tibble(Name = cp$Name, Model = cp$Model),
+      dplyr::select(tests, -dplyr::any_of(c("Name", "Model")))
+    )
   }
   t_nested <- tibble::as_tibble(t_nested) |>
     dplyr::select(-dplyr::any_of("Criterion"))
-  if ("F" %in% colnames(t_nested) && is.null(opts$vcov)) {
-    t_nested$df <- wald_error_df(t_nested$df)
-  }
 
   # Some models have no R2 (e.g., binomial models of counts)
   if ("deltaR2" %in% opts$metrics && "R2" %in% colnames(cp)) {

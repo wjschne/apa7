@@ -282,11 +282,17 @@ pretty_parameter_names <- function(fit, raw) {
 #'
 #' parameters (0.32.0) reads every colon in the name of a coefficient as an
 #' interaction, even one in a factor level (e.g., "No: other").
+#' @param raw names of the coefficients in the table, if they may be fewer than
+#'   those of the model (coefficients of redundant predictors are missing)
 #' @returns character vector named by the coefficients
 #' @keywords internal
 #' @noRd
-format_model_terms <- function(fit) {
-  repair_colon_levels(parameters::format_parameters(fit), fit)
+format_model_terms <- function(fit, raw = NULL) {
+  pretty <- repair_colon_levels(parameters::format_parameters(fit), fit)
+  if (is.null(raw) || length(raw) == length(pretty)) {
+    return(pretty)
+  }
+  pretty_parameter_names(fit, raw)
 }
 
 #' Write terms that have a factor level with a colon as "g [No: other]"

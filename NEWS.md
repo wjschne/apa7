@@ -2,6 +2,8 @@
 
 ## Changes that can affect existing tables
 
+* Lists of mixed models (`lmer()`, `glmer()`, `glmmTMB()`, `lme()`), `gls()`, `coxme()`, metafor, and pooled (`mice`) models have no test of the change in fit for a model that is not nested with the one before it (e.g., `y ~ a + b` and then `y ~ c`). **Remove any such tests from earlier versions**, which mean nothing. The note says why the test is missing. Models are nested if the predictors of one can produce those of the other, so a line and a curve (`poly(x, 2)`) are still compared.
+
 * The marginal *R*^2^ of mixed models (`lmer()`, `glmer()`, `glmmTMB()`, `lme()`, and `clmm()`) always takes the random effects into account, and the conditional *R*^2^ and ICC are shown when a random-effect variance is near 0. **Check the marginal *R*^2^ of mixed models whose tables had no conditional *R*^2^.** Before, if one of several variances was 0, or a correlation of random effects was 1 or &minus;1, the marginal *R*^2^ was computed as if the model had no random effects, so it was too large. This also happened to models without such problems when the outcome had small units: for a random-slope model of `lme4::sleepstudy`, the marginal *R*^2^ was .28 with reaction times in milliseconds, but .58 in seconds, because the easystats packages compare the variances with a fixed limit. The averages of pooled mixed models (`mice`), which were left out in these cases, are now shown. Coefficients and tests were not affected.
 
 * Confidence intervals of *&omega;*^2^ and *&epsilon;*^2^ (`effect_size = "omega"` or `"epsilon"`) are computed from the observed *F* (Steiger, 2004) in `apa_anova()` tables with a `"CI"` column and in one-way tests of `apa_htest()`, which show them by default. **Replace any such intervals from earlier versions.** They came from effectsize, which computes them from a smaller *F*, so they were too low: whenever *F* was below 1 they were [.00, .00], and they could include 0 when *F* was significant. In simulated samples of 80 cases, 95% intervals contained a true effect of .05 only 83% of the time. In repeated-measures designs, *&omega;*^2^ no longer has an interval, because its denominator includes the differences between subjects, which *F* does not reflect. The effect sizes themselves, and the intervals of *&eta;*^2^, have not changed.
@@ -176,6 +178,12 @@
 ## Other improvements and bug fixes
 
 * `apa_parameters()` lists and `apa_performance_comparison()` warn when a test of the change in fit is left out because it gave an error, and show the error. Before, the test was missing without a word.
+
+* Lists of `lm()`, `glm()`, `polr()`, `clm()`, `clmm()`, `coxph()`, `survreg()`, `multinom()`, `tobit()`, `betareg()`, `glmmTMB()`, `glm.nb()`, zero-inflated, `lmrob()`, and `glmrob()` models that are not nested are shown without that test, and the note says why, in `apa_parameters()` and `apa_performance_comparison()`. Before, they gave an error. The other models of the list keep their tests.
+
+* `apa_parameters()` works for `lm()`, `glm()`, `glm.nb()`, `ivreg()`, `clm()`, and `tobit()` models with a redundant predictor (e.g., the same variable in two units), which is left out of the table. Before, it gave an error.
+
+* `apa_performance()` and lists of models work for `betareg()` models with only a constant.
 
 * Notes of `apa_parameters()` lists say when a model has no test of the change in fit because it does not simply add predictors to the model before it (e.g., mixed models that are not nested). A model that is not nested in a list of `geeglm()` models no longer removes the tests of the others.
 

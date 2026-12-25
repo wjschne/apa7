@@ -237,6 +237,9 @@ coxme_lr_tests <- function(models) {
   df <- purrr::map_dbl(ll, \(x) attr(x, "df"))
   chisq <- c(NA_real_, abs(2 * diff(value)))
   df_diff <- c(NA_real_, abs(diff(df)))
+  not_nested <- !nested_with_previous(models)
+  chisq[not_nested] <- NA_real_
+  df_diff[not_nested] <- NA_real_
   tibble::tibble(
     df = df,
     df_diff = df_diff,

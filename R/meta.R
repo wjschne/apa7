@@ -1112,7 +1112,7 @@ meta_comparison_fits <- function(models, call = rlang::caller_env()) {
   for (i in seq_along(fits)[-1]) {
     if (!meta_nested(fits[[i - 1]]$X, fits[[i]]$X)) {
       cli::cli_warn(
-        "Models {i - 1} and {i} do not appear to be nested, so their likelihood ratio test may not be valid.",
+        "Models {i - 1} and {i} do not appear to be nested, so they have no likelihood ratio test.",
         call = call
       )
     }
@@ -1140,7 +1140,9 @@ meta_lr_tests <- function(models, comparison = meta_comparison_fits(models)) {
     empty <- rep(NA_real_, length(models))
     return(tibble::tibble(df = empty, df_diff = empty, Chi2 = empty, p = empty))
   }
-  likelihood_tests(comparison$fits)
+  fits <- comparison$fits
+  nested <- c(TRUE, purrr::map_lgl(seq_along(fits)[-1], \(i) meta_nested(fits[[i - 1]]$X, fits[[i]]$X)))
+  likelihood_tests(fits, nested = nested)
 }
 
 #' Fit statistics of meta-analyses for tables that compare them

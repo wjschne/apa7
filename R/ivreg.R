@@ -82,7 +82,7 @@ apa_parameters.ivreg <- function(
 
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
-    dplyr::mutate(Parameter = format_model_terms(fit))
+    dplyr::mutate(Parameter = format_model_terms(fit, Parameter))
 
   format_apa_parameters(
     d_b,
@@ -491,8 +491,9 @@ coef_wald_tests <- function(models, vcov = NULL, vcov_args = NULL) {
     }
     m0 <- models[[i - 1]]
     m1 <- models[[i]]
-    b0 <- names(stats::coef(m0))
-    b1 <- names(stats::coef(m1))
+    # (Redundant predictors have no coefficients)
+    b0 <- names(which(!is.na(stats::coef(m0))))
+    b1 <- names(which(!is.na(stats::coef(m1))))
     added <- added_coefficients(b1, b0)
     if (length(added) == 0) {
       return(empty)

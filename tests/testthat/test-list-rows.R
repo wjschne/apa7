@@ -286,14 +286,14 @@ test_that("nested GLMs with an estimated dispersion are tested as in anova()", {
     expect_equal(as.numeric(tbl$`*F*`[2:3]), round(expected$F[2:3], 2))
     expect_equal(no_padding(tbl$`*p*`[2:3]), no_padding(apa_p(expected$`Pr(>F)`[2:3])))
   }
-  # Models that are not nested are still an error
-  expect_error(
-    suppressMessages(apa_performance_comparison(
-      glm(b ~ z, quasibinomial, d),
-      glm(b ~ x, quasibinomial, d)
-    )),
-    "nested"
-  )
+  # Models that are not nested are shown without a test
+  tbl <- suppressMessages(apa_performance_comparison(
+    glm(b ~ z, quasibinomial, d),
+    glm(b ~ x, quasibinomial, d),
+    metrics = c("F", "p")
+  ))
+  expect_true(all(is.na(tbl$`*F*`) | trimws(tbl$`*F*`) == ""))
+  expect_match(apa_note(tbl), "Model 2 has no test", fixed = TRUE)
 })
 
 test_that("binomial models of counts have the AIC and tests of stats", {

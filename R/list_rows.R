@@ -209,15 +209,159 @@ run_test <- function(code, otherwise = NULL, what = "A test of the change in fit
 #' @keywords internal
 #' @noRd
 warn_failed_test <- function(e, what = "A test of the change in fit") {
-  problem <- conditionMessage(e)
-  # (Some packages stop for models that are not nested)
-  if (grepl("nested", paste(problem, if (!is.null(e$parent)) conditionMessage(e$parent)))) {
+  if (is_nesting_error(e)) {
     return(invisible())
   }
+  problem <- conditionMessage(e)
   cli::cli_warn(
     c("{what} is left out, because it gave an error.", x = "{problem}"),
     class = "apa7_test_failed",
     call = NULL
+  )
+}
+
+#' Is this the error of a package for models that are not nested?
+#' @keywords internal
+#' @noRd
+is_nesting_error <- function(e) {
+  grepl("nested", paste(conditionMessage(e), if (!is.null(e$parent)) conditionMessage(e$parent)))
+}
+
+#' Test models that may not all be nested
+#'
+#' performance's tests stop for lists in which any model is not nested in the
+#' next. Then each stretch of nested models is tested on its own, and the first
+#' model of each stretch has no test.
+#' @param models list of models
+#' @param test function of a list of models that returns a data frame with a
+#'   row for each, and gives an error if they are not nested
+#' @param statistic column of the test statistic (`"F"` or `"Chi2"`)
+#' @returns what `test` returns, or a tibble of its columns of numbers
+#' @keywords internal
+#' @noRd
+test_nested_stretches <- function(models, test, statistic) {
+  attempt <- function(which) {
+    tryCatch(test(models[which]), error = function(e) {
+      if (!is_nesting_error(e)) {
+        rlang::cnd_signal(e)
+      }
+      NULL
+    })
+  }
+  all <- attempt(seq_along(models))
+  if (!is.null(all)) {
+    return(all)
+  }
+  empty <- tibble::tibble(df = NA_real_, df_diff = NA_real_, "{statistic}" := NA_real_, p = NA_real_)
+  rows <- rep(list(empty), length(models))
+  start <- 1
+  for (i in seq_along(models)[-1]) {
+    stretch <- attempt(start:i)
+    if (is.null(stretch)) {
+      # (A smaller model after a larger one starts a stretch with it)
+      stretch <- if (start < i - 1) attempt((i - 1):i)
+      start <- if (is.null(stretch)) i else i - 1
+    }
+    if (!is.null(stretch)) {
+      numbers <- tibble::as_tibble(stretch)
+      numbers <- numbers[intersect(c("df", "df_diff", "F", "Chi2", "p"), colnames(numbers))]
+      # The tests of a stretch are of one kind (e.g., F tests that divide by
+      # the mean square of its largest model)
+      rows[(start + 1):i] <- lapply(seq_len(i - start) + 1, \(k) numbers[k, ])
+    }
+  }
+  dplyr::bind_rows(rows)
+}
+
+#' Can each model be tested against the one before it with their likelihoods?
+#'
+#' One of the two must have all the fixed effects of the other: the same
+#' coefficients, or predictors that can produce those of the other (e.g., `x`
+#' and `poly(x, 2)`). A model with more fixed effects cannot have fewer
+#' parameters of random effects, or lack a grouping variable. For models whose
+#' packages do not check this: mixed, `gls`, and `coxme` models.
+#' @returns logical vector, `TRUE` for the first model and for pairs whose
+#'   coefficients cannot be read
+#' @keywords internal
+#' @noRd
+nested_with_previous <- function(models) {
+  models <- unname(models)
+  fixed <- lapply(models, \(m) {
+    if (inherits(m, "coxme")) {
+      return(sort_interactions(names(m$coefficients)))
+    }
+    d <- tryCatch(insight::get_parameters(m, effects = "fixed"), error = function(e) NULL)
+    if (!is.null(d)) paste(d[["Component"]], sort_interactions(d$Parameter))
+  })
+  c(TRUE, purrr::map_lgl(seq_along(models)[-1], \(i) {
+    a <- fixed[[i - 1]]
+    b <- fixed[[i]]
+    if (is.null(a) || is.null(b)) {
+      return(TRUE)
+    }
+    grows <- all(a %in% b)
+    shrinks <- all(b %in% a)
+    if (!grows && !shrinks) {
+      spans <- design_spans(models[[i - 1]], models[[i]])
+      if (is.null(spans)) {
+        return(FALSE)
+      }
+      grows <- spans$second
+      shrinks <- spans$first
+    }
+    random <- compare_random_effects(models[[i - 1]], models[[i]], length(a), length(b))
+    (grows && random$grows) || (shrinks && random$shrinks)
+  }))
+}
+
+#' Do the predictors of one model produce those of the other?
+#' @returns list with `first` (the first model's produce the second's) and
+#'   `second`, or `NULL` if that cannot be found
+#' @keywords internal
+#' @noRd
+design_spans <- function(a, b) {
+  design <- function(m) {
+    tryCatch(as.matrix(stats::model.matrix(m)), error = function(e) {
+      tryCatch(
+        stats::model.matrix(
+          stats::delete.response(stats::terms(insight::find_formula(m)$conditional)),
+          insight::get_data(m, verbose = FALSE)
+        ),
+        error = function(e) NULL
+      )
+    })
+  }
+  xa <- design(a)
+  xb <- design(b)
+  if (is.null(xa) || is.null(xb) || nrow(xa) != nrow(xb)) {
+    return(NULL)
+  }
+  # Columns of a common size, so that the tolerance suits them all
+  scaled <- \(x) sweep(x, 2, pmax(sqrt(colSums(x^2)), .Machine$double.eps), "/")
+  rank <- \(x) qr(scaled(x), tol = 1e-7)$rank
+  both <- rank(cbind(xa, xb))
+  list(first = both == rank(xa), second = both == rank(xb))
+}
+
+#' Could the random effects of one model be part of those of the other?
+#' @param n_a,n_b numbers of fixed effects
+#' @returns list with `grows` and `shrinks` (both `TRUE` for models without
+#'   random effects)
+#' @keywords internal
+#' @noRd
+compare_random_effects <- function(a, b, n_a, n_b) {
+  either <- list(grows = TRUE, shrinks = TRUE)
+  if (!is_mixed_model(a) || !is_mixed_model(b)) {
+    return(either)
+  }
+  count <- \(m, n) attr(stats::logLik(m), "df") - n
+  more <- tryCatch(count(b, n_b) - count(a, n_a), error = function(e) 0)
+  groups <- \(m) tryCatch(insight::find_random(m, split_nested = TRUE, flatten = TRUE), error = function(e) NULL)
+  ga <- groups(a)
+  gb <- groups(b)
+  list(
+    grows = more >= 0 && all(ga %in% gb),
+    shrinks = more <= 0 && all(gb %in% ga)
   )
 }
 
@@ -289,14 +433,16 @@ likelihood_ratio_tests <- function(models) {
   } else if (is_reml_list(models)) {
     mixed_lr_tests(models)
   } else if (is_glm_test_list(models)) {
-    glm_change_tests(models)
+    test_nested_stretches(models, glm_change_tests, "Chi2")
   } else {
-    tibble::as_tibble(suppressMessages(muffle_backtick_warning(
-      do.call(
-        performance::test_likelihoodratio,
-        c(unname(models), lrt_estimator(models))
-      )
-    )))
+    test_nested_stretches(models, \(m) {
+      tibble::as_tibble(suppressMessages(muffle_backtick_warning(
+        do.call(
+          performance::test_likelihoodratio,
+          c(unname(m), lrt_estimator(models))
+        )
+      )))
+    }, "Chi2")
   }
   chi2_change(t, df = abs(t$df_diff))
 }
@@ -307,14 +453,16 @@ likelihood_ratio_tests <- function(models) {
 #' @keywords internal
 #' @noRd
 mean_square_tests <- function(models) {
-  t <- if (is_glm_test_list(models)) {
-    glm_change_tests(models)
+  run <- if (is_glm_test_list(models)) {
+    glm_change_tests
   } else {
-    tibble::as_tibble(suppressMessages(muffle_backtick_warning(
-      do.call(performance::test_wald, unname(models))
-    )))
+    \(m) tibble::as_tibble(suppressMessages(muffle_backtick_warning(do.call(performance::test_wald, unname(m)))))
   }
-  t$df <- wald_error_df(t$df)
+  t <- test_nested_stretches(models, \(m) {
+    t <- run(m)
+    t$df <- wald_error_df(t$df)
+    t
+  }, "F")
   t$df_diff <- abs(t$df_diff)
   f_change(t)
 }
