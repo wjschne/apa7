@@ -65,16 +65,16 @@ order](#load-order)). This table is by role.
 |---|---|---|
 | Foundations | `formatting.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers |
 | Notes and text | `notes.R`, `citations.R`, `text.R` | `apa_note()` and the `*_note_sentences()` writers, `cite()` and citation resolution, `apa_text()` |
-| Output and layout | `tables.R` (`apa_flextable()`, `apa_style()`), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
-| Model tables (shared) | `tables.R`, `list_rows.R`, `model_kinds.R`, `comparison_tables.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
+| Output and layout | `flextable.R` (`apa_flextable()`, `apa_style()`), `add_columns.R` (break, list, and star columns), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
+| Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `nesting.R`, `model_kinds.R`, `comparison_tables.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
 | Model tables (per class) | `bayesian.R`, `betareg.R`, `clmm.R`, `coxme.R`, `estimatr.R`, `fixest.R`, `gam.R`, `gee.R`, `gls.R`, `ivreg.R`, `lavaan.R`, `logistf.R`, `mediation.R`, `meta.R`, `mice.R`, `mice_mixed.R`, `mlm.R`, `multinom.R`, `plm.R`, `pscl.R`, `quantreg.R`, `rlmer.R`, `rms.R`, `robust.R`, `survey.R`, `survival.R`, `tobit.R`, `weightit.R` | `apa_parameters()`/`apa_performance()` methods for one package's models, with their note sentences and test helpers |
 | ANOVA and estimated effects | `anova.R`, `manova.R`, `modelbased.R`, `emmeans.R`, `marginaleffects.R`, `johnson_neyman.R` | `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()` |
 | Tests of data | `htest.R`, `htest_object.R`, `htest_stack.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
-| Other tables | `descriptives.R`, `cor_correlation.R` (`apa_cor()` itself is in `tables.R`), `loadings.R`, `n_factors.R`, `reliability.R`, `clusters.R`, `meta_subgroups.R`, `publication_bias.R`, `collinearity.R`, `balance.R`, `agreement.R` | One table function each (see [Other table functions](#other-table-functions)) |
+| Other tables | `descriptives.R`, `cor.R` (`apa_cor()`), `cor_correlation.R` (output of the correlation package), `loadings.R`, `n_factors.R`, `reliability.R`, `clusters.R`, `meta_subgroups.R`, `publication_bias.R`, `collinearity.R`, `balance.R`, `agreement.R` | One table function each (see [Other table functions](#other-table-functions)) |
 
-`R/tables.R` (about 5,400 lines) and `R/formatting.R` (about 3,500) are the
-large files; `htest.R`, `modelbased.R`, `list_rows.R`, `anova.R`, and
-`notes.R` are 1,400–2,100 each. See [Structural debt](#structural-debt).
+`R/formatting.R` (about 3,600 lines) is the largest file; `htest.R`,
+`modelbased.R`, `list_rows.R`, `anova.R`, and `notes.R` are 1,400–2,100 each.
+See [Structural debt](#structural-debt).
 
 ## Two class systems
 
@@ -96,7 +96,7 @@ large files; `htest.R`, `modelbased.R`, `list_rows.R`, `anova.R`, and
 
 ### `apa_parameters()`
 
-The generic (`tables.R`) does two things before `UseMethod()`: it turns a
+The generic (`parameters.R`) does two things before `UseMethod()`: it turns a
 clustered `vcov` formula into a matrix with `cluster_vcov()` (`vcov.R`;
 parameters ignores the formula, see [Dependencies](#dependencies-on-other-packages)),
 and it checks `equivalence` bounds against the model
@@ -124,7 +124,7 @@ A method then follows the same steps; `apa_parameters.svyglm()`
    (`model_n_sentence()`), `vcov` (`describe_vcov()`), `df_method`,
    `equivalence`, and so on.
 
-`format_apa_parameters()` (`tables.R`) is where every coefficient table is
+`format_apa_parameters()` (`parameters.R`) is where every coefficient table is
 finished:
 
 1. Use `the$column_formats` if none were given; make `Parameter` the first
@@ -142,13 +142,14 @@ finished:
    `"apa7_text"`, and return `as_apa7_tbl()`.
 
 Methods for the common classes (`lm`, `glm`, `polr`, `clm`, `merMod`,
-`glmmTMB`, `lme`) and for lists are in `tables.R`; every other class has a
+`glmmTMB`, `lme`) and for lists are in `parameters.R`, `ordinal.R`,
+`mixed_models.R`, and `parameters_list.R`; every other class has a
 file of its own (see the layer table). 21 methods are aliases
 (`apa_parameters.bam <- apa_parameters.gam`).
 
 ### `apa_performance()`
 
-Most methods call `performance_table()` (`tables.R`):
+Most methods call `performance_table()` (`performance.R`):
 `performance::model_performance(metrics = "all")`, then `correct_criteria()`
 (an insight workaround), then `format_performance()`, which picks the
 metrics, uses a pseudo-*R*^2^ under its own name (`use_pseudo_r2()`), and
@@ -158,7 +159,8 @@ one-row tibble themselves (`svy_performance()`, `mice_performance()`,
 
 ### Lists of models
 
-`apa_parameters(list(m1, m2))` (`apa_parameters.list()`, `tables.R`):
+`apa_parameters(list(m1, m2))` (`apa_parameters.list()`,
+`parameters_list.R`):
 
 1. Stop for lists that cannot be compared (`stop_multivariate_list()`,
    `stop_rqs_list()`, ...); set `the$in_model_list` (read by `meta.R`).
@@ -212,7 +214,7 @@ one (`added_coefficients()`).
 nor the null model gives the test. A missing package must be checked before
 the tests (e.g., in `list_row_defaults()`), not inside.
 
-`apa_performance_comparison()` (`tables.R`) compares models on their own.
+`apa_performance_comparison()` (`performance_comparison.R`) compares models on their own.
 The list's entry in `model_kinds` gives its default metrics and test
 (`comparison_defaults()`) and names the function that computes its table, in
 `comparison_tables.R`, each with its own `*_performance()` and
@@ -232,7 +234,7 @@ A new class with lists of models touches, besides its own file:
 | `list_rows.R`: `change_test_kinds` | Only for a new kind of test: its statistic (*F* or *&chi;*^2^), its wording in the note, and the function that computes it |
 | `list_rows.R` or the class's own file | The test of the first model, if the model stores one or its coefficients give it (`null_test` in its `model_kinds` entry), or how to fit its null model (`null_model`), if `refit_null_model()` cannot |
 | `comparison_tables.R` | A function for the class's table in `apa_performance_comparison()`, named in its `model_kinds` entry, if performance does not compute its statistics or tests |
-| `tables.R`: roxygen | `@param fit` list, the TAB-7 table in `apa_parameters()`'s Details, the comparison Details |
+| `parameters.R`, `performance_comparison.R`: roxygen | `@param fit` list, the TAB-7 table in `apa_parameters()`'s Details, the comparison Details |
 | `text.R` | `has_fit_text` and comparison text, if `apa_text()` should describe the fit |
 | `notes.R`: `parameters_note_record()` | Only for a new note field: the record keeps a fixed set of fields |
 | `formatting.R`: the column-format list | New statistics (TAB-5) |
@@ -274,7 +276,7 @@ record of its own `table` kind. *(skimmed)*
 | Function | File | Takes | Leans on |
 |---|---|---|---|
 | `apa_descriptives()` | `descriptives.R` | data, variables | stats |
-| `apa_cor()` | `tables.R` (correlation output read in `cor_correlation.R`) | data or `easycorrelation` | psych, correlation |
+| `apa_cor()` | `cor.R` (correlation output read in `cor_correlation.R`) | data or `easycorrelation` | psych, correlation |
 | `apa_htest()` | `htest.R`, `htest_object.R`, `htest_stack.R` (mixed kinds, TAB-8), `bayes_factor.R` | data + formulas, `htest` objects or lists, BayesFactor results | stats, effectsize |
 | `apa_chisq()`, `apa_pairwise()` | `chisq.R`, `pairwise.R` | data | stats, effectsize |
 | `apa_loadings()`, `apa_factor_cor()` | `loadings.R` | psych, parameters, or lavaan factor models | psych, parameters |
@@ -409,13 +411,13 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   (`apa7_tbl.R`) render through `apa_flextable()` or as a plain tibble,
   by `options(apa7.print = "auto"/"flextable"/"tibble")`. Automatic
   rendering adds no note.
-- **`apa_flextable()`** (`tables.R`; its help lists 11 steps): break columns
+- **`apa_flextable()`** (`flextable.R`; its help lists 11 steps): break columns
   between spanners, `apa_format_columns()` (unless `"no_format_columns"`),
   row titles (`as_grouped_data`), header splitting, alignment,
   `apa_style()`, widths (`pretty_widths()`), decimal alignment, rules above
   rows named in `"rule_above"`, and the note last so it does not widen the
   columns.
-- **`apa_style()`** (`tables.R`; 9 steps in its help): fonts from `the`,
+- **`apa_style()`** (`flextable.R`; 9 steps in its help): fonts from `the`,
   the three APA rules, padding from line spacing (more for Typst), helper
   columns (names ending in `apa7breakcolumn`, `apa7starcolumn`,
   `apa7listcolumn`, TAB-2), markdown conversion, class `apaflextable`.
@@ -508,12 +510,10 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    `null_lrt()`, and `null_has_no_predictors()` have their own checks of
    classes. (`test_family()` holds the groups of models that can be
    compared with each other.)
-2. **`tables.R` (4,900 lines) and `formatting.R` (3,500) are catch-alls.**
-   `tables.R` holds the generics, the common model methods, lists,
-   comparisons, `apa_cor()`, `apa_flextable()`, and `apa_style()`.
-   `formatting.R` holds settings, S7 classes, alignment, *p*-values, name
-   formatting, width measurement, and about 950 lines of column formats.
-   Splitting needs a `Collate` field (see [Load order](#load-order)).
+2. **`formatting.R` (3,600 lines) is a catch-all.** It holds settings, S7
+   classes, alignment, *p*-values, name formatting, width measurement, and
+   about 950 lines of column formats. Code that runs while the package loads
+   must stay together or load first (see [Load order](#load-order)).
 3. **Note records have no schema.** Two constructors and nearly 20 inline
    lists; `parameters_note_record()` keeps a fixed set of fields, so a new
    field is silently dropped until it is added there.

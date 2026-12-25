@@ -1,0 +1,934 @@
+# Flextables in APA style ----
+
+#' Convert data to flextable consistent with APA style
+#'
+#' The `apa_flextable` function formats a data frame and converts it to a
+#' flextable in APA style. See Details for the steps it takes.
+#'
+#' @details
+#' With a few minor details omitted, `apa_flextable` does roughly this:
+#'
+#' 1. Adds a break column between adjacent column spanners, if
+#'    `add_breaks_between_spanners = TRUE` and `separate_headers = TRUE`. A
+#'    break column is a narrow blank column without borders, so the rules
+#'    under adjacent spanners do not touch.
+#' 2. If `auto_format_columns = TRUE`, turns columns of whole numbers (e.g.,
+#'    degrees of freedom) into integers so that they have no decimals. Then
+#'    formats the columns with [apa_format_columns()]. Columns named in
+#'    `no_format_columns`, or in a `"no_format_columns"` attribute of the data
+#'    (set by functions such as [apa_loadings()]), are left as they are.
+#' 3. Makes the flextable. With `row_title_column`, it first restructures the
+#'    data with [flextable::as_grouped_data()], and each row title gets a rule
+#'    above it (`row_title_border`).
+#' 4. Separates the headers into spanners and deckered heads, if
+#'    `separate_headers = TRUE`.
+#' 5. Left-aligns the first column and centers the columns of numbers.
+#' 6. Applies [apa_style()] to style the table and convert markdown, if
+#'    `apa_style = TRUE`.
+#' 7. Aligns the row titles (`row_title_align`) and indents the rows under
+#'    them (`left_column_padding`).
+#' 8. Sets the column widths with [pretty_widths()], if `pretty_widths = TRUE`.
+#' 9. Lines up numbers padded by [align_chr()] on their decimal points.
+#' 10. Draws a rule above the rows named in a `"rule_above"` attribute of the
+#'    data (set by functions such as [apa_loadings()] and [apa_chisq()]).
+#' 11. Adds the note, if `note` is given. It is added last so that a long note
+#'    does not widen the columns.
+#'
+#' For a step-by-step version of this process, see the article
+#' [Building Tables by Hand](https://wjschne.github.io/apa7/articles/summarize.html).
+#'
+#' @param data data.frame or tibble
+#' @param row_title_column column whose values become heading rows that group
+#'   the rows below them (unquoted or quoted name, or a tidyselect helper). The
+#'   column itself is not displayed. Rows should already be sorted by it.
+#' @param row_title_align alignment of the heading rows: `"left"` (default),
+#'   `"center"`, or `"right"`
+#' @param row_title_prefix text placed before each heading (e.g., `"Group"`
+#'   gives "Group A")
+#' @param row_title_sep text between `row_title_prefix` and the heading
+#'   (default: a space)
+#' @param row_title_border border drawn around each group of rows: a list of
+#'   `color`, `style`, and `width` (in points), as in [officer::fp_border()]
+#' @param left_column_padding left padding of the first column's body rows, in points, which indents them under left-aligned heading rows (only used with `row_title_column` and `row_title_align = "left"`)
+#' @param col_keys columns to display, in order (default: all columns of
+#'   `data`), passed to [flextable::flextable()]
+#' @param cwidth,cheight initial cell width and height in inches, passed to
+#'   [flextable::flextable()]. With `pretty_widths = TRUE` (default), the
+#'   widths are then fitted to the contents and `table_width`.
+#' @param apa_style if `TRUE` (default), [apa_style()] is applied (fonts,
+#'   borders, spacing, and markdown)
+#' @param separate_headers if `TRUE` (default), column names with an
+#'   underscore become two header rows: the part before it is a column
+#'   spanner over the columns that share it (e.g., `Model 1_B` and
+#'   `Model 1_SE` share a "Model 1" spanner)
+#' @param auto_format_columns if `TRUE` (default), columns whose names have a
+#'   format in `column_formats` (e.g., `p`, `SE`, or `R2`) are formatted and
+#'   given APA headers with [apa_format_columns()]
+#' @param column_formats a [column_formats()] object. If `NULL` (default), the
+#'   column formats set with [apa7_defaults()].
+#' @param pretty_widths if `TRUE` (default), column widths are fitted to the
+#'   contents and to `table_width` with [pretty_widths()]
+#' @param no_format_columns Column name or tidyselect function. selected columns are not formatted. Columns named in a `"no_format_columns"` attribute of `data` (set by functions such as [apa_loadings()]) are not formatted either. Likewise, a rule is drawn above the first body row whose first-column text matches a `"rule_above"` attribute of `data`.
+#' @param add_breaks_between_spanners if `TRUE` (default), a narrow empty
+#'   column separates adjacent column spanners (see `separate_headers`), so
+#'   that their rules do not touch
+#' @param note table note placed below the table, after "*Note*.". The note is single-spaced. If `TRUE`, the note is written by [apa_note()] from what a table function such as [apa_anova()], [apa_parameters()], or [apa_loadings()] recorded. A character string is used as the note (markdown is allowed), and `NULL` or `FALSE` (default) adds no note. Use this for documents that are not made with apaquarto. With apaquarto, use the `apa-note` chunk option instead (e.g., `#| apa-note: !expr apa7::apa_note(tbl)`), so that the note is placed and styled by apaquarto and is not added twice.
+#' @inheritParams apa_style
+#' @param no_markdown_columns_header column headers that are not treated as
+#'   markdown. If `NULL` (default), every header is treated as markdown. (In
+#'   [apa_style()], the default is `no_markdown_columns`. Here it differs
+#'   because numeric columns are added to `no_markdown_columns`, and their
+#'   headers still need markdown.)
+#' @param ... passed to [apa_style()]. Every argument of [apa_style()] is also
+#'   an argument of `apa_flextable()`, so this is rarely needed.
+#'
+#' @references
+#' American Psychological Association. (2020). *Publication manual of the
+#' American Psychological Association* (7th ed.). \doi{10.1037/0000165-000}
+#' @return flextable::flextable
+#' @export
+#'
+#' @examples
+#' # Means and SDs, with a heading row for each transmission type
+#' d <- mtcars
+#' d$am <- factor(d$am, levels = 0:1, labels = c("Automatic", "Manual"))
+#' d[, c("am", "mpg", "hp", "wt")] |>
+#'   tidyr::pivot_longer(-am, names_to = "Variable") |>
+#'   dplyr::summarise(Mean = mean(value), SD = sd(value), .by = c(am, Variable)) |>
+#'   dplyr::arrange(am) |>
+#'   apa_flextable(row_title_column = am, row_title_align = "center")
+#'
+#' # Widths for a landscape page, one column of a two-column page, and 10 cm
+#' \donttest{
+#' fit <- lm(mpg ~ wt + hp, data = mtcars)
+#' apa_flextable(apa_parameters(fit), table_width = "landscape")
+#' apa_flextable(apa_parameters(fit), table_width = "column")
+#' apa_flextable(apa_parameters(fit), table_width = c(cm = 10))
+#' }
+apa_flextable <- function(
+  data,
+  row_title_column = NULL,
+  row_title_align = "left",
+  row_title_prefix = "",
+  row_title_sep = " ",
+  row_title_border = list(
+    color = "gray20",
+    style = "solid",
+    width = 1
+  ),
+  left_column_padding = 20,
+  col_keys = colnames(data),
+  cwidth = .75,
+  cheight = .25,
+  header_align_vertical = c("top", "middle", "bottom"),
+  separate_headers = TRUE,
+  apa_style = TRUE,
+  font_family = NULL,
+  font_size = NULL,
+  text_color = "black",
+  border_color = "black",
+  border_width = 0.5,
+  line_spacing = NULL,
+  horizontal_padding = 3,
+  table_align = "left",
+  layout = "autofit",
+  table_width = NULL,
+  markdown = TRUE,
+  markdown_header = markdown,
+  markdown_body = markdown,
+  no_markdown_columns = NULL,
+  no_markdown_columns_header = NULL,
+  no_format_columns = NULL,
+  auto_format_columns = TRUE,
+  column_formats = NULL,
+  pretty_widths = TRUE,
+  add_breaks_between_spanners = TRUE,
+  note = NULL,
+  ...
+) {
+  # Correlation tables from apa_cor() are laid out by cor_layout()
+  cor_layout_record <- attr(data, "apa7_cor_layout", exact = TRUE)
+  # Read before the data are changed: dplyr::mutate() drops the attributes
+  # of data frames that are not tibbles (e.g., lists of models from
+  # apa_parameters(), of class grouped_data)
+  note_source <- data
+  rule_above <- attr(data, "rule_above", exact = TRUE)
+  table_width <- resolve_table_width(table_width)
+  if (is.null(line_spacing)) {
+    line_spacing <- the$line_spacing
+  }
+  if (is.null(font_size)) {
+    font_size <- the$font_size
+  }
+  # Prevent check warning
+  column_n <- row_title <- value <- name <- newname <-
+    cnames <- cnames_no_sep <- spanner_deckered <-
+      deckered <- spanner <- name1 <- name <- value <-
+        break_column <- NULL
+
+  rtc <- rlang::enquo(row_title_column)
+
+  rtc_val <- tryCatch(
+    names(suppressWarnings(tidyselect::eval_select(rtc, data))),
+    error = function(e) NULL
+  )
+
+  row_title_column <- dplyr::select(data, dplyr::all_of(rtc_val)) |>
+    colnames()
+
+  if (is.null(rtc_val)) {
+    row_title_column <- dplyr::select(
+      data,
+      {{ row_title_column }}
+    ) |>
+      colnames()
+  } else {}
+
+  header_align_vertical <- match.arg(header_align_vertical)
+
+  no_markdown_columns_header <- dplyr::select(
+    data,
+    {{ no_markdown_columns_header }}
+  ) |>
+    colnames()
+
+  no_format_columns <- dplyr::select(data, {{ no_format_columns }}) |>
+    colnames()
+
+  # Tables such as apa_loadings() mark columns that must not be reformatted
+  no_format_columns <- union(
+    no_format_columns,
+    intersect(attr(data, "no_format_columns", exact = TRUE), colnames(data))
+  )
+
+  # Get default column formats
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
+  }
+
+  if (row_title_prefix == "") {
+    row_title_sep <- ""
+  }
+
+  # Use tidyselect to find column names
+  numeric_columns <- dplyr::select(data, dplyr::where(is.numeric)) |> colnames()
+
+  # if (!is.null(no_markdown_columns)) {
+  no_markdown_columns <- dplyr::select(data, {{ no_markdown_columns }}) |>
+    colnames()
+  # } else {
+  # no_markdown_columns <- character(0)
+  # }
+  no_markdown_columns <- unique(c(no_markdown_columns, numeric_columns))
+
+  if (!is.null(no_markdown_columns_header)) {
+    no_markdown_columns_header <- dplyr::select(
+      data,
+      {{ no_markdown_columns_header }}
+    ) |>
+      colnames()
+  }
+
+  # Insert breaks between column spanners
+  if (add_breaks_between_spanners && separate_headers) {
+    cf_names <- column_formats@get_column_names
+    cf_names_no_sep <- stringr::str_replace_all(cf_names, "_", "apa7separator")
+    names(cf_names_no_sep) <- cf_names
+
+    brk_col <- tibble::tibble(
+      cnames = colnames(data),
+      cnames_no_sep = stringr::str_replace_all(cnames, cf_names_no_sep)
+    ) |>
+      # Split on last underscore
+      dplyr::mutate(
+        spanner_deckered = purrr::map(
+          cnames_no_sep,
+          \(x) stringr::str_split_fixed(x, "_(?=[^_]*$)", 2)
+        )
+      ) |>
+      dplyr::mutate(
+        spanner = purrr::map_chr(spanner_deckered, 1),
+        deckered = purrr::map_chr(spanner_deckered, 2)
+      ) |>
+      dplyr::mutate(
+        break_column = deckered != "" &
+          dplyr::lag(deckered) != "" &
+          spanner != dplyr::lag(spanner)
+      ) |>
+      dplyr::filter(break_column) |>
+      dplyr::pull(cnames)
+
+    if (length(brk_col) > 0) {
+      data <- add_break_columns(data, dplyr::all_of(brk_col), .before = TRUE)
+    }
+  }
+
+  # Convert data that are like integers into integers
+  data <- dplyr::mutate(
+    data,
+    dplyr::across(
+      dplyr::where(\(x) rlang::is_integerish(x) & !is.factor(x)),
+      as.integer
+    )
+  )
+
+  if (auto_format_columns) {
+    cn_before <- colnames(data)
+    formatted <- format_columns(
+      data,
+      column_formats = column_formats,
+      no_format_columns = no_format_columns
+    )
+    data <- formatted$data
+    kv <- tibble::tibble(
+      name = names(formatted$names),
+      newname = unname(formatted$names)
+    )
+
+    # Columns that formatting combined or dropped (e.g., CI_low and CI_high)
+    dropped <- setdiff(cn_before, names(formatted$names))
+    col_keys <- tibble::tibble(name = setdiff(col_keys, dropped)) |>
+      dplyr::left_join(kv, by = dplyr::join_by(name)) |>
+      dplyr::mutate(newname = ifelse(is.na(newname), name, newname)) |>
+      dplyr::pull(newname)
+  }
+
+  is_docx <- knitr::pandoc_to("docx")
+
+  if (is_docx) {
+    d <- data # nocov
+  } else {
+    d <- dplyr::select(data, -dplyr::starts_with("apa7breakcolumn"))
+  }
+
+  if (length(row_title_column) == 0) {
+    ft <- flextable::flextable(
+      d,
+      col_keys = col_keys,
+      cwidth = cwidth,
+      cheight = cheight,
+      theme_fun = flextable::theme_apa
+    )
+  } else {
+    d <- flextable::as_grouped_data(d, groups = row_title_column)
+
+    d$row_title <- d[, row_title_column]
+    d <- tidyr::fill(d, !!row_title_column)
+
+    d <- d |>
+      dplyr::mutate(column_n = dplyr::n(), .by = !!row_title_column) |>
+      dplyr::filter(column_n > 2 | is.na(row_title)) |>
+      dplyr::select(-column_n)
+
+    ft <- flextable::flextable(
+      d,
+      col_keys = col_keys[!(col_keys %in% row_title_column)],
+      cwidth = cwidth,
+      cheight = cheight,
+      theme_fun = flextable::theme_apa
+    ) |>
+      flextable::mk_par(
+        i = ~ !is.na(row_title),
+        value = flextable::as_paragraph(
+          row_title_prefix,
+          row_title_sep,
+          row_title
+        )
+      ) |>
+      flextable::merge_h(i = ~ !is.na(row_title))
+
+    if (!anyNA(row_title_border)) {
+      ft <- ft |>
+        flextable::surround(
+          i = ~ !is.na(row_title),
+          border.top = row_title_border
+        )
+    }
+  }
+
+  if (separate_headers) {
+    ft <- flextable::separate_header(ft, split = "[_]")
+  }
+  if (!is_docx) {
+    ft <- flextable::empty_blanks(ft)
+  }
+
+  ft <- flextable::align(ft, j = 1)
+  center_me <- lapply(d, is_numeric_like) |> names()
+  center_me <- center_me[center_me %in% ft$col_keys]
+  if (length(center_me) > 0) {
+    ft <- flextable::align(ft, j = center_me, align = "center")
+  }
+  cnames <- colnames(data)
+  if (length(cnames) > 2) {
+    if (cnames[1] == "Model" && cnames[2] == "Variable") {
+      # Model is not a column when it is the row_title_column
+      ft <- flextable::align(
+        ft,
+        j = intersect(c("Model", "Variable"), ft$col_keys),
+        part = "all"
+      )
+    }
+  }
+
+
+  if (apa_style) {
+    ft <- apa_style(
+      ft,
+      font_family = font_family,
+      font_size = font_size,
+      text_color = text_color,
+      border_color = border_color,
+      border_width = border_width,
+      line_spacing = line_spacing,
+      horizontal_padding = horizontal_padding,
+      table_align = table_align,
+      layout = layout,
+      table_width = table_width,
+      markdown = markdown,
+      markdown_header = markdown_header,
+      markdown_body = markdown_body,
+      no_markdown_columns = no_markdown_columns,
+      no_markdown_columns_header = no_markdown_columns_header,
+      separate_headers = separate_headers,
+      header_align_vertical = header_align_vertical,
+      ...
+    )
+  }
+
+  if ("row_title" %in% colnames(d)) {
+    ft <- flextable::align(
+      ft,
+      i = ~ !is.na(row_title),
+      align = row_title_align,
+      part = "body"
+    )
+    if (row_title_align == "left") {
+      ft <- flextable::padding(
+        ft,
+        j = 1,
+        i = ~ is.na(row_title),
+        padding.left = left_column_padding
+      )
+    }
+  } else {
+    ft <- flextable::align(ft, j = 1, part = "body")
+  }
+  if (pretty_widths) {
+    ft <- pretty_widths(ft, table_width = table_width)
+  }
+
+  if (is.null(font_family)) {
+    font_family <- the$font_family
+  }
+  ft <- align_padded_columns(
+    ft,
+    d,
+    font_family = font_family,
+    font_size = font_size,
+    horizontal_padding = horizontal_padding
+  )
+
+  # Tables such as apa_loadings() name rows that need a rule above them
+  ft <- add_rule_above(
+    ft,
+    rule_above,
+    border_color = border_color,
+    border_width = border_width
+  )
+
+  # Correlation tables from apa_cor() have a layout of their own
+  if (!is.null(cor_layout_record)) {
+    ft <- cor_layout(
+      ft,
+      cor_layout_record,
+      table_width = table_width,
+      font_size = if (is.null(font_size)) the$font_size else font_size
+    )
+  }
+
+  # Added last so that the note does not affect column widths
+  text <- note_text(note_source, note)
+  ft <- add_note_footer(
+    ft,
+    text,
+    font_family = font_family,
+    font_size = font_size,
+    text_color = text_color,
+    horizontal_padding = horizontal_padding
+  )
+  # References cited in the note go in the document's reference list
+  ft <- add_note_citations(ft, text)
+
+  class(ft) <- unique(c("apaflextable", class(ft)))
+
+  ft
+}
+
+# APA style for flextables ----
+
+#' Style `flextable::flextable` object according to APA style
+#'
+#' `apa_style()` applies the fonts, rules, spacing, and alignment of an APA-style
+#' table to a flextable and converts markdown in its cells. [apa_flextable()]
+#' calls it, so it is needed only for a flextable made some other way.
+#'
+#' @details
+#' With a few minor details omitted, `apa_style()` does roughly this:
+#'
+#' 1. Separates the headers into column spanners and deckered heads at
+#'    underscores, if `separate_headers = TRUE` and the header has one row.
+#' 2. Sets the font, font size, and text color of every cell.
+#' 3. Draws the three horizontal rules of an APA table: above the header, below
+#'    the header, and below the body.
+#' 4. Top-aligns the body cells, centers the header text, and aligns the
+#'    header cells vertically with `header_align_vertical`.
+#' 5. Adds space above and below each cell's text, (`line_spacing` - 1) times
+#'    2/3 of the font size, so that rows have the spacing of `line_spacing`
+#'    while text that wraps within a cell stays single-spaced. In Typst output,
+#'    the space is a little larger, because Typst measures lines differently
+#'    than Word does. The left and right padding is `horizontal_padding`.
+#' 6. Styles apa7's helper columns. Break columns (from [add_break_columns()])
+#'    are left empty. Star columns (from [add_star_column()] and
+#'    [separate_star_column()]) and list columns (from [add_list_column()]) have
+#'    no header and no padding on the side next to the column they belong to,
+#'    so that the two read as one column.
+#' 7. Sets the table's layout, alignment on the page, and width (`layout`,
+#'    `table_align`, and `table_width`). In Word, the table is kept on the same
+#'    page as the text that follows it.
+#' 8. Converts markdown in the header and the body with
+#'    [ftExtra::colformat_md()], except in the columns named in
+#'    `no_markdown_columns_header` and `no_markdown_columns` and in cells that
+#'    are already formatted.
+#' 9. If the first column is named `Variable` or `Predictor`, left-aligns it.
+#'
+#' @param x a [flextable::flextable()]
+#' @param font_family font family (e.g., `"Times New Roman"` or `"Arial"`). If
+#'   `NULL` (default), the font set with `apa7_defaults(font_family = )`
+#'   (Times New Roman unless changed).
+#' @param font_size font size, in points. If `NULL` (default), the size set
+#'   with `apa7_defaults(font_size = )` (12 unless changed).
+#' @param text_color color of the text: an R color name (e.g., `"black"`, the
+#'   default) or a hex code (e.g., `"#333333"`)
+#' @param border_color color of the rules, in the same forms as `text_color`
+#' @param border_width width of the rules, in points (default: 0.5)
+#' @param line_spacing spacing between lines of the header and body (e.g., 2
+#'   for double spacing or 1 for single spacing). If `NULL` (default), the
+#'   spacing set with `apa7_defaults(line_spacing = )` (2 unless changed). Table
+#'   notes are single-spaced.
+#' @param horizontal_padding space to the left and right of each cell's
+#'   contents, in points (default: 3)
+#' @param markdown if `TRUE` (default), text in the header and body is
+#'   converted from markdown (e.g., `*p*` becomes an italic *p*)
+#' @param markdown_header,markdown_body whether the header or the body is
+#'   converted from markdown (both default to `markdown`)
+#' @param table_align alignment of the table on the page: `"left"` (default),
+#'   `"center"`, or `"right"`
+#' @param header_align_vertical vertical alignment of header text when header
+#'   cells differ in height: `"top"` (default), `"middle"`, or `"bottom"`
+#' @param layout `"autofit"` (default) lets the column widths adjust to the
+#'   contents in Word; `"fixed"` keeps the widths as set (see
+#'   [flextable::set_table_properties()])
+#' @param table_width width of the table, in the same forms in every apa7
+#'   function: a proportion from 0 to 1 of the default width (the full width
+#'   of a portrait page unless changed with `apa7_defaults(table_width = )`),
+#'   `"page"` (or `"portrait"`) for the full width of a portrait page,
+#'   `"landscape"` for a landscape page, `"column"` for one column of a
+#'   two-column page, or a named number: a proportion of one of these widths
+#'   (e.g., `c(landscape = .8)`) or a width in `inches`, `cm`, or `mm` (e.g.,
+#'   `c(inches = 5)`). With 0, the columns are only as wide as their contents
+#'   need. If `NULL` (default), the width set by the code chunk's
+#'   `apa7-width` option in Quarto (e.g., `#| apa7-width: landscape`, or
+#'   `#| apa7-width: {landscape: .8}` for a named number) or `apa7.width`
+#'   option in R Markdown, or `"page"` for a chunk with apaquarto's
+#'   `apa-twocolumn: true`; otherwise, the `table_width` set with
+#'   [apa7_defaults()] (1 unless changed). The widths of the pages and the column are set with
+#'   the `page_width`, `landscape_width`, and `column_width` arguments of
+#'   [apa7_defaults()]. A number greater than 1 is read as inches, with a
+#'   warning to write it as `c(inches = )`.
+#' @param no_markdown_columns body columns whose text is shown as it is, not
+#'   converted from markdown (unquoted or quoted names, or tidyselect helpers)
+#' @param no_markdown_columns_header column headers that are not converted
+#'   from markdown. By default, the same columns as `no_markdown_columns`.
+#' @param separate_headers if `TRUE` (default) and the table has one header
+#'   row, column names with an underscore are split into a column spanner and
+#'   a header (e.g., `Model 1_B` becomes "B" under a "Model 1" spanner)
+#' @name apa_style
+#' @references
+#' American Psychological Association. (2020). *Publication manual of the
+#' American Psychological Association* (7th ed.). \doi{10.1037/0000165-000}
+#' @return flextable::flextable
+#' @export
+#'
+#' @examples
+#' d <- data.frame(x = 1:3, y = 4:6)
+#' flextable::flextable(d) |>
+#'   apa_style()
+apa_style <- function(
+  x,
+  font_family = NULL,
+  font_size = NULL,
+  text_color = "black",
+  border_color = "black",
+  border_width = 0.5,
+  line_spacing = NULL,
+  horizontal_padding = 3,
+  table_align = "left",
+  header_align_vertical = c("top", "middle", "bottom"),
+  layout = "autofit",
+  table_width = NULL,
+  markdown = TRUE,
+  markdown_header = markdown,
+  markdown_body = markdown,
+  no_markdown_columns = NULL,
+  no_markdown_columns_header = no_markdown_columns,
+  separate_headers = TRUE
+) {
+  table_width <- resolve_table_width(table_width)
+  if (is.null(line_spacing)) {
+    line_spacing <- the$line_spacing
+  }
+  if (is.null(font_size)) {
+    font_size <- the$font_size
+  }
+  header_align_vertical <- match.arg(header_align_vertical)
+
+  if (is.null(font_family)) {
+    font_family <- the$font_family
+  }
+
+  myborder <- list(
+    color = border_color,
+    width = border_width,
+    style = "solid"
+  )
+
+  pd <- (line_spacing - 1) * font_size * 2 / 3
+
+  # Typst sizes a line from cap height to baseline (about 0.66em) instead of
+  # ascender to descender (about 1.15em in Word), so add the difference.
+  if (isTRUE(knitr::pandoc_to("typst"))) {
+    pd <- pd + font_size * 0.245
+  }
+
+  break_keys <- x$col_keys[grepl("^apa7breakcolumn", x$col_keys)]
+  break_labels <- rep(" ", length(break_keys))
+  names(break_labels) <- break_keys
+
+  star_keys <- x$col_keys[grepl("apa7starcolumn$", x$col_keys)]
+  star_match <- x$col_keys %in% star_keys
+  r_match <- c(star_match[-1], star_match[1])
+  r_keys <- x$col_keys[r_match]
+
+  listcolumn_keys <- x$col_keys[grepl("apa7listcolumn$", x$col_keys)]
+  listcolumn_match <- x$col_keys %in% listcolumn_keys
+  l_match <- rev(c(rev(listcolumn_match)[-1], rev(listcolumn_match)[1]))
+  l_keys <- x$col_keys[l_match]
+  listcolumn_labels <- l_keys |> `names<-`(listcolumn_keys)
+
+  if (flextable::nrow_part(x, "header") == 1 && separate_headers) {
+    x <- flextable::separate_header(x, split = "[_]")
+  }
+
+  x <- x |>
+    flextable::font(part = "all", fontname = font_family) |>
+    flextable::color(color = text_color, part = "all") |>
+    flextable::border(
+      border.top = myborder,
+      border.bottom = myborder,
+      part = "header"
+    ) |>
+    flextable::hline_bottom(part = "body", border = myborder) |>
+    flextable::hline_bottom(part = "header", border = myborder) |>
+    flextable::fontsize(part = "all", size = font_size) |>
+    flextable::valign(part = "all", valign = "top") |>
+    flextable::align(part = "header", align = "center") |>
+    flextable::line_spacing(space = 1, part = "all") |>
+    flextable::padding(
+      padding.top = pd,
+      padding.bottom = pd,
+      padding.left = horizontal_padding,
+      padding.right = horizontal_padding,
+      part = "all"
+    ) |>
+    flextable::padding(
+      padding.top = 2,
+      padding.bottom = 0,
+      padding.left = horizontal_padding,
+      padding.right = horizontal_padding,
+      part = "footer"
+    ) |>
+    flextable::padding(j = star_keys, padding.left = 0, part = "body") |>
+    flextable::padding(j = r_keys, padding.right = 0, part = "body") |>
+    flextable::padding(j = r_keys, padding.right = 0, part = "header") |>
+    flextable::padding(j = listcolumn_keys, padding.right = 0, part = "body") |>
+    flextable::padding(
+      j = listcolumn_keys,
+      padding.right = 0,
+      part = "header"
+    ) |>
+    flextable::padding(j = l_keys, padding.left = 0, part = "body") |>
+    flextable::padding(j = l_keys, padding.left = 0, part = "header") |>
+    flextable::align(j = star_keys, align = "left") |>
+    flextable::align(j = listcolumn_keys, align = "right") |>
+    flextable::align(
+      j = r_keys,
+      align = "right",
+      part = "body"
+    ) |>
+    flextable::align(
+      j = r_keys,
+      align = "right",
+      part = "header"
+    ) |>
+    flextable::align(
+      j = l_keys,
+      align = "left",
+      part = "header"
+    ) |>
+    flextable::align(
+      j = l_keys,
+      align = "left",
+      part = "body"
+    )
+
+  if (length(break_labels) > 0) {
+    x <- flextable::void(x, j = break_keys, part = "body") |>
+      flextable::labelizor(
+        part = "header",
+        labels = break_labels
+      )
+  }
+
+  if (length(listcolumn_keys) > 0) {
+    x <- flextable::void(
+      x,
+      j = listcolumn_keys,
+      part = "header"
+    )
+  }
+
+  if (length(star_keys) > 0) {
+    x <- flextable::void(
+      x,
+      j = star_keys,
+      part = "header"
+    )
+  }
+
+  x <- flextable::set_table_properties(
+    x,
+    layout = layout,
+    align = table_align,
+    width = table_width$proportion,
+    opts_word = list(keep_with_next = TRUE)
+  )
+
+  if (markdown_header) {
+    # Make sure content is not already formatted
+    dt <- x$header$content$data
+    hh <- character(0)
+    md_keys <- x$col_keys[
+      !(x$col_keys %in%
+        unique(c(listcolumn_keys, break_keys, no_markdown_columns_header)))
+    ]
+    for (ch in md_keys) {
+      if (!(inherits(dt$header$content$data[[1, ch]], "chunk"))) {
+        hh <- c(hh, ch)
+      }
+    }
+    if (length(hh) > 0) {
+      x <- ftExtra::colformat_md(
+        x,
+        j = dplyr::all_of(!!hh),
+        part = "header"
+      )
+    }
+  }
+  if (markdown_body) {
+    dt <- x$body$content$data
+    hh <- character(0)
+    md_keys <- x$col_keys[
+      !(x$col_keys %in%
+        unique(c(listcolumn_keys, break_keys, no_markdown_columns)))
+    ]
+    for (ch in md_keys) {
+      if (!(inherits(dt$body$content$data[[1, ch]], "chunk"))) {
+        hh <- c(hh, ch)
+      }
+    }
+    if (length(hh) > 0) {
+      x <- ftExtra::colformat_md(
+        x,
+        j = dplyr::all_of(!!hh),
+        part = "body"
+      )
+    }
+  }
+  x <- flextable::valign(x, valign = header_align_vertical, part = "header")
+  if (x$col_keys[1] == "Variable" || x$col_keys[1] == "Predictor") {
+    x <- flextable::align(x, j = 1, align = "left", part = "body")
+  }
+  # Printed by knit_print.apaflextable()
+  class(x) <- unique(c("apaflextable", class(x)))
+  x
+}
+
+# Column widths ----
+
+#' Fit column widths to the contents and the table width
+#'
+#' `pretty_widths()` sets each column's width to fit its contents and then
+#' scales the widths so that the table has the width given by `table_width`.
+#'
+#' @details
+#' The widths are first measured with [flextable::dim_pretty()], and no column
+#' is narrower than `min_width`. If the table width is 0, these widths are kept.
+#' Otherwise, they are scaled up or down in proportion so that they add up to
+#' the table width, with two exceptions:
+#'
+#' * Break columns (from [add_break_columns()]) are kept at `min_width`.
+#' * List columns (from [add_list_column()]) keep their measured width, and the
+#'   column to the right of each one (the text of the list) gets the extra width
+#'   instead.
+#'
+#' The table's layout is then set to `"fixed"`, so that Word keeps the widths.
+#'
+#' If `table_width` is `NULL` (default), the width is taken from the code
+#' chunk's options or from [apa7_defaults()] (see the `table_width` argument).
+#' With the defaults, the table is as wide as the text on a portrait page.
+#'
+#' @param x flextable
+#' @inheritParams apa_flextable
+#' @param min_width minimum width of columns
+#' @param unit unit of the column widths: `in`, `cm`, or `mm`. A
+#'   `table_width` greater than 1 (without a name) is read in this unit.
+#' @return flextable::flextable
+#' @export
+#' @examples
+#' ft <- flextable::flextable(head(mtcars[, 1:4]))
+#' # Widths fitted to the contents
+#' pretty_widths(ft)
+#' # Widths stretched to a total of 4 inches
+#' pretty_widths(ft, table_width = c(inches = 4))
+pretty_widths <- function(
+  x,
+  min_width = 0.05,
+  unit = c("in", "cm", "mm"),
+  table_width = NULL
+) {
+  unit <- match.arg(unit, choices = c("in", "cm", "mm"))
+  width <- resolve_table_width(table_width, unit = unit)
+  # The total width in the requested unit (0 keeps the widths of the contents)
+  table_width <- width$inches * c(`in` = 1, cm = 2.54, mm = 25.4)[[unit]]
+  pwidth <- flextable::dim_pretty(x, unit = unit)$widths
+  pwidth[pwidth < min_width] <- min_width
+  if (table_width > 0) {
+    # Are there breaks and lists?
+    break_keys <- grepl("^apa7breakcolumn", x$col_keys)
+    listcolumn_keys <- x$col_keys[grepl("apa7listcolumn$", x$col_keys)]
+    if (length(listcolumn_keys) > 0) {
+      listcolumn_match <- match(listcolumn_keys, x$col_keys)
+      l_match <- listcolumn_match + 1
+      l_keys <- x$col_keys[l_match]
+      listcolumn_width_before <- pwidth[listcolumn_match]
+    }
+
+    nbreaks <- sum(break_keys)
+    pwidth[!break_keys] <- pwidth[!break_keys] /
+      sum(pwidth[!break_keys]) *
+      (table_width - nbreaks * min_width)
+    pwidth[break_keys] <- min_width
+
+    if (length(listcolumn_keys) > 0) {
+      # Give extra width to column right of list columns
+      listcolumn_width_after <- pwidth[listcolumn_match]
+      pwidth[listcolumn_match] <- listcolumn_width_before
+      pwidth[l_match] <- pwidth[l_match] +
+        listcolumn_width_after -
+        listcolumn_width_before
+    }
+  }
+  x_props <- x$properties
+  x_props$layout <- "fixed"
+  x_props$width <- width$proportion
+  rlang::inject(flextable::set_table_properties(x, !!!x_props)) |>
+    flextable::width(
+      width = pwidth,
+      unit = unit
+    )
+}
+
+# Aligning padded columns ----
+
+#' Align padded columns on one side
+#'
+#' Columns padded by [align_chr()] line up only if every cell's text starts at
+#' the same position. In a centered cell, that requires the text on both sides
+#' of the alignment character to have equal widths, which is hard to achieve
+#' with superscripts and other glyphs of irregular width. Instead, body cells
+#' of padded columns are left-aligned, so only the left side's padding matters.
+#' A uniform left padding centers the widest cell under the header. An
+#' inaccurate width estimate shifts all rows equally, so it does not misalign
+#' them. A nearly equal right padding keeps the block centered where columns
+#' are sized to their contents (HTML).
+#' @param ft flextable
+#' @param d data used to make `ft`
+#' @keywords internal
+#' @noRd
+align_padded_columns <- function(
+  ft,
+  d,
+  font_family,
+  font_size,
+  horizontal_padding
+) {
+  # Spaces that align_chr and num_pad use for padding
+  pad_re <- "[\u2002-\u200a]|&numsp;"
+
+  keys <- intersect(ft$col_keys[-1], colnames(d))
+
+  # Leave value columns paired with star or list columns as apa_style sets them
+  star_keys <- ft$col_keys[grepl("apa7starcolumn$", ft$col_keys)]
+  list_keys <- ft$col_keys[grepl("apa7listcolumn$", ft$col_keys)]
+  paired <- c(
+    ft$col_keys[match(star_keys, ft$col_keys) - 1],
+    ft$col_keys[match(list_keys, ft$col_keys) + 1]
+  )
+  keys <- keys[!grepl("apa7(starcolumn|listcolumn)$|^apa7breakcolumn", keys)]
+  keys <- setdiff(keys, paired)
+
+  # Skip row-title rows, which span the table
+  rows <- seq_len(nrow(d))
+  if ("row_title" %in% colnames(d)) {
+    rows <- which(is.na(d$row_title))
+  }
+  if (length(rows) == 0) {
+    return(ft)
+  }
+
+  for (k in keys) {
+    v <- as.character(d[[k]])[rows]
+    if (!any(grepl(pad_re, v))) {
+      next
+    }
+    block_width <- max(md_text_width(v, font_family)) * font_size
+    col_width <- ft$body$colwidths[[match(k, ft$col_keys)]] * 72
+    padding_left <- max(horizontal_padding, (col_width - block_width) / 2)
+    # Browsers size HTML table columns to their cells, so a right padding is
+    # needed to balance the left one. It is smaller by the horizontal padding,
+    # so that an underestimated text width does not make cells wrap where
+    # the column width is fixed (e.g., Word).
+    padding_right <- max(horizontal_padding, padding_left - horizontal_padding)
+    ft <- ft |>
+      flextable::align(i = rows, j = k, align = "left", part = "body") |>
+      flextable::padding(
+        i = rows,
+        j = k,
+        padding.left = padding_left,
+        padding.right = padding_right,
+        part = "body"
+      )
+  }
+  ft
+}

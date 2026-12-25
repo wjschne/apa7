@@ -105,7 +105,7 @@ test_that("performance still tests REML models without refitting them", {
 test_that("parameters still takes p of GLMs with t statistics from the normal distribution", {
   skip_on_cran()
   # Checked with parameters 0.32.0. Workaround: glm_parameters_table()
-  # (R/tables.R) takes p from ci_method = "residual".
+  # (R/parameters.R) takes p from ci_method = "residual".
   fit <- glm(mpg ~ wt, Gamma, data = mtcars[1:10, ])
   p <- parameters::model_parameters(fit)$p
   expect_equal(p, unname(2 * pnorm(-abs(summary(fit)$coefficients[, 3]))))
@@ -229,7 +229,7 @@ test_that("performance's scoring rules of hurdle models still give a warning (ap
   skip_if_not_installed("pscl")
   # Checked with performance 0.20.0. model_performance(metrics = "all") takes
   # the logarithm of negative values in performance_score(). Workaround:
-  # metrics_to_compute() (R/tables.R) names the metrics for hurdle models.
+  # metrics_to_compute() (R/performance.R) names the metrics for hurdle models.
   data("bioChemists", package = "pscl", envir = environment())
   fit <- pscl::hurdle(art ~ fem + ment, data = bioChemists)
   expect_warning(performance::model_performance(fit, metrics = "all"), "NaNs produced")
