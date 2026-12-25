@@ -6,8 +6,8 @@
 # Each function takes the list of models and `opts`, a list of what
 # apa_performance_comparison() was asked for: `metrics`; `column_formats`;
 # `test`, a name of `change_test_kinds`, or `NULL` if the changes in fit are
-# not tested; `compare`, `FALSE` if the models have different outcomes or
-# samples, so that they have no tests or changes in fit; `vcov` (`NULL` if the tests
+# not tested; `compare`, `FALSE` if the models have different outcomes,
+# samples, or cases, so that they have no tests or changes in fit; `vcov` (`NULL` if the tests
 # do not use it) and `vcov_args`; `se`; and `call`, the environment that errors
 # and warnings name. Each returns a list of `data`, with one row per model,
 # and, where they differ from what was asked for, `column_formats` and

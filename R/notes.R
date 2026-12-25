@@ -1077,7 +1077,8 @@ changes_left_out_sentence <- function(record) {
           record$changes_left_out,
           kinds = "are of different kinds",
           outcomes = "have different outcomes",
-          samples = "are of different samples"
+          samples = "are of different samples",
+          cases = "were fit to different cases"
         ),
         "."
       )

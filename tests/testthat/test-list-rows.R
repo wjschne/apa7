@@ -551,7 +551,7 @@ test_that("models of different outcomes or samples are recognized", {
   expect_equal(why(m1, lm(mpg ~ wt, data = manual)), "samples")
   # Nested models that lost cases to missing values are not samples
   m$hp[1:3] <- NA
-  expect_null(why(m1, lm(mpg ~ wt + hp, data = m)))
+  expect_equal(why(m1, lm(mpg ~ wt + hp, data = m)), "cases")
   # The same cases in another order
   expect_null(why(m1, lm(mpg ~ wt + qsec, data = m[nrow(m):1, ])))
   skip_if_not_installed("survival")
@@ -636,6 +636,48 @@ test_that("lists of models of different outcomes or samples have fit, but no cha
     "Changes in fit",
     fixed = TRUE
   )
+})
+
+test_that("nested models that lost cases to missing values are not compared, with a warning", {
+  skip_on_cran()
+  m <- mtcars
+  m$hp[1:4] <- NA
+  sleep <- lme4::sleepstudy
+  sleep$x <- rep(c(NA, 1:9), 18)
+  lists <- list(
+    list(lm(mpg ~ wt, data = m), lm(mpg ~ wt + hp, data = m)),
+    list(glm(am ~ wt, binomial, data = m), glm(am ~ wt + hp, binomial, data = m)),
+    list(
+      lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleep),
+      lme4::lmer(Reaction ~ Days + I(x^2) + (1 | Subject), data = sleep)
+    )
+  )
+  sentence <- "Changes in fit are not shown, because the models were fit to different cases."
+  for (models in lists) {
+    # (Once, although the list uses apa_performance_comparison())
+    warned <- 0
+    tbl <- withCallingHandlers(
+      apa_parameters(models),
+      apa7_different_cases = \(w) {
+        warned <<- warned + 1
+        rlang::cnd_muffle(w)
+      }
+    )
+    expect_equal(warned, 1)
+    expect_false(any(grepl("Delta|chi|^[*]F", strip(tbl$Variable))))
+    expect_match(apa_note(tbl), sentence, fixed = TRUE)
+    # Both numbers of cases are given
+    expect_match(gsub("\u00a0", " ", apa_note(tbl)), "(Model 1|for Model 1).*(Model 2|for Model 2)")
+    expect_warning(comparison <- apa_performance_comparison(models), "drop_na")
+    expect_match(apa_note(comparison), sentence, fixed = TRUE)
+    # Nothing was left out, so nothing to warn about
+    expect_no_warning(apa_performance_comparison(models, metrics = "AIC"))
+    expect_no_warning(apa_parameters(models, performance_parameters = NA))
+  }
+  # Fit to the same cases, as the warning says
+  same <- tidyr::drop_na(m)
+  expect_no_warning(tbl <- apa_parameters(list(lm(mpg ~ wt, data = same), lm(mpg ~ wt + hp, data = same))))
+  expect_true(any(grepl("Delta", tbl$Variable)))
 })
 
 test_that("robust GLMs have no fit statistics in lists with other models", {

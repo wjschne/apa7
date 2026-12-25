@@ -1465,7 +1465,8 @@ are_comparable <- function(models) {
 }
 
 #' Why the models of a list cannot be tested against each other
-#' @returns `"kinds"`, `"outcomes"`, `"samples"`, or `NULL` if they can be
+#' @returns `"kinds"`, `"outcomes"`, `"samples"`, `"cases"`, or `NULL` if they
+#'   can be
 #' @keywords internal
 #' @noRd
 why_not_comparable <- function(models) {
@@ -1486,10 +1487,10 @@ test_kinds <- function(models) {
 #'
 #' Models with the same outcome have different samples (e.g., one model for
 #' men and one for women) if none has all the cases of another, or if they
-#' have the same predictors. Models that differ in both predictors and cases
-#' may be nested models that lost cases to missing values, which are not
-#' samples, so they are left to the tests.
-#' @returns `"outcomes"`, `"samples"`, or `NULL`
+#' have the same predictors. Models with other predictors, of which one has all
+#' the cases of the other, have different cases, usually because of missing
+#' values. Their fit cannot be compared until they are fit to the same cases.
+#' @returns `"outcomes"`, `"samples"`, `"cases"`, or `NULL`
 #' @keywords internal
 #' @noRd
 different_data <- function(models) {
@@ -1525,7 +1526,26 @@ different_data <- function(models) {
   counts <- lapply(values, table)
   contains <- function(x, y) all(names(y) %in% names(x)) && all(x[names(y)] >= y)
   nested <- utils::combn(counts, 2, \(x) contains(x[[1]], x[[2]]) || contains(x[[2]], x[[1]]))
-  if (all(nested)) NULL else "samples"
+  if (all(nested)) "cases" else "samples"
+}
+
+#' Warn that nested models of different cases are not compared
+#' @param reason from `why_not_comparable()`
+#' @keywords internal
+#' @noRd
+warn_different_cases <- function(reason, call = rlang::caller_env()) {
+  if (!identical(reason, "cases")) {
+    return(invisible(NULL))
+  }
+  cli::cli_warn(
+    c(
+      "Changes in fit are not shown, because the models were fit to different cases.",
+      i = "Cases with missing values of a model's variables are left out of that model.",
+      i = "To compare the models, fit them to the cases that have no missing values of any model's variables (e.g., with {.fn tidyr::drop_na})."
+    ),
+    class = "apa7_different_cases",
+    call = call
+  )
 }
 
 #' The formula of a model, or `NULL` if it has none with an outcome

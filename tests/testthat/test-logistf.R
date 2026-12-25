@@ -257,7 +257,12 @@ test_that("models that cannot be compared are not tested, and the note says so",
   }
   why <- "only if they are nested with the previous model"
   expect_match(untested(m1, logistf::logistf(case ~ dia + vic + vicl, data = sex2)), why)
-  expect_match(untested(m1, logistf::logistf(case ~ age + oc + dia, data = sex2[-1, ])), why)
+  expect_warning(
+    tbl <- apa_performance_comparison(m1, logistf::logistf(case ~ age + oc + dia, data = sex2[-1, ])),
+    "different cases"
+  )
+  expect_false(chi2_header %in% colnames(tbl))
+  expect_match(note_of(tbl), "the models were fit to different cases")
   weak <- logistf::logistf(
     case ~ age + oc + dia,
     data = sex2, modcontrol = logistf::logistf.mod.control(tau = .1)
