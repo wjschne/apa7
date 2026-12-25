@@ -214,9 +214,12 @@ A new class with lists of models touches, besides its own file:
 | `text.R` | `has_fit_text` and comparison text, if `apa_text()` should describe the fit |
 | `notes.R`: `parameters_note_record()` | Only for a new note field: the record keeps a fixed set of fields |
 | `formatting.R`: the column-format list | New statistics (TAB-5) |
+| `tests/testthat/helper-models.R` | A `model_example()`: a smaller and a larger model. The shared checks (TEST-8) and `dev/snapshots.R` then cover the class |
 
 `R/mice.R` and `R/survey.R` are recent complete examples; each class name
-appears 30–40 times outside its own file. The New-function checklist in
+appears 30–40 times outside its own file. Add the example early:
+`model_problems(model_examples$<name>)` (after `devtools::load_all()`) lists
+what is still missing. The New-function checklist in
 CONVENTIONS lists the same places as a checklist.
 
 A class that inherits a method that does not fit it, and that apa7 will not
@@ -481,14 +484,15 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    (`change_test_kinds`), but the roxygen table must agree with
    `model_kinds` by hand, and `test_family()`, `tests_use_vcov()`,
    `null_lrt()`, and `null_has_no_predictors()` have their own checks of
-   classes.
-2. **`tables.R` (5,400 lines) and `formatting.R` (3,500) are catch-alls.**
+   classes. (`test_family()` holds the groups of models that can be
+   compared with each other.)
+2. **`tables.R` (4,900 lines) and `formatting.R` (3,500) are catch-alls.**
    `tables.R` holds the generics, the common model methods, lists,
    comparisons, `apa_cor()`, `apa_flextable()`, and `apa_style()`.
    `formatting.R` holds settings, S7 classes, alignment, *p*-values, name
    formatting, width measurement, and about 950 lines of column formats.
    Splitting needs a `Collate` field (see [Load order](#load-order)).
-3. **Note records have no schema.** Two constructors and about 20 inline
+3. **Note records have no schema.** Two constructors and nearly 20 inline
    lists; `parameters_note_record()` keeps a fixed set of fields, so a new
    field is silently dropped until it is added there.
 4. **Global state for labels and list membership** (`the$call_labels`,
@@ -496,7 +500,9 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 5. **Accuracy is pushed into formatters by rewriting their formals**
    (`column_formats@accuracy`'s setter).
 6. **Errors in nested-model tests become blank cells** (`tryCatch()` in
-   `pairwise_tests()` and `null_test()`), which hides real failures.
+   `pairwise_tests()` and `null_test()`), which hides real failures. The
+   shared checks (TEST-8) catch this for the pair of models of each class,
+   but not for users' models.
 7. **Kinds of mixed models.** `list_rows.R` ("Kinds of mixed models")
    has three helpers for three questions: `is_mixed_model()` (lme4,
    glmmTMB, and nlme models), `has_random_effects()` (any mixed model,
@@ -511,11 +517,18 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 
 ## Testing
 
-`tests/testthat/` has about 78 `test-*.R` files, one or more per table
+`tests/testthat/` has about 80 `test-*.R` files, one or more per table
 function or model family (TEST-1), plus `tests.R`, an older file of
 formatting tests that testthat also runs. `test-conventions.R` checks the
 rules marked *Checked* in CONVENTIONS by introspecting the namespace and
 the help pages; `test-easystats-workarounds.R` holds the canaries (TEST-7).
+`test-model-classes.R` runs the same checks on every class of model
+(TEST-8): the examples are in `helper-models.R`, and `model_problems()`
+(`helper-model-checks.R`) makes each table of an example (coefficients, fit,
+lists in rows and columns, comparisons) and returns what is wrong with its
+cells, headers, note, tests, labels, `apa_text()`, and rendering. It checks
+that tables are complete and consistent, not that their numbers are right,
+which the class's own test file does.
 There are no snapshot tests in the suite: values and note phrases are
 compared directly, so a refactor can change a header, a column order, or a
 sentence without failing a test. For that, `dev/snapshots.R` (outside the
@@ -526,7 +539,9 @@ model class alone, in lists in rows and columns, and in
 `apa_performance_comparison()` (also with `metrics = "all"`, `vcov`, and
 `se`); of lists of models of different classes; and of a few other table
 functions. Each pair of models runs in its own R process, several at a time
-(about 2 minutes for all). A new model class gets a `pair()` there. A case
+(about 2 minutes for all). The pairs of models are those of
+`tests/testthat/helper-models.R`, so a new model class gets a
+`model_example()` there. A case
 whose package is missing is recorded as skipped. Usage is at the top of the
 script; the rule is in TEST-4.
 Suggested packages are skipped when missing (TEST-2), slow tests are

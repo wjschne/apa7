@@ -1348,6 +1348,11 @@ model_n_sentence <- function(fit, formatter = the$variable_name_formatter) {
       if (inherits(fit, "rma.mv")) " effect sizes." else " studies."
     ))
   }
+  # Pooled models: that of the analyses, if they have the same cases
+  if (inherits(fit, "mira")) {
+    n <- unique(purrr::map(fit$analyses, model_n_sentence, formatter = formatter))
+    return(if (length(n) == 1) n[[1]])
+  }
   # nobs() of survival models is the number of events
   if (inherits(fit, c("coxph", "survreg", "coxme")) && !inherits(fit, "svycoxph")) {
     return(survival_n_sentence(fit))

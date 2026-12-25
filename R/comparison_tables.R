@@ -135,7 +135,10 @@ mice_comparison_table <- function(models, opts) {
     out$column_formats <- mice_mixed_r2_formats(out$column_formats)
     return(out)
   }
-  if ("R2" %in% colnames(cp)) {
+  # (mice pools no fit statistics for glm analyses)
+  if (!mice_lm_analyses(models)) {
+    cp <- dplyr::select(cp, -dplyr::any_of(c("R2", "R2_adjusted")))
+  } else {
     cp$deltaR2 <- change_from_previous(cp$R2)
   }
   list(
@@ -232,7 +235,7 @@ usual_comparison_table <- function(..., .models, .opts) {
   # (RMSE, Sigma) do not apply, as in apa_performance(); asking for them
   # gives NaN warnings when survey is loaded, because survey's deviance()
   # method for coxph is negative
-  performance_metrics <- if (all_of_class("coxph")) c("AIC", "AICc", "BIC", "R2") else "all"
+  performance_metrics <- if (all_of_class("coxph")) c("AIC", "AICc", "BIC", "R2") else metrics_to_compute(models)
   # Counted by models, not by the length of the first argument, which is 1
   # for models that are S4 objects (e.g., lme4's)
   if (length(models) < 2) {

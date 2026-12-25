@@ -37,7 +37,7 @@ For a new table function (or a new method of an existing one):
 - [ ] Lists of models: an entry in `model_kinds` (`R/model_kinds.R`), model 1's test, and the table in the Details of `apa_parameters()` ([TAB-7](#tables)); the other places a model class touches are in ARCHITECTURE.md's [table](ARCHITECTURE.md#adding-a-model-class)
 - [ ] A new file is in ARCHITECTURE.md's [layer table](ARCHITECTURE.md#layers-of-the-package)
 - [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
-- [ ] Tests, including note text and missing-package skips ([TEST](#tests))
+- [ ] Tests, including note text and missing-package skips ([TEST](#tests)); for a model class, a `model_example()` for the shared checks (TEST-8)
 - [ ] NEWS entry under the right heading ([NEWS](#news-and-versions))
 
 ---
@@ -385,7 +385,8 @@ A new model class gets an entry in `model_kinds`, before any class it
 inherits from (a list is of the first kind that fits every model), with
 its `null_test` if the model stores one, a check that `refit_null_model()`
 can refit it (or its own `null_model`), a row in the table in the Details of `apa_parameters()`, and a
-test of its default rows. *Checked* (a test covers the default rows of each
+test of its default rows. It also gets an example for the shared checks
+(TEST-8). *Checked* (a test covers the default rows of each
 kind of model).
 
 **TAB-8: Tables of different kinds of results share columns, one row per
@@ -662,6 +663,17 @@ released upstream cannot make apa7 fail there. When it fails, the bug has
 been fixed: remove the workaround and the test. The workarounds are listed
 in `dev/priorities.md`. *Why:* workarounds outlive the bugs they were
 written for when nothing says the bug is gone.
+
+**TEST-8: Every class of model goes through the same checks**
+(`test-model-classes.R`). A class that `apa_parameters()` takes has a
+`model_example()` in `helper-models.R`, or is listed in `without_example`
+with the reason. `model_problems()` checks each table of the example against
+the rules that hold for all of them (RET-1 to RET-3, TAB-1, TAB-7, FMT-2,
+FMT-9, NOTE-1, NOTE-3, and NOTE-6 to NOTE-8). A new rule about model tables
+is added there, not to the tests of one class. An expected exception goes in
+`known_problems`, as narrowly as possible; the test fails when it is no
+longer needed. *Why:* a check written for one class leaves the same mistake
+in the others. *Checked.*
 
 ## Code
 

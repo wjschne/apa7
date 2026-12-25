@@ -175,6 +175,12 @@
 
 * Notes of lists of models define only the fit statistics that the table shows, not others in `performance_parameters` that the models do not have.
 
+* Notes of `apa_performance_comparison()` tables of pooled models (`mice`) give *N*.
+
+* Lists of pooled `glm()` models in columns (`performance_layout = "columns"`) no longer have empty *R*^2^ and &Delta;*R*^2^ columns, because mice pools no fit statistics for them.
+
+* Tables of hurdle models (`pscl::hurdle()`) no longer give the warning "NaNs produced".
+
 * `apa_parameters()` makes tables of ordinal models without predictors (e.g., `ordinal::clm(y ~ 1)`), alone or as the first model in a list. Before, they gave an error.
 
 * `apa_htest()` runs robust tests of trimmed means from the WRS2 package (Mair & Wilcox, 2020): `test = "yuen"` for Yuen's *t* test of two groups (`y ~ group`) or of two paired variables (`Pair(y1, y2) ~ 1`), `test = "t1way"` for a robust one-way analysis of variance, and `test = "rmanova"` for a robust repeated-measures analysis of variance (`y ~ condition | id`, as for Friedman tests). The new `trim` argument (default .2) sets the trimming of the tests and of the trimmed means the table shows (*M*~t~). The effect size is the explanatory measure *&xi;* (Wilcox & Tian, 2011), with a bootstrap confidence interval except for paired variables, or, for two groups, `effect_size = "akp"`: the robust standardized difference *d*~R~ of Algina et al. (2005). Yuen's *t* has the sign of the difference in trimmed means, which WRS2 does not print. These tests stack with the other kinds (e.g., `list(t1way = y ~ group, oneway = y ~ group)`). WRS2 joins Suggests.

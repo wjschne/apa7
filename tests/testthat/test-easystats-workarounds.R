@@ -223,3 +223,14 @@ test_that("parameters' equivalence test still has the wrong p-value (equivalence
   expect_lt(equivalence_p(s[[1]], s[[2]], c(0, 3), 198), .001)
   expect_gt(p, .9)
 })
+
+test_that("performance's scoring rules of hurdle models still give a warning (apa7 does not ask for them)", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  # Checked with performance 0.20.0. model_performance(metrics = "all") takes
+  # the logarithm of negative values in performance_score(). Workaround:
+  # metrics_to_compute() (R/tables.R) names the metrics for hurdle models.
+  data("bioChemists", package = "pscl", envir = environment())
+  fit <- pscl::hurdle(art ~ fem + ment, data = bioChemists)
+  expect_warning(performance::model_performance(fit, metrics = "all"), "NaNs produced")
+})

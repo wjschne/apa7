@@ -199,3 +199,19 @@ test_that("notes do not say that mice imputed the data of as.mira() objects", {
   expect_no_match(note, "imputed with mice")
   expect_match(plain_note(note), "Estimates were pooled across 5 imputed data sets", fixed = TRUE)
 })
+
+test_that("comparisons of pooled models give N, and lists of glm analyses have no R2 columns", {
+  skip_on_cran()
+  skip_if_not_installed("mice")
+  imp <- mice::mice(mice::nhanes, m = 3, printFlag = FALSE, seed = 1)
+  comparison <- apa_performance_comparison(with(imp, lm(chl ~ age)), with(imp, lm(chl ~ age + bmi)))
+  expect_match(gsub("\u00a0", " ", apa_note(comparison)), "*N* = 25.", fixed = TRUE)
+  # Analyses of different cases have no N in common
+  different <- mice::as.mira(list(lm(mpg ~ wt, mtcars), lm(mpg ~ wt, mtcars[-1, ])))
+  expect_null(model_n_sentence(different))
+
+  g1 <- with(imp, glm(I(hyp == 2) ~ bmi, family = binomial))
+  g2 <- with(imp, glm(I(hyp == 2) ~ bmi + chl, family = binomial))
+  tbl <- suppressWarnings(apa_parameters(list(g1, g2), performance_layout = "columns"))
+  expect_false(any(grepl("R*^2^", colnames(tbl), fixed = TRUE)))
+})

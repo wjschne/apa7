@@ -3590,6 +3590,20 @@ quiet_output <- function(expr) {
   out
 }
 
+#' The metrics to ask performance for
+#'
+#' All of them, except for hurdle models, whose proper scoring rules (which
+#' apa7 does not show) take the logarithm of negative numbers, with a warning.
+#' @param models list of fitted models
+#' @keywords internal
+#' @noRd
+metrics_to_compute <- function(models) {
+  if (any(purrr::map_lgl(models, \(m) inherits(m, "hurdle")))) {
+    return(c("AIC", "AICc", "BIC", "R2", "R2_adj", "RMSE", "SIGMA"))
+  }
+  "all"
+}
+
 #' The fit-index table of apa_performance.lm(), which other methods share
 #'
 #' Called by the methods directly (not through apa_performance()), so that
@@ -3615,7 +3629,7 @@ performance_table <- function(
 
   names(metrics) <- NULL
 
-  d <- quiet_output(muffle_backtick_warning(performance::model_performance(fit, metrics = "all"))) |>
+  d <- quiet_output(muffle_backtick_warning(performance::model_performance(fit, metrics = metrics_to_compute(list(fit))))) |>
     tibble::as_tibble() |>
     correct_criteria(list(fit))
   # Multinomial models report McFadden's R2 as R2

@@ -81,3 +81,16 @@ test_that("component_headings\ =\ FALSE labels zero-model coefficients instead",
   result_h <- apa_parameters(fit_h, component_headings = FALSE)
   expect_true("Zero hurdle: Constant" %in% result_h$Variable)
 })
+
+test_that("tables of hurdle models give no warnings", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  data("bioChemists", package = "pscl", envir = environment())
+  m1 <- pscl::hurdle(art ~ fem, data = bioChemists)
+  m2 <- pscl::hurdle(art ~ fem + ment, data = bioChemists)
+  expect_no_warning(fit <- apa_performance(m2))
+  expect_no_warning(apa_performance_comparison(m1, m2))
+  expect_no_warning(apa_parameters(list(m1, m2)))
+  expect_equal(colnames(fit), c("*R*^2^", "*AIC*"))
+  expect_true("adj*R*^2^" %in% colnames(apa_performance(m2, metrics = "all")))
+})
