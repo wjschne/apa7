@@ -927,6 +927,58 @@ lme4_bars <- function(f) {
   vapply(bars, \(b) paste0("(", paste(deparse(b), collapse = ""), ")"), character(1))
 }
 
+# Performance rows of lists of models ----
+
+#' Model comparison statistics as rows below each model's parameters
+#'
+#' For `apa_parameters(performance_layout = "rows")`. Each statistic of
+#' `comparison` (e.g., *R*^2^ and its change) becomes a row after the model's
+#' parameters (and random effects), labeled with its header in the label
+#' column and with its value in the first value column. Statistics without a
+#' value (e.g., the change in *R*^2^ of the first model) are left out.
+#' @param d_fit stacked parameter tables, with `Model` first and the labels
+#'   second
+#' @param comparison output of [apa_performance_comparison()]
+#' @returns `d_fit` with the rows added, in the order of the models
+#' @keywords internal
+#' @noRd
+performance_rows <- function(d_fit, comparison, tests = NULL, after_tests = character(0)) {
+  label_column <- colnames(d_fit)[2]
+  value_column <- colnames(d_fit)[3]
+  statistics <- setdiff(colnames(comparison), "Model")
+  models <- unique(d_fit$Model)
+  pieces <- purrr::map(models, \(model) {
+    values <- comparison[comparison$Model == model, statistics, drop = FALSE]
+    values <- if (nrow(values) == 1) unlist(values[1, ], use.names = TRUE) else character()
+    values <- values[!is.na(values) & trimws(values) != ""]
+    rows <- tibble::tibble(
+      Model = rep(model, length(values)),
+      # (as.character() keeps the column when there are no statistics, e.g.,
+      # for models with only a test)
+      label = as.character(names(values)),
+      value = unname(as.character(values))
+    )
+    # The test of the change goes after the fit statistics and before the
+    # information criteria (e.g., AIC)
+    if (!is.null(tests)) {
+      after <- rows$label %in% after_tests
+      rows <- dplyr::bind_rows(rows[!after, ], tests[tests$Model == model, ], rows[after, ])
+    }
+    names(rows) <- c("Model", label_column, value_column)
+    dplyr::bind_rows(d_fit[d_fit$Model == model, , drop = FALSE], rows)
+  })
+  d <- dplyr::bind_rows(pieces)
+  # The statistics share the column with the parameter estimates, so the
+  # column is aligned again (but a column of confidence intervals is left as
+  # it is)
+  if (!is_ci_md(d_fit[[value_column]])) {
+    blank <- is.na(d[[value_column]]) | d[[value_column]] == ""
+    d[[value_column]][!blank] <- align_chr(d[[value_column]][!blank])
+  }
+  d[] <- lapply(d, \(x) if (is.character(x)) dplyr::replace_values(x, from = NA, to = "") else x)
+  d
+}
+
 # Test rows and their note ----
 
 #' Rows of the tests of change, one per model

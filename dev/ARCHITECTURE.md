@@ -72,7 +72,7 @@ order](#load-order)). This table is by role.
 | Tests of data | `htest.R`, `htest_object.R`, `htest_stack.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
 | Other tables | `descriptives.R`, `cor_correlation.R` (`apa_cor()` itself is in `tables.R`), `loadings.R`, `n_factors.R`, `reliability.R`, `clusters.R`, `meta_subgroups.R`, `publication_bias.R`, `collinearity.R`, `balance.R`, `agreement.R` | One table function each (see [Other table functions](#other-table-functions)) |
 
-`R/tables.R` (about 5,600 lines) and `R/formatting.R` (about 3,500) are the
+`R/tables.R` (about 5,400 lines) and `R/formatting.R` (about 3,500) are the
 large files; `htest.R`, `modelbased.R`, `list_rows.R`, `anova.R`, and
 `notes.R` are 1,400–2,100 each. See [Structural debt](#structural-debt).
 
@@ -174,7 +174,7 @@ one-row tibble themselves (`svy_performance()`, `mice_performance()`,
    `stored_null_test()` if the model has one, otherwise `null_model()` and
    `pairwise_tests()`) and each later model against the one before
    (`pairwise_tests()`, an if/else chain on the test key). `test_rows()`
-   labels them (`*F*(1, 4)`), and `performance_rows()` (`tables.R`) puts the
+   labels them (`*F*(1, 4)`), and `performance_rows()` (`list_rows.R`) puts the
    statistics and the test under each model's coefficients. Columns layout:
    the comparison is joined on as columns.
 6. Merge the models' note records (`merge_parameters_note_records()`,
@@ -211,6 +211,12 @@ A new class with lists of models touches, besides its own file:
 `R/mice.R` and `R/survey.R` are recent complete examples; each class name
 appears 30–40 times outside its own file. The New-function checklist in
 CONVENTIONS lists the same places as a checklist.
+
+A class that inherits a method that does not fit it, and that apa7 will not
+support, goes in `unsupported_reasons` (`unsupported.R`) with the reason;
+`stop_unsupported()` then gives that reason instead of a wrong table. The
+list is empty now (its last entry, `clogit`, got
+methods), and `test-unsupported.R` tests it with a mocked entry.
 
 ### `apa_anova()` and estimated effects *(skimmed)*
 
@@ -466,10 +472,9 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    twice. `list_rows.R` has about 70 `inherits()` calls and `tables.R`
    about 60. A per-class registry (one entry: fit metrics, test key, test
    function, null test, note wording) would replace most of them.
-2. **`tables.R` (5,600 lines) and `formatting.R` (3,500) are catch-alls.**
+2. **`tables.R` (5,400 lines) and `formatting.R` (3,500) are catch-alls.**
    `tables.R` holds the generics, the common model methods, lists,
-   comparisons, `apa_cor()`, `apa_flextable()`, `apa_style()`, and
-   `performance_rows()` (which belongs with `list_rows.R`).
+   comparisons, `apa_cor()`, `apa_flextable()`, and `apa_style()`.
    `formatting.R` holds settings, S7 classes, alignment, *p*-values, name
    formatting, width measurement, and about 950 lines of column formats.
    Splitting needs a `Collate` field (see [Load order](#load-order)).
@@ -482,11 +487,7 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    (`column_formats@accuracy`'s setter).
 6. **Errors in nested-model tests become blank cells** (`tryCatch()` in
    `pairwise_tests()` and `null_test()`), which hides real failures.
-7. **Dead scaffolding.** `unsupported_reasons` (`unsupported.R`) is an empty
-   list, so `stop_unsupported()` and `is_unsupported_model()` never fire;
-   the `{df}`/`{p}` glue templates of the `t_df` and `CI_percent` formats
-   are unused; a commented-out old `apa_style()` remains in `tables.R`.
-8. **Lists of mixed-model classes are written out in several places**
+7. **Lists of mixed-model classes are written out in several places**
    (e.g., `c("merMod", "glmmTMB", "lme", "clmm")`) and do not all list the
    same classes.
 
