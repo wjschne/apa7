@@ -386,6 +386,10 @@ its entry in `model_kinds` (`R/model_kinds.R`), listed in the Details of
   (`warn_different_cases()`). Meta-analyses have their own warning
   (`meta_comparison_fits()`). Functions in `comparison_tables.R` do not compute tests when
   `opts$compare` is `FALSE`.
+* *Missing tests* are never silent (decided 2026-12-25). A test that gives an
+  error is left out with a warning that shows the error (`run_test()`). A model
+  that does not simply add predictors to the one before it (e.g., models that
+  are not nested) has no test, and the note says why (`not_nested_sentence()`).
 * Each kind of test has an entry in `change_test_kinds` (`R/list_rows.R`):
   its statistic, its wording in the note, and the function that computes it.
 * The note defines the test (`test_row_definition()`) and explains the stars.

@@ -398,11 +398,13 @@ rq_wald_tests <- function(models, se = "nid") {
     if (i == 1) {
       return(empty)
     }
+    # (anova() gives an error for models with the same coefficients)
+    b <- lapply(models[c(i - 1, i)], \(m) names(stats::coef(m)))
+    if (length(added_coefficients(b[[2]], b[[1]])) == 0 && length(added_coefficients(b[[1]], b[[2]])) == 0) {
+      return(empty)
+    }
     # quantreg warns that solutions with integer outcomes may be nonunique
-    a <- tryCatch(
-      suppressWarnings(stats::anova(models[[i - 1]], models[[i]], se = se))$table,
-      error = function(e) NULL
-    )
+    a <- run_test(suppressWarnings(stats::anova(models[[i - 1]], models[[i]], se = se))$table)
     if (is.null(a) || nrow(a) != 1) {
       return(empty)
     }

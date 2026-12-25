@@ -2488,11 +2488,15 @@ apa_parameters.list <- function(
   }
   note_formats <- column_formats
   changes <- NULL
+  test_failed <- FALSE
   # The tests in rows give their own warning below
   compare_models <- function(...) {
     withCallingHandlers(
       apa_performance_comparison(...),
       apa7_few_imputations = function(w) {
+        if (performance_layout == "rows") rlang::cnd_muffle(w)
+      },
+      apa7_test_failed = function(w) {
         if (performance_layout == "rows") rlang::cnd_muffle(w)
       }
     )
@@ -2531,15 +2535,21 @@ apa_parameters.list <- function(
       }
       tests <- NULL
       if (!is.null(row_defaults$test)) {
-        changes <- change_tests(
-          unname(fit),
-          row_defaults$test,
-          se = list(...)$se %||% "nid",
-          vcov = if (use_vcov) dots[["vcov"]],
-          vcov_args = dots[["vcov_args"]]
+        changes <- withCallingHandlers(
+          change_tests(
+            unname(fit),
+            row_defaults$test,
+            se = list(...)$se %||% "nid",
+            vcov = if (use_vcov) dots[["vcov"]],
+            vcov_args = dots[["vcov_args"]]
+          ),
+          apa7_test_failed = function(w) test_failed <<- TRUE
         )
         if (row_defaults$test == "mice") {
-          warn_few_imputations(changes$df2, fit)
+          withCallingHandlers(
+            warn_few_imputations(changes$df2, fit),
+            apa7_few_imputations = function(w) test_failed <<- TRUE
+          )
         }
         tests <- test_rows(changes, names(fit), row_defaults$test)
         if (side_by_side) {
@@ -2622,6 +2632,9 @@ apa_parameters.list <- function(
         random_effects_differ_sentence(fit), weights_differ_sentence(fit), logistf_untested_sentence(fit),
         rlmer_untested_sentence(fit)
       )
+      if (is.null(record$untested) && !test_failed && !is.null(changes)) {
+        record$untested <- not_nested_sentence(changes, names(fit))
+      }
     }
   }
   attr(d_fit, "apa_note") <- record

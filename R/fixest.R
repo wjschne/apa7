@@ -351,13 +351,12 @@ fixest_wald <- function(fit, coefs = NULL) {
   keep <- if (!is.null(coefs)) {
     paste0("^", gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", coefs), "$")
   }
-  w <- tryCatch(
+  w <- run_test(
     if (is.null(keep)) {
       fixest::wald(fit, print = FALSE)
     } else {
       fixest::wald(fit, keep = keep, print = FALSE)
-    },
-    error = function(e) NULL
+    }
   )
   if (!is.list(w) || is.null(w$stat) || is.na(w$stat)) {
     return(NULL)

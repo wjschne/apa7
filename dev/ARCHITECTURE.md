@@ -193,9 +193,14 @@ one-row tibble themselves (`svy_performance()`, `mice_performance()`,
 6. Merge the models' note records (`merge_parameters_note_records()`,
    `notes.R`), add `test_row_definition()` for the test row.
 
-Errors inside the tests are caught (`tryCatch(..., NULL)`) and leave blank
-cells, so a missing package must be checked before them (e.g., in
-`list_row_defaults()`), not inside.
+Errors inside the tests go through `run_test()` (`list_rows.R`), which leaves
+the test out with a warning of class `apa7_test_failed`. Use it, not
+`tryCatch()`, in the test of a new kind of model, around each pair of models,
+so that one failure does not remove the other tests. It is silent about models
+that are not nested, because the note says why they have no test
+(`not_nested_sentence()`). `null_test()` warns only if neither the stored test
+nor the null model gives the test. A missing package must be checked before
+the tests (e.g., in `list_row_defaults()`), not inside.
 
 `apa_performance_comparison()` (`tables.R`) compares models on their own.
 The list's entry in `model_kinds` gives its default metrics and test
@@ -506,11 +511,7 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    `the$in_model_list`), set and restored with `on.exit()`.
 5. **Accuracy is pushed into formatters by rewriting their formals**
    (`column_formats@accuracy`'s setter).
-6. **Errors in nested-model tests become blank cells** (`tryCatch()` in
-   `pairwise_tests()` and `null_test()`), which hides real failures. The
-   shared checks (TEST-8) catch this for the pair of models of each class,
-   but not for users' models.
-7. **Kinds of mixed models.** `list_rows.R` ("Kinds of mixed models")
+6. **Kinds of mixed models.** `list_rows.R` ("Kinds of mixed models")
    has three helpers for three questions: `is_mixed_model()` (lme4,
    glmmTMB, and nlme models), `has_random_effects()` (any mixed model,
    including ordinal, Cox, robust, and pooled ones), and

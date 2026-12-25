@@ -443,7 +443,7 @@ mice_wald_tests <- function(models) {
     if (i == 1) {
       return(empty)
     }
-    tryCatch(mice_d1(models[[i]], models[[i - 1]]), error = function(e) empty)
+    run_test(mice_d1(models[[i]], models[[i - 1]]), empty)
   })
   dplyr::bind_rows(rows)
 }

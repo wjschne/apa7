@@ -187,26 +187,87 @@ change_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NULL
   dplyr::bind_rows(first, rest)
 }
 
+#' Run a test, or warn that it is left out if it gives an error
+#'
+#' For errors that nobody expects (e.g., from the package of the model). Models
+#' that are not nested have an empty test without a warning, because the note
+#' says why (see `not_nested_sentence()`).
+#' @param code the test
+#' @param otherwise what to return if it gives an error
+#' @param what the test, as the start of a sentence
+#' @keywords internal
+#' @noRd
+run_test <- function(code, otherwise = NULL, what = "A test of the change in fit") {
+  tryCatch(code, error = function(e) {
+    warn_failed_test(e, what)
+    otherwise
+  })
+}
+
+#' Warn that a test is left out because of an error
+#' @param e the error
+#' @keywords internal
+#' @noRd
+warn_failed_test <- function(e, what = "A test of the change in fit") {
+  problem <- conditionMessage(e)
+  # (Some packages stop for models that are not nested)
+  if (grepl("nested", paste(problem, if (!is.null(e$parent)) conditionMessage(e$parent)))) {
+    return(invisible())
+  }
+  cli::cli_warn(
+    c("{what} is left out, because it gave an error.", x = "{problem}"),
+    class = "apa7_test_failed",
+    call = NULL
+  )
+}
+
 #' Tests of each model against the one before it (the first row is empty)
 #' @keywords internal
 #' @noRd
 pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NULL) {
   empty <- tibble::tibble(statistic = NA_real_, df1 = NA_real_, df2 = NA_real_, p = NA_real_)
-  out <- tryCatch(
-    {
-      if (test %in% c("F", "chisq") && tests_use_vcov(models, vcov, vcov_args)) {
-        w <- model_wald_tests(models, vcov = vcov, vcov_args = vcov_args)
-        tibble::tibble(statistic = w[[change_test_kinds[[test]]$statistic]], df1 = w$df_diff, df2 = w$df, p = w$p)
-      } else {
-        change_test_kinds[[test]][["run"]](models, se = se, vcov = vcov, vcov_args = vcov_args)
-      }
-    },
-    error = function(e) NULL
+  out <- run_test(
+    run_pairwise_tests(models, test, se = se, vcov = vcov, vcov_args = vcov_args),
+    what = "The test of each change in fit"
   )
   if (is.null(out) || nrow(out) != length(models)) {
     out <- empty[rep(1, length(models)), ]
   }
   out
+}
+
+#' The tests of `pairwise_tests()`, with their errors
+#' @keywords internal
+#' @noRd
+run_pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NULL) {
+  if (test %in% c("F", "chisq") && tests_use_vcov(models, vcov, vcov_args)) {
+    w <- model_wald_tests(models, vcov = vcov, vcov_args = vcov_args)
+    return(tibble::tibble(statistic = w[[change_test_kinds[[test]]$statistic]], df1 = w$df_diff, df2 = w$df, p = w$p))
+  }
+  change_test_kinds[[test]][["run"]](models, se = se, vcov = vcov, vcov_args = vcov_args)
+}
+
+#' Note sentence for models that do not have a test, because the model before
+#' them is not nested in them
+#'
+#' Tests that gave an error have a warning instead.
+#' @param tests output of `change_tests()`
+#' @param models names of the models
+#' @keywords internal
+#' @noRd
+not_nested_sentence <- function(tests, models) {
+  # (Identical models have a test with 0 degrees of freedom)
+  untested <- (is.na(tests$statistic) | is.na(tests$df1) | tests$df1 == 0) & seq_along(models) > 1
+  if (!any(untested)) {
+    return(NULL)
+  }
+  several <- sum(untested) > 1
+  paste0(
+    and_list(models[untested]), if (several) " have" else " has",
+    " no test of the change in fit, because ",
+    if (several) "they do" else "it does",
+    " not simply add predictors to the model before ", if (several) "them." else "it."
+  )
 }
 
 #' Likelihood ratio tests of each model against the one before it
@@ -454,7 +515,7 @@ named_wald <- function(fit, null = NULL, vcov = NULL, vcov_args = NULL) {
   }
   b <- stats::coef(fit)[tested]
   v <- model_vcov(fit, vcov, vcov_args)[tested, tested, drop = FALSE]
-  chi2 <- tryCatch(drop(crossprod(b, solve(v, b))), error = function(e) NA_real_)
+  chi2 <- run_test(drop(crossprod(b, solve(v, b))), NA_real_)
   tibble::tibble(
     F = NA_real_,
     Chi2 = chi2,
@@ -514,9 +575,9 @@ model_wald <- function(fit, null = NULL, vcov = NULL, vcov_args = NULL) {
   contrasts <- t(added$v[, tested, drop = FALSE]) * rep(size, each = q)
   v <- model_vcov(fit, vcov, vcov_args)[names(b), names(b), drop = FALSE]
   estimate <- contrasts %*% b
-  chi2 <- tryCatch(
+  chi2 <- run_test(
     drop(crossprod(estimate, solve(contrasts %*% v %*% t(contrasts), estimate))),
-    error = function(e) NA_real_
+    NA_real_
   )
   # As in the table: z tests for models with a fixed dispersion
   is_z <- has_fixed_dispersion(fit)
@@ -571,25 +632,49 @@ added_coefficients <- function(larger, smaller) {
 #' @noRd
 null_test <- function(fit, test, se = "nid", vcov = NULL, vcov_args = NULL) {
   empty <- tibble::tibble(statistic = NA_real_, df1 = NA_real_, df2 = NA_real_, p = NA_real_)
-  stored <- tryCatch(
-    stored_null_test(fit, test, vcov = vcov, vcov_args = vcov_args, se = se),
-    error = function(e) NULL
-  )
+  # The user hears of an error only if no other way gives the test
+  problem <- NULL
+  attempt <- function(code) {
+    tryCatch(code, error = function(e) {
+      problem <<- problem %||% e
+      NULL
+    })
+  }
+  untested <- function() {
+    # (A model with only a constant has nothing to test)
+    if (!is.null(problem) && !identical(constant_only(fit), TRUE)) {
+      warn_failed_test(problem, "The test of the first model")
+    }
+    empty
+  }
+  stored <- attempt(stored_null_test(fit, test, vcov = vcov, vcov_args = vcov_args, se = se))
   if (!is.null(stored)) {
     return(stored)
   }
-  if (!nests_constant(fit)) {
-    return(empty)
+  if (!nests_constant(fit) || isTRUE(constant_only(fit))) {
+    return(untested())
   }
-  null_fit <- tryCatch(null_model(fit), error = function(e) NULL)
+  null_fit <- attempt(null_model(fit))
   if (is.null(null_fit)) {
-    return(empty)
+    return(untested())
   }
   if (test == "chisq") {
-    return(tryCatch(null_lrt(null_fit, fit), error = function(e) empty))
+    return(attempt(null_lrt(null_fit, fit)) %||% untested())
   }
-  out <- pairwise_tests(list(null_fit, fit), test, se = se, vcov = vcov, vcov_args = vcov_args)
+  out <- attempt(run_pairwise_tests(list(null_fit, fit), test, se = se, vcov = vcov, vcov_args = vcov_args))
+  if (NROW(out) != 2) {
+    return(untested())
+  }
   out[2, , drop = FALSE]
+}
+
+#' Is the constant the only coefficient of a model?
+#' @returns `NA` if the model does not say
+#' @keywords internal
+#' @noRd
+constant_only <- function(fit) {
+  b <- tryCatch(insight::get_parameters(fit, effects = "fixed")$Parameter, error = function(e) NULL)
+  if (length(b) == 0) NA else all(b == "(Intercept)")
 }
 
 #' Likelihood ratio test of a model against its null model

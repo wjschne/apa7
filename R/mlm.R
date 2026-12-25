@@ -226,10 +226,7 @@ mlm_change_tests <- function(models) {
     if (i == 1) {
       return(empty)
     }
-    a <- tryCatch(
-      as.data.frame(stats::anova(models[[i - 1]], models[[i]], test = "Pillai")),
-      error = function(e) NULL
-    )
+    a <- run_test(as.data.frame(stats::anova(models[[i - 1]], models[[i]], test = "Pillai")))
     if (is.null(a) || nrow(a) != 2 || is.na(a$Pillai[2])) {
       return(empty)
     }

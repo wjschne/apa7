@@ -533,7 +533,7 @@ coef_wald_tests <- function(models, vcov = NULL, vcov_args = NULL) {
 coef_wald <- function(fit, coefs, df2, v = NULL) {
   b <- stats::coef(fit)[coefs]
   v <- (v %||% stats::vcov(fit))[coefs, coefs, drop = FALSE]
-  w <- tryCatch(drop(t(b) %*% solve(v, b)), error = function(e) NA_real_)
+  w <- run_test(drop(t(b) %*% solve(v, b)), NA_real_)
   q <- length(coefs)
   f <- w / q
   tibble::tibble(

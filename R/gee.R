@@ -560,7 +560,10 @@ gee_wald_tests <- function(models, se = "robust") {
       return(tibble::tibble(Chi2 = NA_real_, df = NA_real_, p = NA_real_))
     }
     if (inherits(models[[i]], "geeglm") && inherits(models[[i - 1]], "geeglm")) {
-      a <- stats::anova(models[[i]], models[[i - 1]])
+      a <- run_test(quiet_output(stats::anova(models[[i]], models[[i - 1]])))
+      if (is.null(a)) {
+        return(tibble::tibble(Chi2 = NA_real_, df = NA_real_, p = NA_real_))
+      }
       return(tibble::tibble(Chi2 = a$X2[1], df = a$Df[1], p = a[["P(>|Chi|)"]][1]))
     }
     added <- setdiff(names(stats::coef(models[[i]])), names(stats::coef(models[[i - 1]])))
@@ -582,7 +585,7 @@ gee_coef_wald <- function(fit, coefs, se = "robust") {
   }
   b <- stats::coef(fit)[coefs]
   v <- gee_vcov(fit, se)[coefs, coefs, drop = FALSE]
-  chi2 <- tryCatch(drop(t(b) %*% solve(v, b)), error = function(e) NA_real_)
+  chi2 <- run_test(drop(t(b) %*% solve(v, b)), NA_real_)
   q <- length(coefs)
   tibble::tibble(Chi2 = chi2, df = q, p = stats::pchisq(chi2, q, lower.tail = FALSE))
 }

@@ -642,11 +642,10 @@ weightit_wald_tests <- function(models) {
     # The larger model has the coefficients that are tested
     pair <- models[c(i - 1, i)]
     pair <- pair[order(purrr::map_dbl(pair, \(m) sum(!is.na(stats::coef(m)))))]
-    test <- tryCatch(
+    test <- run_test(
       # (It warns when the models have different standard errors, and uses
       # those of the larger model, as the note says of the tests)
-      suppressWarnings(as.data.frame(stats::anova(pair[[2]], pair[[1]]))),
-      error = function(e) NULL
+      suppressWarnings(as.data.frame(stats::anova(pair[[2]], pair[[1]])))
     )
     if (is.null(test)) {
       return(empty)
@@ -668,7 +667,7 @@ weightit_null_test <- function(fit) {
   v <- suppressWarnings(stats::vcov(fit))
   chi2 <- if (length(tested) > 0 && !is.null(v)) {
     b <- stats::coef(fit)[tested]
-    tryCatch(drop(crossprod(b, solve(v[tested, tested, drop = FALSE], b))), error = function(e) NA_real_)
+    run_test(drop(crossprod(b, solve(v[tested, tested, drop = FALSE], b))), NA_real_)
   } else {
     NA_real_
   }
