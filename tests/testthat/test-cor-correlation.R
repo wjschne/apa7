@@ -269,3 +269,18 @@ test_that("tests that already count the controls are kept", {
   corrected$p <- NA_real_
   expect_error(apa_cor(corrected), "too few cases")
 })
+
+test_that("summary functions that return two numbers give a range", {
+  d <- mtcars[, c("mpg", "wt")]
+  d$z <- d$wt - 3
+  tbl <- apa_cor(d, summary_functions = c("M", "Range"))
+  range_text <- trimws(tbl$Range)
+  expect_equal(range_text[1], "10.40\u201333.90")
+  # With negative numbers, "to" is easier to read than a dash
+  expect_equal(range_text[3], "\u22121.49 to 2.42")
+  # Missing values are left out, as for the other functions
+  d$mpg[which.max(d$mpg)] <- NA
+  expect_equal(trimws(apa_cor(d, summary_functions = list(Limits = range))$Limits[1]), "10.40\u201332.40")
+  expect_error(apa_cor(d, summary_functions = list(q = stats::quantile)), "must return one number")
+  expect_error(apa_cor(d, summary_functions = c("M", "Rnage")), "no function named")
+})

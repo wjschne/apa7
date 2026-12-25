@@ -307,3 +307,62 @@ test_that("the test of the moderators is an F test when coefficients have t test
   z <- apa_performance(metafor::rma(yi, vi, mods = ~ ablat + alloc, data = d))
   expect_true("*Q*~M~(3)" %in% colnames(z))
 })
+
+test_that("notes of lists of meta-analyses describe every model", {
+  skip_on_cran()
+  skip_if_not_installed("metafor")
+  d <- bcg()
+  all <- metafor::rma(yi, vi, data = d)
+  fewer <- metafor::rma(yi, vi, data = d[1:9, ])
+  tbl <- suppressWarnings(apa_parameters(list(A = all, B = fewer)))
+  note <- gsub("\u00a0", " ", apa_note(tbl))
+  # Models without moderators are not meta-regressions
+  expect_match(note, "The studies were pooled with a random-effects model", fixed = TRUE)
+  expect_match(note, "*k* = 13 studies (A) and 9 studies (B).", fixed = TRUE)
+  # The models have different studies, so there are no tests or stars
+  expect_false(any(grepl("chi", tbl$Variable)))
+  expect_no_match(note, "chi|\u2264")
+
+  # Models with the same studies are described once, as before
+  moderator <- metafor::rma(yi, vi, mods = ~ablat, data = d)
+  note <- apa_note(apa_parameters(list(all, moderator)))
+  expect_match(note, "The meta-regression of 13 studies used a mixed-effects model", fixed = TRUE)
+  expect_match(note, "likelihood ratio test", fixed = TRUE)
+  expect_no_match(note, "*k* =", fixed = TRUE)
+
+  # Another model is named
+  equal <- metafor::rma(yi, vi, data = d, method = "EE")
+  note <- apa_note(apa_parameters(list(all, equal), show_performance = FALSE))
+  expect_match(note, "For Model 1, the 13 studies were pooled with a random-effects model", fixed = TRUE)
+  expect_match(note, "For Model 2, the 13 studies were pooled with an equal-effects model", fixed = TRUE)
+})
+
+test_that("heterogeneity tests with different df share a column in lists of meta-analyses", {
+  skip_on_cran()
+  skip_if_not_installed("metafor")
+  d <- bcg()
+  all <- metafor::rma(yi, vi, data = d)
+  fewer <- metafor::rma(yi, vi, data = d[1:9, ])
+  tbl <- apa_performance(list(A = all, B = fewer))
+  expect_equal(colnames(tbl), c("Model", "*k*", "*Q*", "*df*", "*p*", "*&tau;*^2^", "*I*^2^ (%)"))
+  expect_equal(unpad(tbl$`*Q*`), sprintf("%.2f", c(all$QE, fewer$QE)))
+  expect_equal(unpad(tbl$`*df*`), c("12", "8"))
+  # The same df stay in the header
+  other <- metafor::rma(yi, vi, data = d, method = "DL")
+  tbl <- apa_performance(list(all, other))
+  expect_true("*Q*(12)" %in% colnames(tbl))
+  expect_match(apa_note(tbl), "For Model 2, *&tau;*^2^ was estimated by the DerSimonian", fixed = TRUE)
+  # Tests of models with and without moderators, each defined in the note
+  m1 <- metafor::rma(yi, vi, mods = ~ablat, data = d)
+  m2 <- metafor::rma(yi, vi, mods = ~ ablat + year, data = d)
+  tbl <- apa_performance(list(all, m1, m2))
+  expect_equal(
+    colnames(tbl),
+    c(
+      "Model", "*k*", "*Q*(12)", "*p*", "*Q*~E~", "*df*~E~", "*p*~E~", "*&tau;*^2^", "*I*^2^ (%)",
+      "*Q*~M~", "*df*~M~", "*p*~M~", "*R*^2^ (%)"
+    )
+  )
+  expect_match(gsub("\u00a0", " ", apa_note(tbl)), "*Q* = test of heterogeneity", fixed = TRUE)
+  expect_match(gsub("\u00a0", " ", apa_note(tbl)), "*Q*~E~ = test of residual heterogeneity", fixed = TRUE)
+})

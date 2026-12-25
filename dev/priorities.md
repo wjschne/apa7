@@ -100,8 +100,8 @@ Not from easystats: flextable 0.10.5 writes `\fontspec{font} ` directly before t
   - Random effects of mixed models, alone and in lists (done 2026-12-23): the *SD*, correlation, variance, or covariance, named by cluster and term.
   - Not yet: residual correlations and variance functions of `nlme::lme()` models, and subgroup meta-analyses.
 - [x] (done 2026-12-23) `apa_performance()` of a meta-regression with Knapp-Hartung tests (`metafor::rma(test = "knha")`) labels the test of the moderators *Q*~M~(3), but metafor's statistic is then *F*(3, 9) (found 2026-12-23). `apa_text()` writes it as *F*. Fix the header and the note's definition.
-- [ ] `apa_performance_comparison()` of one mixed model (not a list) shows only the conditional *R*^2^, without the marginal one, and puts the `Model` column last (found 2026-12-24).
-- [ ] `apa_performance()` of some hurdle models warns "NaNs produced" (found 2026-12-23): `performance::performance_score()` 0.20.0, which `metrics = "all"` runs; apa7 does not use the score. Ask performance for only the metrics needed, or report it.
+- [x] `apa_performance_comparison()` of one mixed model (not a list) shows only the conditional *R*^2^, without the marginal one, and puts the `Model` column last (found 2026-12-24). Fixed 2026-12-25.
+- [x] `apa_performance()` of some hurdle models warns "NaNs produced" (found 2026-12-23): `performance::performance_score()` 0.20.0, which `metrics = "all"` runs; apa7 does not use the score. Ask performance for only the metrics needed, or report it. Fixed 2026-12-25.
 - [x] **`vcov` and the tests of lists** (done 2026-12-23): lists of `lm`, `glm`, `ivreg`, and `fixest` models are tested with the `vcov` of their coefficients, in rows, in columns (stars), and in `apa_performance_comparison(vcov = )`. The clustered *t* tests of `fixest` models given `vcov` had the wrong *df* (parameters 0.31.0 uses the residual *df*); apa7 now gives parameters a model that has those standard errors.
 - [x] **Notes that name a `vcov` that was not used** (done 2026-12-23): `coxph`, `clogit`, `multinom`, `betareg`, `tobit`, and VGAM Tobit models. The note compares the standard errors with the model's own (`used_vcov_sentence()`).
 - [x] **Lists of other likelihood models given `vcov`** (done 2026-12-23): Wald tests for `polr`, `clm`, `clmm`, `survreg`, `tobit`, `gls`, `zeroinfl`, and `hurdle`. The notes of `mlm`, `lmrob`, `glmrob`, and mixed models say that their tests do not use it.
@@ -411,9 +411,9 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] **A layout of `apa_descriptives()` with one column per statistic** (from the journal trials, 2026-12-25; 5 of 33 articles, from all three journals): *M*, *SD*, range, and others (e.g., skewness, reliability) in their own columns, with a spanner for each group. It now puts *M* (*SD*) in one cell and the range in a row below.
 - [ ] **Multiple-group lavaan models in `apa_loadings()`** (from the *Psychological Assessment* trial, 2026-12-25; 1 article, but its three tables were all of this kind, and 9 of the 55 titles found were about measurement invariance): loadings of each group side by side, with items under a heading for each factor. `apa_loadings()` now stops for these models.
 - [ ] **Problems found in the *JPSP* trial** (2026-12-25):
-  - [ ] `apa_cor(summary_functions = "Range")` stops ("must be size 1, not 2"), although the help lists `Range`.
-  - [ ] `apa_performance()` of a list of meta-analyses with different numbers of studies makes a *Q* column for each *df*, and puts the second after *I*^2^.
-  - [ ] The note of `apa_parameters()` for such a list defines *&chi;*^2^ and stars that the table does not have, and gives the number of studies of only one meta-analysis.
+  - [x] `apa_cor(summary_functions = "Range")` stops ("must be size 1, not 2"), although the help lists `Range`. Fixed 2026-12-25.
+  - [x] `apa_performance()` of a list of meta-analyses with different numbers of studies makes a *Q* column for each *df*, and puts the second after *I*^2^. Fixed 2026-12-25.
+  - [x] The note of `apa_parameters()` for such a list defines *&chi;*^2^ and stars that the table does not have, and gives the number of studies of only one meta-analysis. Fixed 2026-12-25.
 
 <!-- New ideas go here until they get a priority -->
 

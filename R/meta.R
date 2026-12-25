@@ -633,6 +633,8 @@ meta_record <- function(fit, info, studies, weights = FALSE, int_only = isTRUE(f
     studies = studies,
     weights = weights,
     k = fit$k,
+    # (In lists, `int_only` is FALSE, for the scale of the coefficients)
+    moderators = !isTRUE(fit$int.only),
     measure = info$measure,
     measure_name = info$name,
     header = info$header,
@@ -716,16 +718,79 @@ meta_model_sentence <- function(record) {
     ""
   }
   units <- if (length(ml) > 0) "effect sizes" else "studies"
-  if (isTRUE(record$int_only)) {
-    paste0("The ", record$k, " ", units, " were pooled with ", model, knha, ".")
+  if (isTRUE(record$int_only) || isFALSE(record$moderators)) {
+    paste0("The ", record$k, if (!is.null(record$k)) " ", units, " were pooled with ", model, knha, ".")
   } else {
     paste0(
-      "The meta-regression of ", record$k, " ", units, " used ",
+      "The meta-regression", if (!is.null(record$k)) paste0(" of ", record$k, " ", units), " used ",
       sub("^an? ", "a ", sub("random-effects model", "mixed-effects model", model)),
       knha,
       "."
     )
   }
+}
+
+#' Combine the meta-analysis records of a list of models
+#'
+#' Models without moderators are described as the others are (a
+#' meta-regression with only a constant), unless no model has moderators.
+#' @param records list of outputs of `meta_record()`
+#' @param labels names of the models
+#' @returns one record, with `models` if the models need sentences of their own
+#' @keywords internal
+#' @noRd
+merge_meta_records <- function(records, labels) {
+  has_record <- lengths(records) > 0
+  records <- records[has_record]
+  if (length(records) == 0) {
+    return(NULL)
+  }
+  moderators <- any(purrr::map_lgl(records, \(r) isTRUE(r$moderators)))
+  records <- lapply(records, \(r) {
+    r$moderators <- moderators
+    r
+  })
+  record <- records[[1]]
+  sentences <- unique(lapply(records, \(r) c(meta_measure_sentence(r), meta_model_sentence(r))))
+  if (length(sentences) > 1) {
+    record$models <- unname(records)
+    record$model_labels <- labels[has_record]
+  }
+  record
+}
+
+#' Sentences on the measures and models of a list of meta-analyses that
+#' differ, with the number of studies of each
+#' @param record output of `merge_meta_records()`
+#' @keywords internal
+#' @noRd
+meta_models_sentences <- function(record) {
+  records <- record$models
+  labels <- record$model_labels
+  # Each sentence once, with the models it is for if they differ
+  by_model <- function(sentences) {
+    sentences <- purrr::map_chr(sentences, \(s) if (length(s) == 1) s else NA_character_)
+    groups <- unique(sentences[!is.na(sentences)])
+    if (length(groups) == 1 && !anyNA(sentences)) {
+      return(groups)
+    }
+    vapply(groups, \(s) {
+      paste0("For ", model_series(labels[sentences %in% s]), ", ", sub("^(The|Effect)", "\\L\\1", s, perl = TRUE))
+    }, character(1), USE.NAMES = FALSE)
+  }
+  k <- purrr::map_chr(records, \(r) {
+    paste0("*k* = ", r$k, if (length(r$multilevel) > 0) " effect sizes." else " studies.")
+  })
+  same_k <- length(unique(k)) == 1
+  c(
+    by_model(lapply(records, meta_measure_sentence)),
+    by_model(lapply(records, \(r) {
+      # (The number of studies has its own sentence if it differs)
+      if (!same_k) r["k"] <- list(NULL)
+      meta_model_sentence(r)
+    })),
+    if (!same_k) combined_n_sentence(k, labels)
+  )
 }
 
 #' Sentence naming the effect-size measure
@@ -766,7 +831,11 @@ meta_note_sentences <- function(record) {
   if (length(record) == 0) {
     return(character(0))
   }
-  sentences <- c(meta_measure_sentence(record), meta_model_sentence(record))
+  sentences <- if (is.null(record$models)) {
+    c(meta_measure_sentence(record), meta_model_sentence(record))
+  } else {
+    meta_models_sentences(record)
+  }
   if (isTRUE(record$studies)) {
     if (isTRUE(record$weights)) {
       sentences <- c(sentences, "Weights are percentages of the total weight.")
@@ -845,10 +914,82 @@ meta_p_text <- function(p) {
   }
 }
 
+#' Combine the heterogeneity tables of a list of meta-analyses
+#'
+#' The headers of the tests have their degrees of freedom (e.g., *Q*(12)).
+#' Tests whose degrees of freedom differ between models share a column, and
+#' the degrees of freedom get their own. The columns are in the order of the
+#' models' own tables.
+#' @param tables list of `apa_performance()` tables of meta-analyses
+#' @returns list of tibbles with the same headers
+#' @keywords internal
+#' @noRd
+align_meta_fit <- function(tables) {
+  tables <- lapply(tables, tibble::as_tibble)
+  pattern <- "^([*][QF][*](~[EM]~)?)[(](.*)[)]$"
+  headers <- unique(unlist(lapply(tables, colnames)))
+  tests <- sub(pattern, "\\1", grep(pattern, headers, value = TRUE))
+  differ <- unique(tests[duplicated(tests)])
+  tables <- lapply(tables, \(d) {
+    for (test in differ) {
+      i <- which(grepl(pattern, colnames(d)) & sub(pattern, "\\1", colnames(d)) == test)
+      if (length(i) == 0) next
+      df <- sub(pattern, "\\3", colnames(d)[i])
+      # (Two degrees of freedom are in parentheses, as in other tables)
+      if (grepl(",", df, fixed = TRUE)) df <- paste0("(", df, ")")
+      colnames(d)[i] <- test
+      d <- tibble::add_column(d, "{paste0('*df*', sub('^[*][QF][*]', '', test))}" := df, .after = i)
+    }
+    d
+  })
+  # (A column that earlier models lack goes before the next one that they have)
+  columns <- character(0)
+  for (d in tables) {
+    own <- colnames(d)
+    for (k in which(!own %in% columns)) {
+      following <- intersect(own[-seq_len(k)], columns)
+      at <- if (length(following) > 0) match(following[1], columns) - 1 else length(columns)
+      columns <- append(columns, own[k], after = at)
+    }
+  }
+  # (The first table has every column, so that bind_rows() keeps the order)
+  tables[[1]][setdiff(columns, colnames(tables[[1]]))] <- NA_character_
+  tables[[1]] <- tables[[1]][columns]
+  tables
+}
+
+#' Note sentences of the heterogeneity tables of a list of meta-analyses
+#' @keywords internal
+#' @noRd
+meta_fits_note_sentences <- function(record) {
+  parts <- lapply(record$records, meta_fit_parts)
+  estimates <- lapply(parts, \(p) p$sentences)
+  sentences <- if (length(unique(estimates)) == 1) {
+    estimates[[1]]
+  } else {
+    unlist(lapply(unique(estimates[lengths(estimates) > 0]), \(s) {
+      labels <- record$labels[vapply(estimates, identical, logical(1), s)]
+      paste0("For ", model_series(labels), ", ", sub("^Variance", "variance", s))
+    }))
+  }
+  c(sentences, abbreviation_sentence(do.call(combine_abbreviations, lapply(parts, \(p) p$abbreviations))))
+}
+
 #' Note sentences of meta-analysis heterogeneity tables
 #' @keywords internal
 #' @noRd
 meta_fit_note_sentences <- function(record) {
+  if (!is.null(record$records)) {
+    return(meta_fits_note_sentences(record))
+  }
+  parts <- meta_fit_parts(record)
+  c(parts$sentences, abbreviation_sentence(parts$abbreviations))
+}
+
+#' @returns list of `sentences` and `abbreviations`
+#' @keywords internal
+#' @noRd
+meta_fit_parts <- function(record) {
   metrics <- record$metrics
   sentences <- character(0)
   if (isTRUE(record$multilevel) && any(c("sigma2", "sigma", "sigma2_CI", "I2", "I2_levels") %in% metrics)) {
@@ -882,7 +1023,7 @@ meta_fit_note_sentences <- function(record) {
     `*R*^2^` = if ("R2" %in% metrics) "percentage of heterogeneity explained by the moderators",
     CI = if (any(c("tau2_CI", "I2_CI", "sigma2_CI") %in% metrics)) "confidence interval"
   )
-  c(sentences, abbreviation_sentence(unlist(abbreviations)))
+  list(sentences = sentences, abbreviations = unlist(abbreviations))
 }
 
 # Comparisons of nested models ----

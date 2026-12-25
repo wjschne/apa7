@@ -2192,7 +2192,6 @@ the$summary_functions <- list(
   Median = median,
   n = function(x) sum(!is.na(x)),
   N = function(x) sum(!is.na(x)),
-  Quantile = quantile,
   Range = range,
   SD = sd,
   Skewness = psych::skew,

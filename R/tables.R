@@ -364,7 +364,7 @@ separate_star_column <- function(
 #'   arguments, with `note = TRUE` for the note or a character string for a
 #'   note of your own.
 #' @param p_value deprecated; use `alpha`
-#' @param summary_functions Any named list of functions that summarize data columns (e.g., `list(Mean = mean, SD = sd)`). Can also be a character vector of function names (e.g., `c("n", "M", "SD")`). Functions available in a character vector: IQR, Interquartile Range, Kurtosis, MAD, Median Absolute Deviation, M, Mean, Med, Median, n, N, Quantile, Range, SD, Skewness, Var, Variance
+#' @param summary_functions Any named list of functions that summarize data columns (e.g., `list(Mean = mean, SD = sd)`). Can also be a character vector of function names (e.g., `c("n", "M", "SD")`). Functions available in a character vector: IQR, Interquartile Range, Kurtosis, MAD, Median Absolute Deviation, M, Mean, Med, Median, n, N, Range, SD, Skewness, Var, Variance. A function that returns two numbers (e.g., `range`) gives an interval, such as "10.40–33.90"
 #' @param keep_empty_star_columns if `TRUE` (default), every correlation
 #'   column keeps its star column, even when no correlation in it is
 #'   significant, so that the columns have the same width. If `FALSE`, empty
@@ -644,32 +644,37 @@ apa_cor <- function(
 
   if (length(summary_functions) > 0 && !all(is.na(summary_functions))) {
     if (is.character(summary_functions)) {
+      unknown <- setdiff(summary_functions, names(the$summary_functions))
+      if (length(unknown) > 0) {
+        cli::cli_abort(c(
+          "{.arg summary_functions} has no function named {.val {unknown}}.",
+          i = "Choose from {.val {names(the$summary_functions)}}, or give a named list of functions."
+        ))
+      }
       summary_functions <- the$summary_functions[summary_functions]
     }
-    d_msd <- tibble::enframe(summary_functions) |>
-      dplyr::mutate(
-        value = purrr::map(.data$value, \(fn) {
-          new_fn <- purrr::possibly(\(x) fn(x, na.rm = TRUE))
+    call <- rlang::current_env()
+    # (Not in mutate() or purrr::map(), which wrap errors, CODE-2)
+    d_msd <- tibble::enframe(summary_functions)
+    d_msd$value <- lapply(d_msd$value, \(fn) {
+      new_fn <- purrr::possibly(\(x) fn(x, na.rm = TRUE))
 
-          safe_fn <- function(x) {
-            res <- new_fn(x)
-            if (is.null(res)) {
-              res <- fn(x) # nocov
-            }
-            res
-          }
+      safe_fn <- function(x) {
+        res <- new_fn(x)
+        if (is.null(res)) {
+          res <- fn(x) # nocov
+        }
+        res
+      }
 
-          data |>
-            dplyr::summarise(
-              dplyr::across(dplyr::everything(), safe_fn)
-            )
-        })
-      ) |>
+      tibble::as_tibble(lapply(data, \(x) summary_value(safe_fn(x), digits, call = call)))
+    })
+    d_msd <- d_msd |>
       tidyr::pivot_wider() |>
       dplyr::reframe(
         dplyr::across(
           dplyr::everything(),
-          unlist
+          \(x) unlist(x, use.names = FALSE)
         )
       ) |>
       dplyr::mutate(Variable = v_display) |>
@@ -759,6 +764,28 @@ apa_cor <- function(
     )
   }
   d_R
+}
+
+#' One cell of a summary column of apa_cor(): a number, or, for functions
+#' that return two (e.g., range()), an interval as text
+#' @keywords internal
+#' @noRd
+summary_value <- function(x, digits, call = rlang::caller_env()) {
+  if (length(x) == 1) {
+    return(x)
+  }
+  if (length(x) != 2) {
+    cli::cli_abort(
+      "Each of the {.arg summary_functions} must return one number (or two, for a range), not {length(x)}.",
+      call = call
+    )
+  }
+  if (anyNA(x)) {
+    return(NA_character_)
+  }
+  limits <- trimws(signs::signs(as.numeric(x), accuracy = .1^digits, big.mark = ","))
+  # An en dash after a minus sign, or before one, is hard to read
+  paste(limits, collapse = if (any(x < 0)) " to " else "\u2013")
 }
 
 # Flextables in APA style ----
@@ -2531,7 +2558,8 @@ apa_parameters.list <- function(
   record <- add_rms_note_sentences(record, fit)
   record$model_sentences <- drop_shorter_random_sentence(record$model_sentences)
   # The test rows are defined, and their stars explained
-  if (show_performance && performance_layout == "rows" && !is.null(row_defaults$test)) {
+  # (There are none if the models cannot be tested)
+  if (show_performance && performance_layout == "rows" && !is.null(row_defaults$test) && NROW(tests) > 0) {
     mixed <- all(purrr::map_lgl(fit, has_random_effects))
     record$abbreviations <- combine_abbreviations(
       record$abbreviations,
@@ -2753,7 +2781,8 @@ apa_performance.list <- function(
     }
   )
   records <- purrr::map(tables, \(x) attr(x, "apa_note", exact = TRUE))
-  d <- purrr::map(tables, tibble::as_tibble) |>
+  is_meta <- length(records) > 0 && all(purrr::map_lgl(records, \(r) identical(r$table, "meta_fit")))
+  d <- (if (is_meta) align_meta_fit(tables) else purrr::map(tables, tibble::as_tibble)) |>
     dplyr::bind_rows(.id = "Model")
   # bind_rows() keeps the first model's values, which are not the list's (RET-3)
   fits <- purrr::map(tables, \(x) attr(x, "apa7_text", exact = TRUE))
@@ -2781,6 +2810,9 @@ apa_performance.list <- function(
   # Fit-index tables of lavaan models keep their note
   if (length(records) > 0 && all(purrr::map_lgl(records, \(r) identical(r$table, "fit")))) {
     attr(d, "apa_note") <- merge_fit_note_records(records)
+  }
+  if (is_meta) {
+    attr(d, "apa_note") <- list(table = "meta_fit", records = unname(records), labels = names(fit))
   }
   as_apa7_tbl(d)
 }

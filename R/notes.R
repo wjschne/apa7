@@ -954,7 +954,7 @@ merge_parameters_note_records <- function(
     residual = pick("residual"),
     multinomial = purrr::compact(purrr::map(records, "multinomial"))[1][[1]],
     count_zero = merge_count_zero_records(purrr::compact(purrr::map(records, "count_zero"))),
-    meta = purrr::compact(purrr::map(records, "meta"))[1][[1]],
+    meta = merge_meta_records(purrr::map(records, "meta"), model_names(records)),
     gam = purrr::compact(purrr::map(records, "gam"))[1][[1]],
     n = n_parts$n,
     model_sentences = n_parts$model_sentences,

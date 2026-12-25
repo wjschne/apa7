@@ -101,3 +101,23 @@ test_that("models without random effects are left alone", {
   before <- data.frame(R2 = .5)
   expect_equal(correct_mixed_r2(before, list(fit)), before)
 })
+
+test_that("the comparison table of one model names its R2", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
+  tbl <- apa_performance_comparison(fit)
+  own <- apa_performance(fit)
+  expect_equal(colnames(tbl), c("Model", "*R*^2^~marginal~", "*R*^2^~conditional~"))
+  expect_equal(tbl[["*R*^2^~marginal~"]], own[["*R*^2^~marginal~"]])
+  expect_equal(tbl[["*R*^2^~conditional~"]], own[["*R*^2^~conditional~"]])
+  # Before, the R2 of one logistic regression was missing
+  tbl <- apa_performance_comparison(glm(am ~ wt, binomial, mtcars))
+  expect_equal(colnames(tbl), c("Model", "*R*^2^~Tjur~"))
+  skip_if_not_installed("betareg")
+  d <- data.frame(y = plogis(scale(mtcars$mpg)[, 1]), wt = mtcars$wt)
+  tbl <- apa_performance_comparison(betareg::betareg(y ~ wt, data = d))
+  expect_equal(colnames(tbl), colnames(apa_performance_comparison(
+    betareg::betareg(y ~ 1, data = d), betareg::betareg(y ~ wt, data = d)
+  ))[1:2])
+})

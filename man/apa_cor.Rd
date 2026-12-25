@@ -59,7 +59,7 @@ column keeps its star column, even when no correlation in it is
 significant, so that the columns have the same width. If \code{FALSE}, empty
 star columns are removed.}
 
-\item{summary_functions}{Any named list of functions that summarize data columns (e.g., \code{list(Mean = mean, SD = sd)}). Can also be a character vector of function names (e.g., \code{c("n", "M", "SD")}). Functions available in a character vector: IQR, Interquartile Range, Kurtosis, MAD, Median Absolute Deviation, M, Mean, Med, Median, n, N, Quantile, Range, SD, Skewness, Var, Variance}
+\item{summary_functions}{Any named list of functions that summarize data columns (e.g., \code{list(Mean = mean, SD = sd)}). Can also be a character vector of function names (e.g., \code{c("n", "M", "SD")}). Functions available in a character vector: IQR, Interquartile Range, Kurtosis, MAD, Median Absolute Deviation, M, Mean, Med, Median, n, N, Range, SD, Skewness, Var, Variance. A function that returns two numbers (e.g., \code{range}) gives an interval, such as "10.40–33.90"}
 
 \item{column_formats}{\code{\link[=column_formats]{column_formats()}} object that formats the summary
 columns (e.g., \emph{M} and \emph{SD}). If \code{NULL} (default), the column formats

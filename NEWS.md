@@ -185,6 +185,16 @@
 
 * Lists of Bayesian models that show the difference in ELPD from the best model (`"ELPD_diff"` in `performance_parameters`) show it for the first model too. Before, only its standard error was shown.
 
+* Notes of lists of meta-analyses (`metafor`) give the number of studies of each model and name the models that were fit in different ways. **Check notes of lists of meta-analyses with different studies.** Before, the note described only the first model, called models without moderators meta-regressions, and defined a test and stars that the table did not have.
+
+* `apa_performance()` of a list of meta-analyses with different numbers of studies or moderators has one column for each test and a column for its degrees of freedom. Before, each number of degrees of freedom had its own column (e.g., *Q*(12) and *Q*(8)). The note also describes all of the models, not only the first.
+
+* `apa_performance_comparison()` of one model, and `apa_parameters()` of a list of one model, show the marginal *R*^2^ of mixed models and the pseudo-*R*^2^ of other models (e.g., logistic regressions), which were missing. For multinomial and beta regressions, it was labeled only *R*^2^.
+
+* `apa_cor(summary_functions = "Range")` shows the minimum and maximum (e.g., "10.40–33.90"). Before, it gave an error. Any function that returns two numbers can be used, and names that are not available give a clear error. `"Quantile"`, which never worked, is no longer listed.
+
+* Notes of lists of models without any test (e.g., one model with only a constant) no longer define the test or explain stars.
+
 * `apa_parameters()` makes tables of ordinal models without predictors (e.g., `ordinal::clm(y ~ 1)`), alone or as the first model in a list. Before, they gave an error.
 
 * `apa_htest()` runs robust tests of trimmed means from the WRS2 package (Mair & Wilcox, 2020): `test = "yuen"` for Yuen's *t* test of two groups (`y ~ group`) or of two paired variables (`Pair(y1, y2) ~ 1`), `test = "t1way"` for a robust one-way analysis of variance, and `test = "rmanova"` for a robust repeated-measures analysis of variance (`y ~ condition | id`, as for Friedman tests). The new `trim` argument (default .2) sets the trimming of the tests and of the trimmed means the table shows (*M*~t~). The effect size is the explanatory measure *&xi;* (Wilcox & Tian, 2011), with a bootstrap confidence interval except for paired variables, or, for two groups, `effect_size = "akp"`: the robust standardized difference *d*~R~ of Algina et al. (2005). Yuen's *t* has the sign of the difference in trimmed means, which WRS2 does not print. These tests stack with the other kinds (e.g., `list(t1way = y ~ group, oneway = y ~ group)`). WRS2 joins Suggests.

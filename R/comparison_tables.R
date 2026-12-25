@@ -22,6 +22,21 @@ name_comparison_rows <- function(cp, models) {
   tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
 }
 
+#' Name the R2 that performance gives as `R2` but is of another kind
+#'
+#' Multinomial models report McFadden's R2, and beta regression models report
+#' Ferrari and Cribari-Neto's pseudo-R2.
+#' @keywords internal
+#' @noRd
+name_own_r2 <- function(cp, models) {
+  for (cls in c("multinom", "betareg")) {
+    if ("R2" %in% colnames(cp) && all(purrr::map_lgl(models, \(m) inherits(m, cls)))) {
+      names(cp)[names(cp) == "R2"] <- c(multinom = "R2_McFadden", betareg = "R2_pseudo")[[cls]]
+    }
+  }
+  cp
+}
+
 #' Fit statistics of each model beside the tests of their changes
 #' @param performance function of one model that returns a row of statistics
 #' @param tests tibble with a row per model
@@ -242,8 +257,15 @@ usual_comparison_table <- function(..., .models, .opts) {
     cp <- quiet_output(muffle_backtick_warning(
       performance::performance(models[[1]], metrics = performance_metrics)
     )) |>
-      correct_mixed_r2(models)
-    return(list(data = name_comparison_rows(tibble::as_tibble(cp), models)))
+      correct_mixed_r2(models) |>
+      tibble::as_tibble() |>
+      name_own_r2(models)
+    # (e.g., the marginal R2 of a mixed model)
+    pr2 <- use_pseudo_r2(cp, opts$column_formats)
+    return(list(
+      data = name_comparison_rows(pr2$data, models),
+      column_formats = pr2$column_formats
+    ))
   }
   # Likelihoods of REML models with different fixed effects cannot be
   # compared, so the tests and the information criteria are those of refits
@@ -265,15 +287,8 @@ usual_comparison_table <- function(..., .models, .opts) {
   }
   cp <- cp |>
     tibble::as_tibble() |>
-    correct_criteria(models, fits)
-  # Multinomial models report McFadden's R2 as R2, and beta regression
-  # models report Ferrari and Cribari-Neto's pseudo-R2 as R2
-  if (all_of_class("multinom") && "R2" %in% colnames(cp)) {
-    cp <- dplyr::rename(cp, R2_McFadden = "R2")
-  }
-  if (all_of_class("betareg") && "R2" %in% colnames(cp)) {
-    cp <- dplyr::rename(cp, R2_pseudo = "R2")
-  }
+    correct_criteria(models, fits) |>
+    name_own_r2(models)
 
   # Robust GLMs have no likelihood, so no fit statistics
   # (in lists with other kinds of models)
