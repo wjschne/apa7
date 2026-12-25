@@ -147,7 +147,7 @@ apa_performance.stanreg <- function(
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "stanreg")
   muffle_backtick_warning(suppressMessages(
-    performance_table(fit, metrics = metrics, column_formats = column_formats)
+    performance_table(fit, metrics = metrics, column_formats = column_formats, text = TRUE)
   ))
 }
 
@@ -165,7 +165,7 @@ apa_performance.brmsfit <- function(
     return(bayes_multivariate_performance(fit, metrics, column_formats))
   }
   muffle_backtick_warning(suppressMessages(
-    performance_table(fit, metrics = metrics, column_formats = column_formats)
+    performance_table(fit, metrics = metrics, column_formats = column_formats, text = TRUE)
   ))
 }
 
@@ -214,6 +214,8 @@ bayes_parameters <- function(
     d_b <- bayes_stanreg_priors(fit, d_b)
   }
   is_threshold <- bayes_is_threshold(fit, d_b$Parameter)
+  # (brms names coefficients "b_wt")
+  raw_names <- sub("^b_", "", d_b$Parameter)[order(is_threshold)]
   d_b$Parameter <- bayes_parameter_names(fit, d_b$Parameter)
   # parameters gives the priors of rstanarm models but not of brms models
   if (inherits(fit, "brmsfit") && !"Prior_Distribution" %in% colnames(d_b)) {
@@ -254,6 +256,14 @@ bayes_parameters <- function(
     column_formats$Exp_CI@abbreviation <- c(CrI = "credible interval")
   }
 
+  # For apa_text(), before the names and numbers are formatted
+  text <- text_record(
+    d_b,
+    column_formats,
+    list(kind = "coefficients", names = raw_names, default = c("Median", "CI", "pd"), interval = "CrI"),
+    labels = column_formats$Parameter@formatter(d_b$Parameter)
+  )
+
   # Convergence of the fixed effects and, if shown, the random effects
   convergence <- d_b
 
@@ -275,6 +285,7 @@ bayes_parameters <- function(
       symbols_in_labels = !effect_headings
     )
     kinds <- attr(random_rows, "kinds")
+    text$random <- bayes_random_text(random_rows, column_formats, ci)
     random_abbreviations <- random_effect_abbreviations(random_scale, kinds)
     random_rows <- dplyr::rename(random_rows, Median = "Coefficient")
     d_b$Median <- signs::signs(d_b$Median, accuracy = column_formats@accuracy)
@@ -320,7 +331,32 @@ bayes_parameters <- function(
       missing = is.na(d_b$CI_low[correlation_rows])
     )
   }
+  out <- set_text(out, text)
   if (is_mixed && random) labels_formatted(out) else out
+}
+
+#' Values of the random effects for `apa_text()`, with their credible
+#' intervals, formatted as in the table
+#' @param random_rows output of `random_effect_rows()`
+#' @keywords internal
+#' @noRd
+bayes_random_text <- function(random_rows, column_formats, ci) {
+  text <- attr(random_rows, "text", exact = TRUE)
+  limits <- attr(random_rows, "limits", exact = TRUE)
+  missing <- is.na(limits$low) | is.na(limits$high)
+  # Correlations have no leading zero
+  trim <- \(x) signs::signs(x, accuracy = column_formats@accuracy, trim_leading_zeros = TRUE)
+  text$values$CI <- text_clean(
+    ifelse(
+      limits$is_correlation,
+      ci_md(trim(limits$low), trim(limits$high), missing = missing),
+      column_formats$CI@formatter(limits$low, limits$high)
+    ),
+    missing = missing
+  )
+  text$headers[["CI"]] <- text_ci_header(ci, "CrI")
+  text$default <- c(text$default, "CI")
+  text
 }
 
 #' Names of the coefficients in the form parameters::format_parameters()
@@ -1012,19 +1048,21 @@ bayes_multivariate_performance <- function(fit, metrics, column_formats = NULL, 
       call = call
     )
   }
-  out <- format_performance(d, setdiff(metrics, r2), column_formats)
-  shown <- intersect(metrics, colnames(d))
-  columns <- lapply(shown, \(m) {
-    if (m %in% r2) column_formats$R2@formatter(d[[m]]) else out[[column_formats[[m]]@header]]
+  all_metrics <- colnames(d)
+  columns <- lapply(all_metrics, \(m) {
+    column_formats[[if (m %in% r2) "R2" else m]]@formatter(d[[m]])
   })
-  names(columns) <- vapply(shown, \(m) {
+  headers <- vapply(all_metrics, \(m) {
     if (m %in% r2) {
       paste0(column_formats$R2@header, " (", variable_name_formatter(sub("^R2_", "", m)), ")")
     } else {
       column_formats[[m]]@header
     }
   }, character(1))
-  as_apa7_tbl(tibble::as_tibble(columns))
+  shown <- match(intersect(metrics, all_metrics), all_metrics)
+  out <- as_apa7_tbl(tibble::as_tibble(stats::setNames(columns[shown], headers[shown])))
+  values <- stats::setNames(vapply(columns, as.character, character(1)), all_metrics)
+  set_text(out, fit_values_text(values, headers, default = r2))
 }
 
 #' Say which model each set of priors is for, when they differ in a list

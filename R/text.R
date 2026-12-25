@@ -31,6 +31,7 @@
 #' | `apa_parameters()` | `"Coefficient"`, `"CI"`, `"t"` or `"z"` (or `"Chi2"`), `"p"` |
 #' | `apa_performance()` | `"R2"` (or its counterpart, e.g., `"R1"` or `"R2_adjusted"`), `"F"` or `"Chi2"`, `"p"` |
 #' | `apa_performance_comparison()` | `"deltaR2"`, `"F"` or `"Chi2"`, `"p"` (`"R2"` for the first model) |
+#' | Bayesian models | `"Median"`, `"CI"`, `"pd"` (coefficients); `"R2"` (fit); `"ELPD_diff"`, `"ELPD_diff_SE"` (comparisons) |
 #' | `apa_cor()` | the correlation (`"r"`, `"rho"`, or `"tau"`), `"p"`, `"CI"` |
 #' | `apa_anova()` | `"F"` (or `"Chi2"`), `"p"`, `"Effect_Size"`, `"CI"` |
 #' | `apa_htest()` | the test statistic (e.g., `"t"`, `"Chi2"`, `"W"`), `"p"`, `"Effect_Size"`, `"CI"` |
@@ -68,7 +69,8 @@
 #' `mgcv::bam()`; `quantreg::rq()`; `betareg::betareg()`; `nlme::gls()`;
 #' `ordinal::clmm()` or `coxme::coxme()`; `AER::tobit()`, `censReg::censReg()`,
 #' or `VGAM::vglm()` with the `VGAM::tobit()` family; `lm()` with several
-#' outcomes; `metafor::rma()` or `metafor::rma.mv()`; or the rms package.
+#' outcomes; `metafor::rma()` or `metafor::rma.mv()`; rstanarm or brms; or the
+#' rms package.
 #'
 #' With `apa_performance()` of models without random effects, the test is that of the whole model against a model
 #' with only a constant: the overall *F* test of linear models (and of GLMs with
@@ -135,6 +137,14 @@
 #' the test of that whole model, not its change. The fit of models of different
 #' kinds in one list (e.g., a Cox model and a parametric survival model) is not
 #' available.
+#'
+#' Bayesian models (`rstanarm` and `brms`) have no tests or *p*-values, so the
+#' text of a coefficient is its posterior median, its credible interval, and
+#' its probability of direction. The random effects have credible intervals
+#' too. In [apa_performance_comparison()] tables, the text of a model is its
+#' difference in ELPD from the best model, with the standard error of the
+#' difference. In lists of models, the name of a model gives its Bayesian
+#' *R*^2^, unless `performance_parameters` include `"ELPD_diff"`.
 #'
 #' For mixed models (and `gls()` models), the results are the fixed effects, with the degrees of
 #' freedom of the table (e.g., Kenward-Roger). When a `glmmTMB` model has several parts, a variable in
@@ -272,7 +282,9 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
 #'   `"correlation"`, `"estimates"`, or `"agreement"`) and, optionally, `effect_size` (the
 #'   column of the effect size), `df_error` (error degrees of freedom that
 #'   are not in a column), `names` (original names of the rows), `heading`
-#'   (the heading above each row), and `heading_names` (their original names)
+#'   (the heading above each row), `heading_names` (their original names),
+#'   `default` (the statistics reported unless others are asked for), and
+#'   `interval` (`"CrI"` for credible intervals)
 #' @param labels row labels as shown
 #' @param formatted the table's columns that are already formatted, named as
 #'   in `d`, so that only the others are formatted here
@@ -303,7 +315,7 @@ text_record <- function(d, column_formats, text, labels, formatted = NULL) {
         formatted[[ci]] %||% column_formats[[ci]]@formatter(low, high),
         missing = is.na(low) | is.na(high)
       )
-      headers[[ci]] <- text_ci_header(level)
+      headers[[ci]] <- text_ci_header(level, text$interval %||% "CI")
     }
   }
 
@@ -488,7 +500,7 @@ text_effect_size <- function(text, values, intervals, ci, header, name) {
 
 #' @keywords internal
 #' @noRd
-text_ci_header <- function(ci) paste0(round(ci * 100, 2), "% CI")
+text_ci_header <- function(ci, interval = "CI") paste0(round(ci * 100, 2), "% ", interval)
 
 #' Formatted values without the spaces that align them, and NA for blanks
 #' @keywords internal
@@ -528,6 +540,11 @@ text_df <- function(x) {
 #' @keywords internal
 #' @noRd
 fit_text <- function(fit, d, column_formats, test = NULL) {
+  # Bayesian models have no test
+  if (inherits(fit, c("stanreg", "brmsfit"))) {
+    d <- tibble::add_column(d, Parameter = "Model", .before = 1)
+    return(text_record(d, column_formats, list(kind = "fit", default = "R2"), labels = d$Parameter))
+  }
   # Tables of generalized least squares models have no R2 by default
   if (inherits(fit, "gls")) {
     d <- dplyr::select(d, -dplyr::matches("^R2"))
@@ -583,7 +600,18 @@ comparison_text <- function(d, column_formats, labels) {
     labels <- paste("Model", seq_len(nrow(d)))
   }
   d$Parameter <- labels
-  text_record(d, column_formats, list(kind = "comparison"), labels = labels)
+  out <- text_record(d, column_formats, list(kind = "comparison"), labels = labels)
+  # Bayesian models are compared by their differences in ELPD, without tests
+  if ("ELPD" %in% names(out$values)) {
+    out$default <- if ("ELPD_diff" %in% names(out$values)) {
+      c("ELPD_diff", "ELPD_diff_SE")
+    } else {
+      intersect(c("R2", "ELPD"), names(out$values))[1]
+    }
+    # (It follows the difference)
+    if ("ELPD_diff_SE" %in% names(out$values)) out$headers[["ELPD_diff_SE"]] <- "*SE*"
+  }
+  out
 }
 
 #' Values of a table with parts: several models, or several kinds of tests
@@ -631,7 +659,8 @@ list_fit_text <- function(models, comparison, column_formats, tests = NULL, test
   # and meta-regressions have other statistics than the tables of one model.
   no_fit <- inherits(models[[1]], c("glmrob", "mlm", weightit_classes)) ||
     (inherits(models[[1]], "mira") && inherits(models[[1]]$analyses[[1]], "glm")) ||
-    (inherits(models[[1]], c("gam", "rma")) && !is.null(changes))
+    # (and the fit of Bayesian models takes long to compute again)
+    (inherits(models[[1]], c("gam", "rma", "stanreg", "brmsfit")) && !is.null(changes))
   first <- if (!no_fit) {
     # (The comparison already warned of fit that could not be pooled)
     withCallingHandlers(
@@ -725,7 +754,9 @@ has_fit_text <- function(x) {
     # Firth logistic
     "logistf",
     # Multivariate, and meta-regressions
-    "mlm", "rma.uni", "rma.mv"
+    "mlm", "rma.uni", "rma.mv",
+    # Bayesian
+    "stanreg", "brmsfit"
   )
 }
 
@@ -945,6 +976,10 @@ text_results <- function(text) {
   if (text$kind %in% c("anova", "comparison")) {
     # Robust linear models (rlm) are compared without tests
     if (text$kind == "comparison" && !any(c("F", "Chi2") %in% names(text$values))) {
+      # (nor are Bayesian models, whose best model has no difference)
+      if (!is.null(text$values$ELPD_diff_SE)) {
+        return(which(!is.na(text$values$ELPD_diff_SE)))
+      }
       # (nor are additive models, whose first model has no change)
       change <- text$values$deltaR2
       return(if (is.null(change)) seq_along(text$parameters) else which(!is.na(change)))
@@ -1248,14 +1283,22 @@ text_statistics <- function(text, i, statistics = NULL, call = rlang::caller_env
 text_interval_of <- function(text, statistic, before) {
   estimate <- switch(
     statistic,
-    CI = switch(text$kind, coefficients = "Coefficient", estimates = "Estimate", text$effect_size),
+    CI = switch(
+      text$kind,
+      # (Bayesian models have posterior medians, and random effects their own
+      # intervals)
+      coefficients = if ("Median" %in% names(text$values)) "Median" else "Coefficient",
+      estimates = "Estimate",
+      random = NULL,
+      text$effect_size
+    ),
     Exp_CI = "Exp_Coefficient",
     Effect_Size_CI = text$effect_size
   )
   if (is.null(estimate)) {
     return(NULL)
   }
-  estimates <- c("Coefficient", "Std_Coefficient", "Exp_Coefficient", "Estimate", text$effect_size)
+  estimates <- c("Coefficient", "Median", "Std_Coefficient", "Exp_Coefficient", "Estimate", text$effect_size)
   if (identical(utils::tail(before[before %in% estimates], 1), estimate)) {
     return(NULL)
   }

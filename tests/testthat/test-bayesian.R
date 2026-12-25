@@ -241,3 +241,82 @@ test_that("notes of lists of Bayesian models say which model has which priors", 
   same <- plain(suppressWarnings(apa_note(apa_parameters(list(stan_fit("small"), stan_fit("small"))))))
   expect_match(same, "Priors: Constant", fixed = TRUE)
 })
+
+test_that("apa_text() reports Bayesian coefficients without tests", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  fit <- stan_fit()
+  tbl <- apa_parameters(fit)
+  cell <- \(column, i) gsub("[\\h]", "", tbl[[column]][i], perl = TRUE)
+  expect_equal(
+    gsub("[\\h]", "", apa_text(tbl, "wt"), perl = TRUE),
+    paste0("*Mdn*=", cell("*Mdn*", 2), ",95%CrI", cell("95% CrI", 2), ",*pd*=", cell("*pd*", 2))
+  )
+  expect_equal(apa_text(tbl, "Constant"), apa_text(tbl, "(Intercept)"))
+  expect_match(plain(apa_text(tbl, "wt", statistics = "CI")), "^95% CrI for \\*Mdn\\* \\[")
+  expect_error(apa_text(tbl, "wt", statistics = "p"), "no statistic named")
+
+  # Another level, and exponentiated medians
+  logistic <- suppressWarnings(apa_parameters(
+    stan_fit("logistic"),
+    ci = .9, predictor_parameters = c("Parameter", "Median", "Exp_Coefficient", "Exp_CI", "pd")
+  ))
+  expect_match(plain(apa_text(logistic, "wt")), ", 90% CrI [", fixed = TRUE)
+  expect_match(
+    plain(apa_text(logistic, "wt", statistics = c("Exp_Coefficient", "Exp_CI"))),
+    "^\\*OR\\* = [^,]+, 90% CrI \\["
+  )
+})
+
+test_that("apa_text() gives the credible intervals of Bayesian random effects", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  fit <- stan_fit("mixed")
+  draws <- as.data.frame(fit)
+  num <- \(x) as.numeric(gsub("[^0-9.-]", "", gsub("\u2212", "-", x)))
+  sd_days <- sqrt(draws[["Sigma[Subject:Days,Days]"]])
+  tbl <- suppressWarnings(apa_parameters(fit))
+  text <- apa_text(tbl, c("Subject", "Days"))
+  expect_match(plain(text), "^\\*SD\\* = [0-9.]+, 95% CrI \\[[0-9.]+, [0-9.]+\\]$")
+  expect_equal(num(sub(",.*$", "", text)), round(stats::median(sd_days), 2))
+  limits <- num(strsplit(sub("^.*\\[", "", text), ",")[[1]])
+  expect_equal(limits, unname(round(stats::quantile(sd_days, c(.025, .975)), 2)))
+  # Correlations have no leading zeros
+  expect_match(plain(apa_text(tbl, c("Subject", "(Intercept)~Days"))), "^\\*r\\* = [^0-9]?\\.\\d+, 95% CrI \\[[^0-9]?\\.")
+  expect_match(plain(apa_text(tbl, "Days")), "^\\*Mdn\\* = ")
+  # The covariance has the interval of its own draws
+  variances <- suppressWarnings(apa_parameters(fit, random_scale = "variance"))
+  covariance <- apa_text(variances, c("Subject", "(Intercept)~Days"))
+  expect_match(plain(covariance), "^\\*Cov\\* = ")
+  limits <- num(strsplit(sub("^.*\\[", "", covariance), ",")[[1]])
+  expect_equal(limits, unname(round(stats::quantile(draws[["Sigma[Subject:Days,(Intercept)]"]], c(.025, .975)), 2)))
+})
+
+test_that("apa_text() reports the fit of Bayesian models and their differences in ELPD", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  small <- stan_fit("small")
+  fit <- stan_fit()
+  perf <- suppressWarnings(apa_performance(fit))
+  expect_equal(plain(apa_text(perf)), paste("*R*^2^ =", trimws(perf[["*R*^2^"]])))
+  expect_match(plain(apa_text(perf, statistics = c("ELPD", "LOOIC"))), "^ELPD = .*, LOOIC = ")
+
+  comparison <- suppressWarnings(apa_performance_comparison(small, fit))
+  best <- which(cell_num(comparison[["&Delta;ELPD"]]) == 0)
+  # The only difference needs no row
+  expect_equal(apa_text(comparison), apa_text(comparison, paste("Model", 3 - best)))
+  expect_match(plain(apa_text(comparison)), "^&Delta;ELPD = .*, \\*SE\\* = [0-9.]+$")
+  expect_equal(plain(apa_text(comparison, paste("Model", best))), "&Delta;ELPD = 0.00")
+
+  models <- list(small, fit)
+  tbl <- suppressWarnings(apa_parameters(models))
+  expect_equal(apa_text(tbl, "Model 2"), apa_text(perf))
+  expect_equal(apa_text(tbl, "Model 1"), apa_text(suppressWarnings(apa_performance(small))))
+  expect_equal(apa_text(tbl, c("Model 2", "wt")), apa_text(suppressWarnings(apa_parameters(fit)), "wt"))
+  expect_equal(apa_text(suppressWarnings(apa_parameters(list(fit))), "Model 1"), apa_text(perf))
+
+  # The difference from the best model is shown for the first model too
+  tbl <- suppressWarnings(apa_parameters(models, performance_parameters = c("ELPD_diff", "ELPD_diff_SE")))
+  expect_equal(sum(cell_label(tbl$Variable) == "&Delta;ELPD"), 2)
+  expect_equal(apa_text(tbl, "Model 1"), apa_text(comparison, "Model 1"))
+})

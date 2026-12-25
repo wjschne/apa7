@@ -57,6 +57,11 @@ test_that("brms models get the same table", {
   # coefficients by default
   expect_match(note, "Priors: Constant ~ Student *t*(3, ", fixed = TRUE)
   expect_match(note, "Wt ~ flat", fixed = TRUE)
+  # Coefficients are named as in the formula, not as in brms ("b_wt")
+  expect_match(plain(apa_text(tbl, "wt")), "^\\*Mdn\\* = .*, 95% CrI \\[.*\\], \\*pd\\* = ")
+  expect_equal(apa_text(tbl, "(Intercept)"), apa_text(tbl, "Constant"))
+  expect_match(plain(apa_text(tbl, c("cyl", "(Intercept)"))), "^\\*SD\\* = .*, 95% CrI \\[")
+  expect_match(plain(suppressWarnings(apa_text(apa_performance(fit)))), "^\\*R\\*\\^2\\^ = \\.\\d+$")
 })
 
 test_that("brms ordinal models show each threshold once, named by its levels", {
@@ -75,6 +80,8 @@ test_that("brms ordinal models show each threshold once, named by its levels", {
   expect_equal(label[3], cell_label(apa_parameters(lm(mpg ~ wt * vs, data = d))$Variable[4]))
   expect_equal(which(cell_blank(tbl[["*OR*"]])), 4:5)
   note <- plain(apa_note(tbl))
+  # Thresholds have no pd
+  expect_match(plain(apa_text(tbl, "three|four")), "^\\*Mdn\\* = [^=]*\\]$")
   expect_match(note, "predictors of the discrimination, whose coefficients are not shown.", fixed = TRUE)
   expect_match(note, "Three | four ~ Student *t*(3, 0.00, 2.50); Four | five ~", fixed = TRUE)
 })
@@ -92,5 +99,7 @@ test_that("brms models with several outcomes have an R2 for each", {
   expect_error(suppressMessages(suppressWarnings(performance::model_performance(fit))))
   comparison <- suppressWarnings(apa_performance_comparison(fit, fit))
   expect_true("ELPD" %in% colnames(comparison))
+  expect_match(plain(apa_text(tbl)), "^\\*R\\*\\^2\\^ \\(Mpg\\) = \\.\\d+, \\*R\\*\\^2\\^ \\(Qsec\\) = ")
+  expect_match(plain(apa_text(tbl, statistics = "LOOIC")), "^LOOIC = ")
   expect_match(suppressWarnings(apa_note(apa_parameters(fit))), "Bayesian multivariate regression", fixed = TRUE)
 })

@@ -44,6 +44,7 @@ The default statistics are:\tabular{ll}{
    \code{apa_parameters()} \tab \code{"Coefficient"}, \code{"CI"}, \code{"t"} or \code{"z"} (or \code{"Chi2"}), \code{"p"} \cr
    \code{apa_performance()} \tab \code{"R2"} (or its counterpart, e.g., \code{"R1"} or \code{"R2_adjusted"}), \code{"F"} or \code{"Chi2"}, \code{"p"} \cr
    \code{apa_performance_comparison()} \tab \code{"deltaR2"}, \code{"F"} or \code{"Chi2"}, \code{"p"} (\code{"R2"} for the first model) \cr
+   Bayesian models \tab \code{"Median"}, \code{"CI"}, \code{"pd"} (coefficients); \code{"R2"} (fit); \code{"ELPD_diff"}, \code{"ELPD_diff_SE"} (comparisons) \cr
    \code{apa_cor()} \tab the correlation (\code{"r"}, \code{"rho"}, or \code{"tau"}), \code{"p"}, \code{"CI"} \cr
    \code{apa_anova()} \tab \code{"F"} (or \code{"Chi2"}), \code{"p"}, \code{"Effect_Size"}, \code{"CI"} \cr
    \code{apa_htest()} \tab the test statistic (e.g., \code{"t"}, \code{"Chi2"}, \code{"W"}), \code{"p"}, \code{"Effect_Size"}, \code{"CI"} \cr
@@ -83,7 +84,8 @@ fixest (e.g., \code{fixest::feols()}), or \code{ivreg::ivreg()}; \code{pscl::zer
 \code{mgcv::bam()}; \code{quantreg::rq()}; \code{betareg::betareg()}; \code{nlme::gls()};
 \code{ordinal::clmm()} or \code{coxme::coxme()}; \code{AER::tobit()}, \code{censReg::censReg()},
 or \code{VGAM::vglm()} with the \code{VGAM::tobit()} family; \code{lm()} with several
-outcomes; \code{metafor::rma()} or \code{metafor::rma.mv()}; or the rms package.
+outcomes; \code{metafor::rma()} or \code{metafor::rma.mv()}; rstanarm or brms; or the
+rms package.
 
 With \code{apa_performance()} of models without random effects, the test is that of the whole model against a model
 with only a constant: the overall \emph{F} test of linear models (and of GLMs with
@@ -150,6 +152,14 @@ an \code{\link[=apa_performance]{apa_performance()}} table of a list of models, 
 the test of that whole model, not its change. The fit of models of different
 kinds in one list (e.g., a Cox model and a parametric survival model) is not
 available.
+
+Bayesian models (\code{rstanarm} and \code{brms}) have no tests or \emph{p}-values, so the
+text of a coefficient is its posterior median, its credible interval, and
+its probability of direction. The random effects have credible intervals
+too. In \code{\link[=apa_performance_comparison]{apa_performance_comparison()}} tables, the text of a model is its
+difference in ELPD from the best model, with the standard error of the
+difference. In lists of models, the name of a model gives its Bayesian
+\emph{R}^2^, unless \code{performance_parameters} include \code{"ELPD_diff"}.
 
 For mixed models (and \code{gls()} models), the results are the fixed effects, with the degrees of
 freedom of the table (e.g., Kenward-Roger). When a \code{glmmTMB} model has several parts, a variable in

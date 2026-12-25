@@ -175,6 +175,24 @@ The text of `apa_performance` is the marginal *R*^2^ (fixed effects) and the con
 
 > The model explained most of the variance in reaction times, `r apa_text(apa_performance(fit_mixed))`.
 
+# Bayesian Models
+
+Models fit with `rstanarm` or `brms` have no tests or *p*-values. The text of a coefficient is its posterior median, its credible interval, and its probability of direction (*pd*):
+
+```{r}
+#| label: bayes
+#| message: false
+fit_bayes_1 <- rstanarm::stan_glm(mpg ~ wt, data = mtcars, refresh = 0, seed = 1)
+fit_bayes_2 <- rstanarm::stan_glm(mpg ~ wt + hp, data = mtcars, refresh = 0, seed = 1)
+tbl_bayes <- apa_parameters(fit_bayes_2)
+```
+
+> Heavier cars had lower mileage, `r apa_text(tbl_bayes, "wt")`.
+
+The text of `apa_performance` is the Bayesian *R*^2^. The text of `apa_performance_comparison` is a model's difference in expected log pointwise predictive density (ELPD) from the best model, with its standard error:
+
+> The model without horsepower predicted mileage less well, `r apa_text(apa_performance_comparison(fit_bayes_1, fit_bayes_2))`.
+
 # Ordinal, Multinomial, and Survival Models
 
 These models are reported like logistic regression models. For a Cox model, `"Exp_Coefficient"` is the hazard ratio:
@@ -318,4 +336,4 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 | `apa_text(tbl_tests, c("cor", "mpg"))` | `r apa_text(tbl_tests, c("cor", "mpg"))` |
 | `apa_text(tbl_tests, "hp")` | `r apa_text(tbl_tests, "hp")` |
 
-`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, `apa_slopes`, and `apa_agreement`, and of Firth logistic regressions (logistf), robust mixed models (robustlmm), and models weighted with WeightIt. Tables of other models (e.g., Bayesian and structural equation models) are not supported and give an error.
+`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, `apa_slopes`, and `apa_agreement`, and of Firth logistic regressions (logistf), robust mixed models (robustlmm), and models weighted with WeightIt. Tables of other models (e.g., structural equation models) are not supported and give an error.

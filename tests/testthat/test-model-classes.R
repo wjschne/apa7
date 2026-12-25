@@ -7,9 +7,7 @@ known_problems <- list(
   # apa_performance() stops, because these models have no fit statistics
   glmrob = "^performance: error: Robust GLMs .* have no fit statistics",
   weightit = "^performance: error: Models fit with WeightIt .* have no fit statistics",
-  `mira-glm` = "^performance: error: mice pools no fit statistics",
-  # apa_text() does not support Bayesian models yet
-  stanreg = "RET-3: no values for apa_text\\(\\)$"
+  `mira-glm` = "^performance: error: mice pools no fit statistics"
 )
 
 # Classes that apa_parameters() takes without an example here

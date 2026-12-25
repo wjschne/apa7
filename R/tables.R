@@ -2453,7 +2453,11 @@ apa_parameters.list <- function(
     note_formats <- attr(comparison, "column_formats", exact = TRUE) %||% column_formats
     # The first model has no change to report (apa_performance_comparison()
     # gives its R2 as its change, which is blank here only when starred)
-    change_columns <- grep("^&Delta;", colnames(comparison), value = TRUE)
+    # (The difference in ELPD is from the best model, not the previous one)
+    change_columns <- setdiff(
+      grep("^&Delta;", colnames(comparison), value = TRUE),
+      if (!is.null(note_formats[["ELPD_diff"]])) note_formats[["ELPD_diff"]]@header
+    )
     if (length(change_columns) > 0 && nrow(comparison) > 0) {
       comparison[1, change_columns] <- NA
     }
@@ -4313,6 +4317,10 @@ random_effect_rows <- function(d_r, formatter, accuracy, scale = "sd", symbols_i
   names_in_model <- purrr::map_chr(strsplit(inner, "~", fixed = TRUE), \(x) {
     paste(ifelse(x == "Intercept", "(Intercept)", x), collapse = "~")
   })
+  # (For the intervals in the text of Bayesian models)
+  if (has_ci) {
+    attr(rows, "limits") <- list(low = ci_low, high = ci_high, is_correlation = bounded)
+  }
   attr(rows, "text") <- random_effects_text(
     coef_chr,
     is_cor = is_cor,

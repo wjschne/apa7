@@ -229,7 +229,9 @@ record of their own (`random`, from `random_effects_text()`), named by cluster
 and term, so that a term alone is always the fixed effect; and
 tables in parts (outcomes, quantiles) name each part (`parts_text()`,
 `fit_rows_text()`). Tables whose cells are formatted one by one use
-`fit_values_text()`, which also sets the default statistics. Classes
+`fit_values_text()`, which also sets the default statistics. Tables without
+tests (Bayesian models) name their usual statistics in `default` and call
+their intervals `interval = "CrI"`. Classes
 whose fit and tests were checked are listed in `has_fit_text()`, and tests are
 reported only for lists of models of one kind (`are_comparable()`). The tests
 of a list are those of its test rows (`list_tests_text()`), which may use other
