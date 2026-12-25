@@ -382,9 +382,9 @@ its entry in `model_kinds` (`R/model_kinds.R`), listed in the Details of
   LOOIC).
 
 A new model class gets an entry in `model_kinds`, before any class it
-inherits from (a list is of the first kind that fits every model), a stored null test
-in `stored_null_test()` if the model has one, a check that `null_model()`
-can refit it, a row in the table in the Details of `apa_parameters()`, and a
+inherits from (a list is of the first kind that fits every model), with
+its `null_test` if the model stores one, a check that `refit_null_model()`
+can refit it (or its own `null_model`), a row in the table in the Details of `apa_parameters()`, and a
 test of its default rows. *Checked* (a test covers the default rows of each
 kind of model).
 

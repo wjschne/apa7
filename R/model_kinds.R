@@ -30,6 +30,13 @@
 #' - `table`: the function that computes the table of
 #'   `apa_performance_comparison()` (see R/comparison_tables.R). Others have
 #'   `usual_comparison_table()`.
+#' - `null_test`: for the first model of a list, a function of the model (and
+#'   `test`, `se`, `vcov`, and `vcov_args`) that tests it against its null
+#'   model from what it stores or from its coefficients, and returns what
+#'   `null_test()` does, or `NULL` if it cannot. Without one, the null model is
+#'   fit.
+#' - `null_model`: the function that fits the null model, for kinds that
+#'   `refit_null_model()` does not suit
 #'
 #' Functions of other files are called in functions, because files are loaded
 #' in alphabetical order.
@@ -55,7 +62,8 @@ model_kinds <- list(
       metrics = c("Chi2", "df", "p"),
       all = c("Chi2", "df", "p")
     ),
-    table = \(models, opts) list(data = name_comparison_rows(weightit_wald_tests(models), models))
+    table = \(models, opts) list(data = name_comparison_rows(weightit_wald_tests(models), models)),
+    null_test = \(fit, ...) weightit_null_test(fit)
   ),
   # Firth logistic regressions: Tjur's R2 and penalized likelihood ratio
   # tests, without AIC, because the likelihood is penalized
@@ -66,7 +74,8 @@ model_kinds <- list(
       metrics = c("R2", "Chi2", "df", "p"),
       all = c("R2", "Chi2", "df", "p")
     ),
-    table = \(models, opts) logistf_comparison_table(models, opts)
+    table = \(models, opts) logistf_comparison_table(models, opts),
+    null_test = \(fit, ...) logistf_null_test(fit)
   ),
   # Multivariate models: the approximate F of Pillai's trace for the added
   # terms (stats::anova.mlm()), with no fit statistic (each outcome has its
@@ -91,7 +100,10 @@ model_kinds <- list(
       metrics = c("R1", "AIC", "F", "df", "p"),
       all = c("R1", "AIC", "BIC", "F", "df", "p")
     ),
-    table = \(models, opts) rq_comparison_table(models, opts)
+    table = \(models, opts) rq_comparison_table(models, opts),
+    # (quantreg warns that the solution may be nonunique, as it did for the
+    # model itself)
+    null_model = \(fit) suppressWarnings(refit_null_model(fit))
   ),
   # Robust regressions fit with rlm: compared by the robust scale, without
   # tests
@@ -137,7 +149,9 @@ model_kinds <- list(
     comparison = list(
       metrics = c("AIC", "BIC", "Chi2", "df", "p"),
       all = c("AIC", "AICc", "BIC", "Sigma", "Chi2", "df", "p")
-    )
+    ),
+    # (By maximum likelihood, with the same correlation and variance structures)
+    null_model = \(fit) gls_refit(fit, model = stats::update(stats::formula(fit), . ~ 1))
   ),
   # Meta-analyses: likelihood ratio tests (refit by ML when the moderators
   # differ) and AIC
@@ -159,7 +173,8 @@ model_kinds <- list(
         )
       )
     },
-    table = \(models, opts) meta_comparison_table(models, opts)
+    table = \(models, opts) meta_comparison_table(models, opts),
+    null_model = \(fit) meta_null_model(fit)
   ),
   # Mixed-effects Cox models: likelihood ratio tests of the integrated
   # partial likelihoods, and AIC
@@ -170,11 +185,13 @@ model_kinds <- list(
       metrics = c("AIC", "BIC", "Chi2", "df", "p"),
       all = c("AIC", "BIC", "Chi2", "df", "p")
     ),
-    table = \(models, opts) coxme_comparison_table(models, opts)
+    table = \(models, opts) coxme_comparison_table(models, opts),
+    null_model = \(fit) coxme_null_model(fit)
   ),
   mixed = list(
     classes = c("merMod", "glmmTMB", "lme", "clmm"),
-    rows = list(fit = c("R2", "R2_conditional"), test = "chisq", extra = "AIC")
+    rows = list(fit = c("R2", "R2_conditional"), test = "chisq", extra = "AIC"),
+    null_model = \(fit) mixed_null_model(fit)
   ),
   # Robust mixed models have no likelihood: robust Wald tests of the added
   # fixed effects
@@ -202,16 +219,19 @@ model_kinds <- list(
       metrics = c("Concordance", "F", "df", "p"),
       all = c("Concordance", "F", "df", "p")
     ),
-    table = \(models, opts) svy_comparison_table(models, opts)
+    table = \(models, opts) svy_comparison_table(models, opts),
+    null_test = \(fit, ...) svy_null_test(fit)
   ),
   # Tobit models (which inherit from survreg) have no concordance
   tobit = list(
     classes = "tobit",
-    rows = list(fit = "R2", test = "chisq", extra = "AIC")
+    rows = list(fit = "R2", test = "chisq", extra = "AIC"),
+    null_test = \(fit, ...) survival_null_test(fit)
   ),
   survival = list(
     classes = c("coxph", "survreg"),
-    rows = list(fit = c("R2", "Concordance"), test = "chisq", extra = "AIC")
+    rows = list(fit = c("R2", "Concordance"), test = "chisq", extra = "AIC"),
+    null_test = \(fit, ...) survival_null_test(fit)
   ),
   betareg = list(
     classes = "betareg",
@@ -238,7 +258,8 @@ model_kinds <- list(
       metrics = c("QIC", "Chi2", "df", "p"),
       all = c("QIC", "QICu", "CIC", "Chi2", "df", "p")
     ),
-    table = \(models, opts) gee_comparison_table(models, opts)
+    table = \(models, opts) gee_comparison_table(models, opts),
+    null_test = \(fit, se, ...) gee_null_test(fit, se)
   ),
   # Linear models with robust standard errors (estimatr): R2 and its change,
   # tested with robust Wald F tests of the added coefficients
@@ -246,7 +267,8 @@ model_kinds <- list(
     classes = "lm_robust",
     rows = list(fit = c("R2", "deltaR2"), test = "coef_wald", extra = character(0)),
     comparison = \(models) econ_comparison_defaults(models),
-    table = \(models, opts) econ_comparison_table(models, opts)
+    table = \(models, opts) econ_comparison_table(models, opts),
+    null_test = \(fit, ...) fstatistic_null_test(fit$fstatistic)
   ),
   # Instrumental-variable, fixed-effects, and panel models: Wald F tests of
   # the added coefficients (see econ_row_defaults())
@@ -255,21 +277,24 @@ model_kinds <- list(
     rows = \(models) econ_row_defaults(models),
     columns = \(models) econ_default_metrics(models),
     comparison = \(models) econ_comparison_defaults(models),
-    table = \(models, opts) econ_comparison_table(models, opts)
+    table = \(models, opts) econ_comparison_table(models, opts),
+    null_test = \(fit, vcov, vcov_args, ...) ivreg_null_test(fit, vcov, vcov_args)
   ),
   fixest = list(
     classes = "fixest",
     rows = \(models) econ_row_defaults(models),
     columns = \(models) econ_default_metrics(models),
     comparison = \(models) econ_comparison_defaults(models),
-    table = \(models, opts) econ_comparison_table(models, opts)
+    table = \(models, opts) econ_comparison_table(models, opts),
+    null_test = \(fit, vcov, vcov_args, ...) fixest_null_test(fit, vcov, vcov_args)
   ),
   plm = list(
     classes = "plm",
     rows = \(models) econ_row_defaults(models),
     columns = \(models) econ_default_metrics(models),
     comparison = \(models) econ_comparison_defaults(models),
-    table = \(models, opts) econ_comparison_table(models, opts)
+    table = \(models, opts) econ_comparison_table(models, opts),
+    null_test = \(fit, vcov, vcov_args, ...) plm_null_test(fit, plm_vcov(fit, vcov, vcov_args))
   ),
   # Survey-weighted GLMs have no likelihood: design-based Wald F tests of the
   # added terms
@@ -280,7 +305,8 @@ model_kinds <- list(
       metrics = c("R2", "F", "df", "p"),
       all = c("R2", "F", "df", "p")
     ),
-    table = \(models, opts) svy_comparison_table(models, opts)
+    table = \(models, opts) svy_comparison_table(models, opts),
+    null_test = \(fit, ...) svy_null_test(fit)
   ),
   svyglm = list(
     classes = "svyglm",
@@ -293,7 +319,8 @@ model_kinds <- list(
       r2 <- if (svy_gaussian(models)) c("R2", "deltaR2") else "R2"
       list(metrics = c(r2, "F", "df", "p"), all = c(r2, "AIC", "F", "df", "p"))
     },
-    table = \(models, opts) svy_comparison_table(models, opts)
+    table = \(models, opts) svy_comparison_table(models, opts),
+    null_test = \(fit, ...) svy_null_test(fit)
   ),
   # Pooled models after multiple imputation: pooled Wald F tests of the added
   # terms
@@ -305,7 +332,8 @@ model_kinds <- list(
       metrics = c("R2", "deltaR2", "R2_conditional", "deltaR2_conditional", "F", "df", "p"),
       all = c("R2", "deltaR2", "R2_conditional", "deltaR2_conditional", "ICC", "F", "df", "p")
     ),
-    table = \(models, opts) mice_comparison_table(models, opts)
+    table = \(models, opts) mice_comparison_table(models, opts),
+    null_test = \(fit, ...) mice_null_test(fit)
   ),
   mice = list(
     classes = "mira",
@@ -315,7 +343,8 @@ model_kinds <- list(
       r2 <- if (lm) c("R2", "deltaR2")
       list(metrics = c(r2, "F", "df", "p"), all = c(r2, if (lm) "R2_adjusted", "F", "df", "p"))
     },
-    table = \(models, opts) mice_comparison_table(models, opts)
+    table = \(models, opts) mice_comparison_table(models, opts),
+    null_test = \(fit, ...) mice_null_test(fit)
   ),
   glm = list(
     classes = "glm",
@@ -325,13 +354,15 @@ model_kinds <- list(
       } else {
         list(fit = c("R2", "deltaR2"), test = "F", extra = character(0))
       }
-    }
+    },
+    null_test = \(fit, test, ...) glm_null_test(fit, test)
   ),
   # (glm objects inherit from lm, but a list of lm models has no glm in it)
   lm = list(
     classes = "lm",
     matches = \(m) inherits(m, "lm") && !inherits(m, "glm"),
-    rows = list(fit = c("R2", "deltaR2"), test = "F", extra = character(0))
+    rows = list(fit = c("R2", "deltaR2"), test = "F", extra = character(0)),
+    null_test = \(fit, test, ...) if (test == "F") fstatistic_null_test(summary(fit)$fstatistic)
   )
 )
 

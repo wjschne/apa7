@@ -905,3 +905,30 @@ test_that("models of comparisons can have the names of arguments", {
   expect_equal(named[-1], apa_performance_comparison(m1, m2)[-1], ignore_attr = TRUE)
   expect_equal(apa_performance_comparison(models = m1, opts = m2)$Model, c("models", "opts"))
 })
+
+test_that("the first model of a list has the null test of its own kind", {
+  for (name in names(model_kinds)) {
+    kind <- model_kinds[[name]]
+    if (!is.null(kind$null_test)) {
+      # (Called with all of these by stored_null_test())
+      expect_true("..." %in% names(formals(kind$null_test)), label = name)
+      expect_true(all(names(formals(kind$null_test)) %in% c("fit", "test", "se", "vcov", "vcov_args", "...")), label = name)
+    }
+    if (!is.null(kind$null_model)) {
+      expect_equal(names(formals(kind$null_model)), "fit", label = name)
+    }
+  }
+  # Stored tests, and those of null models fit for the test
+  linear <- lm(mpg ~ wt, mtcars)
+  expect_equal(stored_null_test(linear, "F")$statistic, summary(linear)$fstatistic[["value"]])
+  logistic <- glm(am ~ wt, binomial, mtcars)
+  expect_equal(stored_null_test(logistic, "chisq")$statistic, logistic$null.deviance - logistic$deviance)
+  skip_if_not_installed("MASS")
+  ordinal <- MASS::polr(factor(gear) ~ wt, mtcars, Hess = TRUE)
+  expect_null(stored_null_test(ordinal, "chisq"))
+  expect_equal(
+    null_test(ordinal, "chisq")$statistic,
+    2 * as.numeric(logLik(ordinal) - logLik(MASS::polr(factor(gear) ~ 1, mtcars, Hess = TRUE))),
+    tolerance = 1e-6
+  )
+})

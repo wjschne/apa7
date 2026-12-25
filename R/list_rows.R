@@ -566,7 +566,7 @@ added_coefficients <- function(larger, smaller) {
 #' deviances of `glm`, and the likelihood ratio tests of `coxph` and
 #' `survreg`). Otherwise, the model with only a constant (and the random
 #' effects of mixed models) is fit to the same cases and tested as the other
-#' models are.
+#' models are. Both are in `model_kinds`.
 #' @keywords internal
 #' @noRd
 null_test <- function(fit, test, se = "nid", vcov = NULL, vcov_args = NULL) {
@@ -581,16 +581,7 @@ null_test <- function(fit, test, se = "nid", vcov = NULL, vcov_args = NULL) {
   if (!nests_constant(fit)) {
     return(empty)
   }
-  null_fit <- tryCatch(
-    if (inherits(fit, "rq")) {
-      # quantreg warns that the solution may be nonunique, as it did for the
-      # model itself
-      suppressWarnings(null_model(fit))
-    } else {
-      null_model(fit)
-    },
-    error = function(e) NULL
-  )
+  null_fit <- tryCatch(null_model(fit), error = function(e) NULL)
   if (is.null(null_fit)) {
     return(empty)
   }
@@ -633,7 +624,9 @@ null_lrt <- function(null_fit, fit) {
   )
 }
 
-#' Null test from what a model stores, or NULL
+#' Null test from what a model stores, or `NULL`
+#'
+#' The test is the `null_test` of the model's kind in `model_kinds`.
 #' @keywords internal
 #' @noRd
 stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid") {
@@ -651,123 +644,118 @@ stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid
     w <- wald(fit, vcov = vcov, vcov_args = vcov_args)
     return(tibble::tibble(statistic = if (test == "F") w$F else w$Chi2, df1 = w$df_diff, df2 = w$df, p = w$p))
   }
-  # WeightIt models: the Wald test of all the coefficients except constants
-  if (is_weightit_model(fit)) {
-    return(weightit_null_test(fit))
-  }
-  # Firth logistic regressions: from the penalized likelihoods they store
-  if (inherits(fit, "logistf")) {
-    return(logistf_null_test(fit))
-  }
-  # GEE models have no likelihood or deviance test, so the null model is refit
-  if (inherits(fit, "geeglm")) {
+  own_test <- model_kind(list(fit))$null_test
+  if (is.null(own_test)) {
     return(NULL)
   }
-  # gee::gee models: the Wald test of all the slopes, from the covariance
-  # matrix of the table (the test geepack's anova() gives against the refit
-  # null model)
-  if (inherits(fit, "gee")) {
+  own_test(fit, test = test, se = se, vcov = vcov, vcov_args = vcov_args)
+}
+
+# Null tests of kinds of models (`null_test` in `model_kinds`) ----
+
+#' A null test from the *F* statistic that a model stores
+#' @param f named vector of `value`, `numdf`, and `dendf`, or `NULL`
+#' @keywords internal
+#' @noRd
+fstatistic_null_test <- function(f) {
+  if (is.null(f)) {
+    return(NULL)
+  }
+  tibble::tibble(
+    statistic = unname(f[["value"]]),
+    df1 = unname(f[["numdf"]]),
+    df2 = unname(f[["dendf"]]),
+    p = stats::pf(f[["value"]], f[["numdf"]], f[["dendf"]], lower.tail = FALSE)
+  )
+}
+
+#' GEE models: the Wald test of all the slopes, from the covariance matrix of
+#' the table (the test geepack's `anova()` gives against the refit null model)
+#'
+#' `geeglm` models have no likelihood or deviance test, so their null model is
+#' refit.
+#' @keywords internal
+#' @noRd
+gee_null_test <- function(fit, se) {
+  slopes <- setdiff(names(stats::coef(fit)), "(Intercept)")
+  if (inherits(fit, "geeglm") || length(slopes) == 0) {
+    return(NULL)
+  }
+  w <- gee_coef_wald(fit, slopes, if (identical(se, "naive")) "naive" else "robust")
+  tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p)
+}
+
+#' Survey-weighted models: the design-based Wald test of all the terms
+#' @keywords internal
+#' @noRd
+svy_null_test <- function(fit) {
+  terms <- attr(stats::terms(fit), "term.labels")
+  if (length(terms) == 0) {
+    return(NULL)
+  }
+  w <- survey::regTermTest(fit, stats::reformulate(terms), method = "Wald")
+  tibble::tibble(
+    statistic = as.numeric(w$Ftest), df1 = as.numeric(w$df), df2 = as.numeric(w$ddf), p = as.numeric(w$p)
+  )
+}
+
+#' Instrumental-variable models: the Wald test of all the coefficients, which
+#' ivreg stores, or with the covariance matrix of `vcov`
+#' @keywords internal
+#' @noRd
+ivreg_null_test <- function(fit, vcov, vcov_args) {
+  if (!is.null(vcov)) {
     slopes <- setdiff(names(stats::coef(fit)), "(Intercept)")
     if (length(slopes) == 0) {
       return(NULL)
     }
-    w <- gee_coef_wald(fit, slopes, if (identical(se, "naive")) "naive" else "robust")
-    return(tibble::tibble(statistic = w$Chi2, df1 = w$df, df2 = NA_real_, p = w$p))
+    return(f_change(coef_wald(fit, slopes, df2 = fit$df.residual, v = model_vcov(fit, vcov, vcov_args))))
   }
-  # Panel models: the Wald F test of all the slopes, from the covariance
-  # matrix of the table (the null model of within models has only the fixed
-  # effects)
-  if (inherits(fit, "plm")) {
-    return(plm_null_test(fit, plm_vcov(fit, vcov, vcov_args)))
+  w <- summary(fit)$waldtest
+  if (is.null(w)) {
+    return(NULL)
   }
-  # Survey-weighted GLMs: the design-based Wald test of all the terms
-  if (inherits(fit, c("svyglm", "svyolr", "svycoxph"))) {
-    terms <- attr(stats::terms(fit), "term.labels")
-    if (length(terms) == 0) {
-      return(NULL)
-    }
-    w <- survey::regTermTest(fit, stats::reformulate(terms), method = "Wald")
-    return(tibble::tibble(
-      statistic = as.numeric(w$Ftest), df1 = as.numeric(w$df), df2 = as.numeric(w$ddf), p = as.numeric(w$p)
-    ))
-  }
-  # Pooled models after multiple imputation: the pooled Wald test of all the
-  # terms, against models with only a constant fit to the same imputed data
-  if (inherits(fit, "mira")) {
-    return(mice_null_test(fit))
-  }
-  # Instrumental-variable models: the Wald test of all the coefficients
-  # (stored by ivreg; from fixest::wald() for fixest models, whose null model
-  # has only the fixed effects)
-  # Linear models with robust standard errors: the robust Wald F of all the
-  # slopes, stored by estimatr (not for models with absorbed fixed effects)
-  if (inherits(fit, "lm_robust")) {
-    f <- fit$fstatistic
-    if (is.null(f)) {
-      return(NULL)
-    }
-    return(tibble::tibble(
-      statistic = unname(f[["value"]]),
-      df1 = unname(f[["numdf"]]),
-      df2 = unname(f[["dendf"]]),
-      p = stats::pf(f[["value"]], f[["numdf"]], f[["dendf"]], lower.tail = FALSE)
-    ))
-  }
-  if (inherits(fit, "ivreg")) {
-    if (!is.null(vcov)) {
-      slopes <- setdiff(names(stats::coef(fit)), "(Intercept)")
-      if (length(slopes) == 0) {
-        return(NULL)
-      }
-      w <- coef_wald(fit, slopes, df2 = fit$df.residual, v = model_vcov(fit, vcov, vcov_args))
-      return(tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p))
-    }
-    w <- summary(fit)$waldtest
-    if (is.null(w)) {
-      return(NULL)
-    }
-    return(tibble::tibble(statistic = unname(w[1]), df1 = unname(w[3]), df2 = unname(w[4]), p = unname(w[2])))
-  }
-  if (inherits(fit, "fixest")) {
-    w <- fixest_wald(fixest_use_vcov(fit, vcov, vcov_args))
-    if (is.null(w)) {
-      return(NULL)
-    }
-    return(tibble::tibble(statistic = w$F, df1 = w$df_diff, df2 = w$df, p = w$p))
-  }
-  if (inherits(fit, c("coxph"))) {
+  tibble::tibble(statistic = unname(w[1]), df1 = unname(w[3]), df2 = unname(w[4]), p = unname(w[2]))
+}
+
+#' Fixed-effects models: the Wald test of all the coefficients (the null model
+#' has only the fixed effects)
+#' @keywords internal
+#' @noRd
+fixest_null_test <- function(fit, vcov, vcov_args) {
+  w <- fixest_wald(fixest_use_vcov(fit, vcov, vcov_args))
+  if (is.null(w)) NULL else f_change(w)
+}
+
+#' Survival models: the likelihood ratio test that `coxph` stores, or from the
+#' two log-likelihoods that `survreg` stores
+#' @keywords internal
+#' @noRd
+survival_null_test <- function(fit) {
+  if (inherits(fit, "coxph")) {
     lt <- summary(fit)$logtest
     return(tibble::tibble(statistic = unname(lt[["test"]]), df1 = unname(lt[["df"]]), df2 = NA_real_, p = unname(lt[["pvalue"]])))
   }
-  if (inherits(fit, "survreg")) {
-    chisq <- 2 * diff(fit$loglik)
-    df <- sum(fit$df) - fit$idf
-    return(tibble::tibble(statistic = chisq, df1 = df, df2 = NA_real_, p = stats::pchisq(chisq, df, lower.tail = FALSE)))
-  }
-  if (inherits(fit, "glm")) {
-    change <- fit$null.deviance - fit$deviance
-    df1 <- fit$df.null - fit$df.residual
-    if (test == "chisq") {
-      return(tibble::tibble(statistic = change, df1 = df1, df2 = NA_real_, p = stats::pchisq(change, df1, lower.tail = FALSE)))
-    }
-    dispersion <- summary(fit)$dispersion
-    f <- (change / df1) / dispersion
-    return(tibble::tibble(statistic = f, df1 = df1, df2 = fit$df.residual, p = stats::pf(f, df1, fit$df.residual, lower.tail = FALSE)))
-  }
-  if (inherits(fit, "lm") && !inherits(fit, c("rlm", "lmrob")) && test == "F") {
-    fs <- summary(fit)$fstatistic
-    if (is.null(fs)) {
-      return(NULL)
-    }
-    return(tibble::tibble(
-      statistic = unname(fs[["value"]]),
-      df1 = unname(fs[["numdf"]]),
-      df2 = unname(fs[["dendf"]]),
-      p = stats::pf(fs[["value"]], fs[["numdf"]], fs[["dendf"]], lower.tail = FALSE)
-    ))
-  }
-  NULL
+  chisq <- 2 * diff(fit$loglik)
+  df <- sum(fit$df) - fit$idf
+  tibble::tibble(statistic = chisq, df1 = df, df2 = NA_real_, p = stats::pchisq(chisq, df, lower.tail = FALSE))
 }
+
+#' Generalized linear models: from the deviances they store
+#' @keywords internal
+#' @noRd
+glm_null_test <- function(fit, test) {
+  change <- fit$null.deviance - fit$deviance
+  df1 <- fit$df.null - fit$df.residual
+  if (test == "chisq") {
+    return(tibble::tibble(statistic = change, df1 = df1, df2 = NA_real_, p = stats::pchisq(change, df1, lower.tail = FALSE)))
+  }
+  dispersion <- summary(fit)$dispersion
+  f <- (change / df1) / dispersion
+  tibble::tibble(statistic = f, df1 = df1, df2 = fit$df.residual, p = stats::pf(f, df1, fit$df.residual, lower.tail = FALSE))
+}
+
+# Models with and without a constant ----
 
 #' Was a model fit without a constant (e.g., `y ~ 0 + x`)?
 #'
@@ -839,31 +827,26 @@ null_has_no_predictors <- function(fit, test, vcov = NULL, vcov_args = NULL) {
     !is.null(tryCatch(stored_null_test(fit, test, vcov = vcov, vcov_args = vcov_args), error = function(e) NULL))
 }
 
+# Null models ----
+
 #' A model with only a constant (and the random effects of mixed models),
 #' fit to the same cases as `fit`
+#'
+#' With the `null_model` of the model's kind in `model_kinds`, if it has one.
+#' @returns a model, or `NULL` if there is none to test against
 #' @keywords internal
 #' @noRd
 null_model <- function(fit) {
-  if (inherits(fit, "coxme")) {
-    return(coxme_null_model(fit))
-  }
-  if (inherits(fit, "rma")) {
-    # Without moderators, by maximum likelihood (none for models that have no
-    # moderators, or that apa7 does not test)
-    if (isTRUE(fit$int.only) || inherits(fit, c("rma.ls", "rma.uni.selmodel", "robust.rma", "rma.gen"))) {
-      return(NULL)
-    }
-    return(meta_refit(fit, null = TRUE))
-  }
-  if (inherits(fit, "gls")) {
-    # By maximum likelihood, with the same correlation and variance structures
-    return(gls_refit(fit, model = stats::update(stats::formula(fit), . ~ 1)))
-  }
-  if (inherits(fit, "lme")) {
-    # By maximum likelihood, because its fixed effects differ from the model's
-    # (null_lrt() refits the model by maximum likelihood, too)
-    return(lme_refit(fit, fixed = stats::update(stats::formula(fit), . ~ 1)))
-  }
+  own_model <- model_kind(list(fit))$null_model %||% refit_null_model
+  own_model(fit)
+}
+
+#' Refit a model with only a constant
+#' @param bars random-effect terms to keep, as text
+#' @param ml whether to refit a model fit by REML by maximum likelihood
+#' @keywords internal
+#' @noRd
+refit_null_model <- function(fit, bars = NULL, ml = FALSE) {
   f <- stats::formula(fit)
   used <- stats::model.frame(fit)
   # The original data, limited to the cases the model used, so that the
@@ -880,16 +863,43 @@ null_model <- function(fit) {
     data <- used
   }
   response <- paste(deparse(f[[2]]), collapse = "")
-  bars <- if (inherits(fit, c("merMod", "glmmTMB", "clmm"))) lme4_bars(f)
   new_formula <- stats::as.formula(
     paste(response, "~", paste(c("1", bars), collapse = " + ")),
     env = environment(f)
   )
-  if (inherits(fit, "glmmTMB") && isTRUE(fit$modelInfo$REML)) {
-    # By maximum likelihood, because its fixed effects differ from the model's
+  if (ml) {
     return(stats::update(fit, formula. = new_formula, data = data, REML = FALSE))
   }
   stats::update(fit, formula. = new_formula, data = data)
+}
+
+#' Mixed models with only a constant and the random effects
+#'
+#' By maximum likelihood, because the fixed effects differ from the model's.
+#' `null_lrt()` refits both models by maximum likelihood, too.
+#' @keywords internal
+#' @noRd
+mixed_null_model <- function(fit) {
+  if (inherits(fit, "lme")) {
+    return(lme_refit(fit, fixed = stats::update(stats::formula(fit), . ~ 1)))
+  }
+  refit_null_model(
+    fit,
+    bars = lme4_bars(stats::formula(fit)),
+    ml = inherits(fit, "glmmTMB") && isTRUE(fit$modelInfo$REML)
+  )
+}
+
+#' Meta-analyses without moderators, by maximum likelihood
+#' @returns `NULL` for models that have no moderators, or that apa7 does not
+#'   test
+#' @keywords internal
+#' @noRd
+meta_null_model <- function(fit) {
+  if (isTRUE(fit$int.only) || inherits(fit, c("rma.ls", "rma.uni.selmodel", "robust.rma", "rma.gen"))) {
+    return(NULL)
+  }
+  meta_refit(fit, null = TRUE)
 }
 
 #' Random-effect terms of a mixed-model formula, as text (e.g., "(1 | id)")

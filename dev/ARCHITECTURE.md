@@ -178,7 +178,7 @@ one-row tibble themselves (`svy_performance()`, `mice_performance()`,
 5. Rows layout: `change_tests(models, test)` tests the first model against a
    model with only a constant (`null_test()`: a stored test from
    `stored_null_test()` if the model has one, otherwise `null_model()` and
-   `pairwise_tests()`) and each later model against the one before
+   `pairwise_tests()`; both use the model's `model_kinds` entry) and each later model against the one before
    (`pairwise_tests()`, with the function in `change_test_kinds`). `test_rows()`
    labels them (`*F*(1, 4)`), and `performance_rows()` (`list_rows.R`) puts the
    statistics and the test under each model's coefficients. Columns layout:
@@ -191,12 +191,13 @@ cells, so a missing package must be checked before them (e.g., in
 `list_row_defaults()`), not inside.
 
 `apa_performance_comparison()` (`tables.R`) compares models on their own.
-It has about 20 `is_<kind>` flags and three if/else chains over them: one
-chooses the default metrics, one computes the statistics and tests
-(each kind with its own `*_performance()` and `*_wald_tests()` helpers,
-generic models through `performance::compare_performance()` and
-`test_wald()`/`test_likelihoodratio()`), and one names the test for the
-note (`comparison_note_record()`).
+The list's entry in `model_kinds` gives its default metrics and test
+(`comparison_defaults()`) and names the function that computes its table, in
+`comparison_tables.R`, each with its own `*_performance()` and
+`*_wald_tests()` helpers. Other lists go through `usual_comparison_table()`
+(`performance::compare_performance()` and
+`test_wald()`/`test_likelihoodratio()`). `comparison_note_record()` names the
+test for the note.
 
 ### Adding a model class
 
@@ -207,7 +208,7 @@ A new class with lists of models touches, besides its own file:
 | `unsupported.R`: `checked_model_classes` | The classes each generic was checked for (TAB-9); also feeds `apa_supported_models()` |
 | `model_kinds.R`: `model_kinds` | Fit, test key, and extras for rows; metrics for columns if the class has no valid *R*^2^ or no nested tests; and metrics for `apa_performance_comparison()` if they are not the usual ones (order matters: GEE and `svycoxph` models also inherit `glm` and `coxph`) |
 | `list_rows.R`: `change_test_kinds` | Only for a new kind of test: its statistic (*F* or *&chi;*^2^), its wording in the note, and the function that computes it |
-| `list_rows.R`: `stored_null_test()` or `null_model()` | The test of the first model |
+| `list_rows.R` or the class's own file | The test of the first model, if the model stores one or its coefficients give it (`null_test` in its `model_kinds` entry), or how to fit its null model (`null_model`), if `refit_null_model()` cannot |
 | `comparison_tables.R` | A function for the class's table in `apa_performance_comparison()`, named in its `model_kinds` entry, if performance does not compute its statistics or tests |
 | `tables.R`: roxygen | `@param fit` list, the TAB-7 table in `apa_parameters()`'s Details, the comparison Details |
 | `text.R` | `has_fit_text` and comparison text, if `apa_text()` should describe the fit |
@@ -474,12 +475,13 @@ upgrade.
 Recorded so a change does not make it worse; roughly in order of payoff.
 Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 
-1. **Per-class decisions live in parallel chains.** The defaults of
-   `apa_parameters()` lists are in one table (`model_kinds`), and the kinds
-   of tests in another (`change_test_kinds`), but
-   the roxygen table must agree with `model_kinds` by hand, and the tests of the first model are a chain in
-   `stored_null_test()`. The next stages move these to `model_kinds` (see
-   `priorities.md`).
+1. **Some per-class decisions are outside `model_kinds`.** The defaults,
+   comparison tables, and null tests of lists are in one table
+   (`model_kinds`), and the kinds of tests in another
+   (`change_test_kinds`), but the roxygen table must agree with
+   `model_kinds` by hand, and `test_family()`, `tests_use_vcov()`,
+   `null_lrt()`, and `null_has_no_predictors()` have their own checks of
+   classes.
 2. **`tables.R` (5,400 lines) and `formatting.R` (3,500) are catch-alls.**
    `tables.R` holds the generics, the common model methods, lists,
    comparisons, `apa_cor()`, `apa_flextable()`, and `apa_style()`.
