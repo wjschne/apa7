@@ -386,7 +386,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
     - [x] Stage 0 (2026-12-25): more cases in `dev/snapshots.R` (classes without one, lists of different classes, the null test of each larger model, `metrics = "all"`, `vcov`, `se`).
     - [x] Stage 1 (2026-12-25): `change_test_kinds` (`R/list_rows.R`), for `pairwise_tests()`, `test_row_definition()`, and `is_f_test()`.
     - [x] Stage 2 (2026-12-25): `model_kinds` with the defaults of rows and columns, for `list_row_defaults()` and `apa_parameters.list()`. The TAB-7 test in `test-conventions.R` reads the classes of the entries.
-    - [ ] Stage 3: the three chains of `apa_performance_comparison()`.
+    - [ ] Stage 3: the three chains of `apa_performance_comparison()`: [x] the default metrics and the test (`comparison` in `model_kinds`, 2026-12-25), [ ] the code that builds each kind's table.
     - [ ] Stage 4: `stored_null_test()` and `null_model()`.
     - [ ] Afterward, problems that the snapshots showed (kept as they are during the stages): the notes of `glmrob` and `coxme` lists in columns explain stars that the table does not have; `fixest` Poisson lists warn "Unknown or uninitialised column: `Sigma`"; a list of one `coxph` or `clogit` model warns "Can't calculate weighted residuals from model"; a list of a `survreg` and a `tobit` model in rows stops, because `survival::concordance()` does not take left-censored outcomes.
   - [ ] Then split `R/tables.R` and `R/formatting.R` (needs a `Collate` field).

@@ -2939,168 +2939,37 @@ apa_performance_comparison <- function(
     return(lavaan_performance_comparison(models, metrics, column_formats))
   }
   use_lrt <- all(purrr::map_lgl(models, has_fixed_dispersion))
-  # Nested tests are not well defined for GAMs with penalized smooths
-  is_gam <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gam")))
-  # Quantile regression models are compared by R1, AIC, and Wald tests;
-  # lists of models with several quantiles give an error
+  # Lists that cannot be compared give an error
   stop_rqs_list(models)
   stop_tobit_list(models)
-  is_rq <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rq")))
-  # Mixed models have marginal and conditional R2
-  is_mixed <- all(purrr::map_lgl(models, has_conditional_r2))
-  conditional_r2 <- if (is_mixed) c("R2_conditional", "deltaR2_conditional")
-
-  if (is.null(metrics) && is_gam) {
-    metrics <- c("R2", "deltaR2", "AIC")
+  all_of_class <- function(cls) {
+    length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, cls)))
   }
-  if (is_rq) {
-    if (is.null(metrics)) {
-      metrics <- c("R1", "AIC", "F", "df", "p")
-    } else if (any(metrics == "all")) {
-      metrics <- c("R1", "AIC", "BIC", "F", "df", "p")
-    }
-  }
-  # Robust regressions: lmrob models with robust Wald tests, and rlm models
-  # (whose F tests are not robust) without tests
-  is_lmrob <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lmrob")))
-  # Robust GLMs: robust Wald tests only (they have no likelihood)
-  is_glmrob <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "glmrob")))
-  # Weighted for covariate balance (WeightIt): Wald tests only
+  is_gam <- all_of_class("gam")
+  is_rq <- all_of_class("rq")
+  is_lmrob <- all_of_class("lmrob")
+  is_glmrob <- all_of_class("glmrob")
   is_weightit <- length(models) > 0 && all(purrr::map_lgl(models, is_weightit_model))
-  if (is_glmrob || is_weightit) {
-    if (is.null(metrics) || any(metrics == "all")) {
-      metrics <- c("Chi2", "df", "p")
-    }
-  }
-  # Firth logistic regressions: Tjur's R2 and penalized likelihood ratio tests
   is_logistf <- is_logistf_list(models)
-  if (is_logistf && (is.null(metrics) || any(metrics == "all"))) {
-    metrics <- c("R2", "Chi2", "df", "p")
-  }
-  # Robust mixed models: marginal and conditional R2, and robust Wald tests
-  # of the added fixed effects
   is_rlmer <- is_rlmer_list(models)
-  if (is_rlmer) {
-    rlmer_statistic <- if (rlmer_test_kind(models, null = FALSE) == "rlmer") "F" else "Chi2"
-    if (is.null(metrics) || any(metrics == "all")) {
-      metrics <- c(
-        "R2", "deltaR2", "R2_conditional", "deltaR2_conditional",
-        if (any(metrics == "all")) c("ICC", "Sigma"),
-        rlmer_statistic, "df", "p"
-      )
-    }
-  }
-  is_rlm <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rlm")))
-  if (is_lmrob) {
-    if (is.null(metrics)) {
-      metrics <- c("R2", "deltaR2", "Chi2", "df", "p")
-    } else if (any(metrics == "all")) {
-      metrics <- c("R2", "deltaR2", "R2_adjusted", "Sigma_robust", "Chi2", "df", "p")
-    }
-  }
-  if (is_rlm && (is.null(metrics) || any(metrics == "all"))) {
-    metrics <- "Sigma_robust"
-  }
-  # Bayesian models: R2, ELPD, and the difference in ELPD from the best
-  # model, without tests
-  is_bayes <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, c("stanreg", "brmsfit"))))
-  if (is_bayes) {
-    if (is.null(metrics)) {
-      metrics <- c("R2", "ELPD", "ELPD_diff", "ELPD_diff_SE")
-    } else if (any(metrics == "all")) {
-      metrics <- c("R2", "R2_adjusted", "ELPD", "ELPD_diff", "ELPD_diff_SE", "LOOIC", "WAIC", "RMSE", "Sigma")
-    }
-  }
-  # Mixed-effects Cox models: AIC, BIC, and likelihood ratio tests of the
-  # integrated partial likelihoods
-  is_coxme <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "coxme")))
-  if (is_coxme && (is.null(metrics) || any(metrics == "all"))) {
-    metrics <- c("AIC", "BIC", "Chi2", "df", "p")
-  }
-  # Meta-analyses: heterogeneity, AIC, BIC, and likelihood ratio tests
-  is_meta <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "rma")))
+  is_rlm <- all_of_class("rlm")
+  is_bayes <- all_of_class(c("stanreg", "brmsfit"))
+  is_coxme <- all_of_class("coxme")
+  is_meta <- all_of_class("rma")
+  is_gls <- all_of_class("gls")
+  is_mlm <- all_of_class("mlm")
+  is_gee <- all_of_class("gee")
+  is_econ <- all_of_class("ivreg") || all_of_class("fixest") || all_of_class("lm_robust") || all_of_class("plm")
+  is_svy <- all_of_class("svyglm") || all_of_class("svyolr") || all_of_class("svycoxph")
+  is_mice <- all_of_class("mira")
+
   if (is_meta) {
     purrr::walk(models, meta_check_class)
-    # Models with several variance components, and equal-effects models, have
-    # no single tau2
-    has_tau2 <- any(purrr::map_lgl(models, \(m) !inherits(m, "rma.mv") && !(m$method %in% c("EE", "FE", "CE"))))
-    has_r2 <- has_tau2 && any(purrr::map_lgl(models, \(m) !isTRUE(m$int.only)))
-    heterogeneity <- c(if (has_tau2) "tau2", if (has_r2) "R2")
-    if (is.null(metrics)) {
-      metrics <- c(heterogeneity, "AIC", "BIC", "Chi2", "df", "p")
-    } else if (any(metrics == "all")) {
-      metrics <- c("k", if (has_tau2) c("tau2", "I2"), if (has_r2) "R2", "AIC", "AICc", "BIC", "Chi2", "df", "p")
-    } else if (!has_r2) {
+    if (!is.null(metrics) && !meta_comparison_has(models)$R2) {
       metrics <- setdiff(metrics, c("R2", "deltaR2"))
     }
     column_formats <- meta_comparison_formats(column_formats)
   }
-  # Generalized least squares: AIC, BIC, and likelihood ratio tests
-  is_gls <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gls")))
-  if (is_gls) {
-    if (is.null(metrics)) {
-      metrics <- c("AIC", "BIC", "Chi2", "df", "p")
-    } else if (any(metrics == "all")) {
-      metrics <- c("AIC", "AICc", "BIC", "Sigma", "Chi2", "df", "p")
-    }
-  }
-  # Multivariate models: Pillai's trace of the added terms and its
-  # approximate F test
-  is_mlm <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "mlm")))
-  if (is_mlm && (is.null(metrics) || any(metrics == "all"))) {
-    metrics <- c("Pillai", "F", "df", "p")
-  }
-  # GEE models: QIC and Wald tests of the added terms (no likelihood)
-  # (gee::gee and geepack::geeglm models, which are also of class gee)
-  is_gee <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "gee")))
-  if (is_gee) {
-    if (is.null(metrics)) {
-      metrics <- c("QIC", "Chi2", "df", "p")
-    } else if (any(metrics == "all")) {
-      metrics <- c("QIC", "QICu", "CIC", "Chi2", "df", "p")
-    }
-  }
-  # Instrumental-variable and fixed-effects models: Wald F tests of the added
-  # coefficients, from each model's covariance matrix
-  is_econ <- length(models) > 0 && (
-    all(purrr::map_lgl(models, \(m) inherits(m, "ivreg"))) ||
-      all(purrr::map_lgl(models, \(m) inherits(m, "fixest"))) ||
-      all(purrr::map_lgl(models, \(m) inherits(m, "lm_robust"))) ||
-      all(purrr::map_lgl(models, \(m) inherits(m, "plm")))
-  )
-  if (is_econ) {
-    if (is.null(metrics)) {
-      metrics <- c(econ_default_metrics(models), "F", "df", "p")
-    } else if (any(metrics == "all")) {
-      metrics <- c(econ_default_metrics(models), "AIC", "BIC", "F", "df", "p")
-    }
-  }
-  # Survey-weighted GLMs: design-based Wald F tests of the added terms (no
-  # likelihood)
-  is_svy <- length(models) > 0 && (
-    all(purrr::map_lgl(models, \(m) inherits(m, "svyglm"))) ||
-      all(purrr::map_lgl(models, \(m) inherits(m, "svyolr"))) ||
-      all(purrr::map_lgl(models, \(m) inherits(m, "svycoxph")))
-  )
-  if (is_svy && inherits(models[[1]], "svycoxph")) {
-    # Survey-weighted Cox models: the concordance (no likelihood or R2)
-    if (is.null(metrics) || any(metrics == "all")) {
-      metrics <- c("Concordance", "F", "df", "p")
-    }
-  } else if (is_svy) {
-    # Ordinal survey models have no AIC, and changes in their pseudo-R2 are
-    # not what the tests examine
-    ordinal <- inherits(models[[1]], "svyolr")
-    gaussian <- !ordinal && svy_gaussian(models)
-    if (is.null(metrics)) {
-      metrics <- c("R2", if (gaussian) "deltaR2", "F", "df", "p")
-    } else if (any(metrics == "all")) {
-      metrics <- c("R2", if (gaussian) "deltaR2", if (!ordinal) "AIC", "F", "df", "p")
-    }
-  }
-  # Pooled models after multiple imputation: pooled Wald F tests (mice::D1())
-  # of the added terms, and pooled R2 for lm analyses
-  is_mice <- length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "mira")))
   if (is_mice) {
     rlang::check_installed("mice", reason = "for comparisons of pooled models after multiple imputation.")
     is_mice_mixed_list <- all(purrr::map_lgl(models, is_mice_mixed))
@@ -3110,52 +2979,17 @@ apa_performance_comparison <- function(
       rlang::check_installed("mitml", reason = "for pooled Wald tests (mice::D1()).")
     }
     purrr::walk(models, mice_first_analysis)
-    mice_lm <- mice_lm_analyses(models)
-    mice_fit <- if (is_mice_mixed_list) {
-      c("R2", "deltaR2", "R2_conditional", "deltaR2_conditional")
-    } else if (mice_lm) {
-      c("R2", "deltaR2")
-    }
-    if (is.null(metrics)) {
-      metrics <- c(mice_fit, "F", "df", "p")
-    } else if (any(metrics == "all")) {
-      metrics <- c(
-        mice_fit,
-        if (mice_lm) "R2_adjusted",
-        if (is_mice_mixed_list) "ICC",
-        "F",
-        "df",
-        "p"
-      )
-    }
     if (!is_mice_mixed_list) {
       column_formats <- mice_r2_formats(column_formats)
     }
   }
-  if (is.null(metrics)) {
-    metrics <- if (use_lrt) {
-      c("R2", "deltaR2", conditional_r2, "Chi2", "df", "p")
-    } else {
-      c("R2", "deltaR2", conditional_r2, "F", "p")
-    }
-  }
 
-  if (any(metrics == "all")) {
-    metrics <- c(
-      "R2",
-      "deltaR2",
-      conditional_r2,
-      "R2_adjusted",
-      "RMSE",
-      # Sigma is fixed at 1 when dispersion is fixed
-      if (!use_lrt) "Sigma",
-      "AIC",
-      "AICc",
-      "BIC",
-      if (use_lrt) "Chi2" else "F",
-      "df",
-      "p"
-    )
+  # The metrics and the test of each kind of model (R/model_kinds.R)
+  defaults <- comparison_defaults(models)
+  if (is.null(metrics)) {
+    metrics <- defaults$metrics
+  } else if (any(metrics == "all")) {
+    metrics <- defaults$all
   }
 
   # Models of different kinds have no changes in fit, tested or not (TAB-7)
@@ -3264,7 +3098,7 @@ apa_performance_comparison <- function(
     cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "logistf", .before = 1)
   } else if (is_rlmer) {
     tests <- rlmer_wald_tests(models)
-    if (rlmer_statistic == "Chi2") {
+    if (defaults$test == "rlmer_wald") {
       tests <- tibble::tibble(Chi2 = tests$F * tests$df_diff, df = tests$df_diff, p = tests$p)
     }
     cp <- dplyr::bind_cols(dplyr::bind_rows(purrr::map(models, rlmer_performance)), tests)
@@ -3490,38 +3324,11 @@ apa_performance_comparison <- function(
   # The column formats used (e.g., with the pseudo-R2 named), for the notes of
   # apa_parameters() tables of lists of models
   attr(out, "column_formats") <- column_formats
-  # The test of the change, as the code above computed it (RET-2, TAB-7)
-  test <- if (is_rq) {
-    "rq"
-  } else if (is_mlm) {
-    "mlm"
-  } else if (is_gee) {
-    "gee"
-  } else if (is_econ) {
-    "coef_wald"
-  } else if (is_svy) {
-    "svy"
-  } else if (is_mice) {
-    "mice"
-  } else if (is_weightit) {
-    "weightit"
-  } else if (is_logistf) {
-    logistf_test_kind(models)
-  } else if (is_rlmer) {
-    if (rlmer_statistic == "F") "rlmer" else "rlmer_wald"
-  } else if (is_lmrob || is_glmrob) {
-    "wald"
-  } else if (is_rlm || is_bayes || length(models) < 2) {
-    NULL
-  } else if (is_gls || is_coxme || is_meta || use_lrt) {
-    "chisq"
-  } else {
-    "F"
-  }
   attr(out, "apa_note") <- comparison_note_record(
     models,
     model_labels,
-    test = if (any(c("F", "Chi2") %in% shown)) test,
+    # (RET-2, TAB-7)
+    test = if (any(c("F", "Chi2") %in% shown)) defaults$test,
     abbreviations = column_abbreviations(shown, column_formats),
     starred = length(starred) > 0,
     # (Wald tests use the models as they were fit)

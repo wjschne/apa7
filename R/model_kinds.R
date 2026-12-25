@@ -1,5 +1,6 @@
 # What each kind of model gets by default in lists of models (TAB-7): one
-# entry per kind, used by apa_parameters() lists. The kinds of tests that the
+# entry per kind, used by apa_parameters() lists and
+# apa_performance_comparison(). The kinds of tests that the
 # entries name are in change_test_kinds (R/list_rows.R).
 
 # Kinds of models ----
@@ -22,6 +23,10 @@
 #'   models that returns them), for kinds without a valid *R*^2^ or without
 #'   nested tests to star. Others have the usual *R*^2^ and its change (see
 #'   `list_column_defaults()`).
+#' - `comparison`: for `apa_performance_comparison()`, a list (or a function of
+#'   the list of models that returns one) of the default `metrics`, those of
+#'   `metrics = "all"` (`all`), and the `test`, where it is not that of `rows`.
+#'   Others have those of `usual_comparison_metrics()`.
 #'
 #' Functions of other files are called in functions, because files are loaded
 #' in alphabetical order.
@@ -32,19 +37,31 @@ model_kinds <- list(
   bayes = list(
     classes = c("stanreg", "brmsfit"),
     rows = list(fit = "R2", test = NULL, extra = c("ELPD", "LOOIC")),
-    columns = c("R2", "ELPD", "LOOIC")
+    columns = c("R2", "ELPD", "LOOIC"),
+    comparison = list(
+      metrics = c("R2", "ELPD", "ELPD_diff", "ELPD_diff_SE"),
+      all = c("R2", "R2_adjusted", "ELPD", "ELPD_diff", "ELPD_diff_SE", "LOOIC", "WAIC", "RMSE", "Sigma")
+    )
   ),
   # Weighted for covariate balance (WeightIt): Wald tests of the added terms,
   # with no fit statistics, because the weights are not part of a likelihood
   weightit = list(
     classes = c("glm_weightit", "ordinal_weightit", "multinom_weightit", "coxph_weightit"),
-    rows = list(fit = character(0), test = "weightit", extra = character(0))
+    rows = list(fit = character(0), test = "weightit", extra = character(0)),
+    comparison = list(
+      metrics = c("Chi2", "df", "p"),
+      all = c("Chi2", "df", "p")
+    )
   ),
   # Firth logistic regressions: Tjur's R2 and penalized likelihood ratio
   # tests, without AIC, because the likelihood is penalized
   logistf = list(
     classes = "logistf",
-    rows = \(models) list(fit = "R2", test = logistf_test_kind(models), extra = character(0))
+    rows = \(models) list(fit = "R2", test = logistf_test_kind(models), extra = character(0)),
+    comparison = list(
+      metrics = c("R2", "Chi2", "df", "p"),
+      all = c("R2", "Chi2", "df", "p")
+    )
   ),
   # Multivariate models: the approximate F of Pillai's trace for the added
   # terms (stats::anova.mlm()), with no fit statistic (each outcome has its
@@ -52,43 +69,65 @@ model_kinds <- list(
   mlm = list(
     classes = "mlm",
     rows = list(fit = character(0), test = "mlm", extra = character(0)),
-    columns = "Pillai"
+    columns = "Pillai",
+    comparison = list(
+      metrics = c("Pillai", "F", "df", "p"),
+      all = c("Pillai", "F", "df", "p")
+    )
   ),
   # Quantile regressions: Wald F tests of the added coefficients
   # (quantreg::anova.rq())
   rq = list(
     classes = "rq",
     rows = list(fit = "R1", test = "rq", extra = "AIC"),
-    columns = c("R1", "AIC")
+    columns = c("R1", "AIC"),
+    comparison = list(
+      metrics = c("R1", "AIC", "F", "df", "p"),
+      all = c("R1", "AIC", "BIC", "F", "df", "p")
+    )
   ),
   # Robust regressions fit with rlm: compared by the robust scale, without
   # tests
   rlm = list(
     classes = "rlm",
     rows = list(fit = "Sigma_robust", test = NULL, extra = character(0)),
-    columns = "Sigma_robust"
+    columns = "Sigma_robust",
+    comparison = list(metrics = "Sigma_robust", all = "Sigma_robust")
   ),
   lmrob = list(
     classes = "lmrob",
-    rows = list(fit = c("R2", "deltaR2"), test = "wald", extra = character(0))
+    rows = list(fit = c("R2", "deltaR2"), test = "wald", extra = character(0)),
+    comparison = list(
+      metrics = c("R2", "deltaR2", "Chi2", "df", "p"),
+      all = c("R2", "deltaR2", "R2_adjusted", "Sigma_robust", "Chi2", "df", "p")
+    )
   ),
   # Robust GLMs have no likelihood, so no fit statistics: robust Wald tests
   glmrob = list(
     classes = "glmrob",
-    rows = list(fit = character(0), test = "wald", extra = character(0))
+    rows = list(fit = character(0), test = "wald", extra = character(0)),
+    comparison = list(
+      metrics = c("Chi2", "df", "p"),
+      all = c("Chi2", "df", "p")
+    )
   ),
   # Nested tests are not well defined for penalized smooths, so GAMs are
   # compared by R2 and AIC, without p-values or stars
   gam = list(
     classes = "gam",
     rows = list(fit = c("R2", "deltaR2"), test = NULL, extra = "AIC"),
-    columns = c("R2", "deltaR2", "AIC")
+    columns = c("R2", "deltaR2", "AIC"),
+    comparison = list(metrics = c("R2", "deltaR2", "AIC"))
   ),
   # Generalized least squares: likelihood ratio tests (refit by ML) and AIC
   gls = list(
     classes = "gls",
     rows = list(fit = character(0), test = "chisq", extra = "AIC"),
-    columns = "AIC"
+    columns = "AIC",
+    comparison = list(
+      metrics = c("AIC", "BIC", "Chi2", "df", "p"),
+      all = c("AIC", "AICc", "BIC", "Sigma", "Chi2", "df", "p")
+    )
   ),
   # Meta-analyses: likelihood ratio tests (refit by ML when the moderators
   # differ) and AIC
@@ -99,13 +138,27 @@ model_kinds <- list(
       # have)
       mv <- all(purrr::map_lgl(models, \(m) inherits(m, "rma.mv")))
       list(fit = if (mv) character(0) else "R2", test = "chisq", extra = "AIC")
+    },
+    comparison = \(models) {
+      has <- meta_comparison_has(models)
+      list(
+        metrics = c(if (has$tau2) "tau2", if (has$R2) "R2", "AIC", "BIC", "Chi2", "df", "p"),
+        all = c(
+          "k", if (has$tau2) c("tau2", "I2"), if (has$R2) "R2",
+          "AIC", "AICc", "BIC", "Chi2", "df", "p"
+        )
+      )
     }
   ),
   # Mixed-effects Cox models: likelihood ratio tests of the integrated
   # partial likelihoods, and AIC
   coxme = list(
     classes = "coxme",
-    rows = list(fit = character(0), test = "chisq", extra = "AIC")
+    rows = list(fit = character(0), test = "chisq", extra = "AIC"),
+    comparison = list(
+      metrics = c("AIC", "BIC", "Chi2", "df", "p"),
+      all = c("AIC", "BIC", "Chi2", "df", "p")
+    )
   ),
   mixed = list(
     classes = c("merMod", "glmmTMB", "lme", "clmm"),
@@ -117,6 +170,13 @@ model_kinds <- list(
     classes = "rlmerMod",
     rows = \(models) {
       list(fit = c("R2", "R2_conditional"), test = rlmer_test_kind(models), extra = character(0))
+    },
+    comparison = \(models) {
+      # (Without the test of the first model, which comparisons do not have)
+      test <- rlmer_test_kind(models, null = FALSE)
+      r2 <- c("R2", "deltaR2", "R2_conditional", "deltaR2_conditional")
+      tests <- c(change_test_kinds[[test]]$statistic, "df", "p")
+      list(metrics = c(r2, tests), all = c(r2, "ICC", "Sigma", tests), test = test)
     }
   ),
   # Survey-weighted Cox models (which inherit from coxph) have no
@@ -124,7 +184,11 @@ model_kinds <- list(
   svycoxph = list(
     classes = "svycoxph",
     rows = list(fit = "Concordance", test = "svy", extra = character(0)),
-    columns = "Concordance"
+    columns = "Concordance",
+    comparison = list(
+      metrics = c("Concordance", "F", "df", "p"),
+      all = c("Concordance", "F", "df", "p")
+    )
   ),
   # Tobit models (which inherit from survreg) have no concordance
   tobit = list(
@@ -155,36 +219,48 @@ model_kinds <- list(
   gee = list(
     classes = "gee",
     rows = list(fit = "QIC", test = "gee", extra = character(0)),
-    columns = "QIC"
+    columns = "QIC",
+    comparison = list(
+      metrics = c("QIC", "Chi2", "df", "p"),
+      all = c("QIC", "QICu", "CIC", "Chi2", "df", "p")
+    )
   ),
   # Linear models with robust standard errors (estimatr): R2 and its change,
   # tested with robust Wald F tests of the added coefficients
   lm_robust = list(
     classes = "lm_robust",
-    rows = list(fit = c("R2", "deltaR2"), test = "coef_wald", extra = character(0))
+    rows = list(fit = c("R2", "deltaR2"), test = "coef_wald", extra = character(0)),
+    comparison = \(models) econ_comparison_defaults(models)
   ),
   # Instrumental-variable, fixed-effects, and panel models: Wald F tests of
   # the added coefficients (see econ_row_defaults())
   ivreg = list(
     classes = "ivreg",
     rows = \(models) econ_row_defaults(models),
-    columns = \(models) econ_default_metrics(models)
+    columns = \(models) econ_default_metrics(models),
+    comparison = \(models) econ_comparison_defaults(models)
   ),
   fixest = list(
     classes = "fixest",
     rows = \(models) econ_row_defaults(models),
-    columns = \(models) econ_default_metrics(models)
+    columns = \(models) econ_default_metrics(models),
+    comparison = \(models) econ_comparison_defaults(models)
   ),
   plm = list(
     classes = "plm",
     rows = \(models) econ_row_defaults(models),
-    columns = \(models) econ_default_metrics(models)
+    columns = \(models) econ_default_metrics(models),
+    comparison = \(models) econ_comparison_defaults(models)
   ),
   # Survey-weighted GLMs have no likelihood: design-based Wald F tests of the
   # added terms
   svyolr = list(
     classes = "svyolr",
-    rows = list(fit = "R2", test = "svy", extra = character(0))
+    rows = list(fit = "R2", test = "svy", extra = character(0)),
+    comparison = list(
+      metrics = c("R2", "F", "df", "p"),
+      all = c("R2", "F", "df", "p")
+    )
   ),
   svyglm = list(
     classes = "svyglm",
@@ -192,6 +268,10 @@ model_kinds <- list(
       # Changes in R2 only for Gaussian models (a pseudo-R2 otherwise)
       fit <- if (svy_gaussian(models)) c("R2", "deltaR2") else "R2"
       list(fit = fit, test = "svy", extra = character(0))
+    },
+    comparison = \(models) {
+      r2 <- if (svy_gaussian(models)) c("R2", "deltaR2") else "R2"
+      list(metrics = c(r2, "F", "df", "p"), all = c(r2, "AIC", "F", "df", "p"))
     }
   ),
   # Pooled models after multiple imputation: pooled Wald F tests of the added
@@ -199,11 +279,20 @@ model_kinds <- list(
   mice_mixed = list(
     classes = "mira",
     matches = \(m) is_mice_mixed(m),
-    rows = list(fit = c("R2", "R2_conditional"), test = "mice", extra = character(0))
+    rows = list(fit = c("R2", "R2_conditional"), test = "mice", extra = character(0)),
+    comparison = list(
+      metrics = c("R2", "deltaR2", "R2_conditional", "deltaR2_conditional", "F", "df", "p"),
+      all = c("R2", "deltaR2", "R2_conditional", "deltaR2_conditional", "ICC", "F", "df", "p")
+    )
   ),
   mice = list(
     classes = "mira",
-    rows = \(models) mice_row_defaults(models)
+    rows = \(models) mice_row_defaults(models),
+    comparison = \(models) {
+      lm <- mice_lm_analyses(models)
+      r2 <- if (lm) c("R2", "deltaR2")
+      list(metrics = c(r2, "F", "df", "p"), all = c(r2, if (lm) "R2_adjusted", "F", "df", "p"))
+    }
   ),
   glm = list(
     classes = "glm",
@@ -261,6 +350,78 @@ list_row_defaults <- function(models) {
 list_column_defaults <- function(models) {
   columns <- model_kind(models)$columns
   if (is.function(columns)) columns(models) else columns
+}
+
+#' Default metrics and test of `apa_performance_comparison()`
+#' @param models list of fitted models
+#' @returns list of `metrics`, `all` (the metrics of `metrics = "all"`), and
+#'   `test` (a name of `change_test_kinds`, or `NULL` for none)
+#' @keywords internal
+#' @noRd
+comparison_defaults <- function(models) {
+  kind <- model_kind(models)
+  own <- kind$comparison
+  if (is.function(own)) {
+    own <- own(models)
+  }
+  # (Models of different kinds, e.g., an lm and a Gaussian glm, can still be
+  # tested)
+  test <- if (is.null(kind)) {
+    if (all(purrr::map_lgl(models, has_fixed_dispersion))) "chisq" else "F"
+  } else {
+    own$test %||% list_row_defaults(models)$test
+  }
+  list(
+    metrics = own$metrics %||% usual_comparison_metrics(models),
+    all = own$all %||% usual_comparison_metrics(models, all = TRUE),
+    test = test
+  )
+}
+
+#' Metrics of comparisons of the kinds of models without their own
+#'
+#' *R*^2^ (and the conditional *R*^2^ of mixed models), its change, and
+#' likelihood ratio tests for models with a fixed dispersion, or *F* tests.
+#' @param all whether to return the metrics of `metrics = "all"`
+#' @keywords internal
+#' @noRd
+usual_comparison_metrics <- function(models, all = FALSE) {
+  use_lrt <- base::all(purrr::map_lgl(models, has_fixed_dispersion))
+  conditional_r2 <- if (base::all(purrr::map_lgl(models, has_conditional_r2))) {
+    c("R2_conditional", "deltaR2_conditional")
+  }
+  if (!all) {
+    return(c("R2", "deltaR2", conditional_r2, if (use_lrt) c("Chi2", "df", "p") else c("F", "p")))
+  }
+  c(
+    "R2", "deltaR2", conditional_r2, "R2_adjusted", "RMSE",
+    # Sigma is fixed at 1 when dispersion is fixed
+    if (!use_lrt) "Sigma",
+    "AIC", "AICc", "BIC",
+    if (use_lrt) "Chi2" else "F",
+    "df", "p"
+  )
+}
+
+#' Default comparison of instrumental-variable, fixed-effects, panel, and
+#' `lm_robust` models: Wald *F* tests of the added coefficients
+#' @keywords internal
+#' @noRd
+econ_comparison_defaults <- function(models) {
+  fit <- econ_default_metrics(models)
+  list(metrics = c(fit, "F", "df", "p"), all = c(fit, "AIC", "BIC", "F", "df", "p"))
+}
+
+#' Which measures of heterogeneity do any of these meta-analyses have?
+#'
+#' Models with several variance components, and equal-effects models, have no
+#' single *&tau;*^2^, and models without moderators have no *R*^2^.
+#' @returns list of `tau2` and `R2`, each `TRUE` or `FALSE`
+#' @keywords internal
+#' @noRd
+meta_comparison_has <- function(models) {
+  tau2 <- any(purrr::map_lgl(models, \(m) !inherits(m, "rma.mv") && !(m$method %in% c("EE", "FE", "CE"))))
+  list(tau2 = tau2, R2 = tau2 && any(purrr::map_lgl(models, \(m) !isTRUE(m$int.only))))
 }
 
 #' Default rows of instrumental-variable, fixed-effects, and panel models

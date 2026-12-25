@@ -871,3 +871,28 @@ test_that("a list of models is of the first kind that fits every model", {
 test_that("the entry for WeightIt models has the classes of weightit_classes", {
   expect_setequal(model_kinds$weightit$classes, weightit_classes)
 })
+
+test_that("the default metrics of comparisons have the statistic of their test", {
+  static <- purrr::keep(model_kinds, \(kind) is.list(kind$comparison) && is.list(kind$rows))
+  expect_gt(length(static), 10)
+  for (name in names(static)) {
+    kind <- static[[name]]
+    test <- kind$comparison$test %||% kind$rows$test
+    statistic <- if (!is.null(test)) change_test_kinds[[test]]$statistic
+    for (metrics in list(kind$comparison$metrics, kind$comparison$all)) {
+      expect_equal(intersect(as.character(metrics), c("F", "Chi2")), statistic %||% character(0), label = name)
+    }
+  }
+})
+
+test_that("comparisons of kinds without an entry of their own have the usual metrics", {
+  linear <- list(lm(mpg ~ wt, mtcars), glm(mpg ~ wt + hp, data = mtcars))
+  expect_null(model_kind(linear))
+  expect_equal(comparison_defaults(linear)$test, "F")
+  expect_equal(comparison_defaults(linear)$metrics, c("R2", "deltaR2", "F", "p"))
+  logistic <- list(glm(am ~ wt, binomial, mtcars))
+  expect_equal(comparison_defaults(logistic)$test, "chisq")
+  expect_equal(comparison_defaults(logistic)$metrics, c("R2", "deltaR2", "Chi2", "df", "p"))
+  expect_true("Sigma" %in% comparison_defaults(linear)$all)
+  expect_false("Sigma" %in% comparison_defaults(logistic)$all)
+})

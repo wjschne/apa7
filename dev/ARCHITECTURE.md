@@ -202,10 +202,10 @@ A new class with lists of models touches, besides its own file:
 | Where | What |
 |---|---|
 | `unsupported.R`: `checked_model_classes` | The classes each generic was checked for (TAB-9); also feeds `apa_supported_models()` |
-| `model_kinds.R`: `model_kinds` | Fit, test key, and extras for rows, and metrics for columns if the class has no valid *R*^2^ or no nested tests (order matters: GEE and `svycoxph` models also inherit `glm` and `coxph`) |
+| `model_kinds.R`: `model_kinds` | Fit, test key, and extras for rows; metrics for columns if the class has no valid *R*^2^ or no nested tests; and metrics for `apa_performance_comparison()` if they are not the usual ones (order matters: GEE and `svycoxph` models also inherit `glm` and `coxph`) |
 | `list_rows.R`: `change_test_kinds` | Only for a new kind of test: its statistic (*F* or *&chi;*^2^), its wording in the note, and the function that computes it |
 | `list_rows.R`: `stored_null_test()` or `null_model()` | The test of the first model |
-| `tables.R`: `apa_performance_comparison()` | All three chains |
+| `tables.R`: `apa_performance_comparison()` | The code that builds the table, if performance does not |
 | `tables.R`: roxygen | `@param fit` list, the TAB-7 table in `apa_parameters()`'s Details, the comparison Details |
 | `text.R` | `has_fit_text` and comparison text, if `apa_text()` should describe the fit |
 | `notes.R`: `parameters_note_record()` | Only for a new note field: the record keeps a fixed set of fields |
@@ -474,9 +474,9 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 1. **Per-class decisions live in parallel chains.** The defaults of
    `apa_parameters()` lists are in one table (`model_kinds`), and the kinds
    of tests in another (`change_test_kinds`), but
-   `apa_performance_comparison()` has three chains over about 20 flags,
-   which must agree with them by hand and derive the test key again, as must
-   the roxygen table, and the tests of the first model are a chain in
+   `apa_performance_comparison()` still chooses the code that builds each
+   kind's table with a chain over about 15 flags, the roxygen table must
+   agree with `model_kinds` by hand, and the tests of the first model are a chain in
    `stored_null_test()`. The next stages move these to `model_kinds` (see
    `priorities.md`).
 2. **`tables.R` (5,400 lines) and `formatting.R` (3,500) are catch-alls.**
