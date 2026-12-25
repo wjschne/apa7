@@ -109,21 +109,69 @@ No new problems in apa7 were found.
 | Kleiman | 2025-04-07 | [10.1037/pas0001371](https://doi.org/10.1037/pas0001371) | T2: *M*, *SD*, and range by group, then omnibus and post hoc tests. T3: mixed models of two outcomes side by side |
 | Shono | 2024-12-01 | [10.1037/pas0001350](https://doi.org/10.1037/pas0001350) | T2: descriptives and reliabilities in columns. T3: both triangles used. T4: scores by criterion measures |
 
+## Trial: *Journal of Applied Psychology* (2026-12-25, draft)
+
+### Sample and its limits
+
+9 articles published from September 2015 to July 2026. Europe PMC had only 12 articles of this journal for 2015 to 2026 (8 since 2020), so the search went further back than in the other trials. NCBI's text-mining service had text for 9; it had none for two (French, Newton), and one was not retrieved, because of the service's rate limit (Grant). The limits of the *JPSP* trial apply here too (text only, long tables as excerpts), and:
+
+- **This is a weak picture of the journal.** The sample is small, partly old, and mostly funded health and work-family research. It has no meta-analyses, and few of the multilevel and team studies for which the journal is known. Reading articles by hand matters more here than for the other two journals.
+- Only one is formally open access (Ballard). The others are author manuscripts.
+- "Tried" means with the committed version (eb0fa38).
+
+### Ideas
+
+| Idea | Articles | apa7 now | Suggestion |
+|---|---|---|---|
+| **10. Reliabilities on the diagonal of a correlation matrix** | 5: Allen, Haynes, Wanberg, Froidevaux, Bamberger; also Weidmann in *JPSP* | No option found in `apa_cor()`, which shows a dash | An argument with the reliabilities, named by variable (e.g., from `apa_reliability()`), and a note that says what the diagonal shows. Variables without one keep the dash |
+| **1. Several outcomes side by side** (again) | 5: Kossek, Haynes, Wanberg, Froidevaux, Hammer | As before for lists of models. Three of these are path or latent change models (Haynes, Wanberg, Froidevaux). Tried: `apa_parameters()` gives a lavaan model one row per path (ACT ← Education) | As before, and for lavaan models a layout with predictors in rows and outcomes in columns |
+| **5. Within- and between-person (or group) statistics** (again) | 2: Haynes (an ICC column in the correlation matrix), Hammer (variance components and ICCs at three levels) | As before | As before |
+| **11. Indirect effects, with a mediator in each column**, then the direct and total effects | 1: Wanberg. Froidevaux has a row per indirect path | Tried: defined parameters of lavaan models are rows, as in Froidevaux | Wait for more examples |
+| **12. Estimate and *SE* in one cell**, e.g., .06 (.01) | 2: Haynes, Wanberg; also Charles in *JPSP* | Not tried | A way to combine columns, which would also serve *r* [CI] (idea 2) |
+| **2. Correlations between two sets of variables** (again) | 1: Allen | As before | As before |
+| **4. Separate columns for statistics** (again) | 1: Haynes (*N*, *M*, *SD*, and percentiles) | As before | As before |
+| **8. Sequences of model comparisons under headings** (again) | 1: Anderson | As before | As before |
+| **9. Both triangles of a correlation matrix used** (again) | 1: Anderson (twins below and partners above; offspring and parents) | As before | As before |
+
+### Already covered
+
+- **Correlation matrix with *M* and *SD*** (6 articles: Allen, Bamberger, Froidevaux, Hammer, Kossek, Wanberg): the default of `apa_cor()`. Several had 20 or more variables; Hammer split the matrix into two parts.
+- **Logistic models side by side with *B*, *SE*, and *OR*** (Bamberger): tried, and `apa_parameters()` makes it, with other fit statistics (Tjur's *R*^2^ and *AIC*, not Nagelkerke's *R*^2^ and -2 log likelihood).
+
+No new problems in apa7 were found.
+
+### Articles
+
+| First author | Published online | DOI | Tables of interest |
+|---|---|---|---|
+| Kossek | 2026-07-20 | [10.1037/apl0001395](https://doi.org/10.1037/apl0001395) | T2: correlations of 28 variables, significant ones in bold. T3: seven outcomes side by side, at two times. T4: moderators of the same outcomes |
+| Allen | 2022-08-29 | [10.1037/apl0001032](https://doi.org/10.1037/apl0001032) | T7: &alpha; on the diagonal. T8 and T9: correlations with validation measures. T10: *AIC* of three models in columns |
+| Anderson | 2022-01-27 | [10.1037/apl0001005](https://doi.org/10.1037/apl0001005) | T1: descriptives of four samples. T2 and T3: both triangles used. T4: *r* [CI]. T5: model comparisons under headings |
+| Haynes | 2021-12-23 | [10.1037/apl0000977](https://doi.org/10.1037/apl0000977) | T1: percentiles in columns. T3: ICC(1) and composite reliabilities with correlations. T6–T8: outcomes side by side, *B* (*SE*) / *&beta;* in each cell |
+| Wanberg | 2020-10-22 | [10.1037/apl0000831](https://doi.org/10.1037/apl0000831) | T2: &alpha; on the diagonal. T4 and T6: path models, *B* (*SE*) by outcome. T5 and T7: indirect effects by mediator |
+| Froidevaux | 2020-02-27 | [10.1037/apl0000487](https://doi.org/10.1037/apl0000487) | T1: &alpha; on the diagonal. T2: path model by outcome. T3: indirect effects |
+| Bamberger | 2017-08-24 | [10.1037/apl0000244](https://doi.org/10.1037/apl0000244) | T1: &alpha; on the diagonal. T2: four logistic models side by side |
+| Ballard | 2016-03-10 | [10.1037/apl0000082](https://doi.org/10.1037/apl0000082) | Table 1: one regression |
+| Hammer | 2015-09-07 | [10.1037/apl0000047](https://doi.org/10.1037/apl0000047) | T1: variance components and ICCs. T2: means by condition and time. T5–T7: mixed models by outcome |
+
 ## Across journals
 
-Articles with each idea, of 24 (13 *JPSP*, 11 *Psychological Assessment*):
+Articles with each idea, of 33 (13 *JPSP*, 11 *Psychological Assessment*, 9 *Journal of Applied Psychology*). Ideas 10 to 12 were added in the third trial; earlier articles were checked again for them only in the notes above, so their counts for *JPSP* and *PA* may be low.
 
-| Idea | *JPSP* | *PA* | Total |
-|---|---|---|---|
-| 1. Several outcomes side by side | 5 | 1 | 6 |
-| 2. Correlations between two sets of variables | 3 | 2 | 5 |
-| 4. Separate columns for *M*, *SD*, range, and others | 2 | 2 | 4 |
-| 3. One row per model | 3 | 0 | 3 |
-| 5. Within- and between-person statistics | 2 | 1 | 3 |
-| 6. Several meta-analyses in one table | 2 | 0 | 2 |
-| 8. Sequences of model comparisons under headings | 1 | 1 | 2 |
-| 9. Both triangles of a correlation matrix | 1 | 1 | 2 |
-| 7. Loadings by group side by side | 0 | 1 | 1 |
+| Idea | *JPSP* | *PA* | *JAP* | Total |
+|---|---|---|---|---|
+| 1. Several outcomes side by side | 5 | 1 | 5 | 11 |
+| 2. Correlations between two sets of variables | 3 | 2 | 1 | 6 |
+| 10. Reliabilities on the diagonal | 1 | 0 | 5 | 6 |
+| 4. Separate columns for *M*, *SD*, range, and others | 2 | 2 | 1 | 5 |
+| 5. Within- and between-person statistics | 2 | 1 | 2 | 5 |
+| 3. One row per model | 3 | 0 | 0 | 3 |
+| 8. Sequences of model comparisons under headings | 1 | 1 | 1 | 3 |
+| 9. Both triangles of a correlation matrix | 1 | 1 | 1 | 3 |
+| 12. Estimate and *SE* in one cell | 1 | 0 | 2 | 3 |
+| 6. Several meta-analyses in one table | 2 | 0 | 0 | 2 |
+| 7. Loadings by group side by side | 0 | 1 | 0 | 1 |
+| 11. Indirect effects with mediators in columns | 0 | 0 | 1 | 1 |
 
 ---
 
