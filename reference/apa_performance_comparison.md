@@ -67,15 +67,11 @@ apa_performance_comparison(
 
 ## Details
 
-Nested models are compared with *F* tests
-([`performance::test_wald()`](https://easystats.github.io/performance/reference/test_performance.html))
-unless every model is a GLM with a fixed dispersion parameter, in which
-case likelihood ratio tests
-([`performance::test_likelihoodratio()`](https://easystats.github.io/performance/reference/test_performance.html))
-are used. The *F* tests of GLMs with an estimated dispersion parameter
-(e.g., Gamma and quasi families) are those of `anova(test = "F")`, with
-the dispersion of the largest model. For GLMs, `R2` is the pseudo-*R*^2^
-that
+Nested models are compared with *F* tests unless every model is a GLM
+with a fixed dispersion parameter, in which case likelihood ratio tests
+are used. The *F* tests are those of `anova(test = "F")`, with the
+residual variance (or the dispersion of GLMs such as Gamma and quasi
+families) of the largest model. For GLMs, `R2` is the pseudo-*R*^2^ that
 [`performance::r2()`](https://easystats.github.io/performance/reference/r2.html)
 selects for the model family, and the header names it (e.g.,
 *R*^2^~Tjur~).
@@ -86,7 +82,10 @@ because they are not nested or have likelihoods that cannot be compared.
 The note says so. So are models of different outcomes, or of different
 samples (e.g., a model for men and one for women), and models that were
 fit to different cases, usually because a predictor has missing values
-(with a warning).
+(with a warning). A model that is not nested with the one before it (the
+predictors of neither can produce those of the other; those of
+`poly(x, 2)` can produce `x`) has no test of the change in fit, and the
+note says so; the other models keep their tests.
 
 Robust regression models fit with
 [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html) are

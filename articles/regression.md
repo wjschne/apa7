@@ -1753,10 +1753,10 @@ apa_parameters(fit_mice, labels = labels_nhanes) |>
 
 | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|
-| Constant |  4.18 | 68.53 | 0.06 |  9.61 | .95 |
-| Age–40-59 | 41.43 | 20.46 | 2.02 | 11.08 | .07 |
-| Age–60-99 | 65.63 | 22.92 | 2.86 |  9.97 | .02 |
-| Body mass index |  6.10 |  2.31 | 2.64 | 10.12 | .02 |
+| Constant | 21.82 | 64.21 | 0.34 | 12.30 | .74 |
+| Age–40-59 | 39.42 | 20.54 | 1.92 | 12.00 | .08 |
+| Age–60-99 | 54.51 | 23.64 | 2.31 | 10.14 | .04 |
+| Body mass index |  5.52 |  2.20 | 2.51 | 12.56 | .03 |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. |  |  |  |  |  |
 
 Table 44
@@ -1798,19 +1798,19 @@ apa_parameters(
 | Model | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|----|
 | Model 1 |  |  |  |  |  |  |
-|  | Constant | 179.34    | 13.78 | 13.01 | 12.44 | \<.001 |
-|  | Age–40-59 |  20.64    | 21.65 |  0.95 | 13.99 |  .36  |
-|  | Age–60-99 |  40.21    | 23.10 |  1.74 | 13.49 |  .10  |
-|  | R2 |    .17    |  |  |  |  |
-|  | F(2, 17.78) |   1.67    |  |  |  |  |
+|  | Constant | 179.85    | 14.59 | 12.33 | 10.86 | \<.001 |
+|  | Age–40-59 |  21.81    | 21.82 |  1.00 | 13.71 |  .33  |
+|  | Age–60-99 |  32.60    | 24.23 |  1.35 | 12.00 |  .20  |
+|  | R2 |    .14    |  |  |  |  |
+|  | F(2, 16.98) |   1.13    |  |  |  |  |
 | Model 2 |  |  |  |  |  |  |
-|  | Constant |   4.18    | 68.53 |  0.06 |  9.61 |  .95  |
-|  | Age–40-59 |  41.43    | 20.46 |  2.02 | 11.08 |  .07  |
-|  | Age–60-99 |  65.63    | 22.92 |  2.86 |  9.97 |  .02  |
-|  | Body mass index |   6.10    |  2.31 |  2.64 | 10.12 |  .02  |
-|  | R2 |    .49    |  |  |  |  |
-|  | ΔR2 |    .32    |  |  |  |  |
-|  | F(1, 10.12) |   6.98\* |  |  |  |  |
+|  | Constant |  21.82    | 64.21 |  0.34 | 12.30 |  .74  |
+|  | Age–40-59 |  39.42    | 20.54 |  1.92 | 12.00 |  .08  |
+|  | Age–60-99 |  54.51    | 23.64 |  2.31 | 10.14 |  .04  |
+|  | Body mass index |   5.52    |  2.20 |  2.51 | 12.56 |  .03  |
+|  | R2 |    .42    |  |  |  |  |
+|  | ΔR2 |    .28    |  |  |  |  |
+|  | F(1, 12.56) |   6.29\* |  |  |  |  |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. R2 = proportion of variance explained, pooled across imputed data sets ([Harel,](#ref-harelEstimationR2Adjusted2009)[ ](#ref-harelEstimationR2Adjusted2009)[2009](#ref-harelEstimationR2Adjusted2009)); ΔR2 = change in R2; F = pooled Wald test ([Li](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[et](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[al.,](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[1991](#ref-liLargesampleSignificanceLevels1991)) of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
 Table 45

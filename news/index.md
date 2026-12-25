@@ -4,6 +4,20 @@
 
 ### Changes that can affect existing tables
 
+- Lists of mixed models
+  ([`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), `glmmTMB()`,
+  `lme()`), `gls()`, `coxme()`, multivariate
+  [`lm()`](https://rdrr.io/r/stats/lm.html), metafor, and pooled
+  (`mice`) models have no test of the change in fit for a model that is
+  not nested with the one before it (e.g., `y ~ a + b` and then
+  `y ~ c`). **Remove any such tests from earlier versions**, which mean
+  nothing. The note says why the test is missing. Models are nested if
+  the predictors of one can produce those of the other, so a line and a
+  curve (`poly(x, 2)`) are compared, now also in lists of
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html), and similar models.
+
 - The marginal *R*² of mixed models
   ([`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), `glmmTMB()`,
@@ -944,6 +958,29 @@
   warn when a test of the change in fit is left out because it gave an
   error, and show the error. Before, the test was missing without a
   word.
+
+- Lists of [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html), `polr()`, `clm()`,
+  `clmm()`, [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html),
+  `multinom()`, `tobit()`, `betareg()`, `glmmTMB()`, `glm.nb()`,
+  zero-inflated, `lmrob()`, and `glmrob()` models that are not nested
+  are shown without that test, and the note says why, in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+  Before, they gave an error. The other models of the list keep their
+  tests.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  works for [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html), `glm.nb()`, `ivreg()`,
+  `clm()`, and `tobit()` models with a redundant predictor (e.g., the
+  same variable in two units), which is left out of the table. Before,
+  it gave an error.
+
+- [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  and lists of models work for `betareg()` models with only a constant.
 
 - Notes of
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
