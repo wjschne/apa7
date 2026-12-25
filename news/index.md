@@ -938,6 +938,25 @@
 
 ### Other improvements and bug fixes
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  lists and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  warn when a test of the change in fit is left out because it gave an
+  error, and show the error. Before, the test was missing without a
+  word.
+
+- Notes of
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  lists say when a model has no test of the change in fit because it
+  does not simply add predictors to the model before it (e.g., mixed
+  models that are not nested). A model that is not nested in a list of
+  [`geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) models no
+  longer removes the tests of the others.
+
+- Notes of lists of mixed and `gls()` models whose first model has only
+  a constant no longer describe a test of the first model, which the
+  table does not have.
+
 - Lists in which two models have the same name (e.g.,
   `list(A = m1, A = m2)`) give an error that asks for different names.
   Before, the table put both models under one heading, without their
