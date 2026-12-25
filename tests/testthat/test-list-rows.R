@@ -932,3 +932,31 @@ test_that("the first model of a list has the null test of its own kind", {
     tolerance = 1e-6
   )
 })
+
+test_that("columns explain stars only if the table has them", {
+  stars <- "\u2264"
+  linear <- list(lm(mpg ~ wt, mtcars), lm(mpg ~ wt + hp, mtcars))
+  expect_match(apa_note(apa_parameters(linear, performance_layout = "columns")), stars, fixed = TRUE)
+  skip_if_not_installed("robustbase")
+  robust <- list(
+    robustbase::glmrob(breaks ~ wool, poisson, warpbreaks),
+    robustbase::glmrob(breaks ~ wool + tension, poisson, warpbreaks)
+  )
+  expect_no_match(apa_note(apa_parameters(robust, performance_layout = "columns")), stars, fixed = TRUE)
+  expect_match(apa_note(apa_parameters(robust)), stars, fixed = TRUE)
+  # Stars of coefficients are still explained
+  starred <- apa_parameters(robust, performance_layout = "columns", starred = "Coefficient")
+  expect_match(apa_note(starred), stars, fixed = TRUE)
+})
+
+test_that("lists of one Cox model and of fixest Poisson models do not warn", {
+  skip_if_not_installed("survival")
+  cox <- survival::coxph(survival::Surv(time, status) ~ age, survival::lung)
+  expect_no_warning(tbl <- apa_parameters(list(cox)))
+  expect_true("*C*" %in% tbl$Variable)
+  skip_if_not_installed("fixest")
+  p1 <- fixest::fepois(breaks ~ wool, warpbreaks)
+  p2 <- fixest::fepois(breaks ~ wool + tension, warpbreaks)
+  expect_no_warning(apa_parameters(list(p1, p2)))
+  expect_no_warning(apa_performance_comparison(p1, p2, metrics = "all"))
+})

@@ -187,6 +187,12 @@
 
 * `apa_performance_comparison()` no longer warns "NaNs produced" for Cox models when the survey package is loaded. It now asks performance only for the metrics Cox comparisons show (*AIC*, *AICc*, *BIC*, and *R*^2^), as `apa_performance()` does, so the residual *SD* that survey's `deviance()` method for `coxph` made NaN is no longer computed.
 
+* `apa_performance()` and lists of models support `survival::survreg()` models of left- or interval-censored outcomes, alone or in a list with other survival models (e.g., a Tobit model). Before, they gave the error "left or interval censored data is not supported", because the survival package has no concordance index for these outcomes. The index is left out for them.
+
+* Notes of lists of models in columns (`performance_layout = "columns"`) explain stars only if the table has them. Before, the notes of `glmrob`, `coxme`, `metafor::rma.mv()`, WeightIt, and pooled `glm()` models explained stars that were not there.
+
+* Lists of one Cox or conditional logistic regression model no longer warn that weighted residuals cannot be calculated, and lists of `fixest::fepois()` and other fixest models without a residual *SD* no longer warn about an unknown column `Sigma`. The tables have not changed.
+
 # apa7 0.4.0 _2026-12-21_
 
 ## Changes that can affect existing tables

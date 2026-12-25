@@ -226,20 +226,22 @@ usual_comparison_table <- function(..., .models, .opts) {
   Name <- Model <- R2 <- NULL
   models <- .models
   opts <- .opts
-  if (length(models) < 2) {
-    cp <- quiet_output(muffle_backtick_warning(performance::performance(models[[1]], metrics = "all"))) |>
-      correct_mixed_r2(models)
-    return(list(data = cp))
-  }
   all_of_class <- \(cls) all(purrr::map_lgl(models, \(m) inherits(m, cls)))
   use_lrt <- all(purrr::map_lgl(models, has_fixed_dispersion))
-  # Counted by models, not by the length of the first argument, which is 1
-  # for models that are S4 objects (e.g., lme4's)
   # Cox models have no residuals, so performance's residual-based metrics
   # (RMSE, Sigma) do not apply, as in apa_performance(); asking for them
   # gives NaN warnings when survey is loaded, because survey's deviance()
   # method for coxph is negative
-  is_cox <- all_of_class("coxph")
+  performance_metrics <- if (all_of_class("coxph")) c("AIC", "AICc", "BIC", "R2") else "all"
+  # Counted by models, not by the length of the first argument, which is 1
+  # for models that are S4 objects (e.g., lme4's)
+  if (length(models) < 2) {
+    cp <- quiet_output(muffle_backtick_warning(
+      performance::performance(models[[1]], metrics = performance_metrics)
+    )) |>
+      correct_mixed_r2(models)
+    return(list(data = name_comparison_rows(tibble::as_tibble(cp), models)))
+  }
   # Likelihoods of REML models with different fixed effects cannot be
   # compared, so the tests and the information criteria are those of refits
   fits <- if (all_of_class("gls")) {
@@ -255,7 +257,7 @@ usual_comparison_table <- function(..., .models, .opts) {
   } else {
     quiet_output(muffle_backtick_warning(performance::compare_performance(
       ...,
-      metrics = if (is_cox) c("AIC", "AICc", "BIC", "R2") else "all"
+      metrics = performance_metrics
     )))
   }
   cp <- cp |>

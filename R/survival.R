@@ -337,9 +337,10 @@ apa_parameters.psm <- function(
 #' @details
 #' For parametric survival models (`survival::survreg`), `R2` is
 #' Nagelkerke's pseudo-*R*^2^ and `Concordance` is the concordance index
-#' (Harrell's *C*), as for Cox models. The default metrics are `R2`,
-#' `Concordance`, and `AIC`, and nested models are compared with likelihood
-#' ratio tests in [apa_performance_comparison()].
+#' (Harrell's *C*), as for Cox models, which is left out for left- or
+#' interval-censored outcomes. The default metrics are `R2`, `Concordance`,
+#' and `AIC`, and nested models are compared with likelihood ratio tests in
+#' [apa_performance_comparison()].
 #' @export
 #' @rdname apa_performance
 apa_performance.survreg <- function(
@@ -357,14 +358,32 @@ apa_performance.survreg <- function(
   if (any(metrics == "all")) {
     metrics <- c("R2", "Concordance", "AIC", "AICc", "BIC")
   }
-  rlang::check_installed("survival", reason = "for the concordance of survival models.")
   d <- muffle_backtick_warning(
     performance::model_performance(fit, metrics = c("AIC", "AICc", "BIC", "R2"))
   ) |>
     tibble::as_tibble()
-  d$Concordance <- unname(survival::concordance(fit)$concordance)
+  concordance <- survival_concordance(fit)
+  if (is.na(concordance)) {
+    metrics <- setdiff(metrics, "Concordance")
+  } else {
+    d$Concordance <- concordance
+  }
   format_performance(d, metrics, column_formats) |>
     add_fit_text(fit, d, column_formats)
+}
+
+#' Concordance index of a Cox or parametric survival model
+#' @returns `NA` for models of left- or interval-censored outcomes (e.g., Tobit
+#'   models), for which `survival::concordance()` gives an error
+#' @keywords internal
+#' @noRd
+survival_concordance <- function(fit, call = rlang::caller_env()) {
+  rlang::check_installed("survival", reason = "for the concordance of survival models.", call = call)
+  outcome <- if (inherits(fit, "survreg")) stats::model.response(stats::model.frame(fit))
+  if (isTRUE(attr(outcome, "type") %in% c("left", "interval"))) {
+    return(NA_real_)
+  }
+  unname(survival::concordance(fit)$concordance)
 }
 
 # Cox model note sentences ----

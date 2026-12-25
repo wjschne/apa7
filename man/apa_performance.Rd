@@ -601,9 +601,10 @@ likelihood ratio tests in \code{\link[=apa_performance_comparison]{apa_performan
 
 For parametric survival models (\code{survival::survreg}), \code{R2} is
 Nagelkerke's pseudo-\emph{R}^2^ and \code{Concordance} is the concordance index
-(Harrell's \emph{C}), as for Cox models. The default metrics are \code{R2},
-\code{Concordance}, and \code{AIC}, and nested models are compared with likelihood
-ratio tests in \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
+(Harrell's \emph{C}), as for Cox models, which is left out for left- or
+interval-censored outcomes. The default metrics are \code{R2}, \code{Concordance},
+and \code{AIC}, and nested models are compared with likelihood ratio tests in
+\code{\link[=apa_performance_comparison]{apa_performance_comparison()}}.
 
 For \code{glm} objects, \code{R2} is the pseudo-\emph{R}^2^ that \code{\link[performance:r2]{performance::r2()}} selects for the model family (e.g., Tjur's \emph{R}^2^ for logistic regression and Nagelkerke's \emph{R}^2^ for count models). The header names the pseudo-\emph{R}^2^ that was used. Because the residual standard deviation is not meaningful for most GLMs, the default metrics are \code{R2} and \code{AIC}.
 

@@ -656,7 +656,7 @@ econ_performance <- function(fit) {
   }
   if (inherits(fit, "fixest")) {
     out <- fixest_performance(fit)
-    if (is.null(out$Sigma) && !is.null(fit$sigma2)) {
+    if (!"Sigma" %in% colnames(out) && !is.null(fit$sigma2)) {
       out$Sigma <- sqrt(fit$sigma2)
     }
     return(out)

@@ -2513,13 +2513,15 @@ apa_parameters.list <- function(
     attr(d_fit, "no_format_columns") <- colnames(d_fit)[2]
   }
 
+  shown <- if (show_performance) shown_statistics(performance_parameters, comparison, note_formats)
   record <- merge_parameters_note_records(
     label_prior_sentences(
       purrr::map(model_tables, \(x) attr(x, "apa_note", exact = TRUE)),
       names(fit)
     ),
-    performance = if (show_performance) shown_statistics(performance_parameters, comparison, note_formats),
-    performance_starred = show_performance && any(starred %in% performance_parameters),
+    performance = shown,
+    # (Models without the starred statistic, e.g., glmrob, have no stars)
+    performance_starred = any(starred %in% shown),
     column_formats = note_formats
   )
   record <- add_rms_note_sentences(record, fit)
@@ -2987,8 +2989,10 @@ apa_performance_comparison <- function(
     "Concordance" %in% metrics &&
       all(purrr::map_lgl(models, \(m) inherits(m, c("coxph", "survreg"))))
   ) {
-    rlang::check_installed("survival", reason = "for the concordance of survival models.")
-    cp$Concordance <- purrr::map_dbl(models, \(m) unname(survival::concordance(m)$concordance))
+    concordance <- purrr::map_dbl(models, survival_concordance, call = rlang::current_env())
+    if (!all(is.na(concordance))) {
+      cp$Concordance <- concordance
+    }
   }
 
   # For apa_text(), before stars are added

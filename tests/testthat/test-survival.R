@@ -242,3 +242,30 @@ test_that("psm models get the table of survreg models", {
   expect_equal(apa_performance(fit_psm), apa_performance(fit_survreg), ignore_attr = TRUE)
   expect_no_warning(apa_parameters(fit_psm))
 })
+
+test_that("left- and interval-censored models have no concordance index", {
+  skip_if_not_installed("survival")
+  Surv <- survival::Surv
+  left1 <- survival::survreg(Surv(durable, durable > 0, type = "left") ~ age, survival::tobin, dist = "gaussian")
+  left2 <- survival::survreg(Surv(durable, durable > 0, type = "left") ~ age + quant, survival::tobin, dist = "gaussian")
+  interval <- survival::survreg(Surv(time, time + 5, type = "interval2") ~ age, survival::lung)
+  right <- survival::survreg(Surv(time, status) ~ age, survival::lung)
+  expect_equal(survival_concordance(right), survival::concordance(right)$concordance[[1]])
+  for (fit in list(left1, interval)) {
+    expect_true(is.na(survival_concordance(fit)))
+    tbl <- apa_performance(fit)
+    expect_false("*C*" %in% colnames(tbl))
+    expect_true("*AIC*" %in% colnames(tbl))
+  }
+  rows <- apa_parameters(list(left1, left2))
+  expect_false("*C*" %in% rows$Variable)
+  expect_no_match(apa_note(rows), "concordance", fixed = TRUE)
+  expect_false("*C*" %in% colnames(apa_performance_comparison(left1, left2, metrics = c("Concordance", "AIC"))))
+
+  # A list with a Tobit model shows the index of the other model
+  skip_if_not_installed("AER")
+  tobit <- AER::tobit(durable ~ age, data = survival::tobin)
+  mixed <- apa_parameters(list(right, tobit))
+  expect_equal(sum(mixed$Variable == "*C*"), 1)
+  expect_match(apa_note(mixed), "concordance index", fixed = TRUE)
+})
