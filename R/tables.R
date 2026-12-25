@@ -2331,101 +2331,14 @@ apa_parameters.list <- function(
     )
   }
 
-  # GAMs: nested tests are not well defined for penalized smooths, so models
-  # are compared by R2 and AIC, without p-values or stars
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "gam")))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- c("R2", "deltaR2", "AIC")
+  # Models without a valid R2, or without nested tests, have statistics of
+  # their own and no stars (R/model_kinds.R)
+  column_defaults <- list_column_defaults(fit)
+  if (!is.null(column_defaults)) {
+    if (performance_missing) {
+      performance_parameters <- column_defaults
     }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # Robust regressions fit with rlm: compared by the robust scale, without
-  # tests
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "rlm")))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- "Sigma_robust"
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # Quantile regression models: compared by R1 and AIC in columns (with
-  # Wald tests in the rows layout)
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "rq")))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- c("R1", "AIC")
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # Instrumental-variable, fixed-effects, and panel models: compared without
-  # changes in R2, which are not valid for IV models (with Wald tests in the
-  # rows layout)
-  if (
-    all(purrr::map_lgl(fit, \(m) inherits(m, "ivreg"))) ||
-      all(purrr::map_lgl(fit, \(m) inherits(m, "fixest"))) ||
-      all(purrr::map_lgl(fit, \(m) inherits(m, "plm")))
-  ) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- econ_default_metrics(fit)
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # Survey-weighted Cox models: compared by the concordance (with
-  # design-based Wald tests in the rows layout)
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "svycoxph")))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- "Concordance"
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # Multivariate models: compared by Pillai's trace of the added terms (with
-  # its approximate F test in the rows layout)
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "mlm")))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- "Pillai"
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # Generalized least squares and zero-inflated and hurdle models: compared
-  # by AIC (with likelihood ratio tests in the rows layout)
-  if (
-    all(purrr::map_lgl(fit, \(m) inherits(m, "gls"))) ||
-      all(purrr::map_lgl(fit, \(m) inherits(m, c("zeroinfl", "hurdle"))))
-  ) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- "AIC"
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # Bayesian models: compared by R2 and expected predictive accuracy, without
-  # tests
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, c("stanreg", "brmsfit"))))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- c("R2", "ELPD", "LOOIC")
-    }
-    if (missing(starred)) {
-      starred <- NA
-    }
-  }
-  # GEE models (geeglm and gee): compared by QIC (with Wald tests in the rows
-  # layout)
-  if (all(purrr::map_lgl(fit, \(m) inherits(m, "gee")))) {
-    if (missing(performance_parameters)) {
-      performance_parameters <- "QIC"
-    }
-    if (missing(starred)) {
+    if (starred_missing) {
       starred <- NA
     }
   }

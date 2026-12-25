@@ -34,7 +34,7 @@ For a new table function (or a new method of an existing one):
 - [ ] Note sentences cite methods through `inst/apa7.bib` ([NOTE](#table-notes-and-citations)), and the help page lists them under `@references` ([DOC-5](#documentation))
 - [ ] Help page: description, Details for anything with several steps, examples that run ([DOC](#documentation))
 - [ ] Listed in the `apa7_tbl` help page, in `note_functions()` (R/notes.R) if its tables have notes, and in `_pkgdown.yml`
-- [ ] Lists of models: default rows in `list_row_defaults()`, model 1's test, and the table in the Details of `apa_parameters()` ([TAB-7](#tables)); the other places a model class touches are in ARCHITECTURE.md's [table](ARCHITECTURE.md#adding-a-model-class)
+- [ ] Lists of models: an entry in `model_kinds` (`R/model_kinds.R`), model 1's test, and the table in the Details of `apa_parameters()` ([TAB-7](#tables)); the other places a model class touches are in ARCHITECTURE.md's [table](ARCHITECTURE.md#adding-a-model-class)
 - [ ] A new file is in ARCHITECTURE.md's [layer table](ARCHITECTURE.md#layers-of-the-package)
 - [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
 - [ ] Tests, including note text and missing-package skips ([TEST](#tests))
@@ -284,7 +284,7 @@ Cramér's *V*, Kendall's *W*) are not, so they have no `abbreviation`.
 **TAB-7: Lists of models in rows show fit, the test of the change, and an
 information criterion.** For `apa_parameters()` lists in the rows layout
 (the default), each kind of model has default statistics in
-`list_row_defaults()` (`R/list_rows.R`), listed in the Details of
+its entry in `model_kinds` (`R/model_kinds.R`), listed in the Details of
 `apa_parameters()`:
 
 * *Fit*: the model's fit, and its change where it is a proportion of
@@ -381,7 +381,8 @@ information criterion.** For `apa_parameters()` lists in the rows layout
   `zeroinfl`, and `hurdle` (*AIC*), and Bayesian models (*R*^2^, ELPD, and
   LOOIC).
 
-A new model class gets an entry in `list_row_defaults()`, a stored null test
+A new model class gets an entry in `model_kinds`, before any class it
+inherits from (a list is of the first kind that fits every model), a stored null test
 in `stored_null_test()` if the model has one, a check that `null_model()`
 can refit it, a row in the table in the Details of `apa_parameters()`, and a
 test of its default rows. *Checked* (a test covers the default rows of each

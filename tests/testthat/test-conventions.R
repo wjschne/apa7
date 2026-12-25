@@ -269,13 +269,11 @@ test_that("CODE-2: helper errors and warnings name the exported function", {
 })
 
 test_that("TAB-7: every kind of model with default rows is in the apa_parameters() Details", {
-  code <- paste(deparse(get("list_row_defaults", ns)), collapse = " ")
-  calls <- regmatches(code, gregexpr("all_of_class[(][^)]*[)]", code))[[1]]
-  classes <- unique(unlist(regmatches(calls, gregexpr('"[A-Za-z_.]+"', calls))))
-  classes <- gsub('"', "", classes)
+  classes <- unique(unlist(lapply(get("model_kinds", ns), \(kind) kind$classes)))
   details <- rd_section(rd_for("apa_parameters"), "\\details")
-  # Mixed models are named by package in the table (lme4, glmmTMB, nlme)
-  named_by_package <- c(merMod = "lme4", lme = "nlme", gam = "mgcv")
+  # Mixed models are named by package in the table (lme4, glmmTMB, nlme), and
+  # robust ones by function
+  named_by_package <- c(merMod = "lme4", lme = "nlme", gam = "mgcv", rlmerMod = "rlmer")
   for (cls in classes) {
     name <- if (cls %in% names(named_by_package)) named_by_package[[cls]] else cls
     expect_match(details, name, fixed = TRUE, label = cls)

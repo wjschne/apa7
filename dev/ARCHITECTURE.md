@@ -66,7 +66,7 @@ order](#load-order)). This table is by role.
 | Foundations | `formatting.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers |
 | Notes and text | `notes.R`, `citations.R`, `text.R` | `apa_note()` and the `*_note_sentences()` writers, `cite()` and citation resolution, `apa_text()` |
 | Output and layout | `tables.R` (`apa_flextable()`, `apa_style()`), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
-| Model tables (shared) | `tables.R`, `list_rows.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models and their tests, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
+| Model tables (shared) | `tables.R`, `list_rows.R`, `model_kinds.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
 | Model tables (per class) | `bayesian.R`, `betareg.R`, `clmm.R`, `coxme.R`, `estimatr.R`, `fixest.R`, `gam.R`, `gee.R`, `gls.R`, `ivreg.R`, `lavaan.R`, `logistf.R`, `mediation.R`, `meta.R`, `mice.R`, `mice_mixed.R`, `mlm.R`, `multinom.R`, `plm.R`, `pscl.R`, `quantreg.R`, `rlmer.R`, `rms.R`, `robust.R`, `survey.R`, `survival.R`, `tobit.R`, `weightit.R` | `apa_parameters()`/`apa_performance()` methods for one package's models, with their note sentences and test helpers |
 | ANOVA and estimated effects | `anova.R`, `manova.R`, `modelbased.R`, `emmeans.R`, `marginaleffects.R`, `johnson_neyman.R` | `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()` |
 | Tests of data | `htest.R`, `htest_object.R`, `htest_stack.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
@@ -162,18 +162,21 @@ one-row tibble themselves (`svy_performance()`, `mice_performance()`,
 
 1. Stop for lists that cannot be compared (`stop_multivariate_list()`,
    `stop_rqs_list()`, ...); set `the$in_model_list` (read by `meta.R`).
-2. Choose `performance_parameters`. For the columns layout, about ten
-   per-class `if (all(inherits(...)))` blocks; for the rows layout (the
-   default), `list_row_defaults()` (`list_rows.R`), which returns
-   `list(fit, test, extra)` per class, where `test` is a key (`"F"`,
-   `"chisq"`, `"svy"`, `"gee"`, `"mice"`, `"coef_wald"`, ...) (TAB-7).
+2. Choose `performance_parameters` from the list's entry in `model_kinds`
+   (`model_kinds.R`), the first whose classes fit every model
+   (`model_kind()`). For the columns layout, `list_column_defaults()` gives
+   its metrics, if it does not have the usual *R*^2^ and its change (mixed
+   models add the conditional *R*^2^, even in lists of different kinds of
+   them); for the rows layout (the default), `list_row_defaults()` gives
+   `list(fit, test, extra)`, where `test` is a name of `change_test_kinds`
+   (`"F"`, `"chisq"`, `"svy"`, `"gee"`, `"mice"`, `"coef_wald"`, ...) (TAB-7).
 3. Make each model's table with `t_with_df = FALSE`, bind them, and realign.
 4. `apa_performance_comparison()` gives the fit statistics of each model.
 5. Rows layout: `change_tests(models, test)` tests the first model against a
    model with only a constant (`null_test()`: a stored test from
    `stored_null_test()` if the model has one, otherwise `null_model()` and
    `pairwise_tests()`) and each later model against the one before
-   (`pairwise_tests()`, an if/else chain on the test key). `test_rows()`
+   (`pairwise_tests()`, with the function in `change_test_kinds`). `test_rows()`
    labels them (`*F*(1, 4)`), and `performance_rows()` (`list_rows.R`) puts the
    statistics and the test under each model's coefficients. Columns layout:
    the comparison is joined on as columns.
@@ -199,11 +202,10 @@ A new class with lists of models touches, besides its own file:
 | Where | What |
 |---|---|
 | `unsupported.R`: `checked_model_classes` | The classes each generic was checked for (TAB-9); also feeds `apa_supported_models()` |
-| `list_rows.R`: `list_row_defaults()` | Fit, test key, and extras for rows (order matters: GEE and `svycoxph` models also inherit `glm` and `coxph`) |
+| `model_kinds.R`: `model_kinds` | Fit, test key, and extras for rows, and metrics for columns if the class has no valid *R*^2^ or no nested tests (order matters: GEE and `svycoxph` models also inherit `glm` and `coxph`) |
 | `list_rows.R`: `change_test_kinds` | Only for a new kind of test: its statistic (*F* or *&chi;*^2^), its wording in the note, and the function that computes it |
 | `list_rows.R`: `stored_null_test()` or `null_model()` | The test of the first model |
 | `tables.R`: `apa_performance_comparison()` | All three chains |
-| `tables.R`: `apa_parameters.list()` | Columns-layout defaults, if the class has no valid *R*^2^ |
 | `tables.R`: roxygen | `@param fit` list, the TAB-7 table in `apa_parameters()`'s Details, the comparison Details |
 | `text.R` | `has_fit_text` and comparison text, if `apa_text()` should describe the fit |
 | `notes.R`: `parameters_note_record()` | Only for a new note field: the record keeps a fixed set of fields |
@@ -426,8 +428,9 @@ Without `Collate`, R sources `R/*.R` alphabetically at build time. This
 works because the build-time code (the S7 classes, `the`, and the
 `the$columns` list in `formatting.R`) uses only its own file, S7, and
 psych, and no other file runs top-level code that touches `the`.
-`change_test_kinds` (`list_rows.R`) calls `cite()` when it is built, and
-wraps the functions of later files in functions of its own. A new
+`change_test_kinds` (`list_rows.R`) calls `cite()` when it is built. It and
+`model_kinds` (`model_kinds.R`) wrap the functions of other files in
+functions of their own. A new
 file whose top-level code needs something from a file later in the
 alphabet would break the build; aliases such as
 `apa_performance.polr <- apa_performance.glm` must come after the function
@@ -468,14 +471,14 @@ upgrade.
 Recorded so a change does not make it worse; roughly in order of payoff.
 Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 
-1. **Per-class decisions live in parallel chains.** The kinds of tests
-   are in one table (`change_test_kinds`, `list_rows.R`), but the defaults for
-   lists are in `apa_parameters.list()` (columns), `list_row_defaults()` (rows),
-   `apa_performance_comparison()` (three chains over about 20 flags), and
-   the roxygen table, which must agree by hand; the test key is derived
-   twice. `list_rows.R` has about 70 `inherits()` calls and `tables.R`
-   about 60. A per-class registry (one entry: fit metrics, test key, test
-   function, null test, note wording) would replace most of them.
+1. **Per-class decisions live in parallel chains.** The defaults of
+   `apa_parameters()` lists are in one table (`model_kinds`), and the kinds
+   of tests in another (`change_test_kinds`), but
+   `apa_performance_comparison()` has three chains over about 20 flags,
+   which must agree with them by hand and derive the test key again, as must
+   the roxygen table, and the tests of the first model are a chain in
+   `stored_null_test()`. The next stages move these to `model_kinds` (see
+   `priorities.md`).
 2. **`tables.R` (5,400 lines) and `formatting.R` (3,500) are catch-alls.**
    `tables.R` holds the generics, the common model methods, lists,
    comparisons, `apa_cor()`, `apa_flextable()`, and `apa_style()`.
@@ -498,10 +501,10 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    `has_conditional_r2()`. Two other lists are written out on purpose:
    classes whose fixed-effect standard errors follow `vcov`
    (`standard_errors_use_vcov()`, `list_rows.R` and `notes.R`), and the
-   comparability groups of `are_comparable()`. `list_row_defaults()` still
-   writes out its own list, because robust mixed models (`rlmerMod`, which
-   does not inherit from `merMod`) have a branch of their own after it; the
-   registry (item 1) would remove that.
+   comparability groups of `are_comparable()`. The `mixed` entry of
+   `model_kinds` does not use `has_conditional_r2()`, because robust mixed
+   models (`rlmerMod`, which do not inherit from `merMod`) are a kind of
+   their own.
 
 ## Testing
 

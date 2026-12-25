@@ -828,8 +828,8 @@ test_that("R2 of weighted GLMs uses the weights", {
 })
 
 test_that("every kind of test in the default rows has a complete entry", {
-  # The kinds that list_row_defaults() names, and those it gets from functions
-  code <- paste(deparse(list_row_defaults), collapse = " ")
+  # The kinds that the entries name, and those they get from functions
+  code <- paste(deparse(list(model_kinds, econ_row_defaults, mice_row_defaults)), collapse = " ")
   named <- regmatches(code, gregexpr('test = "[A-Za-z_]+"', code))[[1]]
   used <- c(gsub('test = |"', "", named), "logistf", "logistf_ml", "rlmer", "rlmer_wald")
   expect_setequal(names(change_test_kinds), used)
@@ -842,4 +842,32 @@ test_that("every kind of test in the default rows has a complete entry", {
     expect_equal(is_f_test(test), kind$statistic == "F", label = test)
   }
   expect_false(is_f_test(NULL))
+})
+
+test_that("a list of models is of the first kind that fits every model", {
+  kind_of <- function(...) {
+    models <- lapply(list(...), \(cls) structure(list(), class = cls))
+    names(purrr::keep(model_kinds, \(kind) identical(kind, model_kind(models))))
+  }
+  gam <- c("gam", "glm", "lm")
+  glm <- c("glm", "lm")
+  expect_equal(kind_of(gam, gam), "gam")
+  expect_equal(kind_of(gam, glm), "glm")
+  # (glm models are not of the lm kind, even though they inherit from lm)
+  expect_length(kind_of(glm, "lm"), 0)
+  expect_equal(kind_of(c("mlm", "lm"), "lm"), "lm")
+  expect_equal(kind_of(c("tobit", "survreg"), c("tobit", "survreg")), "tobit")
+  expect_equal(kind_of(c("tobit", "survreg"), "coxph"), "survival")
+  expect_equal(kind_of(c("svycoxph", "coxph")), "svycoxph")
+  expect_equal(kind_of(c("geeglm", "gee", "glm", "lm"), c("gee", "glm")), "gee")
+  expect_length(kind_of("lmerMod", "rlmerMod"), 0)
+  expect_null(model_kind(list()))
+  # Every kind can be reached: none comes after one that takes all its models
+  for (name in setdiff(names(model_kinds), c("mice_mixed", "lm"))) {
+    expect_equal(kind_of(model_kinds[[name]]$classes[1]), name)
+  }
+})
+
+test_that("the entry for WeightIt models has the classes of weightit_classes", {
+  expect_setequal(model_kinds$weightit$classes, weightit_classes)
 })

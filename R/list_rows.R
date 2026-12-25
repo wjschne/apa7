@@ -1,7 +1,8 @@
-# Default statistics for the rows of lists of models in apa_parameters()
+# Rows of statistics of lists of models in apa_parameters()
 # (performance_layout = "rows"): each model's fit, the change in fit, the test
 # of the change (starred, with its degrees of freedom in the label), and
-# information criteria. The first model is tested against a model with only a
+# information criteria. The defaults of each kind of model are in
+# R/model_kinds.R. The first model is tested against a model with only a
 # constant (and the random effects of mixed models). See CONVENTIONS.md
 # (TAB-7).
 
@@ -27,175 +28,12 @@ has_random_effects <- function(x) {
 #' Does x have a marginal and a conditional *R*^2^? Lists of these models
 #' show both, and their changes, by default.
 #'
-#' Not used by list_row_defaults(), which tests robust mixed models
-#' (`rlmerMod`, which does not inherit from `merMod`) in a branch of its own
-#' after this kind.
+#' `model_kinds` does not use it, because robust mixed models (`rlmerMod`,
+#' which do not inherit from `merMod`) are a kind of their own.
 #' @keywords internal
 #' @noRd
 has_conditional_r2 <- function(x) {
   inherits(x, c("merMod", "rlmerMod", "glmmTMB", "lme", "clmm"))
-}
-
-# Default rows of lists of models ----
-
-#' Default statistics for the rows of a list of models
-#'
-#' @param models list of fitted models
-#' @returns list of `fit` (metrics shown before the test, e.g., `"R2"` and
-#'   `"deltaR2"`), `test` (a name of `change_test_kinds`, or `NULL` for none),
-#'   and `extra` (metrics after the test, e.g., `"AIC"`), or `NULL` when the
-#'   models are of different kinds or of a kind without defaults
-#' @keywords internal
-#' @noRd
-list_row_defaults <- function(models) {
-  all_of_class <- function(cls) {
-    length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, cls)))
-  }
-  # Bayesian models: compared by their fit, without tests
-  if (all_of_class(c("stanreg", "brmsfit"))) {
-    return(list(fit = "R2", test = NULL, extra = c("ELPD", "LOOIC")))
-  }
-  # Weighted for covariate balance (WeightIt): Wald tests of the added terms,
-  # with no fit statistics, because the weights are not part of a likelihood
-  if (all_of_class(weightit_classes)) {
-    return(list(fit = character(0), test = "weightit", extra = character(0)))
-  }
-  # Firth logistic regressions: Tjur's R2 and penalized likelihood ratio
-  # tests, without AIC, because the likelihood is penalized
-  if (is_logistf_list(models)) {
-    return(list(fit = "R2", test = logistf_test_kind(models), extra = character(0)))
-  }
-  # Multivariate models: the approximate F of Pillai's trace for the added
-  # terms (stats::anova.mlm()), with no fit statistic (each outcome has its
-  # own R2)
-  if (all_of_class("mlm")) {
-    return(list(fit = character(0), test = "mlm", extra = character(0)))
-  }
-  # Quantile regressions: Wald F tests of the added coefficients
-  # (quantreg::anova.rq())
-  if (all_of_class("rq")) {
-    return(list(fit = "R1", test = "rq", extra = "AIC"))
-  }
-  if (all_of_class("rlm")) {
-    return(list(fit = "Sigma_robust", test = NULL, extra = character(0)))
-  }
-  if (all_of_class("lmrob")) {
-    return(list(fit = c("R2", "deltaR2"), test = "wald", extra = character(0)))
-  }
-  # Robust GLMs have no likelihood, so no fit statistics: robust Wald tests
-  if (all_of_class("glmrob")) {
-    return(list(fit = character(0), test = "wald", extra = character(0)))
-  }
-  if (all_of_class("gam")) {
-    return(list(fit = c("R2", "deltaR2"), test = NULL, extra = "AIC"))
-  }
-  # Generalized least squares: likelihood ratio tests (refit by ML) and AIC
-  if (all_of_class("gls")) {
-    return(list(fit = character(0), test = "chisq", extra = "AIC"))
-  }
-  # Meta-analyses: likelihood ratio tests (refit by ML when the moderators
-  # differ) and AIC
-  if (all_of_class("rma")) {
-    # (R2 is the proportion of tau2 explained, which rma.mv models do not have)
-    r2 <- if (all_of_class("rma.mv")) character(0) else "R2"
-    return(list(fit = r2, test = "chisq", extra = "AIC"))
-  }
-  # Mixed-effects Cox models: likelihood ratio tests of the integrated
-  # partial likelihoods, and AIC
-  if (all_of_class("coxme")) {
-    return(list(fit = character(0), test = "chisq", extra = "AIC"))
-  }
-  if (all_of_class(c("merMod", "glmmTMB", "lme", "clmm"))) {
-    return(list(fit = c("R2", "R2_conditional"), test = "chisq", extra = "AIC"))
-  }
-  # Robust mixed models have no likelihood: robust Wald tests of the added
-  # fixed effects
-  if (is_rlmer_list(models)) {
-    return(list(fit = c("R2", "R2_conditional"), test = rlmer_test_kind(models), extra = character(0)))
-  }
-  # Survey-weighted Cox models (which inherit from coxph) have no
-  # likelihood: the concordance and design-based Wald F tests
-  if (all_of_class("svycoxph")) {
-    return(list(fit = "Concordance", test = "svy", extra = character(0)))
-  }
-  # Tobit models (which inherit from survreg) have no concordance
-  if (all_of_class("tobit")) {
-    return(list(fit = "R2", test = "chisq", extra = "AIC"))
-  }
-  if (all_of_class(c("coxph", "survreg"))) {
-    return(list(fit = c("R2", "Concordance"), test = "chisq", extra = "AIC"))
-  }
-  if (all_of_class("betareg") || all_of_class(c("polr", "clm", "multinom"))) {
-    return(list(fit = "R2", test = "chisq", extra = "AIC"))
-  }
-  if (all_of_class(c("zeroinfl", "hurdle"))) {
-    return(list(fit = character(0), test = "chisq", extra = "AIC"))
-  }
-  # GEE models have no likelihood: QIC and Wald tests of the added terms
-  # (gee::gee and geepack::geeglm models, which are also of class gee; gee
-  # models inherit from glm, so they are caught here first)
-  if (all_of_class("gee")) {
-    return(list(fit = "QIC", test = "gee", extra = character(0)))
-  }
-  # Linear models with robust standard errors (estimatr): R2 and its change,
-  # tested with robust Wald F tests of the added coefficients
-  if (all_of_class("lm_robust")) {
-    return(list(fit = c("R2", "deltaR2"), test = "coef_wald", extra = character(0)))
-  }
-  # Instrumental-variable, fixed-effects, and panel models: Wald F tests of
-  # the added coefficients. IV models have no valid R2, so their residual SD
-  # is shown; linear fixed-effects models (fixest, and plm within models)
-  # show R2 and the within R2, and GLMs a pseudo-R2 and AIC
-  if (all_of_class("ivreg") || all_of_class("fixest") || all_of_class("plm")) {
-    fit <- if (all_of_class("fixest")) {
-      fixest_default_metrics(models)
-    } else if (all_of_class("plm")) {
-      plm_default_metrics(models)
-    } else {
-      "Sigma"
-    }
-    if (identical(fit, c("R2", "AIC"))) {
-      return(list(fit = "R2", test = "coef_wald", extra = "AIC"))
-    }
-    if (!identical(fit, "Sigma")) {
-      fit <- setdiff(fit, "Sigma")
-    }
-    return(list(fit = fit, test = "coef_wald", extra = character(0)))
-  }
-  # Survey-weighted GLMs have no likelihood: design-based Wald F tests of the
-  # added terms
-  if (all_of_class("svyolr")) {
-    return(list(fit = "R2", test = "svy", extra = character(0)))
-  }
-  # Changes in R2 only for Gaussian models (a pseudo-R2 otherwise)
-  if (all_of_class("svyglm")) {
-    fit <- if (svy_gaussian(models)) c("R2", "deltaR2") else "R2"
-    return(list(fit = fit, test = "svy", extra = character(0)))
-  }
-  # Pooled models after multiple imputation: pooled Wald F tests (mice::D1())
-  # of the added terms, and pooled R2 for lm analyses (mice pools no fit
-  # statistics for glm analyses)
-  if (length(models) > 0 && all(purrr::map_lgl(models, is_mice_mixed))) {
-    return(list(fit = c("R2", "R2_conditional"), test = "mice", extra = character(0)))
-  }
-  if (all_of_class("mira")) {
-    # mice::D1() needs mitml; errors in the tests give empty cells, so a
-    # missing package is reported here
-    rlang::check_installed("mitml", reason = "for pooled Wald tests (mice::D1()).")
-    fit <- if (mice_lm_analyses(models)) c("R2", "deltaR2") else character(0)
-    return(list(fit = fit, test = "mice", extra = character(0)))
-  }
-  if (all_of_class("glm")) {
-    if (all(purrr::map_lgl(models, has_fixed_dispersion))) {
-      return(list(fit = "R2", test = "chisq", extra = "AIC"))
-    }
-    return(list(fit = c("R2", "deltaR2"), test = "F", extra = character(0)))
-  }
-  # glm objects inherit from lm, so a list of lm models has no glm in it
-  if (all_of_class("lm") && !any(purrr::map_lgl(models, \(m) inherits(m, "glm")))) {
-    return(list(fit = c("R2", "deltaR2"), test = "F", extra = character(0)))
-  }
-  NULL
 }
 
 # Kinds of tests of change ----
