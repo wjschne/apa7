@@ -207,25 +207,87 @@ No new problems in apa7 were found, other than the error with groups (idea 13), 
 | Silver | 2021-07-29 | [10.1037/edu0000679](https://doi.org/10.1037/edu0000679) | T1: descriptives. T3: *M*, *SD*, and range below the correlations. T4 and T7: *B* (*SE*) and *&beta;* of two models |
 | Holmes | 2020-11-12 | [10.1037/edu0000644](https://doi.org/10.1037/edu0000644) | T3, T5, and T7: descriptives by group. T4: age groups side by side, outcomes under headings. T6 and T8: path models by group |
 
+## Second trial: *Journal of Applied Psychology* (2026-12-25, draft)
+
+### Sample and its limits
+
+21 articles supplied by the maintainer as PDFs of the published version: 12 published online from August to December 2026, and 9 in the issue of November 2026 (online from July 2025 to August 2026). This is the recent sample that the first trial lacked, with experience-sampling, team, and latent profile studies and meta-analyses. None of the articles is in the first trial.
+
+- 19 have tables of statistics. Two are qualitative, with only tables of text (10.1037/apl0001400 and 10.1037/apl0001445).
+- The start of nearly every table was read as text (a few captions were missed), and 12 pages also as images, which show spanners, rules, bold type, and superscripts. Online supplements were not read.
+- "Tried" means with the committed version 32155db.
+
+### Ideas
+
+| Idea | Articles | apa7 now | Suggestion |
+|---|---|---|---|
+| **1. Several outcomes side by side** (again) | 10: Li, Holtz, Yoon, Xu, Peschmann, Sharma, Bernerth, Hoseingholizade, Mai, Spoelma. Two levels of spanners are common: the outcome over the models (Bernerth, Sharma) or the model over the outcomes (Li, Yoon, Spoelma) | Tried: lists of models with different outcomes now work, with each model under a heading. Models side by side are being added | Spanners of two levels, for several models of each of several outcomes |
+| **12. Estimate and *SE* in one cell** (again) | 8: Li, Xu, Rai, Sharma, Mai, Spoelma, Dwivedi (with *p* in brackets), Chu (with the CI in brackets) | Being added | As before, and an estimate with its CI |
+| **10. Reliabilities on the diagonal of a correlation matrix** (again) | 6: Li, Yoon, Xu, Alameer, Bernerth, Hoseingholizade. Usually in parentheses, with a dash for variables without one | As before | As before, in parentheses |
+| **9. Both triangles of a correlation matrix used** (again) | 5: Li, Alameer, and Spoelma (within and between persons or teams), Holtz and Hoseingholizade (two studies) | As before | As before. See idea 5 |
+| **5. Within- and between-person (or group) statistics** (again) | 5: Li, Holtz, Alameer, Spoelma, Hoseingholizade | No function found | One table for clustered data: within-group correlations in one triangle and between-group correlations in the other, with *M*, both *SD*s, and the ICC (Li, Alameer, Spoelma) |
+| **16. Predictors under headings** (controls, Level 1, Level 2, interactions) | 5: Li, Yoon, Sharma, Bernerth, Spoelma | Mixed models have headings for fixed and random effects. No argument found for the user's own headings | An argument with named groups of predictors |
+| **8. Sequences of model comparisons under headings** (again) | 4: Li and Hoseingholizade (measurement models by study), Holtz, Alameer, and Hoseingholizade (number of profiles by study) | As before | As before |
+| **14. Groups that differ marked with superscript letters**, instead of a table of pairs | 3: Holtz, Alameer; Hoseingholizade has a column such as 2 > 1 | `apa_pairwise()` and `apa_contrasts()` have a row per pair. No option for letters found | Letters or a column of differences in `apa_means()` |
+| **15. Latent profile analysis**: fit by number of profiles, profile means with CIs, and predictors of the profile | 3: Holtz, Alameer, Hoseingholizade | Not tried. `apa_clusters()` is the closest function | Wait. Most of these analyses are done in Mplus |
+| **6. Several meta-analyses in one table** (again) | 3: Lievens, Xi (a row per meta-analysis, in the style of Hunter and Schmidt, with credibility intervals and corrected correlations), Zhang (a row per property) | As in the *JPSP* trial, for metafor models | As before. Tables in the style of Hunter and Schmidt would need another package as the source |
+| **3. One row per model** (again) | 2: Chu (a row per study, with the interaction and both simple effects in columns), Zhang | No function found | As before |
+| **4. Separate columns for statistics** (again) | 1: Mai (with the median and two percentiles). Sharma has the minimum and maximum beside the correlations | As before | As before |
+| **11. Direct, indirect, and total effects in columns** (again) | 1: Chu (mediators and outcomes in columns, studies in rows). Li and Spoelma have a row per effect, written with arrows | A row per effect, as in Li and Spoelma | As before |
+
+### Details of the typeset tables
+
+- Wide tables are turned sideways on the page (e.g., Li, Dwivedi, Bernerth, Zhang).
+- Fit statistics and sample sizes are in rows below the coefficients, centered under each model (Peschmann, Sharma), and not in columns.
+- Specific notes with superscript letters explain the coding of variables, often in the row labels (e.g., 0 = female, 1 = male).
+- Two (Holtz, Dwivedi) report exact *p* values as .000, which apa7 avoids.
+
+### Articles
+
+| First author | Published online | DOI | Tables of interest |
+|---|---|---|---|
+| Chu | 2026-12-14 | [10.1037/apl0001460](https://doi.org/10.1037/apl0001460) | T3 and T5: a row per study. T6, T7, and T9: indirect effects by mediator and outcome |
+| Hoseingholizade | 2026-12-14 | [10.1037/apl0001447](https://doi.org/10.1037/apl0001447) | T3: variance components with percentages. T4: number of profiles. T6: a study in each triangle. T7: means of profiles with differences |
+| Li | 2026-12-14 | [10.1037/apl0001431](https://doi.org/10.1037/apl0001431) | T2: within- and between-person variance. T3 and T6: within- and between-person correlations with &alpha;. T4 and T7: path models by outcome |
+| Xu | 2026-12-14 | [10.1037/apl0001451](https://doi.org/10.1037/apl0001451) | T1 and T3: &alpha; on the diagonal. T2 and T4: path models by outcome |
+| Zhang | 2026-12-14 | [10.1037/apl0001454](https://doi.org/10.1037/apl0001454) | T9: three-column blocks under spanners. T10: a row per property. T11: estimates beside pairwise comparisons |
+| Xi | 2026-11-30 | [10.1037/apl0001446](https://doi.org/10.1037/apl0001446) | T1 and T2: a row per meta-analysis, with *Q* tests of moderators |
+| Spoelma | 2026-11-12 | [10.1037/apl0001440](https://doi.org/10.1037/apl0001440) | T1: within- and between-team correlations with statistics below. T2: two outcomes in each of two models |
+| Yoon | 2026-10-26 | [10.1037/apl0001430](https://doi.org/10.1037/apl0001430) | T1 and T3: &alpha; on the diagonal. T2, T4, and T6: path models by outcome, with headings |
+| Alameer | 2026-09-28 | [10.1037/apl0001424](https://doi.org/10.1037/apl0001424) | T3 and T8: within- and between-person correlations, ICC, and reliability. T6 and T9: means with letters |
+| Lievens | 2026-09-28 | [10.1037/apl0001420](https://doi.org/10.1037/apl0001420) | T2 and T4–T9: a row per meta-analysis. C1 and C2: *k* and *N* below each correlation |
+| Holtz | 2026-08-10 | [10.1037/apl0001411](https://doi.org/10.1037/apl0001411) | T1: a study in each triangle. T5: means with letters. T6: models by outcome |
+| Stajkovic | 2026-08-03 | [10.1037/apl0001381](https://doi.org/10.1037/apl0001381) | T3: correlations |
+| Mai | 2026-07-09 | [10.1037/apl0001387](https://doi.org/10.1037/apl0001387) | T1: percentiles in columns. T4: five models of three outcomes |
+| Rai | 2026-04-23 | [10.1037/apl0001373](https://doi.org/10.1037/apl0001373) | T1 and T2: four models, with the *p* value below each estimate |
+| Dwivedi | 2026-04-06 | [10.1037/apl0001375](https://doi.org/10.1037/apl0001375) | T2: six models, hazard ratio (*SE*) [*p*] in one cell |
+| Bernerth | 2026-02-02 | [10.1037/apl0001345](https://doi.org/10.1037/apl0001345) | T3: &alpha; on the diagonal. T4 and T5: up to 12 models under four outcomes |
+| Lawrence-Thomas | 2025-12-15 | [10.1037/apl0001348](https://doi.org/10.1037/apl0001348) | T2: growth models with CIs |
+| Sharma | 2025-10-02 | [10.1037/apl0001311](https://doi.org/10.1037/apl0001311) | T3: seven Cox models. T5: models under outcomes |
+| Peschmann | 2025-07-28 | [10.1037/apl0001300](https://doi.org/10.1037/apl0001300) | T4–T9: growth models side by side, fit statistics below |
+
 ## Across journals
 
-Articles with each idea, of 48 (13 *JPSP*, 11 *Psychological Assessment*, 9 *Journal of Applied Psychology*, 15 *Journal of Educational Psychology*). Ideas 10 to 12 were added in the third trial and idea 13 in the fourth. Earlier articles were checked again for them only in the notes above, so their counts for the earlier journals may be low.
+Articles with each idea, of 69 (13 *JPSP*, 11 *Psychological Assessment*, 9 and 21 in the two trials with the *Journal of Applied Psychology*, 15 *Journal of Educational Psychology*). Ideas 10 to 12 were added in the third trial, 13 in the fourth, and 14 to 16 in the fifth. Earlier articles were checked again for them only in the notes above, so their counts for the earlier trials may be low. Ideas 14 to 16 were counted only in the fifth.
 
-| Idea | *JPSP* | *PA* | *JAP* | *JEP* | Total |
-|---|---|---|---|---|---|
-| 4. Separate columns for *M*, *SD*, range, and others | 2 | 2 | 1 | 7 | 12 |
-| 1. Several outcomes side by side | 5 | 1 | 5 | 1 | 12 |
-| 12. Estimate and *SE* in one cell | 1 | 0 | 2 | 6 | 9 |
-| 2. Correlations between two sets of variables | 3 | 2 | 1 | 0 | 6 |
-| 5. Within- and between-person statistics | 2 | 1 | 2 | 1 | 6 |
-| 8. Sequences of model comparisons under headings | 1 | 1 | 1 | 3 | 6 |
-| 10. Reliabilities on the diagonal | 1 | 0 | 5 | 0 | 6 |
-| 9. Both triangles of a correlation matrix | 1 | 1 | 1 | 2 | 5 |
-| 11. Direct, indirect, and total effects in columns | 0 | 0 | 1 | 3 | 4 |
-| 3. One row per model | 3 | 0 | 0 | 0 | 3 |
-| 13. The same model in several groups | 0 | 0 | 1 | 2 | 3 |
-| 6. Several meta-analyses in one table | 2 | 0 | 0 | 0 | 2 |
-| 7. Loadings by group side by side | 0 | 1 | 0 | 0 | 1 |
+| Idea | *JPSP* | *PA* | *JAP* 1 | *JAP* 2 | *JEP* | Total |
+|---|---|---|---|---|---|---|
+| 1. Several outcomes side by side | 5 | 1 | 5 | 10 | 1 | 22 |
+| 12. Estimate and *SE* in one cell | 1 | 0 | 2 | 8 | 6 | 17 |
+| 4. Separate columns for *M*, *SD*, range, and others | 2 | 2 | 1 | 1 | 7 | 13 |
+| 10. Reliabilities on the diagonal | 1 | 0 | 5 | 6 | 0 | 12 |
+| 5. Within- and between-person statistics | 2 | 1 | 2 | 5 | 1 | 11 |
+| 8. Sequences of model comparisons under headings | 1 | 1 | 1 | 4 | 3 | 10 |
+| 9. Both triangles of a correlation matrix | 1 | 1 | 1 | 5 | 2 | 10 |
+| 2. Correlations between two sets of variables | 3 | 2 | 1 | 0 | 0 | 6 |
+| 11. Direct, indirect, and total effects in columns | 0 | 0 | 1 | 1 | 3 | 5 |
+| 3. One row per model | 3 | 0 | 0 | 2 | 0 | 5 |
+| 6. Several meta-analyses in one table | 2 | 0 | 0 | 3 | 0 | 5 |
+| 16. Predictors under headings | 0 | 0 | 0 | 5 | 0 | 5 |
+| 13. The same model in several groups | 0 | 0 | 1 | 0 | 2 | 3 |
+| 14. Groups that differ marked with letters | 0 | 0 | 0 | 3 | 0 | 3 |
+| 15. Latent profile analysis | 0 | 0 | 0 | 3 | 0 | 3 |
+| 7. Loadings by group side by side | 0 | 1 | 0 | 0 | 0 | 1 |
 
 ---
 

@@ -37,3 +37,4 @@ tests/testthat/testthat-problems.rds
 
 # Before-and-after table snapshots (dev/snapshots.R)
 dev/snapshots/
+/dev/articles/
