@@ -764,6 +764,7 @@ apa_parameters(
   t_with_df = TRUE,
   performance_parameters = c("R2", "deltaR2"),
   performance_layout = c("rows", "columns"),
+  models = c("rows", "columns"),
   ...,
   labels = NULL
 )
@@ -946,19 +947,20 @@ apa_parameters(
 
   columns to display, in order, named as in
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html):
-  `"Parameter"`, `"Coefficient"`, `"SE"`, `"Std_Coefficient"`
-  (standardized coefficient, \\\beta\\), `"CI"`, `"t"`, `"z"`, `"Chi2"`
-  (Firth logistic regressions), `"df_error"`, `"p"`, and, for models
-  with a log or logit link, `"Exp_Coefficient"` and `"Exp_CI"`. If named
-  vector, column names will be vector names. Columns not present in the
-  model output (e.g., `t` for a model tested with *z*) are silently
-  dropped. For lists of models, `NULL` (default) uses the default for
-  each model's class. Add `"CI"` to show confidence intervals as \[*LL*,
-  *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm`
-  models, `"Exp_CI"` to show confidence intervals of exponentiated
-  coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals
-  are not shown by default, except for Firth logistic regressions
-  (`logistf`).
+  `"Parameter"`, `"Coefficient"`, `"SE"`, `"Coefficient_SE"` (the
+  coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
+  `"Std_Coefficient"` (standardized coefficient, \\\beta\\), `"CI"`,
+  `"t"`, `"z"`, `"Chi2"` (Firth logistic regressions), `"df_error"`,
+  `"p"`, and, for models with a log or logit link, `"Exp_Coefficient"`
+  and `"Exp_CI"`. If named vector, column names will be vector names.
+  Columns not present in the model output (e.g., `t` for a model tested
+  with *z*) are silently dropped. For lists of models, `NULL` (default)
+  uses the default for each model's class. Add `"CI"` to show confidence
+  intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`,
+  `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of
+  exponentiated coefficients (headed, e.g., "95% CI for *OR*").
+  Confidence intervals are not shown by default, except for Firth
+  logistic regressions (`logistf`).
 
 - starred:
 
@@ -1285,6 +1287,19 @@ apa_parameters(
   change in *R*^2^ of the first model) are left out; `"columns"` (the
   default before apa7 0.3.0) adds a column for each metric, with its
   value on the model's heading row.
+
+- models:
+
+  for lists of models, where each model goes: `"rows"` (default), under
+  a heading row, or `"columns"`, side by side under a column spanner,
+  e.g., for the same predictors of several outcomes. Side by side, each
+  parameter has one row for all the models, the fit statistics are in
+  rows below, and the degrees of freedom of the tests of change have a
+  row of their own if they differ. To leave room for several models,
+  standardized coefficients, *t* or *z*, and their degrees of freedom
+  are left out unless `predictor_parameters` includes them. For an even
+  narrower table, use `predictor_parameters = "Coefficient_SE"` with
+  `starred = "Coefficient"`.
 
 - covariates:
 

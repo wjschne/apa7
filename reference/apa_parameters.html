@@ -821,6 +821,7 @@
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  performance_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"deltaR2"</span><span class="op">)</span>,</span>
 <span>  performance_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rows"</span>, <span class="st">"columns"</span><span class="op">)</span>,</span>
+<span>  models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rows"</span>, <span class="st">"columns"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -960,6 +961,7 @@ kind (see
 <dt id="arg-predictor-parameters">predictor_parameters<a class="anchor" aria-label="anchor" href="#arg-predictor-parameters"></a></dt>
 <dd><p>columns to display, in order, named as in
 <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code>: <code>"Parameter"</code>, <code>"Coefficient"</code>, <code>"SE"</code>,
+<code>"Coefficient_SE"</code> (the coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
 <code>"Std_Coefficient"</code> (standardized coefficient, \(\beta\)), <code>"CI"</code>, <code>"t"</code>,
 <code>"z"</code>, <code>"Chi2"</code> (Firth logistic regressions), <code>"df_error"</code>, <code>"p"</code>, and, for models with a log or logit link,
 <code>"Exp_Coefficient"</code> and <code>"Exp_CI"</code>. If named vector, column names will be vector names. Columns not present in the model output (e.g., <code>t</code> for a model tested with <em>z</em>) are silently dropped. For lists of models, <code>NULL</code> (default) uses the default for each model's class. Add <code>"CI"</code> to show confidence intervals as [<em>LL</em>, <em>UL</em>] (headed, e.g., "95% CI"), and, for <code>glm</code>, <code>polr</code>, and <code>clm</code> models, <code>"Exp_CI"</code> to show confidence intervals of exponentiated coefficients (headed, e.g., "95% CI for <em>OR</em>"). Confidence intervals are not shown by default, except for Firth logistic regressions (<code>logistf</code>).</p></dd>
@@ -1184,6 +1186,10 @@ each quantile's estimates side by side under a column spanner (e.g.,
 
 <dt id="arg-performance-layout">performance_layout<a class="anchor" aria-label="anchor" href="#arg-performance-layout"></a></dt>
 <dd><p>for lists of models, where the model comparison metrics go: <code>"rows"</code> (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., <em>R</em>^2^ and \(\Delta R^2\)) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in <em>R</em>^2^ of the first model) are left out; <code>"columns"</code> (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.</p></dd>
+
+
+<dt id="arg-models">models<a class="anchor" aria-label="anchor" href="#arg-models"></a></dt>
+<dd><p>for lists of models, where each model goes: <code>"rows"</code> (default), under a heading row, or <code>"columns"</code>, side by side under a column spanner, e.g., for the same predictors of several outcomes. Side by side, each parameter has one row for all the models, the fit statistics are in rows below, and the degrees of freedom of the tests of change have a row of their own if they differ. To leave room for several models, standardized coefficients, <em>t</em> or <em>z</em>, and their degrees of freedom are left out unless <code>predictor_parameters</code> includes them. For an even narrower table, use <code>predictor_parameters = "Coefficient_SE"</code> with <code>starred = "Coefficient"</code>.</p></dd>
 
 
 <dt id="arg-covariates">covariates<a class="anchor" aria-label="anchor" href="#arg-covariates"></a></dt>
@@ -1925,6 +1931,24 @@ observational studies</em> (R package).
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10                *R*^2^           .83                                </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11         &amp;Delta;*R*^2^           .10                                </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12            *F*(1, 29) 17.77^\\*\\*\\*^                             </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The models side by side, with *SE*s in parentheses</span></span></span>
+<span class="r-in"><span><span class="fu">apa_parameters</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">models</span>,</span></span>
+<span class="r-in"><span>  models <span class="op">=</span> <span class="st">"columns"</span>,</span></span>
+<span class="r-in"><span>  predictor_parameters <span class="op">=</span> <span class="st">"Coefficient_SE"</span>,</span></span>
+<span class="r-in"><span>  starred <span class="op">=</span> <span class="st">"Coefficient"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 7 × 3</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable      `Model 1_*B* (*SE*)`      `Model 2_*B* (*SE*)`     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant      <span style="color: #949494;">"</span>37.88^\\*\\*\\*^ (2.07)<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>39.69^\\*\\*\\*^ (1.71)<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Cyl           <span style="color: #949494;">"</span>−2.88^\\*\\*\\*^ (0.32)<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>−1.51^\\*\\*^  (0.41)<span style="color: #949494;">"</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Wt            <span style="color: #949494;">""</span>                        <span style="color: #949494;">"</span>−3.19^\\*\\*\\*^ (0.76)<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> *R*^2^        <span style="color: #949494;">"</span>  .73   <span style="color: #949494;">"</span>                <span style="color: #949494;">"</span>  .83   <span style="color: #949494;">"</span>               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> &amp;Delta;*R*^2^ <span style="color: #949494;">""</span>                        <span style="color: #949494;">"</span>  .10   <span style="color: #949494;">"</span>               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> *F*           <span style="color: #949494;">"</span>79.56^\\*\\*\\*^<span style="color: #949494;">"</span>        <span style="color: #949494;">"</span>17.77^\\*\\*\\*^<span style="color: #949494;">"</span>       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> *df*          <span style="color: #949494;">"</span>1, 30<span style="color: #949494;">"</span>                   <span style="color: #949494;">"</span>1, 29<span style="color: #949494;">"</span>                  </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The same statistics in columns</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>

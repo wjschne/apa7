@@ -883,6 +883,20 @@
   models, without the warning they got before, and with the Log(scale)
   row they lacked.
 
+- Lists of models can go side by side in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  with `models = "columns"`: each model under a column spanner with its
+  name, one row for each parameter, and the fit statistics and tests of
+  change in rows below. It suits the same predictors of several outcomes
+  and hierarchical regressions alike. To leave room, standardized
+  coefficients and *t* or *z* are left out unless `predictor_parameters`
+  includes them. Models stay in rows by default.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  can put the estimate and its standard error in one cell, e.g., 0.06
+  (0.01), with `"Coefficient_SE"` in `predictor_parameters`. With
+  `starred = "Coefficient"`, the stars go after the estimate.
+
 ### Table notes and citations
 
 - [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
