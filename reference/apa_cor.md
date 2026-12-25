@@ -83,8 +83,9 @@ apa_cor(
   `list(Mean = mean, SD = sd)`). Can also be a character vector of
   function names (e.g., `c("n", "M", "SD")`). Functions available in a
   character vector: IQR, Interquartile Range, Kurtosis, MAD, Median
-  Absolute Deviation, M, Mean, Med, Median, n, N, Quantile, Range, SD,
-  Skewness, Var, Variance
+  Absolute Deviation, M, Mean, Med, Median, n, N, Range, SD, Skewness,
+  Var, Variance. A function that returns two numbers (e.g., `range`)
+  gives an interval, such as "10.40–33.90"
 
 - column_formats:
 

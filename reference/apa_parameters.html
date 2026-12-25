@@ -1218,8 +1218,15 @@ standard errors, from <code><a href="https://zeileis.codeberg.page/sandwich/refe
 clustered by unit, use a name such as <code>"HC1"</code>.) Other models that use
 <code>vcov</code>, such as <code>clmm</code>, <code>survreg</code>, Tobit, and <code>gls</code> models, need a
 covariance matrix or, in lists, a function that computes one from a model.</p>
-<p>Lists of different kinds of models show the fit of each model, without changes
-in fit or tests, as the note says. Such models are not nested, or have
+<p>Lists of models of different outcomes (e.g., the same predictors of several
+outcomes) or of different samples (e.g., a model for men and one for women)
+show the fit of each model, without changes in fit or tests, as the note
+says. Name the list to label the models (e.g.,
+<code>list(Reading = m1, Math = m2)</code>). So do lists of models that were fit to
+different cases, usually because a predictor has missing values, with a
+warning. To compare them, fit them to the same cases.</p>
+<p>Lists of different kinds of models also show the fit of each model, without changes
+in fit or tests. Such models are not nested, or have
 likelihoods that cannot be compared (e.g., a Cox model and a parametric
 survival model, <code>lm</code> and <code>lmrob</code> models, a model with and one without random
 effects, or <code>glm</code> models with different links). Poisson and negative

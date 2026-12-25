@@ -1361,12 +1361,20 @@ as `"HC1"`.) Other models that use `vcov`, such as `clmm`, `survreg`,
 Tobit, and `gls` models, need a covariance matrix or, in lists, a
 function that computes one from a model.
 
-Lists of different kinds of models show the fit of each model, without
-changes in fit or tests, as the note says. Such models are not nested,
-or have likelihoods that cannot be compared (e.g., a Cox model and a
-parametric survival model, `lm` and `lmrob` models, a model with and one
-without random effects, or `glm` models with different links). Poisson
-and negative binomial models can be tested against each other. Give
+Lists of models of different outcomes (e.g., the same predictors of
+several outcomes) or of different samples (e.g., a model for men and one
+for women) show the fit of each model, without changes in fit or tests,
+as the note says. Name the list to label the models (e.g.,
+`list(Reading = m1, Math = m2)`). So do lists of models that were fit to
+different cases, usually because a predictor has missing values, with a
+warning. To compare them, fit them to the same cases.
+
+Lists of different kinds of models also show the fit of each model,
+without changes in fit or tests. Such models are not nested, or have
+likelihoods that cannot be compared (e.g., a Cox model and a parametric
+survival model, `lm` and `lmrob` models, a model with and one without
+random effects, or `glm` models with different links). Poisson and
+negative binomial models can be tested against each other. Give
 `performance_parameters` to choose the statistics yourself.
 
 For `glm` objects (including

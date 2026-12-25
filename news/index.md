@@ -152,6 +152,36 @@
   models with different links or distributions. Poisson and negative
   binomial models are still tested against each other.
 
+- Lists of models of different outcomes (e.g., the same predictors of
+  several outcomes) or of different samples (e.g., a model for men and
+  one for women) show each model’s fit without changes in fit or tests,
+  and the note says so, in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+  **Check tables of such lists of mixed, `gls`, `gam`, `rq`, fixest,
+  `plm`, `ivreg`, `lm_robust`, survey-weighted, robust mixed, Firth
+  logistic, multivariate, and pooled models.** Before, they had tests
+  that meant nothing, such as a likelihood ratio test of a model of one
+  outcome against a model of another. Lists of
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html), and most other models
+  gave an error.
+  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
+  reports the fit of each model.
+
+- Lists of models that were fit to different cases, usually because a
+  predictor of the larger model has missing values, show each model’s
+  fit without changes in fit or tests, with a warning that says how to
+  compare them. **Check tables of nested models with different numbers
+  of cases.** Before, lists of
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html), and most other models
+  gave an unclear error (“don’t have the same data”), but mixed, `gls`,
+  `gam`, `rq`, fixest, and other models were compared without a warning.
+  Likelihood ratio tests and changes in *R*² are not valid for such
+  models.
+
 - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   compares every model when models of S4 classes (e.g.,
   [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) fits) are
@@ -935,6 +965,36 @@
 - Lists of Bayesian models that show the difference in ELPD from the
   best model (`"ELPD_diff"` in `performance_parameters`) show it for the
   first model too. Before, only its standard error was shown.
+
+- Notes of lists of meta-analyses (`metafor`) give the number of studies
+  of each model and name the models that were fit in different ways.
+  **Check notes of lists of meta-analyses with different studies.**
+  Before, the note described only the first model, called models without
+  moderators meta-regressions, and defined a test and stars that the
+  table did not have.
+
+- [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  of a list of meta-analyses with different numbers of studies or
+  moderators has one column for each test and a column for its degrees
+  of freedom. Before, each number of degrees of freedom had its own
+  column (e.g., *Q*(12) and *Q*(8)). The note also describes all of the
+  models, not only the first.
+
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  of one model, and
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  of a list of one model, show the marginal *R*² of mixed models and the
+  pseudo-*R*² of other models (e.g., logistic regressions), which were
+  missing. For multinomial and beta regressions, it was labeled only
+  *R*².
+
+- `apa_cor(summary_functions = "Range")` shows the minimum and maximum
+  (e.g., “10.40–33.90”). Before, it gave an error. Any function that
+  returns two numbers can be used, and names that are not available give
+  a clear error. `"Quantile"`, which never worked, is no longer listed.
+
+- Notes of lists of models without any test (e.g., one model with only a
+  constant) no longer define the test or explain stars.
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   makes tables of ordinal models without predictors (e.g.,
