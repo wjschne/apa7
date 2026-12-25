@@ -389,8 +389,19 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
     - [x] Stage 3 (2026-12-25): the three chains of `apa_performance_comparison()`: the default metrics and the test (`comparison` in `model_kinds`), and the code that builds each kind's table (`table`, with the functions in `R/comparison_tables.R`).
     - [x] Stage 4 (2026-12-25): `null_test` and `null_model` in `model_kinds`, for `stored_null_test()` and `null_model()`.
   - [x] Problems that the snapshots showed (kept as they were during the stages; fixed 2026-12-25): the notes of `glmrob` and `coxme` lists in columns explain stars that the table does not have; `fixest` Poisson lists warn "Unknown or uninitialised column: `Sigma`"; a list of one `coxph` or `clogit` model warns "Can't calculate weighted residuals from model"; a list of a `survreg` and a `tobit` model in rows stops, because `survival::concordance()` does not take left-censored outcomes.
+  - [x] Shared checks of every class of model (2026-12-25; TEST-8, `test-model-classes.R`). They found, and this fixed: warnings ("NaNs produced") from hurdle models; no *N* in the notes of comparisons of pooled models; and empty *R*^2^ columns in lists of pooled `glm()` models in columns.
+  - [ ] `apa_text()` for Bayesian models (`stanreg`, `brmsfit`), the one exception in the shared checks that is a gap and not a decision.
   - [ ] Then split `R/tables.R` and `R/formatting.R` (needs a `Collate` field).
   - Install the missing suggested packages first (coxme, fixest, gee, ivreg, estimatr, logistf, rms, robustlmm, censReg, VGAM, rstanarm, brms, loo, BayesFactor, WeightIt, cobalt, MatchIt, emmeans, WRS2 were missing on one machine on 2026-12-25), so the snapshots cover every class.
+
+- [ ] **Monitor some APA journals for ideas about improving tables** (idea, 2026-12-25). Mostly journals of empirical articles. Suggested list (from general knowledge of the journals, not yet checked against recent issues), with the tables to look for:
+  - *Journal of Personality and Social Psychology*: correlations with descriptives, regression, mediation and moderation, several studies in one table
+  - *Journal of Educational Psychology*: multilevel models, SEM, descriptives by group
+  - *Journal of Applied Psychology*: correlation matrices with reliabilities, multilevel and path models
+  - *Journal of Consulting and Clinical Psychology*: sample characteristics by treatment arm, longitudinal mixed models, effect sizes
+  - *Psychological Assessment*: factor loadings, model fit, measurement invariance, reliability
+  - *Journal of Experimental Psychology: General*: ANOVA, mixed models, Bayesian analyses
+  - *Psychological Bulletin*: meta-analysis, moderator, and publication-bias tables (reviews, not primary studies)
 
 <!-- New ideas go here until they get a priority -->
 
