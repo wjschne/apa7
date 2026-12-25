@@ -66,7 +66,7 @@ order](#load-order)). This table is by role.
 | Foundations | `formatting.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers |
 | Notes and text | `notes.R`, `citations.R`, `text.R` | `apa_note()` and the `*_note_sentences()` writers, `cite()` and citation resolution, `apa_text()` |
 | Output and layout | `tables.R` (`apa_flextable()`, `apa_style()`), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
-| Model tables (shared) | `tables.R`, `list_rows.R`, `model_kinds.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
+| Model tables (shared) | `tables.R`, `list_rows.R`, `model_kinds.R`, `comparison_tables.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
 | Model tables (per class) | `bayesian.R`, `betareg.R`, `clmm.R`, `coxme.R`, `estimatr.R`, `fixest.R`, `gam.R`, `gee.R`, `gls.R`, `ivreg.R`, `lavaan.R`, `logistf.R`, `mediation.R`, `meta.R`, `mice.R`, `mice_mixed.R`, `mlm.R`, `multinom.R`, `plm.R`, `pscl.R`, `quantreg.R`, `rlmer.R`, `rms.R`, `robust.R`, `survey.R`, `survival.R`, `tobit.R`, `weightit.R` | `apa_parameters()`/`apa_performance()` methods for one package's models, with their note sentences and test helpers |
 | ANOVA and estimated effects | `anova.R`, `manova.R`, `modelbased.R`, `emmeans.R`, `marginaleffects.R`, `johnson_neyman.R` | `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()` |
 | Tests of data | `htest.R`, `htest_object.R`, `htest_stack.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
@@ -172,6 +172,9 @@ one-row tibble themselves (`svy_performance()`, `mice_performance()`,
    (`"F"`, `"chisq"`, `"svy"`, `"gee"`, `"mice"`, `"coef_wald"`, ...) (TAB-7).
 3. Make each model's table with `t_with_df = FALSE`, bind them, and realign.
 4. `apa_performance_comparison()` gives the fit statistics of each model.
+   The `model_kinds` entry has its default metrics, its test, and the
+   function that computes its table (`comparison_tables.R`; otherwise
+   `usual_comparison_table()`, from performance).
 5. Rows layout: `change_tests(models, test)` tests the first model against a
    model with only a constant (`null_test()`: a stored test from
    `stored_null_test()` if the model has one, otherwise `null_model()` and
@@ -205,7 +208,7 @@ A new class with lists of models touches, besides its own file:
 | `model_kinds.R`: `model_kinds` | Fit, test key, and extras for rows; metrics for columns if the class has no valid *R*^2^ or no nested tests; and metrics for `apa_performance_comparison()` if they are not the usual ones (order matters: GEE and `svycoxph` models also inherit `glm` and `coxph`) |
 | `list_rows.R`: `change_test_kinds` | Only for a new kind of test: its statistic (*F* or *&chi;*^2^), its wording in the note, and the function that computes it |
 | `list_rows.R`: `stored_null_test()` or `null_model()` | The test of the first model |
-| `tables.R`: `apa_performance_comparison()` | The code that builds the table, if performance does not |
+| `comparison_tables.R` | A function for the class's table in `apa_performance_comparison()`, named in its `model_kinds` entry, if performance does not compute its statistics or tests |
 | `tables.R`: roxygen | `@param fit` list, the TAB-7 table in `apa_parameters()`'s Details, the comparison Details |
 | `text.R` | `has_fit_text` and comparison text, if `apa_text()` should describe the fit |
 | `notes.R`: `parameters_note_record()` | Only for a new note field: the record keeps a fixed set of fields |
@@ -474,9 +477,7 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 1. **Per-class decisions live in parallel chains.** The defaults of
    `apa_parameters()` lists are in one table (`model_kinds`), and the kinds
    of tests in another (`change_test_kinds`), but
-   `apa_performance_comparison()` still chooses the code that builds each
-   kind's table with a chain over about 15 flags, the roxygen table must
-   agree with `model_kinds` by hand, and the tests of the first model are a chain in
+   the roxygen table must agree with `model_kinds` by hand, and the tests of the first model are a chain in
    `stored_null_test()`. The next stages move these to `model_kinds` (see
    `priorities.md`).
 2. **`tables.R` (5,400 lines) and `formatting.R` (3,500) are catch-alls.**
@@ -517,7 +518,7 @@ There are no snapshot tests in the suite: values and note phrases are
 compared directly, so a refactor can change a header, a column order, or a
 sentence without failing a test. For that, `dev/snapshots.R` (outside the
 suite, because it needs many model packages) records the cells, note, and
-attribute names of about 450 tables to `dev/snapshots/<label>/` (gitignored),
+attribute names, and the values that `apa_text()` reads, of about 450 tables to `dev/snapshots/<label>/` (gitignored),
 and compares two runs with `git diff --no-index`. The tables are of each
 model class alone, in lists in rows and columns, and in
 `apa_performance_comparison()` (also with `metrics = "all"`, `vcov`, and

@@ -106,9 +106,29 @@ snapshot_lines <- function(x) {
     paste("class:", paste(class(x), collapse = ", ")),
     paste("attributes:", paste(sort(attrs), collapse = ", ")),
     "", "## Table", cells,
-    "", "## Note", note
+    "", "## Note", note,
+    "", "## Values for apa_text()", text_lines(attr(x, "apa7_text", exact = TRUE))
   )
 }
+
+# The record that apa_text() reads (nested lists of values, not cells), one
+# value per line, without functions and column formats
+text_lines <- function(record, path = "") {
+  if (is.null(record)) {
+    return(character(0))
+  }
+  if (is.list(record)) {
+    keys <- names(record) %||% rep("", length(record))
+    keys <- ifelse(keys == "", seq_along(record), keys)
+    return(unlist(Map(text_lines, record, paste0(path, "$", keys)), use.names = FALSE))
+  }
+  if (!is.atomic(record)) {
+    return(character(0))
+  }
+  value <- if (is.double(record)) format(signif(record, 6), trim = TRUE) else as.character(record)
+  paste0(path, ": ", paste(value, collapse = ", "))
+}
+`%||%` <- function(x, y) if (is.null(x)) y else x
 
 missing_packages <- function(pkgs) {
   pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]

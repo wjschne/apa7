@@ -2938,51 +2938,10 @@ apa_performance_comparison <- function(
   if (length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lavaan")))) {
     return(lavaan_performance_comparison(models, metrics, column_formats))
   }
-  use_lrt <- all(purrr::map_lgl(models, has_fixed_dispersion))
   # Lists that cannot be compared give an error
   stop_rqs_list(models)
   stop_tobit_list(models)
-  all_of_class <- function(cls) {
-    length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, cls)))
-  }
-  is_gam <- all_of_class("gam")
-  is_rq <- all_of_class("rq")
-  is_lmrob <- all_of_class("lmrob")
-  is_glmrob <- all_of_class("glmrob")
-  is_weightit <- length(models) > 0 && all(purrr::map_lgl(models, is_weightit_model))
-  is_logistf <- is_logistf_list(models)
-  is_rlmer <- is_rlmer_list(models)
-  is_rlm <- all_of_class("rlm")
-  is_bayes <- all_of_class(c("stanreg", "brmsfit"))
-  is_coxme <- all_of_class("coxme")
-  is_meta <- all_of_class("rma")
-  is_gls <- all_of_class("gls")
-  is_mlm <- all_of_class("mlm")
-  is_gee <- all_of_class("gee")
-  is_econ <- all_of_class("ivreg") || all_of_class("fixest") || all_of_class("lm_robust") || all_of_class("plm")
-  is_svy <- all_of_class("svyglm") || all_of_class("svyolr") || all_of_class("svycoxph")
-  is_mice <- all_of_class("mira")
-
-  if (is_meta) {
-    purrr::walk(models, meta_check_class)
-    if (!is.null(metrics) && !meta_comparison_has(models)$R2) {
-      metrics <- setdiff(metrics, c("R2", "deltaR2"))
-    }
-    column_formats <- meta_comparison_formats(column_formats)
-  }
-  if (is_mice) {
-    rlang::check_installed("mice", reason = "for comparisons of pooled models after multiple imputation.")
-    is_mice_mixed_list <- all(purrr::map_lgl(models, is_mice_mixed))
-    # mice::D1() needs mitml; the tests are computed where errors give empty
-    # cells, so a missing package is reported here
-    if (!is_mice_mixed_list) {
-      rlang::check_installed("mitml", reason = "for pooled Wald tests (mice::D1()).")
-    }
-    purrr::walk(models, mice_first_analysis)
-    if (!is_mice_mixed_list) {
-      column_formats <- mice_r2_formats(column_formats)
-    }
-  }
+  check_mice_comparison(models)
 
   # The metrics and the test of each kind of model (R/model_kinds.R)
   defaults <- comparison_defaults(models)
@@ -3001,246 +2960,27 @@ apa_performance_comparison <- function(
     starred <- NA
   }
 
-  # Were the models refit by maximum likelihood for the tests?
-  refit <- FALSE
-
-  if (is_meta) {
-    comparison <- if (length(models) > 1) meta_comparison_fits(models) else list(fits = NULL, refit = FALSE)
-    refit <- comparison$refit
-    if (is.null(comparison$fits)) {
-      metrics <- setdiff(metrics, c("Chi2", "df", "p"))
-    }
-    cp <- dplyr::bind_cols(
-      meta_comparison_statistics(models, comparison),
-      meta_lr_tests(models, comparison)
-    )
-    if ("deltaR2" %in% metrics) {
-      cp$deltaR2 <- c(cp$R2[1], diff(dplyr::coalesce(cp$R2, 0)))
-    }
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
-  } else if (is_rq) {
-    cp <- dplyr::bind_cols(
-      dplyr::bind_rows(purrr::map(models, rq_performance)),
-      rq_wald_tests(models, se = se %||% "nid")
-    )
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "rq", .before = 1)
-  } else if (is_mlm) {
-    cp <- mlm_change_tests(models)
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "mlm", .before = 1)
-  } else if (is_gee) {
-    if (inherits(models[[1]], "geeglm")) {
-      rlang::check_installed("geepack", reason = "for the QIC of generalized estimating equations.")
-    }
-    cp <- dplyr::bind_cols(
-      dplyr::bind_rows(purrr::map(models, gee_performance)),
-      gee_wald_tests(models, se = se %||% "robust")
-    )
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
-  } else if (is_econ) {
-    cp <- dplyr::bind_cols(
-      dplyr::bind_rows(purrr::map(models, econ_performance)),
-      coef_wald_tests(models, vcov = if (use_vcov) vcov, vcov_args = vcov_args)
-    )
-    pr2 <- use_pseudo_r2(cp, column_formats)
-    cp <- pr2$data
-    column_formats <- pr2$column_formats
-    if ("deltaR2" %in% metrics && "R2" %in% colnames(cp)) {
-      cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
-    }
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
-  } else if (is_svy) {
-    rlang::check_installed("survey", reason = "for comparisons of survey-weighted models.")
-    cp <- dplyr::bind_cols(
-      dplyr::bind_rows(purrr::map(models, svy_performance)),
-      svy_wald_tests(models)
-    )
-    pr2 <- use_pseudo_r2(cp, column_formats)
-    cp <- pr2$data
-    column_formats <- pr2$column_formats
-    if ("deltaR2" %in% metrics) {
-      cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
-    }
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
-  } else if (is_mice) {
-    cp <- dplyr::bind_cols(
-      dplyr::bind_rows(purrr::map(models, mice_performance)),
-      mice_wald_tests(models)
-    )
-    warn_few_imputations(cp$df, models)
-    if (is_mice_mixed_list) {
-      warn_mixed_performance(cp, metrics, models)
-      pr2 <- use_pseudo_r2(cp, column_formats)
-      cp <- pr2$data
-      column_formats <- mice_mixed_r2_formats(pr2$column_formats)
-    }
-    for (r2 in intersect(c("R2", "R2_conditional"), colnames(cp))) {
-      cp[[paste0("delta", r2)]] <- c(cp[[r2]][1], diff(cp[[r2]]))
-    }
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "mira", .before = 1)
-  } else if (is_coxme) {
-    cp <- dplyr::bind_cols(
-      dplyr::bind_rows(purrr::map(models, coxme_fit_statistics)),
-      coxme_lr_tests(models)
-    )
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "coxme", .before = 1)
-  } else if (is_weightit) {
-    cp <- weightit_wald_tests(models)
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "weightit", .before = 1)
-  } else if (is_logistf) {
-    cp <- dplyr::bind_cols(
-      dplyr::bind_rows(purrr::map(models, logistf_performance)),
-      logistf_lr_tests(models)
-    )
-    pr2 <- use_pseudo_r2(cp, column_formats)
-    cp <- pr2$data
-    column_formats <- pr2$column_formats
-    cp$deltaR2 <- c(cp$R2[1], diff(cp$R2))
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "logistf", .before = 1)
-  } else if (is_rlmer) {
-    tests <- rlmer_wald_tests(models)
-    if (defaults$test == "rlmer_wald") {
-      tests <- tibble::tibble(Chi2 = tests$F * tests$df_diff, df = tests$df_diff, p = tests$p)
-    }
-    cp <- dplyr::bind_cols(dplyr::bind_rows(purrr::map(models, rlmer_performance)), tests)
-    pr2 <- use_pseudo_r2(cp, column_formats)
-    cp <- pr2$data
-    column_formats <- pr2$column_formats
-    for (r2 in c("R2", "R2_conditional")) {
-      cp[[paste0("delta", r2)]] <- c(cp[[r2]][1], diff(cp[[r2]]))
-    }
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "rlmerMod", .before = 1)
-  } else if (is_glmrob) {
-    cp <- lmrob_wald_tests(models)
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = "glmrob", .before = 1)
-  } else if (is_rlm || is_lmrob) {
-    cp <- dplyr::bind_rows(purrr::map(models, robust_performance))
-    if (is_lmrob) {
-      cp <- dplyr::bind_cols(cp, lmrob_wald_tests(models))
-      cp$deltaR2 <- c(cp$R2_robust[1], diff(cp$R2_robust))
-      pr2 <- use_pseudo_r2(cp, column_formats)
-      cp <- pr2$data
-      column_formats <- pr2$column_formats
-    }
-    cp <- tibble::add_column(cp, Name = paste("Model", seq_len(nrow(cp))), Model = class(models[[1]])[1], .before = 1)
-  } else if (length(models) > 1) {
-    # Counted by models, not by the length of the first argument, which is 1
-    # for models that are S4 objects (e.g., lme4's)
-    # Cox models have no residuals, so performance's residual-based metrics
-    # (RMSE, Sigma) do not apply, as in apa_performance(); asking for them
-    # gives NaN warnings when survey is loaded, because survey's deviance()
-    # method for coxph is negative
-    is_cox <- all(purrr::map_lgl(models, \(m) inherits(m, "coxph")))
-    # Likelihoods of REML models with different fixed effects cannot be
-    # compared, so the tests and the information criteria are those of refits
-    fits <- if (is_gls) {
-      ml_refit_gls(models)
-    } else if (is_reml_list(models)) {
-      mixed_comparison_fits(models)
-    }
-    refit <- !is.null(fits) && !identical(unname(fits), unname(models))
-    cp <- if (any(purrr::map_lgl(models, bayes_is_multivariate))) {
-      # (With an R2 for each outcome, these models have no R2 to compare)
-      dplyr::bind_rows(purrr::map(models, \(m) bayes_multivariate_fit(m)[c("ELPD", "LOOIC")])) |>
-        tibble::add_column(Name = paste("Model", seq_along(models)), Model = "brmsfit", .before = 1)
-    } else {
-      quiet_output(muffle_backtick_warning(performance::compare_performance(
-        ...,
-        metrics = if (is_cox) c("AIC", "AICc", "BIC", "R2") else "all"
-      )))
-    }
-    cp <- cp |>
-      tibble::as_tibble() |>
-      correct_criteria(models, fits)
-    # Multinomial models report McFadden's R2 as R2, and beta regression
-    # models report Ferrari and Cribari-Neto's pseudo-R2 as R2
-    if (all(purrr::map_lgl(models, \(m) inherits(m, "multinom"))) && "R2" %in% colnames(cp)) {
-      cp <- dplyr::rename(cp, R2_McFadden = "R2")
-    }
-    if (all(purrr::map_lgl(models, \(m) inherits(m, "betareg"))) && "R2" %in% colnames(cp)) {
-      cp <- dplyr::rename(cp, R2_pseudo = "R2")
-    }
-
-    # Robust GLMs have no likelihood, so no fit statistics
-    # (in lists with other kinds of models)
-    cp[purrr::map_lgl(models, \(m) inherits(m, c("glmrob", weightit_classes))), setdiff(colnames(cp), c("Name", "Model"))] <- NA
-
-    # Firth logistic regressions have Tjur's R2 alone, as in their own tables
-    for (i in which(purrr::map_lgl(models, \(m) inherits(m, "logistf")))) {
-      cp[i, setdiff(colnames(cp), c("Name", "Model"))] <- NA
-      cp$R2_Tjur[i] <- logistf_performance(models[[i]])$R2_Tjur
-    }
-    # Robust mixed models (in lists with other kinds of models)
-    for (i in which(purrr::map_lgl(models, \(m) inherits(m, "rlmerMod")))) {
-      d_i <- rlmer_performance(models[[i]])
-      cp[i, setdiff(colnames(cp), c("Name", "Model"))] <- NA
-      for (m in colnames(d_i)) cp[[m]][i] <- d_i[[m]]
-    }
-    if ("R2" %in% colnames(cp) && all(is.na(cp$R2))) {
-      cp$R2 <- NULL
-    }
-
-    pr2 <- use_pseudo_r2(cp, column_formats)
-    cp <- pr2$data
-    column_formats <- pr2$column_formats
-
-    # Likelihood ratio tests for fixed-dispersion GLMs, F tests otherwise
-    # (none for GAMs, whose nested tests are not well defined)
-    t_nested <- if (is_gam || is_bayes || unlike) {
-      tibble::tibble(Name = cp$Name, Model = cp$Model)
-    } else if (use_vcov) {
-      w <- model_wald_tests(models, vcov = vcov, vcov_args = vcov_args)
-      w[[if (use_lrt) "F" else "Chi2"]] <- NULL
-      dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), w)
-    } else if (!is.null(fits)) {
-      dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), likelihood_tests(fits))
-    } else if (is_reml_list(models)) {
-      # A model could not be refit
-      tibble::tibble(
-        Name = cp$Name, Model = cp$Model,
-        df = NA_real_, df_diff = NA_real_, Chi2 = NA_real_, p = NA_real_
-      )
-    } else if (is_glm_test_list(models)) {
-      dplyr::bind_cols(tibble::tibble(Name = cp$Name, Model = cp$Model), glm_change_tests(models))
-    } else if (use_lrt) {
-      if (length(lrt_estimator(models)) > 0) {
-        muffle_backtick_warning(performance::test_likelihoodratio(..., estimator = "ML"))
-      } else {
-        muffle_backtick_warning(performance::test_likelihoodratio(...))
-      }
-    } else {
-      muffle_backtick_warning(performance::test_wald(...))
-    }
-    t_nested <- tibble::as_tibble(t_nested) |>
-      dplyr::select(-dplyr::any_of("Criterion"))
-    if ("F" %in% colnames(t_nested) && !use_vcov) {
-      t_nested$df <- wald_error_df(t_nested$df)
-    }
-
-    # Some models have no R2 (e.g., binomial models of counts)
-    if ("deltaR2" %in% metrics && "R2" %in% colnames(cp)) {
-      cp <- cp |>
-        dplyr::mutate(deltaR2 = ifelse(is.na(dplyr::lag(R2)), R2, R2 - dplyr::lag(R2)))
-    }
-    if (
-      "deltaR2_conditional" %in% metrics &&
-        "R2_conditional" %in% colnames(cp)
-    ) {
-      r2c <- cp$R2_conditional
-      cp$deltaR2_conditional <- ifelse(
-        is.na(dplyr::lag(r2c)),
-        r2c,
-        r2c - dplyr::lag(r2c)
-      )
-    }
-    cp <- cp |>
-      dplyr::left_join(t_nested, by = dplyr::join_by(Name, Model))
-    if (is_bayes && any(c("ELPD_diff", "ELPD_diff_SE") %in% metrics)) {
-      cp <- dplyr::bind_cols(cp, bayes_elpd_differences(models))
-    }
+  # The unformatted table (R/comparison_tables.R)
+  opts <- list(
+    metrics = metrics,
+    column_formats = column_formats,
+    test = if (!unlike) defaults$test,
+    vcov = if (use_vcov) vcov,
+    vcov_args = vcov_args,
+    se = se,
+    call = rlang::current_env()
+  )
+  make_table <- model_kind(models)$table
+  comparison <- if (is.null(make_table)) {
+    usual_comparison_table(..., .models = models, .opts = opts)
   } else {
-    cp <- quiet_output(muffle_backtick_warning(performance::performance(models[[1]], metrics = "all"))) |>
-      correct_mixed_r2(models)
+    make_table(models, opts)
   }
+  cp <- comparison$data
+  column_formats <- comparison$column_formats %||% column_formats
+  metrics <- comparison$metrics %||% metrics
+  # Were the models refit by maximum likelihood for the tests?
+  refit <- isTRUE(comparison$refit)
 
   # Survival models: the concordance index of each model
   if (

@@ -27,6 +27,9 @@
 #'   the list of models that returns one) of the default `metrics`, those of
 #'   `metrics = "all"` (`all`), and the `test`, where it is not that of `rows`.
 #'   Others have those of `usual_comparison_metrics()`.
+#' - `table`: the function that computes the table of
+#'   `apa_performance_comparison()` (see R/comparison_tables.R). Others have
+#'   `usual_comparison_table()`.
 #'
 #' Functions of other files are called in functions, because files are loaded
 #' in alphabetical order.
@@ -51,7 +54,8 @@ model_kinds <- list(
     comparison = list(
       metrics = c("Chi2", "df", "p"),
       all = c("Chi2", "df", "p")
-    )
+    ),
+    table = \(models, opts) list(data = name_comparison_rows(weightit_wald_tests(models), models))
   ),
   # Firth logistic regressions: Tjur's R2 and penalized likelihood ratio
   # tests, without AIC, because the likelihood is penalized
@@ -61,7 +65,8 @@ model_kinds <- list(
     comparison = list(
       metrics = c("R2", "Chi2", "df", "p"),
       all = c("R2", "Chi2", "df", "p")
-    )
+    ),
+    table = \(models, opts) logistf_comparison_table(models, opts)
   ),
   # Multivariate models: the approximate F of Pillai's trace for the added
   # terms (stats::anova.mlm()), with no fit statistic (each outcome has its
@@ -73,7 +78,8 @@ model_kinds <- list(
     comparison = list(
       metrics = c("Pillai", "F", "df", "p"),
       all = c("Pillai", "F", "df", "p")
-    )
+    ),
+    table = \(models, opts) list(data = name_comparison_rows(mlm_change_tests(models), models))
   ),
   # Quantile regressions: Wald F tests of the added coefficients
   # (quantreg::anova.rq())
@@ -84,7 +90,8 @@ model_kinds <- list(
     comparison = list(
       metrics = c("R1", "AIC", "F", "df", "p"),
       all = c("R1", "AIC", "BIC", "F", "df", "p")
-    )
+    ),
+    table = \(models, opts) rq_comparison_table(models, opts)
   ),
   # Robust regressions fit with rlm: compared by the robust scale, without
   # tests
@@ -92,7 +99,8 @@ model_kinds <- list(
     classes = "rlm",
     rows = list(fit = "Sigma_robust", test = NULL, extra = character(0)),
     columns = "Sigma_robust",
-    comparison = list(metrics = "Sigma_robust", all = "Sigma_robust")
+    comparison = list(metrics = "Sigma_robust", all = "Sigma_robust"),
+    table = \(models, opts) robust_comparison_table(models, opts)
   ),
   lmrob = list(
     classes = "lmrob",
@@ -100,7 +108,8 @@ model_kinds <- list(
     comparison = list(
       metrics = c("R2", "deltaR2", "Chi2", "df", "p"),
       all = c("R2", "deltaR2", "R2_adjusted", "Sigma_robust", "Chi2", "df", "p")
-    )
+    ),
+    table = \(models, opts) robust_comparison_table(models, opts)
   ),
   # Robust GLMs have no likelihood, so no fit statistics: robust Wald tests
   glmrob = list(
@@ -109,7 +118,8 @@ model_kinds <- list(
     comparison = list(
       metrics = c("Chi2", "df", "p"),
       all = c("Chi2", "df", "p")
-    )
+    ),
+    table = \(models, opts) list(data = name_comparison_rows(lmrob_wald_tests(models), models))
   ),
   # Nested tests are not well defined for penalized smooths, so GAMs are
   # compared by R2 and AIC, without p-values or stars
@@ -148,7 +158,8 @@ model_kinds <- list(
           "AIC", "AICc", "BIC", "Chi2", "df", "p"
         )
       )
-    }
+    },
+    table = \(models, opts) meta_comparison_table(models, opts)
   ),
   # Mixed-effects Cox models: likelihood ratio tests of the integrated
   # partial likelihoods, and AIC
@@ -158,7 +169,8 @@ model_kinds <- list(
     comparison = list(
       metrics = c("AIC", "BIC", "Chi2", "df", "p"),
       all = c("AIC", "BIC", "Chi2", "df", "p")
-    )
+    ),
+    table = \(models, opts) coxme_comparison_table(models, opts)
   ),
   mixed = list(
     classes = c("merMod", "glmmTMB", "lme", "clmm"),
@@ -177,7 +189,8 @@ model_kinds <- list(
       r2 <- c("R2", "deltaR2", "R2_conditional", "deltaR2_conditional")
       tests <- c(change_test_kinds[[test]]$statistic, "df", "p")
       list(metrics = c(r2, tests), all = c(r2, "ICC", "Sigma", tests), test = test)
-    }
+    },
+    table = \(models, opts) rlmer_comparison_table(models, opts)
   ),
   # Survey-weighted Cox models (which inherit from coxph) have no
   # likelihood: the concordance and design-based Wald F tests
@@ -188,7 +201,8 @@ model_kinds <- list(
     comparison = list(
       metrics = c("Concordance", "F", "df", "p"),
       all = c("Concordance", "F", "df", "p")
-    )
+    ),
+    table = \(models, opts) svy_comparison_table(models, opts)
   ),
   # Tobit models (which inherit from survreg) have no concordance
   tobit = list(
@@ -223,14 +237,16 @@ model_kinds <- list(
     comparison = list(
       metrics = c("QIC", "Chi2", "df", "p"),
       all = c("QIC", "QICu", "CIC", "Chi2", "df", "p")
-    )
+    ),
+    table = \(models, opts) gee_comparison_table(models, opts)
   ),
   # Linear models with robust standard errors (estimatr): R2 and its change,
   # tested with robust Wald F tests of the added coefficients
   lm_robust = list(
     classes = "lm_robust",
     rows = list(fit = c("R2", "deltaR2"), test = "coef_wald", extra = character(0)),
-    comparison = \(models) econ_comparison_defaults(models)
+    comparison = \(models) econ_comparison_defaults(models),
+    table = \(models, opts) econ_comparison_table(models, opts)
   ),
   # Instrumental-variable, fixed-effects, and panel models: Wald F tests of
   # the added coefficients (see econ_row_defaults())
@@ -238,19 +254,22 @@ model_kinds <- list(
     classes = "ivreg",
     rows = \(models) econ_row_defaults(models),
     columns = \(models) econ_default_metrics(models),
-    comparison = \(models) econ_comparison_defaults(models)
+    comparison = \(models) econ_comparison_defaults(models),
+    table = \(models, opts) econ_comparison_table(models, opts)
   ),
   fixest = list(
     classes = "fixest",
     rows = \(models) econ_row_defaults(models),
     columns = \(models) econ_default_metrics(models),
-    comparison = \(models) econ_comparison_defaults(models)
+    comparison = \(models) econ_comparison_defaults(models),
+    table = \(models, opts) econ_comparison_table(models, opts)
   ),
   plm = list(
     classes = "plm",
     rows = \(models) econ_row_defaults(models),
     columns = \(models) econ_default_metrics(models),
-    comparison = \(models) econ_comparison_defaults(models)
+    comparison = \(models) econ_comparison_defaults(models),
+    table = \(models, opts) econ_comparison_table(models, opts)
   ),
   # Survey-weighted GLMs have no likelihood: design-based Wald F tests of the
   # added terms
@@ -260,7 +279,8 @@ model_kinds <- list(
     comparison = list(
       metrics = c("R2", "F", "df", "p"),
       all = c("R2", "F", "df", "p")
-    )
+    ),
+    table = \(models, opts) svy_comparison_table(models, opts)
   ),
   svyglm = list(
     classes = "svyglm",
@@ -272,7 +292,8 @@ model_kinds <- list(
     comparison = \(models) {
       r2 <- if (svy_gaussian(models)) c("R2", "deltaR2") else "R2"
       list(metrics = c(r2, "F", "df", "p"), all = c(r2, "AIC", "F", "df", "p"))
-    }
+    },
+    table = \(models, opts) svy_comparison_table(models, opts)
   ),
   # Pooled models after multiple imputation: pooled Wald F tests of the added
   # terms
@@ -283,7 +304,8 @@ model_kinds <- list(
     comparison = list(
       metrics = c("R2", "deltaR2", "R2_conditional", "deltaR2_conditional", "F", "df", "p"),
       all = c("R2", "deltaR2", "R2_conditional", "deltaR2_conditional", "ICC", "F", "df", "p")
-    )
+    ),
+    table = \(models, opts) mice_comparison_table(models, opts)
   ),
   mice = list(
     classes = "mira",
@@ -292,7 +314,8 @@ model_kinds <- list(
       lm <- mice_lm_analyses(models)
       r2 <- if (lm) c("R2", "deltaR2")
       list(metrics = c(r2, "F", "df", "p"), all = c(r2, if (lm) "R2_adjusted", "F", "df", "p"))
-    }
+    },
+    table = \(models, opts) mice_comparison_table(models, opts)
   ),
   glm = list(
     classes = "glm",

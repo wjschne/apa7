@@ -896,3 +896,12 @@ test_that("comparisons of kinds without an entry of their own have the usual met
   expect_true("Sigma" %in% comparison_defaults(linear)$all)
   expect_false("Sigma" %in% comparison_defaults(logistic)$all)
 })
+
+test_that("models of comparisons can have the names of arguments", {
+  m1 <- lm(mpg ~ wt, mtcars)
+  m2 <- lm(mpg ~ wt + hp, mtcars)
+  named <- apa_performance_comparison(m = m1, o = m2)
+  expect_equal(named$Model, c("m", "o"))
+  expect_equal(named[-1], apa_performance_comparison(m1, m2)[-1], ignore_attr = TRUE)
+  expect_equal(apa_performance_comparison(models = m1, opts = m2)$Model, c("models", "opts"))
+})
