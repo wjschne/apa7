@@ -402,6 +402,13 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
   - *Psychological Assessment*: factor loadings, model fit, measurement invariance, reliability
   - *Journal of Experimental Psychology: General*: ANOVA, mixed models, Bayesian analyses
   - *Psychological Bulletin*: meta-analysis, moderator, and publication-bias tables (reviews, not primary studies)
+  - [x] Trial with 13 *JPSP* articles (2026-12-25): `dev/table-ideas.md`, with its limits (mostly author manuscripts, few experiments, text only) and the ideas not listed here.
+- [ ] **Lists of models with different outcomes** (from the *JPSP* trial, 2026-12-25; 5 of 13 articles had the same predictors for several outcomes side by side). `apa_parameters()` stops for lists of `lm` and `glm` models with different outcomes ("The models' dependent variables don't have the same data"), and so does `apa_performance_comparison()` (tried with `lm`). `performance_parameters = NA` avoids it in `apa_parameters()` but drops the fit statistics. Leave out the changes and tests, say so in the note, and keep each model's own fit, as for lists of different kinds of models (TAB-7).
+- [ ] **Correlations between two sets of variables in `apa_cor()`** (from the *JPSP* trial, 2026-12-25; 3 of 13 articles): one set in rows and the other in columns, with an option for confidence intervals. `apa_cor()` now stops for `correlation::correlation(x, y)`.
+- [ ] **Problems found in the *JPSP* trial** (2026-12-25):
+  - [ ] `apa_cor(summary_functions = "Range")` stops ("must be size 1, not 2"), although the help lists `Range`.
+  - [ ] `apa_performance()` of a list of meta-analyses with different numbers of studies makes a *Q* column for each *df*, and puts the second after *I*^2^.
+  - [ ] The note of `apa_parameters()` for such a list defines *&chi;*^2^ and stars that the table does not have, and gives the number of studies of only one meta-analysis.
 
 <!-- New ideas go here until they get a priority -->
 
