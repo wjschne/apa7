@@ -1109,25 +1109,14 @@ meta_comparison_fits <- function(models, call = rlang::caller_env()) {
     cli::cli_warn(c("The meta-analyses are shown without likelihood ratio tests.", i = problem), call = call)
     return(list(fits = NULL, refit = FALSE))
   }
-  for (i in seq_along(fits)[-1]) {
-    if (!meta_nested(fits[[i - 1]]$X, fits[[i]]$X)) {
-      cli::cli_warn(
-        "Models {i - 1} and {i} do not appear to be nested, so they have no likelihood ratio test.",
-        call = call
-      )
-    }
+  for (i in which(!nested_with_previous(fits))) {
+    cli::cli_warn(
+      "Models {i - 1} and {i} do not appear to be nested, so they have no likelihood ratio test.",
+      call = call
+    )
   }
   # (Models refit from ML or equal-effects fits are the same models)
   list(fits = fits, refit = refit && any(!purrr::map_chr(models, "method") %in% c("ML", "FE", "EE", "CE")))
-}
-
-#' Does one of two model matrices contain all the columns of the other (or
-#' combinations of them)?
-#' @keywords internal
-#' @noRd
-meta_nested <- function(x1, x2) {
-  both <- qr(cbind(unname(x1), unname(x2)))$rank
-  both == max(qr(x1)$rank, qr(x2)$rank)
 }
 
 #' Likelihood ratio tests of nested meta-analyses
@@ -1140,9 +1129,7 @@ meta_lr_tests <- function(models, comparison = meta_comparison_fits(models)) {
     empty <- rep(NA_real_, length(models))
     return(tibble::tibble(df = empty, df_diff = empty, Chi2 = empty, p = empty))
   }
-  fits <- comparison$fits
-  nested <- c(TRUE, purrr::map_lgl(seq_along(fits)[-1], \(i) meta_nested(fits[[i - 1]]$X, fits[[i]]$X)))
-  likelihood_tests(fits, nested = nested)
+  likelihood_tests(comparison$fits)
 }
 
 #' Fit statistics of meta-analyses for tables that compare them

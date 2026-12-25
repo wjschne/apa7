@@ -354,23 +354,14 @@ usual_comparison_table <- function(..., .models, .opts) {
       df = NA_real_, df_diff = NA_real_, Chi2 = NA_real_, p = NA_real_
     )
   } else {
-    run <- if (is_glm_test_list(models)) {
-      glm_change_tests
-    } else if (use_lrt) {
-      \(m) muffle_backtick_warning(do.call(performance::test_likelihoodratio, c(unname(m), lrt_estimator(models))))
-    } else {
-      \(m) muffle_backtick_warning(do.call(performance::test_wald, unname(m)))
-    }
-    tests <- test_nested_stretches(models, \(m) {
-      t <- tibble::as_tibble(run(m))
-      if ("F" %in% colnames(t)) {
-        t$df <- wald_error_df(t$df)
-      }
-      t
-    }, if (use_lrt) "Chi2" else "F")
+    empty <- tibble::tibble(df = NA_real_, df_diff = NA_real_, "{if (use_lrt) 'Chi2' else 'F'}" := NA_real_, p = NA_real_)
     dplyr::bind_cols(
       tibble::tibble(Name = cp$Name, Model = cp$Model),
-      dplyr::select(tests, -dplyr::any_of(c("Name", "Model")))
+      run_test(
+        if (use_lrt) likelihood_tests(unname(models)) else mean_square_change(models),
+        otherwise = empty[rep(1, length(models)), ],
+        what = "The test of each change in fit"
+      )
     )
   }
   t_nested <- tibble::as_tibble(t_nested) |>

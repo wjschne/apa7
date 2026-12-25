@@ -391,6 +391,9 @@ its entry in `model_kinds` (`R/model_kinds.R`), listed in the Details of
   that does not simply add predictors to the one before it (e.g., models that
   are not nested) has no test, and the note says why (`not_nested_sentence()`).
   It is never an error, and it does not remove the tests of the other models.
+  All classes use `compare_nesting()` (`R/nesting.R`) to decide what is nested:
+  the predictors of one model can produce those of the other. A class can add
+  conditions (e.g., the same weights), but not its own rule for nesting.
 * Each kind of test has an entry in `change_test_kinds` (`R/list_rows.R`):
   its statistic, its wording in the note, and the function that computes it.
 * The note defines the test (`test_row_definition()`) and explains the stars.

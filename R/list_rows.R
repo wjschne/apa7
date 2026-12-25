@@ -178,7 +178,7 @@ change_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NULL
   # (All at once, so that they are of one kind)
   run_all <- change_test_kinds[[test]][["run_all"]]
   if (!is.null(run_all)) {
-    return(run_all(models))
+    return(drop_invalid_tests(run_all(models), models))
   }
   first <- null_test(models[[1]], test, se = se, vcov = vcov, vcov_args = vcov_args)
   rest <- if (length(models) > 1) {
@@ -227,144 +227,6 @@ is_nesting_error <- function(e) {
   grepl("nested", paste(conditionMessage(e), if (!is.null(e$parent)) conditionMessage(e$parent)))
 }
 
-#' Test models that may not all be nested
-#'
-#' performance's tests stop for lists in which any model is not nested in the
-#' next. Then each stretch of nested models is tested on its own, and the first
-#' model of each stretch has no test.
-#' @param models list of models
-#' @param test function of a list of models that returns a data frame with a
-#'   row for each, and gives an error if they are not nested
-#' @param statistic column of the test statistic (`"F"` or `"Chi2"`)
-#' @returns what `test` returns, or a tibble of its columns of numbers
-#' @keywords internal
-#' @noRd
-test_nested_stretches <- function(models, test, statistic) {
-  attempt <- function(which) {
-    tryCatch(test(models[which]), error = function(e) {
-      if (!is_nesting_error(e)) {
-        rlang::cnd_signal(e)
-      }
-      NULL
-    })
-  }
-  all <- attempt(seq_along(models))
-  if (!is.null(all)) {
-    return(all)
-  }
-  empty <- tibble::tibble(df = NA_real_, df_diff = NA_real_, "{statistic}" := NA_real_, p = NA_real_)
-  rows <- rep(list(empty), length(models))
-  start <- 1
-  for (i in seq_along(models)[-1]) {
-    stretch <- attempt(start:i)
-    if (is.null(stretch)) {
-      # (A smaller model after a larger one starts a stretch with it)
-      stretch <- if (start < i - 1) attempt((i - 1):i)
-      start <- if (is.null(stretch)) i else i - 1
-    }
-    if (!is.null(stretch)) {
-      numbers <- tibble::as_tibble(stretch)
-      numbers <- numbers[intersect(c("df", "df_diff", "F", "Chi2", "p"), colnames(numbers))]
-      # The tests of a stretch are of one kind (e.g., F tests that divide by
-      # the mean square of its largest model)
-      rows[(start + 1):i] <- lapply(seq_len(i - start) + 1, \(k) numbers[k, ])
-    }
-  }
-  dplyr::bind_rows(rows)
-}
-
-#' Can each model be tested against the one before it with their likelihoods?
-#'
-#' One of the two must have all the fixed effects of the other: the same
-#' coefficients, or predictors that can produce those of the other (e.g., `x`
-#' and `poly(x, 2)`). A model with more fixed effects cannot have fewer
-#' parameters of random effects, or lack a grouping variable. For models whose
-#' packages do not check this: mixed, `gls`, and `coxme` models.
-#' @returns logical vector, `TRUE` for the first model and for pairs whose
-#'   coefficients cannot be read
-#' @keywords internal
-#' @noRd
-nested_with_previous <- function(models) {
-  models <- unname(models)
-  fixed <- lapply(models, \(m) {
-    if (inherits(m, "coxme")) {
-      return(sort_interactions(names(m$coefficients)))
-    }
-    d <- tryCatch(insight::get_parameters(m, effects = "fixed"), error = function(e) NULL)
-    if (!is.null(d)) paste(d[["Component"]], sort_interactions(d$Parameter))
-  })
-  c(TRUE, purrr::map_lgl(seq_along(models)[-1], \(i) {
-    a <- fixed[[i - 1]]
-    b <- fixed[[i]]
-    if (is.null(a) || is.null(b)) {
-      return(TRUE)
-    }
-    grows <- all(a %in% b)
-    shrinks <- all(b %in% a)
-    if (!grows && !shrinks) {
-      spans <- design_spans(models[[i - 1]], models[[i]])
-      if (is.null(spans)) {
-        return(FALSE)
-      }
-      grows <- spans$second
-      shrinks <- spans$first
-    }
-    random <- compare_random_effects(models[[i - 1]], models[[i]], length(a), length(b))
-    (grows && random$grows) || (shrinks && random$shrinks)
-  }))
-}
-
-#' Do the predictors of one model produce those of the other?
-#' @returns list with `first` (the first model's produce the second's) and
-#'   `second`, or `NULL` if that cannot be found
-#' @keywords internal
-#' @noRd
-design_spans <- function(a, b) {
-  design <- function(m) {
-    tryCatch(as.matrix(stats::model.matrix(m)), error = function(e) {
-      tryCatch(
-        stats::model.matrix(
-          stats::delete.response(stats::terms(insight::find_formula(m)$conditional)),
-          insight::get_data(m, verbose = FALSE)
-        ),
-        error = function(e) NULL
-      )
-    })
-  }
-  xa <- design(a)
-  xb <- design(b)
-  if (is.null(xa) || is.null(xb) || nrow(xa) != nrow(xb)) {
-    return(NULL)
-  }
-  # Columns of a common size, so that the tolerance suits them all
-  scaled <- \(x) sweep(x, 2, pmax(sqrt(colSums(x^2)), .Machine$double.eps), "/")
-  rank <- \(x) qr(scaled(x), tol = 1e-7)$rank
-  both <- rank(cbind(xa, xb))
-  list(first = both == rank(xa), second = both == rank(xb))
-}
-
-#' Could the random effects of one model be part of those of the other?
-#' @param n_a,n_b numbers of fixed effects
-#' @returns list with `grows` and `shrinks` (both `TRUE` for models without
-#'   random effects)
-#' @keywords internal
-#' @noRd
-compare_random_effects <- function(a, b, n_a, n_b) {
-  either <- list(grows = TRUE, shrinks = TRUE)
-  if (!is_mixed_model(a) || !is_mixed_model(b)) {
-    return(either)
-  }
-  count <- \(m, n) attr(stats::logLik(m), "df") - n
-  more <- tryCatch(count(b, n_b) - count(a, n_a), error = function(e) 0)
-  groups <- \(m) tryCatch(insight::find_random(m, split_nested = TRUE, flatten = TRUE), error = function(e) NULL)
-  ga <- groups(a)
-  gb <- groups(b)
-  list(
-    grows = more >= 0 && all(ga %in% gb),
-    shrinks = more <= 0 && all(gb %in% ga)
-  )
-}
-
 #' Tests of each model against the one before it (the first row is empty)
 #' @keywords internal
 #' @noRd
@@ -377,7 +239,7 @@ pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args = NU
   if (is.null(out) || nrow(out) != length(models)) {
     out <- empty[rep(1, length(models)), ]
   }
-  out
+  drop_invalid_tests(out, models)
 }
 
 #' The tests of `pairwise_tests()`, with their errors
@@ -413,69 +275,6 @@ not_nested_sentence <- function(tests, models) {
     " not simply add predictors to the model before ", if (several) "them." else "it."
   )
 }
-
-#' Likelihood ratio tests of each model against the one before it
-#'
-#' From models refit by maximum likelihood where they were fit by REML, whose
-#' likelihoods cannot compare different fixed effects.
-#' @returns tibble like that of `pairwise_tests()`
-#' @keywords internal
-#' @noRd
-likelihood_ratio_tests <- function(models) {
-  all_of_class <- \(cls) all(purrr::map_lgl(models, \(m) inherits(m, cls)))
-  t <- if (all_of_class("gls")) {
-    gls_lr_tests(models)
-  } else if (all_of_class("coxme")) {
-    coxme_lr_tests(models)
-  } else if (all_of_class("rma")) {
-    # The table of fit statistics has given any warnings
-    suppressWarnings(meta_lr_tests(models))
-  } else if (is_reml_list(models)) {
-    mixed_lr_tests(models)
-  } else if (is_glm_test_list(models)) {
-    test_nested_stretches(models, glm_change_tests, "Chi2")
-  } else {
-    test_nested_stretches(models, \(m) {
-      tibble::as_tibble(suppressMessages(muffle_backtick_warning(
-        do.call(
-          performance::test_likelihoodratio,
-          c(unname(m), lrt_estimator(models))
-        )
-      )))
-    }, "Chi2")
-  }
-  chi2_change(t, df = abs(t$df_diff))
-}
-
-#' *F* tests of each model against the one before it, from the residual mean
-#' square (or the dispersion) of the largest model
-#' @returns tibble like that of `pairwise_tests()`
-#' @keywords internal
-#' @noRd
-mean_square_tests <- function(models) {
-  run <- if (is_glm_test_list(models)) {
-    glm_change_tests
-  } else {
-    \(m) tibble::as_tibble(suppressMessages(muffle_backtick_warning(do.call(performance::test_wald, unname(m)))))
-  }
-  t <- test_nested_stretches(models, \(m) {
-    t <- run(m)
-    t$df <- wald_error_df(t$df)
-    t
-  }, "F")
-  t$df_diff <- abs(t$df_diff)
-  f_change(t)
-}
-
-#' Error degrees of freedom of performance::test_wald()
-#'
-#' Its *F* tests divide by the residual mean square of the largest model
-#' compared, as `anova()` does, but its `df` column has each model's own
-#' residual degrees of freedom.
-#' @param df residual degrees of freedom of the models
-#' @keywords internal
-#' @noRd
-wald_error_df <- function(df) rep(min(df, na.rm = TRUE), length(df))
 
 # Tests with the covariance matrix of `vcov` ----
 
@@ -710,7 +509,7 @@ model_wald <- function(fit, null = NULL, vcov = NULL, vcov_args = NULL) {
   x <- sweep(x, 2, size, "/")
   x0 <- sweep(x0, 2, sqrt(colSums(x0^2)), "/")
   tolerance <- 1e-7
-  if (ncol(x0) > 0 && any(abs(qr.resid(qr(x), x0)) > tolerance)) {
+  if (!produces(x, x0)) {
     return(empty_wald())
   }
   # What the predictors add to those of the smaller model
@@ -1458,21 +1257,6 @@ mixed_comparison_fits <- function(models, call = rlang::caller_env()) {
   ml
 }
 
-#' The estimator argument of performance::test_likelihoodratio() for a list
-#' of models
-#'
-#' performance treats parametric survival models with a normal distribution
-#' (e.g., Tobit models) as linear models and compares them by their residual
-#' sums of squares ("OLS"), not by their log-likelihoods.
-#' @keywords internal
-#' @noRd
-lrt_estimator <- function(models) {
-  if (length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "survreg")))) {
-    return(list(estimator = "ML"))
-  }
-  list()
-}
-
 # Tests of generalized linear models ----
 
 #' Is a model a `glm` whose dispersion is estimated (e.g., Gamma, quasi)?
@@ -1480,63 +1264,6 @@ lrt_estimator <- function(models) {
 #' @noRd
 has_estimated_dispersion <- function(fit) {
   class(fit)[1] == "glm" && !has_fixed_dispersion(fit)
-}
-
-#' Are these GLMs that performance does not test as anova() does?
-#'
-#' With an estimated dispersion, performance::test_wald() (0.20.0) divides by
-#' the deviance of the largest model over its df instead of the Pearson
-#' estimate that summary() and anova() use, and gives no F tests of
-#' quasi-binomial models. With a fixed dispersion, insight (1.8.0) gets the
-#' likelihood wrong when the outcome is computed in the formula (e.g.,
-#' `status == 2`, `factor(status)`, `I(k + 1)`, or `cbind(k, 8 - k)`), because
-#' it reads the variable instead of the outcome.
-#' @keywords internal
-#' @noRd
-is_glm_test_list <- function(models) {
-  if (length(models) < 2) {
-    return(FALSE)
-  }
-  if (!all(purrr::map_lgl(models, \(m) class(m)[1] == "glm"))) {
-    return(FALSE)
-  }
-  # All with a fixed dispersion, or all with an estimated one
-  length(unique(purrr::map_lgl(models, has_fixed_dispersion))) == 1 &&
-    length(unique(purrr::map_chr(models, \(m) stats::family(m)$family))) == 1
-}
-
-#' Tests of nested GLMs, as stats::anova() computes them
-#'
-#' performance tests the models first, because it stops with an error when
-#' they are not nested or have different data.
-#' @param models models for which `is_glm_test_list()` is `TRUE`
-#' @returns tibble like that of `likelihood_tests()`, or with `F` in place of
-#'   `Chi2` for models with an estimated dispersion
-#' @keywords internal
-#' @noRd
-glm_change_tests <- function(models) {
-  models <- unname(models)
-  if (has_fixed_dispersion(models[[1]])) {
-    suppressMessages(muffle_backtick_warning(
-      do.call(performance::test_likelihoodratio, models)
-    ))
-    return(likelihood_tests(models))
-  }
-  suppressMessages(muffle_backtick_warning(
-    do.call(performance::test_wald, models)
-  ))
-  df <- purrr::map_dbl(models, stats::df.residual)
-  largest <- which.min(df)
-  df_diff <- c(NA_real_, -diff(df))
-  df_diff[!is.na(df_diff) & df_diff == 0] <- NA_real_
-  change <- c(NA_real_, -diff(purrr::map_dbl(models, stats::deviance)))
-  f <- change / df_diff / summary(models[[largest]])$dispersion
-  tibble::tibble(
-    df = df[largest],
-    df_diff = df_diff,
-    F = f,
-    p = stats::pf(f, abs(df_diff), df[largest], lower.tail = FALSE)
-  )
 }
 
 #' Marginal and conditional *R*^2^ and *ICC* of a mixed model
@@ -1609,7 +1336,7 @@ correct_mixed_r2 <- function(d, models) {
 #' formula):
 #'
 #' - GLMs and GAMs, for which they are infinite or wrong when the outcome is
-#'   computed in the formula (see `is_glm_test_list()`)
+#'   computed in the formula (see `likelihood_ratio_tests()`)
 #' - `gls` models fit by REML, for which performance uses the maximum
 #'   likelihood of one model but the restricted likelihood of mixed models
 #' - Cox models, for which BIC (and AICc) use the number of cases rather than

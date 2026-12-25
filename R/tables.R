@@ -2883,9 +2883,9 @@ apa_performance.list <- function(
 #' @param metrics performance metrics. If `NULL` (default), R2, deltaR2, F, and p for models with an estimated dispersion parameter (e.g., `lm`, Gaussian or quasi-family `glm`), and R2, deltaR2, Chi2, df, and p for GLMs with a fixed dispersion parameter (binomial, Poisson, negative binomial); the defaults of other kinds of models are given in Details. Use "all" for all available metrics.
 #' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
 #' @details
-#' Nested models are compared with *F* tests ([performance::test_wald()]) unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests ([performance::test_likelihoodratio()]) are used. The *F* tests of GLMs with an estimated dispersion parameter (e.g., Gamma and quasi families) are those of `anova(test = "F")`, with the dispersion of the largest model. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
+#' Nested models are compared with *F* tests unless every model is a GLM with a fixed dispersion parameter, in which case likelihood ratio tests are used. The *F* tests are those of `anova(test = "F")`, with the residual variance (or the dispersion of GLMs such as Gamma and quasi families) of the largest model. For GLMs, `R2` is the pseudo-*R*^2^ that [performance::r2()] selects for the model family, and the header names it (e.g., *R*^2^~Tjur~).
 #'
-#' Models of different kinds (e.g., `lm` and `lmrob` models, or `glm` models with different links) are shown without changes in fit or tests, because they are not nested or have likelihoods that cannot be compared. The note says so. So are models of different outcomes, or of different samples (e.g., a model for men and one for women), and models that were fit to different cases, usually because a predictor has missing values (with a warning). A model that is not nested with the one before it (neither has all the predictors of the other) has no test of the change in fit, and the note says so; the other models keep their tests.
+#' Models of different kinds (e.g., `lm` and `lmrob` models, or `glm` models with different links) are shown without changes in fit or tests, because they are not nested or have likelihoods that cannot be compared. The note says so. So are models of different outcomes, or of different samples (e.g., a model for men and one for women), and models that were fit to different cases, usually because a predictor has missing values (with a warning). A model that is not nested with the one before it (the predictors of neither can produce those of the other; those of `poly(x, 2)` can produce `x`) has no test of the change in fit, and the note says so; the other models keep their tests.
 #'
 #' Robust regression models fit with `robustbase::lmrob` are compared with robust Wald tests ([robustbase::anova.lmrob()]), and `R2` is the robust *R*^2^; robust GLMs (`robustbase::glmrob`) are compared with robust Wald tests only ([robustbase::anova.glmrob()]), because they have no likelihood, and so are models weighted for covariate balance with WeightIt (e.g., `WeightIt::lm_weightit()`), when they have the same weights, with Wald tests of the added terms; models fit with `MASS::rlm` are compared by the robust residual scale, without tests.
 #'
@@ -3079,6 +3079,9 @@ apa_performance_comparison <- function(
     apa7_test_failed = function(w) test_failed <<- TRUE,
     apa7_few_imputations = function(w) test_failed <<- TRUE
   )
+  if (is.null(unlike)) {
+    comparison$data <- drop_invalid_tests(comparison$data, models)
+  }
   cp <- comparison$data
   column_formats <- comparison$column_formats %||% column_formats
   metrics <- comparison$metrics %||% metrics

@@ -566,10 +566,7 @@ gee_wald_tests <- function(models, se = "robust") {
       }
       return(tibble::tibble(Chi2 = a$X2[1], df = a$Df[1], p = a[["P(>|Chi|)"]][1]))
     }
-    added <- setdiff(names(stats::coef(models[[i]])), names(stats::coef(models[[i - 1]])))
-    if (!all(names(stats::coef(models[[i - 1]])) %in% names(stats::coef(models[[i]])))) {
-      added <- character(0)
-    }
+    added <- added_coefficients(names(stats::coef(models[[i]])), names(stats::coef(models[[i - 1]]))) %||% character(0)
     gee_coef_wald(models[[i]], added, se)
   })
   dplyr::bind_rows(rows)

@@ -198,12 +198,16 @@ the test out with a warning of class `apa7_test_failed`. Use it, not
 `tryCatch()`, in the test of a new kind of model, around each pair of models,
 so that one failure does not remove the other tests. It is silent about models
 that are not nested, because the note says why they have no test
-(`not_nested_sentence()`). performance's tests stop if any model of a list is
-not nested, so they go through `test_nested_stretches()`, which then tests each
-stretch of nested models on its own. The likelihood ratio tests of mixed, `gls`,
-and `coxme` models would test any two models, so `nested_with_previous()`
-checks them first (by the names of the coefficients, then by whether the
-predictors of one model produce those of the other, `design_spans()`).
+(`not_nested_sentence()`). `compare_nesting()` (`nesting.R`) decides which
+models are nested, by the names of the coefficients and then by whether the
+predictors of one model can produce those of the other. `pairwise_tests()` and
+`apa_performance_comparison()` pass every table's tests through
+`drop_invalid_tests()`, so a new class needs no check of its own.
+`mean_square_change()` and `likelihood_tests()` compute the usual tests; the
+*F* tests divide by the mean square of the largest model of each stretch of
+nested models (`nested_stretches()`). Tests of named coefficients (e.g.,
+`coef_wald_tests()`) also need the smaller model's coefficients in the larger
+one (`added_coefficients()`).
 `null_test()` warns only if neither the stored test
 nor the null model gives the test. A missing package must be checked before
 the tests (e.g., in `list_row_defaults()`), not inside.
@@ -213,8 +217,8 @@ The list's entry in `model_kinds` gives its default metrics and test
 (`comparison_defaults()`) and names the function that computes its table, in
 `comparison_tables.R`, each with its own `*_performance()` and
 `*_wald_tests()` helpers. Other lists go through `usual_comparison_table()`
-(`performance::compare_performance()` and
-`test_wald()`/`test_likelihoodratio()`). `comparison_note_record()` names the
+(`performance::compare_performance()` for the fit statistics, and the tests
+of `nesting.R`). `comparison_note_record()` names the
 test for the note.
 
 ### Adding a model class

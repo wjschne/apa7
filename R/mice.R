@@ -464,8 +464,7 @@ mice_d1 <- function(fit1, fit0) {
     return(mice_mixed_test(fit1, fit0))
   }
   # D1() does not check that the models are nested
-  spans <- design_spans(fit0$analyses[[1]], fit1$analyses[[1]])
-  if (!is.null(spans) && !spans$second) {
+  if (!compare_nesting(list(fit0, fit1))$grows[2]) {
     return(tibble::tibble(F = NA_real_, df_diff = NA_real_, df = NA_real_, p = NA_real_))
   }
   # (It warns of NaNs when the degrees of freedom cannot be computed)
