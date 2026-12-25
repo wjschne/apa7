@@ -154,24 +154,78 @@ No new problems in apa7 were found.
 | Ballard | 2016-03-10 | [10.1037/apl0000082](https://doi.org/10.1037/apl0000082) | Table 1: one regression |
 | Hammer | 2015-09-07 | [10.1037/apl0000047](https://doi.org/10.1037/apl0000047) | T1: variance components and ICCs. T2: means by condition and time. T5–T7: mixed models by outcome |
 
+## Trial: *Journal of Educational Psychology* (2026-12-25, draft)
+
+### Sample and its limits
+
+15 articles published from November 2020 to August 2025. Europe PMC had 37 articles of this journal for 2020 to 2026; the 32 newest were tried, and NCBI's text-mining service had text for 15. The limits of the *JPSP* trial apply here too (text only, long tables as excerpts), and:
+
+- None of the 5 articles from 2026 had text, so the newest work is missing.
+- Only two are formally open access (O'Reilly, Montero-Marin). The others are author manuscripts, mostly of funded research on reading, writing, and mathematics in the United States. Two pairs share a first author (Geary, Kim).
+- "Tried" means with the committed version eb0fa38.
+
+### Ideas
+
+| Idea | Articles | apa7 now | Suggestion |
+|---|---|---|---|
+| **4. Separate columns for *M*, *SD*, range, and other statistics** (again) | 7: O'Reilly, Cole, Geary (2023), Kim (both), Silver, Holmes. Often with skewness and kurtosis, and with a spanner for each group or sample | As before | As before. The most common idea in this journal |
+| **12. Estimate and *SE* in one cell** (again) | 6: Geary (both), Kim (Expanding), Silver, Holmes, Montero-Marin. Spencer has the estimate with its CI | No argument found in `apa_parameters()` | A way to combine columns. It makes room for several models or outcomes (idea 1) |
+| **8. Sequences of model comparisons under headings** (again) | 3: Geary (2023), Kim (both) | As before. Both Kim articles also compare models with a chosen model and not the previous one; `apa_performance_comparison()` compares each with the one before (no argument found) | A heading for each sequence, and a choice of the model to compare with |
+| **11. Direct, indirect, and total effects in columns** (idea 11, broader) | 3: Kim (Expanding), Spencer, Montero-Marin (a row per mediator and outcome, with the *a*, *b*, and direct paths in columns) | As before: a row for each effect | Now 4 of 48 articles, each with its own layout. Decide on one layout before writing code |
+| **13. The same model in several groups** | 2: Holmes (age groups side by side), Geary (2023; girls and boys under headings); also Haynes in *JAP* | Tried: lists of `lm` or `glm` models of different groups stop with the "same data" error of idea 1. `performance_parameters = NA` avoids it for `lm`, without fit statistics. Multiple-group lavaan models already show the groups side by side | The same fix as idea 1 |
+| **9. Both triangles of a correlation matrix used** (again) | 2: Kim (Crosslinguistic; two school programs), Edwards (zero-order and age-corrected) | As before | As before |
+| **1. Several outcomes side by side** (again) | 1: Kim (Expanding). Five others put the outcomes under headings in one table: O'Reilly, Connor, Spencer, Siegelman, Holmes | As before | As before, with outcomes under headings as a second layout |
+| **5. Within- and between-person (or group) statistics** (again) | 1: Montero-Marin (an ICC column) | As before | As before |
+
+Nobody put reliabilities on the diagonal of a correlation matrix (idea 10), so that seems to be a custom of applied psychology.
+
+### Already covered
+
+- **Two groups compared on many measures, with *M*, *SD*, *t*, *p*, and *d*** (Geary, both; Holmes): tried, and `apa_htest()` makes it, with a CI for *d*. O'Reilly and Montero-Marin have effects from models that allow for schools, which is a different table.
+- **Characteristics of the sample by group** (Hirshberg, Edwards, Montero-Marin): `apa_descriptives()`.
+- **Fit of a sequence of structural equation models** (Geary, 2022): `apa_performance_comparison()`, tried with lavaan models.
+
+No new problems in apa7 were found, other than the error with groups (idea 13), which has the same cause as idea 1.
+
+### Articles
+
+| First author | Published online | DOI | Tables of interest |
+|---|---|---|---|
+| O'Reilly | 2025-08-28 | [10.1037/edu0000973](https://doi.org/10.1037/edu0000973) | T3: descriptives of three samples, with median and range. T4: *M* (*SD*) by group with *g* [CI]. T6 and others: outcomes under headings |
+| Cole | 2023-06-01 | [10.1037/edu0000806](https://doi.org/10.1037/edu0000806) | T1: two groups with *d*, ranges, skewness, and kurtosis. T3: fit by subgroup |
+| Geary | 2023-05-11 | [10.1037/edu0000793](https://doi.org/10.1037/edu0000793) | T2: sex differences. T3: two sequences of models. T4 and T5: unstandardized and standardized estimates, each with (*SE*) |
+| Connor | 2022-09-08 | [10.1037/edu0000758](https://doi.org/10.1037/edu0000758) | T6–T14: multilevel models with random effects below, some outcomes under headings |
+| Geary | 2022-06-23 | [10.1037/edu0000763](https://doi.org/10.1037/edu0000763) | T2: sex differences. T3: sequence of models. T4 and T5: estimate (*SE*) |
+| Hirshberg | 2022-03-17 | [10.1037/edu0000739](https://doi.org/10.1037/edu0000739) | T1: sample by group. The only results table in the text |
+| Fyfe | 2021-10-21 | [10.1037/edu0000715](https://doi.org/10.1037/edu0000715) | T2: *M* (*SD*) by condition. T3: raw and partial correlations under headings |
+| Kim | 2021-10-21 | [10.1037/edu0000516](https://doi.org/10.1037/edu0000516) | Crosslinguistic. T2: descriptives by program. T3: a program in each triangle. T4: structural and invariance models |
+| Montero-Marin | 2021-10-18 | [10.1037/edu0000542](https://doi.org/10.1037/edu0000542) | T3: groups by time with ICC, *d*, and *B* [CI]. T4: mediation, a row per outcome |
+| Kim | 2021-10-11 | [10.1037/edu0000564](https://doi.org/10.1037/edu0000564) | Expanding. T1: skewness and kurtosis. T5: models by outcome. T6: direct, indirect, and total effects by outcome |
+| Edwards | 2021-10-07 | [10.1037/edu0000696](https://doi.org/10.1037/edu0000696) | T2: zero-order and age-corrected correlations. T4: four logistic models side by side |
+| Siegelman | 2021-09-23 | [10.1037/edu0000672](https://doi.org/10.1037/edu0000672) | T2 and T3: outcomes under headings, with &Delta;*R*^2^ for blocks of predictors |
+| Spencer | 2021-08-12 | [10.1037/edu0000670](https://doi.org/10.1037/edu0000670) | T1: total, direct, and indirect effects with CIs |
+| Silver | 2021-07-29 | [10.1037/edu0000679](https://doi.org/10.1037/edu0000679) | T1: descriptives. T3: *M*, *SD*, and range below the correlations. T4 and T7: *B* (*SE*) and *&beta;* of two models |
+| Holmes | 2020-11-12 | [10.1037/edu0000644](https://doi.org/10.1037/edu0000644) | T3, T5, and T7: descriptives by group. T4: age groups side by side, outcomes under headings. T6 and T8: path models by group |
+
 ## Across journals
 
-Articles with each idea, of 33 (13 *JPSP*, 11 *Psychological Assessment*, 9 *Journal of Applied Psychology*). Ideas 10 to 12 were added in the third trial; earlier articles were checked again for them only in the notes above, so their counts for *JPSP* and *PA* may be low.
+Articles with each idea, of 48 (13 *JPSP*, 11 *Psychological Assessment*, 9 *Journal of Applied Psychology*, 15 *Journal of Educational Psychology*). Ideas 10 to 12 were added in the third trial and idea 13 in the fourth. Earlier articles were checked again for them only in the notes above, so their counts for the earlier journals may be low.
 
-| Idea | *JPSP* | *PA* | *JAP* | Total |
-|---|---|---|---|---|
-| 1. Several outcomes side by side | 5 | 1 | 5 | 11 |
-| 2. Correlations between two sets of variables | 3 | 2 | 1 | 6 |
-| 10. Reliabilities on the diagonal | 1 | 0 | 5 | 6 |
-| 4. Separate columns for *M*, *SD*, range, and others | 2 | 2 | 1 | 5 |
-| 5. Within- and between-person statistics | 2 | 1 | 2 | 5 |
-| 3. One row per model | 3 | 0 | 0 | 3 |
-| 8. Sequences of model comparisons under headings | 1 | 1 | 1 | 3 |
-| 9. Both triangles of a correlation matrix | 1 | 1 | 1 | 3 |
-| 12. Estimate and *SE* in one cell | 1 | 0 | 2 | 3 |
-| 6. Several meta-analyses in one table | 2 | 0 | 0 | 2 |
-| 7. Loadings by group side by side | 0 | 1 | 0 | 1 |
-| 11. Indirect effects with mediators in columns | 0 | 0 | 1 | 1 |
+| Idea | *JPSP* | *PA* | *JAP* | *JEP* | Total |
+|---|---|---|---|---|---|
+| 4. Separate columns for *M*, *SD*, range, and others | 2 | 2 | 1 | 7 | 12 |
+| 1. Several outcomes side by side | 5 | 1 | 5 | 1 | 12 |
+| 12. Estimate and *SE* in one cell | 1 | 0 | 2 | 6 | 9 |
+| 2. Correlations between two sets of variables | 3 | 2 | 1 | 0 | 6 |
+| 5. Within- and between-person statistics | 2 | 1 | 2 | 1 | 6 |
+| 8. Sequences of model comparisons under headings | 1 | 1 | 1 | 3 | 6 |
+| 10. Reliabilities on the diagonal | 1 | 0 | 5 | 0 | 6 |
+| 9. Both triangles of a correlation matrix | 1 | 1 | 1 | 2 | 5 |
+| 11. Direct, indirect, and total effects in columns | 0 | 0 | 1 | 3 | 4 |
+| 3. One row per model | 3 | 0 | 0 | 0 | 3 |
+| 13. The same model in several groups | 0 | 0 | 1 | 2 | 3 |
+| 6. Several meta-analyses in one table | 2 | 0 | 0 | 0 | 2 |
+| 7. Loadings by group side by side | 0 | 1 | 0 | 0 | 1 |
 
 ---
 
