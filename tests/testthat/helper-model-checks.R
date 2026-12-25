@@ -2,6 +2,17 @@
 # makes every table of an example (helper-models.R) and returns what is wrong
 # with them, each with the ID of the rule in dev/CONVENTIONS.md.
 
+# Warnings ----
+
+#' Leave out warnings that R gives about code of other packages
+#'
+#' R-devel deprecates functions and arguments before the packages that use them
+#' change (e.g., `.Names` in pscl, in December 2026). (apa7 does not use
+#' `.Deprecated()`, so its own warnings are kept.)
+ignore_deprecated <- function(code) {
+  withCallingHandlers(code, deprecatedWarning = \(w) invokeRestart("muffleWarning"))
+}
+
 # Table cells and headers ----
 
 #' What is wrong with the cells and headers of a table?
@@ -122,7 +133,7 @@ model_problems <- function(example) {
   make <- function(what, code, fn) {
     warnings <- character(0)
     tbl <- withCallingHandlers(
-      tryCatch({ utils::capture.output(z <- code); z }, error = \(e) e),
+      tryCatch({ utils::capture.output(z <- ignore_deprecated(code)); z }, error = \(e) e),
       warning = \(w) {
         warnings <<- c(warnings, conditionMessage(w))
         invokeRestart("muffleWarning")

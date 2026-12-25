@@ -4669,7 +4669,7 @@ format_apa_parameters <- function(
     }
     d_b_new$Coefficient_SE <- estimate_se(as_shown("Coefficient"), as_shown("SE"), pstar)
     if (!is.null(column_formats$Coefficient_SE)) {
-      header_of <- \(name, slot) if (is.null(column_formats[[name]])) name else methods::slot(column_formats[[name]], slot)
+      header_of <- \(name, slot) if (is.null(column_formats[[name]])) name else S7::prop(column_formats[[name]], slot)
       if (identical(column_formats$Coefficient_SE@header, the$columns$Coefficient_SE@header)) {
         column_formats$Coefficient_SE@header <- paste0(header_of("Coefficient", "header"), " (", header_of("SE", "header"), ")")
         column_formats$Coefficient_SE@latex <- paste0(header_of("Coefficient", "latex"), " (", header_of("SE", "latex"), ")")

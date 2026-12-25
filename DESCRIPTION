@@ -29,6 +29,7 @@ Imports:
     glue,
     insight,
     knitr,
+    methods,
     parameters,
     performance,
     psych,
