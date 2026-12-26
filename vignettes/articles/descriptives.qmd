@@ -122,6 +122,54 @@ apa_descriptives(
   apa_flextable(note = TRUE)
 ```
 
+## One Column for Each Statistic
+
+Tables of scale scores often have a column for each statistic. Name the statistics in `summary_functions`, the same way as in `apa_cor` (e.g., `"n"`, `"M"`, `"SD"`, `"Median"`, `"IQR"`, `"Range"`, `"Skewness"`, and `"Kurtosis"`), or give a named list of your own functions. Every variable must be numeric.
+
+The `epi.bfi` data set in the psychTools package has the Big Five scale scores of 231 college students:
+
+```{r}
+#| label: tbl-statistics-columns
+#| tbl-cap: "Descriptive Statistics of the Big Five Scales"
+d_personality <- psychTools::epi.bfi |>
+  select(
+    Openness = bfopen,
+    Conscientiousness = bfcon,
+    Extraversion = bfext,
+    Agreeableness = bfagree,
+    Neuroticism = bfneur
+  )
+
+apa_descriptives(
+  d_personality,
+  summary_functions = c("M", "SD", "Range", "Skewness", "Kurtosis")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+With `by`, each group's statistics go under a heading. `reliability` adds a column of reliabilities, from a vector named by the variables or from a table made by `apa_reliability` whose scales have the names of the variables. These scores of the `bfi` data set in the psych package have three items each:
+
+```{r}
+#| label: tbl-statistics-groups
+#| tbl-cap: "Descriptive Statistics of Three Scales by Gender"
+bfi_scales <- list(
+  Agreeableness = c("A2", "A3", "A5"),
+  Conscientiousness = c("C1", "C2", "C3"),
+  Neuroticism = c("N1", "N2", "N3")
+)
+
+lapply(bfi_scales, \(items) rowMeans(psych::bfi[items])) |>
+  as.data.frame() |>
+  mutate(Gender = factor(psych::bfi$gender, labels = c("Male", "Female"))) |>
+  apa_descriptives(
+    by = Gender,
+    total = FALSE,
+    summary_functions = c("n", "M", "SD"),
+    reliability = apa_reliability(psych::bfi, scales = bfi_scales)
+  ) |>
+  apa_flextable(note = TRUE)
+```
+
 ## Options
 
 * `categorical` treats numeric codes (e.g., 1 = yes, 0 = no) as categories.

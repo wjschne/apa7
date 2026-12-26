@@ -20,6 +20,7 @@ test_that("apa_cor() shows reliabilities on the diagonal", {
 })
 
 test_that("without star columns, reliabilities line up with the correlations", {
+  skip_if_not(font_available("Times New Roman"))
   for (args in list(list(bold_significant = TRUE), list(star_significant = FALSE))) {
     tbl <- do.call(apa_cor, c(list(d, reliability = c(mpg = .876)), args))
     expect_match(tbl[["1"]][1], "(.88)", fixed = TRUE)
@@ -60,7 +61,7 @@ test_that("reliabilities can come from an apa_reliability() table", {
 test_that("reliabilities that cannot be placed give errors that name apa_cor()", {
   expect_error(apa_cor(d, reliability = c(.8, .9, .7)), "named by the variables")
   expect_error(apa_cor(d, reliability = c(mpg = "high")), "numeric")
-  expect_error(apa_cor(d, reliability = c(weight = .8)), "not in the correlation")
+  expect_error(apa_cor(d, reliability = c(weight = .8)), "not in the table")
   expect_error(apa_cor(d, reliability = c(mpg = 87)), "above 1")
   expect_error(apa_cor(d, reliability = c(mpg = .8, mpg = .9)), "more than one")
   expect_error(apa_cor(d, reliability = c(mpg = .8, Mpg = .9)), "more than one")

@@ -17,7 +17,10 @@ apa_descriptives(
   range = FALSE,
   digits = 2,
   percent_digits = 1,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  summary_functions = NULL,
+  reliability = NULL,
+  reliability_coefficient = NULL
 )
 }
 \arguments{
@@ -68,6 +71,22 @@ medians, interquartile ranges, and ranges (unaffected by
 
 \item{format_variable_names}{format variable names that have no label with
 the \code{Variable} column format}
+
+\item{summary_functions}{statistics to show in columns of their own, instead
+of \emph{M} (\emph{SD}) in one cell: a character vector (e.g., \code{c("n", "M", "SD", "Range", "Skewness", "Kurtosis")}) or a named list of functions (e.g.,
+\code{list(Mean = mean, SD = sd)}), as in \code{\link[=apa_cor]{apa_cor()}}, which lists the names
+available. If \code{NULL} (default), statistics are combined in one cell.
+With \code{summary_functions}, \code{continuous} (one value for all variables) only
+chooses the \code{test}, and \code{"Range"} and \code{"n"} replace \code{range = TRUE} and
+\code{missing = "row"}.}
+
+\item{reliability}{reliabilities to show in a column after the statistics
+of \code{summary_functions}: a numeric vector named by the variables (e.g.,
+\code{c(anxiety = .87)}), or a table made by \code{\link[=apa_reliability]{apa_reliability()}} whose scales
+have the names of the variables}
+
+\item{reliability_coefficient}{what the values of \code{reliability} are:
+\code{"alpha"}, \code{"omega"}, or your own words for the note (see \code{\link[=apa_cor]{apa_cor()}})}
 }
 \value{
 \code{apa7_tbl} (tibble)
@@ -94,6 +113,11 @@ are left out.
 
 With \code{range = TRUE}, each continuous variable gets a "Range" row with its
 minimum and maximum.
+
+With \code{summary_functions}, each statistic has a column of its own (e.g.,
+\emph{M}, \emph{SD}, range, and skewness), and with \code{by}, each group's columns are
+under a heading that spans them. Every variable must then be numeric.
+Reliabilities can be added with \code{reliability}.
 
 With \code{test = "auto"} (or \code{"chisq"} or \code{"fisher"}), a \emph{p} column tests
 group differences: Welch's \emph{t} test
@@ -122,6 +146,16 @@ apa_descriptives(d, variables = c("mpg", "hp", "cyl"), by = "am",
 
 # Unquoted names and tidyselect helpers work too
 apa_descriptives(d, variables = c(mpg, starts_with("c")), by = am)
+
+# One column for each statistic
+apa_descriptives(
+  mtcars,
+  variables = c(mpg, hp, wt),
+  summary_functions = c("n", "M", "SD", "Range", "Skewness", "Kurtosis")
+)
+
+# With the columns of each group under a heading
+apa_descriptives(d, c(mpg, hp, wt), by = am, summary_functions = c("M", "SD", "Range"))
 
 # Medians for skewed variables, and tests of group differences
 apa_descriptives(

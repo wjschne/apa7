@@ -23,6 +23,11 @@
 #' With `range = TRUE`, each continuous variable gets a "Range" row with its
 #' minimum and maximum.
 #'
+#' With `summary_functions`, each statistic has a column of its own (e.g.,
+#' *M*, *SD*, range, and skewness), and with `by`, each group's columns are
+#' under a heading that spans them. Every variable must then be numeric.
+#' Reliabilities can be added with `reliability`.
+#'
 #' With `test = "auto"` (or `"chisq"` or `"fisher"`), a *p* column tests
 #' group differences: Welch's *t* test
 #' (two groups) or Welch's one-way ANOVA ([stats::oneway.test()], more groups)
@@ -68,6 +73,20 @@
 #'   missing values
 #' @param range if `TRUE`, a "Range" row with the minimum and maximum is
 #'   added below each continuous variable
+#' @param summary_functions statistics to show in columns of their own, instead
+#'   of *M* (*SD*) in one cell: a character vector (e.g., `c("n", "M", "SD",
+#'   "Range", "Skewness", "Kurtosis")`) or a named list of functions (e.g.,
+#'   `list(Mean = mean, SD = sd)`), as in [apa_cor()], which lists the names
+#'   available. If `NULL` (default), statistics are combined in one cell.
+#'   With `summary_functions`, `continuous` (one value for all variables) only
+#'   chooses the `test`, and `"Range"` and `"n"` replace `range = TRUE` and
+#'   `missing = "row"`.
+#' @param reliability reliabilities to show in a column after the statistics
+#'   of `summary_functions`: a numeric vector named by the variables (e.g.,
+#'   `c(anxiety = .87)`), or a table made by [apa_reliability()] whose scales
+#'   have the names of the variables
+#' @param reliability_coefficient what the values of `reliability` are:
+#'   `"alpha"`, `"omega"`, or your own words for the note (see [apa_cor()])
 #' @param digits number of decimal places of means, standard deviations,
 #'   medians, interquartile ranges, and ranges (unaffected by
 #'   `apa7_defaults(accuracy = )`)
@@ -91,6 +110,16 @@
 #' # Unquoted names and tidyselect helpers work too
 #' apa_descriptives(d, variables = c(mpg, starts_with("c")), by = am)
 #'
+#' # One column for each statistic
+#' apa_descriptives(
+#'   mtcars,
+#'   variables = c(mpg, hp, wt),
+#'   summary_functions = c("n", "M", "SD", "Range", "Skewness", "Kurtosis")
+#' )
+#'
+#' # With the columns of each group under a heading
+#' apa_descriptives(d, c(mpg, hp, wt), by = am, summary_functions = c("M", "SD", "Range"))
+#'
 #' # Medians for skewed variables, and tests of group differences
 #' apa_descriptives(
 #'   d,
@@ -112,7 +141,10 @@ apa_descriptives <- function(
   range = FALSE,
   digits = 2,
   percent_digits = 1,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  summary_functions = NULL,
+  reliability = NULL,
+  reliability_coefficient = NULL
 ) {
   # TRUE and FALSE are shorthand for "auto" and "none"
   if (isTRUE(test)) {
@@ -156,6 +188,16 @@ apa_descriptives <- function(
     cli::cli_abort("Tests of group differences need groups to compare. Give {.arg by}, or use {.code test = \"none\"}.")
   }
   methods <- descriptives_methods(continuous, variables)
+  in_columns <- length(summary_functions) > 0
+  if (in_columns) {
+    check_descriptives_columns(data, variables, categorical, continuous, range, missing)
+    summary_functions <- resolve_summary_functions(summary_functions)
+  } else if (!is.null(reliability)) {
+    cli::cli_abort(c(
+      "{.arg reliability} needs a table with one column for each statistic.",
+      i = "Give {.arg summary_functions}, e.g., {.code summary_functions = c(\"M\", \"SD\")}."
+    ))
+  }
 
   # Groups (rows with a missing group are left out)
   n_dropped <- 0L
@@ -191,6 +233,16 @@ apa_descriptives <- function(
   pct <- function(x) signs::signs(x, accuracy = .1^percent_digits)
   num <- function(x) signs::signs(x, accuracy = .1^digits)
 
+  # Group sizes in the headers
+  n_of <- vapply(subsets, sum, integer(1))
+  headers <- purrr::map2_chr(names(subsets), n_of, \(s, n) {
+    if (s == "Total") {
+      paste0("Total (*N* = ", format(n, big.mark = ","), ")")
+    } else {
+      paste0(gsub("_", " ", s, fixed = TRUE), " (*n* = ", format(n, big.mark = ","), ")")
+    }
+  })
+
   rows <- list()
   missing_counts <- integer(0)
   fisher_variables <- character(0)
@@ -205,7 +257,7 @@ apa_descriptives <- function(
     }
     dplyr::bind_rows(block, extra)
   }
-  for (v in variables) {
+  for (v in if (!in_columns) variables) {
     x <- data[[v]]
     is_categorical <- v %in% categorical || is.factor(x) || is.character(x) || is.logical(x)
     if (!is_categorical && !is.numeric(x)) {
@@ -266,6 +318,33 @@ apa_descriptives <- function(
     rows[[v]] <- block
   }
   d <- dplyr::bind_rows(rows)
+  if (in_columns) {
+    missing_counts <- vapply(data[variables], \(x) sum(is.na(x)), integer(1))
+    names(missing_counts) <- label_of(variables)
+    # (Without the column of n)
+    missing_counts <- missing_counts[missing_counts > 0 & !any(c("n", "N") %in% names(summary_functions))]
+    reliability <- variable_reliability(reliability, reliability_coefficient, variables, label_of(variables))
+    d <- descriptives_columns(
+      data[variables],
+      subsets = subsets,
+      headers = if (!is.null(groups)) headers,
+      functions = summary_functions,
+      digits = digits
+    )
+    statistics <- unique(attr(d, "statistics"))
+    d <- dplyr::bind_cols(tibble::tibble(Variable = label_of(variables)), d)
+    if (!all(is.na(reliability$values))) {
+      d[[reliability$header]] <- align_chr(
+        reliability$values,
+        accuracy = .1^digits,
+        trim_leading_zeros = TRUE,
+        format_integers = TRUE
+      )
+    }
+    if (test) {
+      d$p <- vapply(variables, \(v) descriptives_test(data[[v]], data[[by]], methods[[v]]), numeric(1))
+    }
+  }
 
   if (test) {
     d$p <- the$column_formats$p@formatter(d$p)
@@ -273,16 +352,9 @@ apa_descriptives <- function(
   }
   d <- dplyr::mutate(d, dplyr::across(dplyr::everything(), \(v) ifelse(is.na(v), "", v)))
 
-  # Group sizes in the headers
-  n_of <- vapply(subsets, sum, integer(1))
-  headers <- purrr::map2_chr(names(subsets), n_of, \(s, n) {
-    if (s == "Total") {
-      paste0("Total (*N* = ", format(n, big.mark = ","), ")")
-    } else {
-      paste0(gsub("_", " ", s, fixed = TRUE), " (*n* = ", format(n, big.mark = ","), ")")
-    }
-  })
-  colnames(d)[match(names(subsets), colnames(d))] <- headers
+  if (!in_columns) {
+    colnames(d)[match(names(subsets), colnames(d))] <- headers
+  }
   if (test) {
     colnames(d)[colnames(d) == "p"] <- "*p*"
   }
@@ -302,9 +374,94 @@ apa_descriptives <- function(
     n_dropped = n_dropped,
     by = if (is.null(by)) NULL else label_of(by),
     test = isTRUE(test),
-    n_groups = length(groups)
+    n_groups = length(groups),
+    statistics = if (in_columns) statistics,
+    n = if (in_columns && is.null(groups)) nrow(data),
+    # (Without your own words, the header says enough)
+    reliability = if (in_columns && !all(is.na(reliability$values)) &&
+      !identical(reliability$description, "reliability coefficients")) {
+      stats::setNames(reliability$description, reliability$header)
+    }
   )
   as_apa7_tbl(d)
+}
+
+# One column for each statistic ----
+
+#' Check the arguments of a table with one column for each statistic
+#' @keywords internal
+#' @noRd
+check_descriptives_columns <- function(data, variables, categorical, continuous, range, missing, call = rlang::caller_env()) {
+  numeric <- vapply(data[variables], is.numeric, logical(1)) & !(variables %in% categorical)
+  if (!all(numeric)) {
+    cli::cli_abort(
+      c(
+        "With {.arg summary_functions}, every variable must be numeric: {.val {variables[!numeric]}} {?is/are} categorical.",
+        i = "Choose numeric ones, e.g., {.code variables = where(is.numeric)}, and describe the others in another table."
+      ),
+      call = call
+    )
+  }
+  if (length(continuous) != 1 || !is.null(names(continuous))) {
+    cli::cli_abort(
+      "With {.arg summary_functions}, {.arg continuous} must be one value for all variables, because it only chooses the test.",
+      call = call
+    )
+  }
+  if (isTRUE(range)) {
+    cli::cli_abort(
+      "With {.arg summary_functions}, show ranges with {.val Range} instead of {.code range = TRUE}.",
+      call = call
+    )
+  }
+  if (missing == "row") {
+    cli::cli_abort(
+      "With {.arg summary_functions}, show the number of nonmissing values with {.val n} instead of {.code missing = \"row\"}.",
+      call = call
+    )
+  }
+}
+
+#' Columns of statistics, for each group
+#' @param data data frame of the variables
+#' @param subsets named list of logical vectors (rows of each group)
+#' @param headers headings of the groups, or `NULL` if there are none
+#' @param functions named list of functions
+#' @returns tibble with a row for each variable, with attribute `statistics`
+#'   (the header of each statistic)
+#' @keywords internal
+#' @noRd
+descriptives_columns <- function(data, subsets, headers, functions, digits, call = rlang::caller_env()) {
+  statistics <- NULL
+  blocks <- lapply(seq_along(subsets), \(i) {
+    block <- lapply(functions, \(fn) {
+      values <- lapply(data, \(x) {
+        x <- x[subsets[[i]]]
+        if (all(is.na(x))) {
+          # Only counts can be computed
+          value <- tryCatch(suppressWarnings(apply_summary(fn, x)), error = \(e) NA_real_)
+          return(if (is.integer(value) && length(value) == 1) value else NA_real_)
+        }
+        summary_value(apply_summary(fn, x), digits, call = call)
+      })
+      values <- unlist(values, use.names = FALSE)
+      if (is.double(values)) {
+        # Padded to line up on the decimal point
+        values[is.nan(values)] <- NA_real_
+        values <- align_chr(values, accuracy = .1^digits, format_integers = TRUE)
+      }
+      values
+    })
+    # An underscore would start another row of headers
+    names(block) <- gsub("_", " ", names(functions), fixed = TRUE)
+    block <- apa_format_columns(tibble::as_tibble(block))
+    statistics <<- colnames(block)
+    if (!is.null(headers)) {
+      colnames(block) <- paste0(headers[i], "_", colnames(block))
+    }
+    block
+  })
+  structure(dplyr::bind_cols(blocks), statistics = statistics)
 }
 
 # Summaries and tests of each variable ----
@@ -375,6 +532,15 @@ descriptives_test <- function(x, g, method, categorical_test = "auto", call = rl
 
 # Note sentences ----
 
+# Statistics that need a definition, by their headers (M, SD, and n do not)
+statistic_definitions <- c(
+  "Med" = "median",
+  "*Mdn*" = "median",
+  "IQR" = "interquartile range",
+  "MAD" = "median absolute deviation",
+  "Var" = "variance"
+)
+
 #' @keywords internal
 #' @noRd
 descriptives_note_sentences <- function(record) {
@@ -384,7 +550,7 @@ descriptives_note_sentences <- function(record) {
     if ("median_iqr" %in% record$methods) "*Mdn* (*IQR*)"
   )
   parts <- c(
-    if (length(described) > 0) paste0(paste(described, collapse = " or "), " for continuous variables"),
+    if (length(described) > 0 && is.null(record$statistics)) paste0(paste(described, collapse = " or "), " for continuous variables"),
     if (isTRUE(record$any_categorical)) "*n* (%) for categorical variables"
   )
   if (length(parts) > 0) {
@@ -393,7 +559,10 @@ descriptives_note_sentences <- function(record) {
   if (isTRUE(record$any_categorical)) {
     sentences <- c(sentences, "Percentages are of nonmissing responses.")
   }
-  if (isTRUE(record$range)) {
+  if (!is.null(record$n)) {
+    sentences <- c(sentences, paste0("*N* = ", format(record$n, big.mark = ","), "."))
+  }
+  if (isTRUE(record$range) || "Range" %in% record$statistics) {
     sentences <- c(sentences, "Ranges are the minimum and maximum.")
   }
   if (isTRUE(record$missing_rows)) {
@@ -458,7 +627,11 @@ descriptives_note_sentences <- function(record) {
     }
   }
   abbreviations <- c(
-    if ("median_iqr" %in% record$methods) c("*Mdn*" = "median", "*IQR*" = "interquartile range")
+    if ("median_iqr" %in% record$methods && is.null(record$statistics)) {
+      c("*Mdn*" = "median", "*IQR*" = "interquartile range")
+    },
+    statistic_definitions[names(statistic_definitions) %in% record$statistics],
+    record$reliability
   )
   c(sentences, abbreviation_sentence(abbreviations))
 }

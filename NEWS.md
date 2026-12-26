@@ -213,6 +213,8 @@
 
 * `apa_performance_comparison()` of one model, and `apa_parameters()` of a list of one model, show the marginal *R*^2^ of mixed models and the pseudo-*R*^2^ of other models (e.g., logistic regressions), which were missing. For multinomial and beta regressions, it was labeled only *R*^2^.
 
+* `apa_descriptives()` can show each statistic in its own column, with `summary_functions` (e.g., `c("n", "M", "SD", "Range", "Skewness")`, as in `apa_cor()`). With `by`, each group's columns are under a heading. `reliability` adds a column of reliabilities.
+
 * `apa_cor()` can show reliabilities in parentheses on the diagonal, with `reliability`: a vector named by the variables (e.g., `c(Anxiety = .87)`) or a table made by `apa_reliability()`. The note says what they are (`reliability_coefficient`, e.g., `"alpha"` or `"omega"`), and variables without one keep the dash.
 
 * `apa_cor(keep_empty_star_columns = FALSE)` works when two or more columns have no significant correlations. Before, it gave an error.

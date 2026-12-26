@@ -249,7 +249,7 @@ apa_cor <- function(
     format = format_variable_names,
     formatter = column_formats$Variable@formatter
   )
-  reliability <- cor_reliability(reliability, reliability_coefficient, v_names, v_display)
+  reliability <- variable_reliability(reliability, reliability_coefficient, v_names, v_display)
 
   R <- apply(
     X = ct$r,
@@ -349,31 +349,12 @@ apa_cor <- function(
   }
 
   if (length(summary_functions) > 0 && !all(is.na(summary_functions))) {
-    if (is.character(summary_functions)) {
-      unknown <- setdiff(summary_functions, names(the$summary_functions))
-      if (length(unknown) > 0) {
-        cli::cli_abort(c(
-          "{.arg summary_functions} has no function named {.val {unknown}}.",
-          i = "Choose from {.val {names(the$summary_functions)}}, or give a named list of functions."
-        ))
-      }
-      summary_functions <- the$summary_functions[summary_functions]
-    }
+    summary_functions <- resolve_summary_functions(summary_functions)
     call <- rlang::current_env()
     # (Not in mutate() or purrr::map(), which wrap errors, CODE-2)
     d_msd <- tibble::enframe(summary_functions)
     d_msd$value <- lapply(d_msd$value, \(fn) {
-      new_fn <- purrr::possibly(\(x) fn(x, na.rm = TRUE))
-
-      safe_fn <- function(x) {
-        res <- new_fn(x)
-        if (is.null(res)) {
-          res <- fn(x) # nocov
-        }
-        res
-      }
-
-      tibble::as_tibble(lapply(data, \(x) summary_value(safe_fn(x), digits, call = call)))
+      tibble::as_tibble(lapply(data, \(x) summary_value(apply_summary(fn, x), digits, call = call)))
     })
     d_msd <- d_msd |>
       tidyr::pivot_wider() |>
@@ -447,7 +428,12 @@ apa_cor <- function(
   )
   attr(d_R, "apa_note") <- note_record(
     "cor",
-    sentences = c(parts$sentences, reliability$sentence),
+    sentences = c(
+      parts$sentences,
+      if (any(has_reliability)) {
+        paste0("Values in parentheses on the diagonal are ", reliability$description, ".")
+      }
+    ),
     show_significance = significance_note &&
       (bold_significant || star_significant) &&
       any(k_p > 0),
@@ -470,114 +456,6 @@ apa_cor <- function(
     )
   }
   d_R
-}
-
-#' Reliabilities on the diagonal of apa_cor()
-#' @param reliability,coefficient the arguments of apa_cor()
-#' @param v_names,v_display names of the variables, and as they are shown
-#' @returns list with `values` (one for each variable, `NA` if it has none)
-#'   and the `sentence` of the note (`NULL` if no variable has one)
-#' @keywords internal
-#' @noRd
-cor_reliability <- function(reliability, coefficient, v_names, v_display, call = rlang::caller_env()) {
-  none <- list(values = rep(NA_real_, length(v_names)), sentence = NULL)
-  if (!is.null(coefficient) && !(rlang::is_string(coefficient) && nzchar(coefficient))) {
-    cli::cli_abort(
-      "{.arg reliability_coefficient} must be {.val alpha}, {.val omega}, or a string that says what the reliabilities are.",
-      call = call
-    )
-  }
-  if (is.null(reliability)) {
-    return(none)
-  }
-  scales <- attr(reliability, "apa7_reliability", exact = TRUE)
-  from_table <- !is.null(scales)
-  if (from_table) {
-    coefficient <- coefficient %||% "alpha"
-    if (!(coefficient %in% names(scales))) {
-      cli::cli_abort(
-        c(
-          "The {.fn apa_reliability} table has no {.val {coefficient}}.",
-          i = "{.arg reliability_coefficient} can be {.val {names(scales)}}."
-        ),
-        call = call
-      )
-    }
-    reliability <- scales[[coefficient]]
-  }
-  scale_names <- names(reliability)
-  # (A vector of only NA is logical)
-  if (!(is.numeric(reliability) || all(is.na(reliability))) || is.null(scale_names) || !all(nzchar(scale_names))) {
-    cli::cli_abort(
-      "{.arg reliability} must be a numeric vector named by the variables (e.g., {.code c(anxiety = .87)}), or a table made by {.fn apa_reliability}.",
-      call = call
-    )
-  }
-  if (anyDuplicated(scale_names)) {
-    cli::cli_abort(
-      "{.arg reliability} has more than one value for {.val {unique(scale_names[duplicated(scale_names)])}}.",
-      call = call
-    )
-  }
-  too_large <- scale_names[reliability > 1 & !is.na(reliability)]
-  if (length(too_large) > 0) {
-    cli::cli_abort("Reliabilities cannot be above 1: {.val {too_large}}.", call = call)
-  }
-  position <- match(scale_names, v_names)
-  # Names can also be those shown in the table
-  position[is.na(position)] <- match(scale_names[is.na(position)], v_display)
-  unknown <- scale_names[is.na(position)]
-  if (length(unknown) > 0) {
-    problem <- "{.arg reliability} has {cli::qty(unknown)}{?a value/values} for {.val {unknown}}, which {?is/are} not in the correlation table."
-    hint <- c(i = "The variables are {.val {v_names}}.")
-    # A table can have scales that are not correlated here
-    if (from_table && length(unknown) < length(scale_names)) {
-      cli::cli_warn(c(problem, hint), call = call)
-    } else {
-      cli::cli_abort(c(problem, hint), call = call)
-    }
-  }
-  if (anyDuplicated(position[!is.na(position)])) {
-    twice <- v_names[unique(position[duplicated(position) & !is.na(position)])]
-    cli::cli_abort("{.arg reliability} has more than one value for {.val {twice}}.", call = call)
-  }
-  values <- none$values
-  values[position[!is.na(position)]] <- as.numeric(reliability[!is.na(position)])
-  if (all(is.na(values))) {
-    return(none)
-  }
-  description <- coefficient %||% "reliability coefficients"
-  if (description == "alpha") {
-    description <- "Cronbach's &alpha;"
-  } else if (description == "omega") {
-    description <- if (from_table) omega_total_definition() else "McDonald's &omega;"
-  }
-  list(
-    values = values,
-    sentence = paste0("Values in parentheses on the diagonal are ", description, ".")
-  )
-}
-
-#' One cell of a summary column of apa_cor(): a number, or, for functions
-#' that return two (e.g., range()), an interval as text
-#' @keywords internal
-#' @noRd
-summary_value <- function(x, digits, call = rlang::caller_env()) {
-  if (length(x) == 1) {
-    return(x)
-  }
-  if (length(x) != 2) {
-    cli::cli_abort(
-      "Each of the {.arg summary_functions} must return one number (or two, for a range), not {length(x)}.",
-      call = call
-    )
-  }
-  if (anyNA(x)) {
-    return(NA_character_)
-  }
-  limits <- trimws(signs::signs(as.numeric(x), accuracy = .1^digits, big.mark = ","))
-  # An en dash after a minus sign, or before one, is hard to read
-  paste(limits, collapse = if (any(x < 0)) " to " else "\u2013")
 }
 
 # Correlation table layout and notes ----

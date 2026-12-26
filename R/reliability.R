@@ -454,3 +454,92 @@ reliability_note_sentences <- function(record) {
 omega_total_definition <- function() {
   paste0("McDonald's &omega;~total~ ", cite("mcdonaldTestTheoryUnified1999"), " from a one-factor model")
 }
+
+# Reliabilities in other tables ----
+
+#' Reliabilities of the variables of a table
+#' @param reliability,coefficient the arguments `reliability` and
+#'   `reliability_coefficient` of apa_cor() and apa_descriptives()
+#' @param v_names,v_display names of the variables, and as they are shown
+#' @returns list with `values` (one for each variable, `NA` if it has none),
+#'   what they are (`description`), and the `header` of a column of them
+#' @keywords internal
+#' @noRd
+variable_reliability <- function(reliability, coefficient, v_names, v_display, call = rlang::caller_env()) {
+  none <- list(values = rep(NA_real_, length(v_names)), description = NULL, header = NULL)
+  if (!is.null(coefficient) && !(rlang::is_string(coefficient) && nzchar(coefficient))) {
+    cli::cli_abort(
+      "{.arg reliability_coefficient} must be {.val alpha}, {.val omega}, or a string that says what the reliabilities are.",
+      call = call
+    )
+  }
+  if (is.null(reliability)) {
+    return(none)
+  }
+  scales <- attr(reliability, "apa7_reliability", exact = TRUE)
+  from_table <- !is.null(scales)
+  if (from_table) {
+    coefficient <- coefficient %||% "alpha"
+    if (!(coefficient %in% names(scales))) {
+      cli::cli_abort(
+        c(
+          "The {.fn apa_reliability} table has no {.val {coefficient}}.",
+          i = "{.arg reliability_coefficient} can be {.val {names(scales)}}."
+        ),
+        call = call
+      )
+    }
+    reliability <- scales[[coefficient]]
+  }
+  scale_names <- names(reliability)
+  # (A vector of only NA is logical)
+  if (!(is.numeric(reliability) || all(is.na(reliability))) || is.null(scale_names) || !all(nzchar(scale_names))) {
+    cli::cli_abort(
+      "{.arg reliability} must be a numeric vector named by the variables (e.g., {.code c(anxiety = .87)}), or a table made by {.fn apa_reliability}.",
+      call = call
+    )
+  }
+  if (anyDuplicated(scale_names)) {
+    cli::cli_abort(
+      "{.arg reliability} has more than one value for {.val {unique(scale_names[duplicated(scale_names)])}}.",
+      call = call
+    )
+  }
+  too_large <- scale_names[reliability > 1 & !is.na(reliability)]
+  if (length(too_large) > 0) {
+    cli::cli_abort("Reliabilities cannot be above 1: {.val {too_large}}.", call = call)
+  }
+  position <- match(scale_names, v_names)
+  # Names can also be those shown in the table
+  position[is.na(position)] <- match(scale_names[is.na(position)], v_display)
+  unknown <- scale_names[is.na(position)]
+  if (length(unknown) > 0) {
+    problem <- "{.arg reliability} has {cli::qty(unknown)}{?a value/values} for {.val {unknown}}, which {?is/are} not in the table."
+    hint <- c(i = "The variables are {.val {v_names}}.")
+    # A table can have scales that are not shown here
+    if (from_table && length(unknown) < length(scale_names)) {
+      cli::cli_warn(c(problem, hint), call = call)
+    } else {
+      cli::cli_abort(c(problem, hint), call = call)
+    }
+  }
+  if (anyDuplicated(position[!is.na(position)])) {
+    twice <- v_names[unique(position[duplicated(position) & !is.na(position)])]
+    cli::cli_abort("{.arg reliability} has more than one value for {.val {twice}}.", call = call)
+  }
+  values <- none$values
+  values[position[!is.na(position)]] <- as.numeric(reliability[!is.na(position)])
+  if (all(is.na(values))) {
+    return(none)
+  }
+  description <- coefficient %||% "reliability coefficients"
+  header <- "Reliability"
+  if (description == "alpha") {
+    description <- "Cronbach's &alpha;"
+    header <- "&alpha;"
+  } else if (description == "omega") {
+    description <- if (from_table) omega_total_definition() else "McDonald's &omega;"
+    header <- if (from_table) "*&omega;*~total~" else "*&omega;*"
+  }
+  list(values = values, description = description, header = header)
+}

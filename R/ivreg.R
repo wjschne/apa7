@@ -82,7 +82,7 @@ apa_parameters.ivreg <- function(
 
   d_b <- parameters::model_parameters(fit, ...) |>
     tibble::as_tibble() |>
-    dplyr::mutate(Parameter = format_model_terms(fit, Parameter))
+    dplyr::mutate(Parameter = format_model_terms(fit, .data$Parameter))
 
   format_apa_parameters(
     d_b,
