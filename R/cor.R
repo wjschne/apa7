@@ -28,7 +28,8 @@
 #' @param keep_empty_star_columns if `TRUE` (default), every correlation
 #'   column keeps its star column, even when no correlation in it is
 #'   significant, so that the columns have the same width. If `FALSE`, empty
-#'   star columns are removed.
+#'   star columns are removed (but not those that hold the closing parenthesis
+#'   of a `reliability`).
 #' @param column_formats [column_formats()] object that formats the summary
 #'   columns (e.g., *M* and *SD*). If `NULL` (default), the column formats
 #'   set with [apa7_defaults()].
@@ -53,6 +54,17 @@
 #'   as written. They are added to the default labels set with
 #'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
 #'   replace them for the variables they name.
+#' @param reliability reliabilities to show in parentheses on the diagonal: a
+#'   numeric vector named by the variables (e.g., `c(anxiety = .87)`), or a
+#'   table made by [apa_reliability()] whose scales have the names of the
+#'   variables. Variables without a reliability (or with `NA`) have a dash, as
+#'   all do by default (`NULL`).
+#' @param reliability_coefficient what the values of `reliability` are, for
+#'   the note: `"alpha"` (Cronbach's \eqn{\alpha}{alpha}), `"omega"`
+#'   (McDonald's \eqn{\omega}{omega}), or your own words (e.g., `"test-retest
+#'   correlations"`). For an [apa_reliability()] table, it chooses which of
+#'   the two is shown. By default (`NULL`), `"alpha"` for such a table, and
+#'   "reliability coefficients" for a vector.
 #' @param ... other arguments passed to [correlation::correlation()] (e.g.,
 #'   `robust = TRUE`, `winsorize = .2`, or `multilevel = TRUE`). Not used for
 #'   [correlation::correlation()] output.
@@ -91,7 +103,7 @@
 #' `apa_cor()` returns an `apa7_tbl`, which is displayed as an APA-style
 #' table in documents (see [apa7_tbl]). [apa_note()] writes its note: what
 #' kind of correlations are shown (unless they are ordinary Pearson
-#' correlations), how the *p*-values were adjusted for multiple comparisons,
+#' correlations), what the reliabilities on the diagonal are, how the *p*-values were adjusted for multiple comparisons,
 #' and what the stars or bold values mean. With apaquarto, use the
 #' `apa-note` chunk option (e.g., `#| apa-note: !expr apa7::apa_note(tbl)`).
 #' Otherwise, use `apa_flextable(tbl, note = TRUE)`. Correlations computed by
@@ -114,6 +126,9 @@
 #'
 #' Holm, S. (1979). A simple sequentially rejective multiple test
 #' procedure. *Scandinavian Journal of Statistics, 6*(2), 65--70.
+#'
+#' McDonald, R. P. (1999). *Test theory: A unified treatment*. Lawrence
+#' Erlbaum. \doi{10.4324/9781410601087}
 #' @return `apa7_tbl` (tibble)
 #' @export
 #'
@@ -127,6 +142,21 @@
 #'
 #' # Significant correlations in bold instead of starred
 #' apa_cor(mtcars[, c("mpg", "am", "gear", "carb")], bold_significant = TRUE)
+#'
+#' # Reliabilities on the diagonal
+#' items <- psych::bfi[c("A2", "A3", "A5", "C1", "C2", "C3")]
+#' scales <- list(agreeableness = c("A2", "A3", "A5"), conscientiousness = c("C1", "C2", "C3"))
+#' scores <- data.frame(lapply(scales, \(x) rowMeans(items[x])))
+#' tbl <- apa_cor(scores, reliability = apa_reliability(items, scales))
+#' tbl
+#' apa_note(tbl)
+#'
+#' # The same, with reliabilities that are already known
+#' apa_cor(
+#'   scores,
+#'   reliability = c(agreeableness = .72, conscientiousness = .63),
+#'   reliability_coefficient = "alpha"
+#' )
 #'
 #' # Partial Spearman correlations, with variable names that have spaces
 #' d <- mtcars[, c("mpg", "wt", "hp")]
@@ -151,6 +181,8 @@ apa_cor <- function(
   partial = FALSE,
   format_variable_names = TRUE,
   labels = NULL,
+  reliability = NULL,
+  reliability_coefficient = NULL,
   ...,
   output,
   note,
@@ -217,6 +249,7 @@ apa_cor <- function(
     format = format_variable_names,
     formatter = column_formats$Variable@formatter
   )
+  reliability <- cor_reliability(reliability, reliability_coefficient, v_names, v_display)
 
   R <- apply(
     X = ct$r,
@@ -234,7 +267,19 @@ apa_cor <- function(
   }
 
   R[upper.tri(R)] <- NA
-  diag(R) <- "\u2014"
+  # The closing parenthesis goes in the star column (if there is one), so that
+  # reliabilities line up with the correlations below them
+  starred <- star_significant && !bold_significant
+  has_reliability <- !is.na(reliability$values)
+  diag(R) <- ifelse(
+    has_reliability,
+    paste0(
+      "(",
+      signs::signs(reliability$values, accuracy = .1^digits, trim_leading_zeros = TRUE),
+      if (!starred) ")"
+    ),
+    "\u2014"
+  )
   if (!star_significant || bold_significant) {
     # Without star columns, the values are padded to line up on the decimal
     R <- pad_correlations(R)
@@ -271,6 +316,7 @@ apa_cor <- function(
     rownames(Rstar) <- star_names
 
     Rstar[upper.tri(Rstar, diag = TRUE)] <- ""
+    diag(Rstar)[has_reliability] <- ")"
     Rstar <- tibble::as_tibble(Rstar)
 
     k_p <- Rstar |>
@@ -376,7 +422,7 @@ apa_cor <- function(
     R <- cbind(R, Rstar) |>
       dplyr::select(dplyr::all_of(v_names_star))
 
-    if (!keep_empty_star_columns && nchar(remove_star_columns) > 0) {
+    if (!keep_empty_star_columns) {
       R <- R |>
         dplyr::select(-dplyr::all_of(remove_star_columns))
     }
@@ -401,7 +447,7 @@ apa_cor <- function(
   )
   attr(d_R, "apa_note") <- note_record(
     "cor",
-    sentences = parts$sentences,
+    sentences = c(parts$sentences, reliability$sentence),
     show_significance = significance_note &&
       (bold_significant || star_significant) &&
       any(k_p > 0),
@@ -424,6 +470,92 @@ apa_cor <- function(
     )
   }
   d_R
+}
+
+#' Reliabilities on the diagonal of apa_cor()
+#' @param reliability,coefficient the arguments of apa_cor()
+#' @param v_names,v_display names of the variables, and as they are shown
+#' @returns list with `values` (one for each variable, `NA` if it has none)
+#'   and the `sentence` of the note (`NULL` if no variable has one)
+#' @keywords internal
+#' @noRd
+cor_reliability <- function(reliability, coefficient, v_names, v_display, call = rlang::caller_env()) {
+  none <- list(values = rep(NA_real_, length(v_names)), sentence = NULL)
+  if (!is.null(coefficient) && !(rlang::is_string(coefficient) && nzchar(coefficient))) {
+    cli::cli_abort(
+      "{.arg reliability_coefficient} must be {.val alpha}, {.val omega}, or a string that says what the reliabilities are.",
+      call = call
+    )
+  }
+  if (is.null(reliability)) {
+    return(none)
+  }
+  scales <- attr(reliability, "apa7_reliability", exact = TRUE)
+  from_table <- !is.null(scales)
+  if (from_table) {
+    coefficient <- coefficient %||% "alpha"
+    if (!(coefficient %in% names(scales))) {
+      cli::cli_abort(
+        c(
+          "The {.fn apa_reliability} table has no {.val {coefficient}}.",
+          i = "{.arg reliability_coefficient} can be {.val {names(scales)}}."
+        ),
+        call = call
+      )
+    }
+    reliability <- scales[[coefficient]]
+  }
+  scale_names <- names(reliability)
+  # (A vector of only NA is logical)
+  if (!(is.numeric(reliability) || all(is.na(reliability))) || is.null(scale_names) || !all(nzchar(scale_names))) {
+    cli::cli_abort(
+      "{.arg reliability} must be a numeric vector named by the variables (e.g., {.code c(anxiety = .87)}), or a table made by {.fn apa_reliability}.",
+      call = call
+    )
+  }
+  if (anyDuplicated(scale_names)) {
+    cli::cli_abort(
+      "{.arg reliability} has more than one value for {.val {unique(scale_names[duplicated(scale_names)])}}.",
+      call = call
+    )
+  }
+  too_large <- scale_names[reliability > 1 & !is.na(reliability)]
+  if (length(too_large) > 0) {
+    cli::cli_abort("Reliabilities cannot be above 1: {.val {too_large}}.", call = call)
+  }
+  position <- match(scale_names, v_names)
+  # Names can also be those shown in the table
+  position[is.na(position)] <- match(scale_names[is.na(position)], v_display)
+  unknown <- scale_names[is.na(position)]
+  if (length(unknown) > 0) {
+    problem <- "{.arg reliability} has {cli::qty(unknown)}{?a value/values} for {.val {unknown}}, which {?is/are} not in the correlation table."
+    hint <- c(i = "The variables are {.val {v_names}}.")
+    # A table can have scales that are not correlated here
+    if (from_table && length(unknown) < length(scale_names)) {
+      cli::cli_warn(c(problem, hint), call = call)
+    } else {
+      cli::cli_abort(c(problem, hint), call = call)
+    }
+  }
+  if (anyDuplicated(position[!is.na(position)])) {
+    twice <- v_names[unique(position[duplicated(position) & !is.na(position)])]
+    cli::cli_abort("{.arg reliability} has more than one value for {.val {twice}}.", call = call)
+  }
+  values <- none$values
+  values[position[!is.na(position)]] <- as.numeric(reliability[!is.na(position)])
+  if (all(is.na(values))) {
+    return(none)
+  }
+  description <- coefficient %||% "reliability coefficients"
+  if (description == "alpha") {
+    description <- "Cronbach's &alpha;"
+  } else if (description == "omega") {
+    description <- if (from_table) omega_total_definition() else "McDonald's &omega;"
+  }
+  list(
+    values = values,
+    sentence = paste0("Values in parentheses on the diagonal are ", description, ".")
+  )
 }
 
 #' One cell of a summary column of apa_cor(): a number, or, for functions

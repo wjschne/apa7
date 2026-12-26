@@ -118,6 +118,43 @@ apa_cor(d_personality, summary_functions = my_summaries) |>
 
 ```
 
+# Reliabilities on the Diagonal
+
+In some fields, it is customary to put the reliability of each scale in parentheses on the diagonal. Give `reliability` a vector named by the variables, and say what the values are with `reliability_coefficient`. Variables without a reliability keep the dash. These scale scores of the `bfi` data set from the psych package have three items each:
+
+```{r}
+#| label: tbl-reliability-diagonal
+#| tbl-cap: "Correlations With Reliabilities on the Diagonal"
+bfi_scales <- list(
+  Agreeableness = c("A2", "A3", "A5"),
+  Conscientiousness = c("C1", "C2", "C3"),
+  Neuroticism = c("N1", "N2", "N3")
+)
+
+d_bfi <- lapply(bfi_scales, \(items) rowMeans(psych::bfi[items])) |>
+  as.data.frame() |>
+  mutate(Age = psych::bfi$age)
+
+apa_cor(
+  d_bfi,
+  reliability = c(Agreeableness = .72, Conscientiousness = .63, Neuroticism = .82),
+  reliability_coefficient = "alpha"
+) |>
+  apa_flextable(note = TRUE)
+```
+
+A table made by `apa_reliability` whose scales have the names of the variables works too, so that there are no numbers to copy. With `reliability_coefficient = "omega"`, the diagonal has McDonald's &omega;~total~ instead of Cronbach's &alpha;:
+
+```{r}
+#| label: tbl-reliability-omega
+#| tbl-cap: "Correlations With Reliabilities From apa_reliability"
+apa_cor(
+  d_bfi,
+  reliability = apa_reliability(psych::bfi, scales = bfi_scales),
+  reliability_coefficient = "omega"
+) |>
+  apa_flextable(note = TRUE)
+```
 
 # Options
 
@@ -129,6 +166,7 @@ apa_cor(d_personality, summary_functions = my_summaries) |>
 * `star_significant` Whether to star significant correlations. Default: `TRUE`
 * `significance_note` Whether the note explains the stars (or bolding). The note does not explain them if no correlations are significant. Default:  `TRUE`
 * `keep_empty_star_columns` Whether correlation columns without significant correlations keep their star columns, so that all correlation columns have the same width. Default: `TRUE`
+* `reliability` and `reliability_coefficient` Reliabilities to show on the diagonal, and what they are. Default: `NULL` (dashes)
 
 `apa_flextable` decides how it looks:
 

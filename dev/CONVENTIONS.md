@@ -73,6 +73,7 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Statistics of one result to report, by column format name | `statistics` | `NULL` (the usual ones for the kind of table) |
 | Model fit statistics to show | `metrics` | per model class |
 | Columns of each variable's ratings, as a named list (like `scales` in `apa_reliability()`) | `ratings` | `NULL` (all columns) |
+| Reliabilities of the variables, named by the variables, and what they are (`"alpha"`, `"omega"`, or words for the note) | `reliability`, `reliability_coefficient` | `NULL` (none) |
 | Kind of intraclass correlation, and whether it is of one rater or the mean | `icc`, `unit` | `"agreement"`, `"single"` |
 | Coefficients of covariates, in models of a treatment's effect | `covariates` | `TRUE` |
 | Adjustment of *p*-values for multiple comparisons | `p_adjust` | `"none"`, except `"hochberg"` in `apa_pairwise()` (see below) |

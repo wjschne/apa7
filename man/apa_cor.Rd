@@ -19,6 +19,8 @@ apa_cor(
   partial = FALSE,
   format_variable_names = TRUE,
   labels = NULL,
+  reliability = NULL,
+  reliability_coefficient = NULL,
   ...,
   output,
   note,
@@ -57,7 +59,8 @@ same with their \code{starred} and \code{bolded} arguments.}
 \item{keep_empty_star_columns}{if \code{TRUE} (default), every correlation
 column keeps its star column, even when no correlation in it is
 significant, so that the columns have the same width. If \code{FALSE}, empty
-star columns are removed.}
+star columns are removed (but not those that hold the closing parenthesis
+of a \code{reliability}).}
 
 \item{summary_functions}{Any named list of functions that summarize data columns (e.g., \code{list(Mean = mean, SD = sd)}). Can also be a character vector of function names (e.g., \code{c("n", "M", "SD")}). Functions available in a character vector: IQR, Interquartile Range, Kurtosis, MAD, Median Absolute Deviation, M, Mean, Med, Median, n, N, Range, SD, Skewness, Var, Variance. A function that returns two numbers (e.g., \code{range}) gives an interval, such as "10.40–33.90"}
 
@@ -90,6 +93,18 @@ column names (e.g., \code{c(reading_comp = "Reading comprehension")}), used
 as written. They are added to the default labels set with
 \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
 replace them for the variables they name.}
+
+\item{reliability}{reliabilities to show in parentheses on the diagonal: a
+numeric vector named by the variables (e.g., \code{c(anxiety = .87)}), or a
+table made by \code{\link[=apa_reliability]{apa_reliability()}} whose scales have the names of the
+variables. Variables without a reliability (or with \code{NA}) have a dash, as
+all do by default (\code{NULL}).}
+
+\item{reliability_coefficient}{what the values of \code{reliability} are, for
+the note: \code{"alpha"} (Cronbach's \eqn{\alpha}{alpha}), \code{"omega"}
+(McDonald's \eqn{\omega}{omega}), or your own words (e.g., \code{"test-retest correlations"}). For an \code{\link[=apa_reliability]{apa_reliability()}} table, it chooses which of
+the two is shown. By default (\code{NULL}), \code{"alpha"} for such a table, and
+"reliability coefficients" for a vector.}
 
 \item{...}{other arguments passed to \code{\link[correlation:correlation]{correlation::correlation()}} (e.g.,
 \code{robust = TRUE}, \code{winsorize = .2}, or \code{multilevel = TRUE}). Not used for
@@ -144,7 +159,7 @@ not accept variable names with spaces. For those, use
 \code{apa_cor()} returns an \code{apa7_tbl}, which is displayed as an APA-style
 table in documents (see \link{apa7_tbl}). \code{\link[=apa_note]{apa_note()}} writes its note: what
 kind of correlations are shown (unless they are ordinary Pearson
-correlations), how the \emph{p}-values were adjusted for multiple comparisons,
+correlations), what the reliabilities on the diagonal are, how the \emph{p}-values were adjusted for multiple comparisons,
 and what the stars or bold values mean. With apaquarto, use the
 \code{apa-note} chunk option (e.g., \verb{#| apa-note: !expr apa7::apa_note(tbl)}).
 Otherwise, use \code{apa_flextable(tbl, note = TRUE)}. Correlations computed by
@@ -169,6 +184,21 @@ apa_flextable(tbl, note = TRUE)
 # Significant correlations in bold instead of starred
 apa_cor(mtcars[, c("mpg", "am", "gear", "carb")], bold_significant = TRUE)
 
+# Reliabilities on the diagonal
+items <- psych::bfi[c("A2", "A3", "A5", "C1", "C2", "C3")]
+scales <- list(agreeableness = c("A2", "A3", "A5"), conscientiousness = c("C1", "C2", "C3"))
+scores <- data.frame(lapply(scales, \(x) rowMeans(items[x])))
+tbl <- apa_cor(scores, reliability = apa_reliability(items, scales))
+tbl
+apa_note(tbl)
+
+# The same, with reliabilities that are already known
+apa_cor(
+  scores,
+  reliability = c(agreeableness = .72, conscientiousness = .63),
+  reliability_coefficient = "alpha"
+)
+
 # Partial Spearman correlations, with variable names that have spaces
 d <- mtcars[, c("mpg", "wt", "hp")]
 names(d) <- c("Miles per gallon", "Weight (1000 lbs)", "Gross horsepower")
@@ -186,4 +216,7 @@ Royal Statistical Society: Series B (Methodological), 57}(1), 289--300.
 
 Holm, S. (1979). A simple sequentially rejective multiple test
 procedure. \emph{Scandinavian Journal of Statistics, 6}(2), 65--70.
+
+McDonald, R. P. (1999). \emph{Test theory: A unified treatment}. Lawrence
+Erlbaum. \doi{10.4324/9781410601087}
 }

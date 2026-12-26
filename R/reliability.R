@@ -260,6 +260,11 @@ apa_reliability <- function(
     flag = !is.null(flag),
     min_item_total = flag
   )
+  # The numbers, for the diagonal of apa_cor()
+  attr(d, "apa7_reliability") <- c(
+    list(alpha = purrr::map_dbl(results, "alpha")),
+    if (omega) list(omega = purrr::map_dbl(results, "omega"))
+  )
   as_apa7_tbl(d)
 }
 
@@ -426,7 +431,7 @@ reliability_note_sentences <- function(record) {
     ),
     "&alpha;" = "Cronbach's &alpha;",
     "CI" = paste0(ci, " confidence interval ", cite("feldtStatisticalInferenceCoefficient1987")),
-    if (isTRUE(record$omega)) c("*&omega;*~total~" = paste0("McDonald's &omega;~total~ ", cite("mcdonaldTestTheoryUnified1999"), " from a one-factor model")),
+    if (isTRUE(record$omega)) c("*&omega;*~total~" = omega_total_definition()),
     if (record$level == "scales") c("*k*" = "number of items", "Mean *r*" = "mean inter-item correlation")
   )
   sentences <- c(sentences, abbreviation_sentence(defs))
@@ -441,4 +446,11 @@ reliability_note_sentences <- function(record) {
     )
   }
   sentences
+}
+
+#' What the omega of apa_reliability() is, for notes
+#' @keywords internal
+#' @noRd
+omega_total_definition <- function() {
+  paste0("McDonald's &omega;~total~ ", cite("mcdonaldTestTheoryUnified1999"), " from a one-factor model")
 }
