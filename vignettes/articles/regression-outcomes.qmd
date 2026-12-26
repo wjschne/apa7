@@ -1,0 +1,378 @@
+---
+title: "Logistic, Count, and Survival Regression Tables"
+format: html
+---
+
+```{r}
+#| label: web-font
+#| include: false
+# Open Sans, from Google Fonts, so that tables look the same in every browser
+gdtools::register_gfont("Open Sans", subset = c("latin", "latin-ext", "greek"))
+knitr::knit_meta_add(list(gdtools::gfontHtmlDependency("Open Sans", subset = c("latin", "latin-ext", "greek"))))
+```
+
+```{r}
+#| label: setup
+#| include: false
+library(dplyr)
+library(parameters)
+library(performance)
+library(apa7)
+library(survival)
+apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
+```
+
+```{r}
+#| label: setup2
+#| eval: false
+<<setup>>
+```
+
+
+This article has examples of regression tables for outcomes that are categories, counts, proportions, times to an event, or censored scores. [Linear Regression Tables](regression.html) explains how `apa_parameters` works, how to compare models and label variables, and how [table notes](regression.html#table-notes) are made. For additive, robust, quantile, Bayesian, and survey-weighted models, multiple imputation, instrumental variables, and fixed effects, see [Robust, Bayesian, and Other Regression Tables](regression-other.html).
+
+# Binary Logistic Regression
+
+`apa_parameters` also accepts `glm` objects. The table reports coefficients on the link scale (*B*), their standard errors, the exponentiated coefficient, and the test statistic. For logistic regression, the exponentiated coefficient is the odds ratio (*OR*), and the test statistic is *z*.
+
+The `Cowles` data set in the carData package [@cowlesSubjectMatterPsychology1987] has the neuroticism and extraversion scores of 1,421 introductory psychology students and whether they volunteered to take part in psychological research. Here, the odds of volunteering depend on extraversion, neuroticism, and sex:
+
+```{r}
+#| label: tbl-glm1
+#| tbl-cap: "Logistic Regression of Volunteering on Personality and Sex"
+d_volunteer <- carData::Cowles |>
+  transmute(
+    Volunteered = factor(volunteer, levels = c("no", "yes"), labels = c("No", "Yes")),
+    Extraversion = extraversion,
+    Neuroticism = neuroticism,
+    Sex = factor(sex, levels = c("female", "male"), labels = c("Female", "Male"))
+  )
+
+glm1 <- glm(
+  Volunteered ~ Extraversion + Neuroticism + Sex,
+  data = d_volunteer,
+  family = binomial
+)
+apa_parameters(glm1)
+```
+
+Exponentiated coefficients are added whenever the link function is logit or log. They are labeled *OR* for logit links, *IRR* (incidence rate ratio) for log links in count models, and *RR* (risk ratio) for log links in binomial models. Set `exponentiate = FALSE` to leave them out, or `exponentiate = TRUE` to add them for other links such as probit.
+
+```{r}
+#| label: tbl-glm-noexp
+#| tbl-cap: "Logistic Regression Coefficients on the Log-Odds Scale"
+apa_parameters(glm1, exponentiate = FALSE)
+```
+
+To choose and order the columns, use `predictor_parameters`. Columns that the model does not report (for example, *t* for a model tested with *z*) are dropped silently.
+
+```{r}
+#| label: tbl-glm-columns
+#| tbl-cap: "Logistic Regression With Selected Columns"
+apa_parameters(
+  glm1,
+  predictor_parameters = c("Parameter", "Exp_Coefficient", "z", "p")
+)
+```
+
+As with `lm`, `starred` and `bolded` mark significant coefficients.
+
+```{r}
+#| label: tbl-glm-starred
+#| tbl-cap: "Logistic Regression With Significance Stars and Bold *p*-Values"
+apa_parameters(glm1, starred = "Coefficient", bolded = "p")
+```
+
+## Comparing logistic regression models
+
+A list of `glm` models is displayed with a pseudo-*R*^2^ (Tjur's for logistic regression, as chosen by `performance::r2`) and a likelihood ratio test of the change, because the binomial family has a fixed dispersion parameter.
+
+```{r}
+#| label: tbl-glm-list
+#| tbl-cap: "Two Logistic Regression Models of Volunteering"
+glm0 <- glm(Volunteered ~ Extraversion, data = d_volunteer, family = binomial)
+apa_parameters(list(glm0, glm1))
+```
+
+The model comparison can also be displayed separately with `apa_performance_comparison`.
+
+```{r}
+#| label: tbl-glm-compare
+#| tbl-cap: "Comparison of Two Logistic Regression Models of Volunteering"
+apa_performance_comparison(list(glm0, glm1))
+```
+
+## Rare outcomes and separation
+
+When an outcome is rare, or a predictor separates the outcomes perfectly, `glm` can give huge coefficients with meaningless standard errors. The `sex2` data set in the logistf package has 239 college women, 130 of whom had a urinary tract infection. All 7 women who used a diaphragm had an infection, so the ordinary odds ratio for diaphragm use is infinite. Firth's penalized likelihood [@firthBiasReductionMaximum1993; @heinzeSolutionProblemSeparation2002], in `logistf::logistf`, gives finite estimates:
+
+```{r}
+#| label: tbl-logistf
+#| tbl-cap: "Firth Logistic Regression of Urinary Tract Infection on Age and Contraceptive Use"
+#| eval: !expr requireNamespace("logistf", quietly = TRUE)
+data("sex2", package = "logistf")
+uti_labels <- c(age = "Age 24 or older", oc = "Oral contraceptive", dia = "Diaphragm")
+firth1 <- logistf::logistf(case ~ age + oc, data = sex2)
+firth2 <- logistf::logistf(case ~ age + oc + dia, data = sex2)
+apa_parameters(firth2, labels = uti_labels) |>
+  apa_flextable(note = TRUE)
+```
+
+The confidence interval of the odds ratio is shown by default, because the odds ratio alone can mislead: here, the interval for diaphragm use runs from about 2 to over 2,000. The tests are penalized likelihood ratio tests, so *p* cannot be worked out from *B* and *SE*, as the note says. A list of models tests the added terms in the same way:
+
+```{r}
+#| label: tbl-logistf-list
+#| tbl-cap: "Two Firth Logistic Regressions of Urinary Tract Infection"
+#| eval: !expr requireNamespace("logistf", quietly = TRUE)
+apa_parameters(list(firth1, firth2), labels = uti_labels) |>
+  apa_flextable(note = TRUE)
+```
+
+# Multinomial Logistic Regression
+
+When the outcome has more than two unordered categories, multinomial logistic regression (`nnet::multinom`) compares each category with a reference category, which is the first level of the outcome. The `BEPS` data set in the carData package [@foxEffectDisplaysMultinomial2006] has the votes of 1,525 people in the British Election Panel Study of 1997–2001 (Conservative, Labour, or Liberal Democrat), their attitudes toward European integration (from 1 to 11, with higher scores for more Eurosceptic attitudes), and their knowledge of the parties' positions on European integration (from 0 to 3). Here, Conservative is the reference category:
+
+```{r}
+#| label: tbl-multinom
+#| tbl-cap: "Multinomial Logistic Regression of Vote on Euroscepticism and Political Knowledge"
+d_vote <- carData::BEPS |>
+  transmute(
+    Vote = vote,
+    Euroscepticism = Europe,
+    Knowledge = political.knowledge
+  )
+
+multinom1 <- nnet::multinom(
+  Vote ~ Euroscepticism + Knowledge,
+  data = d_vote,
+  trace = FALSE
+)
+
+apa_parameters(multinom1) |>
+  apa_flextable(note = TRUE)
+```
+
+Each comparison gets a heading row with its coefficients indented below it, and the exponentiated coefficients are odds ratios relative to the reference category. More Eurosceptic voters had lower odds of voting Labour or Liberal Democrat rather than Conservative, and so did voters who knew more about the parties' positions on Europe. To compare the categories with another reference, reorder the levels of the outcome (e.g., with `relevel`) before fitting the model. With `category_headings = FALSE`, each row is labeled with its category instead (e.g., "Labour: Constant").
+
+Lists of multinomial models are compared with McFadden's pseudo-*R*^2^ and likelihood ratio tests:
+
+```{r}
+#| label: tbl-multinom-list
+#| tbl-cap: "Comparison of Multinomial Models of Vote"
+multinom0 <- nnet::multinom(Vote ~ Euroscepticism, data = d_vote, trace = FALSE)
+apa_performance_comparison(list(multinom0, multinom1))
+```
+
+# Count Regression
+
+For Poisson and negative binomial regression, the exponentiated coefficients are incidence rate ratios (*IRR*). The `quine` data set in the MASS package [@ripleyModernApplied2002] has the number of days that 146 children in New South Wales, Australia, were absent from school in a year. Here, absences depend on the child's sex and on whether the child was classified as an average or a slow learner:
+
+```{r}
+#| label: tbl-poisson
+#| tbl-cap: "Poisson Regression of School Absences on Sex and Learner Status"
+d_absences <- MASS::quine |>
+  transmute(
+    Absences = Days,
+    Sex = factor(Sex, levels = c("F", "M"), labels = c("Female", "Male")),
+    Learner = factor(Lrn, levels = c("AL", "SL"), labels = c("Average", "Slow"))
+  )
+
+glm_pois <- glm(Absences ~ Sex + Learner, data = d_absences, family = poisson)
+apa_parameters(glm_pois)
+```
+
+Quasi-families and other families with an estimated dispersion parameter are tested with *t* instead of *z*, and the degrees of freedom are shown in the column header. Nested models are compared with *F* tests instead of likelihood ratio tests. The absences vary much more than a Poisson model expects, so the quasi-Poisson standard errors are about four times as large, and neither predictor is significant.
+
+```{r}
+#| label: tbl-quasipoisson
+#| tbl-cap: "Quasi-Poisson Regression of School Absences on Sex and Learner Status"
+glm_qpois <- glm(Absences ~ Sex + Learner, data = d_absences, family = quasipoisson)
+apa_parameters(glm_qpois)
+```
+
+## Zero-inflated and hurdle models
+
+Counts often have more zeros than a Poisson or negative binomial model expects. A zero-inflated model (`pscl::zeroinfl`) adds a logistic model of *excess* zeros, which come from cases that could only be zero (e.g., people who would not have an affair under any circumstances). A hurdle model (`pscl::hurdle`) instead has a logistic model of whether the count is zero or positive, and a zero-truncated count model of the positive counts. Either way, `apa_parameters` puts each part under its own heading. Only the count model's coefficients are exponentiated (*IRR*), because the zero model's coefficients are log odds. The `Affairs` data set in the AER package, from a magazine survey analyzed by @fairTheoryExtramaritalAffairs1978, has the number of extramarital affairs that 601 married people reported having in the past year. The counts were coded from response categories (0, 1, 2, and 3 times; 7 for 4 to 10 times; and 12 for monthly or more often), and 75% of them are zeros. Here, the number of affairs depends on how happy people rated their marriages (from 1, very unhappy, to 5, very happy) and how religious they were (from 1, anti-religious, to 5, very religious), and so does the probability of an excess zero:
+
+```{r}
+#| label: tbl-zeroinfl
+#| tbl-cap: "Zero-Inflated Negative Binomial Regression of Extramarital Affairs"
+data("Affairs", package = "AER")
+d_affairs <- Affairs |>
+  transmute(
+    Affairs = affairs,
+    Happiness = rating,
+    Religiousness = religiousness
+  )
+
+zinb <- pscl::zeroinfl(
+  Affairs ~ Happiness + Religiousness | Happiness + Religiousness,
+  data = d_affairs,
+  dist = "negbin"
+)
+
+apa_parameters(zinb) |>
+  apa_flextable(note = TRUE)
+```
+
+People who were happier in their marriages or more religious were more likely to be among those who would not have an affair at all, and happier people who did have affairs had fewer of them. The note names the count distribution, gives the negative binomial dispersion parameter (*&theta;*), and explains the zero model. For a hurdle model, the zero model's heading is "Zero hurdle model", and its coefficients are the log odds of a count greater than zero:
+
+```{r}
+#| label: hurdle
+pscl::hurdle(
+  Affairs ~ Happiness + Religiousness | Happiness + Religiousness,
+  data = d_affairs,
+  dist = "negbin"
+) |>
+  apa_parameters() |>
+  apa_note()
+```
+
+`apa_performance_comparison` compares nested zero-inflated or hurdle models with likelihood ratio tests.
+
+For nested counts, or counts with many zeros, negative binomial and zero-inflated mixed models fit with glmmTMB are described in the [multilevel article](multilevel.html#count-outcomes-with-glmmtmb).
+
+# Beta Regression
+
+Proportions and rates, such as the proportion of items answered correctly, are bounded by 0 and 1, and their variability usually depends on their mean (scores near a bound vary less). Beta regression (`betareg::betareg`) models such outcomes with two parts: a mean model, with a logit link by default, and a precision model (*&phi;*), where higher precision means less variability around the mean [@smithsonBetterLemonSqueezer2006; @cribari-netoBetaRegression2010]. The precision can be constant or have predictors of its own, written after a `|` in the formula. The `ReadingSkills` data set in the betareg package, analyzed by @smithsonBetterLemonSqueezer2006, has the reading accuracy of 44 children, 19 of them with dyslexia, and their nonverbal IQ (standardized, so 0 is the sample mean). Here, the mean accuracy depends on dyslexia, IQ, and their interaction, and the precision depends on dyslexia and IQ:
+
+```{r}
+#| label: tbl-beta
+#| tbl-cap: "Beta Regression of Reading Accuracy on Dyslexia and IQ"
+data("ReadingSkills", package = "betareg")
+d_reading <- ReadingSkills |>
+  transmute(
+    Accuracy = accuracy,
+    Dyslexia = factor(dyslexia, levels = c("no", "yes"), labels = c("No", "Yes")),
+    IQ = iq
+  )
+
+fit_beta <- betareg::betareg(
+  Accuracy ~ Dyslexia * IQ | Dyslexia + IQ,
+  data = d_reading
+)
+
+apa_parameters(fit_beta) |>
+  apa_flextable(note = TRUE)
+```
+
+The mean model's coefficients are log odds of the mean proportion, and the exponentiated coefficients are odds ratios (*OR*). Children with dyslexia read less accurately, and IQ was related to accuracy only among children without dyslexia: the odds ratio of IQ for children with dyslexia, the product of the odds ratios of IQ and of the interaction, is about 0.91, so IQ made almost no difference for them. The precision model's coefficients are on the log scale. Accuracy varied less among children with dyslexia and among children with higher IQs. A model without a precision part (`Accuracy ~ Dyslexia * IQ`) has a constant precision, shown as a single *&phi;* row without a test. Beta regressions fit with glmmTMB (`family = glmmTMB::beta_family()`), including mixed models, work as well; there, the precision model is called the dispersion model.
+
+`apa_performance` gives the pseudo-*R*^2^ of @ferrariBetaRegressionModelling2004 and *AIC*, and nested models are compared with likelihood ratio tests. Here, the precision model improves on a constant precision:
+
+```{r}
+#| label: tbl-beta-comparison
+#| tbl-cap: "Comparison of Beta Regressions of Reading Accuracy With Constant and Modeled Precision"
+fit_beta0 <- betareg::betareg(Accuracy ~ Dyslexia * IQ, data = d_reading)
+apa_performance_comparison(list(
+  `Constant precision` = fit_beta0,
+  `Modeled precision` = fit_beta
+))
+```
+
+The pseudo-*R*^2^ describes only the mean model, so it can go down, as it does here, when the precision model improves the fit.
+
+The outcome must be strictly between 0 and 1. In `ReadingSkills`, perfect scores were recorded as .99. A common alternative for outcomes with exact 0s or 1s is the transformation of @smithsonBetterLemonSqueezer2006, (*y*(*n* &minus; 1) + .5) / *n*, where *n* is the sample size.
+
+# Survival Analysis
+
+Survival analysis models how long it takes for an event to happen. Cox proportional hazards models (`survival::coxph`) relate predictors to the hazard of the event: the rate at which it happens among the cases that have not had it yet. Cases that never have the event during the study are *censored*: their times count only up to the end of follow-up. The `Rossi` data set in the carData package [@rossiMoneyWorkCrime1980] follows 432 men for a year after their release from Maryland state prisons and records the week of their first arrest, if any. Half of the men received financial aid after their release. Here, the time to arrest depends on financial aid, age at release, and the number of prior convictions:
+
+```{r}
+#| label: tbl-cox
+#| tbl-cap: "Cox Regression of Time to Rearrest"
+
+
+d_rearrest <- carData::Rossi |>
+  transmute(
+    Week = week,
+    Arrested = arrest,
+    `Financial Aid` = factor(fin, levels = c("no", "yes"), labels = c("No", "Yes")),
+    Age = age,
+    `Prior Convictions` = prio
+  )
+
+fit_cox <- coxph(
+  Surv(Week, Arrested) ~ `Financial Aid` + Age + `Prior Convictions`,
+  data = d_rearrest
+)
+
+apa_parameters(fit_cox) |>
+  apa_flextable(note = TRUE)
+```
+
+The coefficients are log hazard ratios, and the exponentiated coefficients are hazard ratios (*HR*). A hazard ratio below 1 means that the event happens more slowly: each year of age multiplied the hazard of arrest by about 0.94 (6% lower), and each prior conviction multiplied it by about 1.10 (10% higher). Men who received financial aid had a 29% lower hazard of arrest, a difference that is not quite significant. The note gives the number of cases and of events (arrests), which matters more than the number of cases for the precision of the estimates. Cox models have no constant.
+
+`apa_performance` gives Nagelkerke's pseudo-*R*^2^, the concordance index (*C*, the proportion of pairs of men in which the one with the higher predicted hazard was arrested sooner), and *AIC*:
+
+```{r}
+#| label: tbl-cox-performance
+#| tbl-cap: "Fit of the Cox Regression of Time to Rearrest"
+apa_performance(fit_cox)
+```
+
+Nested Cox models are compared with likelihood ratio tests:
+
+```{r}
+#| label: tbl-cox-comparison
+#| tbl-cap: "Comparison of Cox Regressions of Time to Rearrest"
+fit_cox0 <- coxph(Surv(Week, Arrested) ~ `Financial Aid`, data = d_rearrest)
+apa_performance_comparison(list(fit_cox0, fit_cox))
+```
+
+## Parametric survival models
+
+Cox models leave the shape of the hazard over time unspecified. Parametric survival models (`survival::survreg`) assume a distribution of survival times instead, such as the Weibull distribution (the default), the exponential, the log-normal, or the log-logistic, and model log survival time directly. They are accelerated failure time models: a predictor stretches or shrinks the time until the event. Here is the same model of rearrest with a Weibull distribution:
+
+```{r}
+#| label: tbl-survreg
+#| tbl-cap: "Weibull Accelerated Failure Time Model of Time to Rearrest"
+fit_weibull <- survreg(
+  Surv(Week, Arrested) ~ `Financial Aid` + Age + `Prior Convictions`,
+  data = d_rearrest
+)
+
+apa_parameters(fit_weibull) |>
+  apa_flextable(note = TRUE)
+```
+
+The coefficients are changes in log survival time, and the exponentiated coefficients are time ratios (*TR*). A time ratio above 1 means a longer time to the event, so the signs are the reverse of those of the Cox model: each year of age stretched the time to arrest by about 5%, and each prior conviction shrank it by about 7%. Log(scale) is the log of the Weibull scale parameter. Its test is a test of the exponential model, which has a scale of 1 (a constant hazard). `apa_performance` and `apa_performance_comparison` work as for Cox models.
+
+# Censored Outcomes (Tobit Models)
+
+An outcome is censored when values beyond a limit are recorded as the limit itself, as when a test is too hard for some students (a floor effect) or too easy for others (a ceiling effect). Ordinary regression underestimates effects on such outcomes, because the recorded values pile up at the limit. Tobit models [@tobinEstimationRelationshipsLimited1958], fit with `AER::tobit`, treat the recorded outcome as a censored version of a latent, uncensored outcome and estimate effects on the latent outcome. The `Affairs` data set in the AER package [@fairTheoryExtramaritalAffairs1978] has the number of extramarital affairs in the past year reported by 601 survey respondents, of whom 451 reported none. Here, the number of affairs, censored below at 0, depends on age, years married, religiousness, and self-rated happiness of the marriage (from 1, very unhappy, to 5, very happy):
+
+```{r}
+#| label: tbl-tobit
+#| tbl-cap: "Tobit Model of the Number of Extramarital Affairs"
+data("Affairs", package = "AER")
+d_affairs <- Affairs |>
+  rename(
+    Age = age,
+    `Years Married` = yearsmarried,
+    Religiousness = religiousness,
+    `Marriage Rating` = rating
+  )
+
+fit_tobit <- AER::tobit(
+  affairs ~ Age + `Years Married` + Religiousness + `Marriage Rating`,
+  data = d_affairs
+)
+
+apa_parameters(fit_tobit) |>
+  apa_flextable(note = TRUE)
+```
+
+The coefficients are effects on the latent outcome, not on the recorded number of affairs, and the note gives the number of censored observations. Set `left` and `right` in `AER::tobit` for other limits (e.g., `right = 40` for a 40-item test), and the note counts the observations censored at each. `apa_performance` shows Nagelkerke's *R*^2^, the residual *SD* of the latent outcome (*&sigma;*~*e*~), and *AIC*, and lists of Tobit models are compared with likelihood ratio tests. Tobit models fit with `censReg::censReg` or with `VGAM::vglm` and the `VGAM::tobit` family get the same tables, but compare models fit with `AER::tobit`:
+
+```{r}
+#| label: tbl-tobit-performance
+#| tbl-cap: "Fit of the Tobit Model of Extramarital Affairs"
+apa_performance(fit_tobit) |>
+  apa_flextable()
+```
+
+# References
+
+::: {#refs}
+:::

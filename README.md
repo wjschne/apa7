@@ -128,7 +128,11 @@ alt="A table of reliability coefficients for five personality scales." />
 - [Getting started](https://wjschne.github.io/apa7/articles/apa7.html):
   table notes, defaults, table widths, and formatting functions.
 - Articles on each kind of table:
-  [regression](https://wjschne.github.io/apa7/articles/regression.html),
+  [linear regression](https://wjschne.github.io/apa7/articles/regression.html),
+  [logistic, count, and survival
+  regression](https://wjschne.github.io/apa7/articles/regression-outcomes.html),
+  [robust, Bayesian, and other
+  regression](https://wjschne.github.io/apa7/articles/regression-other.html),
   [multilevel
   models](https://wjschne.github.io/apa7/articles/multilevel.html),
   [ANOVA](https://wjschne.github.io/apa7/articles/anova.html), [marginal

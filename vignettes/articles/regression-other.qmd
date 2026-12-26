@@ -1,0 +1,458 @@
+---
+title: "Robust, Bayesian, and Other Regression Tables"
+format: html
+---
+
+```{r}
+#| label: web-font
+#| include: false
+# Open Sans, from Google Fonts, so that tables look the same in every browser
+gdtools::register_gfont("Open Sans", subset = c("latin", "latin-ext", "greek"))
+knitr::knit_meta_add(list(gdtools::gfontHtmlDependency("Open Sans", subset = c("latin", "latin-ext", "greek"))))
+```
+
+```{r}
+#| label: setup
+#| include: false
+library(dplyr)
+library(parameters)
+library(performance)
+library(apa7)
+library(psych)
+apa7_defaults(font_family = "Open Sans", line_spacing = 1.5)
+```
+
+```{r}
+#| label: setup2
+#| eval: false
+<<setup>>
+```
+
+
+This article has examples of tables for regression models that relax the assumptions of ordinary regression, or that suit data from surveys, data with missing values, and studies of causal effects. [Linear Regression Tables](regression.html) explains how `apa_parameters` works, how to compare models and label variables, and how [table notes](regression.html#table-notes) are made. For logistic, multinomial, count, beta, survival, and tobit models, see [Logistic, Count, and Survival Regression Tables](regression-outcomes.html).
+
+# Generalized Additive Models
+
+Generalized additive models (GAMs), fit with `mgcv::gam`, let a predictor's effect be a smooth curve instead of a straight line. The `Wong` data set in the carData package [@wongMathematicalModelsCognitive2001] has the performance IQ of 200 patients tested after they woke from a coma caused by a traumatic brain injury, with the number of days in the coma and the number of days between waking and testing. Some patients were tested more than once, so only each patient's first test is kept. Here, performance IQ depends on smooth functions of the length of the coma and the time since waking:
+
+```{r}
+#| label: tbl-gam
+#| tbl-cap: "Generalized Additive Model of Performance IQ After a Coma"
+d_coma <- carData::Wong |>
+  arrange(id, days) |>
+  distinct(id, .keep_all = TRUE) |>
+  transmute(
+    IQ = piq,
+    Coma = duration,
+    Recovery = days
+  )
+
+fit_gam <- mgcv::gam(
+  IQ ~ s(Coma) + s(Recovery),
+  data = d_coma,
+  method = "REML"
+)
+
+apa_parameters(fit_gam) |>
+  apa_flextable(note = TRUE)
+```
+
+The parametric terms (here, only the constant) have coefficients and *t* tests, as in other regression models. Each smooth term has its effective degrees of freedom (*edf*: 1 for a straight line, more for a curvier shape) and an approximate *F* test of whether the smooth differs from zero. Here, the smooth of the time since waking is nearly a straight line (*edf* close to 1), and the smooth of the coma's length is curved: patients in longer comas had lower IQs, but the decline levels off after about two or three months of coma. For non-Gaussian families (e.g., `family = binomial`), the parametric terms are tested with *z*, the smooth terms with *&chi;*^2^, and exponentiated coefficients (e.g., *OR*) are added. Use `terms = "parametric"` or `terms = "smooth"` to show only one kind of term. Smooths of a factor-`by` variable (e.g., `s(Coma, by = Sex)`) get a row for each level.
+
+`apa_performance` gives the adjusted *R*^2^ and the percentage of the deviance explained:
+
+```{r}
+#| label: tbl-gam-performance
+#| tbl-cap: "Fit of the Generalized Additive Model"
+apa_performance(fit_gam)
+```
+
+The smooth terms are shrunk toward simpler shapes, so nested GAMs cannot be compared with the usual *F* or likelihood ratio tests. Lists of GAMs are compared by *R*^2^ and *AIC* instead.
+
+# Robust Regression
+
+A few unusual cases can pull an ordinary regression line toward them. Robust regression gives each case a weight from 0 to 1 that shrinks as its residual grows, so that cases far from the rest have little influence. The `Davis` data set in the carData package, from a study of body image [@davisBodyImageWeight1990], has the measured and self-reported weights (in kilograms) of 183 men and women who exercise regularly. One woman's measured weight is a data entry error: her weight and height were swapped, so her measured weight is 166 kg, though she reported 56 kg. Here, reported weight depends on measured weight and sex, fit by ordinary least squares (OLS) and by MM-estimation with `robustbase::lmrob`:
+
+```{r}
+#| label: tbl-robust
+#| tbl-cap: "Ordinary and Robust Regressions of Reported Weight on Measured Weight and Sex"
+d_weight <- carData::Davis |>
+  transmute(
+    `Reported Weight` = repwt,
+    `Measured Weight` = weight,
+    Sex = factor(sex, levels = c("F", "M"), labels = c("Female", "Male"))
+  ) |>
+  tidyr::drop_na()
+
+fit_ols <- lm(`Reported Weight` ~ `Measured Weight` * Sex, data = d_weight)
+fit_robust <- robustbase::lmrob(`Reported Weight` ~ `Measured Weight` * Sex, data = d_weight)
+
+# The R2 of OLS and robust fits are different statistics, so they are left out
+apa_parameters(list(OLS = fit_ols, Robust = fit_robust), performance_parameters = NA) |>
+  apa_flextable(row_title_column = Model, note = TRUE)
+```
+
+The one error ruins the OLS fit: women's reported weights seem to rise by only 0.26 kg per kilogram of measured weight, and men's seem to rise much faster, a large and significant interaction. The robust fit gives the case almost no weight and shows what the rest of the data say: reported weight rose by about 0.95 kg per kilogram for both sexes, with no interaction. The note names the estimator and says how many cases had almost no influence. Standardized coefficients are not shown for robust fits, because standardizing with the ordinary standard deviations does not match them.
+
+`MASS::rlm` fits robust regressions as well, by M-estimation with Huber weights by default (or `method = "MM"`). `apa_performance` gives the robust *R*^2^ and residual scale of `lmrob` models (and the robust scale of `rlm` models), and nested `lmrob` models are compared with robust Wald tests. Robust regression does not fix the data: here, the better course is to correct the error, which gives nearly the same estimates as the robust fit. Robust regression protects against errors and unusual cases that cannot be found or fixed.
+
+# Quantile Regression
+
+Ordinary regression models the mean of the outcome. Quantile regression (`quantreg::rq`) models a quantile instead, such as the median, which is less affected by outliers, or the lower and upper quartiles, which show whether predictors matter more for low or high scorers. Here, self-reported ACT scores in the `sat.act` data set [@revellePsychProceduresPsychological2026] depend on education (from 0, less than 12 years, to 5, a graduate degree) and gender, at the 25th, 50th, and 75th percentiles (`tau = c(.25, .5, .75)`):
+
+```{r}
+#| label: tbl-quantile
+#| apa7-width: landscape
+#| tbl-cap: "Quantile Regressions of ACT Scores on Education and Gender"
+d_act <- sat.act |>
+  transmute(
+    ACT,
+    Education = education,
+    Gender = factor(gender, levels = 1:2, labels = c("Male", "Female"))
+  )
+
+fit_quantiles <- quantreg::rq(
+  ACT ~ Education + Gender,
+  tau = c(.25, .5, .75),
+  data = d_act
+) |>
+  # ACT scores are whole numbers, so quantreg warns that the solution "may
+  # be nonunique": other coefficients can fit equally well
+  suppressWarnings()
+
+apa_parameters(fit_quantiles) |>
+  apa_flextable(note = TRUE)
+```
+
+Each quantile's estimates are under their own column spanner. A coefficient is the change in that quantile of ACT per unit of the predictor: education was related to the lower quartile and the median of ACT, but not to the upper quartile, and women's scores were lower than men's at the median and the upper quartile (and, not significantly, at the lower quartile). With `quantiles = "rows"`, the quantiles are stacked under heading rows instead. A model with a single quantile (e.g., `tau = .5`) has a single set of columns.
+
+Standard errors are Hendricks–Koenker sandwich estimates (`se = "nid"`), which allow the variability of the errors to differ across cases. Use `se = "iid"` for estimates that assume the same variability for every case, `se = "ker"` for Powell kernel estimates, or `se = "boot"` for bootstrap estimates. The note names the kind of standard errors.
+
+`apa_performance` gives the Koenker–Machado *R*^1^ of each quantile, the quantile regression counterpart of *R*^2^ (usually smaller), and *AIC*:
+
+```{r}
+#| label: tbl-quantile-performance
+#| tbl-cap: "Fit of the Quantile Regressions of ACT Scores"
+apa_performance(fit_quantiles)
+```
+
+Lists of models of the same quantile are compared by *R*^1^, *AIC*, and Wald *F* tests of the added coefficients (from `quantreg::anova.rq()`, with the same kind of standard errors as the table). The first model is tested against a model with only a constant:
+
+```{r}
+#| label: tbl-quantile-list
+#| tbl-cap: "Median Regressions of ACT Scores"
+list(
+  `Model 1` = quantreg::rq(ACT ~ Education, tau = .5, data = d_act),
+  `Model 2` = quantreg::rq(ACT ~ Education + Gender, tau = .5, data = d_act)
+) |>
+  suppressWarnings() |>
+  apa_parameters() |> 
+  apa_flextable(note = TRUE)
+```
+
+Lists of models with several quantiles give an error: fit each quantile separately and compare the models of each quantile.
+
+# Bayesian Regression
+
+`apa_parameters` makes tables of Bayesian regression models fit with rstanarm or brms. Each coefficient's posterior median is shown with its 95% equal-tailed credible interval (CrI) and its probability of direction (*pd*), the proportion of the posterior that has the sign of the median:
+
+```{r}
+#| label: tbl-bayes
+#| tbl-cap: "Bayesian Regression of ACT Scores"
+#| message: false
+#| warning: false
+d_sat <- tidyr::drop_na(sat.act)
+fit_bayes <- rstanarm::stan_glm(
+  ACT ~ age + SATV + SATQ,
+  data = d_sat,
+  chains = 2,
+  iter = 2000,
+  refresh = 0,
+  seed = 1
+)
+apa_parameters(fit_bayes) |>
+  apa_flextable(note = TRUE)
+```
+
+The note names the model and the sampling, gives each coefficient's prior (for brms models too, where coefficients have flat priors by default), and says whether the chains converged (all *R̂* ≤ 1.01 and tail effective sample sizes ≥ 400); if they did not, `apa_parameters` warns. Add `"ROPE_Percentage"`, `"Rhat"`, or `"ESS_tail"` to `predictor_parameters` to show them. `apa_performance` gives the Bayesian *R*^2^, the expected log pointwise predictive density (ELPD), and the leave-one-out information criterion (LOOIC). With a logit or log link (e.g., Bayesian logistic regression), the exponentiated medians are shown too (e.g., *OR*).
+
+For Bayesian mixed models, the random effects are shown below the fixed effects as for lme4 models, each standard deviation and correlation with its posterior median and credible interval:
+
+```{r}
+#| label: tbl-bayes-mixed
+#| tbl-cap: "Bayesian Mixed Model of Reaction Times Over Days of Sleep Deprivation"
+#| message: false
+#| warning: false
+fit_bayes_slopes <- rstanarm::stan_glmer(
+  Reaction ~ Days + (Days | Subject),
+  data = lme4::sleepstudy,
+  chains = 2,
+  iter = 2000,
+  refresh = 0,
+  seed = 1
+)
+apa_parameters(fit_bayes_slopes) |>
+  apa_flextable(note = TRUE)
+```
+
+`apa_performance_comparison` compares Bayesian models without tests. Each model's difference in ELPD from the best model (&Delta;ELPD, 0 for the best model) is shown with its standard error, from `loo::loo_compare`. A difference several times its standard error favors the best model:
+
+```{r}
+#| label: tbl-bayes-comparison
+#| tbl-cap: "Comparison of Bayesian Mixed Models of Reaction Times"
+#| message: false
+#| warning: false
+fit_bayes_intercepts <- rstanarm::stan_glmer(
+  Reaction ~ Days + (1 | Subject),
+  data = lme4::sleepstudy,
+  chains = 2,
+  iter = 2000,
+  refresh = 0,
+  seed = 1
+)
+apa_performance_comparison(
+  list(
+    `Random intercepts` = fit_bayes_intercepts,
+    `Random intercepts and slopes` = fit_bayes_slopes
+  )
+) |>
+  apa_flextable()
+```
+
+# Survey-Weighted Regression
+
+Data from complex surveys (e.g., national studies of students and schools such as ECLS, NAEP, and HSLS) come with strata, clusters, and sampling weights. Ordinary regression ignores the design and usually understates the standard errors. The survey package fits survey-weighted models (`survey::svyglm`) whose standard errors come from the design [@lumleyAnalysisComplexSurvey2004]. The `apistrat` data in the survey package are a stratified sample of 200 California schools, sampled separately from elementary, middle, and high schools. Does a school's Academic Performance Index (API) depend on the percentages of English language learners and of students eligible for subsidized meals?
+
+```{r}
+#| label: tbl-survey
+#| tbl-cap: "Survey-Weighted Regression of School Academic Performance"
+data(api, package = "survey")
+design_schools <- survey::svydesign(
+  id = ~1,
+  strata = ~stype,
+  weights = ~pw,
+  fpc = ~fpc,
+  data = apistrat
+)
+fit_survey <- survey::svyglm(api00 ~ ell + meals, design = design_schools)
+apa_parameters(
+  fit_survey,
+  labels = c(ell = "English learners (%)", meals = "Free or reduced-price meals (%)")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+The *t* tests use the design's degrees of freedom. The note describes the design (strata, primary sampling units, weights, and the finite population correction) and gives the sum of the weights, which here estimates the number of schools in the population. For designs with replicate weights (`survey::svrepdesign`), the note names the kind and number of replicates. With a logit or log link (e.g., `family = quasibinomial()`), the exponentiated coefficients are shown too.
+
+Survey-weighted models have no likelihood, so `apa_performance` gives the weighted *R*^2^ (Nagelkerke's pseudo-*R*^2^ for binomial and Poisson models) and the design-based *AIC*, and lists of models are compared with design-based Wald *F* tests of the terms each model adds:
+
+```{r}
+#| label: tbl-survey-list
+#| tbl-cap: "Hierarchical Survey-Weighted Regression of School Academic Performance"
+fit_survey_ell <- survey::svyglm(api00 ~ ell, design = design_schools)
+apa_parameters(
+  list(`Model 1` = fit_survey_ell, `Model 2` = fit_survey),
+  labels = c(ell = "English learners (%)", meals = "Free or reduced-price meals (%)")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+A coefficient table shows a separate row for each level of a factor. To test whether a factor matters as a whole (e.g., school type, with elementary, middle, and high schools), `apa_anova` gives a design-based Wald *F* test of each term, on the design's degrees of freedom:
+
+```{r}
+#| label: tbl-survey-anova
+#| tbl-cap: "Design-Based Tests of the Predictors of School Academic Performance"
+fit_survey_type <- survey::svyglm(api00 ~ ell + meals + stype, design = design_schools)
+apa_anova(
+  fit_survey_type,
+  labels = c(
+    ell = "English learners (%)",
+    meals = "Free or reduced-price meals (%)",
+    stype = "School type"
+  )
+) |>
+  apa_flextable(note = TRUE)
+```
+
+Ordinal outcomes, such as rating-scale items or categories of a percentage, are fit with `survey::svyolr`. The coefficients are shown with cumulative odds ratios and the thresholds, as for ordinal models without weights. Here, schools are grouped by the percentage of students eligible for subsidized meals:
+
+```{r}
+#| label: tbl-survey-ordinal
+#| tbl-cap: "Survey-Weighted Ordinal Regression of the Percentage of Students Eligible for Subsidized Meals"
+design_schools <- update(
+  design_schools,
+  meals_group = cut(meals, c(0, 25, 50, 75, 100), include.lowest = TRUE)
+)
+fit_survey_ordinal <- survey::svyolr(meals_group ~ avg.ed + ell, design = design_schools)
+apa_parameters(
+  fit_survey_ordinal,
+  labels = c(avg.ed = "Parents' average education", ell = "English learners (%)")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+Survey-weighted Cox models (`survey::svycoxph`) of the time to an event are shown as Cox models are, with hazard ratios, design-based standard errors, and a note that describes the design and gives the number of events. Lists of them are compared by the concordance (*C*) and design-based Wald *F* tests of the added terms.
+
+# Missing Data and Multiple Imputation
+
+When data are missing, deleting incomplete cases wastes information and can bias the estimates. Multiple imputation fills in each missing value several times, analyzes each completed data set, and pools the results with Rubin's rules [@rubinMultipleImputationNonresponse1987]. The `nhanes2` data in the mice package [@vanbuurenMiceMultivariateImputation2011] have 25 adults' age group, body mass index, hypertension, and cholesterol, with 27 values missing. Here, each missing value is imputed 20 times, cholesterol is regressed on age group and body mass index in each completed data set (`with(imp, lm(...))`), and `apa_parameters` pools the coefficients:
+
+```{r}
+#| label: tbl-mice
+#| tbl-cap: "Regression of Cholesterol on Age and Body Mass Index, Pooled Across 20 Imputed Data Sets"
+imp_nhanes <- mice::mice(mice::nhanes2, m = 20, seed = 1, printFlag = FALSE)
+labels_nhanes <- c(age = "Age", bmi = "Body mass index", chl = "Cholesterol")
+fit_mice <- with(imp_nhanes, lm(chl ~ age + bmi))
+apa_parameters(fit_mice, labels = labels_nhanes) |>
+  apa_flextable(note = TRUE)
+```
+
+Each coefficient has its own degrees of freedom, which depend on how much the imputed data sets disagree about it and are adjusted for small samples [@barnardSmallsampleDegreesFreedom1999], so they have their own column. To show how much of each coefficient's uncertainty is due to the missing data, add `"FMI"` (the fraction of missing information) to `predictor_parameters`. Logistic regressions (`with(imp, glm(..., family = binomial))`) show odds ratios, as without imputation. A pooled object from `mice::pool()` gives the same table, except that it does not store the link function, so odds ratios are shown only with `exponentiate = TRUE`.
+
+`apa_performance` gives *R*^2^ and adjusted *R*^2^ pooled across the imputed data sets [@harelEstimationR2Adjusted2009]. Lists of models are compared with pooled Wald *F* tests of the terms each model adds [@liLargesampleSignificanceLevels1991]. The test of one coefficient is the square of its *t* test, with the same degrees of freedom, and tests of several are those of `mice::D1()`:
+
+```{r}
+#| label: tbl-mice-list
+#| tbl-cap: "Hierarchical Regression of Cholesterol, Pooled Across 20 Imputed Data Sets"
+fit_mice_age <- with(imp_nhanes, lm(chl ~ age))
+apa_parameters(
+  list(`Model 1` = fit_mice_age, `Model 2` = fit_mice),
+  labels = labels_nhanes
+) |>
+  apa_flextable(note = TRUE)
+```
+
+With so few cases and so many missing values, the pooled tests have few degrees of freedom. mice pools no fit statistics for logistic regressions, so lists of them show only the tests.
+
+# Instrumental Variables and Fixed Effects
+
+When a predictor is correlated with unmeasured causes of the outcome, ordinary regression gives biased estimates of its effect. Two common remedies in education research are instrumental variables and fixed effects.
+
+## Instrumental Variables
+
+An instrument changes the predictor but affects the outcome only through it. @cardUsingGeographicVariation1995 used growing up near a four-year college as an instrument for years of education, to estimate the return to schooling for young men in the 1976 wave of the National Longitudinal Survey of Young Men. The `SchoolingReturns` data in the ivreg package are his data. Two-stage least squares regression (`ivreg::ivreg`) puts the predictors before the `|` and the instruments after it (the exogenous predictors are their own instruments):
+
+```{r}
+#| label: tbl-iv
+#| tbl-cap: "Two-Stage Least Squares Regression of Log Wages on Education"
+data("SchoolingReturns", package = "ivreg")
+labels_iv <- c(
+  education = "Education (years)",
+  experience = "Experience (years)",
+  smsa = "Metropolitan area",
+  south = "South",
+  nearcollege = "College proximity"
+)
+fit_iv <- ivreg::ivreg(
+  log(wage) ~ education + experience + smsa + south |
+    nearcollege + experience + smsa + south,
+  data = SchoolingReturns
+)
+apa_parameters(fit_iv, labels = labels_iv) |>
+  apa_flextable(note = TRUE)
+```
+
+The note names the instrumented predictor and its instrument. Robust standard errors can be requested with `vcov` (e.g., `vcov = "HC1"`). *R*^2^ does not measure the fit of an instrumental-variable model, so `apa_performance` gives the tests of the instruments instead: the first-stage *F* test of the instrument (a small *F* means a weak instrument, whose estimates are unreliable), the Wu–Hausman test of whether education is endogenous (if it is not, ordinary regression would do), and, when there are more instruments than instrumented predictors, Sargan's test of the overidentifying restrictions.
+
+```{r}
+#| label: tbl-iv-tests
+#| tbl-cap: "Tests of the Instrument"
+apa_performance(fit_iv, labels = labels_iv) |>
+  apa_flextable(note = TRUE)
+```
+
+Many papers also show the first stage, the regression of the instrumented predictor on the instrument and the other predictors, from which readers can judge the strength of the instrument:
+
+```{r}
+#| label: tbl-iv-first
+#| tbl-cap: "First-Stage Regression of Education"
+apa_parameters(fit_iv, stage = "first", labels = labels_iv) |>
+  apa_flextable(note = TRUE)
+```
+
+Lists of instrumental-variable models are compared with Wald *F* tests of the coefficients each model adds, rather than with changes in *R*^2^.
+
+## Fixed Effects
+
+```{r}
+#| label: fixest-notes
+#| include: false
+# fixest's messages about removed observations
+fixest::setFixest_notes(FALSE)
+```
+
+Fixed effects remove everything that differs between groups (e.g., schools) and stays the same within them. In the Tennessee class-size experiment (Project STAR), students and teachers were randomly assigned to small classes, regular classes, or regular classes with a teacher's aide within each school. The `STAR` data in the AER package have the kindergarten reading scores. With school fixed effects (`fixest::feols`, with the fixed effects after the `|`), class types are compared within schools, as they were assigned. Students in the same school are not independent, so the standard errors are clustered by school:
+
+```{r}
+#| label: tbl-fixest
+#| tbl-cap: "Fixed-Effects Regression of Kindergarten Reading Scores on Class Type"
+data("STAR", package = "AER")
+labels_star <- c(
+  stark = "Class type",
+  experiencek = "Teacher experience (years)",
+  schoolidk = "school"
+)
+fit_fe <- fixest::feols(
+  readk ~ stark + experiencek | schoolidk,
+  data = STAR,
+  cluster = ~schoolidk
+)
+apa_parameters(fit_fe, labels = labels_star) |>
+  apa_flextable(note = TRUE)
+```
+
+The fixed effects have no rows. The note names them with their numbers of levels and says how the standard errors were computed. `apa_performance` gives *R*^2^ and the within *R*^2^, the variance within schools explained by the predictors. Lists of models with the same fixed effects are compared with Wald *F* tests from `fixest::wald()`, and the first model is tested against a model with only the fixed effects:
+
+```{r}
+#| label: tbl-fixest-list
+#| tbl-cap: "Hierarchical Fixed-Effects Regression of Kindergarten Reading Scores"
+star_complete <- STAR[!is.na(STAR$experiencek), ]
+fit_fe_class <- fixest::feols(
+  readk ~ stark | schoolidk,
+  data = star_complete,
+  cluster = ~schoolidk
+)
+fit_fe_teacher <- fixest::feols(
+  readk ~ stark + experiencek | schoolidk,
+  data = star_complete,
+  cluster = ~schoolidk
+)
+apa_parameters(
+  list(`Model 1` = fit_fe_class, `Model 2` = fit_fe_teacher),
+  labels = labels_star
+) |>
+  apa_flextable(note = TRUE)
+```
+
+Several estimations from one fixest call, such as `fixest::feols(readk ~ csw(stark, experiencek) | schoolidk, data = STAR)` for the two models above, or several outcomes (`c(readk, mathk) ~ stark`) or samples (`split = ~gender`), can be given to `apa_parameters` directly: they are shown as a list of models named for what differs, and only models that differ in their predictors are compared with tests. Generalized linear models with fixed effects (`fixest::feglm` and `fixest::fepois`) get exponentiated coefficients (*OR* or *IRR*), and models with an instrument part (`y ~ x | fe | endogenous ~ instruments`) are described and tested like `ivreg` models.
+
+## Robust and clustered standard errors
+
+`estimatr::lm_robust` fits linear models with robust standard errors: heteroskedasticity-consistent (HC2) by default, and cluster-robust (CR2) when `clusters` is given. CR2 standard errors, with Bell–McCaffrey degrees of freedom for each coefficient, work well even with few clusters [@pustejovskySmallsampleMethodsClusterrobust2018], which is why they are common in analyses of cluster-randomized trials. Here the Project STAR models are fit without fixed effects, with standard errors clustered by school:
+
+```{r}
+#| label: tbl-lm-robust
+#| tbl-cap: "Regression of Kindergarten Reading Scores on Class Type With Cluster-Robust Standard Errors"
+fit_robust_class <- estimatr::lm_robust(
+  readk ~ stark,
+  data = star_complete,
+  clusters = schoolidk
+)
+fit_robust_teacher <- estimatr::lm_robust(
+  readk ~ stark + experiencek,
+  data = star_complete,
+  clusters = schoolidk
+)
+apa_parameters(
+  list(`Model 1` = fit_robust_class, `Model 2` = fit_robust_teacher),
+  labels = labels_star
+) |>
+  apa_flextable(note = TRUE)
+```
+
+Each coefficient has its own degrees of freedom, so they are shown in a *df* column, and the note says how the standard errors were computed and names the clusters. The change in *R*^2^ is tested with a robust Wald *F* test of the added coefficients, with the number of clusters minus 1 as its denominator degrees of freedom. The type of standard errors is set when fitting the model (e.g., `se_type = "HC3"`, or `se_type = "stata"` for the CR1 standard errors of Stata), and the note follows it. Absorbed fixed effects (`fixed_effects = ~schoolidk`) and weights are named in the note, too.
+
+# References
+
+::: {#refs}
+:::
