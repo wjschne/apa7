@@ -329,10 +329,12 @@ test_that("apa_text() reports rank and partial correlations", {
   expect_match(said(apa_cor(d, method = "spearman"), c("mpg", "hp")), paste0("^&rho; = ", minus))
   expect_match(said(apa_cor(d, partial = TRUE), c("mpg", "cyl")), paste0("^\\*r\\*\\(28\\) = ", minus, "\\.28, \\*p\\* = \\.13"))
   # An adjustment that is not of stats::p.adjust() cannot be computed again, so
-  # the df, which would ignore the control variables, are left out
+  # df that ignore the control variables (correlation 0.8.8) are left out. Later
+  # versions of correlation count the control variables, so their df are shown.
   x <- correlation::correlation(d, partial = TRUE, p_adjust = "none")
   attr(x, "p_adjust") <- "other"
-  expect_match(said(apa_cor(x), c("mpg", "cyl")), paste0("^\\*r\\* = ", minus, "\\.28"))
+  df <- if (all(x$df_error == x$n_Obs - 2)) "" else "\\(28\\)"
+  expect_match(said(apa_cor(x), c("mpg", "cyl")), paste0("^\\*r\\*", df, " = ", minus, "\\.28"))
 })
 
 test_that("apa_text() names the tables it supports", {

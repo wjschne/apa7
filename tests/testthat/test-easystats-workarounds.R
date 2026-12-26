@@ -132,7 +132,11 @@ test_that("insight still gets the likelihood of outcomes computed in the formula
       as.numeric(logLik(fit))
     ))
   }
-  expect_true(wrong(glm(cbind(k, 8 - k) ~ x, binomial, d)))
+  # cbind() is fixed in insight 1.8.0.7 (easystats/insight#1439), but not the
+  # other outcomes
+  if (!is_dev_version("insight")) {
+    expect_true(wrong(glm(cbind(k, 8 - k) ~ x, binomial, d)))
+  }
   d$status <- c(1, 2, 1, 1, 2, 2)
   expect_true(wrong(glm(status == 2 ~ x, binomial, d)))
   expect_true(wrong(glm(I(k + 1) ~ x, poisson, d)))
