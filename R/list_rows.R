@@ -743,6 +743,10 @@ svy_null_test <- function(fit) {
 #' @keywords internal
 #' @noRd
 ivreg_null_test <- function(fit, vcov, vcov_args) {
+  # (summary() has an error for a model with only a constant)
+  if (isTRUE(constant_only(fit))) {
+    return(NULL)
+  }
   if (!is.null(vcov)) {
     slopes <- setdiff(names(stats::coef(fit)), "(Intercept)")
     if (length(slopes) == 0) {

@@ -188,7 +188,8 @@ checked_model_classes <- list(
 #' @noRd
 check_model_class <- function(fit, generic, method, call = rlang::caller_env()) {
   checked <- checked_model_classes[[generic]][[method]] %||% method
-  cls <- class(fit)[1]
+  # (A Cox model without predictors is a "coxph.null" and a "coxph")
+  cls <- setdiff(class(fit), "coxph.null")[1]
   if (cls %in% checked) {
     return(invisible(TRUE))
   }

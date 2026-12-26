@@ -49,10 +49,11 @@ apa_parameters.coxph <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "coxph")
-  d_b <- parameters::model_parameters(fit, ...) |>
-    tibble::as_tibble()
+  d_b <- cox_coefficients(fit, ...)
   text <- list(kind = "coefficients", names = d_b$Parameter)
-  d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
+  if (length(stats::coef(fit)) > 0) {
+    d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
+  }
   cox_parameters_table(
     d_b,
     predictor_parameters = predictor_parameters,
@@ -69,6 +70,29 @@ apa_parameters.coxph <- function(
     text = text
   )
 }
+
+#' Coefficients of a Cox model
+#'
+#' A Cox model without predictors has no constant either, so its table has one
+#' row that says so (`no_predictors_label`).
+#' @keywords internal
+#' @noRd
+cox_coefficients <- function(fit, ...) {
+  if (length(stats::coef(fit)) > 0) {
+    return(tibble::as_tibble(parameters::model_parameters(fit, ...)))
+  }
+  tibble::tibble(
+    Parameter = no_predictors_label,
+    Coefficient = NA_real_, SE = NA_real_,
+    CI = 0.95, CI_low = NA_real_, CI_high = NA_real_,
+    z = NA_real_, df_error = Inf, p = NA_real_
+  )
+}
+
+#' The row of a model that has no coefficients
+#' @keywords internal
+#' @noRd
+no_predictors_label <- "No predictors"
 
 # Conditional logistic regression tables ----
 
@@ -112,10 +136,11 @@ apa_parameters.clogit <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "clogit")
-  d_b <- parameters::model_parameters(fit, ...) |>
-    tibble::as_tibble()
+  d_b <- cox_coefficients(fit, ...)
   text <- list(kind = "coefficients", names = d_b$Parameter)
-  d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
+  if (length(stats::coef(fit)) > 0) {
+    d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)
+  }
   cox_parameters_table(
     d_b,
     predictor_parameters = predictor_parameters,

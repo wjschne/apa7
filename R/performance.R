@@ -402,7 +402,8 @@ muffle_backtick_warning <- function(expr) {
   withCallingHandlers(
     expr,
     warning = function(w) {
-      if (grepl("syntactically invalid variable names", conditionMessage(w), fixed = TRUE)) {
+      # (The second is of Cox models without predictors)
+      if (grepl("syntactically invalid variable names|Model has zero degrees of freedom", conditionMessage(w))) {
         invokeRestart("muffleWarning")
       }
     }

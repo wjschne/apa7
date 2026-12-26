@@ -260,6 +260,10 @@ apa_parameters.list <- function(
     any(purrr::map_lgl(model_tables, \(x) !is.null(attr(x, "no_format_columns", exact = TRUE))))
   if (side_by_side) {
     d_fit <- models_in_columns(d_fit, names(fit), purrr::map_int(model_tables, nrow))
+    # The row of a model without coefficients has nothing in any column
+    is_empty <- tolower(d_fit[[1]]) == tolower(no_predictors_label) &
+      rowSums(d_fit[-1] != "") == 0
+    d_fit <- d_fit[!is_empty, ]
   }
   if (labels_done) {
     attr(d_fit, "no_format_columns") <- colnames(d_fit)[if (side_by_side) 1 else 2]

@@ -80,9 +80,12 @@ apa_parameters.ivreg <- function(
     ))
   }
 
-  d_b <- parameters::model_parameters(fit, ...) |>
-    tibble::as_tibble() |>
-    dplyr::mutate(Parameter = format_model_terms(fit, .data$Parameter))
+  d_b <- if (isTRUE(constant_only(fit))) {
+    iv_constant_parameters(fit, ...)
+  } else {
+    tibble::as_tibble(parameters::model_parameters(fit, ...))
+  }
+  d_b <- dplyr::mutate(d_b, Parameter = format_model_terms(fit, .data$Parameter))
 
   format_apa_parameters(
     d_b,
@@ -98,6 +101,35 @@ apa_parameters.ivreg <- function(
       model_n_sentence(fit)
     )),
     text = list(kind = "coefficients")
+  )
+}
+
+#' The constant of an ivreg model without predictors, as parameters gives it
+#'
+#' ivreg's summary(), which parameters uses, has an error for these models,
+#' because it tests all the slopes together.
+#' @keywords internal
+#' @noRd
+iv_constant_parameters <- function(fit, ci = 0.95, vcov = NULL, vcov_args = NULL, ...) {
+  b <- stats::coef(fit)
+  v <- if (is.null(vcov)) {
+    stats::vcov(fit)
+  } else {
+    insight::get_varcov(fit, vcov = vcov, vcov_args = vcov_args)
+  }
+  se <- sqrt(diag(as.matrix(v)))
+  df <- stats::df.residual(fit)
+  margin <- stats::qt((1 + ci) / 2, df) * se
+  tibble::tibble(
+    Parameter = names(b),
+    Coefficient = unname(b),
+    SE = unname(se),
+    CI = ci,
+    CI_low = unname(b - margin),
+    CI_high = unname(b + margin),
+    t = unname(b / se),
+    df_error = df,
+    p = unname(2 * stats::pt(-abs(b / se), df))
   )
 }
 

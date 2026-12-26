@@ -274,6 +274,10 @@ weightit_coefficients <- function(fit, predictor_parameters, covariates = TRUE, 
     )
   }
   b <- stats::coef(fit)
+  # (A Cox model without predictors)
+  if (length(b) == 0) {
+    return(tibble::add_column(cox_coefficients(fit), Name = no_predictors_label, Response = NA_character_, Threshold = FALSE))
+  }
   v <- suppressWarnings(stats::vcov(fit))
   # (Models fit with `vcov = "none"` have no standard errors)
   se <- if (is.null(v)) rep(NA_real_, length(b)) else sqrt(diag(as.matrix(v)))[names(b)]
@@ -377,6 +381,10 @@ weightit_coefficient_kind <- function(fit, name, threshold) {
   kind <- rep("covariate", length(name))
   kind[threshold | name == "(Intercept)"] <- "constant"
   terms <- stats::terms(fit)
+  # (A model with only a constant has no terms)
+  if (length(attr(terms, "term.labels")) == 0) {
+    return(kind)
+  }
   x <- stats::model.matrix(terms, fit$model, contrasts.arg = fit$contrasts)
   # The variables of the term of each column
   factors <- attr(terms, "factors")

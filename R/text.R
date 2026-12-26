@@ -674,6 +674,8 @@ list_fit_text <- function(models, comparison, column_formats, tests = NULL, test
   # and meta-regressions have other statistics than the tables of one model.
   no_fit <- inherits(models[[1]], c("glmrob", "mlm", weightit_classes)) ||
     (inherits(models[[1]], "mira") && inherits(models[[1]]$analyses[[1]], "glm")) ||
+    # (nor are there instruments to test in a model with only a constant)
+    (inherits(models[[1]], "ivreg") && isTRUE(constant_only(models[[1]]))) ||
     # (and the fit of Bayesian models takes long to compute again)
     (inherits(models[[1]], c("gam", "rma", "stanreg", "brmsfit")) && !is.null(changes))
   first <- if (!no_fit) {
