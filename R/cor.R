@@ -257,7 +257,6 @@ apa_cor <- function(
     !missing(font_size), !missing(text_color), !missing(border_color),
     !missing(border_width), !missing(line_spacing), !missing(table_width)
   )]
-  value <- name <- Variable <- k <- NULL
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -316,234 +315,43 @@ apa_cor <- function(
     ))
   }
 
-  if (bold_significant) {
-    star_significant <- FALSE
-  }
-
-  # Correlations are computed by correlation::correlation(), here or by the
-  # user beforehand
-  if (!inherits(data, "easycorrelation")) {
-    data <- correlation_from_data(
-      data,
-      method = method,
-      p_adjust = p_adjust,
-      partial = partial,
-      ...
-    )
-  }
-  parts <- correlation_parts(data)
-  ct <- parts$ct
-  data <- parts$data
-  if (is.null(data)) {
-    # Without the data, there is nothing to summarize
-    summary_functions <- NULL
-    data <- tibble::as_tibble(
-      stats::setNames(rep(list(numeric(0)), length(parts$vars)), parts$vars)
-    )
-  }
-  v_names <- colnames(data)
-  v_seq <- seq_len(ncol(data))
-  # Names shown in the table: labels (FMT-9), or code-like names
-  # reformatted (FMT-8)
-  v_display <- display_names(
-    v_names,
-    labels = resolve_labels(labels, column_formats, data = data),
-    format = format_variable_names,
-    formatter = column_formats$Variable@formatter
+  source <- correlation_source(
+    data,
+    method = method,
+    p_adjust = p_adjust,
+    partial = partial,
+    summary_functions = summary_functions,
+    digits = digits,
+    column_formats = column_formats,
+    labels = labels,
+    format_variable_names = format_variable_names,
+    ...,
+    call = rlang::current_env()
   )
-  reliability <- variable_reliability(reliability, reliability_coefficient, v_names, v_display)
-
-  R <- apply(
-    X = ct$r,
-    MARGIN = 2,
-    FUN = signs::signs,
-    accuracy = .1^digits,
-    trim_leading_zeros = TRUE
-  )
-
-  # Correlations that cannot be computed (e.g., of a variable that does not
-  # vary within groups) are blank
-  unknown <- is.na(ct$r)
-  ct_p <- ifelse(is.na(ct$p), 1, ct$p)
-  R[unknown] <- ""
-
-  if (bold_significant) {
-    p <- ifelse(c(ct_p) <= alpha[1], "**", "")
-    R <- matrix(paste0(p, c(R), p), nrow = length(v_names))
-    colnames(R) <- v_names
-    rownames(R) <- v_names
-  }
-
-  R[upper.tri(R)] <- NA
-  # The closing parenthesis goes in the star column (if there is one), so that
-  # reliabilities line up with the correlations below them
-  starred <- star_significant && !bold_significant
-  has_reliability <- !is.na(reliability$values)
-  diag(R) <- ifelse(
-    has_reliability,
-    paste0(
-      "(",
-      signs::signs(reliability$values, accuracy = .1^digits, trim_leading_zeros = TRUE),
-      if (!starred) ")"
-    ),
-    "\u2014"
-  )
-  if (!star_significant || bold_significant) {
-    # Without star columns, the values are padded to line up on the decimal
-    R <- pad_correlations(R)
-  }
-
-  R <- tibble::as_tibble(R)
-
-  star_names <- paste0(v_names, "apa7starcolumn")
-  remove_star_columns <- star_names
-
-  if (star_significant && !bold_significant) {
-    my_p <- c(ct_p)
-    p <- character(length = length(my_p))
-
-    p_note <- cor_star_notes(alpha)
-    for (pv in alpha) {
-      p[my_p <= pv] <- paste0(p[my_p <= pv], "\\*")
-    }
-
-    p[nchar(p) > 0] <- paste0("^", p[nchar(p) > 0], "^")
-
-    Rstar <- matrix(p, nrow = length(v_names))
-
-    colnames(Rstar) <- star_names
-    rownames(Rstar) <- star_names
-
-    Rstar[upper.tri(Rstar, diag = TRUE)] <- ""
-    diag(Rstar)[has_reliability] <- ")"
-    Rstar <- tibble::as_tibble(Rstar)
-
-    k_p <- Rstar |>
-      tidyr::pivot_longer(dplyr::everything()) |>
-      dplyr::mutate(k = stringr::str_count(value, "\\*")) |>
-      dplyr::arrange(k) |>
-      dplyr::pull(k) |>
-      unique()
-
-    remove_star_columns <- Rstar |>
-      dplyr::summarise(
-        dplyr::across(dplyr::everything(), \(x) max(nchar(x)))
-      ) |>
-      tidyr::pivot_longer(dplyr::everything()) |>
-      dplyr::filter(value == 0) |>
-      dplyr::pull(name)
-
-    if (length(star_names) != length(remove_star_columns)) {
-      if (keep_empty_star_columns) {
-        remove_star_columns <- ""
-      }
-    }
-  } else {
-    kP <- ct$p
-    kP[upper.tri(kP)] <- NA
-    k_p <- c(kP)
-    k_p <- k_p[!is.na(k_p)]
-    k_p <- k_p[k_p <= alpha[1]]
-    k_p <- (length(k_p) > 0) * 1
-  }
-
-  if (length(summary_functions) > 0 && !all(is.na(summary_functions))) {
-    summary_functions <- resolve_summary_functions(summary_functions)
-    call <- rlang::current_env()
-    # (Not in mutate() or purrr::map(), which wrap errors, CODE-2)
-    d_msd <- tibble::enframe(summary_functions)
-    d_msd$value <- lapply(d_msd$value, \(fn) {
-      tibble::as_tibble(lapply(data, \(x) summary_value(apply_summary(fn, x), digits, call = call)))
-    })
-    d_msd <- d_msd |>
-      tidyr::pivot_wider() |>
-      dplyr::reframe(
-        dplyr::across(
-          dplyr::everything(),
-          \(x) unlist(x, use.names = FALSE)
-        )
-      ) |>
-      dplyr::mutate(Variable = v_display) |>
-      dplyr::select(Variable, dplyr::everything()) |>
-      dplyr::mutate(
-        dplyr::across(
-          dplyr::where(is.double),
-          # Padded to line up on the decimal point
-          \(x) align_chr(x, accuracy = .1^digits, format_integers = TRUE)
-        )
-      ) |>
-      dplyr::mutate(
-        apa7listcolumn = paste0(
-          dplyr::row_number(),
-          ".\u2009"
-        ),
-        .before = Variable
-      )
-  } else {
-    d_msd <- tibble::tibble(Variable = v_display) |>
-      dplyr::mutate(
-        apa7listcolumn = paste0(
-          dplyr::row_number(),
-          ".\u2009"
-        ),
-        .before = Variable
-      )
-  }
-
-  colnames(R) <- v_seq
-
-  if (star_significant && !bold_significant) {
-    v_names_star <- rbind(
-      v_seq,
-      paste0(v_names, "apa7starcolumn")
-    ) |>
-      c()
-
-    R <- cbind(R, Rstar) |>
-      dplyr::select(dplyr::all_of(v_names_star))
-
-    if (!keep_empty_star_columns) {
-      R <- R |>
-        dplyr::select(-dplyr::all_of(remove_star_columns))
-    }
-  }
-
-  star_names <- star_names[!(star_names %in% remove_star_columns)]
-
-  d_R <- dplyr::bind_cols(d_msd, R)
-
-  # Summary columns get their formats and headers (e.g., *M*), and the
-  # variable names, already formatted, are left alone
-  cf <- column_formats
-  cf$Variable <- NULL
-  d_R <- apa_format_columns(d_R, column_formats = cf)
-
-  attr(d_R, "cortest") <- ct
-  attr(d_R, "no_format_columns") <- "Variable"
-  # apa_flextable() lays out the table with cor_layout()
-  attr(d_R, "apa7_cor_layout") <- list(
-    starred = star_significant && !bold_significant,
-    number_chars = max(nchar(d_msd[["apa7listcolumn"]]))
-  )
-  attr(d_R, "apa_note") <- note_record(
-    "cor",
+  reliability <- variable_reliability(reliability, reliability_coefficient, source$names, source$display)
+  d_R <- correlation_table(
+    source$r,
+    source$p,
+    display = source$display,
+    summaries = source$summaries,
+    star_names = paste0(source$names, "apa7starcolumn"),
+    cortest = source[c("r", "p")],
+    text = source$text,
     sentences = c(
-      parts$sentences,
-      if (any(has_reliability)) {
+      source$sentences,
+      if (any(!is.na(reliability$values))) {
         paste0("Values in parentheses on the diagonal are ", reliability$description, ".")
       }
     ),
-    show_significance = significance_note &&
-      (bold_significant || star_significant) &&
-      any(k_p > 0),
-    bolded = bold_significant,
-    cutoff = sub("^0", "", formatC(alpha[1], digits = 2, format = "fg")),
-    star_note = if (star_significant && !bold_significant && any(k_p > 0)) {
-      paste0(p_note[k_p], collapse = ". ")
-    }
+    alpha = alpha,
+    digits = digits,
+    bold_significant = bold_significant,
+    star_significant = star_significant,
+    significance_note = significance_note,
+    keep_empty_star_columns = keep_empty_star_columns,
+    both_triangles = FALSE,
+    reliability = reliability$values
   )
-  attr(d_R, "apa7_text") <- correlation_text(parts$pairs, v_names, v_display, digits, column_formats)
-  d_R <- as_apa7_tbl(d_R)
 
   if (length(given) > 0) {
     d_R <- cor_deprecated_flextable(

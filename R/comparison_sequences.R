@@ -193,7 +193,14 @@ sequences_comparison <- function(model_lists, compare_with, ..., call = rlang::c
   # that of the one with the most)
   columns <- unique(unlist(lapply(blocks[order(-lengths(blocks))], colnames)))
   d <- dplyr::bind_rows(blocks)[columns]
-  d[] <- lapply(d, \(x) realign_numbers(ifelse(is.na(x), "", x)))
+  # Each table was aligned separately (names of models are not aligned)
+  values <- setdiff(columns, c("Model", "Compared with"))
+  d[values] <- lapply(d[values], \(x) {
+    filled <- !is.na(x) & x != ""
+    if (any(filled)) x[filled] <- realign_values(x[filled])
+    x
+  })
+  d[] <- lapply(d, \(x) ifelse(is.na(x), "", x))
 
   attr(d, "no_format_columns") <- colnames(d)
   attr(d, "column_formats") <- attr(tables[[1]], "column_formats", exact = TRUE)
@@ -207,26 +214,6 @@ sequences_comparison <- function(model_lists, compare_with, ..., call = rlang::c
     attr(d, "apa7_text") <- text
   }
   as_apa7_tbl(d)
-}
-
-#' Pad the numbers of a column again, after tables are put together
-#'
-#' Each table's columns were padded to line up on the decimal point by
-#' themselves. Columns with other text (e.g., intervals) are left as they are.
-#' @param x character vector
-#' @keywords internal
-#' @noRd
-realign_numbers <- function(x) {
-  # Figure and other spaces that pad numbers
-  bare <- gsub("[\u2002-\u200a]|&numsp;", "", x)
-  stars <- regmatches(bare, regexpr("(\\^[^^]*\\^)?$", bare))
-  numbers <- substring(bare, 1, nchar(bare) - nchar(stars))
-  shown <- nzchar(numbers)
-  if (!any(shown) || !all(grepl("^[<>]?[-\u2212]?[0-9,]*[.]?[0-9]*$", numbers[shown]))) {
-    return(x)
-  }
-  x[shown] <- paste0(align_chr(numbers[shown], format_numeric_character = FALSE), stars[shown])
-  x
 }
 
 #' Note record of a table of sequences

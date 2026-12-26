@@ -104,3 +104,15 @@ test_that("unusable samples give errors", {
   # A list of variables is still one sample
   expect_equal(apa_cor(as.list(men)), apa_cor(men), ignore_attr = TRUE)
 })
+
+test_that("the note mentions bold only if a correlation is bold", {
+  d <- mtcars[1:5, c("mpg", "wt", "hp")]
+  # (The p-values on the diagonal are 0)
+  x <- apa_cor(d, alpha = 1e-8, bold_significant = TRUE)
+  expect_no_match(paste(apa_note(x), ""), "bolded")
+  expect_match(apa_note(apa_cor(mtcars[1:3], bold_significant = TRUE)), "are **bolded**", fixed = TRUE)
+  # The same for each triangle of two samples
+  x <- apa_cor(list(A = d, B = d), alpha = 1e-8, bold_significant = TRUE)
+  expect_no_match(apa_note(x), "bolded")
+  expect_match(apa_note(apa_cor(list(A = d, B = mtcars[c("mpg", "wt", "hp")]), alpha = 1e-4, bold_significant = TRUE)), "bolded")
+})

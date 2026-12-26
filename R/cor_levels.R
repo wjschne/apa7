@@ -3,9 +3,8 @@
 #' Correlation table of two levels: within groups below the diagonal, and
 #' between groups above it
 #'
-#' Each level is given to `cor_samples()` as output of
-#' correlation::correlation() would be, and the summary columns and the first
-#' sentence of the note are added here.
+#' The correlations of each level are computed here, in the form of the output
+#' of correlation::correlation().
 #' @param by name of the grouping variable
 #' @param ... other arguments of apa_cor()
 #' @keywords internal
@@ -67,41 +66,23 @@ cor_levels <- function(
   }
 
   means <- as.data.frame(lapply(data, group_means, group = group), optional = TRUE)
-  levels <- lapply(c(Within = TRUE, Between = FALSE), \(within) {
-    level_correlations(data, group, means, within = within, p_adjust = p_adjust, ci = ci)
+  sources <- lapply(c(Within = TRUE, Between = FALSE), \(within) {
+    correlation_source(
+      level_correlations(data, group, means, within = within, p_adjust = p_adjust, ci = ci),
+      summary_functions = NULL,
+      digits = digits,
+      column_formats = column_formats,
+      labels = labels,
+      format_variable_names = format_variable_names,
+      call = call
+    )
   })
-  out <- cor_samples(
-    levels,
-    alpha = alpha,
-    digits = digits,
-    bold_significant = bold_significant,
-    star_significant = star_significant,
-    significance_note = significance_note,
-    keep_empty_star_columns = keep_empty_star_columns,
-    summary_functions = NULL,
-    column_formats = column_formats,
-    labels = labels,
-    format_variable_names = format_variable_names,
-    call = call
-  )
-
   summaries <- level_summaries(data, group, means, summary_functions, digits, column_formats, call = call)
-  if (length(summaries) > 0) {
-    kept <- attributes(out)
-    at <- match("Variable", colnames(out))
-    out <- dplyr::bind_cols(tibble::as_tibble(out)[seq_len(at)], summaries, tibble::as_tibble(out)[-seq_len(at)])
-    for (name in setdiff(names(kept), c("names", "row.names", "class"))) {
-      attr(out, name) <- kept[[name]]
-    }
-    attr(out, "no_format_columns") <- colnames(out)
-    out <- as_apa7_tbl(out)
-  }
+  combined <- combine_triangles(sources)
 
-  # The note
-  n <- vapply(attr(out, "apa7_text", exact = TRUE)$parts, sample_n, character(1))
-  record <- attr(out, "apa_note", exact = TRUE)
-  blank <- vapply(levels, \(x) anyNA(x$r), logical(1))
-  record$sentences <- c(
+  n <- vapply(sources, \(x) sample_n(x$text), character(1))
+  blank <- vapply(sources, \(x) anyNA(x$r), logical(1))
+  sentences <- c(
     paste0(
       "Correlations within groups (*n* = ", n[1], ") are below the diagonal, and correlations between groups (of the group means, *n* = ",
       n[2], " groups) are above it. Groups are defined by ",
@@ -110,12 +91,25 @@ cor_levels <- function(
     if (any(blank)) {
       paste0("Correlations are blank for variables that do not vary ", or_list(c("within", "between")[blank]), " groups.")
     },
-    # (Without the first sentence of cor_samples(), of the samples)
-    record$sentences[-1],
+    sources[[1]]$sentences,
     if (length(summaries) > 0) paste0(icc_header(column_formats), " = intraclass correlation.")
   )
-  attr(out, "apa_note") <- record
-  out
+  correlation_table(
+    combined$r,
+    combined$p,
+    display = sources[[1]]$display,
+    summaries = summaries,
+    star_names = paste0(seq_along(data), "apa7starcolumn"),
+    cortest = lapply(sources, \(x) x[c("r", "p")]),
+    text = text_parts(names(sources), lapply(sources, \(x) x$text), ncol(data)),
+    sentences = sentences,
+    alpha = alpha,
+    digits = digits,
+    bold_significant = bold_significant,
+    star_significant = star_significant,
+    significance_note = significance_note,
+    keep_empty_star_columns = keep_empty_star_columns
+  )
 }
 
 #' Mean of each group (NA if all of its values are missing)
@@ -193,7 +187,7 @@ level_summaries <- function(data, group, means, summary_functions, digits, colum
     return(NULL)
   }
   summary_functions <- resolve_summary_functions(summary_functions, call = call)
-  format_values <- \(x) if (is.numeric(x)) align_chr(x, accuracy = .1^digits, format_integers = TRUE) else x
+  format_values <- \(x) align_chr(x, accuracy = .1^digits, format_integers = TRUE)
   out <- list()
   for (name in names(summary_functions)) {
     if (name == "SD") {
@@ -201,10 +195,7 @@ level_summaries <- function(data, group, means, summary_functions, digits, colum
       out[["*SD*~between~"]] <- format_values(vapply(means, stats::sd, numeric(1), na.rm = TRUE))
       next
     }
-    values <- lapply(data, \(x) summary_value(apply_summary(summary_functions[[name]], x), digits, call = call))
-    header <- if (is.null(column_formats[[name]])) name else column_formats[[name]]@header
-    values <- unlist(values, use.names = FALSE)
-    out[[header]] <- if (is.integer(values)) format(values, big.mark = ",") else format_values(values)
+    out <- c(out, as.list(variable_summaries(data, summary_functions[name], digits, column_formats, call = call)))
   }
   out[[icc_header(column_formats)]] <- align_chr(
     vapply(data, intercept_icc, numeric(1), group = group, call = call),

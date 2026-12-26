@@ -112,4 +112,5 @@ test_that("estimates without a standard error are shown alone", {
   x <- estimate_se(c("10.00", "2.00"), c("0.10", "12.20"), c("^\\*^", ""))
   expect_identical(realign_values(x), x)
   expect_identical(realign_values(c("1, 30", "2.50")), c("1, 30", "2.50"))
+  expect_identical(realign_values(c("(1, 30)", "(10, 128)")), c("(1, 30)", "(10, 128)"))
 })

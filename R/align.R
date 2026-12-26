@@ -513,8 +513,9 @@ realign_values <- function(x) {
   if (is_ci_md(x)) {
     return(realign_ci(x))
   }
-  # Pairs of degrees of freedom (e.g., "1, 30") have no decimal to align
-  pairs <- grepl("^[^\\[(]+, ", x)
+  # Pairs of degrees of freedom (e.g., "1, 30" or "(1, 30)") have no decimal
+  # to align
+  pairs <- grepl("^[^\\[(]+, |^\\([^()]+, [^()]+\\)\\h*$", x, perl = TRUE)
   if (any(pairs)) {
     x[pairs] <- trimws(x[pairs], whitespace = "[\\h\\v]")
     x[!pairs] <- realign_values(x[!pairs])

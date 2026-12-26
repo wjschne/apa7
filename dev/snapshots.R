@@ -308,11 +308,52 @@ model_pairs <- c(model_pairs, list(
 
 # Other tables ----
 
+cars3 <- mtcars[, c("mpg", "wt", "hp", "qsec")]
+cars_missing <- cars3
+cars_missing$wt[1:4] <- NA
+two_samples <- list(Automatic = cars3[mtcars$am == 0, ], Manual = cars_missing[mtcars$am == 1, 4:1])
+pupils <- function() {
+  d <- as.data.frame(nlme::bdf)[c("schoolNR", "IQ.verb", "ses", "langPOST")]
+  d$size <- stats::ave(d$ses, d$schoolNR, FUN = length)
+  d
+}
+two_sequences <- function() {
+  sequence <- \(d) list(
+    Weight = lm(mpg ~ wt, d),
+    Power = lm(mpg ~ wt + hp, d),
+    Time = lm(mpg ~ wt + hp + qsec, d)
+  )
+  list(All = sequence(mtcars), Light = sequence(mtcars[mtcars$wt < 3.5, ])[1:2])
+}
+
 other_cases <- list(
   anova = list(character(0), \() apa_anova(lm(breaks ~ wool * tension, warpbreaks))),
   `anova-lmer` = list("lme4", \() apa_anova(lme4::lmer(Reaction ~ Days + (1 | Subject), lme4::sleepstudy))),
   descriptives = list(character(0), \() apa_descriptives(mtcars[, c("mpg", "wt", "hp")])),
   cor = list(character(0), \() apa_cor(mtcars[, c("mpg", "wt", "hp")])),
+  `cor-bold` = list(character(0), \() apa_cor(cars3, bold_significant = TRUE)),
+  `cor-plain` = list(character(0), \() apa_cor(cars3, star_significant = FALSE, summary_functions = NULL)),
+  `cor-reliability` = list(character(0), \() apa_cor(cars3, reliability = c(mpg = .9, hp = .85))),
+  `cor-reliability-bold` = list(character(0), \() apa_cor(cars3, reliability = c(mpg = .9), bold_significant = TRUE)),
+  `cor-summaries` = list(character(0), \() apa_cor(
+    cars_missing,
+    summary_functions = c("n", "M", "SD", "Range"), labels = c(mpg = "Miles per gallon"), digits = 3
+  )),
+  `cor-empty-stars` = list(character(0), \() apa_cor(cars3, keep_empty_star_columns = TRUE, alpha = c(.01, .001))),
+  `cor-not-significant` = list(character(0), \() apa_cor(cars3[1:5, ], alpha = 1e-8)),
+  `cor-spearman-partial` = list("ppcor", \() apa_cor(cars3, method = "spearman", partial = TRUE, p_adjust = "holm")),
+  `cor-correlation` = list(character(0), \() apa_cor(correlation::correlation(cars3))),
+  `cor-samples` = list(character(0), \() apa_cor(two_samples)),
+  `cor-samples-bold` = list(character(0), \() apa_cor(two_samples, bold_significant = TRUE)),
+  `cor-samples-plain` = list(character(0), \() apa_cor(two_samples, summary_functions = NULL, star_significant = FALSE)),
+  `cor-samples-empty-stars` = list(character(0), \() apa_cor(two_samples, keep_empty_star_columns = TRUE, p_adjust = "holm")),
+  `cor-samples-correlation` = list(character(0), \() apa_cor(lapply(two_samples, correlation::correlation))),
+  `cor-by` = list(c("lme4", "nlme"), \() apa_cor(pupils(), by = "schoolNR")),
+  `cor-by-bold` = list(c("lme4", "nlme"), \() apa_cor(pupils(), by = "schoolNR", bold_significant = TRUE)),
+  `cor-by-summaries` = list(c("lme4", "nlme"), \() apa_cor(pupils(), by = "schoolNR", summary_functions = c("n", "Range"), p_adjust = "holm")),
+  sequences = list(character(0), \() apa_performance_comparison(two_sequences())),
+  `sequences-all` = list(character(0), \() apa_performance_comparison(two_sequences(), metrics = "all")),
+  `sequences-first` = list(character(0), \() apa_performance_comparison(two_sequences(), compare_with = "first")),
   `htest-t` = list(character(0), \() apa_htest(mtcars, mpg ~ am)),
   chisq = list(character(0), \() apa_chisq(mtcars, am, vs)),
   means = list("modelbased", \() apa_means(lm(breaks ~ tension, warpbreaks), by = "tension")),
