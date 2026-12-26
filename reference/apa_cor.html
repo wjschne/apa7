@@ -94,6 +94,9 @@
 <span>  reliability <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  reliability_coefficient <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  <span class="va">output</span>,</span>
 <span>  <span class="va">note</span>,</span>
@@ -202,8 +205,8 @@ replace them for the variables they name.</p></dd>
 
 
 <dt id="arg-reliability">reliability<a class="anchor" aria-label="anchor" href="#arg-reliability"></a></dt>
-<dd><p>(not for two samples) reliabilities to show in parentheses on the diagonal: a
-numeric vector named by the variables (e.g., <code>c(anxiety = .87)</code>), or a
+<dd><p>(not for two samples or two sets of variables)
+reliabilities to show in parentheses on the diagonal: a numeric vector named by the variables (e.g., <code>c(anxiety = .87)</code>), or a
 table made by <code><a href="apa_reliability.html">apa_reliability()</a></code> whose scales have the names of the
 variables. Variables without a reliability (or with <code>NA</code>) have a dash, as
 all do by default (<code>NULL</code>).</p></dd>
@@ -221,6 +224,25 @@ the two is shown. By default (<code>NULL</code>), <code>"alpha"</code> for such 
 <dd><p>name of a grouping variable in <code>data</code> (e.g., <code>"school"</code>, or the
 person in a diary study), for correlations within groups below the
 diagonal and between groups above it (see Details)</p></dd>
+
+
+<dt id="arg-columns">columns<a class="anchor" aria-label="anchor" href="#arg-columns"></a></dt>
+<dd><p>names of the variables to put in columns, for correlations
+between two sets of variables. The other variables in <code>data</code> are in the
+rows (see Details). If <code>NULL</code> (default), the correlations are among all of
+the variables.</p></dd>
+
+
+<dt id="arg-show-ci">show_ci<a class="anchor" aria-label="anchor" href="#arg-show-ci"></a></dt>
+<dd><p>if <code>TRUE</code>, each correlation between two sets of variables
+(<code>columns</code>) has its confidence interval beside it. The default is <code>FALSE</code>.
+Intervals are wide: with three or more <code>columns</code>, use
+<code>summary_functions = NULL</code> or a landscape page.</p></dd>
+
+
+<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
+<dd><p>confidence level of the intervals that <code>show_ci</code> and <code><a href="apa_text.html">apa_text()</a></code>
+show (default: .95). Not used for <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> output.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -297,6 +319,13 @@ that does not vary within groups (e.g., the size of a school), or between
 them, has blank cells at that level. Only Pearson correlations are
 available, without <code>partial</code>. In <code><a href="apa_text.html">apa_text()</a></code>, name the level first (e.g.,
 <code>c("Within", "ses", "math")</code>).</p>
+<p>With <code>columns</code>, or with the output of <code>correlation::correlation(x, y)</code>, the
+correlations are between two sets of variables, one in rows and the other in
+columns. The summaries of the variables in columns are in rows at the bottom.
+<code>p_adjust</code> counts only the correlations in the table, and with <code>partial</code>,
+each correlation controls for all of the other variables in both sets. The
+note gives the sample size. <code>by</code>, <code>reliability</code>, and two samples are not
+available.</p>
 <p><code>apa_cor()</code> returns an <code>apa7_tbl</code>, which is displayed as an APA-style
 table in documents (see <a href="apa7_tbl.html">apa7_tbl</a>). <code><a href="apa_note.html">apa_note()</a></code> writes its note: what
 kind of correlations are shown (unless they are ordinary Pearson
@@ -304,8 +333,8 @@ correlations), what the reliabilities on the diagonal are, how the <em>p</em>-va
 and what the stars or bold values mean. With apaquarto, use the
 <code>apa-note</code> chunk option (e.g., <code>#| apa-note: !expr apa7::apa_note(tbl)</code>).
 Otherwise, use <code>apa_flextable(tbl, note = TRUE)</code>. Output of
-<code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> for grouped data, correlations between two sets
-of variables, and Bayesian correlations are not yet supported.</p>
+<code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> for grouped data and Bayesian correlations are
+not yet supported.</p>
 <p>In apa7 0.2.0 and earlier, <code>apa_cor()</code> computed the correlations with
 <code><a href="https://rdrr.io/pkg/psych/man/corr.test.html" class="external-link">psych::corTest()</a></code>. Its <code>adjust</code> argument is still accepted as
 <code>p_adjust</code>, with a warning, and <code>use = "complete"</code> removes incomplete
@@ -420,6 +449,29 @@ Erlbaum. <a href="https://doi.org/10.4324/9781410601087" class="external-link">d
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 3.             LangPOST 40.93 8.02           5.26            .23   .59  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: `1apa7starcolumn` &lt;chr&gt;, `2` &lt;chr&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `2apa7starcolumn` &lt;chr&gt;, `3` &lt;chr&gt;, `3apa7starcolumn` &lt;chr&gt;</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Two sets of variables, one in rows and the other in columns</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wt"</span>, <span class="st">"hp"</span>, <span class="st">"disp"</span>, <span class="st">"mpg"</span>, <span class="st">"qsec"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="fu">apa_cor</span><span class="op">(</span><span class="va">d</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"qsec"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `*M*`    `*SD*`   Mpg                Qsec              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Wt       <span style="color: #949494;">"</span>  3.22<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>  0.98<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.87^\\*\\*\\*^<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.17   <span style="color: #949494;">"</span>        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Hp       <span style="color: #949494;">"</span>146.69<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> 68.56<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.78^\\*\\*\\*^<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.71^\\*\\*\\*^<span style="color: #949494;">"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Disp     <span style="color: #949494;">"</span>230.72<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>123.94<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.85^\\*\\*\\*^<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.43^\\*^  <span style="color: #949494;">"</span>    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> *M*      <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>       <span style="color: #949494;">"</span>20.09   <span style="color: #949494;">"</span>         <span style="color: #949494;">"</span>17.85   <span style="color: #949494;">"</span>        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> *SD*     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>       <span style="color: #949494;">"</span> 6.03   <span style="color: #949494;">"</span>         <span style="color: #949494;">"</span> 1.79   <span style="color: #949494;">"</span>        </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The same, with confidence intervals</span></span></span>
+<span class="r-in"><span><span class="fu">apa_cor</span><span class="op">(</span><span class="va">d</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"qsec"</span><span class="op">)</span>, show_ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `*M*`    `*SD*`   `Mpg_*r*`     `Mpg_95% CI` `Qsec_*r*` `Qsec_95% CI`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Wt       <span style="color: #949494;">"</span>  3.22<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>  0.98<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.87^\\*\\… <span style="color: #949494;">"</span>[−.93, −.7… <span style="color: #949494;">"</span> −.17   <span style="color: #949494;">"</span> <span style="color: #949494;">"</span>[−.49,  .19…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Hp       <span style="color: #949494;">"</span>146.69<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> 68.56<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.78^\\*\\… <span style="color: #949494;">"</span>[−.89, −.5… <span style="color: #949494;">"</span> −.71^\\… <span style="color: #949494;">"</span>[−.85, −.48…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Disp     <span style="color: #949494;">"</span>230.72<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>123.94<span style="color: #949494;">"</span> <span style="color: #949494;">"</span> −.85^\\*\\… <span style="color: #949494;">"</span>[−.92, −.7… <span style="color: #949494;">"</span> −.43^\\… <span style="color: #949494;">"</span>[−.68, −.10…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> *M*      <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>       <span style="color: #949494;">"</span>20.09   <span style="color: #949494;">"</span>    <span style="color: #949494;">""</span>           <span style="color: #949494;">"</span>17.85   <span style="color: #949494;">"</span> <span style="color: #949494;">""</span>           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> *SD*     <span style="color: #949494;">""</span>       <span style="color: #949494;">""</span>       <span style="color: #949494;">"</span> 6.03   <span style="color: #949494;">"</span>    <span style="color: #949494;">""</span>           <span style="color: #949494;">"</span> 1.79   <span style="color: #949494;">"</span> <span style="color: #949494;">""</span>           </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Partial Spearman correlations, with variable names that have spaces</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span></span></span>

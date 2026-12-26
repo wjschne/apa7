@@ -425,6 +425,85 @@ correlations between groups. With only a few cases in each group and low
 ICCs, a multilevel model that separates the two levels is a better
 choice.
 
+## Correlations Between Two Sets of Variables
+
+Sometimes only the correlations between two sets of variables matter,
+such as those of personality traits with several outcomes. Name the
+variables that go in the columns, and the others go in the rows. The
+means and standard deviations of the variables in the columns are at the
+bottom:
+
+``` r
+
+d_outcomes <- psychTools::epi.bfi |>
+  select(
+    Openness = bfopen,
+    Conscientiousness = bfcon,
+    Extraversion = bfext,
+    Agreeableness = bfagree,
+    Neuroticism = bfneur,
+    Depression = bdi,
+    `Trait anxiety` = traitanx,
+    `State anxiety` = stateanx
+  )
+
+apa_cor(
+  d_outcomes,
+  columns = c("Depression", "Trait anxiety", "State anxiety")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | M | SD | Depression | Trait anxiety | State anxiety |
+|----|----|----|----|----|----|
+| Openness | 123.43 | 20.51 | −.08     |  −.11     |  −.04     |
+| Conscientiousness | 113.25 | 21.88 | −.18\*\*    |  −.29\*\*\* |  −.14\*   |
+| Extraversion | 102.18 | 26.45 | −.14\*   |  −.39\*\*\* |  −.15\*   |
+| Agreeableness | 125.00 | 18.14 | −.14\*   |  −.31\*\*\* |  −.19\*\*    |
+| Neuroticism |  87.97 | 23.34 |  .47\*\*\* |   .59\*\*\* |   .49\*\*\* |
+| M |  |  | 6.78     | 39.01     | 39.85     |
+| SD |  |  | 5.78     |  9.52     | 11.48     |
+| Note. N = 231. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
+
+Table 12
+
+Correlations of Personality With Depression and Anxiety
+
+With `show_ci = TRUE`, each correlation has its confidence interval
+beside it. Intervals take a lot of room, so this table leaves out the
+means and standard deviations:
+
+``` r
+
+d_outcomes |>
+  select(-`State anxiety`) |>
+  apa_cor(
+    columns = c("Depression", "Trait anxiety"),
+    show_ci = TRUE,
+    summary_functions = NULL
+  ) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | Depression |  |  | Trait anxiety |  |
+|----|----|----|----|----|----|
+|  | r | 95% CI |  | r | 95% CI |
+| Openness | −.08     | \[−.20,  .05\] |  | −.11     | \[−.23,  .02\] |
+| Conscientiousness | −.18\*\*    | \[−.30, −.05\] |  | −.29\*\*\* | \[−.41, −.17\] |
+| Extraversion | −.14\*   | \[−.26, −.01\] |  | −.39\*\*\* | \[−.50, −.28\] |
+| Agreeableness | −.14\*   | \[−.27, −.01\] |  | −.31\*\*\* | \[−.42, −.18\] |
+| Neuroticism |  .47\*\*\* | \[ .36,  .56\] |  |  .59\*\*\* | \[ .50,  .67\] |
+| Note. N = 231. CI = confidence interval. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
+
+Table 13
+
+Correlations of Personality With Depression and Trait Anxiety, With
+Confidence Intervals
+
+The output of `correlation::correlation(x, y)`, where `x` and `y` are
+data frames with the two sets of variables, makes the same kind of
+table.
+
 ## Customization
 
 The styling options of `apa_flextable` are minimal, but flextable allows
@@ -454,7 +533,7 @@ apa_cor(d_personality) |>
 | 6.  | Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 | 1This is a footnote. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 12
+Table 14
 
 Correlations Styled With flextable Functions
 
@@ -489,7 +568,7 @@ apa_cor(d_personality) |>
 | 5. Neuroticism |  87.97 | 23.34 | .29 | \*\*\* | .04 |  | .04 |  | −.04 |  | — |  |  |  |
 | 6. Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 
-Table 13
+Table 15
 
 Correlations With a Row Title
 
@@ -520,7 +599,7 @@ apa_cor(d_personality, method = "spearman") |>
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 | \* | −.13 | \* | −.11 |  | .47 | \*\*\* | — |  |
 | Note. Values are Spearman correlations. \* p ≤ .05. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 14
+Table 16
 
 Spearman Rank Correlations Among Personality and Depression
 
@@ -565,7 +644,7 @@ apa_cor(d_personality, partial = TRUE) |>
 | 6.  | Depression |   6.78 |  5.78 | −.17 | \* | −.16 | \* | −.06 |  | .05 |  | .51 | \*\*\* | — |  |
 | Note. Values are partial Pearson correlations, each controlling for all other variables in the table. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 15
+Table 17
 
 Partial Correlations Among Personality and Depression
 
@@ -604,7 +683,7 @@ correlation(d_personality, method = "spearman") |>
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 |  | −.13 |  | −.11 |  | .47 | \*\*\* | — |  |
 | Note. Values are Spearman correlations. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 16
+Table 18
 
 Spearman Rank Correlations Computed by the correlation Package
 
@@ -614,9 +693,8 @@ adjusted the *p*-values with Holm’s method, its default, so the stars
 are for the adjusted *p*-values, and the note says so. The means and
 standard deviations come from the data that
 [`correlation::correlation`](https://easystats.github.io/correlation/reference/correlation.html)
-keeps with its results. Its output for grouped data, correlations
-between two sets of variables, and Bayesian correlations are not yet
-supported.
+keeps with its results. Its output for grouped data and Bayesian
+correlations are not yet supported.
 
 ## References
 

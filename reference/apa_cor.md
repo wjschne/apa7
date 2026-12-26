@@ -23,6 +23,9 @@ apa_cor(
   reliability = NULL,
   reliability_coefficient = NULL,
   by = NULL,
+  columns = NULL,
+  show_ci = FALSE,
+  ci = 0.95,
   ...,
   output,
   note,
@@ -144,9 +147,9 @@ apa_cor(
 
 - reliability:
 
-  (not for two samples) reliabilities to show in parentheses on the
-  diagonal: a numeric vector named by the variables (e.g.,
-  `c(anxiety = .87)`), or a table made by
+  (not for two samples or two sets of variables) reliabilities to show
+  in parentheses on the diagonal: a numeric vector named by the
+  variables (e.g., `c(anxiety = .87)`), or a table made by
   [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
   whose scales have the names of the variables. Variables without a
   reliability (or with `NA`) have a dash, as all do by default (`NULL`).
@@ -166,6 +169,28 @@ apa_cor(
   name of a grouping variable in `data` (e.g., `"school"`, or the person
   in a diary study), for correlations within groups below the diagonal
   and between groups above it (see Details)
+
+- columns:
+
+  names of the variables to put in columns, for correlations between two
+  sets of variables. The other variables in `data` are in the rows (see
+  Details). If `NULL` (default), the correlations are among all of the
+  variables.
+
+- show_ci:
+
+  if `TRUE`, each correlation between two sets of variables (`columns`)
+  has its confidence interval beside it. The default is `FALSE`.
+  Intervals are wide: with three or more `columns`, use
+  `summary_functions = NULL` or a landscape page.
+
+- ci:
+
+  confidence level of the intervals that `show_ci` and
+  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
+  show (default: .95). Not used for
+  [`correlation::correlation()`](https://easystats.github.io/correlation/reference/correlation.html)
+  output.
 
 - ...:
 
@@ -260,6 +285,14 @@ are available, without `partial`. In
 [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
 name the level first (e.g., `c("Within", "ses", "math")`).
 
+With `columns`, or with the output of `correlation::correlation(x, y)`,
+the correlations are between two sets of variables, one in rows and the
+other in columns. The summaries of the variables in columns are in rows
+at the bottom. `p_adjust` counts only the correlations in the table, and
+with `partial`, each correlation controls for all of the other variables
+in both sets. The note gives the sample size. `by`, `reliability`, and
+two samples are not available.
+
 `apa_cor()` returns an `apa7_tbl`, which is displayed as an APA-style
 table in documents (see
 [apa7_tbl](https://wjschne.github.io/apa7/reference/apa7_tbl.md)).
@@ -271,8 +304,7 @@ the stars or bold values mean. With apaquarto, use the `apa-note` chunk
 option (e.g., `#| apa-note: !expr apa7::apa_note(tbl)`). Otherwise, use
 `apa_flextable(tbl, note = TRUE)`. Output of
 [`correlation::correlation()`](https://easystats.github.io/correlation/reference/correlation.html)
-for grouped data, correlations between two sets of variables, and
-Bayesian correlations are not yet supported.
+for grouped data and Bayesian correlations are not yet supported.
 
 In apa7 0.2.0 and earlier, `apa_cor()` computed the correlations with
 [`psych::corTest()`](https://rdrr.io/pkg/psych/man/corr.test.html). Its
