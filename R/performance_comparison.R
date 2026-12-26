@@ -339,11 +339,20 @@ apa_performance_comparison <- function(
     model_labels <- paste("Model", seq_len(nrow(cp))) # nocov
   }
 
+  # Columns with stars are already formatted (formatting ".001**" as a
+  # *p*-value would leave it blank)
+  unstarred_formats <- column_formats
+  for (s_col in starred) {
+    if (!is.null(unstarred_formats[[s_col]])) {
+      unstarred_formats[[s_col]]@formatter <- \(x, ...) ifelse(is.na(x), "", x)
+    }
+  }
+
   shown <- intersect(metrics, colnames(cp))
   out <- cp |>
     dplyr::select(Model = Name, dplyr::any_of(metrics)) |>
     dplyr::mutate(Model = model_labels) |>
-    apa_format_columns(column_formats) |>
+    apa_format_columns(unstarred_formats) |>
     add_compared_with(references, model_labels) |>
     as_apa7_tbl()
   # The column formats used (e.g., with the pseudo-R2 named), for the notes of

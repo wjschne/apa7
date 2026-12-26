@@ -163,3 +163,25 @@ test_that("unusable sequences and comparison models give errors", {
   logistic <- list(glm(am ~ wt, binomial, mtcars))
   expect_error(apa_performance_comparison(list(a = mpg, b = logistic)), "same kind of model")
 })
+
+test_that("stars on p-values keep the p-values", {
+  s <- list(
+    A = lm(mpg ~ wt, mtcars),
+    B = lm(mpg ~ wt + hp, mtcars),
+    C = lm(mpg ~ wt + hp + qsec, mtcars)
+  )
+  expect_no_warning(x <- apa_performance_comparison(s, starred = "p"))
+  p <- anova(s$A, s$B, s$C)[["Pr(>F)"]]
+  expect_equal(x[["*p*"]][1], "")
+  expect_match(x[["*p*"]][2], "^\\.001\\^")
+  expect_match(x[["*p*"]][2], strrep("\\\\\\*", if (p[2] <= .001) 3 else 2))
+  expect_match(x[["*p*"]][3], "\\.25")
+  expect_no_match(x[["*p*"]][3], "*", fixed = TRUE)
+  expect_match(apa_note(x), "\u2264", fixed = TRUE)
+  # In several sequences, and with the p-values of other tests
+  expect_no_warning(x <- apa_performance_comparison(list(One = s, Two = s[1:2]), starred = "p"))
+  expect_match(x[["*p*"]][c(3, 7)], "\\.001\\^")
+  g <- list(A = glm(am ~ 1, binomial, mtcars), B = glm(am ~ wt, binomial, mtcars))
+  expect_no_warning(x <- apa_performance_comparison(g, starred = c("p", "deltaR2")))
+  expect_match(x[["*p*"]][2], "<\\.001\\^")
+})
