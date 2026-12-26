@@ -392,7 +392,9 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
   - [x] Shared checks of every class of model (2026-12-25; TEST-8, `test-model-classes.R`). They found, and this fixed: warnings ("NaNs produced") from hurdle models; no *N* in the notes of comparisons of pooled models; and empty *R*^2^ columns in lists of pooled `glm()` models in columns.
   - [x] `apa_text()` for Bayesian models (`stanreg`, `brmsfit`; 2026-12-25), the one exception in the shared checks that was a gap and not a decision.
   - [x] Split `R/tables.R` by topic into nine files (2026-12-25; no function changed, and no `Collate` field was needed).
-  - [ ] Then split `R/formatting.R`.
+  - [x] Split `R/formatting.R` by topic into six files (2026-12-25). Code that runs while the package loads stays together in `R/settings.R`.
+  - [ ] Give note records a checked set of fields.
+  - [ ] Move the remaining decisions about each class into `model_kinds`.
   - Install the missing suggested packages first (coxme, fixest, gee, ivreg, estimatr, logistf, rms, robustlmm, censReg, VGAM, rstanarm, brms, loo, BayesFactor, WeightIt, cobalt, MatchIt, emmeans, WRS2 were missing on one machine on 2026-12-25), so the snapshots cover every class.
 
 - [ ] **Monitor some APA journals for ideas about improving tables** (idea, 2026-12-25). Mostly journals of empirical articles. Suggested list (from general knowledge of the journals, not yet checked against recent issues), with the tables to look for:

@@ -63,7 +63,7 @@ order](#load-order)). This table is by role.
 
 | Layer | Files | What it is |
 |---|---|---|
-| Foundations | `formatting.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers |
+| Foundations | `settings.R`, `format_columns.R`, `align.R`, `p_values.R`, `markdown.R`, `labels.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers |
 | Notes and text | `notes.R`, `citations.R`, `text.R` | `apa_note()` and the `*_note_sentences()` writers, `cite()` and citation resolution, `apa_text()` |
 | Output and layout | `flextable.R` (`apa_flextable()`, `apa_style()`), `add_columns.R` (break, list, and star columns), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
 | Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `nesting.R`, `model_kinds.R`, `comparison_tables.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
@@ -72,9 +72,9 @@ order](#load-order)). This table is by role.
 | Tests of data | `htest.R`, `htest_object.R`, `htest_stack.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
 | Other tables | `descriptives.R`, `cor.R` (`apa_cor()`), `cor_correlation.R` (output of the correlation package), `loadings.R`, `n_factors.R`, `reliability.R`, `clusters.R`, `meta_subgroups.R`, `publication_bias.R`, `collinearity.R`, `balance.R`, `agreement.R` | One table function each (see [Other table functions](#other-table-functions)) |
 
-`R/formatting.R` (about 3,600 lines) is the largest file; `htest.R`,
-`modelbased.R`, `list_rows.R`, `anova.R`, and `notes.R` are 1,400–2,100 each.
-See [Structural debt](#structural-debt).
+The largest files are `htest.R`, `modelbased.R`, `list_rows.R`,
+`settings.R` (more than half of it the list of column formats), `anova.R`,
+and `notes.R`, each with 1,400–2,100 lines. See [Structural debt](#structural-debt).
 
 ## Two class systems
 
@@ -85,7 +85,7 @@ See [Structural debt](#structural-debt).
   and `filter()` do; `bind_rows()` and joins do not; `apa_note()`'s help
   says so). All the table generics (`apa_parameters`, `apa_performance`,
   `apa_anova`) are S3, dispatching on the model's class.
-- **S7 for column formats.** `column_format` (`formatting.R`) has `name`,
+- **S7 for column formats.** `column_format` (`settings.R`) has `name`,
   `header` (markdown), `latex`, `formatter` (a function), and
   `abbreviation` (at most one, used by notes). `column_formats` is a
   `class_list` of them with an `accuracy` property, `labels`, and read-only
@@ -237,7 +237,7 @@ A new class with lists of models touches, besides its own file:
 | `parameters.R`, `performance_comparison.R`: roxygen | `@param fit` list, the TAB-7 table in `apa_parameters()`'s Details, the comparison Details |
 | `text.R` | `has_fit_text` and comparison text, if `apa_text()` should describe the fit |
 | `notes.R`: `parameters_note_record()` | Only for a new note field: the record keeps a fixed set of fields |
-| `formatting.R`: the column-format list | New statistics (TAB-5) |
+| `settings.R`: the column-format list | New statistics (TAB-5) |
 | `tests/testthat/helper-models.R` | A `model_example()`: a smaller and a larger model. The shared checks (TEST-8) and `dev/snapshots.R` then cover the class |
 
 `R/mice.R` and `R/survey.R` are recent complete examples; each class name
@@ -349,7 +349,7 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
 
 ## Labels and variable names
 
-- **Where labels come from.** `local_call_labels()` (`formatting.R`) merges,
+- **Where labels come from.** `local_call_labels()` (`labels.R`) merges,
   in increasing priority, the `"label"` attributes of the model's data
   (`with_attribute_labels()`; option `apa7.label_attributes`), the labels
   already in effect (`active_labels()`: `the$column_formats@labels`, set by
@@ -358,7 +358,7 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   the old value with an `on.exit()` it injects into the caller's frame. So
   labels are global state for the duration of a call, not an argument
   passed down. `active_labels()` reads them.
-- **How names are written.** `variable_name_formatter()` (`formatting.R`,
+- **How names are written.** `variable_name_formatter()` (`labels.R`,
   stored as `the$variable_name_formatter` and used as the `Variable`
   column's formatter) applies labels, then protects patterns with
   placeholder tokens (`(Intercept)` → `the$intercept_text`, `x [level]` →
@@ -370,7 +370,7 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
 
 ## Formatting values
 
-- **`the`** (`formatting.R`, `new.env(parent = emptyenv())`) holds the
+- **`the`** (`settings.R`, `new.env(parent = emptyenv())`) holds the
   settings, the formatter functions, `the$columns` (the default column
   formats, about 140, built when the package is built) and
   `the$column_formats`, and per-call or per-document state (see [Shared
@@ -457,16 +457,15 @@ Everything mutable lives in `the`:
 
 Without `Collate`, R sources `R/*.R` alphabetically at build time. This
 works because the build-time code (the S7 classes, `the`, and the
-`the$columns` list in `formatting.R`) uses only its own file, S7, and
-psych, and no other file runs top-level code that touches `the`.
+`the$columns` list, all in `settings.R`) uses only its own file, S7, psych,
+and `variable_name_formatter()` in `labels.R`, which loads before it, and no other file runs top-level code that touches `the`.
 `change_test_kinds` (`list_rows.R`) calls `cite()` when it is built. It and
 `model_kinds` (`model_kinds.R`) wrap the functions of other files in
 functions of their own. A new
 file whose top-level code needs something from a file later in the
 alphabet would break the build; aliases such as
 `apa_performance.polr <- apa_performance.glm` must come after the function
-they copy in the same file (CODE-4). A `Collate` field would be needed if
-`formatting.R` were split.
+they copy in the same file (CODE-4).
 
 ## Dependencies on other packages
 
@@ -510,18 +509,14 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    `null_lrt()`, and `null_has_no_predictors()` have their own checks of
    classes. (`test_family()` holds the groups of models that can be
    compared with each other.)
-2. **`formatting.R` (3,600 lines) is a catch-all.** It holds settings, S7
-   classes, alignment, *p*-values, name formatting, width measurement, and
-   about 950 lines of column formats. Code that runs while the package loads
-   must stay together or load first (see [Load order](#load-order)).
-3. **Note records have no schema.** Two constructors and nearly 20 inline
+2. **Note records have no schema.** Two constructors and nearly 20 inline
    lists; `parameters_note_record()` keeps a fixed set of fields, so a new
    field is silently dropped until it is added there.
-4. **Global state for labels and list membership** (`the$call_labels`,
+3. **Global state for labels and list membership** (`the$call_labels`,
    `the$in_model_list`), set and restored with `on.exit()`.
-5. **Accuracy is pushed into formatters by rewriting their formals**
+4. **Accuracy is pushed into formatters by rewriting their formals**
    (`column_formats@accuracy`'s setter).
-6. **Kinds of mixed models.** `list_rows.R` ("Kinds of mixed models")
+5. **Kinds of mixed models.** `list_rows.R` ("Kinds of mixed models")
    has three helpers for three questions: `is_mixed_model()` (lme4,
    glmmTMB, and nlme models), `has_random_effects()` (any mixed model,
    including ordinal, Cox, robust, and pooled ones), and

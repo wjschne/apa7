@@ -737,7 +737,7 @@ top-level code in file order when the package is built: code that runs at
 build time stays below what it uses, in its original order. This applies to
 aliases (e.g., `apa_parameters.hurdle <- apa_parameters.zeroinfl`), S7
 methods (kept next to their class, so `as_tibble()` and the `str()` and
-`print()` methods are among the exported functions of `R/formatting.R`), and
+`print()` methods are among the exported functions of `R/settings.R`), and
 the package settings in `the`, which come after the functions and classes
 they call.
 
