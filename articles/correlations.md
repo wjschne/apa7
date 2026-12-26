@@ -337,6 +337,47 @@ Table 9
 
 Correlations Without Summary Statistics
 
+## Two Samples in One Table
+
+A table can show two samples at once, with one below the diagonal and
+the other above it. Give `apa_cor` a named list of two data frames that
+have the same variables. Here are the ages and test scores of the men
+and women in the `sat.act` data from the psych package:
+
+``` r
+
+d_scores <- psych::sat.act |>
+  rename(Age = age, `SAT verbal` = SATV, `SAT quantitative` = SATQ)
+score_names <- c("Age", "ACT", "SAT verbal", "SAT quantitative")
+
+apa_cor(list(
+  Men = d_scores[d_scores$gender == 1, score_names],
+  Women = d_scores[d_scores$gender == 2, score_names]
+)) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable |  | Men |  |  | Women |  | 1 |  | 2 |  | 3 |  | 4 |  |
+|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|
+|  |  | M | SD |  | M | SD |  |  |  |  |  |  |  |  |
+| 1.  | Age |  25.86 |   9.74 |  |  25.45 |   9.37 | — |  | .08 |  | −.03 |  | −.09 |  |
+| 2.  | ACT |  28.79 |   5.06 |  |  28.42 |   4.69 | .15 | \* | — |  | .53 | \*\*\* | .58 | \*\*\* |
+| 3.  | SAT verbal | 615.11 | 114.16 |  | 610.66 | 112.31 | −.06 |  | .61 | \*\*\* | — |  | .63 | \*\*\* |
+| 4.  | SAT quantitative | 635.87 | 116.02 |  | 596.00 | 113.07 | .04 |  | .60 | \*\*\* | .68 | \*\*\* | — |  |
+| Note. Correlations for Men (n = 245–247) are below the diagonal, and correlations for Women (n = 442–453) are above it. \* p ≤ .05. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+Table 10
+
+Correlations of Age and Test Scores for Men and Women
+
+The note says which triangle is which, and gives the sample size of
+each. Sizes have a range when some pairs of variables have missing
+values. The two can also be different kinds of correlations of the same
+variables, such as ordinary correlations below the diagonal and partial
+correlations (from
+[`correlation::correlation`](https://easystats.github.io/correlation/reference/correlation.html))
+above it.
+
 ## Customization
 
 The styling options of `apa_flextable` are minimal, but flextable allows
@@ -366,7 +407,7 @@ apa_cor(d_personality) |>
 | 6.  | Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 | 1This is a footnote. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 10
+Table 11
 
 Correlations Styled With flextable Functions
 
@@ -401,7 +442,7 @@ apa_cor(d_personality) |>
 | 5. Neuroticism |  87.97 | 23.34 | .29 | \*\*\* | .04 |  | .04 |  | −.04 |  | — |  |  |  |
 | 6. Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 
-Table 11
+Table 12
 
 Correlations With a Row Title
 
@@ -432,7 +473,7 @@ apa_cor(d_personality, method = "spearman") |>
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 | \* | −.13 | \* | −.11 |  | .47 | \*\*\* | — |  |
 | Note. Values are Spearman correlations. \* p ≤ .05. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 12
+Table 13
 
 Spearman Rank Correlations Among Personality and Depression
 
@@ -477,7 +518,7 @@ apa_cor(d_personality, partial = TRUE) |>
 | 6.  | Depression |   6.78 |  5.78 | −.17 | \* | −.16 | \* | −.06 |  | .05 |  | .51 | \*\*\* | — |  |
 | Note. Values are partial Pearson correlations, each controlling for all other variables in the table. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 13
+Table 14
 
 Partial Correlations Among Personality and Depression
 
@@ -516,7 +557,7 @@ correlation(d_personality, method = "spearman") |>
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 |  | −.13 |  | −.11 |  | .47 | \*\*\* | — |  |
 | Note. Values are Spearman correlations. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 14
+Table 15
 
 Spearman Rank Correlations Computed by the correlation Package
 

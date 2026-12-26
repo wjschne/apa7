@@ -101,7 +101,9 @@
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>data.frame or tibble with variables to be correlated, or the
-output of <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> (see Details)</p></dd>
+output of <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> (see Details). For two samples in
+one table, a named list of two of either (e.g., <code>list(Men = d_men, Women = d_women)</code>), with the same variables: the correlations of the first are
+below the diagonal, and those of the second above it.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -187,7 +189,7 @@ replace them for the variables they name.</p></dd>
 
 
 <dt id="arg-reliability">reliability<a class="anchor" aria-label="anchor" href="#arg-reliability"></a></dt>
-<dd><p>reliabilities to show in parentheses on the diagonal: a
+<dd><p>(not for two samples) reliabilities to show in parentheses on the diagonal: a
 numeric vector named by the variables (e.g., <code>c(anxiety = .87)</code>), or a
 table made by <code><a href="apa_reliability.html">apa_reliability()</a></code> whose scales have the names of the
 variables. Variables without a reliability (or with <code>NA</code>) have a dash, as
@@ -254,6 +256,13 @@ default, so the stars are for adjusted <em>p</em>-values unless
 <code>p_adjust = "none"</code>, and that its partial and multilevel correlations do
 not accept variable names with spaces. For those, use
 <code>apa_cor(data, partial = TRUE)</code> instead.</p>
+<p>A list of two samples has the summary columns of each under its name, and
+the note says which triangle is which, with the sample size of each (or
+its range, when pairs of variables have different numbers of cases). The
+two can also be other kinds of results for the same variables, such as
+ordinary and partial correlations from <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code>. The
+variables have the order of the first. In <code><a href="apa_text.html">apa_text()</a></code>, name the sample
+before the variables (e.g., <code>c("Men", "ACT", "SATV")</code>).</p>
 <p><code>apa_cor()</code> returns an <code>apa7_tbl</code>, which is displayed as an APA-style
 table in documents (see <a href="apa7_tbl.html">apa7_tbl</a>). <code><a href="apa_note.html">apa_note()</a></code> writes its note: what
 kind of correlations are shown (unless they are ordinary Pearson
@@ -340,6 +349,28 @@ Erlbaum. <a href="https://doi.org/10.4324/9781410601087" class="external-link">d
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 2.             Conscientiousn… 4.39  0.97   .21   <span style="color: #949494;">"</span>^\\*\\*\\*^<span style="color: #949494;">"</span>          (.63 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated name: ¹​agreeablenessapa7starcolumn</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: conscientiousnessapa7starcolumn &lt;chr&gt;</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Two samples: men below the diagonal, and women above it</span></span></span>
+<span class="r-in"><span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu">psych</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psych/man/sat.act.html" class="external-link">sat.act</a></span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ACT"</span>, <span class="st">"SATV"</span>, <span class="st">"SATQ"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu">apa_cor</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  Men <span class="op">=</span> <span class="va">scores</span><span class="op">[</span><span class="fu">psych</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psych/man/sat.act.html" class="external-link">sat.act</a></span><span class="op">$</span><span class="va">gender</span> <span class="op">==</span> <span class="fl">1</span>, <span class="op">]</span>,</span></span>
+<span class="r-in"><span>  Women <span class="op">=</span> <span class="va">scores</span><span class="op">[</span><span class="fu">psych</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psych/man/sat.act.html" class="external-link">sat.act</a></span><span class="op">$</span><span class="va">gender</span> <span class="op">==</span> <span class="fl">2</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tbl</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 14</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   apa7listcolumn Variable `Men_*M*` `Men_*SD*` `Women_*M*` `Women_*SD*` `1`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 1.             Age       25.86      9.74      25.45        9.37       —    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 2.             ACT       28.79      5.06      28.42        4.69       .15  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 3.             SATV     615.11    114.16     610.66      112.31       −.06 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> 4.             SATQ     635.87    116.02     596.00      113.07       .04  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 7 more variables: `1apa7starcolumn` &lt;chr&gt;, `2` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `2apa7starcolumn` &lt;chr&gt;, `3` &lt;chr&gt;, `3apa7starcolumn` &lt;chr&gt;, `4` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `4apa7starcolumn` &lt;chr&gt;</span></span>
+<span class="r-in"><span><span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Correlations for Men (*n* = 245–247) are below the diagonal, and correlations for Women (*n* = 442–453) are above it. ^\\* ^*p*&amp;nbsp;≤&amp;nbsp;.05. ^\\*\\*\\* ^*p*&amp;nbsp;≤&amp;nbsp;.001."</span>
+<span class="r-in"><span><span class="fu"><a href="apa_text.html">apa_text</a></span><span class="op">(</span><span class="va">tbl</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Men"</span>, <span class="st">"ACT"</span>, <span class="st">"SATV"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "*r*(245) = .61, *p* &lt; .001, 95% CI [.53, .69]"</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Partial Spearman correlations, with variable names that have spaces</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span></span></span>

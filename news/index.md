@@ -952,6 +952,23 @@
 
 ### Other improvements and bug fixes
 
+- [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
+  makes one table of two samples when it is given a named list of two
+  data frames (e.g., `apa_cor(list(Men = d_men, Women = d_women))`): the
+  correlations of the first are below the diagonal, and those of the
+  second above it, with the means and standard deviations of each. The
+  two can also be two kinds of correlations of the same variables, such
+  as ordinary and partial correlations.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  works with
+  [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html)
+  and WeightIt models with only a constant, and with Cox models
+  ([`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html))
+  without predictors, so lists of models can start with one. Before, it
+  gave an error. A Cox model has no constant, so the table has a row
+  that says “No predictors”.
+
 - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   makes one table of several sequences of models (e.g., tests of
   measurement invariance by school and by sex), each under a heading,

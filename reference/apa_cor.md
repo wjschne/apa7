@@ -42,7 +42,10 @@ apa_cor(
 
   data.frame or tibble with variables to be correlated, or the output of
   [`correlation::correlation()`](https://easystats.github.io/correlation/reference/correlation.html)
-  (see Details)
+  (see Details). For two samples in one table, a named list of two of
+  either (e.g., `list(Men = d_men, Women = d_women)`), with the same
+  variables: the correlations of the first are below the diagonal, and
+  those of the second above it.
 
 - alpha:
 
@@ -140,8 +143,9 @@ apa_cor(
 
 - reliability:
 
-  reliabilities to show in parentheses on the diagonal: a numeric vector
-  named by the variables (e.g., `c(anxiety = .87)`), or a table made by
+  (not for two samples) reliabilities to show in parentheses on the
+  diagonal: a numeric vector named by the variables (e.g.,
+  `c(anxiety = .87)`), or a table made by
   [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
   whose scales have the names of the variables. Variables without a
   reliability (or with `NA`) have a dash, as all do by default (`NULL`).
@@ -221,6 +225,16 @@ uses Holm's method by default, so the stars are for adjusted *p*-values
 unless `p_adjust = "none"`, and that its partial and multilevel
 correlations do not accept variable names with spaces. For those, use
 `apa_cor(data, partial = TRUE)` instead.
+
+A list of two samples has the summary columns of each under its name,
+and the note says which triangle is which, with the sample size of each
+(or its range, when pairs of variables have different numbers of cases).
+The two can also be other kinds of results for the same variables, such
+as ordinary and partial correlations from
+[`correlation::correlation()`](https://easystats.github.io/correlation/reference/correlation.html).
+The variables have the order of the first. In
+[`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
+name the sample before the variables (e.g., `c("Men", "ACT", "SATV")`).
 
 `apa_cor()` returns an `apa7_tbl`, which is displayed as an APA-style
 table in documents (see
