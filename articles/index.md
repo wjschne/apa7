@@ -31,7 +31,11 @@
   Comparisons](https://wjschne.github.io/apa7/articles/posthoc.md):
 - [Propensity Scores: Covariate Balance and Weighted
   Models](https://wjschne.github.io/apa7/articles/propensity.md):
-- [Regression Analysis
+- [Robust, Bayesian, and Other Regression
+  Tables](https://wjschne.github.io/apa7/articles/regression-other.md):
+- [Logistic, Count, and Survival Regression
+  Tables](https://wjschne.github.io/apa7/articles/regression-outcomes.md):
+- [Linear Regression
   Tables](https://wjschne.github.io/apa7/articles/regression.md):
 - [Reliability and Item Analysis
   Tables](https://wjschne.github.io/apa7/articles/reliability.md):

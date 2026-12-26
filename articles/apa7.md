@@ -135,7 +135,7 @@ To leave the same parts out of every note, use
 
 When using [apaquarto](https://wjschne.github.io/apaquarto/), put the
 note in the `apa-note` chunk option instead, as described in the [table
-notes section of the regression
+notes section of the linear regression
 article](https://wjschne.github.io/apa7/articles/regression.html#table-notes).
 Some notes cite the articles that describe a method; `apa7_write_bib`
 writes their references so that the citations appear in your reference
@@ -148,7 +148,7 @@ Each family of tables has an article with examples and options.
 
 | Analysis | Functions | Article |
 |:---|:---|:---|
-| Regression (linear, logistic, count, ordinal, multinomial) | `apa_parameters`, `apa_performance`, `apa_performance_comparison`, `apa_collinearity` | [Regression](https://wjschne.github.io/apa7/articles/regression.html) |
+| Regression (linear, logistic, count, ordinal, multinomial) | `apa_parameters`, `apa_performance`, `apa_performance_comparison`, `apa_collinearity` | [Linear regression](https://wjschne.github.io/apa7/articles/regression.html); [logistic, count, and survival](https://wjschne.github.io/apa7/articles/regression-outcomes.html); [robust, Bayesian, and other](https://wjschne.github.io/apa7/articles/regression-other.html) |
 | Multilevel models (lme4, glmmTMB, nlme) | `apa_parameters`, `apa_performance` | [Multilevel models](https://wjschne.github.io/apa7/articles/multilevel.html) |
 | ANOVA | `apa_anova` | [ANOVA](https://wjschne.github.io/apa7/articles/anova.html) |
 | Marginal means, contrasts, simple slopes | `apa_means`, `apa_contrasts`, `apa_slopes` | [Marginal means](https://wjschne.github.io/apa7/articles/marginal-means.html) |

@@ -18,11 +18,13 @@ articles:
   articles/multilevel: multilevel.html
   articles/posthoc: posthoc.html
   articles/propensity: propensity.html
+  articles/regression-other: regression-other.html
+  articles/regression-outcomes: regression-outcomes.html
   articles/regression: regression.html
   articles/reliability: reliability.html
   articles/running-text: running-text.html
   articles/summarize: summarize.html
-last_built: 2026-12-26T02:22Z
+last_built: 2026-12-26T02:39Z
 urls:
   reference: https://wjschne.github.io/apa7/reference
   article: https://wjschne.github.io/apa7/articles

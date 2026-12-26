@@ -52,7 +52,9 @@
     <li><a class="dropdown-item" href="../articles/multilevel.html">Multilevel Model Tables</a></li>
     <li><a class="dropdown-item" href="../articles/posthoc.html">Post Hoc Comparisons</a></li>
     <li><a class="dropdown-item" href="../articles/propensity.html">Propensity Scores: Covariate Balance and Weighted Models</a></li>
-    <li><a class="dropdown-item" href="../articles/regression.html">Regression Analysis Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/regression-other.html">Robust, Bayesian, and Other Regression Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/regression-outcomes.html">Logistic, Count, and Survival Regression Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/regression.html">Linear Regression Tables</a></li>
     <li><a class="dropdown-item" href="../articles/reliability.html">Reliability and Item Analysis Tables</a></li>
     <li><a class="dropdown-item" href="../articles/running-text.html">Statistics in Running Text</a></li>
     <li><a class="dropdown-item" href="../articles/summarize.html">Building Tables by Hand</a></li>
@@ -270,7 +272,7 @@
 <span><span class="co">#&gt; [1] "^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."</span></span></code></pre></div>
 </div>
 <p>To leave the same parts out of every note, use <code>apa7_defaults(note_exclude = c("n", "abbreviations"))</code>.</p>
-<p>When using <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>, put the note in the <code>apa-note</code> chunk option instead, as described in the <a href="https://wjschne.github.io/apa7/articles/regression.html#table-notes">table notes section of the regression article</a>. Some notes cite the articles that describe a method; <code>apa7_write_bib</code> writes their references so that the citations appear in your reference list (see <a href="https://wjschne.github.io/apa7/articles/regression.html#citations-in-notes">citations in notes</a>).</p>
+<p>When using <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>, put the note in the <code>apa-note</code> chunk option instead, as described in the <a href="https://wjschne.github.io/apa7/articles/regression.html#table-notes">table notes section of the linear regression article</a>. Some notes cite the articles that describe a method; <code>apa7_write_bib</code> writes their references so that the citations appear in your reference list (see <a href="https://wjschne.github.io/apa7/articles/regression.html#citations-in-notes">citations in notes</a>).</p>
 </section><section class="section level2"><h2 id="a-tour-of-the-table-functions">A Tour of the Table Functions<a class="anchor" aria-label="anchor" href="#a-tour-of-the-table-functions"></a>
 </h2>
 <p>Each family of tables has an article with examples and options.</p>
@@ -286,7 +288,9 @@
 <td style="text-align: left;">
 <code>apa_parameters</code>, <code>apa_performance</code>, <code>apa_performance_comparison</code>, <code>apa_collinearity</code>
 </td>
-<td style="text-align: left;"><a href="https://wjschne.github.io/apa7/articles/regression.html">Regression</a></td>
+<td style="text-align: left;">
+<a href="https://wjschne.github.io/apa7/articles/regression.html">Linear regression</a>; <a href="https://wjschne.github.io/apa7/articles/regression-outcomes.html">logistic, count, and survival</a>; <a href="https://wjschne.github.io/apa7/articles/regression-other.html">robust, Bayesian, and other</a>
+</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Multilevel models (lme4, glmmTMB, nlme)</td>
