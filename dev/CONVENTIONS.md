@@ -651,6 +651,12 @@ print them, so the PDF manual fails on CRAN. Write `\eqn{\chi^2}{chi-squared}`.
 function's behavior step by step (e.g., *Building Tables by Hand*), the
 help page's Details follow the same steps.
 
+**DOC-7: Every article is listed in the `articles:` section of
+`_pkgdown.yml`**, which sets the groups and order on the website: from
+describing data to more specialized models, with the most widely used
+articles first in each group. *Checked* (by pkgdown, which stops if an
+article is missing).
+
 ## Tests
 
 **TEST-1: Each argument and each note sentence has a test.**

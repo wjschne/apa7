@@ -8,6 +8,46 @@ footer:
     right: [ai]
   components:
     ai: "Originally coded and written the old-fashioned way. Subsequent extensions and documentation drafted with AI assistance (Claude, Anthropic)."
+articles:
+  - title: Describing data
+    navbar: Describing data
+    contents:
+      - articles/descriptives
+      - articles/correlations
+      - articles/chisquare
+  - title: Comparing groups
+    navbar: Comparing groups
+    contents:
+      - articles/htest
+      - articles/anova
+      - articles/posthoc
+      - articles/marginal-means
+  - title: Regression models
+    navbar: Regression models
+    contents:
+      - articles/regression
+      - articles/regression-outcomes
+      - articles/regression-other
+      - articles/multilevel
+      - articles/marginaleffects
+  - title: Measurement and latent variables
+    navbar: Measurement and latent variables
+    contents:
+      - articles/reliability
+      - articles/agreement
+      - articles/factor-analysis
+      - articles/lavaan
+  - title: Causal inference and meta-analysis
+    navbar: Causal inference and meta-analysis
+    contents:
+      - articles/mediation
+      - articles/propensity
+      - articles/meta-analysis
+  - title: Writing and customizing
+    navbar: Writing and customizing
+    contents:
+      - articles/running-text
+      - articles/summarize
 reference:
   - title: Create flextables
     desc: "Convert objects to flextables"
