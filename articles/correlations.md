@@ -175,6 +175,73 @@ Table 5
 Correlations Among Personality and Depression With Additional Summary
 Statistics
 
+## Reliabilities on the Diagonal
+
+In some fields, it is customary to put the reliability of each scale in
+parentheses on the diagonal. Give `reliability` a vector named by the
+variables, and say what the values are with `reliability_coefficient`.
+Variables without a reliability keep the dash. These scale scores of the
+`bfi` data set from the psych package have three items each:
+
+``` r
+
+bfi_scales <- list(
+  Agreeableness = c("A2", "A3", "A5"),
+  Conscientiousness = c("C1", "C2", "C3"),
+  Neuroticism = c("N1", "N2", "N3")
+)
+
+d_bfi <- lapply(bfi_scales, \(items) rowMeans(psych::bfi[items])) |>
+  as.data.frame() |>
+  mutate(Age = psych::bfi$age)
+
+apa_cor(
+  d_bfi,
+  reliability = c(Agreeableness = .72, Conscientiousness = .63, Neuroticism = .82),
+  reliability_coefficient = "alpha"
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable |  | M | SD | 1 |  | 2 |  | 3 |  | 4 |  |
+|----|----|----|----|----|----|----|----|----|----|----|----|
+| 1.  | Agreeableness |  4.65 |  1.00 | (.72 | ) |  |  |  |  |  |  |
+| 2.  | Conscientiousness |  4.39 |  0.97 | .21 | \*\*\* | (.63 | ) |  |  |  |  |
+| 3.  | Neuroticism |  3.21 |  1.34 | −.15 | \*\*\* | −.06 | \*\*\* | (.82 | ) |  |  |
+| 4.  | Age | 28.78 | 11.13 | .13 | \*\*\* | .07 | \*\*\* | −.11 | \*\*\* | — |  |
+| Note. Values in parentheses on the diagonal are Cronbach’s α. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |
+
+Table 6
+
+Correlations With Reliabilities on the Diagonal
+
+A table made by `apa_reliability` whose scales have the names of the
+variables works too, so that there are no numbers to copy. With
+`reliability_coefficient = "omega"`, the diagonal has McDonald’s
+ω_(total) instead of Cronbach’s α:
+
+``` r
+
+apa_cor(
+  d_bfi,
+  reliability = apa_reliability(psych::bfi, scales = bfi_scales),
+  reliability_coefficient = "omega"
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable |  | M | SD | 1 |  | 2 |  | 3 |  | 4 |  |
+|----|----|----|----|----|----|----|----|----|----|----|----|
+| 1.  | Agreeableness |  4.65 |  1.00 | (.72 | ) |  |  |  |  |  |  |
+| 2.  | Conscientiousness |  4.39 |  0.97 | .21 | \*\*\* | (.64 | ) |  |  |  |  |
+| 3.  | Neuroticism |  3.21 |  1.34 | −.15 | \*\*\* | −.06 | \*\*\* | (.83 | ) |  |  |
+| 4.  | Age | 28.78 | 11.13 | .13 | \*\*\* | .07 | \*\*\* | −.11 | \*\*\* | — |  |
+| Note. Values in parentheses on the diagonal are McDonald’s ωtotal ([McDonald,](#ref-mcdonaldTestTheoryUnified1999)[ ](#ref-mcdonaldTestTheoryUnified1999)[1999](#ref-mcdonaldTestTheoryUnified1999)) from a one-factor model. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |
+
+Table 7
+
+Correlations With Reliabilities From apa_reliability
+
 ## Options
 
 `apa_cor` decides what the table shows:
@@ -193,6 +260,8 @@ Statistics
 - `keep_empty_star_columns` Whether correlation columns without
   significant correlations keep their star columns, so that all
   correlation columns have the same width. Default: `TRUE`
+- `reliability` and `reliability_coefficient` Reliabilities to show on
+  the diagonal, and what they are. Default: `NULL` (dashes)
 
 `apa_flextable` decides how it looks:
 
@@ -241,7 +310,7 @@ d_personality |>
 | 6.  | Depression | 231 |   6.78 |  5.78 |  1.29 |  1.50 | −.08 | −.18 | −.14 | −.14 | .47 | — |
 | Note. Correlations significant at p ≤ .001 are bolded. |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 6
+Table 8
 
 Correlations With Alternative Styling
 
@@ -264,7 +333,7 @@ apa_cor(d_personality, summary_functions = NA) |>
 | 6.  | Depression | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 | Note. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 7
+Table 9
 
 Correlations Without Summary Statistics
 
@@ -297,7 +366,7 @@ apa_cor(d_personality) |>
 | 6.  | Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 | 1This is a footnote. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 8
+Table 10
 
 Correlations Styled With flextable Functions
 
@@ -332,7 +401,7 @@ apa_cor(d_personality) |>
 | 5. Neuroticism |  87.97 | 23.34 | .29 | \*\*\* | .04 |  | .04 |  | −.04 |  | — |  |  |  |
 | 6. Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 
-Table 9
+Table 11
 
 Correlations With a Row Title
 
@@ -363,7 +432,7 @@ apa_cor(d_personality, method = "spearman") |>
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 | \* | −.13 | \* | −.11 |  | .47 | \*\*\* | — |  |
 | Note. Values are Spearman correlations. \* p ≤ .05. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 10
+Table 12
 
 Spearman Rank Correlations Among Personality and Depression
 
@@ -408,7 +477,7 @@ apa_cor(d_personality, partial = TRUE) |>
 | 6.  | Depression |   6.78 |  5.78 | −.17 | \* | −.16 | \* | −.06 |  | .05 |  | .51 | \*\*\* | — |  |
 | Note. Values are partial Pearson correlations, each controlling for all other variables in the table. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 11
+Table 13
 
 Partial Correlations Among Personality and Depression
 
@@ -447,7 +516,7 @@ correlation(d_personality, method = "spearman") |>
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 |  | −.13 |  | −.11 |  | .47 | \*\*\* | — |  |
 | Note. Values are Spearman correlations. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 12
+Table 14
 
 Spearman Rank Correlations Computed by the correlation Package
 
@@ -465,6 +534,9 @@ of variables, or with Bayesian methods are not yet supported.
 Holm, S. (1979). A simple sequentially rejective multiple test
 procedure. *Scandinavian Journal of Statistics*, *6*(2), 65–70.
 <https://www.jstor.org/stable/4615733>
+
+McDonald, R. P. (1999). *Test theory: A unified treatment*. Lawrence
+Erlbaum. <https://doi.org/10.4324/9781410601087>
 
 Revelle, W. (2019). *psychTools: Tools to accompany the psych package
 for psychological research* (Version 2.6.4) \[Computer software\].

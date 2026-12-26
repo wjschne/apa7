@@ -77,6 +77,8 @@
 <span>  partial <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  reliability <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  reliability_coefficient <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  <span class="va">output</span>,</span>
 <span>  <span class="va">note</span>,</span>
@@ -132,7 +134,8 @@ same with their <code>starred</code> and <code>bolded</code> arguments.</p></dd>
 <dd><p>if <code>TRUE</code> (default), every correlation
 column keeps its star column, even when no correlation in it is
 significant, so that the columns have the same width. If <code>FALSE</code>, empty
-star columns are removed.</p></dd>
+star columns are removed (but not those that hold the closing parenthesis
+of a <code>reliability</code>).</p></dd>
 
 
 <dt id="arg-summary-functions">summary_functions<a class="anchor" aria-label="anchor" href="#arg-summary-functions"></a></dt>
@@ -179,6 +182,22 @@ column names (e.g., <code>c(reading_comp = "Reading comprehension")</code>), use
 as written. They are added to the default labels set with
 <code><a href="apa7_defaults.html">apa7_defaults()</a></code> (<code>labels</code>, or the <code>labels</code> of <code>column_formats</code>), and
 replace them for the variables they name.</p></dd>
+
+
+<dt id="arg-reliability">reliability<a class="anchor" aria-label="anchor" href="#arg-reliability"></a></dt>
+<dd><p>reliabilities to show in parentheses on the diagonal: a
+numeric vector named by the variables (e.g., <code>c(anxiety = .87)</code>), or a
+table made by <code><a href="apa_reliability.html">apa_reliability()</a></code> whose scales have the names of the
+variables. Variables without a reliability (or with <code>NA</code>) have a dash, as
+all do by default (<code>NULL</code>).</p></dd>
+
+
+<dt id="arg-reliability-coefficient">reliability_coefficient<a class="anchor" aria-label="anchor" href="#arg-reliability-coefficient"></a></dt>
+<dd><p>what the values of <code>reliability</code> are, for
+the note: <code>"alpha"</code> (Cronbach's \(\alpha\)), <code>"omega"</code>
+(McDonald's \(\omega\)), or your own words (e.g., <code>"test-retest correlations"</code>). For an <code><a href="apa_reliability.html">apa_reliability()</a></code> table, it chooses which of
+the two is shown. By default (<code>NULL</code>), <code>"alpha"</code> for such a table, and
+"reliability coefficients" for a vector.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -236,7 +255,7 @@ not accept variable names with spaces. For those, use
 <p><code>apa_cor()</code> returns an <code>apa7_tbl</code>, which is displayed as an APA-style
 table in documents (see <a href="apa7_tbl.html">apa7_tbl</a>). <code><a href="apa_note.html">apa_note()</a></code> writes its note: what
 kind of correlations are shown (unless they are ordinary Pearson
-correlations), how the <em>p</em>-values were adjusted for multiple comparisons,
+correlations), what the reliabilities on the diagonal are, how the <em>p</em>-values were adjusted for multiple comparisons,
 and what the stars or bold values mean. With apaquarto, use the
 <code>apa-note</code> chunk option (e.g., <code>#| apa-note: !expr apa7::apa_note(tbl)</code>).
 Otherwise, use <code>apa_flextable(tbl, note = TRUE)</code>. Correlations computed by
@@ -257,6 +276,8 @@ Royal Statistical Society: Series B (Methodological), 57</em>(1), 289–300.
 <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x" class="external-link">doi:10.1111/j.2517-6161.1995.tb02031.x</a></p>
 <p>Holm, S. (1979). A simple sequentially rejective multiple test
 procedure. <em>Scandinavian Journal of Statistics, 6</em>(2), 65–70.</p>
+<p>McDonald, R. P. (1999). <em>Test theory: A unified treatment</em>. Lawrence
+Erlbaum. <a href="https://doi.org/10.4324/9781410601087" class="external-link">doi:10.4324/9781410601087</a></p>
     </div>
 
     <div class="section level2">
@@ -287,6 +308,36 @@ procedure. <em>Scandinavian Journal of Statistics, 6</em>(2), 65–70.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 2.             Am        0.41 0.50    **.60** —       <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 3.             Gear      3.69 0.74    **.48** **.79** —     <span style="color: #BB0000;">NA</span>   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> 4.             Carb      2.81 1.62   **−.55** .06     .27   —    </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Reliabilities on the diagonal</span></span></span>
+<span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu">psych</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psych/man/bfi.html" class="external-link">bfi</a></span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A2"</span>, <span class="st">"A3"</span>, <span class="st">"A5"</span>, <span class="st">"C1"</span>, <span class="st">"C2"</span>, <span class="st">"C3"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>agreeableness <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A2"</span>, <span class="st">"A3"</span>, <span class="st">"A5"</span><span class="op">)</span>, conscientiousness <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span>, <span class="st">"C3"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">scales</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="va">items</span><span class="op">[</span><span class="va">x</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu">apa_cor</span><span class="op">(</span><span class="va">scores</span>, reliability <span class="op">=</span> <span class="fu"><a href="apa_reliability.html">apa_reliability</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">scales</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tbl</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   apa7listcolumn Variable        `*M*` `*SD*` `1`   agreeablenessapa7sta…¹ `2`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 1.             Agreeableness   4.65  1.00   (.72  <span style="color: #949494;">"</span>)<span style="color: #949494;">"</span>                    <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 2.             Conscientiousn… 4.39  0.97   .21   <span style="color: #949494;">"</span>^\\*\\*\\*^<span style="color: #949494;">"</span>          (.63 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated name: ¹​agreeablenessapa7starcolumn</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: conscientiousnessapa7starcolumn &lt;chr&gt;</span></span>
+<span class="r-in"><span><span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Values in parentheses on the diagonal are Cronbach's &amp;alpha;. ^\\*\\*\\* ^*p*&amp;nbsp;≤&amp;nbsp;.001."</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The same, with reliabilities that are already known</span></span></span>
+<span class="r-in"><span><span class="fu">apa_cor</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">scores</span>,</span></span>
+<span class="r-in"><span>  reliability <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>agreeableness <span class="op">=</span> <span class="fl">.72</span>, conscientiousness <span class="op">=</span> <span class="fl">.63</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  reliability_coefficient <span class="op">=</span> <span class="st">"alpha"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   apa7listcolumn Variable        `*M*` `*SD*` `1`   agreeablenessapa7sta…¹ `2`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 1.             Agreeableness   4.65  1.00   (.72  <span style="color: #949494;">"</span>)<span style="color: #949494;">"</span>                    <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 2.             Conscientiousn… 4.39  0.97   .21   <span style="color: #949494;">"</span>^\\*\\*\\*^<span style="color: #949494;">"</span>          (.63 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated name: ¹​agreeablenessapa7starcolumn</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: conscientiousnessapa7starcolumn &lt;chr&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Partial Spearman correlations, with variable names that have spaces</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span></span></span>

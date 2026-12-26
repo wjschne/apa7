@@ -20,6 +20,8 @@ apa_cor(
   partial = FALSE,
   format_variable_names = TRUE,
   labels = NULL,
+  reliability = NULL,
+  reliability_coefficient = NULL,
   ...,
   output,
   note,
@@ -75,7 +77,8 @@ apa_cor(
 
   if `TRUE` (default), every correlation column keeps its star column,
   even when no correlation in it is significant, so that the columns
-  have the same width. If `FALSE`, empty star columns are removed.
+  have the same width. If `FALSE`, empty star columns are removed (but
+  not those that hold the closing parenthesis of a `reliability`).
 
 - summary_functions:
 
@@ -134,6 +137,24 @@ apa_cor(
   [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
   (`labels`, or the `labels` of `column_formats`), and replace them for
   the variables they name.
+
+- reliability:
+
+  reliabilities to show in parentheses on the diagonal: a numeric vector
+  named by the variables (e.g., `c(anxiety = .87)`), or a table made by
+  [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
+  whose scales have the names of the variables. Variables without a
+  reliability (or with `NA`) have a dash, as all do by default (`NULL`).
+
+- reliability_coefficient:
+
+  what the values of `reliability` are, for the note: `"alpha"`
+  (Cronbach's \\\alpha\\), `"omega"` (McDonald's \\\omega\\), or your
+  own words (e.g., `"test-retest correlations"`). For an
+  [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
+  table, it chooses which of the two is shown. By default (`NULL`),
+  `"alpha"` for such a table, and "reliability coefficients" for a
+  vector.
 
 - ...:
 
@@ -206,10 +227,10 @@ table in documents (see
 [apa7_tbl](https://wjschne.github.io/apa7/reference/apa7_tbl.md)).
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 writes its note: what kind of correlations are shown (unless they are
-ordinary Pearson correlations), how the *p*-values were adjusted for
-multiple comparisons, and what the stars or bold values mean. With
-apaquarto, use the `apa-note` chunk option (e.g.,
-`#| apa-note: !expr apa7::apa_note(tbl)`). Otherwise, use
+ordinary Pearson correlations), what the reliabilities on the diagonal
+are, how the *p*-values were adjusted for multiple comparisons, and what
+the stars or bold values mean. With apaquarto, use the `apa-note` chunk
+option (e.g., `#| apa-note: !expr apa7::apa_note(tbl)`). Otherwise, use
 `apa_flextable(tbl, note = TRUE)`. Correlations computed by group,
 between two sets of variables, or with Bayesian methods are not yet
 supported.
@@ -232,6 +253,10 @@ the Royal Statistical Society: Series B (Methodological), 57*(1),
 
 Holm, S. (1979). A simple sequentially rejective multiple test
 procedure. *Scandinavian Journal of Statistics, 6*(2), 65–70.
+
+McDonald, R. P. (1999). *Test theory: A unified treatment*. Lawrence
+Erlbaum.
+[doi:10.4324/9781410601087](https://doi.org/10.4324/9781410601087)
 
 ## Examples
 

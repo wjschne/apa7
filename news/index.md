@@ -1058,6 +1058,17 @@
   missing. For multinomial and beta regressions, it was labeled only
   *R*².
 
+- [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) can
+  show reliabilities in parentheses on the diagonal, with `reliability`:
+  a vector named by the variables (e.g., `c(Anxiety = .87)`) or a table
+  made by
+  [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md).
+  The note says what they are (`reliability_coefficient`, e.g.,
+  `"alpha"` or `"omega"`), and variables without one keep the dash.
+
+- `apa_cor(keep_empty_star_columns = FALSE)` works when two or more
+  columns have no significant correlations. Before, it gave an error.
+
 - `apa_cor(summary_functions = "Range")` shows the minimum and maximum
   (e.g., “10.40–33.90”). Before, it gave an error. Any function that
   returns two numbers can be used, and names that are not available give
