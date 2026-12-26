@@ -213,6 +213,26 @@ apa_cor(d_personality, summary_functions = NA) |>
   apa_flextable(note = TRUE)
 ```
 
+# Two Samples in One Table
+
+A table can show two samples at once, with one below the diagonal and the other above it. Give `apa_cor` a named list of two data frames that have the same variables. Here are the ages and test scores of the men and women in the `sat.act` data from the psych package:
+
+```{r}
+#| label: tbl-two-samples
+#| tbl-cap: Correlations of Age and Test Scores for Men and Women
+d_scores <- psych::sat.act |>
+  rename(Age = age, `SAT verbal` = SATV, `SAT quantitative` = SATQ)
+score_names <- c("Age", "ACT", "SAT verbal", "SAT quantitative")
+
+apa_cor(list(
+  Men = d_scores[d_scores$gender == 1, score_names],
+  Women = d_scores[d_scores$gender == 2, score_names]
+)) |>
+  apa_flextable(note = TRUE)
+```
+
+The note says which triangle is which, and gives the sample size of each. Sizes have a range when some pairs of variables have missing values. The two can also be different kinds of correlations of the same variables, such as ordinary correlations below the diagonal and partial correlations (from `correlation::correlation`) above it.
+
 # Customization
 
 The styling options of `apa_flextable` are minimal, but flextable allows for all kinds of customization. Just place whatever code from flextable you want after `apa_flextable`. Here I set the width to 50%, and I place a footnote in a specific cell in the table body.

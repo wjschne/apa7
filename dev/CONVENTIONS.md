@@ -288,6 +288,9 @@ Cramér's *V*, Kendall's *W*) are not, so they have no `abbreviation`.
   parameters with `apa_parameters()` and component headings, CFA loadings
   with `apa_loadings()`, and nested comparisons with
   `apa_performance_comparison()`.
+* *Correlations*: the lower triangle, with *M* and *SD* before it. A list of
+  two samples (or kinds of correlations) puts the first below the diagonal
+  and the second above it, and the note says which is which.
 * *Mixed models*: "Fixed effects" and "Random effects" heading rows, random
   effects as *SD*s and correlations by default, one subheading per cluster.
 

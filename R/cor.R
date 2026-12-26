@@ -3,7 +3,10 @@
 #' APA-formatted correlation table
 #'
 #' @param data data.frame or tibble with variables to be correlated, or the
-#'   output of [correlation::correlation()] (see Details)
+#'   output of [correlation::correlation()] (see Details). For two samples in
+#'   one table, a named list of two of either (e.g., `list(Men = d_men, Women =
+#'   d_women)`), with the same variables: the correlations of the first are
+#'   below the diagonal, and those of the second above it.
 #' @param alpha *p*-value thresholds for significance stars, from largest to
 #'   smallest (default: `c(.05, .01, .001)`, for one, two, and three stars).
 #'   With `bold_significant = TRUE`, only the first is used.
@@ -54,7 +57,7 @@
 #'   as written. They are added to the default labels set with
 #'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
 #'   replace them for the variables they name.
-#' @param reliability reliabilities to show in parentheses on the diagonal: a
+#' @param reliability (not for two samples) reliabilities to show in parentheses on the diagonal: a
 #'   numeric vector named by the variables (e.g., `c(anxiety = .87)`), or a
 #'   table made by [apa_reliability()] whose scales have the names of the
 #'   variables. Variables without a reliability (or with `NA`) have a dash, as
@@ -99,6 +102,14 @@
 #' `p_adjust = "none"`, and that its partial and multilevel correlations do
 #' not accept variable names with spaces. For those, use
 #' `apa_cor(data, partial = TRUE)` instead.
+#'
+#' A list of two samples has the summary columns of each under its name, and
+#' the note says which triangle is which, with the sample size of each (or
+#' its range, when pairs of variables have different numbers of cases). The
+#' two can also be other kinds of results for the same variables, such as
+#' ordinary and partial correlations from [correlation::correlation()]. The
+#' variables have the order of the first. In [apa_text()], name the sample
+#' before the variables (e.g., `c("Men", "ACT", "SATV")`).
 #'
 #' `apa_cor()` returns an `apa7_tbl`, which is displayed as an APA-style
 #' table in documents (see [apa7_tbl]). [apa_note()] writes its note: what
@@ -158,6 +169,16 @@
 #'   reliability_coefficient = "alpha"
 #' )
 #'
+#' # Two samples: men below the diagonal, and women above it
+#' scores <- psych::sat.act[, c("age", "ACT", "SATV", "SATQ")]
+#' tbl <- apa_cor(list(
+#'   Men = scores[psych::sat.act$gender == 1, ],
+#'   Women = scores[psych::sat.act$gender == 2, ]
+#' ))
+#' tbl
+#' apa_note(tbl)
+#' apa_text(tbl, c("Men", "ACT", "SATV"))
+#'
 #' # Partial Spearman correlations, with variable names that have spaces
 #' d <- mtcars[, c("mpg", "wt", "hp")]
 #' names(d) <- c("Miles per gallon", "Weight (1000 lbs)", "Gross horsepower")
@@ -212,6 +233,36 @@ apa_cor <- function(
   value <- name <- Variable <- k <- NULL
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
+  }
+
+  # Two samples, one in each triangle (R/cor_samples.R)
+  if (is_sample_list(data)) {
+    if (length(given) > 0) {
+      cli::cli_abort("Pass the table to {.fn apa_flextable} to style it. A table of two samples does not take {.arg {given}}.")
+    }
+    if (!is.null(reliability) || !is.null(reliability_coefficient)) {
+      cli::cli_abort(c(
+        "{.arg reliability} cannot be used with two samples.",
+        i = "The diagonal has room for the reliabilities of only one."
+      ))
+    }
+    return(cor_samples(
+      data,
+      alpha = alpha,
+      digits = digits,
+      bold_significant = bold_significant,
+      star_significant = star_significant,
+      significance_note = significance_note,
+      keep_empty_star_columns = keep_empty_star_columns,
+      summary_functions = summary_functions,
+      column_formats = column_formats,
+      method = method,
+      p_adjust = p_adjust,
+      partial = partial,
+      format_variable_names = format_variable_names,
+      labels = labels,
+      ...
+    ))
   }
 
   if (bold_significant) {
@@ -294,17 +345,8 @@ apa_cor <- function(
     my_p <- c(ct$p)
     p <- character(length = length(my_p))
 
-    p_note <- character(length(alpha))
-    ii <- 0
+    p_note <- cor_star_notes(alpha)
     for (pv in alpha) {
-      ii <- ii + 1
-      p_note[ii] <- paste0(
-        "^",
-        paste0(rep("\\*", ii), collapse = ""),
-        "\u00A0^*p*&nbsp;\u2264&nbsp;",
-        stringr::str_remove(as.character(pv), "^0")
-      )
-
       p[my_p <= pv] <- paste0(p[my_p <= pv], "\\*")
     }
 
@@ -460,6 +502,18 @@ apa_cor <- function(
 
 # Correlation table layout and notes ----
 
+#' What one, two, ... stars mean
+#' @keywords internal
+#' @noRd
+cor_star_notes <- function(alpha) {
+  paste0(
+    "^",
+    strrep("\\*", seq_along(alpha)),
+    "\u00A0^*p*&nbsp;\u2264&nbsp;",
+    stringr::str_remove(as.character(alpha), "^0")
+  )
+}
+
 #' Flextable for the deprecated arguments of apa_cor()
 #' @param given names of the deprecated arguments that were given
 #' @param styling named list of the styling arguments that were given
@@ -533,6 +587,8 @@ cor_layout <- function(ft, layout, table_width, font_size) {
     flextable::align(align = "left", j = "Variable", part = "body") |>
     flextable::align(align = "right", j = "apa7listcolumn") |>
     flextable::set_header_labels(apa7listcolumn = "Variable") |>
+    # (With spanners, the header has two rows, and the first one is shown)
+    flextable::mk_par(i = 1, j = "apa7listcolumn", value = flextable::as_paragraph("Variable"), part = "header") |>
     flextable::merge_h_range(j1 = "apa7listcolumn", j2 = "Variable", part = "header") |>
     flextable::autofit(add_w = 0, add_h = 0) |>
     pretty_widths(table_width = table_width)

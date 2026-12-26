@@ -36,7 +36,9 @@ apa_cor(
 }
 \arguments{
 \item{data}{data.frame or tibble with variables to be correlated, or the
-output of \code{\link[correlation:correlation]{correlation::correlation()}} (see Details)}
+output of \code{\link[correlation:correlation]{correlation::correlation()}} (see Details). For two samples in
+one table, a named list of two of either (e.g., \code{list(Men = d_men, Women = d_women)}), with the same variables: the correlations of the first are
+below the diagonal, and those of the second above it.}
 
 \item{alpha}{\emph{p}-value thresholds for significance stars, from largest to
 smallest (default: \code{c(.05, .01, .001)}, for one, two, and three stars).
@@ -94,7 +96,7 @@ as written. They are added to the default labels set with
 \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
 replace them for the variables they name.}
 
-\item{reliability}{reliabilities to show in parentheses on the diagonal: a
+\item{reliability}{(not for two samples) reliabilities to show in parentheses on the diagonal: a
 numeric vector named by the variables (e.g., \code{c(anxiety = .87)}), or a
 table made by \code{\link[=apa_reliability]{apa_reliability()}} whose scales have the names of the
 variables. Variables without a reliability (or with \code{NA}) have a dash, as
@@ -156,6 +158,14 @@ default, so the stars are for adjusted \emph{p}-values unless
 not accept variable names with spaces. For those, use
 \code{apa_cor(data, partial = TRUE)} instead.
 
+A list of two samples has the summary columns of each under its name, and
+the note says which triangle is which, with the sample size of each (or
+its range, when pairs of variables have different numbers of cases). The
+two can also be other kinds of results for the same variables, such as
+ordinary and partial correlations from \code{\link[correlation:correlation]{correlation::correlation()}}. The
+variables have the order of the first. In \code{\link[=apa_text]{apa_text()}}, name the sample
+before the variables (e.g., \code{c("Men", "ACT", "SATV")}).
+
 \code{apa_cor()} returns an \code{apa7_tbl}, which is displayed as an APA-style
 table in documents (see \link{apa7_tbl}). \code{\link[=apa_note]{apa_note()}} writes its note: what
 kind of correlations are shown (unless they are ordinary Pearson
@@ -198,6 +208,16 @@ apa_cor(
   reliability = c(agreeableness = .72, conscientiousness = .63),
   reliability_coefficient = "alpha"
 )
+
+# Two samples: men below the diagonal, and women above it
+scores <- psych::sat.act[, c("age", "ACT", "SATV", "SATQ")]
+tbl <- apa_cor(list(
+  Men = scores[psych::sat.act$gender == 1, ],
+  Women = scores[psych::sat.act$gender == 2, ]
+))
+tbl
+apa_note(tbl)
+apa_text(tbl, c("Men", "ACT", "SATV"))
 
 # Partial Spearman correlations, with variable names that have spaces
 d <- mtcars[, c("mpg", "wt", "hp")]

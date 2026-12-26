@@ -829,6 +829,8 @@ correlation_text <- function(pairs, names, labels, digits, column_formats) {
     labels = d$Parameter
   )
   text$pairs <- cbind(match(d$Parameter1, names), match(d$Parameter2, names))
+  # (For the note of two samples)
+  text$n <- d$n_Obs
   text$variables <- list(names = names, labels = text_clean(labels))
   text$n_rows <- length(names)
   text
@@ -1016,6 +1018,9 @@ text_results <- function(text) {
 #' @keywords internal
 #' @noRd
 text_in_parts <- function(text, row, call = rlang::caller_env()) {
+  if (!is.null(text$parts[[1]]$pairs)) {
+    return(text_pair_in_samples(text, row, call = call))
+  }
   part_kind <- text$part_kind %||% if (is.null(text$heading_names)) "model" else "test"
   models <- !is.null(text$fit)
   if (!is.null(row) && (!is.character(row) || !(length(row) %in% 1:4) || anyNA(row))) {
@@ -1140,6 +1145,25 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
 }
 
 #' Position of the correlation of the two variables that `row` names
+#' @keywords internal
+#' @noRd
+text_pair_in_samples <- function(text, row, call = rlang::caller_env()) {
+  part <- if (is.character(row) && length(row) > 0) {
+    text_match(row[1], list(text$headings), seq_along(text$parts))
+  }
+  if (length(part) != 1) {
+    variables <- text$parts[[1]]$variables$labels
+    cli::cli_abort(c(
+      "For correlations of two samples, {.arg row} must be the name of a sample and the names of two variables (e.g., {.code c(\"{text$headings[1]}\", \"{variables[1]}\", \"{variables[2]}\")}).",
+      i = "The samples are {.val {text$headings}}."
+    ), call = call)
+  }
+  text <- text$parts[[part]]
+  variables <- if (length(row) > 1) row[-1]
+  list(text = text, i = text_pair(text, variables, call = call))
+}
+
+#' Row of the correlation of two variables
 #' @keywords internal
 #' @noRd
 text_pair <- function(text, row, call = rlang::caller_env()) {
