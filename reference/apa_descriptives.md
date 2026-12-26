@@ -22,7 +22,10 @@ apa_descriptives(
   range = FALSE,
   digits = 2,
   percent_digits = 1,
-  format_variable_names = TRUE
+  format_variable_names = TRUE,
+  summary_functions = NULL,
+  reliability = NULL,
+  reliability_coefficient = NULL
 )
 ```
 
@@ -105,6 +108,32 @@ apa_descriptives(
   format variable names that have no label with the `Variable` column
   format
 
+- summary_functions:
+
+  statistics to show in columns of their own, instead of *M* (*SD*) in
+  one cell: a character vector (e.g.,
+  `c("n", "M", "SD", "Range", "Skewness", "Kurtosis")`) or a named list
+  of functions (e.g., `list(Mean = mean, SD = sd)`), as in
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
+  which lists the names available. If `NULL` (default), statistics are
+  combined in one cell. With `summary_functions`, `continuous` (one
+  value for all variables) only chooses the `test`, and `"Range"` and
+  `"n"` replace `range = TRUE` and `missing = "row"`.
+
+- reliability:
+
+  reliabilities to show in a column after the statistics of
+  `summary_functions`: a numeric vector named by the variables (e.g.,
+  `c(anxiety = .87)`), or a table made by
+  [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
+  whose scales have the names of the variables
+
+- reliability_coefficient:
+
+  what the values of `reliability` are: `"alpha"`, `"omega"`, or your
+  own words for the note (see
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md))
+
 ## Value
 
 `apa7_tbl` (tibble)
@@ -126,6 +155,11 @@ is missing are left out.
 
 With `range = TRUE`, each continuous variable gets a "Range" row with
 its minimum and maximum.
+
+With `summary_functions`, each statistic has a column of its own (e.g.,
+*M*, *SD*, range, and skewness), and with `by`, each group's columns are
+under a heading that spans them. Every variable must then be numeric.
+Reliabilities can be added with `reliability`.
 
 With `test = "auto"` (or `"chisq"` or `"fisher"`), a *p* column tests
 group differences: Welch's *t* test (two groups) or Welch's one-way
@@ -187,6 +221,34 @@ apa_descriptives(d, variables = c(mpg, starts_with("c")), by = am)
 #> 4  6               "4 (21.1)"             "3 (23.1)"          "7 (21.9)"        
 #> 5  8               "12 (63.2)"            "2 (15.4)"          "14 (43.8)"       
 #> 6 Carb, *M* (*SD*) "2.74 (1.15)"          "2.92 (2.18)"       "2.81 (1.62)"     
+
+# One column for each statistic
+apa_descriptives(
+  mtcars,
+  variables = c(mpg, hp, wt),
+  summary_functions = c("n", "M", "SD", "Range", "Skewness", "Kurtosis")
+)
+#> # A tibble: 3 × 7
+#>   Variable `*n*` `*M*`  `*SD*` Range        Skewness Kurtosis
+#>   <chr>    <chr> <chr>  <chr>  <chr>        <chr>    <chr>   
+#> 1 Mpg      32     20.09  6.03  10.40–33.90  0.61     −0.37   
+#> 2 Hp       32    146.69 68.56  52.00–335.00 0.73     −0.14   
+#> 3 Wt       32      3.22  0.98  1.51–5.42    0.42     −0.02   
+
+# With the columns of each group under a heading
+apa_descriptives(d, c(mpg, hp, wt), by = am, summary_functions = c("M", "SD", "Range"))
+#> # A tibble: 3 × 10
+#>   Variable Automatic (*n* = 19)_…¹ Automatic (*n* = 19)…² Automatic (*n* = 19)…³
+#>   <chr>    <chr>                   <chr>                  <chr>                 
+#> 1 Mpg       17.15                   3.83                  10.40–24.40           
+#> 2 Hp       165.72                  49.77                  95.00–245.00          
+#> 3 Wt         3.77                   0.78                  2.46–5.42             
+#> # ℹ abbreviated names: ¹​`Automatic (*n* = 19)_*M*`,
+#> #   ²​`Automatic (*n* = 19)_*SD*`, ³​`Automatic (*n* = 19)_Range`
+#> # ℹ 6 more variables: `Manual (*n* = 13)_*M*` <chr>,
+#> #   `Manual (*n* = 13)_*SD*` <chr>, `Manual (*n* = 13)_Range` <chr>,
+#> #   `Total (*N* = 32)_*M*` <chr>, `Total (*N* = 32)_*SD*` <chr>,
+#> #   `Total (*N* = 32)_Range` <chr>
 
 # Medians for skewed variables, and tests of group differences
 apa_descriptives(

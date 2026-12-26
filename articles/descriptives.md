@@ -207,6 +207,86 @@ Table 3
 
 Characteristics of Students by Sex With Ranges and Missing Values
 
+### One Column for Each Statistic
+
+Tables of scale scores often have a column for each statistic. Name the
+statistics in `summary_functions`, the same way as in `apa_cor` (e.g.,
+`"n"`, `"M"`, `"SD"`, `"Median"`, `"IQR"`, `"Range"`, `"Skewness"`, and
+`"Kurtosis"`), or give a named list of your own functions. Every
+variable must be numeric.
+
+The `epi.bfi` data set in the psychTools package has the Big Five scale
+scores of 231 college students:
+
+``` r
+
+d_personality <- psychTools::epi.bfi |>
+  select(
+    Openness = bfopen,
+    Conscientiousness = bfcon,
+    Extraversion = bfext,
+    Agreeableness = bfagree,
+    Neuroticism = bfneur
+  )
+
+apa_descriptives(
+  d_personality,
+  summary_functions = c("M", "SD", "Range", "Skewness", "Kurtosis")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | M | SD | Range | Skewness | Kurtosis |
+|----|----|----|----|----|----|
+| Openness | 123.43 | 20.51 | 73.00–173.00 | −0.16 | −0.16 |
+| Conscientiousness | 113.25 | 21.88 | 53.00–178.00 | −0.02 |  0.23 |
+| Extraversion | 102.18 | 26.45 | 8.00–168.00 | −0.41 |  0.51 |
+| Agreeableness | 125.00 | 18.14 | 74.00–167.00 | −0.21 | −0.27 |
+| Neuroticism |  87.97 | 23.34 | 34.00–152.00 |  0.07 | −0.55 |
+| Note. N = 231. Ranges are the minimum and maximum. |  |  |  |  |  |
+
+Table 4
+
+Descriptive Statistics of the Big Five Scales
+
+With `by`, each group’s statistics go under a heading. `reliability`
+adds a column of reliabilities, from a vector named by the variables or
+from a table made by `apa_reliability` whose scales have the names of
+the variables. These scores of the `bfi` data set in the psych package
+have three items each:
+
+``` r
+
+bfi_scales <- list(
+  Agreeableness = c("A2", "A3", "A5"),
+  Conscientiousness = c("C1", "C2", "C3"),
+  Neuroticism = c("N1", "N2", "N3")
+)
+
+lapply(bfi_scales, \(items) rowMeans(psych::bfi[items])) |>
+  as.data.frame() |>
+  mutate(Gender = factor(psych::bfi$gender, labels = c("Male", "Female"))) |>
+  apa_descriptives(
+    by = Gender,
+    total = FALSE,
+    summary_functions = c("n", "M", "SD"),
+    reliability = apa_reliability(psych::bfi, scales = bfi_scales)
+  ) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | Male (n = 919) |  |  |  | Female (n = 1,881) |  |  | α |
+|----|----|----|----|----|----|----|----|----|
+|  | n | M | SD |  | n | M | SD |  |
+| Agreeableness | 899 | 4.40 | 1.06 |  | 1,836 | 4.77 | 0.94 | .72 |
+| Conscientiousness | 900 | 4.31 | 1.00 |  | 1,842 | 4.43 | 0.96 | .63 |
+| Neuroticism | 905 | 3.02 | 1.29 |  | 1,843 | 3.31 | 1.36 | .82 |
+| Note. α = Cronbach’s α. |  |  |  |  |  |  |  |  |
+
+Table 5
+
+Descriptive Statistics of Three Scales by Gender
+
 ### Options
 
 - `categorical` treats numeric codes (e.g., 1 = yes, 0 = no) as

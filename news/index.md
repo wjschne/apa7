@@ -1058,6 +1058,13 @@
   missing. For multinomial and beta regressions, it was labeled only
   *R*².
 
+- [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
+  can show each statistic in its own column, with `summary_functions`
+  (e.g., `c("n", "M", "SD", "Range", "Skewness")`, as in
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)).
+  With `by`, each group’s columns are under a heading. `reliability`
+  adds a column of reliabilities.
+
 - [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) can
   show reliabilities in parentheses on the diagonal, with `reliability`:
   a vector named by the variables (e.g., `c(Anxiety = .87)`) or a table
