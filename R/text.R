@@ -1196,10 +1196,15 @@ text_pair <- function(text, row, call = rlang::caller_env()) {
   if (found[1] == found[2]) {
     cli::cli_abort("{.arg row} must name two different variables.", call = call)
   }
-  which(
+  i <- which(
     text$pairs[, 1] == found[1] & text$pairs[, 2] == found[2] |
       text$pairs[, 1] == found[2] & text$pairs[, 2] == found[1]
   )
+  if (length(i) == 0) {
+    # (Two sets of variables)
+    cli::cli_abort("The table does not have the correlation of {.val {row[1]}} and {.val {row[2]}}, because they are in the same set of variables.", call = call)
+  }
+  i
 }
 
 #' Labels of results, after their headings (e.g., the part of a model)

@@ -64,10 +64,8 @@ test_that("the note names the kind of correlation and the p-value adjustment", {
 
 test_that("unsupported correlation output gives clear errors", {
   skip_if_not_installed("correlation")
-  expect_error(
-    apa_cor(correlation::correlation(d_cor[1:2], d_cor[3:4])),
-    "every pair"
-  )
+  # (Two sets of variables are in test-cor-sets.R)
+  expect_error(apa_cor(correlation::correlation(d_cor[1:4])[1:3, ]), "every pair")
   grouped <- dplyr::group_by(mtcars[, c("am", "mpg", "wt")], am)
   expect_error(apa_cor(correlation::correlation(grouped)), "by group")
   # Without the data, the table has no summary columns

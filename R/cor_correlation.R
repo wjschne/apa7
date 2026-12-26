@@ -1,16 +1,10 @@
 # Correlations from the correlation package ----
 
-#' What apa_cor() needs from correlation::correlation() output
-#'
-#' @param x an `easycorrelation` object
-#' @returns list with `ct` (`r` and `p` matrices, like [psych::corTest()]),
-#'   `vars` (variable names in table order), `data` (the data the
-#'   correlations were computed from, for the summary columns, or NULL), and
-#'   `sentences` (general note sentences: the kind of correlation and the
-#'   *p*-value adjustment)
+#' Name of the column of correlations, after checking that apa_cor() can use them
+#' @param x output of correlation::correlation()
 #' @keywords internal
 #' @noRd
-correlation_parts <- function(x, call = rlang::caller_env()) {
+correlation_estimate <- function(x, call = rlang::caller_env()) {
   if ("Group" %in% colnames(x)) {
     cli::cli_abort(c(
       "{.fn apa_cor} does not yet support correlations computed by group.",
@@ -30,13 +24,28 @@ correlation_parts <- function(x, call = rlang::caller_env()) {
   if (is.na(estimate)) {
     cli::cli_abort("Cannot find the correlations in {.arg data}.", call = call) # nocov
   }
+  estimate
+}
+
+#' What apa_cor() needs from correlation::correlation() output
+#'
+#' @param x an `easycorrelation` object
+#' @returns list with `ct` (`r` and `p` matrices, like [psych::corTest()]),
+#'   `vars` (variable names in table order), `data` (the data the
+#'   correlations were computed from, for the summary columns, or NULL), and
+#'   `sentences` (general note sentences: the kind of correlation and the
+#'   *p*-value adjustment)
+#' @keywords internal
+#' @noRd
+correlation_parts <- function(x, call = rlang::caller_env()) {
+  estimate <- correlation_estimate(x, call = call)
 
   vars <- unique(c(x$Parameter1, x$Parameter2))
   k <- length(vars)
   if (nrow(x) != k * (k - 1) / 2) {
     cli::cli_abort(c(
       "{.fn apa_cor} needs the correlations among every pair of variables.",
-      i = "Correlations between two sets of variables (e.g., {.code correlation(x, y)}) are not supported."
+      i = "For correlations between two sets of variables, use {.arg columns}."
     ), call = call)
   }
   x <- partial_correlation_tests(x, vars, estimate, call = call)
@@ -288,7 +297,10 @@ correlation_from_data <- function(
   }
   if ("y" %in% names(dots)) {
     cli::cli_abort(
-      "Correlations between two sets of variables ({.arg y}) are not supported.",
+      c(
+        "{.fn apa_cor} has no argument {.arg y}.",
+        i = "For correlations between two sets of variables, name the variables of one set in {.arg columns}."
+      ),
       call = call
     )
   }

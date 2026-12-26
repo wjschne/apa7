@@ -57,8 +57,8 @@
 #'   as written. They are added to the default labels set with
 #'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
 #'   replace them for the variables they name.
-#' @param reliability (not for two samples) reliabilities to show in parentheses on the diagonal: a
-#'   numeric vector named by the variables (e.g., `c(anxiety = .87)`), or a
+#' @param reliability (not for two samples or two sets of variables)
+#'   reliabilities to show in parentheses on the diagonal: a numeric vector named by the variables (e.g., `c(anxiety = .87)`), or a
 #'   table made by [apa_reliability()] whose scales have the names of the
 #'   variables. Variables without a reliability (or with `NA`) have a dash, as
 #'   all do by default (`NULL`).
@@ -71,6 +71,16 @@
 #' @param by name of a grouping variable in `data` (e.g., `"school"`, or the
 #'   person in a diary study), for correlations within groups below the
 #'   diagonal and between groups above it (see Details)
+#' @param columns names of the variables to put in columns, for correlations
+#'   between two sets of variables. The other variables in `data` are in the
+#'   rows (see Details). If `NULL` (default), the correlations are among all of
+#'   the variables.
+#' @param show_ci if `TRUE`, each correlation between two sets of variables
+#'   (`columns`) has its confidence interval beside it. The default is `FALSE`.
+#'   Intervals are wide: with three or more `columns`, use
+#'   `summary_functions = NULL` or a landscape page.
+#' @param ci confidence level of the intervals that `show_ci` and [apa_text()]
+#'   show (default: .95). Not used for [correlation::correlation()] output.
 #' @param ... other arguments passed to [correlation::correlation()] (e.g.,
 #'   `robust = TRUE`, `winsorize = .2`, or `multilevel = TRUE`). Not used for
 #'   [correlation::correlation()] output.
@@ -130,6 +140,14 @@
 #' available, without `partial`. In [apa_text()], name the level first (e.g.,
 #' `c("Within", "ses", "math")`).
 #'
+#' With `columns`, or with the output of `correlation::correlation(x, y)`, the
+#' correlations are between two sets of variables, one in rows and the other in
+#' columns. The summaries of the variables in columns are in rows at the bottom.
+#' `p_adjust` counts only the correlations in the table, and with `partial`,
+#' each correlation controls for all of the other variables in both sets. The
+#' note gives the sample size. `by`, `reliability`, and two samples are not
+#' available.
+#'
 #' `apa_cor()` returns an `apa7_tbl`, which is displayed as an APA-style
 #' table in documents (see [apa7_tbl]). [apa_note()] writes its note: what
 #' kind of correlations are shown (unless they are ordinary Pearson
@@ -137,8 +155,8 @@
 #' and what the stars or bold values mean. With apaquarto, use the
 #' `apa-note` chunk option (e.g., `#| apa-note: !expr apa7::apa_note(tbl)`).
 #' Otherwise, use `apa_flextable(tbl, note = TRUE)`. Output of
-#' [correlation::correlation()] for grouped data, correlations between two sets
-#' of variables, and Bayesian correlations are not yet supported.
+#' [correlation::correlation()] for grouped data and Bayesian correlations are
+#' not yet supported.
 #'
 #' In apa7 0.2.0 and earlier, `apa_cor()` computed the correlations with
 #' [psych::corTest()]. Its `adjust` argument is still accepted as
@@ -205,6 +223,13 @@
 #'   apa_cor(pupils, by = "schoolNR")
 #' }
 #'
+#' # Two sets of variables, one in rows and the other in columns
+#' d <- mtcars[, c("wt", "hp", "disp", "mpg", "qsec")]
+#' apa_cor(d, columns = c("mpg", "qsec"))
+#'
+#' # The same, with confidence intervals
+#' apa_cor(d, columns = c("mpg", "qsec"), show_ci = TRUE)
+#'
 #' # Partial Spearman correlations, with variable names that have spaces
 #' d <- mtcars[, c("mpg", "wt", "hp")]
 #' names(d) <- c("Miles per gallon", "Weight (1000 lbs)", "Gross horsepower")
@@ -231,6 +256,9 @@ apa_cor <- function(
   reliability = NULL,
   reliability_coefficient = NULL,
   by = NULL,
+  columns = NULL,
+  show_ci = FALSE,
+  ci = 0.95,
   ...,
   output,
   note,
@@ -261,19 +289,52 @@ apa_cor <- function(
     column_formats <- the$column_formats
   }
 
-  # Two samples, or two levels, one in each triangle (R/cor_samples.R,
+  # Tables with a layout of their own: two sets of variables (R/cor_sets.R), or
+  # two samples or levels, one in each triangle (R/cor_samples.R,
   # R/cor_levels.R)
-  if (is_sample_list(data) || !is.null(by)) {
-    what <- if (is.null(by)) "two samples" else "two levels ({.arg by})"
+  two_sets <- !is.null(columns) || is_two_set_output(data)
+  what <- c(
+    "two sets of variables"[two_sets],
+    "two samples"[is_sample_list(data) && is.null(by)],
+    "two levels ({.arg by})"[!is.null(by)]
+  )
+  if (length(what) > 1) {
+    cli::cli_abort(paste0("A table cannot have both ", what[1], " and ", what[2], "."))
+  }
+  if (show_ci && !two_sets) {
+    cli::cli_abort("{.arg show_ci} is only for correlations between two sets of variables ({.arg columns}).")
+  }
+  if (length(what) > 0) {
     if (length(given) > 0) {
       cli::cli_abort(paste0("Pass the table to {.fn apa_flextable} to style it. A table of ", what, " does not take {.arg {given}}."))
     }
     if (!is.null(reliability) || !is.null(reliability_coefficient)) {
       cli::cli_abort(c(
         paste0("{.arg reliability} cannot be used with ", what, "."),
-        i = "The diagonal has room for the reliabilities of only one."
+        i = if (two_sets) "The table has no diagonal." else "The diagonal has room for the reliabilities of only one."
       ))
     }
+  }
+  if (two_sets) {
+    return(cor_sets(
+      data,
+      columns = columns,
+      show_ci = show_ci,
+      ci = ci,
+      method = method,
+      p_adjust = p_adjust,
+      partial = partial,
+      summary_functions = summary_functions,
+      digits = digits,
+      column_formats = column_formats,
+      labels = labels,
+      format_variable_names = format_variable_names,
+      alpha = alpha,
+      bold_significant = bold_significant,
+      star_significant = star_significant,
+      significance_note = significance_note,
+      ...
+    ))
   }
   if (!is.null(by)) {
     return(cor_levels(
@@ -292,6 +353,7 @@ apa_cor <- function(
       star_significant = star_significant,
       significance_note = significance_note,
       keep_empty_star_columns = keep_empty_star_columns,
+      ci = ci,
       ...
     ))
   }
@@ -311,6 +373,7 @@ apa_cor <- function(
       partial = partial,
       format_variable_names = format_variable_names,
       labels = labels,
+      ci = ci,
       ...
     ))
   }
@@ -325,6 +388,7 @@ apa_cor <- function(
     column_formats = column_formats,
     labels = labels,
     format_variable_names = format_variable_names,
+    ci = ci,
     ...,
     call = rlang::current_env()
   )

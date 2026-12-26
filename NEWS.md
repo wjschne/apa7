@@ -177,6 +177,10 @@
 
 ## Other improvements and bug fixes
 
+* Tables with several columns of confidence intervals, such as `apa_parameters(models = "columns")` with `"CI"` in `predictor_parameters`, can be displayed. They gave the error "no such index at level 1".
+
+* `apa_cor(columns = )` makes a table of the correlations between two sets of variables, with the variables in `columns` in the columns and the others in the rows. Each correlation can have its confidence interval beside it (`show_ci = TRUE`). Output of `correlation::correlation(x, y)`, which gave an error, makes the same table. `ci`, the confidence level, is now an argument of `apa_cor()`.
+
 * `apa_performance_comparison(starred = "p")` shows the significant *p*-values with their stars, instead of leaving them blank.
 
 * The note of `apa_cor(bold_significant = TRUE)` no longer says that significant correlations are bolded when none of them are.

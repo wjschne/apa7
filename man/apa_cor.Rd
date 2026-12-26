@@ -22,6 +22,9 @@ apa_cor(
   reliability = NULL,
   reliability_coefficient = NULL,
   by = NULL,
+  columns = NULL,
+  show_ci = FALSE,
+  ci = 0.95,
   ...,
   output,
   note,
@@ -97,8 +100,8 @@ as written. They are added to the default labels set with
 \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
 replace them for the variables they name.}
 
-\item{reliability}{(not for two samples) reliabilities to show in parentheses on the diagonal: a
-numeric vector named by the variables (e.g., \code{c(anxiety = .87)}), or a
+\item{reliability}{(not for two samples or two sets of variables)
+reliabilities to show in parentheses on the diagonal: a numeric vector named by the variables (e.g., \code{c(anxiety = .87)}), or a
 table made by \code{\link[=apa_reliability]{apa_reliability()}} whose scales have the names of the
 variables. Variables without a reliability (or with \code{NA}) have a dash, as
 all do by default (\code{NULL}).}
@@ -112,6 +115,19 @@ the two is shown. By default (\code{NULL}), \code{"alpha"} for such a table, and
 \item{by}{name of a grouping variable in \code{data} (e.g., \code{"school"}, or the
 person in a diary study), for correlations within groups below the
 diagonal and between groups above it (see Details)}
+
+\item{columns}{names of the variables to put in columns, for correlations
+between two sets of variables. The other variables in \code{data} are in the
+rows (see Details). If \code{NULL} (default), the correlations are among all of
+the variables.}
+
+\item{show_ci}{if \code{TRUE}, each correlation between two sets of variables
+(\code{columns}) has its confidence interval beside it. The default is \code{FALSE}.
+Intervals are wide: with three or more \code{columns}, use
+\code{summary_functions = NULL} or a landscape page.}
+
+\item{ci}{confidence level of the intervals that \code{show_ci} and \code{\link[=apa_text]{apa_text()}}
+show (default: .95). Not used for \code{\link[correlation:correlation]{correlation::correlation()}} output.}
 
 \item{...}{other arguments passed to \code{\link[correlation:correlation]{correlation::correlation()}} (e.g.,
 \code{robust = TRUE}, \code{winsorize = .2}, or \code{multilevel = TRUE}). Not used for
@@ -187,6 +203,14 @@ them, has blank cells at that level. Only Pearson correlations are
 available, without \code{partial}. In \code{\link[=apa_text]{apa_text()}}, name the level first (e.g.,
 \code{c("Within", "ses", "math")}).
 
+With \code{columns}, or with the output of \code{correlation::correlation(x, y)}, the
+correlations are between two sets of variables, one in rows and the other in
+columns. The summaries of the variables in columns are in rows at the bottom.
+\code{p_adjust} counts only the correlations in the table, and with \code{partial},
+each correlation controls for all of the other variables in both sets. The
+note gives the sample size. \code{by}, \code{reliability}, and two samples are not
+available.
+
 \code{apa_cor()} returns an \code{apa7_tbl}, which is displayed as an APA-style
 table in documents (see \link{apa7_tbl}). \code{\link[=apa_note]{apa_note()}} writes its note: what
 kind of correlations are shown (unless they are ordinary Pearson
@@ -194,8 +218,8 @@ correlations), what the reliabilities on the diagonal are, how the \emph{p}-valu
 and what the stars or bold values mean. With apaquarto, use the
 \code{apa-note} chunk option (e.g., \verb{#| apa-note: !expr apa7::apa_note(tbl)}).
 Otherwise, use \code{apa_flextable(tbl, note = TRUE)}. Output of
-\code{\link[correlation:correlation]{correlation::correlation()}} for grouped data, correlations between two sets
-of variables, and Bayesian correlations are not yet supported.
+\code{\link[correlation:correlation]{correlation::correlation()}} for grouped data and Bayesian correlations are
+not yet supported.
 
 In apa7 0.2.0 and earlier, \code{apa_cor()} computed the correlations with
 \code{\link[psych:corTest]{psych::corTest()}}. Its \code{adjust} argument is still accepted as
@@ -246,6 +270,13 @@ if (requireNamespace("lme4", quietly = TRUE)) {
   pupils <- nlme::bdf[c("schoolNR", "IQ.verb", "ses", "langPOST")]
   apa_cor(pupils, by = "schoolNR")
 }
+
+# Two sets of variables, one in rows and the other in columns
+d <- mtcars[, c("wt", "hp", "disp", "mpg", "qsec")]
+apa_cor(d, columns = c("mpg", "qsec"))
+
+# The same, with confidence intervals
+apa_cor(d, columns = c("mpg", "qsec"), show_ci = TRUE)
 
 # Partial Spearman correlations, with variable names that have spaces
 d <- mtcars[, c("mpg", "wt", "hp")]

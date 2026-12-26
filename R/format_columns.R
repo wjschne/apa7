@@ -127,14 +127,15 @@ format_columns <- function(
   if (any(stringr::str_detect(data_names, "t\\((\\d+)\\)$"))) {
     t_df <- data_names[stringr::str_detect(data_names, "t\\((\\d+)\\)$")]
 
-    new_col <- column_format(
-      t_df,
-      header = stringr::str_replace(t_df, "t", "*t*"),
-      latex = stringr::str_replace(t_df, "t", "$t$"),
-      formatter = cf[["t_df"]]@formatter
-    )
-
-    cf[[t_df]] <- new_col
+    # (There can be several, e.g., for models side by side)
+    for (column_name in t_df) {
+      cf[[column_name]] <- column_format(
+        column_name,
+        header = stringr::str_replace(column_name, "t", "*t*"),
+        latex = stringr::str_replace(column_name, "t", "$t$"),
+        formatter = cf[["t_df"]]@formatter
+      )
+    }
   }
 
   if (any(stringr::str_detect(data_names, "(\\d+)\\% CI$"))) {
@@ -144,14 +145,14 @@ format_columns <- function(
       cf$CI_percent <- the$column_formats$CI_percent
     }
 
-    new_col <- column_format(
-      pci,
-      header = pci,
-      latex = pci |> stringr::str_replace("\\%", "\\%"),
-      formatter = cf$CI_percent@formatter
-    )
-
-    cf[[pci]] <- new_col
+    for (column_name in pci) {
+      cf[[column_name]] <- column_format(
+        column_name,
+        header = column_name,
+        latex = column_name |> stringr::str_replace("\\%", "\\%"),
+        formatter = cf$CI_percent@formatter
+      )
+    }
   }
 
   # Treat underscores in column_format header names differently. Longer

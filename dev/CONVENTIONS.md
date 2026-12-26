@@ -75,6 +75,8 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Columns of each variable's ratings, as a named list (like `scales` in `apa_reliability()`) | `ratings` | `NULL` (all columns) |
 | Statistics that describe each variable, in columns of their own: names of functions, or a named list of functions | `summary_functions` | *M* and *SD* in `apa_cor()`, `NULL` (one cell) in `apa_descriptives()` |
 | Reliabilities of the variables, named by the variables, and what they are (`"alpha"`, `"omega"`, or words for the note) | `reliability`, `reliability_coefficient` | `NULL` (none) |
+| Variables of `data` that go in columns, with the others in rows | `columns` | `NULL` (`apa_cor()`; in `apa_collinearity()`, the statistics shown) |
+| Show confidence intervals in a table that leaves them out by default | `show_ci` | `FALSE` |
 | The model that each is compared with (`"previous"`, `"first"`, or names of models, named by the models to compare with them) | `compare_with` | `"previous"` |
 | Kind of intraclass correlation, and whether it is of one rater or the mean | `icc`, `unit` | `"agreement"`, `"single"` |
 | Coefficients of covariates, in models of a treatment's effect | `covariates` | `TRUE` |
@@ -291,7 +293,9 @@ Cramér's *V*, Kendall's *W*) are not, so they have no `abbreviation`.
 * *Correlations*: the lower triangle, with *M* and *SD* before it. A list of
   two samples (or kinds of correlations) puts the first below the diagonal
   and the second above it, and the note says which is which. With `by`,
-  correlations within groups go below, and those between groups above.
+  correlations within groups go below, and those between groups above. With
+  `columns`, one set of variables is in rows and the other in columns, whose
+  summaries are in rows at the bottom, and the note gives *N*.
 * *Mixed models*: "Fixed effects" and "Random effects" heading rows, random
   effects as *SD*s and correlations by default, one subheading per cluster.
 

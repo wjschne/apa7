@@ -258,6 +258,49 @@ The correlations within schools are of pupils' deviations from their school's me
 
 Means of small groups have considerable sampling error, which biases the correlations between groups. With only a few cases in each group and low ICCs, a multilevel model that separates the two levels is a better choice.
 
+# Correlations Between Two Sets of Variables
+
+Sometimes only the correlations between two sets of variables matter, such as those of personality traits with several outcomes. Name the variables that go in the columns, and the others go in the rows. The means and standard deviations of the variables in the columns are at the bottom:
+
+```{r}
+#| label: tbl-two-sets
+#| tbl-cap: Correlations of Personality With Depression and Anxiety
+d_outcomes <- psychTools::epi.bfi |>
+  select(
+    Openness = bfopen,
+    Conscientiousness = bfcon,
+    Extraversion = bfext,
+    Agreeableness = bfagree,
+    Neuroticism = bfneur,
+    Depression = bdi,
+    `Trait anxiety` = traitanx,
+    `State anxiety` = stateanx
+  )
+
+apa_cor(
+  d_outcomes,
+  columns = c("Depression", "Trait anxiety", "State anxiety")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+With `show_ci = TRUE`, each correlation has its confidence interval beside it. Intervals take a lot of room, so this table leaves out the means and standard deviations:
+
+```{r}
+#| label: tbl-two-sets-ci
+#| tbl-cap: Correlations of Personality With Depression and Trait Anxiety, With Confidence Intervals
+d_outcomes |>
+  select(-`State anxiety`) |>
+  apa_cor(
+    columns = c("Depression", "Trait anxiety"),
+    show_ci = TRUE,
+    summary_functions = NULL
+  ) |>
+  apa_flextable(note = TRUE)
+```
+
+The output of `correlation::correlation(x, y)`, where `x` and `y` are data frames with the two sets of variables, makes the same kind of table.
+
 # Customization
 
 The styling options of `apa_flextable` are minimal, but flextable allows for all kinds of customization. Just place whatever code from flextable you want after `apa_flextable`. Here I set the width to 50%, and I place a footnote in a specific cell in the table body.
@@ -353,7 +396,7 @@ correlation(d_personality, method = "spearman") |>
   apa_flextable(note = TRUE)
 ```
 
-Here, `correlation::correlation` adjusted the *p*-values with Holm's method, its default, so the stars are for the adjusted *p*-values, and the note says so. The means and standard deviations come from the data that `correlation::correlation` keeps with its results. Its output for grouped data, correlations between two sets of variables, and Bayesian correlations are not yet supported.
+Here, `correlation::correlation` adjusted the *p*-values with Holm's method, its default, so the stars are for the adjusted *p*-values, and the note says so. The means and standard deviations come from the data that `correlation::correlation` keeps with its results. Its output for grouped data and Bayesian correlations are not yet supported.
 
 # References
 

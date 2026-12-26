@@ -138,14 +138,13 @@ correlation_table <- function(
   numbers <- as.character(seq_len(k))
   starred <- star_significant && !bold_significant
   # How many of the levels of alpha each correlation reaches
-  p[is.na(p)] <- 1
-  reached <- matrix(rowSums(outer(c(p), alpha, "<=")), nrow = k)
+  reached <- alpha_reached(p, alpha)
   diag(reached) <- 0
   if (!both_triangles) {
     reached[upper.tri(reached)] <- 0
   }
 
-  bold <- if (bold_significant) ifelse(p <= alpha[1], "**", "") else ""
+  bold <- if (bold_significant) ifelse(!is.na(p) & p <= alpha[1], "**", "") else ""
   cells <- signs::signs(c(r), accuracy = .1^digits, trim_leading_zeros = TRUE)
   cells <- matrix(paste0(bold, cells, bold), nrow = k, dimnames = list(NULL, numbers))
   cells[is.na(r)] <- ""
@@ -189,16 +188,42 @@ correlation_table <- function(
   attr(out, "no_format_columns") <- if (both_triangles) colnames(out) else "Variable"
   # apa_flextable() lays out the table with cor_layout()
   attr(out, "apa7_cor_layout") <- list(starred = starred, number_chars = max(nchar(out$apa7listcolumn)))
-  attr(out, "apa_note") <- note_record(
-    "cor",
+  attr(out, "apa_note") <- cor_note_record(
     sentences = sentences,
-    show_significance = significance_note && (bold_significant || starred) && any(reached > 0),
+    reached = reached,
+    alpha = alpha,
+    starred = starred,
     bolded = bold_significant,
-    cutoff = sub("^0", "", formatC(alpha[1], digits = 2, format = "fg")),
-    star_note = if (starred && any(reached > 0)) {
-      paste0(cor_star_notes(alpha)[sort(unique(reached[reached > 0]))], collapse = ". ")
-    }
+    significance_note = significance_note
   )
   attr(out, "apa7_text") <- text
   as_apa7_tbl(out)
+}
+
+#' How many of the levels of alpha each *p*-value reaches
+#' @param p matrix of *p*-values (`NA` reaches none)
+#' @keywords internal
+#' @noRd
+alpha_reached <- function(p, alpha) {
+  p[is.na(p)] <- 1
+  matrix(rowSums(outer(c(p), alpha, "<=")), nrow = nrow(p))
+}
+
+#' Note record of an apa_cor() table
+#' @param reached output of alpha_reached(), for the correlations shown
+#' @param starred,bolded are significant correlations starred or bolded?
+#' @keywords internal
+#' @noRd
+cor_note_record <- function(sentences, reached, alpha, starred, bolded, significance_note) {
+  any_significant <- any(reached > 0)
+  note_record(
+    "cor",
+    sentences = sentences,
+    show_significance = significance_note && (bolded || starred) && any_significant,
+    bolded = bolded,
+    cutoff = sub("^0", "", formatC(alpha[1], digits = 2, format = "fg")),
+    star_note = if (starred && any_significant) {
+      paste0(cor_star_notes(alpha)[sort(unique(reached[reached > 0]))], collapse = ". ")
+    }
+  )
 }
