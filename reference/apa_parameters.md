@@ -392,6 +392,56 @@ apa_parameters(
   labels = NULL
 )
 
+# S3 method for class 'merMod'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t", "z",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
+  equivalence = NULL,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'glmmTMB'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t", "z",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'lme'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  random = TRUE,
+  effect_headings = TRUE,
+  random_scale = c("sd", "variance"),
+  ...,
+  labels = NULL
+)
+
 # S3 method for class 'mlm'
 apa_parameters(
   fit,
@@ -416,6 +466,63 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   category_headings = TRUE,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'polr'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  thresholds = TRUE,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'clm'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  exponentiate = NULL,
+  thresholds = TRUE,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'lm'
+apa_parameters(
+  fit,
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Std_Coefficient", "t",
+    "df_error", "p"),
+  starred = NA,
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  equivalence = NULL,
+  ...,
+  labels = NULL
+)
+
+# S3 method for class 'list'
+apa_parameters(
+  fit,
+  predictor_parameters = NULL,
+  starred = "deltaR2",
+  bolded = NA,
+  column_formats = NULL,
+  t_with_df = TRUE,
+  performance_parameters = c("R2", "deltaR2"),
+  performance_layout = c("rows", "columns"),
+  models = c("rows", "columns"),
   ...,
   labels = NULL
 )
@@ -658,113 +765,6 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ...,
-  labels = NULL
-)
-
-# S3 method for class 'lm'
-apa_parameters(
-  fit,
-  predictor_parameters = c("Parameter", "Coefficient", "SE", "Std_Coefficient", "t",
-    "df_error", "p"),
-  starred = NA,
-  bolded = NA,
-  column_formats = NULL,
-  t_with_df = TRUE,
-  equivalence = NULL,
-  ...,
-  labels = NULL
-)
-
-# S3 method for class 'polr'
-apa_parameters(
-  fit,
-  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
-  starred = NA,
-  bolded = NA,
-  column_formats = NULL,
-  t_with_df = TRUE,
-  exponentiate = NULL,
-  thresholds = TRUE,
-  ...,
-  labels = NULL
-)
-
-# S3 method for class 'clm'
-apa_parameters(
-  fit,
-  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "z", "p"),
-  starred = NA,
-  bolded = NA,
-  column_formats = NULL,
-  t_with_df = TRUE,
-  exponentiate = NULL,
-  thresholds = TRUE,
-  ...,
-  labels = NULL
-)
-
-# S3 method for class 'merMod'
-apa_parameters(
-  fit,
-  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t", "z",
-    "df_error", "p"),
-  starred = NA,
-  bolded = NA,
-  column_formats = NULL,
-  t_with_df = TRUE,
-  exponentiate = NULL,
-  random = TRUE,
-  effect_headings = TRUE,
-  random_scale = c("sd", "variance"),
-  equivalence = NULL,
-  ...,
-  labels = NULL
-)
-
-# S3 method for class 'glmmTMB'
-apa_parameters(
-  fit,
-  predictor_parameters = c("Parameter", "Coefficient", "SE", "Exp_Coefficient", "t", "z",
-    "df_error", "p"),
-  starred = NA,
-  bolded = NA,
-  column_formats = NULL,
-  t_with_df = TRUE,
-  exponentiate = NULL,
-  random = TRUE,
-  effect_headings = TRUE,
-  random_scale = c("sd", "variance"),
-  ...,
-  labels = NULL
-)
-
-# S3 method for class 'lme'
-apa_parameters(
-  fit,
-  predictor_parameters = c("Parameter", "Coefficient", "SE", "t", "df_error", "p"),
-  starred = NA,
-  bolded = NA,
-  column_formats = NULL,
-  t_with_df = TRUE,
-  random = TRUE,
-  effect_headings = TRUE,
-  random_scale = c("sd", "variance"),
-  ...,
-  labels = NULL
-)
-
-# S3 method for class 'list'
-apa_parameters(
-  fit,
-  predictor_parameters = NULL,
-  starred = "deltaR2",
-  bolded = NA,
-  column_formats = NULL,
-  t_with_df = TRUE,
-  performance_parameters = c("R2", "deltaR2"),
-  performance_layout = c("rows", "columns"),
-  models = c("rows", "columns"),
   ...,
   labels = NULL
 )
@@ -1227,34 +1227,6 @@ apa_parameters(
   indented below it. If `FALSE`, each row is labeled with its category
   and predictor (e.g., "Part time: Children").
 
-- vcov:
-
-  for panel models ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)),
-  the covariance matrix of the coefficients behind the standard errors,
-  tests, and intervals of the table and of the tests of lists of models:
-  `NULL` (default), plm's ordinary estimate; a character string, `"HC0"`
-  to `"HC4"` (cluster-robust estimates of that type, from
-  [`plm::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html)),
-  `"vcovHC"`, `"vcovBK"`, `"vcovSCC"`, `"vcovNW"`, or `"vcovDC"` (the
-  plm function of that name); a function that takes the model (e.g.,
-  [`plm::vcovHC`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html));
-  or a matrix. For other models, `vcov` is passed to
-  [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html)
-  through `...`.
-
-- vcov_args:
-
-  for panel models ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)),
-  a list of arguments passed to the function that `vcov` names (e.g.,
-  `list(cluster = "time")`). Default: `NULL` (none).
-
-- quantiles:
-
-  for quantile regression models with several quantiles
-  (`quantreg::rq(tau = c(.25, .5, .75))`), `"columns"` (default) to show
-  each quantile's estimates side by side under a column spanner (e.g.,
-  "\\\tau\\ = .25"), or `"rows"` to stack them under heading rows
-
 - performance_parameters:
 
   for lists of models, model comparison metrics passed to
@@ -1300,6 +1272,34 @@ apa_parameters(
   are left out unless `predictor_parameters` includes them. For an even
   narrower table, use `predictor_parameters = "Coefficient_SE"` with
   `starred = "Coefficient"`.
+
+- vcov:
+
+  for panel models ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)),
+  the covariance matrix of the coefficients behind the standard errors,
+  tests, and intervals of the table and of the tests of lists of models:
+  `NULL` (default), plm's ordinary estimate; a character string, `"HC0"`
+  to `"HC4"` (cluster-robust estimates of that type, from
+  [`plm::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html)),
+  `"vcovHC"`, `"vcovBK"`, `"vcovSCC"`, `"vcovNW"`, or `"vcovDC"` (the
+  plm function of that name); a function that takes the model (e.g.,
+  [`plm::vcovHC`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html));
+  or a matrix. For other models, `vcov` is passed to
+  [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html)
+  through `...`.
+
+- vcov_args:
+
+  for panel models ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)),
+  a list of arguments passed to the function that `vcov` names (e.g.,
+  `list(cluster = "time")`). Default: `NULL` (none).
+
+- quantiles:
+
+  for quantile regression models with several quantiles
+  (`quantreg::rq(tau = c(.25, .5, .75))`), `"columns"` (default) to show
+  each quantile's estimates side by side under a column spanner (e.g.,
+  "\\\tau\\ = .25"), or `"rows"` to stack them under heading rows
 
 - covariates:
 
@@ -1795,6 +1795,51 @@ random effects differ are not tested. Pooled objects (`mipo`) of `lmer`
 models show only the fixed effects, with the *df* of
 [`mice::pool()`](https://amices.org/mice/reference/pool.html).
 
+For mixed models fit with `lme4` (`lmer` and `glmer`), fixed effects are
+displayed as for `lm` and `glm` models. For linear mixed models, *t*
+tests and confidence intervals use Kenward-Roger degrees of freedom by
+default (`ci_method = "kenward"`, which requires the pbkrtest package);
+pass another `ci_method` (e.g., `"satterthwaite"`, which requires
+lmerTest, or `"wald"`) to change this. When the degrees of freedom
+differ across fixed effects, they are shown in a *df* column rather than
+in the *t* column header. Random-effect rows show only the estimated
+standard deviation (*SD*) or correlation (*r*), or with
+`random_scale = "variance"`, the variance (*Var*) or covariance (*Cov*),
+grouped by cluster (grouping factor) under a subheading for each
+cluster, with nested clusters named, e.g., "Classroom in School". The
+fixed and random effects are introduced by heading rows
+(`effect_headings = TRUE`). The random-effects heading names the
+statistic of the *SD* or variance rows (e.g., "Random effects (*SD*)"),
+and correlation or covariance rows name their own (e.g., "*r* (Constant,
+Days)").
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+defines the symbols.
+
+For mixed models fit with
+[`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html),
+fixed effects are tested with *z* tests, and random effects are
+displayed as for `lme4` models. Coefficients of log and logit links are
+exponentiated by default (e.g., *IRR* for Poisson and negative binomial
+models). When the model has a zero-inflation part (`ziformula`) or a
+dispersion part (`dispformula`), each part is introduced by a heading
+row ("Conditional model", "Zero-inflation model", or "Dispersion
+model"), and only the conditional model's coefficients are
+exponentiated. A dispersion parameter that is not modeled (i.e., without
+a `dispformula`) is not displayed.
+
+For linear mixed models fit with
+[`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html), fixed effects
+are tested with *t* tests whose degrees of freedom are computed by nlme
+from the grouping levels at which each effect varies, and random effects
+are displayed as for `lme4` models. Parameters of residual correlation
+structures (`correlation`, e.g.,
+[`nlme::corAR1()`](https://rdrr.io/pkg/nlme/man/corAR1.html)) and
+variance functions (`weights`, e.g.,
+[`nlme::varIdent()`](https://rdrr.io/pkg/nlme/man/varIdent.html)) are
+displayed below the residual *SD*, and
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+names the structures.
+
 For multivariate linear models, fit with
 [`stats::lm()`](https://rdrr.io/r/stats/lm.html) and several outcomes
 (`lm(cbind(y1, y2) ~ x)`, class `mlm`), each outcome's coefficients are
@@ -1823,6 +1868,18 @@ reference, relevel the response (e.g., with
 fitting the model.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 names the reference category.
+
+For ordinal regression models
+([`MASS::polr`](https://rdrr.io/pkg/MASS/man/polr.html) and
+[`ordinal::clm`](https://rdrr.io/pkg/ordinal/man/clm.html)),
+coefficients are tested with Wald *z* tests. (`parameters` reports *t*
+for `polr`, but the test is asymptotically normal, and `clm` reports *z*
+for the same model.) With a logit link, exponentiated coefficients are
+cumulative odds ratios, labeled *OR*. Threshold rows show only the
+estimate, its standard error, and its confidence interval, because their
+exponentiated values are not odds ratios, and testing whether a
+threshold equals 0 is not meaningful. Confidence intervals (`"CI"`,
+`"Exp_CI"`) are Wald *z* intervals, consistent with the *z* tests.
 
 For panel regressions fit with
 [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) (fixed-effects or
@@ -2042,63 +2099,6 @@ Parametric survival models fit with
 [`rms::psm()`](https://rdrr.io/pkg/rms/man/psm.html) get the table of
 [`survival::survreg`](https://rdrr.io/pkg/survival/man/survreg.html)
 models, from the same estimates.
-
-For ordinal regression models
-([`MASS::polr`](https://rdrr.io/pkg/MASS/man/polr.html) and
-[`ordinal::clm`](https://rdrr.io/pkg/ordinal/man/clm.html)),
-coefficients are tested with Wald *z* tests. (`parameters` reports *t*
-for `polr`, but the test is asymptotically normal, and `clm` reports *z*
-for the same model.) With a logit link, exponentiated coefficients are
-cumulative odds ratios, labeled *OR*. Threshold rows show only the
-estimate, its standard error, and its confidence interval, because their
-exponentiated values are not odds ratios, and testing whether a
-threshold equals 0 is not meaningful. Confidence intervals (`"CI"`,
-`"Exp_CI"`) are Wald *z* intervals, consistent with the *z* tests.
-
-For mixed models fit with `lme4` (`lmer` and `glmer`), fixed effects are
-displayed as for `lm` and `glm` models. For linear mixed models, *t*
-tests and confidence intervals use Kenward-Roger degrees of freedom by
-default (`ci_method = "kenward"`, which requires the pbkrtest package);
-pass another `ci_method` (e.g., `"satterthwaite"`, which requires
-lmerTest, or `"wald"`) to change this. When the degrees of freedom
-differ across fixed effects, they are shown in a *df* column rather than
-in the *t* column header. Random-effect rows show only the estimated
-standard deviation (*SD*) or correlation (*r*), or with
-`random_scale = "variance"`, the variance (*Var*) or covariance (*Cov*),
-grouped by cluster (grouping factor) under a subheading for each
-cluster, with nested clusters named, e.g., "Classroom in School". The
-fixed and random effects are introduced by heading rows
-(`effect_headings = TRUE`). The random-effects heading names the
-statistic of the *SD* or variance rows (e.g., "Random effects (*SD*)"),
-and correlation or covariance rows name their own (e.g., "*r* (Constant,
-Days)").
-[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
-defines the symbols.
-
-For mixed models fit with
-[`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html),
-fixed effects are tested with *z* tests, and random effects are
-displayed as for `lme4` models. Coefficients of log and logit links are
-exponentiated by default (e.g., *IRR* for Poisson and negative binomial
-models). When the model has a zero-inflation part (`ziformula`) or a
-dispersion part (`dispformula`), each part is introduced by a heading
-row ("Conditional model", "Zero-inflation model", or "Dispersion
-model"), and only the conditional model's coefficients are
-exponentiated. A dispersion parameter that is not modeled (i.e., without
-a `dispformula`) is not displayed.
-
-For linear mixed models fit with
-[`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html), fixed effects
-are tested with *t* tests whose degrees of freedom are computed by nlme
-from the grouping levels at which each effect varies, and random effects
-are displayed as for `lme4` models. Parameters of residual correlation
-structures (`correlation`, e.g.,
-[`nlme::corAR1()`](https://rdrr.io/pkg/nlme/man/corAR1.html)) and
-variance functions (`weights`, e.g.,
-[`nlme::varIdent()`](https://rdrr.io/pkg/nlme/man/varIdent.html)) are
-displayed below the residual *SD*, and
-[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
-names the structures.
 
 For Tobit models
 ([`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html),
