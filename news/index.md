@@ -952,6 +952,14 @@
 
 ### Other improvements and bug fixes
 
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  makes one table of several sequences of models (e.g., tests of
+  measurement invariance by school and by sex), each under a heading,
+  when it is given a named list of lists of models. `compare_with`
+  chooses the model that each is compared with: the previous one
+  (default), the first one, or, by name, any earlier one (e.g.,
+  `compare_with = c(Strict = "Metric")`).
+
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   lists and
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)

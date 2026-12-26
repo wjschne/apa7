@@ -23,7 +23,7 @@ their fit. The apa7 package makes all four types of tables:
 | Model fit | `apa_performance` | *χ*² test, CFI, TLI, RMSEA with its 90% confidence interval, and SRMR |
 | Parameter estimates | `apa_parameters` | Standardized loadings, regressions, correlations, and defined parameters (e.g., indirect effects), under headings |
 | Loading matrix | `apa_loadings`, `apa_factor_cor` | Standardized CFA loadings with indicators as rows and factors as columns, and the correlations among the factors |
-| Model comparison | `apa_performance_comparison` | Fit of nested models (e.g., measurement invariance), each compared with the previous model |
+| Model comparison | `apa_performance_comparison` | Fit of nested models (e.g., measurement invariance), each compared with the previous model or another one, in one or several sequences |
 
 The path diagrams in this article are drawn with the
 [ggdiagram](https://wjschne.github.io/ggdiagram/) package, using the
@@ -450,6 +450,69 @@ is scaled (e.g., the Satorra–Bentler scaled difference test), and the
 note names it. Other metrics, such as `"deltaTLI"` and `"deltaSRMR"`,
 can be chosen with `metrics`, and `metrics = "all"` shows all of them.
 
+#### Several sequences of models
+
+Invariance is often tested across more than one grouping (e.g., by
+school and by sex). A named list of lists puts each sequence of models
+under its own heading. Models are compared only with others in their
+sequence.
+
+Each model is compared with the previous one by default. To compare
+every model with the first one, use `compare_with = "first"`. To choose
+the comparison model of particular models, name them. Here, the strict
+model, which also has equal residual variances, is compared with the
+metric model, and a column names the model that each one is compared
+with:
+
+``` r
+
+d_mi$sex <- factor(HolzingerSwineford1939$sex)
+
+# The four models for one grouping variable
+fit_invariance <- function(group) {
+  constraints <- list(
+    Configural = "",
+    Metric = "loadings",
+    Scalar = c("loadings", "intercepts"),
+    Strict = c("loadings", "intercepts", "residuals")
+  )
+  lapply(constraints, \(x) {
+    cfa(model_3, data = d_mi, group = group, group.equal = x)
+  })
+}
+
+apa_performance_comparison(
+  list(
+    `By school` = fit_invariance("school"),
+    `By sex` = fit_invariance("sex")
+  ),
+  metrics = c("Chi2", "Chi2_df", "CFI", "RMSEA",
+              "deltaChi2", "deltaChi2_df", "p_deltaChi2", "deltaCFI"),
+  compare_with = c(Strict = "Metric")
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Model | Compared with | χ2 | df | CFI | RMSEA | Change from comparison model |  |  |  |
+|----|----|----|----|----|----|----|----|----|----|
+|  |  |  |  |  |  | Δχ2 | Δdf | p | ΔCFI |
+| By school |  |  |  |  |  |  |  |  |  |
+|  Configural |  | 115.85 | 48 | .92 | .10 |  |  |  |  |
+|  Metric | Configural | 124.04 | 54 | .92 | .09 |  8.19 |  6 |  .22  | −.002 |
+|  Scalar | Metric | 164.10 | 60 | .88 | .11 | 40.06 |  6 | \<.001 | −.038 |
+|  Strict | Metric | 181.51 | 69 | .87 | .10 | 57.47 | 15 | \<.001 | −.048 |
+| By sex |  |  |  |  |  |  |  |  |  |
+|  Configural |  | 105.80 | 48 | .94 | .09 |  |  |  |  |
+|  Metric | Configural | 126.23 | 54 | .92 | .09 | 20.43 |  6 |  .002 | −.016 |
+|  Scalar | Metric | 145.00 | 60 | .91 | .10 | 18.77 |  6 |  .005 | −.014 |
+|  Strict | Metric | 167.11 | 69 | .89 | .10 | 40.89 | 15 | \<.001 | −.029 |
+| Note. N = 301. Estimation used maximum likelihood (ML). CFI = comparative fit index; RMSEA = root mean square error of approximation. Δ = change from the comparison model. Δχ2 is a likelihood ratio (χ2 difference) test. |  |  |  |  |  |  |  |  |  |
+
+Table 8
+
+Measurement Invariance of the Three-Factor Model Across Schools and
+Sexes
+
 ### Multiple-group parameter estimates
 
 `apa_parameters` shows the estimates of a multiple-group model side by
@@ -481,7 +544,7 @@ apa_parameters(fit_metric) |>
 |  Textual ↔ Speed | .33 | 0.10 | \<.001 |  | .34 | 0.09 | \<.001 |
 | Note. N = 301 (Pasteur: n = 156; Grant-White: n = 145). Estimation used maximum likelihood (ML). Estimates are fully standardized, and their standard errors and p-values are for the standardized estimates. Loadings were constrained to be equal across groups. Standardized estimates of equal parameters can differ across groups because the groups’ variances differ. β = standardized coefficient. |  |  |  |  |  |  |  |
 
-Table 8
+Table 9
 
 Parameter Estimates of the Metric Invariance Model by School
 
@@ -668,7 +731,7 @@ apa_performance(fit_pd)
 |-------|-----|-----|------|-----|-------|--------------|------|
 | 38.13 | 35  | .33 | 1.00 | .99 | .03   | \[.00, .09\] | .04  |
 
-Table 9
+Table 10
 
 Fit of the Political Democracy Model
 
@@ -718,7 +781,7 @@ tbl_pd
 |  Indirect          | .40 | 0.09 | \<.001\*\*\* |
 |  Total             | .58 | 0.09 | \<.001\*\*\* |
 
-Table 10
+Table 11
 
 Standardized Parameter Estimates of the Political Democracy Model With
 Significance Stars
@@ -782,7 +845,7 @@ apa_parameters(
 |  Total | 1.81 | 0.41 | \[ 1.01, 2.67\] | .58 |
 | Note. N = 75. Estimation used maximum likelihood (ML). Standard errors are based on 500 bootstrap samples, and confidence intervals are bootstrap percentile intervals. To set the scale of each factor, the loadings Ind60 → X1, Dem60 → Y1, and Dem65 → Y5 were fixed at 1. CI = confidence interval; β = standardized coefficient. |  |  |  |  |
 
-Table 11
+Table 12
 
 Parameter Estimates of the Political Democracy Model With Bootstrap
 Confidence Intervals
@@ -837,7 +900,7 @@ tbl_pd
 |  Indirect          | .40 | 0.09 | \<.001\*\*\* |
 |  Total             | .58 | 0.09 | \<.001\*\*\* |
 
-Table 12
+Table 13
 
 Standardized Parameter Estimates of the Political Democracy Model
 

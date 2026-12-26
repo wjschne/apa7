@@ -12,7 +12,8 @@ apa_performance_comparison(
   column_formats = NULL,
   vcov = NULL,
   vcov_args = NULL,
-  se = NULL
+  se = NULL,
+  compare_with = "previous"
 )
 ```
 
@@ -22,7 +23,10 @@ apa_performance_comparison(
 
   model fit objects, or a list of them. Models are labeled by the list's
   names (or the argument names), and "Model 1", "Model 2", ... for
-  unnamed models.
+  unnamed models. For several sequences of models, a named list of lists
+  (e.g., `list(Men = list(m1, m2), Women = list(w1, w2))`): each
+  sequence has a heading row, and its models are compared only with each
+  other.
 
 - metrics:
 
@@ -60,6 +64,14 @@ apa_performance_comparison(
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md):
   `"nid"` (default), `"iid"`, `"ker"`, or `"boot"` for `rq`, and
   `"robust"` (default) or `"naive"` for `gee`.
+
+- compare_with:
+
+  the model that each model is compared with: `"previous"` (default),
+  `"first"`, or a character vector of model names, named by the models
+  to compare with them (e.g., `c(Strict = "Metric")`). Models that are
+  not named are compared with the previous one. A model can only be
+  compared with one that is listed before it.
 
 ## Value
 
@@ -247,6 +259,16 @@ scaled (e.g., the Satorra-Bentler scaled difference test), and the
 changes in fit indices are computed from their robust versions.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 names the difference test. `starred` is ignored for `lavaan` models.
+
+With `compare_with = "first"`, or with the names of models, each such
+comparison is made as if the two models were the only ones in the list,
+so an *F* test has the residual variance of the larger of the two. With
+names, a "Compared with" column names the model that each one is
+compared with. Bayesian models are always compared with the best one.
+
+Sequences of models (a list of lists) must be of the same kind of model,
+so that the columns mean the same thing. In `compare_with`, names apply
+to every sequence that has a model of that name.
 
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 gives the sample size (one sentence that names each model's when they
