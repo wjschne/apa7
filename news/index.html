@@ -19,25 +19,37 @@
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/agreement.html">Agreement Between Raters: Kappa and Intraclass Correlations</a></li>
-    <li><a class="dropdown-item" href="../articles/anova.html">Analysis of Variance Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/chisquare.html">Contingency Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/correlations.html">Correlations</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Describing data</h6></li>
     <li><a class="dropdown-item" href="../articles/descriptives.html">Descriptive Statistics Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/factor-analysis.html">Factor Analysis Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/correlations.html">Correlations</a></li>
+    <li><a class="dropdown-item" href="../articles/chisquare.html">Contingency Tables</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing groups</h6></li>
     <li><a class="dropdown-item" href="../articles/htest.html">Hypothesis Tests</a></li>
-    <li><a class="dropdown-item" href="../articles/lavaan.html">Structural Equation Model Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/marginal-means.html">Estimated Marginal Means, Contrasts, and Simple Slopes</a></li>
-    <li><a class="dropdown-item" href="../articles/marginaleffects.html">Average Slopes, Risk Ratios, and Predictions From marginaleffects</a></li>
-    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation</a></li>
-    <li><a class="dropdown-item" href="../articles/meta-analysis.html">Meta-Analysis Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/multilevel.html">Multilevel Model Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/anova.html">Analysis of Variance Tables</a></li>
     <li><a class="dropdown-item" href="../articles/posthoc.html">Post Hoc Comparisons</a></li>
-    <li><a class="dropdown-item" href="../articles/propensity.html">Propensity Scores: Covariate Balance and Weighted Models</a></li>
-    <li><a class="dropdown-item" href="../articles/regression-other.html">Robust, Bayesian, and Other Regression Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/regression-outcomes.html">Logistic, Count, and Survival Regression Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-means.html">Estimated Marginal Means, Contrasts, and Simple Slopes</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Regression models</h6></li>
     <li><a class="dropdown-item" href="../articles/regression.html">Linear Regression Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/regression-outcomes.html">Logistic, Count, and Survival Regression Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/regression-other.html">Robust, Bayesian, and Other Regression Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/multilevel.html">Multilevel Model Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/marginaleffects.html">Average Slopes, Risk Ratios, and Predictions From marginaleffects</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Measurement and latent variables</h6></li>
     <li><a class="dropdown-item" href="../articles/reliability.html">Reliability and Item Analysis Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/agreement.html">Agreement Between Raters: Kappa and Intraclass Correlations</a></li>
+    <li><a class="dropdown-item" href="../articles/factor-analysis.html">Factor Analysis Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan.html">Structural Equation Model Tables</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Causal inference and meta-analysis</h6></li>
+    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation</a></li>
+    <li><a class="dropdown-item" href="../articles/propensity.html">Propensity Scores: Covariate Balance and Weighted Models</a></li>
+    <li><a class="dropdown-item" href="../articles/meta-analysis.html">Meta-Analysis Tables</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Writing and customizing</h6></li>
     <li><a class="dropdown-item" href="../articles/running-text.html">Statistics in Running Text</a></li>
     <li><a class="dropdown-item" href="../articles/summarize.html">Building Tables by Hand</a></li>
   </ul></li>
@@ -174,7 +186,10 @@
 </ul></div>
 <div class="section level3">
 <h3 id="other-improvements-and-bug-fixes-development-version">Other improvements and bug fixes<a class="anchor" aria-label="anchor" href="#other-improvements-and-bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/apa_cor.html">apa_cor()</a></code> makes one table of two samples when it is given a named list of two data frames (e.g., <code>apa_cor(list(Men = d_men, Women = d_women))</code>): the correlations of the first are below the diagonal, and those of the second above it, with the means and standard deviations of each. The two can also be two kinds of correlations of the same variables, such as ordinary and partial correlations.</p></li>
+<ul><li><p><code>apa_performance_comparison(starred = "p")</code> shows the significant <em>p</em>-values with their stars, instead of leaving them blank.</p></li>
+<li><p>The note of <code>apa_cor(bold_significant = TRUE)</code> no longer says that significant correlations are bolded when none of them are.</p></li>
+<li><p><code>apa_cor(by = )</code> makes one table of the correlations within groups (below the diagonal) and between groups (above it) for clustered data, such as pupils in schools or daily reports of people. The summary columns have the <em>SD</em> within groups, the <em>SD</em> of the group means, and the intraclass correlation.</p></li>
+<li><p><code><a href="../reference/apa_cor.html">apa_cor()</a></code> makes one table of two samples when it is given a named list of two data frames (e.g., <code>apa_cor(list(Men = d_men, Women = d_women))</code>): the correlations of the first are below the diagonal, and those of the second above it, with the means and standard deviations of each. The two can also be two kinds of correlations of the same variables, such as ordinary and partial correlations.</p></li>
 <li><p><code><a href="../reference/apa_parameters.html">apa_parameters()</a></code> works with <code><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg::ivreg()</a></code> and WeightIt models with only a constant, and with Cox models (<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code>) without predictors, so lists of models can start with one. Before, it gave an error. A Cox model has no constant, so the table has a row that says “No predictors”.</p></li>
 <li><p><code><a href="../reference/apa_performance_comparison.html">apa_performance_comparison()</a></code> makes one table of several sequences of models (e.g., tests of measurement invariance by school and by sex), each under a heading, when it is given a named list of lists of models. <code>compare_with</code> chooses the model that each is compared with: the previous one (default), the first one, or, by name, any earlier one (e.g., <code>compare_with = c(Strict = "Metric")</code>).</p></li>
 <li><p><code><a href="../reference/apa_parameters.html">apa_parameters()</a></code> lists and <code><a href="../reference/apa_performance_comparison.html">apa_performance_comparison()</a></code> warn when a test of the change in fit is left out because it gave an error, and show the error. Before, the test was missing without a word.</p></li>

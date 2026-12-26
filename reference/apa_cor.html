@@ -19,25 +19,37 @@
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/agreement.html">Agreement Between Raters: Kappa and Intraclass Correlations</a></li>
-    <li><a class="dropdown-item" href="../articles/anova.html">Analysis of Variance Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/chisquare.html">Contingency Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/correlations.html">Correlations</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Describing data</h6></li>
     <li><a class="dropdown-item" href="../articles/descriptives.html">Descriptive Statistics Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/factor-analysis.html">Factor Analysis Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/correlations.html">Correlations</a></li>
+    <li><a class="dropdown-item" href="../articles/chisquare.html">Contingency Tables</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing groups</h6></li>
     <li><a class="dropdown-item" href="../articles/htest.html">Hypothesis Tests</a></li>
-    <li><a class="dropdown-item" href="../articles/lavaan.html">Structural Equation Model Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/marginal-means.html">Estimated Marginal Means, Contrasts, and Simple Slopes</a></li>
-    <li><a class="dropdown-item" href="../articles/marginaleffects.html">Average Slopes, Risk Ratios, and Predictions From marginaleffects</a></li>
-    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation</a></li>
-    <li><a class="dropdown-item" href="../articles/meta-analysis.html">Meta-Analysis Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/multilevel.html">Multilevel Model Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/anova.html">Analysis of Variance Tables</a></li>
     <li><a class="dropdown-item" href="../articles/posthoc.html">Post Hoc Comparisons</a></li>
-    <li><a class="dropdown-item" href="../articles/propensity.html">Propensity Scores: Covariate Balance and Weighted Models</a></li>
-    <li><a class="dropdown-item" href="../articles/regression-other.html">Robust, Bayesian, and Other Regression Tables</a></li>
-    <li><a class="dropdown-item" href="../articles/regression-outcomes.html">Logistic, Count, and Survival Regression Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-means.html">Estimated Marginal Means, Contrasts, and Simple Slopes</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Regression models</h6></li>
     <li><a class="dropdown-item" href="../articles/regression.html">Linear Regression Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/regression-outcomes.html">Logistic, Count, and Survival Regression Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/regression-other.html">Robust, Bayesian, and Other Regression Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/multilevel.html">Multilevel Model Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/marginaleffects.html">Average Slopes, Risk Ratios, and Predictions From marginaleffects</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Measurement and latent variables</h6></li>
     <li><a class="dropdown-item" href="../articles/reliability.html">Reliability and Item Analysis Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/agreement.html">Agreement Between Raters: Kappa and Intraclass Correlations</a></li>
+    <li><a class="dropdown-item" href="../articles/factor-analysis.html">Factor Analysis Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan.html">Structural Equation Model Tables</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Causal inference and meta-analysis</h6></li>
+    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation</a></li>
+    <li><a class="dropdown-item" href="../articles/propensity.html">Propensity Scores: Covariate Balance and Weighted Models</a></li>
+    <li><a class="dropdown-item" href="../articles/meta-analysis.html">Meta-Analysis Tables</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Writing and customizing</h6></li>
     <li><a class="dropdown-item" href="../articles/running-text.html">Statistics in Running Text</a></li>
     <li><a class="dropdown-item" href="../articles/summarize.html">Building Tables by Hand</a></li>
   </ul></li>
@@ -81,6 +93,7 @@
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  reliability <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  reliability_coefficient <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  <span class="va">output</span>,</span>
 <span>  <span class="va">note</span>,</span>
@@ -204,6 +217,12 @@ the two is shown. By default (<code>NULL</code>), <code>"alpha"</code> for such 
 "reliability coefficients" for a vector.</p></dd>
 
 
+<dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
+<dd><p>name of a grouping variable in <code>data</code> (e.g., <code>"school"</code>, or the
+person in a diary study), for correlations within groups below the
+diagonal and between groups above it (see Details)</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>other arguments passed to <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> (e.g.,
 <code>robust = TRUE</code>, <code>winsorize = .2</code>, or <code>multilevel = TRUE</code>). Not used for
@@ -263,15 +282,30 @@ two can also be other kinds of results for the same variables, such as
 ordinary and partial correlations from <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code>. The
 variables have the order of the first. In <code><a href="apa_text.html">apa_text()</a></code>, name the sample
 before the variables (e.g., <code>c("Men", "ACT", "SATV")</code>).</p>
+<p>With <code>by</code>, the correlations within groups are those of the deviations from
+the group means, tested with <em>N</em> - <em>J</em> - 1 degrees of freedom, where <em>J</em> is
+the number of groups. The correlations between groups are those of the
+group means, each group counted once. Sampling error in the means biases
+them, more so when the groups are small and the intraclass correlations
+are low: they can then resemble the correlations within groups. The
+summary columns have the <em>SD</em> within groups (pooled), the <em>SD</em> of the
+group means, and the intraclass correlation (<em>ICC</em>) from a linear mixed
+model with random intercepts, which needs the lme4 package. An <code>SD</code> in
+<code>summary_functions</code> gives both, other functions summarize all
+cases, and <code>NULL</code> leaves out every summary, with the <em>ICC</em>. A variable
+that does not vary within groups (e.g., the size of a school), or between
+them, has blank cells at that level. Only Pearson correlations are
+available, without <code>partial</code>. In <code><a href="apa_text.html">apa_text()</a></code>, name the level first (e.g.,
+<code>c("Within", "ses", "math")</code>).</p>
 <p><code>apa_cor()</code> returns an <code>apa7_tbl</code>, which is displayed as an APA-style
 table in documents (see <a href="apa7_tbl.html">apa7_tbl</a>). <code><a href="apa_note.html">apa_note()</a></code> writes its note: what
 kind of correlations are shown (unless they are ordinary Pearson
 correlations), what the reliabilities on the diagonal are, how the <em>p</em>-values were adjusted for multiple comparisons,
 and what the stars or bold values mean. With apaquarto, use the
 <code>apa-note</code> chunk option (e.g., <code>#| apa-note: !expr apa7::apa_note(tbl)</code>).
-Otherwise, use <code>apa_flextable(tbl, note = TRUE)</code>. Correlations computed by
-group, between two sets of variables, or with Bayesian methods are not yet
-supported.</p>
+Otherwise, use <code>apa_flextable(tbl, note = TRUE)</code>. Output of
+<code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> for grouped data, correlations between two sets
+of variables, and Bayesian correlations are not yet supported.</p>
 <p>In apa7 0.2.0 and earlier, <code>apa_cor()</code> computed the correlations with
 <code><a href="https://rdrr.io/pkg/psych/man/corr.test.html" class="external-link">psych::corTest()</a></code>. Its <code>adjust</code> argument is still accepted as
 <code>p_adjust</code>, with a warning, and <code>use = "complete"</code> removes incomplete
@@ -371,6 +405,21 @@ Erlbaum. <a href="https://doi.org/10.4324/9781410601087" class="external-link">d
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Correlations for Men (*n* = 245–247) are below the diagonal, and correlations for Women (*n* = 442–453) are above it. ^\\* ^*p*&amp;nbsp;≤&amp;nbsp;.05. ^\\*\\*\\* ^*p*&amp;nbsp;≤&amp;nbsp;.001."</span>
 <span class="r-in"><span><span class="fu"><a href="apa_text.html">apa_text</a></span><span class="op">(</span><span class="va">tbl</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Men"</span>, <span class="st">"ACT"</span>, <span class="st">"SATV"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "*r*(245) = .61, *p* &lt; .001, 95% CI [.53, .69]"</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Pupils in schools: within schools below the diagonal, and between</span></span></span>
+<span class="r-in"><span><span class="co"># schools above it</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"lme4"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">pupils</span> <span class="op">&lt;-</span> <span class="fu">nlme</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/nlme/man/bdf.html" class="external-link">bdf</a></span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"schoolNR"</span>, <span class="st">"IQ.verb"</span>, <span class="st">"ses"</span>, <span class="st">"langPOST"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_cor</span><span class="op">(</span><span class="va">pupils</span>, by <span class="op">=</span> <span class="st">"schoolNR"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   apa7listcolumn Variable `*M*` `*SD*~within~` `*SD*~between~` ICC   `1`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 1.             IQ verb  11.83 1.95           1.01            .12   —    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 2.             Ses      27.81 9.19           6.47            .29   .28  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 3.             LangPOST 40.93 8.02           5.26            .23   .59  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: `1apa7starcolumn` &lt;chr&gt;, `2` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `2apa7starcolumn` &lt;chr&gt;, `3` &lt;chr&gt;, `3apa7starcolumn` &lt;chr&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Partial Spearman correlations, with variable names that have spaces</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span></span></span>

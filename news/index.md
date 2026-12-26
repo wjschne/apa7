@@ -952,6 +952,18 @@
 
 ### Other improvements and bug fixes
 
+- `apa_performance_comparison(starred = "p")` shows the significant
+  *p*-values with their stars, instead of leaving them blank.
+
+- The note of `apa_cor(bold_significant = TRUE)` no longer says that
+  significant correlations are bolded when none of them are.
+
+- `apa_cor(by = )` makes one table of the correlations within groups
+  (below the diagonal) and between groups (above it) for clustered data,
+  such as pupils in schools or daily reports of people. The summary
+  columns have the *SD* within groups, the *SD* of the group means, and
+  the intraclass correlation.
+
 - [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
   makes one table of two samples when it is given a named list of two
   data frames (e.g., `apa_cor(list(Men = d_men, Women = d_women))`): the

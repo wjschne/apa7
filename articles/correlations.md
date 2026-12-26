@@ -378,6 +378,53 @@ correlations (from
 [`correlation::correlation`](https://easystats.github.io/correlation/reference/correlation.html))
 above it.
 
+## Correlations Within and Between Groups
+
+When cases are in groups, such as pupils in schools or daily reports of
+the same people, two variables can be related differently within groups
+than between them. Name the grouping variable with `by`, and the table
+shows correlations within groups below the diagonal and between groups
+above it. Here are the verbal IQ, socioeconomic status, and test scores
+of pupils in 131 Dutch schools:
+
+``` r
+
+apa_cor(
+  nlme::bdf[c("schoolNR", "IQ.verb", "ses", "langPOST", "aritPOST")],
+  by = "schoolNR",
+  labels = c(
+    schoolNR = "school",
+    IQ.verb = "Verbal IQ",
+    ses = "SES",
+    langPOST = "Language",
+    aritPOST = "Arithmetic"
+  )
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable |  | M | SDwithin | SDbetween | ICC | 1 |  | 2 |  | 3 |  | 4 |  |
+|----|----|----|----|----|----|----|----|----|----|----|----|----|----|
+| 1.  | Verbal IQ | 11.83 | 1.95 | 1.01 | .12 | — |  | .53 | \*\*\* | .77 | \*\*\* | .71 | \*\*\* |
+| 2.  | SES | 27.81 | 9.19 | 6.47 | .29 | .28 | \*\*\* | — |  | .48 | \*\*\* | .47 | \*\*\* |
+| 3.  | Language | 40.93 | 8.02 | 5.26 | .23 | .59 | \*\*\* | .34 | \*\*\* | — |  | .89 | \*\*\* |
+| 4.  | Arithmetic | 19.44 | 5.68 | 3.97 | .28 | .50 | \*\*\* | .31 | \*\*\* | .63 | \*\*\* | — |  |
+| Note. Correlations within groups (n = 2,287) are below the diagonal, and correlations between groups (of the group means, n = 131 groups) are above it. Groups are defined by school. ICC = intraclass correlation. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+Table 11
+
+Correlations of Pupil Characteristics Within and Between Schools
+
+The correlations within schools are of pupils’ deviations from their
+school’s mean. Those between schools are of the school means. The two
+standard deviations are those within schools and of the school means,
+and the ICC is the proportion of variance between schools.
+
+Means of small groups have considerable sampling error, which biases the
+correlations between groups. With only a few cases in each group and low
+ICCs, a multilevel model that separates the two levels is a better
+choice.
+
 ## Customization
 
 The styling options of `apa_flextable` are minimal, but flextable allows
@@ -407,7 +454,7 @@ apa_cor(d_personality) |>
 | 6.  | Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 | 1This is a footnote. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 11
+Table 12
 
 Correlations Styled With flextable Functions
 
@@ -442,7 +489,7 @@ apa_cor(d_personality) |>
 | 5. Neuroticism |  87.97 | 23.34 | .29 | \*\*\* | .04 |  | .04 |  | −.04 |  | — |  |  |  |
 | 6. Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 
-Table 12
+Table 13
 
 Correlations With a Row Title
 
@@ -473,7 +520,7 @@ apa_cor(d_personality, method = "spearman") |>
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 | \* | −.13 | \* | −.11 |  | .47 | \*\*\* | — |  |
 | Note. Values are Spearman correlations. \* p ≤ .05. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 13
+Table 14
 
 Spearman Rank Correlations Among Personality and Depression
 
@@ -518,7 +565,7 @@ apa_cor(d_personality, partial = TRUE) |>
 | 6.  | Depression |   6.78 |  5.78 | −.17 | \* | −.16 | \* | −.06 |  | .05 |  | .51 | \*\*\* | — |  |
 | Note. Values are partial Pearson correlations, each controlling for all other variables in the table. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 14
+Table 15
 
 Partial Correlations Among Personality and Depression
 
@@ -557,7 +604,7 @@ correlation(d_personality, method = "spearman") |>
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 |  | −.13 |  | −.11 |  | .47 | \*\*\* | — |  |
 | Note. Values are Spearman correlations. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 15
+Table 16
 
 Spearman Rank Correlations Computed by the correlation Package
 
@@ -567,8 +614,9 @@ adjusted the *p*-values with Holm’s method, its default, so the stars
 are for the adjusted *p*-values, and the note says so. The means and
 standard deviations come from the data that
 [`correlation::correlation`](https://easystats.github.io/correlation/reference/correlation.html)
-keeps with its results. Correlations computed by group, between two sets
-of variables, or with Bayesian methods are not yet supported.
+keeps with its results. Its output for grouped data, correlations
+between two sets of variables, and Bayesian correlations are not yet
+supported.
 
 ## References
 

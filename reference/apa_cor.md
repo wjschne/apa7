@@ -22,6 +22,7 @@ apa_cor(
   labels = NULL,
   reliability = NULL,
   reliability_coefficient = NULL,
+  by = NULL,
   ...,
   output,
   note,
@@ -160,6 +161,12 @@ apa_cor(
   `"alpha"` for such a table, and "reliability coefficients" for a
   vector.
 
+- by:
+
+  name of a grouping variable in `data` (e.g., `"school"`, or the person
+  in a diary study), for correlations within groups below the diagonal
+  and between groups above it (see Details)
+
 - ...:
 
   other arguments passed to
@@ -236,6 +243,23 @@ The variables have the order of the first. In
 [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
 name the sample before the variables (e.g., `c("Men", "ACT", "SATV")`).
 
+With `by`, the correlations within groups are those of the deviations
+from the group means, tested with *N* - *J* - 1 degrees of freedom,
+where *J* is the number of groups. The correlations between groups are
+those of the group means, each group counted once. Sampling error in the
+means biases them, more so when the groups are small and the intraclass
+correlations are low: they can then resemble the correlations within
+groups. The summary columns have the *SD* within groups (pooled), the
+*SD* of the group means, and the intraclass correlation (*ICC*) from a
+linear mixed model with random intercepts, which needs the lme4 package.
+An `SD` in `summary_functions` gives both, other functions summarize all
+cases, and `NULL` leaves out every summary, with the *ICC*. A variable
+that does not vary within groups (e.g., the size of a school), or
+between them, has blank cells at that level. Only Pearson correlations
+are available, without `partial`. In
+[`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
+name the level first (e.g., `c("Within", "ses", "math")`).
+
 `apa_cor()` returns an `apa7_tbl`, which is displayed as an APA-style
 table in documents (see
 [apa7_tbl](https://wjschne.github.io/apa7/reference/apa7_tbl.md)).
@@ -245,9 +269,10 @@ ordinary Pearson correlations), what the reliabilities on the diagonal
 are, how the *p*-values were adjusted for multiple comparisons, and what
 the stars or bold values mean. With apaquarto, use the `apa-note` chunk
 option (e.g., `#| apa-note: !expr apa7::apa_note(tbl)`). Otherwise, use
-`apa_flextable(tbl, note = TRUE)`. Correlations computed by group,
-between two sets of variables, or with Bayesian methods are not yet
-supported.
+`apa_flextable(tbl, note = TRUE)`. Output of
+[`correlation::correlation()`](https://easystats.github.io/correlation/reference/correlation.html)
+for grouped data, correlations between two sets of variables, and
+Bayesian correlations are not yet supported.
 
 In apa7 0.2.0 and earlier, `apa_cor()` computed the correlations with
 [`psych::corTest()`](https://rdrr.io/pkg/psych/man/corr.test.html). Its
