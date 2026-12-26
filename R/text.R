@@ -1014,6 +1014,7 @@ text_results <- function(text) {
 #' @keywords internal
 #' @noRd
 text_in_parts <- function(text, row, call = rlang::caller_env()) {
+  part_kind <- text$part_kind %||% if (is.null(text$heading_names)) "model" else "test"
   models <- !is.null(text$fit)
   if (!is.null(row) && (!is.character(row) || !(length(row) %in% 1:4) || anyNA(row))) {
     cli::cli_abort(
@@ -1062,7 +1063,7 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
     }
     cli::cli_abort(c(
       "{.arg row} is needed, because the table has {nrow(results)} results.",
-      i = "Choose one of {.val {describe(results$part, results$i)}}, with the {if (is.null(text$heading_names)) 'model' else 'test'} first (e.g., {.code row = c(\"{text$headings[1]}\", \"{results$label[1]}\")})."
+      i = "Choose one of {.val {describe(results$part, results$i)}}, with the {part_kind} first (e.g., {.code row = c(\"{text$headings[1]}\", \"{results$label[1]}\")})."
     ), call = call)
   }
 
@@ -1071,7 +1072,7 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
     parts <- text_match(row[1], headings, parts)
     if (length(parts) == 0) {
       cli::cli_abort(c(
-        "The table has no {if (is.null(text$heading_names)) 'model' else 'test'} named {.val {row[1]}}.",
+        "The table has no {part_kind} named {.val {row[1]}}.",
         i = "Choose one of {.val {unique(text$headings)}}."
       ), call = call)
     }
@@ -1129,7 +1130,7 @@ text_in_parts <- function(text, row, call = rlang::caller_env()) {
       i = if (length(row) > 1 && !is.null(text$parts[[part[1]]]$heading)) {
         "Give the model, the heading, and the name (e.g., {.code row = c(\"{text$headings[part[1]]}\", \"{text$parts[[part[1]]]$heading[i[1]]}\", \"{name}\")})."
       } else {
-        "Give the {if (is.null(text$heading_names)) 'model' else 'test'} first (e.g., {.code row = c(\"{text$headings[part[1]]}\", \"{name}\")})."
+        "Give the {part_kind} first (e.g., {.code row = c(\"{text$headings[part[1]]}\", \"{name}\")})."
       }
     ), call = call)
   }

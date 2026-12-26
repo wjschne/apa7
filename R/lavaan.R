@@ -558,7 +558,7 @@ fit_note_sentences <- function(record) {
   if (isTRUE(record[["change"]])) {
     sentences <- c(
       sentences,
-      mark_note_kind("abbreviations", "&Delta; = change from the previous model.")
+      mark_note_kind("abbreviations", paste0("&Delta; = change from ", record$change_from %||% "the previous model", "."))
     )
   }
   if (length(record$difference_test) > 0) {
@@ -941,9 +941,10 @@ lavaan_change_metrics <- c(
 #' Compare nested lavaan models, each with the one before it
 #'
 #' @param models named list of lavaan models, from least to most constrained
+#' @param references from `resolve_compare_with()`
 #' @keywords internal
 #' @noRd
-lavaan_performance_comparison <- function(models, metrics = NULL, column_formats = NULL, call = rlang::caller_env()) {
+lavaan_performance_comparison <- function(models, metrics = NULL, column_formats = NULL, references = NULL, call = rlang::caller_env()) {
   rlang::check_installed("lavaan", reason = "for lavaan models.")
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -984,18 +985,19 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
   }
   d <- tibble::as_tibble(d)
 
-  # Each model compared with the one before it
+  # Each model compared with the one before it, or with the one chosen
   k <- length(models)
+  compared_with <- references$rows %||% c(NA, seq_len(k - 1))
   info <- purrr::map(models, \(m) lavaan_fit_info(m)$values)
   lrt <- purrr::map(seq_len(k - 1), \(i) {
-    lavaan::lavTestLRT(models[[i]], models[[i + 1]])
+    lavaan::lavTestLRT(models[[compared_with[i + 1]]], models[[i + 1]])
   })
   lrt_value <- function(column) {
     c(NA, purrr::map_dbl(lrt, \(x) x[[column]][2]))
   }
   change <- function(index) {
     v <- purrr::map_dbl(info, \(x) x[[index]])
-    c(NA, diff(v))
+    v - v[compared_with]
   }
   values <- list(
     deltaChi2 = lrt_value("Chisq diff"),
@@ -1015,7 +1017,8 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
     deltaRMSEA = "&Delta;RMSEA",
     deltaSRMR = "&Delta;SRMR"
   )
-  spanner <- "Change from previous model"
+  from <- references$from %||% "the previous model"
+  spanner <- paste("Change from", sub("^the ", "", from))
   for (m in change_metrics) {
     v <- values[[m]]
     out <- switch(
@@ -1031,7 +1034,11 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
 
   methods <- unique(purrr::map_chr(lrt, lavaan_lrt_method))
   record$change <- length(change_metrics) > 0
+  record$change_from <- from
   record$difference_test <- if (any(c("deltaChi2", "p_deltaChi2") %in% change_metrics)) methods
+  if (length(change_metrics) > 0) {
+    d <- add_compared_with(d, references, names(models))
+  }
   attr(d, "apa_note") <- record
   attr(d, "no_format_columns") <- "Model"
   as_apa7_tbl(d)

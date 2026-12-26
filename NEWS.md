@@ -177,6 +177,8 @@
 
 ## Other improvements and bug fixes
 
+* `apa_performance_comparison()` makes one table of several sequences of models (e.g., tests of measurement invariance by school and by sex), each under a heading, when it is given a named list of lists of models. `compare_with` chooses the model that each is compared with: the previous one (default), the first one, or, by name, any earlier one (e.g., `compare_with = c(Strict = "Metric")`).
+
 * `apa_parameters()` lists and `apa_performance_comparison()` warn when a test of the change in fit is left out because it gave an error, and show the error. Before, the test was missing without a word.
 
 * Lists of `lm()`, `glm()`, `polr()`, `clm()`, `clmm()`, `coxph()`, `survreg()`, `multinom()`, `tobit()`, `betareg()`, `glmmTMB()`, `glm.nb()`, zero-inflated, `lmrob()`, and `glmrob()` models that are not nested are shown without that test, and the note says why, in `apa_parameters()` and `apa_performance_comparison()`. Before, they gave an error. The other models of the list keep their tests.

@@ -11,11 +11,12 @@ apa_performance_comparison(
   column_formats = NULL,
   vcov = NULL,
   vcov_args = NULL,
-  se = NULL
+  se = NULL,
+  compare_with = "previous"
 )
 }
 \arguments{
-\item{...}{model fit objects, or a list of them. Models are labeled by the list's names (or the argument names), and "Model 1", "Model 2", ... for unnamed models.}
+\item{...}{model fit objects, or a list of them. Models are labeled by the list's names (or the argument names), and "Model 1", "Model 2", ... for unnamed models. For several sequences of models, a named list of lists (e.g., \code{list(Men = list(m1, m2), Women = list(w1, w2))}): each sequence has a heading row, and its models are compared only with each other.}
 
 \item{metrics}{performance metrics. If \code{NULL} (default), R2, deltaR2, F, and p for models with an estimated dispersion parameter (e.g., \code{lm}, Gaussian or quasi-family \code{glm}), and R2, deltaR2, Chi2, df, and p for GLMs with a fixed dispersion parameter (binomial, Poisson, negative binomial); the defaults of other kinds of models are given in Details. Use "all" for all available metrics.}
 
@@ -32,6 +33,12 @@ tests are those described in Details.}
 models, the kind of standard errors of the tests, as in
 \code{\link[=apa_parameters]{apa_parameters()}}: \code{"nid"} (default), \code{"iid"}, \code{"ker"}, or \code{"boot"} for
 \code{rq}, and \code{"robust"} (default) or \code{"naive"} for \code{gee}.}
+
+\item{compare_with}{the model that each model is compared with:
+\code{"previous"} (default), \code{"first"}, or a character vector of model names,
+named by the models to compare with them (e.g., \code{c(Strict = "Metric")}).
+Models that are not named are compared with the previous one. A model can
+only be compared with one that is listed before it.}
 }
 \value{
 \code{apa7_tbl} (tibble)
@@ -58,6 +65,16 @@ Meta-analyses (\code{metafor::rma} and \code{metafor::rma.mv}) are compared with
 
 Nested \code{lavaan} models (e.g., the configural, metric, and scalar models of a measurement invariance analysis) are compared each with the one before it, so they should be listed from the least to the most constrained. Each row shows the fit of the model (any of the metrics of \code{\link[=apa_performance.lavaan]{apa_performance.lavaan()}}), followed, under a "Change from previous model" spanner, by the chi-square difference test from \code{\link[lavaan:lavTestLRT]{lavaan::lavTestLRT()}} (\code{"deltaChi2"}, \code{"deltaChi2_df"}, \code{"p_deltaChi2"}) and the changes in fit indices (\code{"deltaCFI"}, \code{"deltaTLI"}, \code{"deltaRMSEA"}, \code{"deltaSRMR"}), shown with three decimals. The default metrics are \code{"Chi2"}, \code{"Chi2_df"}, \code{"CFI"}, \code{"RMSEA"}, \code{"RMSEA_CI"}, \code{"SRMR"}, \code{"deltaChi2"}, \code{"deltaChi2_df"}, \code{"p_deltaChi2"}, \code{"deltaCFI"}, and \code{"deltaRMSEA"}. With a robust estimator (e.g., MLR or WLSMV), the difference test is scaled (e.g., the Satorra-Bentler scaled difference test), and the changes in fit indices are computed from their robust versions. \code{\link[=apa_note]{apa_note()}} names the difference test. \code{starred} is ignored for \code{lavaan} models.
 
+With \code{compare_with = "first"}, or with the names of models, each such
+comparison is made as if the two models were the only ones in the list, so an \emph{F}
+test has the residual variance of the larger of the two. With names, a "Compared
+with" column names the model that each one is compared with. Bayesian models are
+always compared with the best one.
+
+Sequences of models (a list of lists) must be of the same kind of model, so that
+the columns mean the same thing. In \code{compare_with}, names apply to every
+sequence that has a model of that name.
+
 \code{\link[=apa_note]{apa_note()}} gives the sample size (one sentence that names each model's
 when they differ), defines the abbreviated headers and the test of the
 change in fit, which compares each model with the one before it (the first
@@ -68,6 +85,18 @@ m1 <- lm(mpg ~ cyl, data = mtcars)
 m2 <- lm(mpg ~ cyl + wt, data = mtcars)
 apa_performance_comparison(list(Cylinders = m1, `Cylinders and weight` = m2)) |>
    apa_flextable()
+
+# Two sequences of models, each compared with the first one
+m3 <- lm(mpg ~ cyl + wt + hp, data = mtcars)
+h1 <- lm(qsec ~ cyl, data = mtcars)
+h2 <- lm(qsec ~ cyl + wt, data = mtcars)
+apa_performance_comparison(
+  list(
+    `Fuel economy` = list(m1, m2, m3),
+    `Quarter-mile time` = list(h1, h2)
+  ),
+  compare_with = "first"
+)
 
 # Measurement invariance across schools
 \donttest{

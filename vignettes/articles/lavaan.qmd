@@ -39,7 +39,7 @@ Confirmatory factor analyses (CFA) and structural equation models (SEM) fit with
 | Model fit | `apa_performance` | *&chi;*^2^ test, CFI, TLI, RMSEA with its 90% confidence interval, and SRMR |
 | Parameter estimates | `apa_parameters` | Standardized loadings, regressions, correlations, and defined parameters (e.g., indirect effects), under headings |
 | Loading matrix | `apa_loadings`, `apa_factor_cor` | Standardized CFA loadings with indicators as rows and factors as columns, and the correlations among the factors |
-| Model comparison | `apa_performance_comparison` | Fit of nested models (e.g., measurement invariance), each compared with the previous model |
+| Model comparison | `apa_performance_comparison` | Fit of nested models (e.g., measurement invariance), each compared with the previous model or another one, in one or several sequences |
 
 The path diagrams in this article are drawn with the [ggdiagram](https://wjschne.github.io/ggdiagram/) package, using the standardized estimates from `lavaan::standardizedSolution`. The code for each diagram can be shown by clicking "Code".
 
@@ -305,6 +305,43 @@ apa_performance_comparison(
 Constraining the loadings to be equal did not worsen the fit much, so metric invariance is plausible. Constraining the intercepts worsened the fit considerably [e.g., a drop in CFI larger than the .01 suggested by @cheungEvaluatingGoodnessofFitIndexes2002], so scalar invariance does not hold: at least some tests have different intercepts at the two schools.
 
 With a robust estimator (e.g., `estimator = "MLR"`), the difference test is scaled (e.g., the Satorra–Bentler scaled difference test), and the note names it. Other metrics, such as `"deltaTLI"` and `"deltaSRMR"`, can be chosen with `metrics`, and `metrics = "all"` shows all of them.
+
+### Several sequences of models
+
+Invariance is often tested across more than one grouping (e.g., by school and by sex). A named list of lists puts each sequence of models under its own heading. Models are compared only with others in their sequence.
+
+Each model is compared with the previous one by default. To compare every model with the first one, use `compare_with = "first"`. To choose the comparison model of particular models, name them. Here, the strict model, which also has equal residual variances, is compared with the metric model, and a column names the model that each one is compared with:
+
+```{r}
+#| label: tbl-hs-invariance-sequences
+#| apa7-width: landscape
+#| tbl-cap: "Measurement Invariance of the Three-Factor Model Across Schools and Sexes"
+d_mi$sex <- factor(HolzingerSwineford1939$sex)
+
+# The four models for one grouping variable
+fit_invariance <- function(group) {
+  constraints <- list(
+    Configural = "",
+    Metric = "loadings",
+    Scalar = c("loadings", "intercepts"),
+    Strict = c("loadings", "intercepts", "residuals")
+  )
+  lapply(constraints, \(x) {
+    cfa(model_3, data = d_mi, group = group, group.equal = x)
+  })
+}
+
+apa_performance_comparison(
+  list(
+    `By school` = fit_invariance("school"),
+    `By sex` = fit_invariance("sex")
+  ),
+  metrics = c("Chi2", "Chi2_df", "CFI", "RMSEA",
+              "deltaChi2", "deltaChi2_df", "p_deltaChi2", "deltaCFI"),
+  compare_with = c(Strict = "Metric")
+) |>
+  apa_flextable(note = TRUE)
+```
 
 ## Multiple-group parameter estimates
 

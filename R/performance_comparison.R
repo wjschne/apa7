@@ -2,7 +2,7 @@
 
 #' format model comparison metrics in APA style
 #'
-#' @param ... model fit objects, or a list of them. Models are labeled by the list's names (or the argument names), and "Model 1", "Model 2", ... for unnamed models.
+#' @param ... model fit objects, or a list of them. Models are labeled by the list's names (or the argument names), and "Model 1", "Model 2", ... for unnamed models. For several sequences of models, a named list of lists (e.g., `list(Men = list(m1, m2), Women = list(w1, w2))`): each sequence has a heading row, and its models are compared only with each other.
 #' @param metrics performance metrics. If `NULL` (default), R2, deltaR2, F, and p for models with an estimated dispersion parameter (e.g., `lm`, Gaussian or quasi-family `glm`), and R2, deltaR2, Chi2, df, and p for GLMs with a fixed dispersion parameter (binomial, Poisson, negative binomial); the defaults of other kinds of models are given in Details. Use "all" for all available metrics.
 #' @param starred columns to which significance stars are added (e.g., `"Coefficient"` or `"p"`). `NULL` or `NA` for none.
 #' @details
@@ -24,6 +24,16 @@
 #'
 #' Nested `lavaan` models (e.g., the configural, metric, and scalar models of a measurement invariance analysis) are compared each with the one before it, so they should be listed from the least to the most constrained. Each row shows the fit of the model (any of the metrics of [apa_performance.lavaan()]), followed, under a "Change from previous model" spanner, by the chi-square difference test from [lavaan::lavTestLRT()] (`"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`) and the changes in fit indices (`"deltaCFI"`, `"deltaTLI"`, `"deltaRMSEA"`, `"deltaSRMR"`), shown with three decimals. The default metrics are `"Chi2"`, `"Chi2_df"`, `"CFI"`, `"RMSEA"`, `"RMSEA_CI"`, `"SRMR"`, `"deltaChi2"`, `"deltaChi2_df"`, `"p_deltaChi2"`, `"deltaCFI"`, and `"deltaRMSEA"`. With a robust estimator (e.g., MLR or WLSMV), the difference test is scaled (e.g., the Satorra-Bentler scaled difference test), and the changes in fit indices are computed from their robust versions. [apa_note()] names the difference test. `starred` is ignored for `lavaan` models.
 #'
+#' With `compare_with = "first"`, or with the names of models, each such
+#' comparison is made as if the two models were the only ones in the list, so an *F*
+#' test has the residual variance of the larger of the two. With names, a "Compared
+#' with" column names the model that each one is compared with. Bayesian models are
+#' always compared with the best one.
+#'
+#' Sequences of models (a list of lists) must be of the same kind of model, so that
+#' the columns mean the same thing. In `compare_with`, names apply to every
+#' sequence that has a model of that name.
+#'
 #' [apa_note()] gives the sample size (one sentence that names each model's
 #' when they differ), defines the abbreviated headers and the test of the
 #' change in fit, which compares each model with the one before it (the first
@@ -37,6 +47,11 @@
 #'   models, the kind of standard errors of the tests, as in
 #'   [apa_parameters()]: `"nid"` (default), `"iid"`, `"ker"`, or `"boot"` for
 #'   `rq`, and `"robust"` (default) or `"naive"` for `gee`.
+#' @param compare_with the model that each model is compared with:
+#'   `"previous"` (default), `"first"`, or a character vector of model names,
+#'   named by the models to compare with them (e.g., `c(Strict = "Metric")`).
+#'   Models that are not named are compared with the previous one. A model can
+#'   only be compared with one that is listed before it.
 #'
 #' @references
 #' Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
@@ -77,6 +92,18 @@
 #' apa_performance_comparison(list(Cylinders = m1, `Cylinders and weight` = m2)) |>
 #'    apa_flextable()
 #'
+#' # Two sequences of models, each compared with the first one
+#' m3 <- lm(mpg ~ cyl + wt + hp, data = mtcars)
+#' h1 <- lm(qsec ~ cyl, data = mtcars)
+#' h2 <- lm(qsec ~ cyl + wt, data = mtcars)
+#' apa_performance_comparison(
+#'   list(
+#'     `Fuel economy` = list(m1, m2, m3),
+#'     `Quarter-mile time` = list(h1, h2)
+#'   ),
+#'   compare_with = "first"
+#' )
+#'
 #' # Measurement invariance across schools
 #' \donttest{
 #' if (requireNamespace("lavaan", quietly = TRUE)) {
@@ -100,7 +127,8 @@ apa_performance_comparison <- function(
   column_formats = NULL,
   vcov = NULL,
   vcov_args = NULL,
-  se = NULL
+  se = NULL,
+  compare_with = "previous"
 ) {
   R2 <- Model <- pstar <- df <- df_diff <- Name <- NULL
 
@@ -115,6 +143,19 @@ apa_performance_comparison <- function(
   if (length(.dots) == 1 && is.list(.dots[[1]]) && !is.object(.dots[[1]])) {
     models <- .dots[[1]]
   }
+  # Several sequences of models, each under a heading
+  if (are_sequences(models)) {
+    return(sequences_comparison(
+      models,
+      metrics = metrics,
+      starred = starred,
+      column_formats = column_formats,
+      vcov = vcov,
+      vcov_args = vcov_args,
+      se = se,
+      compare_with = compare_with
+    ))
+  }
   # Several fixest estimations at once: their models, named
   if (length(models) == 1 && inherits(models[[1]], "fixest_multi")) {
     models <- fixest_multi_models(models[[1]])
@@ -128,9 +169,11 @@ apa_performance_comparison <- function(
       column_formats = column_formats,
       vcov = vcov,
       vcov_args = vcov_args,
-      se = se
+      se = se,
+      compare_with = compare_with
     ))
   }
+  references <- resolve_compare_with(compare_with, models)
   se <- test_se(models, se)
   clustered <- cluster_vcov(models, vcov, vcov_args)
   if (!is.null(clustered)) {
@@ -155,7 +198,7 @@ apa_performance_comparison <- function(
   stop_no_comparison(models)
   stop_multivariate_list(models)
   if (length(models) > 0 && all(purrr::map_lgl(models, \(m) inherits(m, "lavaan")))) {
-    return(lavaan_performance_comparison(models, metrics, column_formats))
+    return(lavaan_performance_comparison(models, metrics, column_formats, references = references))
   }
   # Lists that cannot be compared give an error
   stop_rqs_list(models)
@@ -178,6 +221,7 @@ apa_performance_comparison <- function(
     metrics <- setdiff(metrics, change_metrics)
     warn_different_cases(changes_left_out)
     starred <- NA
+    references <- NULL
   }
 
   # The unformatted table (R/comparison_tables.R)
@@ -204,6 +248,9 @@ apa_performance_comparison <- function(
   )
   if (is.null(unlike)) {
     comparison$data <- drop_invalid_tests(comparison$data, models)
+  }
+  if (!is.null(references)) {
+    comparison <- compare_with_references(comparison, models, references, make_table, opts)
   }
   cp <- comparison$data
   column_formats <- comparison$column_formats %||% column_formats
@@ -297,6 +344,7 @@ apa_performance_comparison <- function(
     dplyr::select(Model = Name, dplyr::any_of(metrics)) |>
     dplyr::mutate(Model = model_labels) |>
     apa_format_columns(column_formats) |>
+    add_compared_with(references, model_labels) |>
     as_apa7_tbl()
   # The column formats used (e.g., with the pseudo-R2 named), for the notes of
   # apa_parameters() tables of lists of models
@@ -312,7 +360,8 @@ apa_performance_comparison <- function(
     refit = if (refit) intersect(c(if (!use_vcov) "Chi2", "AIC", "AICc", "BIC"), shown),
     vcov = if (use_vcov) vcov,
     vcov_args = vcov_args,
-    se = se
+    se = se,
+    from = references$from %||% "the previous model"
   )
   attr(out, "apa_note")$changes_left_out <- changes_left_out
   if (any(c("F", "Chi2", "p") %in% shown)) {
@@ -320,8 +369,14 @@ apa_performance_comparison <- function(
       random_effects_differ_sentence(models), weights_differ_sentence(models), logistf_untested_sentence(models),
       rlmer_untested_sentence(models)
     )
+    if (!is.null(references) && !is.null(attr(out, "apa_note")$untested)) {
+      attr(out, "apa_note")$untested <- gsub(
+        "the previous model", references$from, attr(out, "apa_note")$untested,
+        fixed = TRUE
+      )
+    }
     if (is.null(attr(out, "apa_note")$untested) && is.null(unlike) && !test_failed && !is.null(tests)) {
-      attr(out, "apa_note")$untested <- not_nested_sentence(tests, model_labels)
+      attr(out, "apa_note")$untested <- not_nested_sentence(tests, model_labels, previous = is.null(references))
     }
   }
   attr(out, "apa7_text") <- text
@@ -341,9 +396,10 @@ apa_performance_comparison <- function(
 #'   when no test is shown
 #' @param refit names of the shown columns that are from models refit by
 #'   maximum likelihood (`"Chi2"`, `"AIC"`, `"AICc"`, `"BIC"`)
+#' @param from the model that each is compared with, in words
 #' @keywords internal
 #' @noRd
-comparison_note_record <- function(models, model_labels, test = NULL, abbreviations = character(0), starred = FALSE, refit = NULL, vcov = NULL, vcov_args = NULL, se = NULL) {
+comparison_note_record <- function(models, model_labels, test = NULL, abbreviations = character(0), starred = FALSE, refit = NULL, vcov = NULL, vcov_args = NULL, se = NULL, from = "the previous model") {
   by_model <- purrr::map_chr(models, \(m) {
     s <- tryCatch(model_n_sentence(m), error = function(e) NULL)
     if (length(s) == 1) s else NA_character_
@@ -355,7 +411,7 @@ comparison_note_record <- function(models, model_labels, test = NULL, abbreviati
   } else {
     combined_n_sentence(by_model, model_labels)
   }
-  definition <- if (!is.null(test)) test_row_definition(test, first = FALSE, vcov = !is.null(vcov))
+  definition <- if (!is.null(test)) test_row_definition(test, first = FALSE, vcov = !is.null(vcov), from = from)
   # The definition of the test replaces the column's own (if any)
   abbreviations <- abbreviations[!(names(abbreviations) %in% names(definition))]
   record <- fit_note_record(abbreviations = c(abbreviations, definition))

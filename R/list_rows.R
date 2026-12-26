@@ -261,7 +261,7 @@ run_pairwise_tests <- function(models, test, se = "nid", vcov = NULL, vcov_args 
 #' @param models names of the models
 #' @keywords internal
 #' @noRd
-not_nested_sentence <- function(tests, models) {
+not_nested_sentence <- function(tests, models, previous = TRUE) {
   # (Identical models have a test with 0 degrees of freedom)
   untested <- (is.na(tests$statistic) | is.na(tests$df1) | tests$df1 == 0) & seq_along(models) > 1
   if (!any(untested)) {
@@ -272,7 +272,14 @@ not_nested_sentence <- function(tests, models) {
     and_list(models[untested]), if (several) " have" else " has",
     " no test of the change in fit, because ",
     if (several) "they do" else "it does",
-    " not simply add predictors to the model before ", if (several) "them." else "it."
+    " not simply add predictors to ",
+    if (previous) {
+      paste0("the model before ", if (several) "them." else "it.")
+    } else if (several) {
+      "the models that they are compared with."
+    } else {
+      "the model that it is compared with."
+    }
   )
 }
 
@@ -1057,7 +1064,7 @@ has_absorbed_fixed_effects <- function(m) {
 #' @param ignores_vcov whether the coefficients use `vcov`, but not the tests
 #' @keywords internal
 #' @noRd
-test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, first = TRUE, no_constant = FALSE, vcov = FALSE, ignores_vcov = FALSE) {
+test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, first = TRUE, no_constant = FALSE, vcov = FALSE, ignores_vcov = FALSE, from = "the previous model") {
   null_text <- if (!first) {
     NULL
   } else if (no_constant && mixed) {
@@ -1080,7 +1087,7 @@ test_row_definition <- function(test, mixed = FALSE, fixed_effects = FALSE, firs
   stats::setNames(
     paste0(
       kind,
-      " of the change in fit from the previous model",
+      " of the change in fit from ", from,
       if (!is.null(null_text)) paste0(" (", null_text, ")"),
       if (ignores_vcov) ", which does not use the covariance matrix of the standard errors"
     ),

@@ -75,6 +75,7 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Columns of each variable's ratings, as a named list (like `scales` in `apa_reliability()`) | `ratings` | `NULL` (all columns) |
 | Statistics that describe each variable, in columns of their own: names of functions, or a named list of functions | `summary_functions` | *M* and *SD* in `apa_cor()`, `NULL` (one cell) in `apa_descriptives()` |
 | Reliabilities of the variables, named by the variables, and what they are (`"alpha"`, `"omega"`, or words for the note) | `reliability`, `reliability_coefficient` | `NULL` (none) |
+| The model that each is compared with (`"previous"`, `"first"`, or names of models, named by the models to compare with them) | `compare_with` | `"previous"` |
 | Kind of intraclass correlation, and whether it is of one rater or the mean | `icc`, `unit` | `"agreement"`, `"single"` |
 | Coefficients of covariates, in models of a treatment's effect | `covariates` | `TRUE` |
 | Adjustment of *p*-values for multiple comparisons | `p_adjust` | `"none"`, except `"hochberg"` in `apa_pairwise()` (see below) |

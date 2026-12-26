@@ -49,7 +49,7 @@ note_fields <- list(
   ),
   fit = c(
     "n", "estimator", "scaled", "robust_indices", "robust_kind", "missing",
-    "abbreviations", "change", "difference_test", "n_text", "starred",
+    "abbreviations", "change", "change_from", "difference_test", "n_text", "starred",
     "refit", "changes_left_out", "untested"
   ),
   htest = c(
