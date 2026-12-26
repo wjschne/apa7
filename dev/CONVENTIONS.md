@@ -699,9 +699,11 @@ checks the bug still exists**, in `test-easystats-workarounds.R` for the
 easystats packages. The test says which versions were checked and names
 the workaround, and it is skipped on CRAN (`skip_on_cran()`), so that a fix
 released upstream cannot make apa7 fail there. When it fails, the bug has
-been fixed: remove the workaround and the test. The workarounds are listed
-in `dev/priorities.md`. *Why:* workarounds outlive the bugs they were
-written for when nothing says the bug is gone.
+been fixed: remove the workaround and the test. If the bug is fixed only in
+a development version, keep the workaround and skip the test for development
+versions (`skip_if_dev_version()`), so that it fails when the fix reaches
+CRAN. The workarounds are listed in `dev/priorities.md`. *Why:* workarounds
+outlive the bugs they were written for when nothing says the bug is gone.
 
 **TEST-8: Every class of model goes through the same checks**
 (`test-model-classes.R`). A class that `apa_parameters()` takes has a

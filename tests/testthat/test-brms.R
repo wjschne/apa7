@@ -95,8 +95,11 @@ test_that("brms models with several outcomes have an R2 for each", {
   r2 <- apply(brms::bayes_R2(fit, summary = FALSE), 2, stats::median)
   expect_equal(cell_num(unlist(tbl[1:2])), unname(round(r2, 2)))
   # If this fails, the bug is fixed (dev/priorities.md), and
-  # bayes_multivariate_fit() may not be needed
-  expect_error(suppressMessages(suppressWarnings(performance::model_performance(fit))))
+  # bayes_multivariate_fit() may not be needed. Fixed in performance 0.20.0.45
+  # (easystats/performance#1114).
+  if (!is_dev_version("performance")) {
+    expect_error(suppressMessages(suppressWarnings(performance::model_performance(fit))))
+  }
   comparison <- suppressWarnings(apa_performance_comparison(fit, fit))
   expect_true("ELPD" %in% colnames(comparison))
   expect_match(plain(apa_text(tbl)), "^\\*R\\*\\^2\\^ \\(Mpg\\) = \\.\\d+, \\*R\\*\\^2\\^ \\(Qsec\\) = ")

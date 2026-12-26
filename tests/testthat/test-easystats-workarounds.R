@@ -6,6 +6,11 @@
 # are skipped on CRAN, so that a fix released upstream cannot make apa7 fail
 # there; they run in R-CMD-check.yaml on GitHub and, against the development
 # versions of easystats, in easystats-dev.yaml.
+#
+# A bug that is fixed only in a development version still needs its
+# workaround, because the CRAN version has the bug. Its test is skipped for
+# development versions (skip_if_dev_version()), so that it fails when the fix
+# reaches CRAN.
 
 test_that("parameters::n_factors() still fails with a correlation matrix (apa_n_factors() accepts only data)", {
   skip_on_cran()
@@ -41,6 +46,8 @@ test_that("modelbased's omnibus test still has the wrong df (joint and omnibus t
 test_that("effectsize's generalized eta squared intervals can still exclude the estimate (their CIs are hidden)", {
   skip_on_cran()
   skip_if_not_installed("afex")
+  # Fixed in effectsize 1.0.3.4 (easystats/effectsize#746)
+  skip_if_dev_version("effectsize")
   # Checked with effectsize 1.0.3. Two-sided intervals of generalized eta
   # squared in a mixed design are [0, 0] for effects whose estimate is above
   # 0. Workaround: drop_generalized_ci() (R/anova.R) leaves out the CI, with
@@ -104,27 +111,20 @@ test_that("performance still tests REML models without refitting them", {
 
 test_that("parameters still takes p of GLMs with t statistics from the normal distribution", {
   skip_on_cran()
+  # Fixed in parameters 0.32.0.1 (easystats/parameters#1384)
+  skip_if_dev_version("parameters")
   # Checked with parameters 0.32.0. Workaround: glm_parameters_table()
-  # (R/parameters.R) takes p from ci_method = "residual".
+  # (R/parameters.R) takes p from ci_method = "residual". Before removing it,
+  # require the version of parameters with the fix in DESCRIPTION.
   fit <- glm(mpg ~ wt, Gamma, data = mtcars[1:10, ])
   p <- parameters::model_parameters(fit)$p
   expect_equal(p, unname(2 * pnorm(-abs(summary(fit)$coefficients[, 3]))))
 })
 
-test_that("performance still tests GLMs with another dispersion than anova()", {
-  skip_on_cran()
-  # Checked with performance 0.20.0. Workaround: glm_change_tests()
-  # (R/list_rows.R).
-  m1 <- glm(mpg ~ wt, Gamma, data = mtcars)
-  m2 <- glm(mpg ~ wt + hp, Gamma, data = mtcars)
-  f <- suppressMessages(performance::test_wald(m1, m2))$F[2]
-  expect_gt(abs(f - anova(m1, m2, test = "F")$F[2]), .001)
-})
-
 test_that("insight still gets the likelihood of outcomes computed in the formula wrong", {
   skip_on_cran()
-  # Checked with insight 1.8.0. Workarounds: correct_criteria() and
-  # glm_change_tests() (R/list_rows.R).
+  # Checked with insight 1.8.0. Workarounds: correct_criteria()
+  # (R/list_rows.R) and likelihood_ratio_tests() (R/nesting.R).
   d <- data.frame(k = c(2, 3, 5, 4, 6, 7), x = 1:6)
   wrong <- function(fit) {
     !isTRUE(all.equal(
@@ -154,11 +154,17 @@ test_that("effectsize's intervals of non-partial eta squared still count other e
   skip_on_cran()
   # Checked with effectsize 1.0.3 (easystats/effectsize#770). Workaround:
   # drop_nonpartial_ci() (R/anova.R) leaves out the CI, with a warning, when
-  # apa_anova(partial = FALSE) is asked for it.
+  # apa_anova(partial = FALSE) is asked for it. effectsize 1.0.3.4 raises a
+  # lower bound of 0 when F is significant (easystats/effectsize#771), but the
+  # upper bound still comes from an F whose error includes the other effects.
   fit <- aov(len ~ supp * factor(dose), data = ToothGrowth)
   es <- as.data.frame(effectsize::eta_squared(fit, partial = FALSE, alternative = "two.sided", verbose = FALSE))
-  expect_lt(anova(fit)["supp", "Pr(>F)"], .001)
-  expect_equal(es$CI_low[es$Parameter == "supp"], 0)
+  supp <- es[es$Parameter == "supp", ]
+  df_error <- stats::df.residual(fit)
+  reduced_f <- supp$Eta2 / ((1 - supp$Eta2) / df_error)
+  expect_lt(reduced_f, anova(fit)["supp", "F value"] / 4)
+  reduced <- effectsize::F_to_eta2(reduced_f, 1, df_error, ci = .95, alternative = "two.sided")
+  expect_equal(supp$CI_high, reduced$CI_high, tolerance = 1e-4)
 })
 
 test_that("parameters still ignores a formula in vcov", {

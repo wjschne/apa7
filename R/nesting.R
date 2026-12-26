@@ -206,10 +206,10 @@ nested_stretches <- function(models) {
 
 #' *F* tests of nested linear models and GLMs, as stats::anova() computes them
 #'
-#' performance::test_wald() (0.20.0) divides by the deviance of the largest
-#' GLM over its df instead of the Pearson estimate that summary() and anova()
-#' use, and gives no F tests of quasi-binomial models. It also compares the
-#' names of the terms alone.
+#' Not computed with performance::test_wald(), which decides whether models are
+#' nested by the names of the terms alone (so it stops for `x` and
+#' `poly(x, 2)`) and does not test sequences by stretches (TAB-7). Its tests
+#' of GLMs also differ from those of anova() through version 0.20.0.
 #' @returns tibble with `df`, `df_diff`, `F`, and `p`, one row per model
 #' @keywords internal
 #' @noRd
