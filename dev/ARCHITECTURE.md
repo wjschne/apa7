@@ -64,7 +64,7 @@ order](#load-order)). This table is by role.
 | Layer | Files | What it is |
 |---|---|---|
 | Foundations | `settings.R`, `format_columns.R`, `align.R`, `p_values.R`, `markdown.R`, `labels.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers |
-| Notes and text | `notes.R`, `citations.R`, `text.R` | `apa_note()` and the `*_note_sentences()` writers, `cite()` and citation resolution, `apa_text()` |
+| Notes and text | `notes.R`, `note_records.R`, `citations.R`, `text.R` | `apa_note()` and the `*_note_sentences()` writers, `cite()` and citation resolution, `apa_text()` |
 | Output and layout | `flextable.R` (`apa_flextable()`, `apa_style()`), `add_columns.R` (break, list, and star columns), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
 | Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `nesting.R`, `model_kinds.R`, `comparison_tables.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
 | Model tables (per class) | `bayesian.R`, `betareg.R`, `clmm.R`, `coxme.R`, `estimatr.R`, `fixest.R`, `gam.R`, `gee.R`, `gls.R`, `ivreg.R`, `lavaan.R`, `logistf.R`, `mediation.R`, `meta.R`, `mice.R`, `mice_mixed.R`, `mlm.R`, `multinom.R`, `plm.R`, `pscl.R`, `quantreg.R`, `rlmer.R`, `rms.R`, `robust.R`, `survey.R`, `survival.R`, `tobit.R`, `weightit.R` | `apa_parameters()`/`apa_performance()` methods for one package's models, with their note sentences and test helpers |
@@ -236,7 +236,7 @@ A new class with lists of models touches, besides its own file:
 | `comparison_tables.R` | A function for the class's table in `apa_performance_comparison()`, named in its `model_kinds` entry, if performance does not compute its statistics or tests |
 | `parameters.R`, `performance_comparison.R`: roxygen | `@param fit` list, the TAB-7 table in `apa_parameters()`'s Details, the comparison Details |
 | `text.R` | `has_fit_text` and comparison text, if `apa_text()` should describe the fit |
-| `notes.R`: `parameters_note_record()` | Only for a new note field: the record keeps a fixed set of fields |
+| `note_records.R`: `note_fields`; `notes.R`: `parameters_note_record()`, `merge_parameters_note_records()` | Only for a new note field (add it to `model` and `parameters`) |
 | `settings.R`: the column-format list | New statistics (TAB-5) |
 | `tests/testthat/helper-models.R` | A `model_example()`: a smaller and a larger model. The shared checks (TEST-8) and `dev/snapshots.R` then cover the class |
 
@@ -290,10 +290,12 @@ record of its own `table` kind. *(skimmed)*
 
 ### The record
 
-A note record is an untyped named list whose `table` field names its kind
-(`"parameters"`, `"anova"`, `"htest"`, `"loadings"`, ...). Two constructors
-exist, `parameters_note_record()` and `anova_note_record()` (`notes.R`);
-about 20 other table functions write `list(table = "...", ...)` inline.
+A note record is a list of class `apa7_note_record`, made by
+`note_record(table, ...)` (`note_records.R`). `table` names its kind
+(`"parameters"`, `"anova"`, `"htest"`, `"loadings"`, ...), and `note_fields`
+lists the fields of each kind. Giving, changing, or reading any other field is
+an error. What a model's method passes as `note` is checked the same way (the
+`model` and `model_anova` kinds) before `parameters_note_record()` copies it.
 Abbreviations are taken from the column formats of the columns shown when
 the table is made (NOTE-3), and names in sentences are formatted then too,
 because labels are gone by the time the note is written (FMT-9).
@@ -509,14 +511,11 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    `null_lrt()`, and `null_has_no_predictors()` have their own checks of
    classes. (`test_family()` holds the groups of models that can be
    compared with each other.)
-2. **Note records have no schema.** Two constructors and nearly 20 inline
-   lists; `parameters_note_record()` keeps a fixed set of fields, so a new
-   field is silently dropped until it is added there.
-3. **Global state for labels and list membership** (`the$call_labels`,
+2. **Global state for labels and list membership** (`the$call_labels`,
    `the$in_model_list`), set and restored with `on.exit()`.
-4. **Accuracy is pushed into formatters by rewriting their formals**
+3. **Accuracy is pushed into formatters by rewriting their formals**
    (`column_formats@accuracy`'s setter).
-5. **Kinds of mixed models.** `list_rows.R` ("Kinds of mixed models")
+4. **Kinds of mixed models.** `list_rows.R` ("Kinds of mixed models")
    has three helpers for three questions: `is_mixed_model()` (lme4,
    glmmTMB, and nlme models), `has_random_effects()` (any mixed model,
    including ordinal, Cox, robust, and pooled ones), and

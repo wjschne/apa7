@@ -401,8 +401,8 @@ anova_note_record <- function(
   n = NULL,
   contrasts_sentence = NULL
 ) {
-  list(
-    table = "anova",
+  note_record(
+    "anova",
     model_sentences = model_sentences,
     n = n,
     ss_type = ss_type,
@@ -866,8 +866,9 @@ parameters_note_record <- function(
   starred = FALSE,
   bolded = FALSE
 ) {
-  list(
-    table = "parameters",
+  note <- note_record("model", !!!note)
+  note_record(
+    "parameters",
     headers = headers,
     # Symbols of random effects (e.g., *SD* and *r*) are defined, too
     abbreviations = combine_abbreviations(abbreviations, note$random_abbreviations),
@@ -889,7 +890,6 @@ parameters_note_record <- function(
     equivalence = note$equivalence,
     starred = isTRUE(starred),
     bolded = isTRUE(bolded),
-    performance = NULL,
     performance_starred = FALSE
   )
 }
@@ -940,8 +940,8 @@ merge_parameters_note_records <- function(
     }
   }
 
-  list(
-    table = "parameters",
+  note_record(
+    "parameters",
     headers = headers,
     abbreviations = combine_abbreviations(
       unlist(unname(purrr::map(records, "abbreviations"))),
@@ -963,7 +963,6 @@ merge_parameters_note_records <- function(
     robust_low_clusters = unlist(purrr::map(records, "robust_low_clusters")),
     starred = any(purrr::map_lgl(records, "starred")),
     bolded = any(purrr::map_lgl(records, "bolded")),
-    performance = performance_headers,
     performance_starred = isTRUE(performance_starred)
   )
 }

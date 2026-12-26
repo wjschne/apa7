@@ -373,7 +373,7 @@ iv_tests_table <- function(tests, metrics, column_formats = NULL, call = rlang::
   if (nrow(tests) == 0) {
     cli::cli_warn("The tests of the instruments could not be computed for this model.", call = call)
     out <- tibble::tibble(Test = character(0), Statistic = character(0), `*df*` = character(0), `*p*` = character(0))
-    attr(out, "apa_note") <- list(table = "iv_tests", tests = character(0))
+    attr(out, "apa_note") <- note_record("iv_tests", tests = character(0))
     return(as_apa7_tbl(out))
   }
   df_text <- function(x) {
@@ -410,7 +410,7 @@ iv_tests_table <- function(tests, metrics, column_formats = NULL, call = rlang::
     `*p*` = column_formats$p@formatter(tests$p, accuracy = column_formats@accuracy)
   )
   # The note record (RET-2); apa_note() writes the sentences
-  attr(out, "apa_note") <- list(table = "iv_tests", tests = unique(tests$test))
+  attr(out, "apa_note") <- note_record("iv_tests", tests = unique(tests$test))
   attr(out, "no_format_columns") <- colnames(out)
   attr(out, "apa7_text") <- iv_tests_text(tests, names_shown, test_label, column_formats)
   as_apa7_tbl(labels_formatted(out))

@@ -144,8 +144,8 @@ apa_n_factors <- function(
     }
   }
 
-  attr(d, "apa_note") <- list(
-    table = "n_factors",
+  attr(d, "apa_note") <- note_record(
+    "n_factors",
     layout = table,
     unit = unit,
     consensus = consensus,

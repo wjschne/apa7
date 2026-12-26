@@ -233,8 +233,8 @@ apa_agreement <- function(
   d[[paste0(round(ci * 100, 2), "% CI")]] <- intervals
 
   attr(d, "no_format_columns") <- "Variable"
-  attr(d, "apa_note") <- list(
-    table = "agreement",
+  attr(d, "apa_note") <- note_record(
+    "agreement",
     variables = variables,
     method = method,
     weights = get("weights", character(1)),

@@ -179,8 +179,8 @@ apa_collinearity <- function(
   }
 
   attr(d, "no_format_columns") <- "Variable"
-  attr(d, "apa_note") <- list(
-    table = "collinearity",
+  attr(d, "apa_note") <- note_record(
+    "collinearity",
     columns = columns,
     ci = ci,
     flag = if (any(flagged)) flag,

@@ -1177,6 +1177,7 @@ apa_anova_table <- function(
 ) {
   # Prevent warnings
   Parameter <- Group <- NULL
+  note <- note_record("model_anova", !!!note)
 
   if (is.null(column_formats)) {
     column_formats <- the$column_formats

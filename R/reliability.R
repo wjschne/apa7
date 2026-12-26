@@ -246,8 +246,8 @@ apa_reliability <- function(
   }
 
   attr(d, "no_format_columns") <- first_column
-  attr(d, "apa_note") <- list(
-    table = "reliability",
+  attr(d, "apa_note") <- note_record(
+    "reliability",
     level = level,
     n = purrr::map_int(results, "n"),
     scales = scale_labels,

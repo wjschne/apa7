@@ -180,8 +180,8 @@ apa_subgroups <- function(
   colnames(d)[1] <- first_header
   attr(d, "no_format_columns") <- first_header
   attr(d, "rule_above") <- overall_label
-  attr(d, "apa_note") <- list(
-    table = "meta_subgroups",
+  attr(d, "apa_note") <- note_record(
+    "meta_subgroups",
     subgroup = if (is.null(label)) NULL else variable_name_formatter(label),
     tau2 = tau2,
     method = fit$method,

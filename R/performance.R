@@ -196,7 +196,7 @@ apa_performance.list <- function(
     attr(d, "apa_note") <- merge_fit_note_records(records)
   }
   if (is_meta) {
-    attr(d, "apa_note") <- list(table = "meta_fit", records = unname(records), labels = names(fit))
+    attr(d, "apa_note") <- note_record("meta_fit", records = unname(records), labels = names(fit))
   }
   as_apa7_tbl(d)
 }

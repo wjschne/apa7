@@ -288,8 +288,8 @@ apa_descriptives <- function(
   }
 
   attr(d, "no_format_columns") <- "Variable"
-  attr(d, "apa_note") <- list(
-    table = "descriptives",
+  attr(d, "apa_note") <- note_record(
+    "descriptives",
     methods = unique(unname(methods[variables[!(variables %in% categorical) &
       !purrr::map_lgl(data[variables], \(x) is.factor(x) || is.character(x) || is.logical(x))]])),
     any_categorical = any(variables %in% categorical) ||

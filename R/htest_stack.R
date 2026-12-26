@@ -341,8 +341,8 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
     }
     abbreviations <- c(abbreviations, ci_abbreviation)
   }
-  attr(out, "apa_note") <- list(
-    table = "htest_stack",
+  attr(out, "apa_note") <- note_record(
+    "htest_stack",
     records = purrr::map(blocks, "record"),
     abbreviations = abbreviations,
     starred = is_starred,

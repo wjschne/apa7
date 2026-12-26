@@ -203,18 +203,14 @@ apa_loadings <- function(
   colnames(d)[match(factor_columns, colnames(d))] <- new_names
 
   attr(d, "no_format_columns") <- "Variable"
-  attr(d, "apa_note") <- list(
-    table = "loadings",
+  attr(d, "apa_note") <- note_record(
+    "loadings",
     method = parts$method,
     rotation = parts$rotation,
     oblique = !is.null(parts$Phi),
     nfactors = length(factor_columns),
     min_loading = if (!is.na(min_loading) && min_loading > 0) min_loading else NA,
-    digits = digits,
     bold_max = bold_max,
-    communality = communality,
-    uniqueness = uniqueness,
-    complexity = complexity,
     abbreviations = column_abbreviations(extra_columns, cf),
     variance = variance && length(factor_columns) > 1,
     n = parts$n,
@@ -297,8 +293,8 @@ apa_factor_cor <- function(
     dplyr::bind_cols(tibble::as_tibble(R))
 
   attr(d, "no_format_columns") <- "Factor"
-  attr(d, "apa_note") <- list(
-    table = "factor_cor",
+  attr(d, "apa_note") <- note_record(
+    "factor_cor",
     method = parts$method,
     nfactors = k,
     rotation = parts$rotation,

@@ -315,8 +315,8 @@ apa_performance.rma <- function(
       R2 = d[["*R*^2^ (%)"]] <- align_chr(fit$R2 %||% NA_real_, accuracy = 0.1)
     )
   }
-  attr(d, "apa_note") <- list(
-    table = "meta_fit",
+  attr(d, "apa_note") <- note_record(
+    "meta_fit",
     metrics = metrics,
     method = fit$method,
     int_only = int_only,
@@ -628,14 +628,13 @@ meta_record <- function(fit, info, studies, weights = FALSE, int_only = isTRUE(f
       }
     }
   }
-  list(
-    table = if (studies) "meta" else NULL,
+  note_record(
+    "meta",
     studies = studies,
     weights = weights,
     k = fit$k,
     # (In lists, `int_only` is FALSE, for the scale of the coefficients)
     moderators = !isTRUE(fit$int.only),
-    measure = info$measure,
     measure_name = info$name,
     header = info$header,
     transform = info[["transform"]],

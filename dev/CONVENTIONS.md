@@ -610,6 +610,12 @@ sentences: put a parenthetical `cite()` after a space, and give the words
 that lead to a narrative one as `before` (e.g., `cite(key, narrative =
 TRUE, before = " of ")`), so that the sentence is still right without it.
 
+**NOTE-9: Note records have checked fields** (decided 2026-12-25). Make a
+record with `note_record()`, and add a new field to `note_fields`
+(`R/note_records.R`) together with the sentence that reads it. *Why:* a
+field with another name would leave its sentence out without a word.
+*Checked.*
+
 ## Documentation
 
 **DOC-1: Every argument is documented** with its accepted values, units

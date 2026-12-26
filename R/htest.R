@@ -1741,8 +1741,8 @@ htest_note_record <- function(
   null_values = NULL,
   equivalence = NULL
 ) {
-  list(
-    table = "htest",
+  note_record(
+    "htest",
     from_object = from_object,
     kind = kind,
     null_values = null_values,

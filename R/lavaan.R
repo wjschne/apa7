@@ -474,8 +474,8 @@ fit_note_record <- function(
   missing = NULL,
   abbreviations = character(0)
 ) {
-  list(
-    table = "fit",
+  note_record(
+    "fit",
     n = n,
     estimator = estimator,
     scaled = scaled,
@@ -491,8 +491,8 @@ fit_note_record <- function(
 #' @noRd
 merge_fit_note_records <- function(records) {
   pick <- function(field) unique(unlist(purrr::map(records, field)))
-  list(
-    table = "fit",
+  note_record(
+    "fit",
     n = pick("n"),
     estimator = pick("estimator"),
     scaled = any(purrr::map_lgl(records, \(r) isTRUE(r$scaled))),
@@ -715,8 +715,8 @@ sem_note_record <- function(
   starred = FALSE,
   bolded = FALSE
 ) {
-  list(
-    table = "sem",
+  note_record(
+    "sem",
     percentile_ci = percentile_ci,
     standardize = standardize,
     n = n,

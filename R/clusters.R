@@ -105,8 +105,8 @@ clusters_note_record <- function(fit, k, n, data) {
   } else {
     NA
   }
-  list(
-    table = "clusters",
+  note_record(
+    "clusters",
     method = method,
     linkage = if (inherits(model, "hclust")) model$method,
     k = k,

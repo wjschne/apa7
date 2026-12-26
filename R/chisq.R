@@ -226,12 +226,11 @@ apa_chisq <- function(
     # A rule sets the Total row apart from the levels
     attr(d, "rule_above") <- "Total"
   }
-  attr(d, "apa_note") <- list(
-    table = "chisq",
+  attr(d, "apa_note") <- note_record(
+    "chisq",
     variable = label_of(variable),
     by = label_of(by),
     percent = percent,
-    total = total,
     result = result,
     n_dropped = n_dropped
   )

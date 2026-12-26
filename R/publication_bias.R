@@ -179,8 +179,8 @@ apa_publication_bias <- function(
   d <- dplyr::mutate(d, dplyr::across(dplyr::everything(), \(v) ifelse(is.na(v), "", v)))
 
   attr(d, "no_format_columns") <- c("Method", "Statistic")
-  attr(d, "apa_note") <- list(
-    table = "publication_bias",
+  attr(d, "apa_note") <- note_record(
+    "publication_bias",
     methods = methods,
     header = info$header,
     measure_name = info$name,

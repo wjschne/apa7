@@ -399,8 +399,8 @@ apa_cor <- function(
     starred = star_significant && !bold_significant,
     number_chars = max(nchar(d_msd[["apa7listcolumn"]]))
   )
-  attr(d_R, "apa_note") <- list(
-    table = "cor",
+  attr(d_R, "apa_note") <- note_record(
+    "cor",
     sentences = parts$sentences,
     show_significance = significance_note &&
       (bold_significant || star_significant) &&

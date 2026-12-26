@@ -184,8 +184,8 @@ apa_balance <- function(
 
   rows <- balance_rows(b$values$name, covariates, balance_score_label(fit), labels, format_variable_names)
   d <- balance_headings(d, rows)
-  attr(d, "apa_note") <- list(
-    table = "balance",
+  attr(d, "apa_note") <- note_record(
+    "balance",
     process = process,
     method = if (process == "matching") {
       matching_sentence(fit)

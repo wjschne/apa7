@@ -393,7 +393,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
   - [x] `apa_text()` for Bayesian models (`stanreg`, `brmsfit`; 2026-12-25), the one exception in the shared checks that was a gap and not a decision.
   - [x] Split `R/tables.R` by topic into nine files (2026-12-25; no function changed, and no `Collate` field was needed).
   - [x] Split `R/formatting.R` by topic into six files (2026-12-25). Code that runs while the package loads stays together in `R/settings.R`.
-  - [ ] Give note records a checked set of fields.
+  - [x] Give note records a checked set of fields (2026-12-25; NOTE-9, `R/note_records.R`). No sentence was missing.
   - [ ] Move the remaining decisions about each class into `model_kinds`.
   - Install the missing suggested packages first (coxme, fixest, gee, ivreg, estimatr, logistf, rms, robustlmm, censReg, VGAM, rstanarm, brms, loo, BayesFactor, WeightIt, cobalt, MatchIt, emmeans, WRS2 were missing on one machine on 2026-12-25), so the snapshots cover every class.
 

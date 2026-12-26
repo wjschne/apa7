@@ -123,8 +123,8 @@ apa_parameters.medsens <- function(
     d[[cf@header]] <- cf@formatter(rows[[values[[name]]]])
   }
   # The note record (RET-2); apa_note() writes the sentences
-  attr(d, "apa_note") <- list(
-    table = "medsens",
+  attr(d, "apa_note") <- note_record(
+    "medsens",
     rho_by = fit$rho.by,
     any_missing = any(is.na(rows$rho)),
     abbreviations = column_abbreviations(names(values), column_formats)
