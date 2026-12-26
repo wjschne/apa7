@@ -68,6 +68,9 @@
 #'   correlations"`). For an [apa_reliability()] table, it chooses which of
 #'   the two is shown. By default (`NULL`), `"alpha"` for such a table, and
 #'   "reliability coefficients" for a vector.
+#' @param by name of a grouping variable in `data` (e.g., `"school"`, or the
+#'   person in a diary study), for correlations within groups below the
+#'   diagonal and between groups above it (see Details)
 #' @param ... other arguments passed to [correlation::correlation()] (e.g.,
 #'   `robust = TRUE`, `winsorize = .2`, or `multilevel = TRUE`). Not used for
 #'   [correlation::correlation()] output.
@@ -111,15 +114,31 @@
 #' variables have the order of the first. In [apa_text()], name the sample
 #' before the variables (e.g., `c("Men", "ACT", "SATV")`).
 #'
+#' With `by`, the correlations within groups are those of the deviations from
+#' the group means, tested with *N* - *J* - 1 degrees of freedom, where *J* is
+#' the number of groups. The correlations between groups are those of the
+#' group means, each group counted once. Sampling error in the means biases
+#' them, more so when the groups are small and the intraclass correlations
+#' are low: they can then resemble the correlations within groups. The
+#' summary columns have the *SD* within groups (pooled), the *SD* of the
+#' group means, and the intraclass correlation (*ICC*) from a linear mixed
+#' model with random intercepts, which needs the lme4 package. An `SD` in
+#' `summary_functions` gives both, other functions summarize all
+#' cases, and `NULL` leaves out every summary, with the *ICC*. A variable
+#' that does not vary within groups (e.g., the size of a school), or between
+#' them, has blank cells at that level. Only Pearson correlations are
+#' available, without `partial`. In [apa_text()], name the level first (e.g.,
+#' `c("Within", "ses", "math")`).
+#'
 #' `apa_cor()` returns an `apa7_tbl`, which is displayed as an APA-style
 #' table in documents (see [apa7_tbl]). [apa_note()] writes its note: what
 #' kind of correlations are shown (unless they are ordinary Pearson
 #' correlations), what the reliabilities on the diagonal are, how the *p*-values were adjusted for multiple comparisons,
 #' and what the stars or bold values mean. With apaquarto, use the
 #' `apa-note` chunk option (e.g., `#| apa-note: !expr apa7::apa_note(tbl)`).
-#' Otherwise, use `apa_flextable(tbl, note = TRUE)`. Correlations computed by
-#' group, between two sets of variables, or with Bayesian methods are not yet
-#' supported.
+#' Otherwise, use `apa_flextable(tbl, note = TRUE)`. Output of
+#' [correlation::correlation()] for grouped data, correlations between two sets
+#' of variables, and Bayesian correlations are not yet supported.
 #'
 #' In apa7 0.2.0 and earlier, `apa_cor()` computed the correlations with
 #' [psych::corTest()]. Its `adjust` argument is still accepted as
@@ -179,6 +198,13 @@
 #' apa_note(tbl)
 #' apa_text(tbl, c("Men", "ACT", "SATV"))
 #'
+#' # Pupils in schools: within schools below the diagonal, and between
+#' # schools above it
+#' if (requireNamespace("lme4", quietly = TRUE)) {
+#'   pupils <- nlme::bdf[c("schoolNR", "IQ.verb", "ses", "langPOST")]
+#'   apa_cor(pupils, by = "schoolNR")
+#' }
+#'
 #' # Partial Spearman correlations, with variable names that have spaces
 #' d <- mtcars[, c("mpg", "wt", "hp")]
 #' names(d) <- c("Miles per gallon", "Weight (1000 lbs)", "Gross horsepower")
@@ -204,6 +230,7 @@ apa_cor <- function(
   labels = NULL,
   reliability = NULL,
   reliability_coefficient = NULL,
+  by = NULL,
   ...,
   output,
   note,
@@ -235,17 +262,41 @@ apa_cor <- function(
     column_formats <- the$column_formats
   }
 
-  # Two samples, one in each triangle (R/cor_samples.R)
-  if (is_sample_list(data)) {
+  # Two samples, or two levels, one in each triangle (R/cor_samples.R,
+  # R/cor_levels.R)
+  if (is_sample_list(data) || !is.null(by)) {
+    what <- if (is.null(by)) "two samples" else "two levels ({.arg by})"
     if (length(given) > 0) {
-      cli::cli_abort("Pass the table to {.fn apa_flextable} to style it. A table of two samples does not take {.arg {given}}.")
+      cli::cli_abort(paste0("Pass the table to {.fn apa_flextable} to style it. A table of ", what, " does not take {.arg {given}}."))
     }
     if (!is.null(reliability) || !is.null(reliability_coefficient)) {
       cli::cli_abort(c(
-        "{.arg reliability} cannot be used with two samples.",
+        paste0("{.arg reliability} cannot be used with ", what, "."),
         i = "The diagonal has room for the reliabilities of only one."
       ))
     }
+  }
+  if (!is.null(by)) {
+    return(cor_levels(
+      data,
+      by = by,
+      method = method,
+      p_adjust = p_adjust,
+      partial = partial,
+      summary_functions = summary_functions,
+      digits = digits,
+      column_formats = column_formats,
+      labels = labels,
+      format_variable_names = format_variable_names,
+      alpha = alpha,
+      bold_significant = bold_significant,
+      star_significant = star_significant,
+      significance_note = significance_note,
+      keep_empty_star_columns = keep_empty_star_columns,
+      ...
+    ))
+  }
+  if (is_sample_list(data)) {
     return(cor_samples(
       data,
       alpha = alpha,
@@ -310,8 +361,14 @@ apa_cor <- function(
     trim_leading_zeros = TRUE
   )
 
+  # Correlations that cannot be computed (e.g., of a variable that does not
+  # vary within groups) are blank
+  unknown <- is.na(ct$r)
+  ct_p <- ifelse(is.na(ct$p), 1, ct$p)
+  R[unknown] <- ""
+
   if (bold_significant) {
-    p <- ifelse(c(ct$p) <= alpha[1], "**", "")
+    p <- ifelse(c(ct_p) <= alpha[1], "**", "")
     R <- matrix(paste0(p, c(R), p), nrow = length(v_names))
     colnames(R) <- v_names
     rownames(R) <- v_names
@@ -342,7 +399,7 @@ apa_cor <- function(
   remove_star_columns <- star_names
 
   if (star_significant && !bold_significant) {
-    my_p <- c(ct$p)
+    my_p <- c(ct_p)
     p <- character(length = length(my_p))
 
     p_note <- cor_star_notes(alpha)

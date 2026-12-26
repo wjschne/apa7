@@ -343,7 +343,7 @@ pad_correlations <- function(R) {
   for (j in seq_len(ncol(R))) {
     # (The diagonal is a dash, or a reliability that lines up with the rest)
     is_dash <- seq_len(nrow(R)) == j & R[j, j] == "\u2014"
-    i <- which(!is.na(R[, j]) & !is_dash)
+    i <- which(!is.na(R[, j]) & R[, j] != "" & !is_dash)
     if (length(i) == 0) {
       next
     }

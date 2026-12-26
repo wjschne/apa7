@@ -21,6 +21,7 @@ apa_cor(
   labels = NULL,
   reliability = NULL,
   reliability_coefficient = NULL,
+  by = NULL,
   ...,
   output,
   note,
@@ -108,6 +109,10 @@ the note: \code{"alpha"} (Cronbach's \eqn{\alpha}{alpha}), \code{"omega"}
 the two is shown. By default (\code{NULL}), \code{"alpha"} for such a table, and
 "reliability coefficients" for a vector.}
 
+\item{by}{name of a grouping variable in \code{data} (e.g., \code{"school"}, or the
+person in a diary study), for correlations within groups below the
+diagonal and between groups above it (see Details)}
+
 \item{...}{other arguments passed to \code{\link[correlation:correlation]{correlation::correlation()}} (e.g.,
 \code{robust = TRUE}, \code{winsorize = .2}, or \code{multilevel = TRUE}). Not used for
 \code{\link[correlation:correlation]{correlation::correlation()}} output.}
@@ -166,15 +171,31 @@ ordinary and partial correlations from \code{\link[correlation:correlation]{corr
 variables have the order of the first. In \code{\link[=apa_text]{apa_text()}}, name the sample
 before the variables (e.g., \code{c("Men", "ACT", "SATV")}).
 
+With \code{by}, the correlations within groups are those of the deviations from
+the group means, tested with \emph{N} - \emph{J} - 1 degrees of freedom, where \emph{J} is
+the number of groups. The correlations between groups are those of the
+group means, each group counted once. Sampling error in the means biases
+them, more so when the groups are small and the intraclass correlations
+are low: they can then resemble the correlations within groups. The
+summary columns have the \emph{SD} within groups (pooled), the \emph{SD} of the
+group means, and the intraclass correlation (\emph{ICC}) from a linear mixed
+model with random intercepts, which needs the lme4 package. An \code{SD} in
+\code{summary_functions} gives both, other functions summarize all
+cases, and \code{NULL} leaves out every summary, with the \emph{ICC}. A variable
+that does not vary within groups (e.g., the size of a school), or between
+them, has blank cells at that level. Only Pearson correlations are
+available, without \code{partial}. In \code{\link[=apa_text]{apa_text()}}, name the level first (e.g.,
+\code{c("Within", "ses", "math")}).
+
 \code{apa_cor()} returns an \code{apa7_tbl}, which is displayed as an APA-style
 table in documents (see \link{apa7_tbl}). \code{\link[=apa_note]{apa_note()}} writes its note: what
 kind of correlations are shown (unless they are ordinary Pearson
 correlations), what the reliabilities on the diagonal are, how the \emph{p}-values were adjusted for multiple comparisons,
 and what the stars or bold values mean. With apaquarto, use the
 \code{apa-note} chunk option (e.g., \verb{#| apa-note: !expr apa7::apa_note(tbl)}).
-Otherwise, use \code{apa_flextable(tbl, note = TRUE)}. Correlations computed by
-group, between two sets of variables, or with Bayesian methods are not yet
-supported.
+Otherwise, use \code{apa_flextable(tbl, note = TRUE)}. Output of
+\code{\link[correlation:correlation]{correlation::correlation()}} for grouped data, correlations between two sets
+of variables, and Bayesian correlations are not yet supported.
 
 In apa7 0.2.0 and earlier, \code{apa_cor()} computed the correlations with
 \code{\link[psych:corTest]{psych::corTest()}}. Its \code{adjust} argument is still accepted as
@@ -218,6 +239,13 @@ tbl <- apa_cor(list(
 tbl
 apa_note(tbl)
 apa_text(tbl, c("Men", "ACT", "SATV"))
+
+# Pupils in schools: within schools below the diagonal, and between
+# schools above it
+if (requireNamespace("lme4", quietly = TRUE)) {
+  pupils <- nlme::bdf[c("schoolNR", "IQ.verb", "ses", "langPOST")]
+  apa_cor(pupils, by = "schoolNR")
+}
 
 # Partial Spearman correlations, with variable names that have spaces
 d <- mtcars[, c("mpg", "wt", "hp")]

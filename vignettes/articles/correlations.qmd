@@ -233,6 +233,31 @@ apa_cor(list(
 
 The note says which triangle is which, and gives the sample size of each. Sizes have a range when some pairs of variables have missing values. The two can also be different kinds of correlations of the same variables, such as ordinary correlations below the diagonal and partial correlations (from `correlation::correlation`) above it.
 
+# Correlations Within and Between Groups
+
+When cases are in groups, such as pupils in schools or daily reports of the same people, two variables can be related differently within groups than between them. Name the grouping variable with `by`, and the table shows correlations within groups below the diagonal and between groups above it. Here are the verbal IQ, socioeconomic status, and test scores of pupils in 131 Dutch schools:
+
+```{r}
+#| label: tbl-within-between
+#| tbl-cap: Correlations of Pupil Characteristics Within and Between Schools
+apa_cor(
+  nlme::bdf[c("schoolNR", "IQ.verb", "ses", "langPOST", "aritPOST")],
+  by = "schoolNR",
+  labels = c(
+    schoolNR = "school",
+    IQ.verb = "Verbal IQ",
+    ses = "SES",
+    langPOST = "Language",
+    aritPOST = "Arithmetic"
+  )
+) |>
+  apa_flextable(note = TRUE)
+```
+
+The correlations within schools are of pupils' deviations from their school's mean. Those between schools are of the school means. The two standard deviations are those within schools and of the school means, and the ICC is the proportion of variance between schools.
+
+Means of small groups have considerable sampling error, which biases the correlations between groups. With only a few cases in each group and low ICCs, a multilevel model that separates the two levels is a better choice.
+
 # Customization
 
 The styling options of `apa_flextable` are minimal, but flextable allows for all kinds of customization. Just place whatever code from flextable you want after `apa_flextable`. Here I set the width to 50%, and I place a footnote in a specific cell in the table body.
@@ -328,7 +353,7 @@ correlation(d_personality, method = "spearman") |>
   apa_flextable(note = TRUE)
 ```
 
-Here, `correlation::correlation` adjusted the *p*-values with Holm's method, its default, so the stars are for the adjusted *p*-values, and the note says so. The means and standard deviations come from the data that `correlation::correlation` keeps with its results. Correlations computed by group, between two sets of variables, or with Bayesian methods are not yet supported.
+Here, `correlation::correlation` adjusted the *p*-values with Holm's method, its default, so the stars are for the adjusted *p*-values, and the note says so. The means and standard deviations come from the data that `correlation::correlation` keeps with its results. Its output for grouped data, correlations between two sets of variables, and Bayesian correlations are not yet supported.
 
 # References
 

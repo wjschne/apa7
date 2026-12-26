@@ -177,6 +177,8 @@
 
 ## Other improvements and bug fixes
 
+* `apa_cor(by = )` makes one table of the correlations within groups (below the diagonal) and between groups (above it) for clustered data, such as pupils in schools or daily reports of people. The summary columns have the *SD* within groups, the *SD* of the group means, and the intraclass correlation.
+
 * `apa_cor()` makes one table of two samples when it is given a named list of two data frames (e.g., `apa_cor(list(Men = d_men, Women = d_women))`): the correlations of the first are below the diagonal, and those of the second above it, with the means and standard deviations of each. The two can also be two kinds of correlations of the same variables, such as ordinary and partial correlations.
 
 * `apa_parameters()` works with `ivreg::ivreg()` and WeightIt models with only a constant, and with Cox models (`survival::coxph()`) without predictors, so lists of models can start with one. Before, it gave an error. A Cox model has no constant, so the table has a row that says "No predictors".
