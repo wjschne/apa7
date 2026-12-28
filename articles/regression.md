@@ -395,6 +395,49 @@ Regressions of ACT and SAT Scores Side by Side
 Nested models can go side by side, too, with the tests of the change in
 fit below the coefficients.
 
+For several models of each outcome, use a list of lists. Each outcome is
+a heading over its models, and each model is compared only with the one
+before it for the same outcome:
+
+``` r
+
+list(
+  `SAT Verbal` = list(
+    lm(SATV ~ age + gender, d),
+    lm(SATV ~ age + gender + ACT, d)
+  ),
+  `SAT Quantitative` = list(
+    lm(SATQ ~ age + gender, d),
+    lm(SATQ ~ age + gender + ACT, d)
+  )
+) |>
+  apa_parameters(
+    models = "columns",
+    predictor_parameters = "Coefficient_SE",
+    starred = "Coefficient"
+  )
+```
+
+| Variable | SAT Verbal |  |  |  | SAT Quantitative |  |  |
+|----|----|----|----|----|----|----|----|
+|  | Model 1 |  | Model 2 |  | Model 1 |  | Model 2 |
+|  | B (SE) |  | B (SE) |  | B (SE) |  | B (SE) |
+| Constant | 628.48\*\*\* (13.86) |  | 261.28\*\*\* (23.29) |  | 647.74\*\*\* (13.96) |  | 259.63\*\*\* (22.88) |
+| Age |  −0.51     (0.46)  |  |  −1.27\*\*\* (0.38)  |  |  −0.46     (0.46)  |  |  −1.26\*\*\* (0.37)  |
+| Gender–Female |  −4.92     (9.03)  |  |   0.39     (7.44)  |  | −40.08\*\*\* (9.09)  |  | −34.46\*\*\* (7.30)  |
+| ACT |  |  |  13.42\*\*\* (0.74)  |  |  |  |  14.19\*\*\* (0.73)  |
+| R2 |    .00     |  |    .33     |  |    .03     |  |    .38     |
+| ΔR2 |  |  |    .32     |  |  |  |    .35     |
+| F |   0.75     |  | 327.03\*\*\* |  |  10.12\*\*\* |  | 378.66\*\*\* |
+| df | 2, 684 |  | 1, 683 |  | 2, 684 |  | 1, 683 |
+
+Table 10
+
+Two Models of Each of Two Outcomes
+
+Without `models = "columns"`, each outcome is a heading with its models
+in rows below it.
+
 Lists of the same model in different samples (e.g., one model for men
 and one for women) work the same way.
 
@@ -442,7 +485,7 @@ tbl_equivalence
 | Age           |  0.06 | \[ 0.02,  0.09\] | 0.02 |  .11 |  2.93  |  .003  | .01    |
 | Gender–Female | −0.40 | \[−1.03,  0.23\] | 0.38 | −.04 | −1.03  |  .30   | .06    |
 
-Table 10
+Table 11
 
 Regression of ACT Scores on Age and Gender With Equivalence Tests
 
@@ -494,7 +537,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 11
+Table 12
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -521,7 +564,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 12
+Table 13
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -542,7 +585,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 13
+Table 14
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -652,7 +695,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 14
+Table 15
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -683,7 +726,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 15
+Table 16
 
 Logistic Regression With a Generated Note
 

@@ -952,6 +952,18 @@
 
 ### Other improvements and bug fixes
 
+- [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
+  puts an outer column spanner over all of its inner spanners in tables
+  with three rows of headers. Before, the narrow columns between the
+  inner spanners split it, so it was repeated above each.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  takes a list of lists of models, such as
+  `list(Reading = list(r1, r2), Math = list(m1, m2))`, for several
+  models of each outcome. The models are side by side under a spanner
+  for each outcome (`models = "columns"`) or in rows under a heading for
+  each. Each model is compared only with the models of the same outcome.
+
 - `apa_parameters(predictor_headings = )` puts predictors under
   headings, e.g.,
   `list(Controls = c("age", "sex"), "Level 2" = "team_size")`. It works

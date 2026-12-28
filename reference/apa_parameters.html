@@ -970,7 +970,8 @@ instrumental-variable (<code><a href="https://zeileis.github.io/ivreg/reference/
 <code>mipo</code> objects of <code>lm</code>, <code>glm</code>, <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer</a></code>, and <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer</a></code> analyses), or multivariate linear
 (<code>lm(cbind(y1, y2) ~ x)</code>) models, or a named list of models of the same
 kind (see
-<code>performance_parameters</code>)</p></dd>
+<code>performance_parameters</code>), or a named list of such lists (see <strong>Several
+models of each outcome</strong>)</p></dd>
 
 
 <dt id="arg-predictor-parameters">predictor_parameters<a class="anchor" aria-label="anchor" href="#arg-predictor-parameters"></a></dt>
@@ -1735,6 +1736,21 @@ without an apa7 note (<code>parameters::model_parameters(fit) |&gt; apa_format_c
 <a href="https://github.com/wjschne/apa7/issues" class="external-link">https://github.com/wjschne/apa7/issues</a>.</p>
     </div>
     <div class="section level2">
+    <h2 id="several-models-of-each-outcome">Several models of each outcome<a class="anchor" aria-label="anchor" href="#several-models-of-each-outcome"></a></h2>
+
+
+<p>A named list of lists of models, such as
+<code>list(Reading = list(r1, r2), Math = list(m1, m2))</code>, makes one table with a
+heading for each list. With <code>models = "columns"</code>, each name is a spanner
+over its models, and with <code>models = "rows"</code>, a heading above them. Each model
+is compared only with the models of its own list. The lists can also be of
+different samples.</p>
+<p>Four models side by side fit on a portrait page if each has one column, with
+<code>predictor_parameters = "Coefficient_SE"</code> and <code>starred = "Coefficient"</code>. Use
+a landscape page for more. For <code><a href="apa_text.html">apa_text()</a></code>, name the list, the model, and
+the predictor (e.g., <code>c("Reading", "Model 2", "age")</code>).</p>
+    </div>
+    <div class="section level2">
     <h2 id="predictors-under-headings">Predictors under headings<a class="anchor" aria-label="anchor" href="#predictors-under-headings"></a></h2>
 
 
@@ -2006,6 +2022,32 @@ observational studies</em> (R package).
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> &amp;Delta;*R*^2^ <span style="color: #949494;">""</span>                        <span style="color: #949494;">"</span>  .10   <span style="color: #949494;">"</span>               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> *F*           <span style="color: #949494;">"</span>79.56^\\*\\*\\*^<span style="color: #949494;">"</span>        <span style="color: #949494;">"</span>17.77^\\*\\*\\*^<span style="color: #949494;">"</span>       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> *df*          <span style="color: #949494;">"</span>1, 30<span style="color: #949494;">"</span>                   <span style="color: #949494;">"</span>1, 29<span style="color: #949494;">"</span>                  </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Two models of each of two outcomes</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  Mileage <span class="op">=</span> <span class="va">models</span>,</span></span>
+<span class="r-in"><span>  Speed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">qsec</span> <span class="op">~</span> <span class="va">cyl</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">qsec</span> <span class="op">~</span> <span class="va">cyl</span> <span class="op">+</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_parameters</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    models <span class="op">=</span> <span class="st">"columns"</span>,</span></span>
+<span class="r-in"><span>    predictor_parameters <span class="op">=</span> <span class="st">"Coefficient_SE"</span>,</span></span>
+<span class="r-in"><span>    starred <span class="op">=</span> <span class="st">"Coefficient"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 7 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable  Mileage_Model 1_*B* …¹ Mileage_Model 2_*B* …² Speed_Model 1_*B* (*…³</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant  <span style="color: #949494;">"</span>37.88^\\*\\*\\*^ (2.… <span style="color: #949494;">"</span>39.69^\\*\\*\\*^ (1.… <span style="color: #949494;">"</span>21.51^\\*\\*\\*^ (0.…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Cyl       <span style="color: #949494;">"</span>−2.88^\\*\\*\\*^ (0.… <span style="color: #949494;">"</span>−1.51^\\*\\*^  (0.41… <span style="color: #949494;">"</span>−0.59^\\*\\*\\*^ (0.…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Wt        <span style="color: #949494;">""</span>                     <span style="color: #949494;">"</span>−3.19^\\*\\*\\*^ (0.… <span style="color: #949494;">""</span>                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> *R*^2^    <span style="color: #949494;">"</span>  .73   <span style="color: #949494;">"</span>             <span style="color: #949494;">"</span>  .83   <span style="color: #949494;">"</span>             <span style="color: #949494;">"</span>  .35   <span style="color: #949494;">"</span>            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> &amp;Delta;*… <span style="color: #949494;">""</span>                     <span style="color: #949494;">"</span>  .10   <span style="color: #949494;">"</span>             <span style="color: #949494;">""</span>                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> *F*       <span style="color: #949494;">"</span>79.56^\\*\\*\\*^<span style="color: #949494;">"</span>     <span style="color: #949494;">"</span>17.77^\\*\\*\\*^<span style="color: #949494;">"</span>     <span style="color: #949494;">"</span>16.12^\\*\\*\\*^<span style="color: #949494;">"</span>    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> *df*      <span style="color: #949494;">"</span>1, 30<span style="color: #949494;">"</span>                <span style="color: #949494;">"</span>1, 29<span style="color: #949494;">"</span>                <span style="color: #949494;">"</span>1, 30<span style="color: #949494;">"</span>               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated names: ¹​`Mileage_Model 1_*B* (*SE*)`,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   ²​`Mileage_Model 2_*B* (*SE*)`, ³​`Speed_Model 1_*B* (*SE*)`</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: `Speed_Model 2_*B* (*SE*)` &lt;chr&gt;</span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The same statistics in columns</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>

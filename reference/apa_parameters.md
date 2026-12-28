@@ -942,7 +942,9 @@ apa_parameters(
   `lm`, `glm`, [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
   and [`lme4::glmer`](https://rdrr.io/pkg/lme4/man/glmer.html)
   analyses), or multivariate linear (`lm(cbind(y1, y2) ~ x)`) models, or
-  a named list of models of the same kind (see `performance_parameters`)
+  a named list of models of the same kind (see
+  `performance_parameters`), or a named list of such lists (see
+  **Several models of each outcome**)
 
 - predictor_parameters:
 
@@ -2164,6 +2166,22 @@ basic table without an apa7 note
 (`parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable()`).
 To ask for support of a model, open an issue at
 <https://github.com/wjschne/apa7/issues>.
+
+## Several models of each outcome
+
+A named list of lists of models, such as
+`list(Reading = list(r1, r2), Math = list(m1, m2))`, makes one table
+with a heading for each list. With `models = "columns"`, each name is a
+spanner over its models, and with `models = "rows"`, a heading above
+them. Each model is compared only with the models of its own list. The
+lists can also be of different samples.
+
+Four models side by side fit on a portrait page if each has one column,
+with `predictor_parameters = "Coefficient_SE"` and
+`starred = "Coefficient"`. Use a landscape page for more. For
+[`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
+name the list, the model, and the predictor (e.g.,
+`c("Reading", "Model 2", "age")`).
 
 ## Predictors under headings
 
