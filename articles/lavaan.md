@@ -241,8 +241,7 @@ can be added with `predictor_parameters`:
 apa_parameters(
   fit_3,
   standardize = FALSE,
-  predictor_parameters = c("Parameter", "Coefficient", "SE", "Std_Coefficient", "z", "p"), 
-  note = TRUE
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Std_Coefficient", "z", "p")
 ) |> 
   apa_flextable(note = TRUE)
 ```

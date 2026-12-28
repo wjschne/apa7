@@ -117,7 +117,7 @@
 <li>Run the code and compare the result with what was asked: every column, label, and test.</li>
 <li>Take the numbers in sentences from the table with <code><a href="../reference/apa_text.html">apa_text()</a></code>.</li>
 </ol>
-<p><strong>Do not guess the name of an argument.</strong> Most misspelled or invented arguments are ignored without a warning, so code that runs can still leave out what was asked for. Look at the help page (e.g., <code><a href="../reference/apa_parameters.html">?apa_parameters</a></code>), and see that each argument changed the table.</p>
+<p><strong>Do not guess the name of an argument.</strong> Look at the help page (e.g., <code><a href="../reference/apa_parameters.html">?apa_parameters</a></code>). An argument that does not exist is ignored with a warning, so read warnings. One that exists but has no effect on a kind of model gives no warning, so see that each argument changed the table.</p>
 </section><section class="section level2"><h2 id="the-basics">The basics<a class="anchor" aria-label="anchor" href="#the-basics"></a>
 </h2>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
@@ -342,7 +342,7 @@
 <p>The coefficient of a factor is labeled with its level (e.g., “Transmission–Manual”).</p>
 </section></section><section class="section level2"><h2 id="mistakes-that-are-easy-to-make">Mistakes that are easy to make<a class="anchor" aria-label="anchor" href="#mistakes-that-are-easy-to-make"></a>
 </h2>
-<p>None of these gives an error or a warning.</p>
+<p>Only the first two give a warning. The others give neither a warning nor an error.</p>
 <table class="table caption-top">
 <thead><tr class="header">
 <th style="text-align: left;">Mistake</th>
@@ -353,14 +353,14 @@
 <tr class="odd">
 <td style="text-align: left;">An invented argument, such as <code>predictor_labels</code> or <code>stars</code>
 </td>
-<td style="text-align: left;">It is ignored</td>
+<td style="text-align: left;">It is ignored, with a warning</td>
 <td style="text-align: left;">
 <code>labels</code>, <code>starred</code>, and others in the help page</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">An unknown column in <code>predictor_parameters</code>
 </td>
-<td style="text-align: left;">It is left out</td>
+<td style="text-align: left;">It is left out, with a warning</td>
 <td style="text-align: left;">A name in <a href="#choosing-columns">the list of columns</a>
 </td>
 </tr>

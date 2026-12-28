@@ -1135,6 +1135,20 @@ What is new:
 
 ### Other improvements and bug fixes
 
+- Arguments that do not exist give a warning, with a suggestion:
+  `apa_parameters(fit, stars = TRUE)` says that there is no argument
+  `stars` and asks if you meant `starred`. So do unknown names in
+  `predictor_parameters`, `anova_parameters`, `performance_parameters`,
+  `metrics`, `starred`, and `bolded`. Before, most table functions
+  ignored them without a word. **Check tables of
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  made with `adjust` (e.g., `adjust = "tukey"`)**: it was ignored, so
+  the *p*-values were not adjusted. The argument is `p_adjust`.
+
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  names an argument that it does not have (e.g., `metric`). Before, it
+  took the argument for a model, and the error did not make sense.
+
 - A new article, “A Guide for AI Assistants”, can be given to an AI
   assistant that writes apa7 code. It says which function makes which
   table and what each shows by default, lists mistakes that give no

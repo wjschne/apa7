@@ -28,11 +28,11 @@ you](#before-you-finish).
 6.  Take the numbers in sentences from the table with
     [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md).
 
-**Do not guess the name of an argument.** Most misspelled or invented
-arguments are ignored without a warning, so code that runs can still
-leave out what was asked for. Look at the help page (e.g.,
-[`?apa_parameters`](https://wjschne.github.io/apa7/reference/apa_parameters.md)),
-and see that each argument changed the table.
+**Do not guess the name of an argument.** Look at the help page (e.g.,
+[`?apa_parameters`](https://wjschne.github.io/apa7/reference/apa_parameters.md)).
+An argument that does not exist is ignored with a warning, so read
+warnings. One that exists but has no effect on a kind of model gives no
+warning, so see that each argument changed the table.
 
 ## The basics
 
@@ -127,12 +127,13 @@ The coefficient of a factor is labeled with its level (e.g.,
 
 ## Mistakes that are easy to make
 
-None of these gives an error or a warning.
+Only the first two give a warning. The others give neither a warning nor
+an error.
 
 | Mistake | What happens | Instead |
 |:---|:---|:---|
-| An invented argument, such as `predictor_labels` or `stars` | It is ignored | `labels`, `starred`, and others in the help page |
-| An unknown column in `predictor_parameters` | It is left out | A name in [the list of columns](#choosing-columns) |
+| An invented argument, such as `predictor_labels` or `stars` | It is ignored, with a warning | `labels`, `starred`, and others in the help page |
+| An unknown column in `predictor_parameters` | It is left out, with a warning | A name in [the list of columns](#choosing-columns) |
 | Assuming that a confidence interval is shown | Coefficient tables leave it out unless it is chosen | `"CI"`, or `"Exp_CI"` for odds ratios, in `predictor_parameters` |
 | Showing a table without its note | Abbreviations, tests, and most stars are not explained | `apa_flextable(note = TRUE)` |
 | Writing the note by hand | It can define what is not in the table, or miss what is | [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md), with sentences added by [`paste()`](https://rdrr.io/r/base/paste.html) |
