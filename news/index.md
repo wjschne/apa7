@@ -572,6 +572,14 @@ What is new:
 
 ### New options for tables
 
+- `apa_means(letters = TRUE)` marks which means differ with superscript
+  letters: means that do not share a letter differ at *p* ≤ .05. The
+  tests are those of
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  adjusted for multiple comparisons with `p_adjust` (e.g., `"tukey"`).
+  With several variables in `by`, means are compared with the others
+  under the same heading.
+
 - Lists of models can go side by side in
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
   with `models = "columns"`: each model under a column spanner with its

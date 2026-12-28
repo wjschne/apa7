@@ -12,6 +12,8 @@ apa_means(
   fit,
   by = NULL,
   ...,
+  letters = FALSE,
+  p_adjust = "none",
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -78,6 +80,20 @@ apa_slopes(
   other arguments passed to the modelbased function when `fit` is a
   model (e.g., `p_adjust = "holm"`, `predict = "link"`, or
   `estimate = "average"`)
+
+- letters:
+
+  in `apa_means()`, whether to mark which means differ with superscript
+  letters (see **Letters**). The default is `FALSE`. Needs a model.
+
+- p_adjust:
+
+  in `apa_means()`, how the *p*-values of the tests that `letters` shows
+  are adjusted for multiple comparisons (e.g., `"tukey"` or `"holm"`),
+  as in
+  [`modelbased::estimate_contrasts()`](https://easystats.github.io/modelbased/reference/estimate_contrasts.html).
+  The default is `"none"`. In `apa_contrasts()`, `p_adjust` is given in
+  `...`.
 
 - starred:
 
@@ -304,6 +320,24 @@ interaction).
 
 Bayesian models are not yet supported.
 
+## Letters
+
+With `letters = TRUE`, `apa_means()` puts superscript letters after the
+means. Two means that share a letter do not differ significantly (*p* \>
+.05), and two means that do not share a letter do. The tests are those
+of `apa_contrasts()` with the same arguments, where the last variable in
+`by` is the `contrast`. Means are compared only with the others under
+the same heading, and the letters start again at a under each heading.
+The tests are not adjusted for multiple comparisons unless `p_adjust` is
+given. With headings, `p_adjust = "tukey"` adjusts for the comparisons
+under each heading, and most other methods (e.g., `"holm"`) adjust for
+all of the comparisons in the table.
+
+Sharing a letter does not show that two means are equal. To show that a
+difference is too small to matter, use an equivalence test. Letters are
+not available for continuous variables or for models with outcome
+categories (e.g., ordinal and multinomial models).
+
 ## Equivalence tests
 
 With `equivalence`, `apa_contrasts()` adds a test of whether each
@@ -374,6 +408,9 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
 
   # Means of each species, with sepal length held at its mean
   apa_means(fit, by = "Species")
+
+  # Letters show which species differ
+  apa_means(fit, by = "Species", letters = TRUE, p_adjust = "tukey")
 
   # Pairwise comparisons, with Holm-adjusted p-values
   apa_contrasts(fit, contrast = "Species", p_adjust = "holm")

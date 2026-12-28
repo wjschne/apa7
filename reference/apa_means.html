@@ -89,6 +89,8 @@ probe a moderation effect), computed with the
 <span>  <span class="va">fit</span>,</span>
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
+<span>  letters <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  p_adjust <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -153,6 +155,19 @@ them get heading rows. Passed to the modelbased function.</p></dd>
 <dd><p>other arguments passed to the modelbased function when <code>fit</code> is a
 model (e.g., <code>p_adjust = "holm"</code>, <code>predict = "link"</code>, or
 <code>estimate = "average"</code>)</p></dd>
+
+
+<dt id="arg-letters">letters<a class="anchor" aria-label="anchor" href="#arg-letters"></a></dt>
+<dd><p>in <code>apa_means()</code>, whether to mark which means differ with
+superscript letters (see <strong>Letters</strong>). The default is <code>FALSE</code>. Needs a
+model.</p></dd>
+
+
+<dt id="arg-p-adjust">p_adjust<a class="anchor" aria-label="anchor" href="#arg-p-adjust"></a></dt>
+<dd><p>in <code>apa_means()</code>, how the <em>p</em>-values of the tests that
+<code>letters</code> shows are adjusted for multiple comparisons (e.g., <code>"tukey"</code> or
+<code>"holm"</code>), as in <code><a href="https://easystats.github.io/modelbased/reference/estimate_contrasts.html" class="external-link">modelbased::estimate_contrasts()</a></code>. The default is
+<code>"none"</code>. In <code>apa_contrasts()</code>, <code>p_adjust</code> is given in <code>...</code>.</p></dd>
 
 
 <dt id="arg-starred">starred<a class="anchor" aria-label="anchor" href="#arg-starred"></a></dt>
@@ -351,6 +366,25 @@ other variables (e.g., a three-way interaction).</p>
 <p>Bayesian models are not yet supported.</p>
     </div>
     <div class="section level2">
+    <h2 id="letters">Letters<a class="anchor" aria-label="anchor" href="#letters"></a></h2>
+
+
+<p>With <code>letters = TRUE</code>, <code>apa_means()</code> puts superscript letters after the
+means. Two means that share a letter do not differ significantly
+(<em>p</em> &gt; .05), and two means that do not share a letter do. The tests are
+those of <code>apa_contrasts()</code> with the same arguments, where the last
+variable in <code>by</code> is the <code>contrast</code>. Means are compared only with the others
+under the same heading, and the letters start again at a under each
+heading. The tests are not adjusted for multiple comparisons unless
+<code>p_adjust</code> is given. With headings, <code>p_adjust = "tukey"</code> adjusts for the
+comparisons under each heading, and most other methods (e.g., <code>"holm"</code>)
+adjust for all of the comparisons in the table.</p>
+<p>Sharing a letter does not show that two means are equal. To show that a
+difference is too small to matter, use an equivalence test. Letters are
+not available for continuous variables or for models with outcome
+categories (e.g., ordinal and multinomial models).</p>
+    </div>
+    <div class="section level2">
     <h2 id="equivalence-tests">Equivalence tests<a class="anchor" aria-label="anchor" href="#equivalence-tests"></a></h2>
 
 
@@ -410,6 +444,9 @@ comparisons, 1948–1983</em> (pp. 1–300). Chapman &amp; Hall.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># Means of each species, with sepal length held at its mean</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_means</span><span class="op">(</span><span class="va">fit</span>, by <span class="op">=</span> <span class="st">"Species"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="co"># Letters show which species differ</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_means</span><span class="op">(</span><span class="va">fit</span>, by <span class="op">=</span> <span class="st">"Species"</span>, letters <span class="op">=</span> <span class="cn">TRUE</span>, p_adjust <span class="op">=</span> <span class="st">"tukey"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># Pairwise comparisons, with Holm-adjusted p-values</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="va">fit</span>, contrast <span class="op">=</span> <span class="st">"Species"</span>, p_adjust <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span></span></span>
