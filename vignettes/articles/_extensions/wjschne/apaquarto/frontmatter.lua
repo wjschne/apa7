@@ -80,9 +80,7 @@ local function paragraph_divs(blocks)
 end
 
 local function get_and(m)
-  if m.language and m.language["citation-last-author-separator"] then
-    andreplacement = stringify(m.language["citation-last-author-separator"])
-  end
+  andreplacement = utilsapa.lang(m, "citation-last-author-separator", andreplacement)
 end
 
 -- A count of blank lines, from a field such as blank-lines-above-title: a
@@ -180,7 +178,11 @@ end
 local extend_paragraph = function(para, meta_item, sep)
   sep = sep or pandoc.Space()
 
-
+  -- Blocks put among a paragraph's inlines lose the whole paragraph, without
+  -- an error.
+  if meta_item and pandoc.utils.type(meta_item) == "Blocks" then
+    meta_item = utilsapa.meta_inlines(meta_item)
+  end
 
   if meta_item and #meta_item > 0 then
     if #para.content > 1 then
@@ -290,10 +292,10 @@ local function running_head_authors(ctx)
   -- authorship is masked or suppressed, and the header falls back to the
   -- short title.
   if byauthor and not meta["suppress-author"] and
-      not (meta["mask"] and stringify(meta["mask"]) == "true") then
+      not utilsapa.flag(meta, "mask") then
     local line = running_authors(byauthor)
     if line then
-      meta["jou-running-authors"] = pandoc.MetaString(line)
+      meta["apa-running-authors"] = pandoc.MetaString(line)
     end
   end
 end
@@ -304,7 +306,7 @@ local function byline(ctx)
   local meta, body, newline = ctx.meta, ctx.body, ctx.newline
   local byauthor, affiliations = ctx.byauthor, ctx.affiliations
   local mask, student = ctx.mask, ctx.student
-  local affilations_different = meta.affiliationsdifferent
+  local affilations_different = meta["apa-affiliations-different"]
 
   if meta["suppress-affiliation"] then
     affilations_different = false
@@ -395,10 +397,7 @@ end
 local function author_note_heading(ctx)
   local meta, body, newline = ctx.meta, ctx.body, ctx.newline
   local byauthor, authornote, mask = ctx.byauthor, ctx.authornote, ctx.mask
-  local authornoteheadertext = "Author Note"
-  if meta.language and meta.language["title-block-author-note"] then
-    authornoteheadertext = meta.language["title-block-author-note"]
-  end
+  local authornoteheadertext = utilsapa.lang(meta, "title-block-author-note", "Author Note")
 
   local authornoteheader = pandoc.Header(1, authornoteheadertext)
   authornoteheader.classes = { "unnumbered", "unlisted", "AuthorNote" }
@@ -406,7 +405,7 @@ local function author_note_heading(ctx)
 
   local intabovenote = 2
 
-  if not mask and not meta["suppress-author-note"] and (byauthor or authornote) then
+  if not mask and (byauthor or authornote) then
     if authornote then
       intabovenote = blank_lines(authornote["blank-lines-above-author-note"],
         "blank-lines-above-author-note", intabovenote)
@@ -552,14 +551,11 @@ local function credit_statement(ctx)
   end
 
   if #credit_paragraph.content > 1 then
-    local authorroleintroduction = pandoc.Str(
-    "Author roles were classified using the Contributor Role Taxonomy (CRediT; https://credit.niso.org/) as follows:")
-    if meta.language and meta.language["title-block-role-introduction"] then
-      authorroleintroduction = meta.language["title-block-role-introduction"]
-      if type(authorroleintroduction) == "string" then
-        authorroleintroduction = pandoc.Inlines(authorroleintroduction)
-      end
-    end
+    -- As inlines, keeping a link the document gives it (example.qmd links
+    -- credit.niso.org), and as words, so that the paragraph wraps.
+    local authorroleintroduction = utilsapa.lang_inlines(meta,
+      "title-block-role-introduction",
+      "Author roles were classified using the Contributor Role Taxonomy (CRediT; https://credit.niso.org/) as follows:")
 
     credit_paragraph.content:insert(1, pandoc.Space())
     for i, j in pairs(authorroleintroduction) do
@@ -575,15 +571,13 @@ end
 local function correspondence(ctx)
   local meta, body = ctx.meta, ctx.body
   local byauthor, mask = ctx.byauthor, ctx.mask
-  local emailword = "Email"
-  if meta.language and meta.language.email then
-    emailword = stringify(meta.language.email)
-  end
+  local emailword = utilsapa.lang(meta, "email", "Email")
 
   local corresponding_paragraph = pandoc.Para(pandoc.Str(""))
   local check_corresponding = false
   if meta["author-note"] and meta["author-note"]["correspondence-note"] then
-    corresponding_paragraph.content:extend(meta["author-note"]["correspondence-note"])
+    corresponding_paragraph.content:extend(
+      meta_inlines(meta["author-note"]["correspondence-note"]) or {})
   else
     if byauthor then
       for i, a in ipairs(byauthor) do
@@ -645,13 +639,9 @@ local function correspondence(ctx)
     end
 
     if #corresponding_paragraph.content > 1 then
-      local correspondencenote = pandoc.Str("Correspondence concerning this article should be addressed to ")
-      if meta.language and meta.language["title-block-correspondence-note"] then
-        correspondencenote = meta.language["title-block-correspondence-note"]
-        if type(correspondencenote) == "string" then
-          correspondencenote = pandoc.Inlines(correspondencenote)
-        end
-      end
+      local correspondencenote = utilsapa.lang_inlines(meta,
+        "title-block-correspondence-note",
+        "Correspondence concerning this article should be addressed to")
       corresponding_paragraph.content:insert(1, pandoc.Space())
       for i, j in pairs(correspondencenote) do
         corresponding_paragraph.content:insert(i, j)
@@ -669,18 +659,15 @@ end
 local function abstract_and_keywords(ctx)
   local meta, body = ctx.meta, ctx.body
   if meta.apaabstract and #meta.apaabstract > 0 and not meta["suppress-abstract"] then
-    local abstractheadertext = pandoc.Str("Abstract")
-    if meta.language and meta.language["section-title-abstract"] then
-      abstractheadertext = meta.language["section-title-abstract"]
-    end
+    local abstractheadertext = utilsapa.lang(meta, "section-title-abstract", "Abstract")
     local abstractheader = pandoc.Header(1, abstractheadertext)
     abstractheader.classes = { "unnumbered", "unlisted", "AuthorNote" }
     abstractheader.identifier = "abstract"
-    if FORMAT:match 'docx' or FORMAT:match 'typst' then
+    if FORMAT == "docx" or FORMAT == "typst" then
       body:extend({ utilsapa.page_break() })
     end
 
-    if FORMAT:match 'html' then
+    if FORMAT == "html" then
       body:extend({ pandoc.RawBlock('html', '<br>') })
     end
 
@@ -700,10 +687,7 @@ local function abstract_and_keywords(ctx)
   end
 
   if meta["impact-statement"] and #meta["impact-statement"] > 0 and not meta["suppress-impact-statement"] then
-    local impactheadertext = pandoc.Str("Impact Statement")
-    if meta.language and meta.language["title-impact-statement"] then
-      impactheadertext = meta.language["title-impact-statement"]
-    end
+    local impactheadertext = utilsapa.lang(meta, "title-impact-statement", "Impact Statement")
     local impactheader = pandoc.Header(1, impactheadertext)
     impactheader.classes = { "unnumbered", "unlisted", "AuthorNote" }
     impactheader.identifier = "impact"
@@ -724,15 +708,12 @@ local function abstract_and_keywords(ctx)
   end
 
   if meta.keywords and not meta["suppress-keywords"] then
-    local keywordsword = pandoc.Str("Keywords")
-    if meta.language and meta.language["title-block-keywords"] then
-      keywordsword = stringify(meta.language["title-block-keywords"])
-    end
+    local keywordsword = utilsapa.lang(meta, "title-block-keywords", "Keywords")
 
     local keywords_paragraph = pandoc.Para({ pandoc.Emph(keywordsword), pandoc.Str(":") })
 
     if pandoc.utils.type(meta.keywords) == "Inlines" then
-      keywords_paragraph.content:extend(meta.keywords)
+      keywords_paragraph = extend_paragraph(keywords_paragraph, meta.keywords)
     else
       for i, k in ipairs(meta.keywords) do
         if i == 1 then
@@ -752,10 +733,7 @@ local function abstract_and_keywords(ctx)
   if meta["supplemental-materials"] and
       stringify(meta["supplemental-materials"]) ~= "" and
       not meta["suppress-supplemental-materials"] then
-    local supplementalword = pandoc.Str("Supplemental materials")
-    if meta.language and meta.language["title-supplemental-materials"] then
-      supplementalword = stringify(meta.language["title-supplemental-materials"])
-    end
+    local supplementalword = utilsapa.lang(meta, "title-supplemental-materials", "Supplemental materials")
 
     local supplemental_paragraph = pandoc.Para({ pandoc.Emph(supplementalword), pandoc.Str(":"), pandoc.Space() })
     supplemental_paragraph.content:extend(meta_inlines(meta["supplemental-materials"]))
@@ -767,7 +745,7 @@ local function abstract_and_keywords(ctx)
     -- documents; this once read title-block-word-count, which nothing sets,
     -- so a translation of the label never reached the page.
     local word_count_word = utilsapa.lang(meta, "title-word-count", "Word Count")
-    local word_count_paragraph = pandoc.Para({ pandoc.Emph(word_count_word), pandoc.Str(": " .. meta.wordn) })
+    local word_count_paragraph = pandoc.Para({ pandoc.Emph(word_count_word), pandoc.Str(": " .. meta["apa-word-count"]) })
     body:extend({ word_count_paragraph })
   end
 end
@@ -775,11 +753,11 @@ end
 -- The break that ends the title page.
 local function closing_break(ctx)
   local meta, body = ctx.meta, ctx.body
-  if FORMAT:match 'docx' then
+  if FORMAT == "docx" then
     body:extend({ utilsapa.page_break() })
   end
 
-  if FORMAT:match 'typst' then
+  if FORMAT == "typst" then
     local pg = '#pagebreak()\n\n'
     if meta['first-page'] then
       pg = '#counter(page).update(' .. stringify(meta['first-page']) .. ' - 1)\n #pagebreak()\n\n'
@@ -789,7 +767,7 @@ local function closing_break(ctx)
 
 
 
-  if FORMAT:match 'html' then
+  if FORMAT == "html" then
     body:extend({ pandoc.RawBlock('html', '<br>') })
   end
 end
@@ -840,8 +818,8 @@ local function list_markers(ctx)
   -- own, built by thesisfrontmatter.lua in the shape the Graduate School
   -- asks for, and building these as well would set two of each.
   local thesis_mode = utilsapa.mode(meta) == "thesis"
-  local wants_contents = not thesis_mode and meta["list-of-contents"]
-    and stringify(meta["list-of-contents"]) ~= "false"
+  local wants_contents = not thesis_mode
+    and utilsapa.flag(meta, "list-of-contents")
 
   -- The same two lists in .docx. What they are lists of is not known
   -- yet: apacaption.lua has not run, so no figure has its number or its
@@ -865,7 +843,7 @@ local function list_markers(ctx)
 
   if FORMAT == "docx" or FORMAT == "latex" or FORMAT == "html" then
     for _, which in ipairs(lists) do
-      if meta[which] and stringify(meta[which]) ~= "false" then
+      if utilsapa.flag(meta, which) then
         body:extend({ pandoc.Div({}, pandoc.Attr("", { which })) })
       end
     end
@@ -874,7 +852,7 @@ local function list_markers(ctx)
   -- typst writes each of the three as an outline where its marker
   -- stands; formattypst.lua does the writing. A contents is also what
   -- toc: true asks for there, which is what typst has always answered to.
-  if FORMAT:match 'typst' then
+  if FORMAT == "typst" then
     local typst_lists = {}
     if PANDOC_WRITER_OPTIONS["table_of_contents"] or wants_contents then
       typst_lists[#typst_lists + 1] = "list-of-contents"
@@ -895,7 +873,7 @@ end
 -- the blocks of the document.
 local function arrange(ctx, blocks)
   local body = ctx.body
-  if FORMAT:match 'typst' or FORMAT == "latex" then
+  if FORMAT == "typst" or FORMAT == "latex" then
     -- The writer lays the front matter out for the document's mode: one
     -- block after another for a manuscript, a masthead across both columns
     -- for a journal article, one flow for a typst document.
@@ -915,11 +893,29 @@ return {
     Pandoc = function(doc)
       local meta = doc.meta
       local newline = pandoc.LineBreak()
-      if FORMAT:match 'docx' then
+      if FORMAT == "docx" then
         newline = pandoc.SoftBreak()
       end
+      -- A student paper, whatever it is being written to. The fields below
+      -- were gated on typst for as long as the .pdf was built with the apa7
+      -- class, which set them from the class options; the .pdf stopped
+      -- using that class in 6.0.0 and nothing took the work over, so a
+      -- student paper came out with no course, no instructor and no due
+      -- date in every format but typst. Issue #166.
+      local student = utilsapa.mode(meta) == "stu"
+
+      -- The author note: its heading and everything under it, the ORCID
+      -- lines, the paragraphs on status changes and disclosures, the CRediT
+      -- statement and the correspondence paragraph. suppress-author-note
+      -- leaves out all of it; it had left out only the heading and the
+      -- author-note paragraphs, and the rest was set with no heading over
+      -- it. A student paper has no author note unless the instructor asks
+      -- for one (APA 7, 2.3), so there it is left out unless
+      -- suppress-author-note is set to false, which is why _extension.yml
+      -- gives the option no default.
+      local shownote = not utilsapa.flag(meta, "suppress-author-note", student)
       local authornote = false
-      if meta["author-note"] and not meta["suppress-author-note"] then
+      if meta["author-note"] and shownote then
         authornote = meta["author-note"]
       end
 
@@ -927,18 +923,11 @@ return {
         meta = meta,
         body = List:new {},
         newline = newline,
-        -- A student paper, whatever it is being written to. The fields below
-        -- were gated on typst for as long as the .pdf was built with the apa7
-        -- class, which set them from the class options; the .pdf stopped
-        -- using that class in 6.0.0 and nothing took the work over, so a
-        -- student paper came out with no course, no instructor and no due
-        -- date in every format but typst. Issue #166.
-        student = meta.documentmode ~= nil
-          and stringify(meta.documentmode) == "stu",
+        student = student,
         byauthor = meta["by-author"],
         affiliations = meta["affiliations"],
         authornote = authornote,
-        mask = meta["mask"] ~= nil and stringify(meta["mask"]) == "true",
+        mask = utilsapa.flag(meta, "mask"),
       }
 
       -- The title is read whatever is asked for, since the head of the body
@@ -953,11 +942,13 @@ return {
       -- asks for, always asks for that.
       if not meta["suppress-title-page"] then
         byline(ctx)
-        author_note_heading(ctx)
-        orcid_lines(ctx)
-        status_and_disclosures(ctx)
-        credit_statement(ctx)
-        correspondence(ctx)
+        if shownote then
+          author_note_heading(ctx)
+          orcid_lines(ctx)
+          status_and_disclosures(ctx)
+          credit_statement(ctx)
+          correspondence(ctx)
+        end
         abstract_and_keywords(ctx)
         closing_break(ctx)
       end

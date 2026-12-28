@@ -4,7 +4,11 @@
 -- environment with a \caption under it. APA wants something else: the number
 -- on its own line in bold, the title under it in italics, both above the
 -- figure, and the note below. So the float is taken apart here and written
--- back out in that order, using the commands apalatex.tex defines.
+-- back out in that order, using the commands apalatex.tex defines. A table
+-- that breaks over pages is given its title for each page it runs on to
+-- (continued-titles, \apacontinuedtitle), and a journal's table the title of
+-- the floats it is cut into when taller than a page (\apajoucontinued). One a
+-- package writes as a tabular is marked for where it may be cut.
 --
 -- It runs at post-quarto, which is the last point at which a float is still a
 -- FloatRefTarget that can be read. By post-render the writer has already made
@@ -26,6 +30,10 @@ local noteword = "Note"
 -- The notes of markdown tables as they were written, by identifier
 local tablenotes = {}
 local floatsintext = true
+-- Whether a table that breaks over pages is titled again on each, and the
+-- words after its number there
+local continued = false
+local continuedword = "(continued)"
 local mode = "man"
 
 -- A float a document declared for itself, under crossref.custom: what it is
@@ -49,9 +57,9 @@ local function meta(m)
   figureword = utilsapa.lang(m, "crossref-fig-title", figureword)
   tableword = utilsapa.lang(m, "crossref-tbl-title", tableword)
   noteword = utilsapa.lang(m, "figure-table-note", noteword)
-  if m.floatsintext ~= nil then
-    floatsintext = utilsapa.stringify(m.floatsintext) ~= "false"
-  end
+  floatsintext = utilsapa.flag(m, "floatsintext", floatsintext)
+  continued = utilsapa.continued_titles(m)
+  continuedword = utilsapa.lang(m, "table-continued", continuedword)
 end
 
 local function raw(text)
@@ -70,18 +78,6 @@ local function command(name, inlines)
   return pandoc.Para(out)
 end
 
--- The float's number. apaquarto works one out that accounts for appendices
--- and leaves it as an attribute; quarto's own count stands in when it has not.
-local function number(float)
-  local attributes = float.attributes or {}
-  local given = attributes.fignum or attributes.tblnum or attributes.floatnum
-  if given and given ~= "" then return tostring(given) end
-  if type(float.order) == "table" and float.order.order then
-    return tostring(float.order.order)
-  end
-  return nil
-end
-
 -- "Figure 1", or "Figure A1" in an appendix, where apaquarto leaves the letter
 -- in a prefix attribute.
 local function label_inlines(float)
@@ -91,10 +87,7 @@ local function label_inlines(float)
   elseif float.type and float.type ~= "" and float.type ~= "Figure" then
     word = tostring(float.type)
   end
-  local n = number(float)
-  if not n then return pandoc.Inlines({ pandoc.Str(word) }) end
-  local prefix = (float.attributes or {}).prefix or ""
-  return pandoc.Inlines({ pandoc.Str(word .. " " .. prefix .. n) })
+  return pandoc.Inlines({ pandoc.Str(floatrecord.label(float, word)) })
 end
 
 -- \label on its own refers to whatever counter was last stepped, which for a
@@ -117,7 +110,7 @@ local function label_blocks(float)
     counter = customfloats[float.type]
   end
   local out = pandoc.List({})
-  local n = number(float)
+  local n = floatrecord.number(float)
   if n and n:match("^%d+$") then
     out:insert(raw("\\setcounter{" .. counter .. "}{" .. (tonumber(n) - 1) .. "}"))
   end
@@ -287,7 +280,7 @@ end
 -- figure under them.
 local function panel_grid(record)
   local ncol = record.columns
-  local parentnumber = number(record.float)
+  local parentnumber = floatrecord.number(record.float)
   local notes = pandoc.List({})
   local pieces = {}
   local width = 0.98 / ncol
@@ -418,7 +411,9 @@ end
 -- first row at the foot of one page and the other three under a repeated head
 -- on the next. A short table is set as a tabular instead, one box, and moved
 -- whole to the next page with its title when it does not fit
--- (tests/layout-table-whole.qmd).
+-- (tests/layout-table-whole.qmd). One whose cells make it too tall to share a
+-- page with its title is still a longtable, which \apameasuretable
+-- in apalatex.tex sees by measuring it (tests/layout-table-tall.qmd).
 --
 -- Only a table pandoc writes is counted, a markdown or knitr::kable one,
 -- since its rows are there to count; a table a package writes in latex of
@@ -444,6 +439,370 @@ local function native_table(content)
     end,
   }
   return tables == 1 and not raw_table, rows
+end
+
+-- Whether a float holds one longtable a package writes, as flextable does, and
+-- nothing else that takes up room or places the table: \apajoufitbegin sets it
+-- in a box, on a line, where neither would do what it did in the float.
+local function package_longtable(content)
+  local source, other = "", false
+  pandoc.Blocks(floatrecord.as_blocks(content)):walk {
+    RawBlock = function(block)
+      if block.format:match("tex") then source = source .. block.text end
+    end,
+    Table = function() other = true end,
+    Para = function() other = true end,
+    Plain = function() other = true end,
+    CodeBlock = function() other = true end,
+  }
+  local _, begun = source:gsub("\\begin%s*{", "")
+  local outside = source:gsub("\\begin{longtable.*\\end{longtable%*?}", "")
+  return not other and begun == 1 and source:find("\\begin{longtable", 1, true)
+    and not outside:find("\\centering") and not outside:find("\\caption")
+end
+
+-- ---------------------------------------------------------------------------
+-- A table a package writes in a journal article as anything but a longtable
+--
+-- gt and kableExtra write a tabular, tabular* or tabularx, and tinytable a
+-- table of tabularray's. One taller than the page is cut between its rows, as
+-- a longtable is (\apajoupackbegin in apalatex.tex), and for that is marked
+-- here: where its head ends, which it says nowhere, and where it must not be
+-- cut. One that fits the page is set as it was (tests/latex-jou-table-tabular.qmd).
+
+-- What may stand before the table, and after it. A package sets the size and
+-- the place on the line before; gt sets its notes in minipages after.
+local function plain_before(text)
+  if text:find("\\begin%s*{") or text:find("\\caption") then return false end
+  local _, opened = text:gsub("{", "")
+  local _, closed = text:gsub("}", "")
+  return opened == closed
+end
+
+local function plain_after(text)
+  for name in text:gmatch("\\begin%s*{(.-)}") do
+    if name ~= "minipage" then return false end
+  end
+  return plain_before((text:gsub("\\begin%s*{minipage}", "")))
+end
+
+-- kableExtra's latex_options = "scale_down"
+local scale_down =
+  "\\resizebox{\\ifdim\\width>\\linewidth\\linewidth\\else\\width\\fi}{!}{"
+
+-- A head of more rows than this is taken for a table with none, whose first
+-- rule is further down
+local most_head_rows = 6
+
+-- The rows of a tabular, one to a line as gt and kableExtra write them, with
+-- the marks \apajoupackbegin cuts by.
+local function mark_tabular(body)
+  local lines = {}
+  for line in (body .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = line end
+  local function ends_row(line)
+    return line:find("\\\\%s*$") or line:find("\\\\%[[^%]]*%]%s*$")
+  end
+  local function is_rule(line) return line:find("^%s*\\c?midrule")
+    or line:find("^%s*\\hline%s*$") end
+  local after = {}
+  local function mark(i, text) after[i] = (after[i] or "") .. text end
+
+  -- The head ends with the first rule under a row
+  local headend, headrows = nil, 0
+  for i, line in ipairs(lines) do
+    if ends_row(line) then
+      headrows = headrows + 1
+    elseif headrows > 0 and (line:find("^%s*\\midrule")
+        or line:find("^%s*\\hline%s*$")) then
+      if headrows <= most_head_rows then headend = i end
+      break
+    end
+  end
+
+  local bottom = false
+  for i, line in ipairs(lines) do
+    if line:find("^%s*\\bottomrule") then
+      bottom = true
+      mark(i, "\\nopagebreak")
+    elseif bottom then
+      -- kableExtra's notes are rows under the last rule
+      if ends_row(line) then mark(i, "\\nopagebreak") end
+    elseif headend and i > headend and ends_row(line)
+        and line:find("^%s*\\multicolumn") and not line:find("[^\\]&") then
+      -- The name of a group, and gt's rule under it
+      mark(i, "\\nopagebreak")
+      local space = (lines[i + 1] or "")
+        :match("^%s*\\midrule\\addlinespace%[([%d%.]+pt)%]%s*$")
+      if space then
+        lines[i + 1] = "\\apajoukeeprule{" .. space .. "}"
+      end
+    end
+    -- Rules with no space around them leave no place to cut but here
+    if line:find("^%s*\\hline%s*$") and i ~= headend and headrows > 0
+      and i < #lines then
+      mark(i, "\\pagebreak[0]")
+    end
+    -- A cell over several rows is written in the last of them, when their
+    -- ends have gone by
+    local most = 0
+    for n in line:gmatch("\\multirow{%-(%d+)}") do
+      most = math.max(most, tonumber(n))
+    end
+    local left, j = most - 1, i - 1
+    while left > 0 and j > (headend or 0) do
+      if ends_row(lines[j]) then left = left - 1 end
+      if ends_row(lines[j]) or is_rule(lines[j]) then
+        mark(j, "\\apajoukeep{" .. most .. "}")
+      end
+      j = j - 1
+    end
+  end
+  -- \addlinespace is read by the rule before it, which then leaves no space
+  if headend and (lines[headend + 1] or ""):find("^%s*\\addlinespace") then
+    headend = headend + 1
+  end
+  if headend then after[headend] = "\\apajouheadend" .. (after[headend] or "") end
+  for i, text in pairs(after) do lines[i] = lines[i] .. text end
+  return table.concat(lines, "\n")
+end
+
+-- The rows of a tabularray table's head, by the line tinytable draws under it
+local function tblr_head_rows(spec)
+  local rows = spec:match("rowhead%s*=%s*{?(%d+)")
+  if rows then return tonumber(rows) end
+  local least = nil
+  for line in spec:gmatch("hline(%b{}=%b{}%b{})") do
+    local at = tonumber(line:match("^{(%d+)}"))
+    if at and at > 1 and line:find("0%.05em")
+      and (not least or at < least) then
+      least = at
+    end
+  end
+  if least and least - 1 <= most_head_rows then return least - 1 end
+  return 0
+end
+
+-- kableExtra's longtable with footnote(threeparttable = TRUE), as the
+-- threeparttable it writes without longtable = TRUE: a journal's float can
+-- hold no longtable, and \insertTableNotes stops latex outside a real one.
+local short_names = {
+  longtable = "tabular", ["longtable*"] = "tabular", xltabular = "tabularx",
+}
+local function as_threeparttable(source)
+  local before, notes, name, rest = source:match("^(.-)\\begin{ThreePartTable}%s*"
+    .. "\\begin{TableNotes}(.-)\\end{TableNotes}%s*\\begin{([%a*]+)}(.*)$")
+  local short = name and short_names[name]
+  if not short or source:find("\\caption") then return source end
+  local inside, after = rest:match("^(.*)\\end{" .. name:gsub("%*", "%%*")
+    .. "}%s*\\end{ThreePartTable}(.*)$")
+  if not inside then return source end
+  -- What comes before a mark of longtable's, and what after
+  local function cut(text, mark)
+    local at, to = text:find(mark .. "%f[%A]")
+    if at then return text:sub(1, at - 1), text:sub(to + 1) end
+  end
+  inside = inside:gsub("\\insertTableNotes%f[%A]", "")
+  local head, body = cut(inside, "\\endfirsthead")
+  if head then
+    body = select(2, cut(body, "\\endhead")) or body
+  else
+    head, body = cut(inside, "\\endhead")
+  end
+  if not head then head, body = "", inside end
+  local foot, others = cut(body, "\\endfoot")
+  if foot then
+    body = others
+    local last, rows = cut(body, "\\endlastfoot")
+    if last then foot, body = last, rows end
+  end
+  inside = (head .. body .. "\n" .. (foot or "")):gsub("\n%s*\n", "\n")
+  return before .. "\\begin{threeparttable}\n\\begin{" .. short .. "}"
+    .. inside .. "\n\\end{" .. short .. "}\n\\begin{tablenotes}" .. notes
+    .. "\\end{tablenotes}\n\\end{threeparttable}" .. after
+end
+
+-- Whether a table in the text has a tabular in it and nothing that breaks the
+-- page, so that it can be set in a box and measured (\apaflowmeasure).
+local function measurable(content)
+  local tabular, breaks = false, false
+  pandoc.Blocks(floatrecord.as_blocks(content)):walk {
+    RawBlock = function(block)
+      if not block.format:match("tex") then return end
+      if block.text:find("\\begin%s*{tabular") or block.text:find("tblr%s*}") then
+        tabular = true
+      end
+      for _, word in ipairs({ "longt", "xltabular", "ThreePartTable",
+        "supertabular", "xtabular", "newpage", "clearpage", "pagebreak",
+        "landscape" }) do
+        if block.text:find(word, 1, true) then breaks = true end
+      end
+    end,
+  }
+  return tabular and not breaks
+end
+
+-- The environments that only place what is in them, and the commands that do it
+local placings = { center = "\\centering", flushleft = "\\raggedright",
+  flushright = "\\raggedleft" }
+
+-- A table in one of them with the command in its place, since the environment
+-- cannot be cut through (tests/latex-man-table-center.qmd). What follows the
+-- environment is set as it was, at the left and in the text's size.
+local function without_placing(source)
+  local before, name, inside = source:match("^(.-)\\begin%s*{(%a+)}(.*)$")
+  local command = name and placings[name]
+  if not command then return source end
+  local ending = "\\end{" .. name .. "}"
+  local at, to = inside:find(ending, 1, true)
+  if not at or inside:find(ending, to + 1, true) then return source end
+  local after = inside:sub(to + 1)
+  if after:find("%S") then
+    after = "\\par\\vskip\\topsep\\normalsize\\leftskip=0pt\\rightskip=0pt"
+      .. "\\parfillskip=0pt plus 1fil\\relax\n" .. after
+  end
+  return before .. command .. "\n" .. inside:sub(1, at - 1) .. after
+end
+
+-- The float's one table, marked to be cut: its latex, whether the package
+-- scales it to the line, and the rows of a tabularray head. Nil for any other,
+-- as is one that breaks over pages by itself, in the text (inflow).
+local function package_tabular(content, inflow)
+  local sources, other = {}, false
+  pandoc.Blocks(floatrecord.as_blocks(content)):walk {
+    RawBlock = function(block)
+      if block.format:match("tex") then
+        sources[#sources + 1] = block.text
+      end
+    end,
+    Table = function() other = true end,
+    Para = function() other = true end,
+    Plain = function() other = true end,
+    CodeBlock = function() other = true end,
+  }
+  if other or #sources == 0 then return nil end
+  local source = without_placing(table.concat(sources, "\n\n"))
+  if not inflow then source = as_threeparttable(source) end
+
+  local first, _, name = source:find("\\begin%s*{(.-)}")
+  -- kableExtra's footnote(threeparttable = TRUE)
+  local parts = name == "threeparttable" and first
+  if parts then
+    first, _, name = source:find("\\begin%s*{(.-)}", parts + 1)
+  end
+  if not name then return nil end
+  local tabularray = name == "tblr" or name == "talltblr" or name == "longtblr"
+  if inflow and name == "longtblr" then return nil end
+  if not tabularray and name ~= "tabular" and name ~= "tabular*"
+    and name ~= "tabularx" then
+    return nil
+  end
+  -- To the \end of its own, past those of any inside it
+  local opening, closing = "\\begin{" .. name .. "}", "\\end{" .. name .. "}"
+  local depth, at, last = 0, first, nil
+  while not last do
+    local b = source:find(opening, at, true)
+    local e = source:find(closing, at, true)
+    if not e then return nil end
+    if b and b < e then
+      depth, at = depth + 1, b + #opening
+    else
+      depth, at = depth - 1, e + #closing
+      if depth <= 0 then last = at - 1 end
+    end
+  end
+
+  local before, body = source:sub(1, first - 1), source:sub(first, last)
+  local after = source:sub(last + 1)
+  local ending = ""
+  local scaled = false
+  -- The threeparttable around the table, with its notes. The table may be
+  -- scaled down inside it, and all of it may be, below.
+  local opened, noted, closed = "", nil, nil
+  local inner_scale = false
+  if parts then
+    opened, before = before:sub(parts), before:sub(1, parts - 1)
+    local between = opened:gsub("^\\begin{threeparttable}%s*", ""):gsub("%s+$", "")
+    inner_scale = between == scale_down
+    if between ~= "" and not inner_scale then return nil end
+    local gap, rest
+    gap, noted, closed, rest = after:match("^(%s*" .. (inner_scale and "}%s*" or "")
+      .. ")(\\begin{tablenotes}.*\\end{tablenotes})(%s*\\end{threeparttable})(.*)$")
+    if not noted then return nil end
+    body, after = body .. gap, rest
+  end
+  local wrapper = before:find(scale_down, 1, true)
+  if wrapper and before:sub(wrapper + #scale_down):find("^%s*$") then
+    if not after:find("^%s*}") then return nil end
+    scaled = true
+    ending = after:match("^%s*}")
+    after = after:sub(#ending + 1)
+  end
+  -- The group kableExtra sets a font size in ends on the table's line
+  local group = after:match("^%s*\\endgroup{}")
+  if group then
+    ending = ending .. group
+    after = after:sub(#group + 1)
+  end
+  if not plain_before(scaled and before:sub(1, wrapper - 1) or before)
+    or not plain_after(after) then
+    return nil
+  end
+
+  local headrows = 0
+  if tabularray then
+    headrows = tblr_head_rows(body:match("^(.-}%s*%%+ tabularray inner close)")
+      or body:sub(1, 2000))
+    -- In a float a longtblr cannot break, and is set as a talltblr, which can be cut
+    -- here. It also gave itself a number and a title over the float's.
+    if name == "longtblr" then
+      local inside = body:sub(#opening + 1, -#closing - 1)
+      if inside:find("^%s*%[") and not inside:find("label%s*=")
+        and not inside:find("caption%s*=") then
+        inside = inside:gsub("^%s*%[", "[entry=none,label=none,", 1)
+      end
+      body = "\\begin{talltblr}" .. inside .. "\\end{talltblr}"
+    end
+  else
+    body = mark_tabular(body)
+  end
+  if parts then
+    body = opened .. body .. "\\apajounotesbegin{" .. (scaled and "1" or "0")
+      .. "}\n" .. noted .. "\n\\apajounotesend" .. closed
+  end
+  return {
+    latex = before .. body .. ending .. "\n\\apajoupackmark\n" .. after,
+    scaled = scaled or inner_scale,
+    headrows = headrows,
+  }
+end
+
+-- The line a journal's table of shares needs, for \apajoufitbegin: each of
+-- its n columns is (\linewidth - 2(n-1)\tabcolsep) times its share, as
+-- pandoc writes it, so a column holds its longest word w when the line is
+-- at least w / share + 2(n-1)\tabcolsep. In ems, which latex takes at the
+-- size the table is set in, with a little to spare. 0pt for a table whose
+-- columns have their natural width, which latex judges by setting it.
+local kWordSpare = 1.05
+
+local function fit_need(content)
+  local need = "0pt"
+  pandoc.Blocks(floatrecord.as_blocks(content)):walk {
+    Table = function(tbl)
+      local shares = {}
+      for i, spec in ipairs(tbl.colspecs) do
+        local share = spec[2]
+        if type(share) ~= "number" or share <= 0 then return nil end
+        shares[i] = share
+      end
+      if #shares == 0 then return nil end
+      local ems = 0
+      for i, longest in ipairs(utilsapa.longest_words(tbl)) do
+        ems = math.max(ems, longest * kWordSpare / shares[i])
+      end
+      need = string.format("%.2fem+%d\\tabcolsep", ems, 2 * (#shares - 1))
+    end,
+  }
+  return need
 end
 
 -- The spacing a float's one table asks for itself (tablespacing.lua).
@@ -478,11 +837,29 @@ local function processfloat(float)
   -- Nothing else can hold a table wider than a column, and a longtable, which
   -- is what such a table would otherwise be, cannot be set in two columns at
   -- all.
+  local asked_span = nil
   if mode == "jou" then
     local span = (float.attributes or {})["apa-twocolumn"]
-    if span and utilsapa.stringify(span) ~= "false" then
+    if span then asked_span = utilsapa.stringify(span) ~= "false" end
+    if asked_span then
       environment = environment .. "*"
     end
+  end
+  -- A journal's table that pandoc writes is fitted to the page: set in a box
+  -- before its float begins, the float chosen from the box's width, and the
+  -- box cut between its rows if it is taller than the page (\apajoufitbegin
+  -- in apalatex.tex). A longtable a package writes is cut too, but keeps the
+  -- width it asks for and the float it would have had. What else a package
+  -- writes is set as it was, unless it is taller than the page
+  -- (package_tabular). Not a panel grid, and not what brings environments of
+  -- its own (tests/latex-jou-table-fit.qmd).
+  local package = mode == "jou" and istable and not record.columns
+    and package_longtable(record.content)
+  local fit = package or mode == "jou" and istable
+    and not record.columns and native_table(record.content)
+  local packed = nil
+  if istable and not record.columns and not fit then
+    packed = package_tabular(record.content, mode ~= "jou")
   end
   -- floatsintext asks for the float to stay where it was written, which is
   -- what the H placement means; otherwise latex is left to place it.
@@ -536,8 +913,37 @@ local function processfloat(float)
     spacing = "\\begingroup\\apatablespacing"
   end
 
+  -- The title of the floats a table is cut into, after the first
+  local function continued_title()
+    local title = label_inlines(float)
+    title:insert(pandoc.Str(" " .. continuedword))
+    return command("apajoucontinued", title)
+  end
+
   local blocks = pandoc.List({})
-  if floated then
+  if fit then
+    -- The table first, in the box it is measured in, then the float the
+    -- measure chose; the box goes where the table was (below). The
+    -- placement is the float's should it stay in its column; spanning both,
+    -- it is latex's only choice for that, tbp.
+    blocks:insert(raw("\\apajoufitbegin{" .. placement:gsub("[%[%]]", "")
+      .. "}{" .. (package and (asked_span and "4" or "3")
+        or asked_span and "2" or asked_span == false and "0" or "1")
+      .. "}{"
+      .. (package and "0pt" or fit_need(record.content)) .. "}"))
+    if spacing then blocks:insert(raw(spacing)) end
+    blocks:extend(strip_table_identifier(record.content))
+    if spacing then blocks:insert(raw("\\par\\endgroup")) end
+    blocks:insert(raw("\\apajoufitend"))
+    blocks:insert(continued_title())
+    blocks:insert(raw("\\apajoufloatbegin"))
+  elseif packed and floated then
+    blocks:insert(continued_title())
+    blocks:insert(raw("\\apajoupackbegin{" .. placement:gsub("[%[%]]", "")
+      .. "}{" .. (asked_span and "1" or "0")
+      .. "}{" .. (packed.scaled and "1" or "0")
+      .. "}{" .. packed.headrows .. "}"))
+  elseif floated then
     blocks:insert(raw("\\begin{" .. environment .. "}" .. placement))
   else
     -- The space a float would have left around itself, and the group a float
@@ -574,9 +980,16 @@ local function processfloat(float)
       -- page.
       blocks:insert(raw("\\setlength{\\LTpre}{16pt}"))
       -- A short table is set as a tabular, one box that cannot break, with
-      -- no indent before it, as journal mode sets every table.
+      -- no indent before it, as journal mode sets every table. It is given
+      -- here, ahead of its title, to be measured: a tall one breaks.
       if short then
-        blocks:insert(raw("\\apalongtableastabular\\setlength{\\parindent}{0pt}"))
+        local noted = record.note ~= nil
+        blocks:insert(raw("\\apameasuretable"))
+        if spacing then blocks:insert(raw(spacing)) end
+        blocks:extend(strip_table_identifier(record.content))
+        if spacing then blocks:insert(raw("\\par\\endgroup")) end
+        blocks:insert(raw("\\apameasuretableend{" .. (noted and "6" or "4")
+          .. "}"))
       end
     end
     if inflow_figure then
@@ -587,6 +1000,12 @@ local function processfloat(float)
       -- \subcaption, by quarto when the figure has no layout, which stops
       -- the render outside a float. This says the group is a figure.
       blocks:insert(raw("\\captionsetup{type=figure}"))
+    end
+    -- The title over each page after a tall table's first, where asked for
+    if packed and continued then
+      local title = label_inlines(float)
+      title:insert(pandoc.Str(" " .. continuedword))
+      blocks:insert(command("apacontinuedtitle", title))
     end
     -- The title and caption, kept with the start of the table, or with the
     -- picture and the start of the note: see \apatablekeep in apalatex.tex.
@@ -624,7 +1043,12 @@ local function processfloat(float)
   addline:insert(pandoc.RawInline("latex", "}"))
   blocks:insert(pandoc.Plain(addline))
   -- A short table's box holds the table as well, and ends after it.
-  if not floated and istable and not short then
+  if not floated and packed then
+    blocks:insert(raw("\\apaflowpackbegin{" .. (packed.scaled and "1" or "0")
+      .. "}{" .. packed.headrows .. "}"))
+    blocks:insert(raw(packed.latex))
+    blocks:insert(raw("\\apaflowpackend"))
+  elseif not floated and istable and not short then
     blocks:insert(raw("\\apatablekeepend"))
   end
 
@@ -632,16 +1056,12 @@ local function processfloat(float)
   -- last line: TeX puts a table under the depth of the line above it, so a
   -- caption whose last line had a p or a g in it stood 2pt further off the
   -- table than one that had none (tests/layout-table-rules.qmd).
-  if not floated and istable then
-    blocks:insert(raw("\\par\\ifdim\\prevdepth>0pt\\vskip-\\prevdepth\\prevdepth=0pt\\fi"))
-  end
-
-  -- The space longtable leaves above a table, \LTpre, which a tabular does
-  -- not: a short table stands under its caption as a long one does. Less
-  -- \lineskip, the point TeX puts between a line and a box as tall as a
-  -- tabular, which a longtable's first row, a rule, is not given.
+  -- \apashorttablehead does this for a short table, and leaves the space
+  -- longtable would above it.
   if short then
-    blocks:insert(raw("\\par\\vspace{\\dimexpr\\LTpre-\\lineskip\\relax}"))
+    blocks:insert(raw("\\apashorttablehead"))
+  elseif not floated and istable and not packed then
+    blocks:insert(raw("\\par\\ifdim\\prevdepth>0pt\\vskip-\\prevdepth\\prevdepth=0pt\\fi"))
   end
 
   local panelnotes = nil
@@ -649,33 +1069,44 @@ local function processfloat(float)
     local grid, notes = panel_grid(record)
     blocks:extend(grid)
     panelnotes = notes
+  elseif fit then
+    -- The table, set and measured before the float began
+    blocks:insert(raw("\\apajoufittable"))
+  elseif packed then
+    -- One in the text is there already
+    if floated then
+      blocks:insert(raw("\\apajoupacktable"))
+      blocks:insert(raw(packed.latex))
+      blocks:insert(raw("\\apajoupackend"))
+    end
   else
     -- Its rows at the table spacing, double unless table-spacing asks for
     -- less, in a group of their own so that the note under the table keeps
     -- the body's (\apatablespacing in apalatex.tex).
     if spacing then blocks:insert(raw(spacing)) end
+    -- What the table says at the top of each page it runs on to.
+    if continued and istable and not floated then
+      local title = label_inlines(float)
+      title:insert(pandoc.Str(" " .. continuedword))
+      blocks:insert(command("apacontinuedtitle", title))
+    end
+    local measured = istable and not floated and not short
+      and measurable(record.content)
+    if measured then blocks:insert(raw("\\apaflowmeasure")) end
     blocks:extend(strip_table_identifier(record.content))
+    if measured then blocks:insert(raw("\\apaflowmeasured")) end
     if spacing then blocks:insert(raw("\\par\\endgroup")) end
   end
 
   local note = note_blocks(record)
-  if short then
-    -- A tabular is one box on a line of its own, hanging below that line
-    -- by most of its height, and the line under it is spaced from that
-    -- depth: the note came within a point or two of the rule. Measured from
-    -- the rule instead, as it is under a longtable, the note is the next
-    -- line under the table.
-    blocks:insert(raw("\\par\\prevdepth=0pt"))
-  end
   if inflow_figure or short then
     -- The box ends with the picture, or with a short table. With a note to
     -- follow, it asks for room for the note's first two lines as well, and
     -- no break is allowed between the picture or table and the note.
-    if note or panelnotes then
-      blocks:insert(raw("\\apafigurekeepend"))
-    else
-      blocks:insert(raw("\\apakeepend{0pt}"))
-    end
+    local keepend = (note or panelnotes) and "\\apafigurekeepend"
+      or "\\apakeepend{0pt}"
+    if short then keepend = "\\apashorttableend{" .. keepend .. "}" end
+    blocks:insert(raw(keepend))
   end
   local out = pandoc.Div({})
   if note then
@@ -696,7 +1127,11 @@ local function processfloat(float)
     blocks:extend(panelnotes)
   end
 
-  if floated then
+  if fit then
+    blocks:insert(raw("\\apajoufloatend"))
+  elseif packed and floated then
+    blocks:insert(raw("\\apajoupackfloatend"))
+  elseif floated then
     blocks:insert(raw("\\end{" .. environment .. "}"))
   else
     blocks:insert(raw("\\par\\endgroup\\addvspace{\\baselineskip}"))

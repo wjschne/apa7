@@ -53,6 +53,47 @@
 // that the block simply has nothing to hold it.
 #let apasticky = if sys.version >= version(0, 12, 0) { (sticky: true) } else { (:) }
 
+// The height of a page's text, and of a table set across it.
+//
+// apalongtable is the body of a table that may break over pages and has a
+// note under it (formattypst.lua's keep_body). typst keeps the whole of a sticky block with
+// what follows, so a table that takes no more than three quarters of a page,
+// which leaves room for its title and the start of its note, stays with
+// them. A taller one is let go: held, it went to the next page to be with its
+// note and left its title on a page of its own.
+#let apatableroom(body) = {
+  let m = page.margin
+  let side(key, axis) = if type(m) == dictionary {
+    m.at(key, default: m.at(axis, default: m.at("rest", default: 1in)))
+  } else if type(m) == length { m } else { 1in }
+  let (width, height) = if page.flipped { (page.height, page.width) } else {
+    (page.width, page.height)
+  }
+  let room = height - side("top", "y") - side("bottom", "y")
+  let measure-width = width - side("left", "x") - side("right", "x")
+  (room: room, height: measure(block(width: measure-width, body)).height)
+}
+#let apalongtable(body) = context {
+  let (room, height) = apatableroom(body)
+  let whole = height <= 0.75 * room
+  block(breakable: true, ..if whole { apasticky } else { (:) }, body)
+}
+
+// The body of a table of few rows, which is kept whole unless its cells make
+// it too tall to share a page with its title and the start of its note: about
+// four double-spaced lines, and two more for the note. Held whole, a taller
+// one left its title on a page of its own, and one taller than a page ran off
+// the foot of it (tests/layout-table-tall.qmd).
+#let apashorttable(note: false, body) = context {
+  let (room, height) = apatableroom(body)
+  let need = if note { 11em } else { 8em }
+  if height + need.to-absolute() <= room {
+    block(breakable: false, ..if note { apasticky } else { (:) }, body)
+  } else {
+    block(breakable: true, body)
+  }
+}
+
 // The leading inside a table for each table-spacing, so that its rows stand
 // 14.5pt, 18pt or 24pt apart at 12pt, as the .pdf sets them with setspace: a
 // line stands its leading plus a capital's height, 0.66em, below the one
@@ -77,7 +118,294 @@
 // (\lightrulewidth). Every rule had been half a point.
 #let apatableheavyrule = 0.08em
 #let apatablelightrule = 0.05em
-#let apatablecells(spacing, rows, head) = {
+
+// A float that spans both columns of a journal article is placed, and what is
+// placed cannot break. A table taller than the page is cut between its rows
+// instead, into floats no taller than the page (apacuttable), so that the
+// article's text goes on around them: the first has the table's title, the
+// others "Table 1 (continued)" and the table's head again, and the last its
+// note. Whole, such a table ran off the foot of the page and lost its last
+// rows. A table in one column breaks over columns and pages by itself.
+// apalatex.tex's \apa@jou@cut does the same for the .pdf
+// (tests/jou-table-tall.qmd).
+//
+// What is cut is the table inside the figure, and typst cannot look into a
+// context, which apalongtable and apashorttable are. So in a journal article
+// formattypst.lua sets the table by apajoutable, which leaves it in a
+// metadata too, where apatablein finds it.
+#let apajoutable(set-by, body) = [#metadata((apatable: body))#set-by(body)]
+
+// The first content of a kind inside some content, or none
+#let apafirst(it, wanted) = {
+  if type(it) != content { return none }
+  if wanted(it) { return it }
+  let fields = it.fields()
+  if it.func() == metadata {
+    if type(it.value) != dictionary { return none }
+    return apafirst(it.value.at("apatable", default: none), wanted)
+  }
+  for inner in ("body", "child") {
+    let found = apafirst(fields.at(inner, default: none), wanted)
+    if found != none { return found }
+  }
+  for child in fields.at("children", default: ()) {
+    let found = apafirst(child, wanted)
+    if found != none { return found }
+  }
+}
+#let apatablein(it) = apafirst(it, el => el.func() == table)
+#let apatablefigure(it) = apafirst(it, el => (
+  el.func() == figure and el.at("kind", default: none) == "quarto-float-tbl"))
+
+// "Table 1", or "Table A1" in an appendix, for the figure about to be set
+#let apatablename(figure-el) = {
+  let number = counter(figure.where(kind: figure-el.kind)).get().first() + 1
+  let appendix = appendixcounter.get().first()
+  (if appendix > 0 { numbering("A", appendix) } else { "" }) + str(number)
+}
+
+// What cannot be cut, a row taller than the page, still loses its end, and the render names it. Typst has no command for a
+// warning, and its own reach the terminal, so the message is given as the
+// name of a font: "unknown font family: ...". It is measured, not set, and
+// leaves nothing in the document.
+#let apatoolall(body) = {
+  let fig = apatablefigure(body)
+  if fig == none { return }
+  let _ = measure(text(font: "(not a font, a warning from apaquarto) Table "
+    + apatablename(fig) + " is taller than a page and its end is missing. It"
+    + " could not be broken between its rows. Split it into two tables or use"
+    + " another documentmode.")[x])
+}
+
+// The floats a table too tall for the page is cut into, or none if it cannot
+// be. fit sets a float at its width (apajoufit); continued is the word after
+// the title.
+#let apacuttable(body, fit, continued) = {
+  let fig = apatablefigure(body)
+  if fig == none { return none }
+  let whole = apatablein(fig.body)
+  if whole == none { return none }
+  let parts = fig.body.fields().at("children", default: (fig.body,))
+  let place-of = parts.position(part => apatablein(part) != none)
+  let before = parts.slice(0, place-of).join()
+  let note = parts.slice(place-of + 1).join()
+
+  let given = whole.fields()
+  let children = given.remove("children")
+  let _ = given.remove("label", default: none)
+  let columns = given.at("columns", default: 1)
+  let columns = if type(columns) == int { columns } else {
+    calc.max(1, columns.len()) }
+  // Where typst puts each cell that does not say: in the next column that no
+  // cell from a row above reaches down into. Gives the cells with their rows
+  // and columns, and what follows each row, its rules.
+  let laid(children) = {
+    let (cells, after, busy) = ((), ((),), (0,) * columns)
+    let (row, col) = (0, 0)
+    for child in children {
+      if child.func() == table.hline or child.func() == table.vline {
+        if child.at("y", default: auto) not in (auto, none) { return none }
+        let above = if col == 0 and row > 0 { row - 1 } else { row }
+        after.at(above).push(child)
+        continue
+      }
+      let own = if child.func() == table.cell { child.fields() } else { (:) }
+      if (own.at("x", default: auto) != auto
+          or own.at("y", default: auto) != auto) { return none }
+      let (wide, tall) = (own.at("colspan", default: 1),
+        own.at("rowspan", default: 1))
+      while busy.at(col) > row {
+        col += 1
+        if col == columns { (row, col) = (row + 1, 0); after.push(()) }
+      }
+      if col + wide > columns { return none }
+      cells.push((row: row, col: col, tall: tall, own: own, cell: child))
+      for c in range(col, col + wide) { busy.at(c) = row + tall }
+      col += wide
+      while col < columns and busy.at(col) > row { col += 1 }
+      if col == columns { (row, col) = (row + 1, 0); after.push(()) }
+    }
+    let count = calc.max(0, ..busy)
+    if busy.any(end => end != count) { return none }
+    while after.len() < count { after.push(()) }
+    (cells: cells, after: after, count: count)
+  }
+  // The head with the rule under it, the rows after it, and a foot of the
+  // table's own, which goes under the last of them
+  let (head, body-children, foot, headrows) = ((), (), (), 0)
+  for child in children {
+    let kind = child.func()
+    if kind == table.header {
+      let inside = laid(child.children)
+      if inside == none { return none }
+      head.push(child)
+      headrows += inside.count
+    } else if kind == table.footer or foot.len() > 0 {
+      foot.push(child)
+    } else if kind == table.hline and body-children.len() == 0 {
+      if child.at("y", default: auto) not in (auto, none) { return none }
+      head.push(child)
+    } else {
+      body-children.push(child)
+    }
+  }
+  let rows = laid(body-children)
+  if rows == none or rows.count == 0 { return none }
+  let last = rows.count
+  // Whether a cell reaches over the line above row b
+  let joined(b) = rows.cells.any(c => c.row < b and c.row + c.tall > b)
+
+  // The rows from a up to b. What the table gives by the row, its padding and
+  // rules, is asked for by the row's place in the whole table, save that the
+  // first row has the space over it that the first row under the head has. A
+  // cell over more rows than these is cut with them, its text in the first.
+  let cut(a, b) = {
+    let shift(own) = if type(own) != function { own } else {
+      (x, y) => if y < headrows { own(x, y) } else {
+        let here = own(x, y + a)
+        if y > headrows or a == 0 { here } else {
+          let first = own(x, headrows)
+          if (type(here) == dictionary and type(first) == dictionary
+              and "bottom" in here) { first + (bottom: here.bottom) }
+          else { here }
+        }
+      }
+    }
+    let own = given
+    for key in ("inset", "stroke", "fill", "align") {
+      if key in own { own.insert(key, shift(own.at(key))) }
+    }
+    let set-rows = for row in range(a, b) {
+      let here = rows.cells.filter(c => (c.row == row
+        or row == a and c.row < a and c.row + c.tall > a))
+      for c in here.sorted(key: c => c.col) {
+        let tall = calc.min(c.row + c.tall, b) - row
+        if tall == c.tall { (c.cell,) } else {
+          let own = c.own
+          let text = own.remove("body")
+          let _ = own.remove("label", default: none)
+          // The rule under the table, if this is the cell's last part
+          let stroke = given.at("stroke", default: none)
+          if type(stroke) == function and "stroke" not in own {
+            let line = stroke(c.col, headrows + c.row)
+            if type(line) == dictionary {
+              if c.row + c.tall > b { line.insert("bottom", none) }
+              if c.row != row { line.insert("top", none) }
+              own.insert("stroke", line)
+            }
+          }
+          (table.cell(..own, rowspan: tall, if c.row == row { text }),)
+        }
+      }
+      rows.after.at(row)
+    }
+    table(..own, ..head, ..set-rows, ..if b == last { foot })
+  }
+  let name = [#fig.supplement #apatablename(fig) #continued]
+  let piece(a, b) = fit({
+    let end = if b == last { note }
+    if a == 0 {
+      [#figure({ before; block(cut(a, b)); end }, caption: fig.caption,
+        kind: fig.kind, supplement: fig.supplement)#fig.at("label",
+        default: none)]
+    } else {
+      set align(left)
+      block(above: 0pt, below: 0.65em, text(weight: "bold", name))
+      block(cut(a, b))
+      end
+    }
+  })
+  let fits(a, b) = {
+    let (room, height) = apatableroom(piece(a, b))
+    height <= room
+  }
+  // As many rows to each float as fit, found by halving
+  let (floats, a) = ((), 0)
+  while a < last {
+    let (low, high) = (a, last)
+    while low < high {
+      let middle = calc.ceil((low + high) / 2)
+      if fits(a, middle) { low = middle } else { high = middle - 1 }
+    }
+    if low == a { return none }
+    // Not through a cell over several rows, unless it is taller than the page
+    let b = low
+    while b > a and b < last and joined(b) { b -= 1 }
+    if b == a { b = low }
+    floats.push(piece(a, b))
+    a = b
+  }
+  floats
+}
+
+// A float across both columns, or the floats it is cut into
+#let apaplaced(body, fit, continued) = {
+  let floats = (fit(body),)
+  let (room, height) = apatableroom(floats.first())
+  if height > room + 1pt {
+    let cut = apacuttable(body, fit, continued)
+    if cut == none { apatoolall(body) } else { floats = cut }
+  }
+  for float in floats {
+    place(top, scope: "parent", float: true, clearance: 1.5em, float)
+  }
+}
+
+// A float its author asked to span both columns (apatwocolumntypst.lua).
+#let apawidefloat(continued: "(continued)", body) = context {
+  apaplaced(body, it => it, continued)
+}
+
+// A journal article's table float, fitted to the page as the .pdf fits one
+// (\apajoufitbegin in apalatex.tex). need is the width the table needs, worked
+// out from its words by apatwocolumntypstcollect.lua; span is false when its
+// author wrote apa-twocolumn: false. A table that fits its column stays in it.
+// One too wide for its column spans both, as apa-twocolumn asks a float to;
+// one too wide even for the page is set at the width it needs and scaled down
+// to the page, so that its words stay whole. One that may not span is scaled
+// down to its column. Typst had set every table in its column, and where the
+// words did not fit, the cells ran over one another
+// (tests/typst-jou-table-fit.qmd).
+//
+// The widths come from the page and its margins, a column being 0.48 of the
+// text, typst's default gutter being 4% (jounotecolumn, below). Not from
+// layout(): a parent-scoped float inside it stays in the column, and a table
+// given the page's width there only ran on past the column's edge.
+#let apajoufit(need: 0em, span: true, continued: "(continued)", body) = context {
+  let m = page.margin
+  let side(key) = if type(m) == dictionary {
+    m.at(key, default: m.at("x", default: m.at("rest", default: 1in)))
+  } else if type(m) == length {
+    m
+  } else {
+    1in
+  }
+  let text-width = page.width - side("left") - side("right")
+  let column-width = 0.48 * text-width
+  let needed = need.to-absolute()
+  // The table alone is scaled, as in the .pdf, so that the figure's number,
+  // title and note keep their size; scaling the whole float shrank them too.
+  let shrunk(room, body) = {
+    let ratio = room / needed * 100%
+    show table: t => scale(x: ratio, y: ratio, reflow: true,
+      block(width: needed, t))
+    body
+  }
+  if needed <= column-width + 1pt {
+    body
+  } else if span {
+    apaplaced(body, it => if needed <= text-width + 1pt {
+      block(width: 100%, it)
+    } else {
+      shrunk(text-width, it)
+    }, continued)
+  } else {
+    shrunk(column-width, body)
+  }
+}
+// ends holds the column and row of each cell over several rows that reaches the
+// table's foot: typst asks for its rule by the row it starts in.
+#let apatablecells(spacing, rows, head, ends: ()) = {
   let leading = apatableleadings.at(spacing, default: apatableleadings.double)
   let above = 0.7 * leading - 0.198em
   let below = 0.3 * leading + 0.198em
@@ -93,9 +421,107 @@
       top: if y == 0 { apatableheavyrule }
         else if head > 0 and y == head { apatablelightrule }
         else { none },
-      bottom: if y == rows - 1 { apatableheavyrule } else { none },
+      bottom: if y == rows - 1 or (x, y) in ends { apatableheavyrule }
+        else { none },
     ),
   )
+}
+
+// The title of a table on each page it runs on to, "Table 1 (continued)"
+// (formattypst.lua). It is a row of its own at the top of the table's head,
+// which typst repeats: empty on the page the table starts on, where start, a
+// label in its first row, is, and the title on the pages after. The title is
+// placed rather than set, so that a table narrower than it is not widened,
+// its baseline as far over the rule as the caption's is.
+#let apacontinuedtitle(start, title) = context {
+  if here().page() > locate(start).page() {
+    block(width: 0pt, inset: (bottom: 15.75pt), box(width: 0pt, height: 0.7em,
+      place(bottom + left, box(width: page.width, align(left, text(
+        weight: "bold", top-edge: "cap-height", bottom-edge: "baseline",
+        title))))))
+  }
+}
+// The inset or stroke of a table given that row: none for the row, and for
+// the others what they had before it was put on top of them.
+#let apacontinuedcells(cells, own) = (x, y) => {
+  if y == 0 { own } else if type(cells) == function { cells(x, y - 1) }
+  else if type(cells) == array {
+    if cells.len() > 0 { cells.at(calc.rem(x, cells.len())) }
+  } else { cells }
+}
+// The same for a table a package writes in typst of its own, such as
+// flextable's, whose rows formattypst.lua cannot add to: the table is taken
+// apart and put together again with the title over its head, or for a head if
+// it has none, and with every row it names by number a row further down. The
+// table put together is a table too, and is known by its label
+// (tests/continued-titles-package.qmd).
+#let apacontinuedtable(start, title, body) = {
+  let down(child, ..keys) = {
+    let own = child.fields()
+    let changed = false
+    for key in keys.pos() {
+      if type(own.at(key, default: auto)) == int {
+        own.insert(key, own.at(key) + 1)
+        changed = true
+      }
+    }
+    if child.func() == table.vline and own.at("start", default: 0) in (0, none) {
+      own.insert("start", 1)
+      changed = true
+    }
+    if not changed { return child }
+    let _ = own.remove("label", default: none)
+    if child.func() != table.cell { return child.func()(..own) }
+    let text = own.remove("body")
+    table.cell(..own, text)
+  }
+  let moved(child) = {
+    if child.func() == table.vline { down(child, "start", "end") }
+    else { down(child, "y") }
+  }
+  show table: it => {
+    if it.at("label", default: none) == <apa-continued-table> { return it }
+    let own = it.fields()
+    let children = own.remove("children")
+    let _ = own.remove("label", default: none)
+    let count = if type(own.columns) == array { calc.max(1, own.columns.len()) }
+      else { own.columns }
+    for (key, first) in (inset: 0pt, stroke: none, fill: none, align: left) {
+      own.insert(key, apacontinuedcells(own.at(key), first))
+    }
+    for (key, first) in (rows: auto, row-gutter: 0pt) {
+      let given = own.at(key)
+      if type(given) == array and given.len() > 0 {
+        own.insert(key, (first, ..given))
+      }
+    }
+    let top = table.cell(colspan: count, apacontinuedtitle(start, title))
+    // Rules written ahead of the head go under the title with it
+    let (over, rest, head, marked) = ((), (), none, false)
+    for child in children {
+      let kind = child.func()
+      if kind == table.header and head == none {
+        let fields = child.fields()
+        let inside = fields.remove("children").map(moved)
+        fields.insert("repeat", true)
+        head = table.header(..fields, top, ..over, ..inside)
+      } else if kind == table.header or kind == table.footer {
+        let fields = child.fields()
+        let inside = fields.remove("children").map(moved)
+        rest.push(kind(..fields, ..inside))
+      } else if kind == table.cell and not marked {
+        marked = true
+        let cell = moved(child).fields()
+        let text = cell.remove("body")
+        let _ = cell.remove("label", default: none)
+        rest.push(table.cell(..cell, [#metadata(none)#start#text]))
+      } else if head == none and not marked { over.push(moved(child)) }
+      else { rest.push(moved(child)) }
+    }
+    if head == none { head = table.header(top, ..over) }
+    [#table(..own, head, ..rest)<apa-continued-table>]
+  }
+  body
 }
 
 // first-line-indent takes a plain length before typst 0.13 and accepts a
@@ -179,6 +605,14 @@
 // abstract can be two lines of it rather than a number that has to be kept in
 // step by hand.
 #let docleading = 14pt
+
+// The space around a block in document mode's front matter: the byline, the
+// abstract and the author note at the foot of the first page. Closer than the
+// body's line, as the .pdf sets them; at the body's spacing the byline stood
+// 6pt further under the title and the author note lost two lines to the
+// second page. typstfrontmatter.lua sets it at the head of the front matter
+// and puts the body's back where the front matter ends.
+#let docfrontspacing = 8pt
 
 #let apadoctitle(body) = {
   set align(center)
@@ -677,6 +1111,33 @@
   show "TeX": TeX
   show "LaTeX": LaTeX
 
+  // Lists are indented as a word processor's list function indents them, which
+  // is what APA asks for: the bullet or number a quarter inch in, flush left,
+  // and the text, and any line it runs on to, at half an inch, each level
+  // nested half an inch further, as in the .docx, in every mode
+  // (tests/layout-manuscript.qmd). Typst's own set the marker at the margin
+  // and the text 10pt in. The marker is set in a box a quarter inch wide, so
+  // the text starts at the same place whatever the marker's width ("1." or
+  // "10."). Pandoc writes a lettered list's numbering pattern in a set rule
+  // of its own, so the pattern is wrapped in the box by a show rule rather
+  // than replaced; the rule rebuilds the list once, and the rebuilt list's
+  // body-indent of 0pt is what stops it there.
+  let listbox(marker) = box(width: 0.25in, align(start, marker))
+  set list(indent: 0.25in, body-indent: 0pt,
+    marker: level => listbox(([•], [‣], [–]).at(calc.rem(level, 3))))
+  show enum: it => if it.body-indent == 0pt { it } else {
+    let fields = it.fields()
+    let items = fields.remove("children")
+    let pattern = it.numbering
+    fields.insert("numbering", if type(pattern) == function { pattern } else {
+      (..n) => listbox(numbering(pattern, ..n))
+    })
+    fields.insert("indent", 0.25in)
+    fields.insert("body-indent", 0pt)
+    fields.insert("number-align", start + top)
+    enum(..fields, ..items)
+  }
+
   // How a float is set: its number on a line of its own, the caption under it
   // in italics, and the float itself below that. APA sets a figure and a table
   // this way and so does every other kind of float a document declares for
@@ -878,7 +1339,11 @@
 // that do not need full manuscript formatting.
 #let doc(..args) = apa-layout(
   leading: docleading,
-  spacing: 8pt,
+  // The space around a block -- a quotation, an equation, a list, each
+  // reference entry -- is a line, as in every other mode and in the .pdf.
+  // It was 8pt, which set them 16pt from the text above, short of the 22pt
+  // line (tests/layout-document.qmd, tests/layout-equation-document.qmd).
+  spacing: docleading,
   firstlineindent: docfirstlineindent,
   justify: true,
   headerstyle: "none",

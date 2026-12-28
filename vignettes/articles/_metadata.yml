@@ -18,6 +18,10 @@ link-citations: true
 citeproc: false
 meta-analysis: false
 filters:
+  # Marks the words of each caption for apacaption.lua (needed since
+  # an update after 7.0.2; without it, captions stay as Quarto writes them)
+  - at: post-quarto
+    path: _extensions/wjschne/apaquarto/apacaptionmark.lua
   - at: post-render
     path: _extensions/wjschne/apaquarto/apaextractfigure.lua
   - at: post-render

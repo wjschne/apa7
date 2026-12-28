@@ -1,3 +1,13 @@
+-- Helpers that more than one filter needs, loaded with require("utilsapa").
+-- Not a filter: it is not listed in _extension.yml and returns this module.
+--
+-- ARCHITECTURE.md lists what is here under "Shared helpers"; a helper added
+-- here gets a row there. Anything that reads the document's metadata takes
+-- `meta` as an argument rather than keeping it, since filters at different
+-- stages call the same helper. Words a helper puts in a document come
+-- through lang() with an English fallback, because the apanote extension
+-- loads this module without apalanguage.lua.
+
 local M = {}
 
 -- The markdown of a note, as inlines.
@@ -107,11 +117,17 @@ function M.stringify(s, default)
   return pandoc.utils.stringify(s)
 end
 
---- Coerce a metadata value to Inlines, or nil when it is absent or empty
+--- Coerce a metadata value to Inlines, or nil when it is absent or empty. A
+--- field written as a block of text, with | in the yaml, holds paragraphs;
+--- they run on from one another with their markup kept.
+--- (tests/author-note-blocks.qmd)
 function M.meta_inlines(meta_item)
   if meta_item and M.stringify(meta_item) ~= "" then
     if pandoc.utils.type(meta_item) == "Inlines" then
       return meta_item
+    end
+    if pandoc.utils.type(meta_item) == "Blocks" then
+      return pandoc.utils.blocks_to_inlines(meta_item, { pandoc.Space() })
     end
     return pandoc.Inlines({ pandoc.Str(M.stringify(meta_item)) })
   end
@@ -135,10 +151,7 @@ function M.journal_field(meta, name)
 end
 
 local function journal_label(meta, key, fallback)
-  if meta.language and meta.language[key] then
-    return M.stringify(meta.language[key])
-  end
-  return fallback
+  return M.lang(meta, key, fallback)
 end
 
 --- Join runs of inlines with ", "
@@ -383,6 +396,16 @@ function M.is_float(identifier, prefixes)
   local prefix = identifier:match("^(%a+)%-")
   return prefix ~= nil and prefixes[prefix] == true
 end
+
+-- The classes of the Span citeprocr.lua puts round a narrative citation that
+-- was given the suffix 's (make it possessive) or & (keep its ampersand), for
+-- apaandcite.lua to read once citeproc has filled the citation in.
+M.possessive_mark = "apa-cite-possessive"
+M.ampersand_mark = "apa-cite-ampersand"
+
+-- The class of the Span apacaptionmark.lua puts round a caption's words, and
+-- apacaption.lua finds them by.
+M.caption_mark = "apa-caption-text"
 
 -- The four fields that give a link its colour, one for each kind of link.
 -- toccolor, which colours the entries of a contents list, is the fifth of
@@ -680,6 +703,20 @@ function M.lang(meta, key, fallback)
   return pandoc.utils.stringify(value)
 end
 
+-- The same word or sentence as Inlines, keeping any markup the document gave
+-- it: a link, emphasis. For a sentence set into a paragraph, such as the
+-- CRediT introduction, which example.qmd writes with a link in it. lang()
+-- would flatten that to plain text. A plain string, the fallback included,
+-- is split into words, so the paragraph wraps between them.
+function M.lang_inlines(meta, key, fallback)
+  local value = meta and meta.language and meta.language[key]
+  if value == nil then return pandoc.Inlines(fallback) end
+  local kind = pandoc.utils.type(value)
+  if kind == "Inlines" then return value:clone() end
+  if kind == "Blocks" then return pandoc.utils.blocks_to_inlines(value) end
+  return pandoc.Inlines(pandoc.utils.stringify(value))
+end
+
 -- The documentmode, as the short code documentmode.lua leaves it in: man,
 -- jou, doc, stu or thesis. A document that names none is a manuscript.
 function M.mode(meta)
@@ -687,12 +724,25 @@ function M.mode(meta)
   return pandoc.utils.stringify(meta.documentmode)
 end
 
--- Whether a yes-or-no field is on. Absent is off, and so is false; anything
--- else the writer put there is taken as asking for it, which is how latex
--- and typst have always read numbered-lines.
-function M.flag(meta, key)
+-- The class crossrefprefix.lua gives the level-1 heading that opens each
+-- appendix, and whether a block is that heading. crossrefprefix is the one
+-- filter that finds appendices; the others go by this mark.
+M.appendix_class = "apa-appendix"
+
+function M.opens_appendix(block)
+  return block ~= nil and block.tag == "Header" and block.level == 1
+    and block.classes:includes(M.appendix_class)
+end
+
+-- Whether a yes-or-no field is on. Absent is off, or default when one is
+-- given (true for an option that is on unless turned off, such as
+-- ref-hyperlink). false is off whether yaml read it as a boolean or the
+-- writer quoted it as the string "false"; anything else the writer put there
+-- is taken as asking for it, which is how latex and typst have always read
+-- numbered-lines.
+function M.flag(meta, key, default)
   local value = meta and meta[key]
-  if value == nil then return false end
+  if value == nil then return default == true end
   return pandoc.utils.stringify(value) ~= "false"
 end
 
@@ -776,7 +826,7 @@ function M.page_break(weak)
     return pandoc.RawBlock("openxml", '<w:p><w:r><w:br w:type="page"/></w:r></w:p>')
   elseif FORMAT == "latex" then
     return pandoc.RawBlock("latex", "\\clearpage")
-  elseif FORMAT:match("typst") then
+  elseif FORMAT == "typst" then
     return pandoc.RawBlock("typst", weak and "#pagebreak(weak: true)" or "#pagebreak()\n\n")
   end
   return nil
@@ -786,6 +836,21 @@ end
 -- markup. Word refuses to open a file with an unescaped ampersand in it.
 function M.xml_escape(text)
   return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+-- Whether a table that runs onto another page has "Table 1 (continued)" at
+-- the top of it: in a dissertation unless it says otherwise, and in any other
+-- document that asks. Never in a journal article, whose tables do not break.
+function M.continued_titles(meta)
+  local mode = M.mode(meta)
+  if mode == "jou" and FORMAT ~= "docx" and FORMAT ~= "html" then return false end
+  return M.flag(meta, "continued-titles", mode == "thesis")
+end
+
+-- What marks the table in a given place among a .docx document's tables, and
+-- in place 0 no table: see docxcontinued.lua.
+function M.continued_marker(place)
+  return string.rep("\u{200b}", place + 1)
 end
 
 -- Inlines as Word runs, for raw openxml: words in bold or italic where the
@@ -825,13 +890,140 @@ function M.docx_runs(inlines, bold, italic, colour)
 end
 
 -- The name pandoc gives a heading's bookmark in .docx, which is not always the
--- identifier. Word will not take a bookmark name longer than 40 characters, so
--- pandoc hashes a longer identifier and writes the sha1 with its first
--- character replaced by an X; a link has to ask for the same name or it points
--- at nothing.
+-- identifier; a link apaquarto writes itself, and a bookmark it writes for a
+-- heading it sets itself, have to use the same name, or the link points at
+-- nothing. Word will not take a bookmark name longer than 40 characters, so
+-- pandoc hashes some identifiers: it writes the sha1 with its first character
+-- replaced.
+--
+-- Which identifiers, and how, has changed between pandoc releases. Up to the
+-- pandoc of Quarto 1.10 a name is the identifier, and one over 40 characters
+-- is "X" and the rest of its sha1. The pandoc of the Quarto 1.12 pre-release
+-- starts every name with "_", which hides it from Word's list of bookmarks,
+-- and hashes as well an identifier with a hyphen in it ("_" and the rest of
+-- the sha1). Rather than follow pandoc release by release, pandoc is asked:
+-- once a render, a small .docx is written with headings whose identifiers
+-- cover the cases, and the names it gives them say which rule is in force.
+local bookmark_rule = nil
+
+local function probe_bookmark_rule()
+  -- plain, hyphen, underscore, 40 characters, 41 characters
+  local ids = { "apaprobe", "apa-probe", "apa_probe",
+    string.rep("p", 40), string.rep("q", 41) }
+  local rule = { prefix = "", hashed = {}, hash_mark = "X", longest = 40 }
+  local ok, names = pcall(function()
+    local blocks = {}
+    for _, id in ipairs(ids) do
+      blocks[#blocks + 1] = pandoc.Header(1, "x", pandoc.Attr(id))
+    end
+    local archive = pandoc.zip.Archive(pandoc.write(pandoc.Pandoc(blocks), "docx"))
+    local xml
+    for _, entry in ipairs(archive.entries) do
+      if entry.path == "word/document.xml" then xml = entry:contents() end
+    end
+    local found = {}
+    for name in xml:gmatch('<w:bookmarkStart[^>]-w:name="([^"]*)"') do
+      found[#found + 1] = name
+    end
+    return found
+  end)
+  -- A probe that fails, or finds the headings other than expected, leaves the
+  -- rule pandoc followed for longest.
+  if not ok or #names ~= #ids then return rule end
+
+  if names[1] == "_" .. ids[1] then rule.prefix = "_" end
+  local function plain(i) return names[i] == rule.prefix .. ids[i] end
+  rule.hashed.hyphen = not plain(2)
+  rule.hashed.underscore = not plain(3)
+  rule.longest = plain(4) and 40 or 39
+  rule.hash_mark = names[5]:sub(1, 1)
+  return rule
+end
+
 function M.docx_bookmark_name(identifier)
-  if #identifier <= 40 then return identifier end
-  return "X" .. pandoc.utils.sha1(identifier):sub(2)
+  bookmark_rule = bookmark_rule or probe_bookmark_rule()
+  local rule = bookmark_rule
+  local hash = #identifier > rule.longest
+    or (rule.hashed.hyphen and identifier:find("-", 1, true) ~= nil)
+    or (rule.hashed.underscore and identifier:find("_", 1, true) ~= nil)
+  if hash then
+    return rule.hash_mark .. pandoc.utils.sha1(identifier):sub(2)
+  end
+  return rule.prefix .. identifier
+end
+
+-- How wide words are set, for the filters that fit a table's columns to its
+-- words: docxcolumnwidths.lua for Word, and floatlatex.lua for a journal
+-- article's tables. Times widths per thousandth of an em (Adobe's
+-- Times-Roman metrics, which Times New Roman and TeX Gyre Termes share);
+-- digits, and anything not listed, are 500, near enough for a letter with an
+-- accent.
+local times = {
+  [" "] = 250, ["!"] = 333, ['"'] = 408, ["#"] = 500, ["$"] = 500,
+  ["%"] = 833, ["&"] = 778, ["'"] = 333, ["("] = 333, [")"] = 333,
+  ["*"] = 500, ["+"] = 564, [","] = 250, ["-"] = 333, ["."] = 250,
+  ["/"] = 278, [":"] = 278, [";"] = 278, ["<"] = 564, ["="] = 564,
+  [">"] = 564, ["?"] = 444, ["@"] = 921, ["["] = 333, ["\\"] = 278,
+  ["]"] = 333, ["^"] = 469, ["_"] = 500, ["`"] = 333, ["{"] = 480,
+  ["|"] = 200, ["}"] = 480, ["~"] = 541,
+  A = 722, B = 667, C = 667, D = 722, E = 611, F = 556, G = 722, H = 722,
+  I = 333, J = 389, K = 722, L = 611, M = 889, N = 722, O = 722, P = 556,
+  Q = 722, R = 667, S = 556, T = 611, U = 722, V = 722, W = 944, X = 722,
+  Y = 722, Z = 611,
+  a = 444, b = 500, c = 444, d = 500, e = 444, f = 333, g = 500, h = 500,
+  i = 278, j = 278, k = 500, l = 278, m = 778, n = 500, o = 500, p = 500,
+  q = 500, r = 333, s = 389, t = 278, u = 500, v = 500, w = 722, x = 500,
+  y = 500, z = 444,
+}
+
+-- How wide a word is, in ems of Times. A word that is not whole UTF-8 is
+-- counted a byte at a time at the usual width.
+function M.word_ems(word)
+  local thousandths = 0
+  if utf8.len(word) then
+    for _, code in utf8.codes(word) do
+      thousandths = thousandths + (times[utf8.char(code)] or 500)
+    end
+  else
+    thousandths = #word * 500
+  end
+  return thousandths / 1000
+end
+
+-- The longest word of each column of a table, in ems. A cell spanning
+-- columns is left out, since its words may lie in any of them, and so is a
+-- picture's alt text, which is not set on the page: a figure's panels are
+-- laid out in a table too.
+local no_pictures = { Image = function() return {} end }
+
+function M.longest_words(tbl)
+  local longest = {}
+  for i = 1, #tbl.colspecs do longest[i] = 0 end
+  local function measure(rows)
+    for _, row in ipairs(rows) do
+      local column = 1
+      for _, cell in ipairs(row.cells) do
+        if cell.col_span == 1 and longest[column] then
+          local text = pandoc.utils.stringify(
+            pandoc.Blocks(cell.contents):walk(no_pictures))
+          -- Words split at ASCII spaces alone: %s takes byte A0 for one on
+          -- some systems, which cut a non-breaking space in two, and a
+          -- non-breaking space joins two words into one that cannot break.
+          for word in text:gmatch("[^ \t\r\n]+") do
+            longest[column] = math.max(longest[column], M.word_ems(word))
+          end
+        end
+        column = column + cell.col_span
+      end
+    end
+  end
+  measure(tbl.head.rows)
+  for _, body in ipairs(tbl.bodies) do
+    measure(body.head)
+    measure(body.body)
+  end
+  measure(tbl.foot.rows)
+  return longest
 end
 
 -- A string without the white space at either end.

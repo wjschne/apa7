@@ -1,6 +1,6 @@
 title: My Document in APA Style, Seventh Edition
 author: W. Joel Schneider
-version: 7.0.2
+version: 7.3.3
 quarto-required: ">=1.9.0"
 contributes:
   formats:
@@ -26,7 +26,6 @@ contributes:
       suppress-short-title: false
       suppress-author: false
       suppress-affiliation: false
-      suppress-author-note: false
       suppress-orcid: false
       suppress-status-change-paragraph: false
       suppress-disclosures-paragraph: false
@@ -60,6 +59,9 @@ contributes:
         # Sets language defaults other than English
         - at: pre-ast
           path: apalanguage.lua
+        # Hide the words marked with .masked, before anything copies them
+        - at: pre-ast
+          path: apamaskbody.lua
         # An abstract or impact statement written as a section of the
         # document rather than as a yaml field. Runs after apalanguage.lua,
         # whose defaults say what such a section is called.
@@ -134,6 +136,11 @@ contributes:
         # floatlatex.lua, which turns each one into latex.
         - at: post-quarto
           path: thesisfloats.lua
+        # Mark each caption's words for apacaption.lua, which splits them from
+        # the number quarto writes in front. After thesisfloats.lua, which
+        # copies captions as they are.
+        - at: post-quarto
+          path: apacaptionmark.lua
         # Set figures and tables the APA way in latex
         - at: post-quarto
           path: floatlatex.lua
@@ -165,9 +172,17 @@ contributes:
         # Span apa-twocolumn figures across both columns in typst journal mode
         - at: post-render
           path: apatwocolumntypst.lua
+        # Mask the citations made from apa-note text since the first pass
+        - at: post-render
+          path: apamaskbody.lua
+        - at: post-render
+          path: apamasked.lua
         # Process citations, adds asterisks for meta-analysis citations
         - at: post-render
           path: citeprocr.lua
+        # Take a masked paper's authors out of the file's metadata
+        - at: post-render
+          path: apamaskmetadata.lua
         # Process APA in-text citations (ampersand to and, possessive citation)
         - at: post-render
           path: apaandcite.lua
@@ -317,6 +332,18 @@ contributes:
         # Format Latex symbol
         - at: post-render
           path: docxformatlatexsymbol.lua
+        # Set a list without blank lines between its items double spaced.
+        - at: post-render
+          path: docxtightlist.lua
+        # Set a numbered equation in a borderless table, its number flush
+        # right. Before docxreferencedoc.lua, which writes the table's style
+        # for a document that has one.
+        - at: post-render
+          path: docxequation.lua
+        # Mark where each table starts and ends, for "Table 1 (continued)" in
+        # the page header. Before docxreferencedoc.lua, which writes it.
+        - at: post-render
+          path: docxcontinued.lua
         # Set the docx fonts, page size and link colour styles from the
         # mainfont, monofont, papersize and *color options. The one filter
         # that writes the reference document (see referencedoc.lua).
@@ -361,6 +388,15 @@ contributes:
       knitr:
         opts_chunk:
           dev: svglite
+      # Headings keep the level they are written at. Quarto moves every
+      # heading up a level in typst when the source has no level-1 heading,
+      # and it decides that from the source, before apaquarto adds the title,
+      # Author Note and Abstract headings: those became level 0, which pandoc
+      # writes as a plain paragraph. A paper with no `#` heading, or with
+      # only `##`, lost all three. Setting the shift stops Quarto's, and a
+      # `##` heading stays APA level 2, as in the .pdf, .docx and .html
+      # (tests/typst-no-level-one.qmd).
+      shift-heading-level-by: 0
       # One column, two columns, or auto to let the length of the note
       # decide. Journal mode only; the other modes do not float the
       # author note.

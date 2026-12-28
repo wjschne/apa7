@@ -1,3 +1,27 @@
+-- The typst writer: everything apaquarto does to a typst document that the
+-- template (typst-template.typ, typst-show.typ) cannot do by itself.
+--
+-- In order, as the passes at the end of this file run:
+--   1. Fonts (a stack becomes a list), the body indent, `table-spacing`, and
+--      the words it needs from the language, handed to the template as meta.
+--   2. The front matter laid out for the document's mode (typstfrontmatter.lua).
+--   3. Tables pandoc writes given booktabs rules and padding (`rule_table`).
+--   4. A note on a code cell around one float handed down to the float.
+--   5. Every float's note written inside the float, from floatrecord.lua, and
+--      a laid-out figure's panels built into a `#grid` with APA panel labels.
+--      A table that breaks over pages is titled again on each
+--      (`continue_title`, for `continued-titles`).
+--   6. `\LaTeX` and `\TeX` math as plain text.
+--   7. Hanging references (`#refs`) and `NoIndent` divs.
+--   8. The whole document: line numbers, the spacer before a first paragraph,
+--      and appendix counters.
+--
+-- It runs at post-quarto, before every common post-render filter, so it never
+-- sees what apanote.lua, apacaption.lua or citeprocr.lua add; apanote.lua
+-- writes the notes this leaves (a cell drawing several floats). Floats are
+-- marked as having their note (utilsapa.note_mark) so that nothing writes it
+-- twice. See ARCHITECTURE.md, "A figure with an apa-note, by format".
+
 if FORMAT ~='typst' then
   return
 end
@@ -192,6 +216,33 @@ local function bottom_align_head(tbl)
   end
 end
 
+-- The cells over several rows that reach the foot of a table, each as typst's
+-- (column, row), counted from 0. The rule at the foot is asked for by the row
+-- a cell starts in, and such a cell went without
+-- (tests/table-merged-end.qmd).
+local function cells_to_foot(tbl)
+  local rows = {}
+  for _, row in ipairs(tbl.head.rows) do rows[#rows + 1] = row end
+  for _, body in ipairs(tbl.bodies) do
+    for _, row in ipairs(body.head) do rows[#rows + 1] = row end
+    for _, row in ipairs(body.body) do rows[#rows + 1] = row end
+  end
+  for _, row in ipairs(tbl.foot.rows) do rows[#rows + 1] = row end
+  local found, busy = {}, {}
+  for y, row in ipairs(rows) do
+    local x = 1
+    for _, cell in ipairs(row.cells) do
+      while (busy[x] or 0) >= y do x = x + 1 end
+      if cell.row_span > 1 and y + cell.row_span - 1 == #rows then
+        found[#found + 1] = string.format("(%d, %d)", x - 1, y - 1)
+      end
+      for c = x, x + cell.col_span - 1 do busy[c] = y + cell.row_span - 1 end
+      x = x + cell.col_span
+    end
+  end
+  return found
+end
+
 -- A table pandoc writes, given its padding and rules (apatablecells in the
 -- template) by its count of rows and of head rows: typst tells a cell only
 -- its own column and row, and the rules go under the head, wherever that
@@ -211,8 +262,10 @@ local function rule_table(tbl)
   end
   local own = utilsapa.table_own_spacing(tbl)
   tbl.attr.attributes["table-spacing"] = nil
-  local cells = string.format('apatablecells("%s", %d, %d)',
-    own or tablespacing, rows, head)
+  local ends = cells_to_foot(tbl)
+  local cells = string.format('apatablecells("%s", %d, %d%s)',
+    own or tablespacing, rows, head,
+    #ends > 0 and ", ends: (" .. table.concat(ends, ", ") .. ",)" or "")
   local attributes = tbl.attr.attributes
   if attributes["typst:inset"] == nil then
     attributes["typst:inset"] = cells .. ".inset"
@@ -241,10 +294,11 @@ local divnotes = {}
 --
 -- A note written on an image --- ![caption](x.png){#fig-a apa-note="..."} ---
 -- is carried by the image and by the float around it alike. apanote.lua lifts
--- such a note off the image and writes it after the div, so this stands down
--- for those. An image given alt text is the exception: quarto writes it
--- straight to typst markup before apanote.lua runs, so there is no image left
--- to lift from and the note has to be written here.
+-- such a note off the image and writes it after the div, so floatnote takes
+-- it off the image once it has written it here. That holds for an image given
+-- alt text too. Under Quarto 1.10 such an image is already typst markup by
+-- the time apanote.lua runs, so there was nothing to lift; under 1.11 it is
+-- still an image, and leaving its note on printed the note twice (#178).
 --
 -- A note written on the float itself --- ::: {#fig-a apa-note="..."} --- sits
 -- on no image at all, so apanote.lua has nothing to lift and here is the only
@@ -255,8 +309,7 @@ local function note_on_image(float)
   local lifted = false
   float.content:walk {
     Image = function(img)
-      if img.attributes and img.attributes["apa-note"]
-          and not img.attributes["fig-alt"] then
+      if img.attributes and img.attributes["apa-note"] then
         lifted = true
       end
     end
@@ -357,23 +410,128 @@ local function panel_cell(panel, index)
   return blocks
 end
 
+-- Whether a table that breaks over pages is titled again on each, and the
+-- words before and after its number there
+local continued = false
+local tableword = "Table"
+local continuedword = "(continued)"
+local journal = false
+local continued_count = 0
+
+-- Gives a long table a row at the top of its head that titles it again on
+-- each page it runs on to (apacontinuedtitle in the template). A table a
+-- package writes in typst, whose rows are not there to add to, is given to
+-- the template to do the same (apacontinuedtable). tinytable styles its cells
+-- by the number of their row, in a show rule the template cannot reach, so the
+-- rule is made to count from the row under the title. A table with another
+-- such rule goes without, since the styles would move off the rows they are
+-- for, and so do two tables in one float.
+local tinytable_row = "get%-style%(it%.x,%s*it%.y%)"
+local function continue_package_title(record, title)
+  local tables, by_row = 0, false
+  record.content:walk {
+    Table = function() by_row = true end,
+    RawBlock = function(raw)
+      if raw.format ~= "typst" then return nil end
+      local text = raw.text:gsub("set%s+table%(", "")
+      for _ in text:gmatch("%f[%w%.]table%(") do tables = tables + 1 end
+      if text:find("show%s+table%.cell") and not text:find(tinytable_row) then
+        by_row = true
+      end
+    end,
+  }
+  if tables ~= 1 or by_row then return end
+  record.content = record.content:walk {
+    RawBlock = function(raw)
+      if raw.format ~= "typst" then return nil end
+      raw.text = raw.text:gsub(tinytable_row, "get-style(it.x, it.y - 1)")
+      return raw
+    end,
+  }
+  continued_count = continued_count + 1
+  local content = pandoc.Blocks({ pandoc.Plain({
+    pandoc.RawInline("typst", "#apacontinuedtable(<apa-continued-"
+      .. continued_count .. ">)["),
+    pandoc.Str(title),
+    pandoc.RawInline("typst", "]["),
+  }) })
+  content:extend(floatrecord.as_blocks(record.content))
+  content:insert(pandoc.RawBlock("typst", "]"))
+  record.content = content
+end
+
+local function continue_title(record)
+  local title = floatrecord.label(record.float, tableword) .. " "
+    .. continuedword
+  continue_package_title(record, title)
+  record.content = record.content:walk {
+    Table = function(tbl)
+      local first = nil
+      for _, body in ipairs(tbl.bodies) do
+        first = first or body.body[1]
+      end
+      if not first or not first.cells[1] then return nil end
+      continued_count = continued_count + 1
+      local label = "<apa-continued-" .. continued_count .. ">"
+
+      local start = pandoc.RawInline("typst", "#metadata(none) " .. label)
+      local cell = first.cells[1]
+      local block = cell.contents[1]
+      if block and (block.t == "Plain" or block.t == "Para") then
+        block.content:insert(1, start)
+        cell.contents[1] = block
+      else
+        cell.contents:insert(1, pandoc.Plain({ start }))
+      end
+
+      tbl.head.rows:insert(1, pandoc.Row({ pandoc.Cell(pandoc.Plain({
+        pandoc.RawInline("typst", "#apacontinuedtitle(" .. label .. ")["),
+        pandoc.Str(title),
+        pandoc.RawInline("typst", "]"),
+      }), "AlignLeft", 1, #tbl.colspecs) }))
+      local attributes = tbl.attr.attributes
+      for name, own in pairs({ inset = "0pt", stroke = "none" }) do
+        local key = "typst:" .. name
+        attributes[key] = "apacontinuedcells(" .. attributes[key] .. ", "
+          .. own .. ")"
+      end
+      return tbl
+    end
+  }
+end
+
 -- The body of a float, the picture, table or grid of panels, in a block that
 -- cannot break. The template lets the float itself break, so that a note too
 -- long for the rest of the page runs on to the next one rather than off the
 -- foot of it (#171); what may not be parted is held together here instead.
 -- Followed by a note, the block stays on the page with the note's first line.
+-- One that may break does so only when it is not too tall to share a page
+-- with it, which apalongtable in the template measures
+-- (tests/continued-titles-thesis.qmd, tests/layout-table-package-note.qmd).
 --
 -- A long table is the exception, and may break over pages: held whole, it
 -- went to the next page and left its title behind, and one taller than a
 -- page ran off the foot of it. As in the .pdf (floatlatex.lua), a table
 -- pandoc writes is kept whole up to floatrecord.short_table_rows rows, and a
 -- table a package writes in typst of its own, whose rows are not there to
--- count, may break.
-local function keep_body(blocks, before_note, breakable)
-  local out = pandoc.Blocks({
-    pandoc.RawBlock("typst", "#block(breakable: " .. tostring(breakable == true)
-      .. (before_note and ", ..apasticky" or "") .. ")[")
-  })
+-- count, may break. So may one of few rows whose cells make it too tall for
+-- a page, which apashorttable in the template measures (`short`,
+-- tests/layout-table-tall.qmd).
+local function keep_body(blocks, before_note, breakable, short, is_table)
+  local open = "#block(breakable: " .. tostring(breakable == true)
+    .. (before_note and ", ..apasticky" or "") .. ")["
+  if breakable and before_note then open = "#apalongtable[" end
+  if short then
+    open = "#apashorttable(note: " .. tostring(before_note) .. ")["
+  end
+  -- In a journal article a table can be cut over pages, and is set where the
+  -- template can find it (apajoutable)
+  if journal and is_table then
+    open = short
+      and "#apajoutable(apashorttable.with(note: " .. tostring(before_note) .. "))["
+      or breakable and before_note and "#apajoutable(apalongtable)[" or open
+  end
+  local out = pandoc.Blocks({ pandoc.RawBlock("typst", open) })
   out:extend(floatrecord.as_blocks(blocks))
   out:insert(pandoc.RawBlock("typst", "]"))
   return out
@@ -483,6 +641,38 @@ end
 -- float and is marked as written, so that the note is written inside the
 -- float, once. A cell drawing several figures keeps its one note under them
 -- all, written by apanote.lua as before, and none of its floats writes it.
+-- A table inside a float can carry the float's own identifier, and typst
+-- refuses a document in which a label occurs twice: "label `<tbl-x>` occurs
+-- multiple times in the document". markdowntable.lua puts the identifier from
+-- a markdown table's caption on the table, so that crossrefprefix.lua counts
+-- it. Under Quarto 1.10 only the figure Quarto writes around the table is
+-- labelled; under the 1.12 pre-release the table is labelled as well, and
+-- the render stops (tests/multipanel-notes.qmd and four other fixtures with
+-- markdown tables, in quarto-versions.yml). The figure's label is the one a reference
+-- goes to, so the table's is dropped. Says whether it dropped one.
+local function drop_repeated_label(float)
+  local id = float.identifier
+  if id == nil or id == "" or float.content == nil then return false end
+  local dropped = false
+  -- A float's content may be the table itself, which a walk, starting below
+  -- what it walks, would not visit.
+  local single = pandoc.utils.type(float.content) == "Block"
+  local content = single and pandoc.Blocks({ float.content }) or float.content
+  content = content:walk({
+    Table = function(tbl)
+      if tbl.identifier == id then
+        tbl.identifier = ""
+        dropped = true
+        return tbl
+      end
+    end
+  })
+  if dropped then
+    float.content = single and content[1] or content
+  end
+  return dropped
+end
+
 local function mark_cell_notes(div)
   local note = div.attributes["apa-note"]
   if not note or div.attributes[utilsapa.note_written] == utilsapa.note_mark() then
@@ -522,6 +712,10 @@ return {
       end
       noteword = utilsapa.lang(meta, "figure-table-note", noteword)
       panelword = utilsapa.lang(meta, "figure-panel", panelword)
+      continued = utilsapa.continued_titles(meta)
+      tableword = utilsapa.lang(meta, "crossref-tbl-title", tableword)
+      journal = utilsapa.mode(meta) == "jou"
+      continuedword = utilsapa.lang(meta, "table-continued", continuedword)
       set_body_indent(meta)
       -- table-spacing, read once and handed to the template as the word for
       -- it: single, onehalf or double.
@@ -551,10 +745,12 @@ return {
     -- label quarto registers for cross-references. The template centres the
     -- body of a figure, so the note is aligned left for itself.
     FloatRefTarget = function(float)
+      local dropped = drop_repeated_label(float)
+
       -- A panel of a laid-out figure. It is left as it is so that the figure
       -- it belongs to can take it apart and put it in the grid; given a note
       -- here, that note would be written outside the grid.
-      if float.parent_id then return nil end
+      if float.parent_id then return dropped and float or nil end
 
       local record = floatrecord.read(float, { tablenotes = tablenotes })
       if record.columns then
@@ -562,8 +758,10 @@ return {
       end
 
       local note = floatnote(record)
-      local content = keep_body(record.content, note ~= nil,
-        long_table(record))
+      local long = long_table(record)
+      local short = record.kind == "Table" and not long
+      if (long or short) and continued then continue_title(record) end
+      local content = keep_body(record.content, note ~= nil, long, short, true)
       if note then
         content:insert(pandoc.RawBlock("typst", "#align(left)["))
         content:insert(note)
@@ -666,8 +864,7 @@ return {
         end       
         -- Count appendices, by the heading crossrefprefix.lua marks as
         -- opening one
-        if doc.blocks[i].t == "Header" and doc.blocks[i].level == 1
-            and doc.blocks[i].classes:includes("apa-appendix") then
+        if utilsapa.opens_appendix(doc.blocks[i]) then
           doc.blocks:insert(i+1, pandoc.RawBlock("typst", "#counter(figure.where(kind: \"quarto-float-fig\")).update(0)\n#counter(figure.where(kind: \"quarto-float-tbl\")).update(0)\n#appendixcounter.step()"))
         end
       end
