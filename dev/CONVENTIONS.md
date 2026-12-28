@@ -182,7 +182,8 @@ ratio tests (in likelihood ratio tables, `"F"` stands for `"Chi2"`).
 **ARG-3: `digits` versus `accuracy`.**
 Table functions that round their own output take `digits` (a count of
 decimals). Formatters and functions that pass a value to `signs::signs()`
-take `accuracy` (a rounding unit). A function does not take both.
+take `accuracy` (a rounding unit). A function does not take both. A column's
+own `accuracy` (in its `column_format()`) wins over that of the function.
 
 **ARG-4: `NULL` means "use the setting", and `NA` means "none".**
 An argument whose default comes from `apa7_defaults()` (fonts, sizes,

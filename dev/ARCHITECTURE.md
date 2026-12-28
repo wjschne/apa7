@@ -86,8 +86,9 @@ of it the list of column formats), `modelbased.R`, `anova.R`, `text.R`,
   says so). All the table generics (`apa_parameters`, `apa_performance`,
   `apa_anova`) are S3, dispatching on the model's class.
 - **S7 for column formats.** `column_format` (`settings.R`) has `name`,
-  `header` (markdown), `latex`, `formatter` (a function), and
-  `abbreviation` (at most one, used by notes). `column_formats` is a
+  `header` (markdown), `latex`, `formatter` (a function),
+  `abbreviation` (at most one, used by notes), and `accuracy` (`NULL`, unless
+  the column has its own). `column_formats` is a
   `class_list` of them with an `accuracy` property, `labels`, and read-only
   getters (`@get_tibble`, `@get_headers`, `@get_abbreviations`, ...). `$`
   and `[[` are list access. `zzz.R` registers the S7 methods on load.
@@ -414,7 +415,9 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   replaces the matching entries of `the` with active bindings that read and
   write the options, so `options()` and `apa7_defaults()` set the same
   thing. Changing accuracy updates `the$column_formats@accuracy`, whose
-  setter rewrites the `accuracy` default in each formatter's formals.
+  setter rewrites the `accuracy` default in each formatter's formals, except
+  for columns with an `accuracy` of their own. Code that formats a column
+  itself gets its accuracy from `column_accuracy()`.
   `apa7_defaults()` returns the old values for restoring, and `reset = TRUE`
   clears the options. `apa7_settings()` lists the settings, and
   `choose_options()` asks about those in `guided_settings`
@@ -554,7 +557,10 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    `the$in_model_list`, `the$in_model_sequences`), set and restored with
    `on.exit()`.
 3. **Accuracy is pushed into formatters by rewriting their formals**
-   (`column_formats@accuracy`'s setter).
+   (`set_formatter_accuracy()`, called by the setters of `column_formats`
+   and `column_format`). Passing it at each call would touch every direct
+   call of a formatter, for no change that users would see (considered
+   2026-12-28; a column can have its own accuracy since then).
 4. **Kinds of mixed models.** `list_rows.R` ("Kinds of mixed models")
    has three helpers for three questions: `is_mixed_model()` (lme4,
    glmmTMB, and nlme models), `has_random_effects()` (any mixed model,

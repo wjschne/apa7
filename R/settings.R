@@ -11,10 +11,11 @@
 #' functions use a format for every column with the same name as the format.
 #'
 #' @param name name of column
-#' @param header markdown representation of header name
-#' @param latex latex representation of header name
-#' @param formatter function that formats the column values. It should take a vector of values and return a character vector of formatted values.
+#' @param header markdown representation of header name. By default, the name.
+#' @param latex latex representation of header name. By default, the name.
+#' @param formatter function that formats the column values. It should take a vector of values and return a character vector of formatted values. By default, numbers are formatted as other numbers in tables are, and text is left as it is.
 #' @param abbreviation what the header stands for, used by [apa_note()] to define the abbreviations in a table's note (e.g., `"standardized coefficient"` defines the `&beta;` header as `"&beta; = standardized coefficient"`). The term defined is the header, unless the string is named (e.g., `c(CI = "confidence interval")` defines "CI" for a header such as "95% CI"). Leave empty (the default) for symbols that need no definition, such as *M*, *SD*, *t*, and *p*.
+#' @param accuracy rounding accuracy of this column (e.g., `.0001` for four decimals), whatever the `accuracy` of the other columns. It is given to `formatter`, which must have an `accuracy` argument. If `NULL` (default), the column follows the `accuracy` set with [apa7_defaults()] or [column_formats()].
 #' @export
 #' @return column_format object
 #' @examples
@@ -35,21 +36,107 @@
 #' # Define an abbreviation in table notes
 #' SS <- column_formats()$Sum_Squares
 #' SS@abbreviation <- "sum of squares"
+#'
+#' # A column with its own number of decimals
+#' my_formats <- column_formats()
+#' my_formats$SE@accuracy <- .0001
+#' lm(mpg ~ wt, data = mtcars) |>
+#'   apa_parameters(column_formats = my_formats)
 column_format <- new_class(
   "column_format",
   properties = list(
     name = class_character,
-    header = class_character,
-    latex = class_character,
-    formatter = class_function,
-    abbreviation = class_character
+    header = new_property(class_character, default = quote(name)),
+    latex = new_property(class_character, default = quote(name)),
+    formatter = new_property(
+      class = class_function,
+      default = quote(default_column_formatter),
+      setter = function(self, value) {
+        # A new formatter keeps the accuracy of the column
+        self@formatter <- set_formatter_accuracy(value, self@accuracy)
+        self
+      }
+    ),
+    abbreviation = class_character,
+    # (After formatter, which it changes)
+    accuracy = new_property(
+      class = NULL | class_numeric,
+      default = NULL,
+      setter = function(self, value) {
+        previous <- self@accuracy
+        self@accuracy <- value
+        if (is.null(self@formatter)) {
+          return(self)
+        }
+        if (length(value) > 0 && !("accuracy" %in% names(formals(self@formatter)))) {
+          cli::cli_abort(
+            "To have an {.arg accuracy} of its own, a column format needs a {.arg formatter} with an {.arg accuracy} argument.",
+            call = NULL
+          )
+        }
+        # Without its own accuracy, the column follows the setting again
+        follow <- length(value) == 0 && length(previous) > 0
+        self@formatter <- set_formatter_accuracy(self@formatter, if (follow) the$accuracy else value)
+        self
+      }
+    )
   ),
   validator = function(self) {
     if (length(self@abbreviation) > 1) {
-      "@abbreviation must be a single string (or empty)"
+      return("@abbreviation must be a single string (or empty)")
+    }
+    accuracy <- self@accuracy
+    if (length(accuracy) > 1 || anyNA(accuracy) || any(accuracy <= 0)) {
+      "@accuracy must be a single positive number, such as .01 (or NULL)"
     }
   }
 )
+
+#' The formatter of column formats without one
+#' @keywords internal
+#' @noRd
+default_column_formatter <- function(x, accuracy = the$accuracy, ...) {
+  if (is.numeric(x)) number_formatter_setting(x, accuracy = accuracy, ...) else as.character(x)
+}
+
+#' Write an accuracy into a formatter, as the default of its argument
+#' @param accuracy number, or `NULL` to leave the formatter as it is
+#' @keywords internal
+#' @noRd
+set_formatter_accuracy <- function(formatter, accuracy) {
+  arguments <- formals(formatter)
+  if (length(accuracy) == 0 || is.null(arguments)) {
+    return(formatter)
+  }
+  arguments$accuracy <- accuracy
+  formals(formatter) <- arguments
+  formatter
+}
+
+#' Write an accuracy into the formatters of a list of column formats, except
+#' those with an accuracy of their own
+#' @keywords internal
+#' @noRd
+set_formats_accuracy <- function(formats, accuracy) {
+  for (cf in formats) {
+    if (length(cf@accuracy) == 0) {
+      cf@formatter <- set_formatter_accuracy(cf@formatter, accuracy)
+      formats[[cf@name]] <- cf
+    }
+  }
+  formats
+}
+
+#' The accuracy of a column: its own, or that of the column formats
+#' @param column_formats [column_formats()] object
+#' @param column name of a column format
+#' @keywords internal
+#' @noRd
+column_accuracy <- function(column_formats, column) {
+  format <- column_formats[[column]]
+  own <- if (!is.null(format)) format@accuracy
+  if (length(own) > 0) own else column_formats@accuracy
+}
 
 as_tibble <- S7::new_external_generic(
   package = "tibble",
@@ -92,7 +179,7 @@ method(str, column_format) <- function(object, ...) {
 #' with `apa7_defaults(column_formats = my_formats)`.
 #'
 #' @param .data list of `column_format` objects
-#' @param accuracy rounding accuracy of the formatters (e.g., `.01` for two decimals). If `NULL` (default), the `accuracy` set with [apa7_defaults()].
+#' @param accuracy rounding accuracy of the formatters (e.g., `.01` for two decimals). If `NULL` (default), the `accuracy` set with [apa7_defaults()]. A format with its own `accuracy` (see [column_format()]) keeps it.
 #' @param labels named character vector of variable labels, named by the
 #'   variables (e.g., `c(parental_income = "Parental income", n_siblings =
 #'   "Number of siblings")`), stored in the `labels` property. When these
@@ -132,15 +219,7 @@ column_formats <- new_class(
       name = "accuracy",
       class = class_double,
       setter = function(self, value) {
-        for (cf in S7_data(self)) {
-          if (!is.null(formals(cf@formatter)["accuracy"])) {
-            cff <- formals(cf@formatter)
-            cff$accuracy <- value
-            formals(cf@formatter) <- cff
-            self[[cf@name]] <- cf
-          }
-        }
-
+        self <- set_formats_accuracy(self, value)
         self@accuracy <- value
         self
       }
@@ -216,14 +295,7 @@ column_formats <- new_class(
     if (is.null(accuracy)) {
       accuracy <- the$accuracy
     }
-    for (cf in .data) {
-      if (!is.null(formals(cf@formatter)["accuracy"])) {
-        cff <- formals(cf@formatter)
-        cff$accuracy <- accuracy
-        formals(cf@formatter) <- cff
-        .data[[cf@name]] <- cf
-      }
-    }
+    .data <- set_formats_accuracy(.data, accuracy)
 
     if (!is.null(custom_columns)) {
       if (is.null(names(custom_columns))) {
@@ -306,7 +378,8 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #' The default column formats follow `accuracy`: changing it (with
 #' `apa7_defaults()` or the `apa7.accuracy` option) changes the number of
 #' decimals in tables. Setting `column_formats` without `accuracy` makes the
-#' formats' own accuracy the `accuracy` setting.
+#' formats' own accuracy the `accuracy` setting. To give one column its own
+#' number of decimals, set the `accuracy` of its [column_format()].
 #'
 #' @param accuracy rounding accuracy of numbers in tables (default: .01, for
 #'   two decimals). Model tables such as [apa_parameters()] and [apa_anova()]

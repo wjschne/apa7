@@ -224,6 +224,10 @@ What is new:
 
 ## Settings
 
+* `column_format()` has an `accuracy` property, for a column with its own number of decimals (e.g., `my_formats$SE@accuracy <- .0001`). The column keeps it when the `accuracy` of the other columns changes. Before, an accuracy written into a custom formatter (e.g., `\(x, accuracy = .0001) ...`) was replaced by the general setting without a message, and it still is.
+
+* `column_format()` works without a `header` or a `formatter`. The header is the name, numbers are formatted as other numbers in tables are, and text is left as it is. Before, a table with such a column gave an error.
+
 * The new function `choose_options()` asks about the main settings of `apa7_defaults()` in the console: the font, font size, line spacing, decimals, name of the intercept, page and table widths, citations, and what notes leave out. A sample table shows the effect of each change. At the end, it gives the code that sets what you chose. It changes no files, and changes the session only if you say so.
 
 * The new function `apa7_settings()` lists every setting, its value, its default, and whether it is changed.

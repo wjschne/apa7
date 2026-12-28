@@ -52,15 +52,15 @@ apa_parameters.gls <- function(
   d_b$Parameter <- name_formatter(format_model_terms(fit))
   # Before the rows of the residual structure, which have no tests, are added
   text <- fixed_effects_text(d_b, original_names, column_formats)
-  d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_formats@accuracy)
+  d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_accuracy(column_formats, "Coefficient"))
 
   # The residual SD and the residual structures, under their own heading, as
   # the random effects of lme models are (the same rows and note sentences)
-  residual <- lme_residual_structures(fit, name_formatter, column_formats@accuracy)
+  residual <- lme_residual_structures(fit, name_formatter, column_accuracy(column_formats, "Coefficient"))
   residual_rows <- dplyr::bind_rows(
     tibble::tibble(
       Parameter = "Residual *SD*",
-      Coefficient = signs::signs(stats::sigma(fit), accuracy = column_formats@accuracy)
+      Coefficient = signs::signs(stats::sigma(fit), accuracy = column_accuracy(column_formats, "Coefficient"))
     ),
     residual$rows
   )

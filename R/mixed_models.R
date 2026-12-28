@@ -115,14 +115,14 @@ apa_parameters.merMod <- function(
     random_rows <- random_effect_rows(
       d_r,
       name_formatter,
-      column_formats@accuracy,
+      column_accuracy(column_formats, "Coefficient"),
       scale = random_scale,
       symbols_in_labels = !effect_headings
     )
     kinds <- attr(random_rows, "kinds")
     text$random <- attr(random_rows, "text")
     random_abbreviations <- random_effect_abbreviations(random_scale, kinds)
-    d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_formats@accuracy)
+    d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_accuracy(column_formats, "Coefficient"))
     d_b <- mixed_effect_sections(
       d_b,
       random_rows,
@@ -260,7 +260,7 @@ apa_parameters.glmmTMB <- function(
     if (!("Component" %in% colnames(d_r))) {
       d_r$Component <- "conditional"
     }
-    d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_formats@accuracy)
+    d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_accuracy(column_formats, "Coefficient"))
     # Rows are made for each part, because covariances use the SDs of the
     # same part
     d_r <- purrr::map(unique(d_r$Component), \(component) {
@@ -268,7 +268,7 @@ apa_parameters.glmmTMB <- function(
       rows <- random_effect_rows(
         part,
         name_formatter,
-        column_formats@accuracy,
+        column_accuracy(column_formats, "Coefficient"),
         scale = random_scale,
         symbols_in_labels = !effect_headings
       )
@@ -413,7 +413,7 @@ apa_parameters.lme <- function(
   residual <- lme_residual_structures(
     fit,
     name_formatter,
-    column_formats@accuracy,
+    column_accuracy(column_formats, "Coefficient"),
     scale = random_scale
   )
 
@@ -421,11 +421,11 @@ apa_parameters.lme <- function(
   if (random) {
     d_r <- parameters::model_parameters(fit, effects = "random", ci = NULL) |>
       tibble::as_tibble()
-    d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_formats@accuracy)
+    d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_accuracy(column_formats, "Coefficient"))
     random_rows <- random_effect_rows(
       d_r,
       name_formatter,
-      column_formats@accuracy,
+      column_accuracy(column_formats, "Coefficient"),
       scale = random_scale,
       symbols_in_labels = !effect_headings
     )

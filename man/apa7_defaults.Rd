@@ -165,7 +165,8 @@ overrides the document.
 The default column formats follow \code{accuracy}: changing it (with
 \code{apa7_defaults()} or the \code{apa7.accuracy} option) changes the number of
 decimals in tables. Setting \code{column_formats} without \code{accuracy} makes the
-formats' own accuracy the \code{accuracy} setting.
+formats' own accuracy the \code{accuracy} setting. To give one column its own
+number of decimals, set the \code{accuracy} of its \code{\link[=column_format]{column_format()}}.
 }
 \examples{
 old <- apa7_defaults(accuracy = .001)

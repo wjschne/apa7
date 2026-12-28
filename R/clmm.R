@@ -103,14 +103,14 @@ apa_parameters.clmm <- function(
     random_rows <- random_effect_rows(
       d_r,
       name_formatter,
-      column_formats@accuracy,
+      column_accuracy(column_formats, "Coefficient"),
       scale = random_scale,
       symbols_in_labels = !effect_headings
     )
     kinds <- attr(random_rows, "kinds")
     text$random <- attr(random_rows, "text")
     random_abbreviations <- random_effect_abbreviations(random_scale, kinds)
-    d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_formats@accuracy)
+    d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_accuracy(column_formats, "Coefficient"))
     d_b <- mixed_effect_sections(
       d_b,
       random_rows,

@@ -6,22 +6,25 @@
 \usage{
 column_format(
   name = character(0),
-  header = character(0),
-  latex = character(0),
-  formatter = function() NULL,
-  abbreviation = character(0)
+  header = name,
+  latex = name,
+  formatter = default_column_formatter,
+  abbreviation = character(0),
+  accuracy = NULL
 )
 }
 \arguments{
 \item{name}{name of column}
 
-\item{header}{markdown representation of header name}
+\item{header}{markdown representation of header name. By default, the name.}
 
-\item{latex}{latex representation of header name}
+\item{latex}{latex representation of header name. By default, the name.}
 
-\item{formatter}{function that formats the column values. It should take a vector of values and return a character vector of formatted values.}
+\item{formatter}{function that formats the column values. It should take a vector of values and return a character vector of formatted values. By default, numbers are formatted as other numbers in tables are, and text is left as it is.}
 
 \item{abbreviation}{what the header stands for, used by \code{\link[=apa_note]{apa_note()}} to define the abbreviations in a table's note (e.g., \code{"standardized coefficient"} defines the \verb{&beta;} header as \code{"&beta; = standardized coefficient"}). The term defined is the header, unless the string is named (e.g., \code{c(CI = "confidence interval")} defines "CI" for a header such as "95\% CI"). Leave empty (the default) for symbols that need no definition, such as \emph{M}, \emph{SD}, \emph{t}, and \emph{p}.}
+
+\item{accuracy}{rounding accuracy of this column (e.g., \code{.0001} for four decimals), whatever the \code{accuracy} of the other columns. It is given to \code{formatter}, which must have an \code{accuracy} argument. If \code{NULL} (default), the column follows the \code{accuracy} set with \code{\link[=apa7_defaults]{apa7_defaults()}} or \code{\link[=column_formats]{column_formats()}}.}
 }
 \value{
 column_format object
@@ -54,4 +57,10 @@ R2@formatter(c(.123, .45))
 # Define an abbreviation in table notes
 SS <- column_formats()$Sum_Squares
 SS@abbreviation <- "sum of squares"
+
+# A column with its own number of decimals
+my_formats <- column_formats()
+my_formats$SE@accuracy <- .0001
+lm(mpg ~ wt, data = mtcars) |>
+  apa_parameters(column_formats = my_formats)
 }

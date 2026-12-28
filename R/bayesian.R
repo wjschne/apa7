@@ -280,7 +280,7 @@ bayes_parameters <- function(
     random_rows <- random_effect_rows(
       d_r,
       name_formatter,
-      column_formats@accuracy,
+      column_accuracy(column_formats, "Median"),
       scale = random_scale,
       symbols_in_labels = !effect_headings
     )
@@ -288,7 +288,7 @@ bayes_parameters <- function(
     text$random <- bayes_random_text(random_rows, column_formats, ci)
     random_abbreviations <- random_effect_abbreviations(random_scale, kinds)
     random_rows <- dplyr::rename(random_rows, Median = "Coefficient")
-    d_b$Median <- signs::signs(d_b$Median, accuracy = column_formats@accuracy)
+    d_b$Median <- signs::signs(d_b$Median, accuracy = column_accuracy(column_formats, "Median"))
     d_b <- mixed_effect_sections(
       d_b,
       random_rows,
@@ -324,7 +324,7 @@ bayes_parameters <- function(
   )
   ci_header <- as.character(glue::glue(column_formats$CI@header, ci = ci))
   if (length(correlation_rows) > 0 && ci_header %in% colnames(out)) {
-    trim <- \(x) signs::signs(x, accuracy = column_formats@accuracy, trim_leading_zeros = TRUE)
+    trim <- \(x) signs::signs(x, accuracy = column_accuracy(column_formats, "CI"), trim_leading_zeros = TRUE)
     out[[ci_header]][correlation_rows] <- ci_md(
       trim(d_b$CI_low[correlation_rows]),
       trim(d_b$CI_high[correlation_rows]),
@@ -345,7 +345,7 @@ bayes_random_text <- function(random_rows, column_formats, ci) {
   limits <- attr(random_rows, "limits", exact = TRUE)
   missing <- is.na(limits$low) | is.na(limits$high)
   # Correlations have no leading zero
-  trim <- \(x) signs::signs(x, accuracy = column_formats@accuracy, trim_leading_zeros = TRUE)
+  trim <- \(x) signs::signs(x, accuracy = column_accuracy(column_formats, "CI"), trim_leading_zeros = TRUE)
   text$values$CI <- text_clean(
     ifelse(
       limits$is_correlation,

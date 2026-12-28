@@ -439,7 +439,7 @@ iv_tests_table <- function(tests, metrics, column_formats = NULL, call = rlang::
     Test = paste0(label, " (", symbol, ")"),
     Statistic = align_chr(tests$statistic, accuracy = column_formats@accuracy),
     `*df*` = df,
-    `*p*` = column_formats$p@formatter(tests$p, accuracy = column_formats@accuracy)
+    `*p*` = column_formats$p@formatter(tests$p, accuracy = column_accuracy(column_formats, "p"))
   )
   # The note record (RET-2); apa_note() writes the sentences
   attr(out, "apa_note") <- note_record("iv_tests", tests = unique(tests$test))

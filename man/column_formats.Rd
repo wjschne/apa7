@@ -17,7 +17,7 @@ column_formats(
 \arguments{
 \item{.data}{list of \code{column_format} objects}
 
-\item{accuracy}{rounding accuracy of the formatters (e.g., \code{.01} for two decimals). If \code{NULL} (default), the \code{accuracy} set with \code{\link[=apa7_defaults]{apa7_defaults()}}.}
+\item{accuracy}{rounding accuracy of the formatters (e.g., \code{.01} for two decimals). If \code{NULL} (default), the \code{accuracy} set with \code{\link[=apa7_defaults]{apa7_defaults()}}. A format with its own \code{accuracy} (see \code{\link[=column_format]{column_format()}}) keeps it.}
 
 \item{labels}{named character vector of variable labels, named by the
 variables (e.g., \code{c(parental_income = "Parental income", n_siblings = "Number of siblings")}), stored in the \code{labels} property. When these

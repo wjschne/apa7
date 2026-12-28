@@ -210,7 +210,7 @@ format_columns <- function(
         data[[ci_column]] <- cf$CI@formatter(
           data[[ci_low]],
           data[[ci_high]],
-          accuracy = cf@accuracy
+          accuracy = column_accuracy(cf, "CI")
         )
         data[[ci_low]] <- NULL
         data[[ci_high]] <- NULL
