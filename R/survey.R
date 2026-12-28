@@ -327,6 +327,7 @@ apa_anova.svyglm <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_anova", "svyglm")
+  check_unknown_arguments(...names(), "apa_anova")
   df_residual <- fit$df.residual
   rlang::check_installed("survey", reason = "for tests of survey-weighted models.")
   rlang::check_installed("car", reason = "for design-based tests of each term.")

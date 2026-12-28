@@ -82,6 +82,7 @@ apa_collinearity <- function(
   ...,
   labels = NULL
 ) {
+  check_unknown_arguments(...names(), "apa_collinearity")
   labels <- resolve_labels(labels, data = model_data(fit))
   allowed <- c("VIF", "VIF_CI", "SE_factor", "Tolerance", "Tolerance_CI")
   unknown <- setdiff(columns, allowed)

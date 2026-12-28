@@ -472,6 +472,7 @@ apa_htest <- function(
   equivalence_units = c("raw", "sd"),
   ...
 ) {
+  check_unknown_arguments(...names(), "apa_htest")
   equivalence_units <- match.arg(equivalence_units)
   # The interval that corresponds to an equivalence test at .05
   if (!is.null(equivalence) && missing(ci)) {

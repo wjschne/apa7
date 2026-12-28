@@ -73,6 +73,11 @@ apa_performance <- function(
   column_formats = NULL,
   labels = NULL
 ) {
+  check_unknown_columns(
+    # (These models have an error of their own)
+    metrics = if (!missing(metrics) && !inherits(fit, c("lavaan", "rma", "gam"))) metrics,
+    column_formats = column_formats
+  )
   UseMethod("apa_performance")
 }
 

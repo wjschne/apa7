@@ -275,6 +275,10 @@ apa_cor <- function(
     warn_renamed_arg("p_value", "alpha", "apa_cor")
     alpha <- p_value
   }
+  # (With `by`, any argument in `...` is an error)
+  if (is.null(by)) {
+    check_unknown_arguments(...names(), "apa_cor")
+  }
   # Arguments of apa7 0.2.0, when apa_cor() returned a flextable
   styling_args <- c(
     "font_family", "font_size", "text_color", "border_color", "border_width",

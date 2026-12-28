@@ -484,6 +484,12 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
     }
     return(modelbased_estimates(x, fun, call = call))
   }
+  check_unknown_arguments(
+    names(args),
+    sub("^estimate", "apa", fun),
+    frame = sys.parent(),
+    call = call
+  )
   data <- tryCatch(
     insight::get_data(x, verbose = FALSE),
     error = function(e) NULL

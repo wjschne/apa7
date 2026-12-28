@@ -114,6 +114,12 @@ apa_anova <- function(
   ...,
   labels = NULL
 ) {
+  check_unknown_columns(
+    anova_parameters = if (!missing(anova_parameters)) anova_parameters,
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats
+  )
   UseMethod("apa_anova")
 }
 
@@ -346,6 +352,7 @@ apa_anova.afex_aov <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_anova", "afex_aov")
+  check_unknown_arguments(...names(), "apa_anova")
   # Prevent warnings
   Parameter <- NULL
 
@@ -520,6 +527,7 @@ apa_anova.merMod <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_anova", "merMod")
+  check_unknown_arguments(...names(), "apa_anova")
   if (inherits(fit, "glmerMod")) {
     cli::cli_abort(c(
       "{.fn apa_anova} makes tables of {.emph F} tests for linear mixed models.",
@@ -596,6 +604,7 @@ apa_anova.mixed <- function(
 ) {
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_anova", "mixed")
+  check_unknown_arguments(...names(), "apa_anova")
   if (!is.null(type)) {
     cli::cli_warn(c(
       "{.arg type} is ignored for afex models.",

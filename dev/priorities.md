@@ -443,7 +443,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 
 - [ ] **Check that the installed apaquarto version is current** (from the maintainer, 2026-12-28): compare the version in a project's `_extensions/wjschne/apaquarto/_extension.yml` with the latest one on GitHub, and say how to update when it is behind. To decide: where the check runs (e.g., in `install_apaquarto()` and `make_apaquarto()`, or a function of its own). It should pass quietly without an internet connection or an installed extension, and not run each time a document is rendered.
 
-- [ ] **Warn about unknown arguments and columns** (found 2026-12-28 while writing the guide for AI assistants): `apa_parameters(fit, stars = TRUE)`, `apa_htest(d, y ~ g, effectsize = "g")`, and an unknown name in `predictor_parameters` are ignored without a word, so a table can lack what was asked for. Some methods pass `...` to other packages, so the check needs each method's list of arguments. Then shorten the mistakes section of `vignettes/articles/ai-guide.qmd`.
+- [x] **Warn about unknown arguments and columns** (found and done 2026-12-28, while writing the guide for AI assistants; an argument that exists but does nothing for a kind of model still gives no warning): `apa_parameters(fit, stars = TRUE)`, `apa_htest(d, y ~ g, effectsize = "g")`, and an unknown name in `predictor_parameters` were ignored without a word, so a table could lack what was asked for.
 
 <!-- New ideas go here until they get a priority -->
 

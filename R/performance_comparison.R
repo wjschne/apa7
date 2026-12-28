@@ -139,11 +139,19 @@ apa_performance_comparison <- function(
   R2 <- Model <- pstar <- df <- df_diff <- Name <- NULL
 
   .dots <- rlang::list2(...)
-
+  check_comparison_arguments(.dots)
   # Models may be passed individually or as a single (unclassed) list
   models <- .dots
   if (length(.dots) == 1 && is.list(.dots[[1]]) && !is.object(.dots[[1]])) {
     models <- .dots[[1]]
+  }
+  # (Structural equation models have an error of their own)
+  if (length(models) > 0 && !inherits(models[[1]], "lavaan")) {
+    check_unknown_columns(
+      metrics = metrics,
+      starred = starred,
+      column_formats = column_formats
+    )
   }
   # The note names variables, such as the clusters of mixed models (FMT-9)
   local_call_labels(labels, column_formats, if (length(models) > 0) models[[1]])

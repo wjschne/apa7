@@ -200,8 +200,7 @@ Unstandardized estimates (*B*) are shown with `standardize = FALSE`. Here, the f
 apa_parameters(
   fit_3,
   standardize = FALSE,
-  predictor_parameters = c("Parameter", "Coefficient", "SE", "Std_Coefficient", "z", "p"), 
-  note = TRUE
+  predictor_parameters = c("Parameter", "Coefficient", "SE", "Std_Coefficient", "z", "p")
 ) |> 
   apa_flextable(note = TRUE)
 

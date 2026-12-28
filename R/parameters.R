@@ -324,6 +324,14 @@ apa_parameters <- function(
     tbl <- eval(new_call, parent.frame())
     return(with_predictor_headings(tbl, fit, predictor_headings, labels, column_formats))
   }
+  check_unknown_arguments(...names(), "apa_parameters")
+  check_unknown_columns(
+    predictor_parameters = if (!missing(predictor_parameters)) predictor_parameters,
+    performance_parameters = list(...)[["performance_parameters"]],
+    starred = starred,
+    bolded = bolded,
+    column_formats = column_formats
+  )
   UseMethod("apa_parameters")
 }
 

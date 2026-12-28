@@ -332,7 +332,7 @@ test_that("notes of lists of meta-analyses describe every model", {
 
   # Another model is named
   equal <- metafor::rma(yi, vi, data = d, method = "EE")
-  note <- apa_note(apa_parameters(list(all, equal), show_performance = FALSE))
+  note <- apa_note(apa_parameters(list(all, equal), performance_parameters = NULL))
   expect_match(note, "For Model 1, the 13 studies were pooled with a random-effects model", fixed = TRUE)
   expect_match(note, "For Model 2, the 13 studies were pooled with an equal-effects model", fixed = TRUE)
 })

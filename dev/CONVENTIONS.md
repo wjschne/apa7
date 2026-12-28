@@ -208,6 +208,16 @@ Arguments come after `...` only when `...` holds a tidyselect selection
 or arguments passed to another package (e.g., `apa_means()`), or when the
 argument is deprecated (ARG-7). `labels` follows `...` in generics (ARG-2).
 
+Where `...` goes to functions that ignore what they do not know, the table
+function calls `check_unknown_arguments()`, which warns about names that
+neither apa7 nor those functions have (decided 2026-12-28). A function that
+passes `...` to another package adds that package's functions to
+`passed_arguments()` (`R/unknown_arguments.R`). Arguments that name columns or
+fit statistics are checked with `check_unknown_columns()`. Both warn once, for
+the user's call, and are silent when apa7 calls its own functions. *Why a
+warning:* the table is still right except for what was asked for, and scripts
+that ran before still run.
+
 **ARG-7: Renaming an argument.**
 The old name moves after `...` (or to the end, if the function has no
 `...`), keeps working for at least one release, and
