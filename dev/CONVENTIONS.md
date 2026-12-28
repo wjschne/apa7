@@ -517,6 +517,10 @@ words in capitals kept (e.g., `reading_comp` becomes "Reading comp", and
 from a capital first letter. Letters and digits stay together (`x1` becomes
 "X1"). Every table function that shows variable names has
 `format_variable_names = TRUE` (ARG-2) and formats them this way.
+Exception: tables of models (`apa_parameters()`, `apa_anova()`,
+`apa_performance()`, `apa_performance_comparison()`, `apa_subgroups()`, and
+`apa_factor_cor()`) always format names and do not have the argument, because
+`labels` can set any name (FMT-9; decided 2026-12-28).
 *Why:* stub entries in APA tables are in sentence case, and title-casing
 names the user wrote for display changed them ("1000 Lbs").
 
@@ -943,4 +947,5 @@ names, FMT-9), 50 (arguments of `apa_flextable()`, `apa_style()`,
 `apa_anova()`, and others that no test covered are tested in
 `test-table-options.R`, TEST-1), 51 (NEWS.md had a heading that NEWS-1
 does not list), and 52 (123 more tests skipped on CRAN, TEST-6: the tests that
-run there take 227 s of processor time instead of 494).
+run there take 227 s of processor time instead of 494). Also 53 (model tables
+have no `format_variable_names`, recorded as an exception under FMT-8).
