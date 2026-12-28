@@ -92,6 +92,26 @@ apa_means(fit, by = c(`Partner Status`, Authoritarianism)) |>
   apa_flextable(note = TRUE)
 ```
 
+## Letters for means that differ
+
+With `letters = TRUE`, superscript letters show which means differ, without a second table of comparisons. Means that share a letter do not differ significantly. For example, here are the numbers of breaks in yarn for two types of wool at low, medium, and high tension:
+
+```{r}
+#| label: tbl-means-letters
+#| tbl-cap: "Estimated Marginal Means of Yarn Breaks by Wool and Tension"
+fit_breaks <- lm(breaks ~ wool * tension, data = warpbreaks)
+
+apa_means(fit_breaks,
+          by = c(wool, tension),
+          letters = TRUE,
+          p_adjust = "tukey") |>
+  apa_flextable(note = TRUE)
+```
+
+With wool A, yarn breaks more often at low tension than at medium or high tension. With wool B, no differences are significant.
+
+The tests are the ones that `apa_contrasts` shows (see [Contrasts](#contrasts)). Each mean is compared only with the others under the same heading. The tests are not adjusted for multiple comparisons unless you set `p_adjust`. Sharing a letter does not show that two means are equal, only that the test did not find a difference.
+
 # Contrasts
 
 Pairwise comparisons of the levels of authoritarianism, with *p*-values adjusted by Holm's method:

@@ -68,7 +68,7 @@ order](#load-order)). This table is by role.
 | Output and layout | `flextable.R` (`apa_flextable()`, `apa_style()`), `add_columns.R` (break, list, and star columns), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
 | Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `parameters_sequences.R`, `nesting.R`, `model_kinds.R`, `predictor_headings.R`, `comparison_tables.R`, `comparison_sequences.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
 | Model tables (per class) | `bayesian.R`, `betareg.R`, `clmm.R`, `coxme.R`, `estimatr.R`, `fixest.R`, `gam.R`, `gee.R`, `gls.R`, `ivreg.R`, `lavaan.R`, `logistf.R`, `mediation.R`, `meta.R`, `mice.R`, `mice_mixed.R`, `mlm.R`, `multinom.R`, `plm.R`, `pscl.R`, `quantreg.R`, `rlmer.R`, `rms.R`, `robust.R`, `survey.R`, `survival.R`, `tobit.R`, `weightit.R` | `apa_parameters()`/`apa_performance()` methods for one package's models, with their note sentences and test helpers |
-| ANOVA and estimated effects | `anova.R`, `manova.R`, `modelbased.R`, `emmeans.R`, `marginaleffects.R`, `johnson_neyman.R` | `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()` |
+| ANOVA and estimated effects | `anova.R`, `manova.R`, `modelbased.R`, `mean_letters.R`, `emmeans.R`, `marginaleffects.R`, `johnson_neyman.R` | `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()` |
 | Tests of data | `htest.R`, `htest_object.R`, `htest_stack.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
 | Other tables | `descriptives.R`, `cor.R` (`apa_cor()`), `cor_table.R` (the steps that the three kinds of `apa_cor()` table share: `correlation_source()` reads the correlations of a sample, and `correlation_table()` lays out a matrix of them, stars, and the note), `cor_samples.R` (two samples, one in each triangle), `cor_levels.R` (within and between groups), `cor_sets.R` (two sets of variables, one in rows and one in columns), `summary_columns.R` (statistics in columns, for both), `cor_correlation.R` (output of the correlation package), `loadings.R`, `n_factors.R`, `reliability.R`, `clusters.R`, `meta_subgroups.R`, `publication_bias.R`, `collinearity.R`, `balance.R`, `agreement.R` | One table function each (see [Other table functions](#other-table-functions)) |
 
@@ -292,7 +292,9 @@ methods), and `test-unsupported.R` tests it with a mocked entry.
   `marginaleffects_estimates()`, a modelbased data frame to
   `modelbased_estimates()`, and a model to modelbased itself, then
   `modelbased_table(kind = ...)` builds the table. Johnson–Neyman intervals
-  (`johnson_neyman.R`) and equivalence tests branch off here.
+  (`johnson_neyman.R`) and equivalence tests branch off here. Letters
+  (`apa_means(letters = TRUE)`, `mean_letters.R`) come from a second call to
+  `modelbased_call()`, for the contrasts of the last variable in `by`.
 
 ## Other table functions
 

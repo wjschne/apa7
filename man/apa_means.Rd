@@ -10,6 +10,8 @@ apa_means(
   fit,
   by = NULL,
   ...,
+  letters = FALSE,
+  p_adjust = "none",
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -65,6 +67,15 @@ them get heading rows. Passed to the modelbased function.}
 \item{...}{other arguments passed to the modelbased function when \code{fit} is a
 model (e.g., \code{p_adjust = "holm"}, \code{predict = "link"}, or
 \code{estimate = "average"})}
+
+\item{letters}{in \code{apa_means()}, whether to mark which means differ with
+superscript letters (see \strong{Letters}). The default is \code{FALSE}. Needs a
+model.}
+
+\item{p_adjust}{in \code{apa_means()}, how the \emph{p}-values of the tests that
+\code{letters} shows are adjusted for multiple comparisons (e.g., \code{"tukey"} or
+\code{"holm"}), as in \code{\link[modelbased:estimate_contrasts]{modelbased::estimate_contrasts()}}. The default is
+\code{"none"}. In \code{apa_contrasts()}, \code{p_adjust} is given in \code{...}.}
 
 \item{starred}{columns to which significance stars are added (e.g., \code{"p"}
 or \code{"Estimate"})}
@@ -250,6 +261,25 @@ other variables (e.g., a three-way interaction).
 
 Bayesian models are not yet supported.
 }
+\section{Letters}{
+
+With \code{letters = TRUE}, \code{apa_means()} puts superscript letters after the
+means. Two means that share a letter do not differ significantly
+(\emph{p} > .05), and two means that do not share a letter do. The tests are
+those of \code{apa_contrasts()} with the same arguments, where the last
+variable in \code{by} is the \code{contrast}. Means are compared only with the others
+under the same heading, and the letters start again at a under each
+heading. The tests are not adjusted for multiple comparisons unless
+\code{p_adjust} is given. With headings, \code{p_adjust = "tukey"} adjusts for the
+comparisons under each heading, and most other methods (e.g., \code{"holm"})
+adjust for all of the comparisons in the table.
+
+Sharing a letter does not show that two means are equal. To show that a
+difference is too small to matter, use an equivalence test. Letters are
+not available for continuous variables or for models with outcome
+categories (e.g., ordinal and multinomial models).
+}
+
 \section{Equivalence tests}{
 
 With \code{equivalence}, \code{apa_contrasts()} adds a test of whether each difference
@@ -284,6 +314,9 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
 
   # Means of each species, with sepal length held at its mean
   apa_means(fit, by = "Species")
+
+  # Letters show which species differ
+  apa_means(fit, by = "Species", letters = TRUE, p_adjust = "tukey")
 
   # Pairwise comparisons, with Holm-adjusted p-values
   apa_contrasts(fit, contrast = "Species", p_adjust = "holm")

@@ -130,6 +130,23 @@
 #'
 #' Bayesian models are not yet supported.
 #'
+#' @section Letters:
+#' With `letters = TRUE`, `apa_means()` puts superscript letters after the
+#' means. Two means that share a letter do not differ significantly
+#' (*p* > .05), and two means that do not share a letter do. The tests are
+#' those of `apa_contrasts()` with the same arguments, where the last
+#' variable in `by` is the `contrast`. Means are compared only with the others
+#' under the same heading, and the letters start again at a under each
+#' heading. The tests are not adjusted for multiple comparisons unless
+#' `p_adjust` is given. With headings, `p_adjust = "tukey"` adjusts for the
+#' comparisons under each heading, and most other methods (e.g., `"holm"`)
+#' adjust for all of the comparisons in the table.
+#'
+#' Sharing a letter does not show that two means are equal. To show that a
+#' difference is too small to matter, use an equivalence test. Letters are
+#' not available for continuous variables or for models with outcome
+#' categories (e.g., ordinal and multinomial models).
+#'
 #' @section Equivalence tests:
 #' With `equivalence`, `apa_contrasts()` adds a test of whether each difference
 #' is too small to matter: two one-sided tests (Schuirmann, 1987; Lakens,
@@ -176,6 +193,13 @@
 #' @param ... other arguments passed to the modelbased function when `fit` is a
 #'   model (e.g., `p_adjust = "holm"`, `predict = "link"`, or
 #'   `estimate = "average"`)
+#' @param letters in `apa_means()`, whether to mark which means differ with
+#'   superscript letters (see **Letters**). The default is `FALSE`. Needs a
+#'   model.
+#' @param p_adjust in `apa_means()`, how the *p*-values of the tests that
+#'   `letters` shows are adjusted for multiple comparisons (e.g., `"tukey"` or
+#'   `"holm"`), as in [modelbased::estimate_contrasts()]. The default is
+#'   `"none"`. In `apa_contrasts()`, `p_adjust` is given in `...`.
 #' @param starred columns to which significance stars are added (e.g., `"p"`
 #'   or `"Estimate"`)
 #' @param bolded columns that are bolded when *p* \eqn{\le}{<=} .05
@@ -250,6 +274,9 @@
 #'   # Means of each species, with sepal length held at its mean
 #'   apa_means(fit, by = "Species")
 #'
+#'   # Letters show which species differ
+#'   apa_means(fit, by = "Species", letters = TRUE, p_adjust = "tukey")
+#'
 #'   # Pairwise comparisons, with Holm-adjusted p-values
 #'   apa_contrasts(fit, contrast = "Species", p_adjust = "holm")
 #'
@@ -296,6 +323,8 @@ apa_means <- function(
   fit,
   by = NULL,
   ...,
+  letters = FALSE,
+  p_adjust = "none",
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -303,10 +332,29 @@ apa_means <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  if (!isTRUE(letters) && !isFALSE(letters)) {
+    cli::cli_abort("{.arg letters} must be {.code TRUE} or {.code FALSE}.")
+  }
+  if (letters && (inherits(fit, "data.frame") || is_emmeans_output(fit) || is_marginaleffects_output(fit))) {
+    cli::cli_abort(c(
+      "{.code letters = TRUE} needs the model, because the output of other packages does not have the tests.",
+      i = "Give the model instead (e.g., {.code apa_means(fit, by = \"condition\", letters = TRUE)})."
+    ))
+  }
+  if (!letters && !missing(p_adjust)) {
+    cli::cli_abort(c(
+      "{.arg p_adjust} adjusts the tests that {.arg letters} shows, so it needs {.code letters = TRUE}.",
+      i = "{.fn apa_contrasts} shows the tests themselves."
+    ))
+  }
   x <- modelbased_call(fit, "estimate_means", list(by = rlang::enquo(by)), ...)
+  contrasts <- if (letters) {
+    mean_letter_contrasts(x, fit, args = rlang::enquos(..., p_adjust = p_adjust))
+  }
   modelbased_table(
     x,
     kind = "means",
+    letter_contrasts = contrasts,
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
@@ -902,6 +950,7 @@ modelbased_table <- function(
   equivalence = NULL,
   equivalence_units = "raw",
   equivalence_level = NULL,
+  letter_contrasts = NULL,
   call = rlang::caller_env()
 ) {
   d <- as.data.frame(x)
@@ -1159,6 +1208,13 @@ modelbased_table <- function(
   record <- attr(tbl, "apa_note", exact = TRUE)
   text <- attr(tbl, "apa7_text", exact = TRUE)
 
+  # Letters that mark which means differ. The values for apa_text() do not
+  # have them.
+  if (!is.null(letter_contrasts)) {
+    marks <- mean_letters(d, estimates, letter_contrasts, row_var, heading_vars, call = call)
+    tbl[[cf$Estimate@header]] <- add_mean_letters(tbl[[cf$Estimate@header]], marks)
+  }
+
   # Standardized differences (Cohen's d)
   if (is.null(es) && kind == "contrasts" && !isFALSE(effect_size)) {
     es <- contrast_effect_sizes(
@@ -1306,7 +1362,10 @@ modelbased_table <- function(
   record$averaged <- averaged
   record$link <- if (is.null(info$link_function)) "identity" else info$link_function
   record$predict <- a$predict
-  record$p_adjust <- if ("p" %in% colnames(d)) a$p_adjust else NULL
+  record$p_adjust <- if ("p" %in% colnames(d)) a$p_adjust else attr(letter_contrasts, "p_adjust")
+  record$letters <- if (!is.null(letter_contrasts)) {
+    list(within = if (length(heading_vars) > 0) label(heading_vars))
+  }
   if (kind == "contrasts" && !own_estimate && !is.null(record$p_adjust) && !identical(record$p_adjust, "none")) {
     record$ci_adjust <- if (is.null(equivalence)) contrast_ci_adjustment(d, coef_col, ci, record$p_adjust) else "none"
   }
@@ -1551,13 +1610,16 @@ modelbased_note_sentences <- function(record) {
   es <- record$effect_size
   sentences <- c(sentences, effect_size_sentence(es))
 
+  # Letters that mark which means differ
+  sentences <- c(sentences, mean_letters_sentence(record))
+
   # p-value adjustment
   if (!is.null(record$emmeans)) {
     sentences <- c(sentences, emmeans_adjustment_sentence(record))
   } else if (!is.null(record$p_adjust)) {
     adj <- record$p_adjust
     if (identical(adj, "none")) {
-      if (record$kind == "contrasts") {
+      if (record$kind == "contrasts" || !is.null(record$letters)) {
         sentences <- c(sentences, "*p*-values are not adjusted for multiple comparisons.")
       }
     } else {

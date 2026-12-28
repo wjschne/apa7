@@ -141,6 +141,8 @@ What is new:
 
 ## New options for tables
 
+* `apa_means(letters = TRUE)` marks which means differ with superscript letters: means that do not share a letter differ at *p* &le; .05. The tests are those of `apa_contrasts()`, adjusted for multiple comparisons with `p_adjust` (e.g., `"tukey"`). With several variables in `by`, means are compared with the others under the same heading.
+
 * Lists of models can go side by side in `apa_parameters()`, with `models = "columns"`: each model under a column spanner with its name, one row for each parameter, and the fit statistics and tests of change in rows below. It suits the same predictors of several outcomes and hierarchical regressions alike. To leave room, standardized coefficients and *t* or *z* are left out unless `predictor_parameters` includes them. Models stay in rows by default.
 
 * `apa_parameters()` takes a list of lists of models, such as `list(Reading = list(r1, r2), Math = list(m1, m2))`, for several models of each outcome. The models are side by side under a spanner for each outcome (`models = "columns"`) or in rows under a heading for each. Each model is compared only with the models of the same outcome.

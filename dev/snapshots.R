@@ -374,6 +374,9 @@ other_cases <- list(
   `htest-t` = list(character(0), \() apa_htest(mtcars, mpg ~ am)),
   chisq = list(character(0), \() apa_chisq(mtcars, am, vs)),
   means = list("modelbased", \() apa_means(lm(breaks ~ tension, warpbreaks), by = "tension")),
+  `means-letters` = list("modelbased", \() apa_means(
+    lm(breaks ~ wool * tension, warpbreaks), by = c("wool", "tension"), letters = TRUE, p_adjust = "tukey"
+  )),
   contrasts = list("modelbased", \() apa_contrasts(lm(breaks ~ tension, warpbreaks), contrast = "tension")),
   loadings = list("psych", \() apa_loadings(psych::fa(psych::bfi[, 1:10], nfactors = 2))),
   lavaan = list("lavaan", \() apa_parameters(lavaan::cfa(

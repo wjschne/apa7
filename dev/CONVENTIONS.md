@@ -82,12 +82,14 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | The model that each is compared with (`"previous"`, `"first"`, or names of models, named by the models to compare with them) | `compare_with` | `"previous"` |
 | Kind of intraclass correlation, and whether it is of one rater or the mean | `icc`, `unit` | `"agreement"`, `"single"` |
 | Coefficients of covariates, in models of a treatment's effect | `covariates` | `TRUE` |
+| Superscript letters for means that differ (*p* ≤ .05, as for `bolded`) | `letters` | `FALSE` |
 | Adjustment of *p*-values for multiple comparisons | `p_adjust` | `"none"`, except `"hochberg"` in `apa_pairwise()` (see below) |
 
 *Why:* 0.3.0 renamed `p_value`, `x`, `d`, and `variable_labels` because the
 same idea had different names. *Checked* (banned names).
 
-`p_adjust` defaults to `"none"` in `apa_cor()` and `apa_contrasts()`, where
+`p_adjust` defaults to `"none"` in `apa_cor()`, `apa_contrasts()`, and
+`apa_means()` (whose letters show the tests of `apa_contrasts()`), where
 the tests are not necessarily a family, but to `"hochberg"` in
 `apa_pairwise()`, whose post hoc comparisons are a family by design, and
 where Hochberg's method is WRS2's default for its robust comparisons
