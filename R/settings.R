@@ -380,6 +380,8 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #'   argument of [apa_note()].
 #' @param reset if `TRUE`, reset all defaults (except as specified)
 #'
+#' @seealso [choose_options()] to be asked about the main settings one at a
+#'   time, and [apa7_settings()] to list the values of all of them
 #' @return the previous values of the settings that were changed (all of
 #'   them with `reset = TRUE`), invisibly, as a list that restores them when
 #'   passed back to `apa7_defaults()` (e.g., with [do.call()])

@@ -17,6 +17,7 @@ reported tables with any of the following, make them again and compare:**
 What is new:
 
 * `apa_text()` writes a result of a table in a sentence.
+* `choose_options()` asks about apa7's settings one at a time, and gives the code that sets them.
 * `apa_pairwise()` makes post hoc tables, `apa_agreement()` tables of agreement between raters, and `apa_balance()` tables of covariate balance.
 * Models can go side by side, for one outcome or several, and predictors can go under headings.
 * `apa_cor()` can compare two samples, show correlations within and between groups, or relate two sets of variables, and can show reliabilities.
@@ -220,6 +221,12 @@ What is new:
 * `apa_note()` works with `apa_performance_comparison()` tables of every kind of model, not only `lavaan` models. The note gives the sample size (one sentence that names each model's *N* when they differ, with the events of survival models), defines the abbreviated headers and the test of the change in fit (e.g., "*F* = Wald test of the change in fit from the previous model"), and explains the stars when `starred` is used. Before, it gave an error.
 
 * `apa_performance_comparison()` has a new argument, `labels`, for the variables that its note names, such as the clusters of mixed models. The note also uses the variables' own `"label"` attributes.
+
+## Settings
+
+* The new function `choose_options()` asks about the main settings of `apa7_defaults()` in the console: the font, font size, line spacing, decimals, name of the intercept, page and table widths, citations, and what notes leave out. A sample table shows the effect of each change. At the end, it gives the code that sets what you chose. It changes no files, and changes the session only if you say so.
+
+* The new function `apa7_settings()` lists every setting, its value, its default, and whether it is changed.
 
 ## Other improvements and bug fixes
 

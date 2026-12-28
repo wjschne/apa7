@@ -63,7 +63,7 @@ order](#load-order)). This table is by role.
 
 | Layer | Files | What it is |
 |---|---|---|
-| Foundations | `settings.R`, `format_columns.R`, `align.R`, `p_values.R`, `markdown.R`, `labels.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers |
+| Foundations | `settings.R`, `choose_options.R`, `format_columns.R`, `align.R`, `p_values.R`, `markdown.R`, `labels.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers |
 | Notes and text | `notes.R`, `note_records.R`, `citations.R`, `text.R` | `apa_note()` and the `*_note_sentences()` writers, `cite()` and citation resolution, `apa_text()` |
 | Output and layout | `flextable.R` (`apa_flextable()`, `apa_style()`), `add_columns.R` (break, list, and star columns), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
 | Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `parameters_sequences.R`, `nesting.R`, `model_kinds.R`, `predictor_headings.R`, `comparison_tables.R`, `comparison_sequences.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
@@ -416,7 +416,11 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   thing. Changing accuracy updates `the$column_formats@accuracy`, whose
   setter rewrites the `accuracy` default in each formatter's formals.
   `apa7_defaults()` returns the old values for restoring, and `reset = TRUE`
-  clears the options.
+  clears the options. `apa7_settings()` lists the settings, and
+  `choose_options()` asks about those in `guided_settings`
+  (`choose_options.R`), sets each with `apa7_defaults()`, which checks it, and
+  restores the options at the end unless the user keeps them. A new setting
+  that users choose among goes in both lists.
 - **`apa_format_columns()`** (`format_columns()`) matches columns to formats
   by name (with `format_separated_headers`, by the part after the last
   `_`), merges intervals, writes `*t*(df)` headers, applies formatters, and

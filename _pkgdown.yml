@@ -99,6 +99,8 @@ reference:
     desc: Customize how column_headers and data are formatted by apa_style` and `apa_flextable`
     contents:
       - apa7_defaults
+      - apa7_settings
+      - choose_options
       - column_format
       - column_formats
   - title: Alter data.frame

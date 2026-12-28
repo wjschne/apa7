@@ -186,3 +186,7 @@ apa7_defaults(labels = c(ses = "Socioeconomic status"))
 # Reset to package defaults
 apa7_defaults(reset = TRUE)
 }
+\seealso{
+\code{\link[=choose_options]{choose_options()}} to be asked about the main settings one at a
+time, and \code{\link[=apa7_settings]{apa7_settings()}} to list the values of all of them
+}
