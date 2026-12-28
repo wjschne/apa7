@@ -12,7 +12,8 @@ apa_performance_comparison(
   vcov = NULL,
   vcov_args = NULL,
   se = NULL,
-  compare_with = "previous"
+  compare_with = "previous",
+  labels = NULL
 )
 }
 \arguments{
@@ -39,6 +40,12 @@ models, the kind of standard errors of the tests, as in
 named by the models to compare with them (e.g., \code{c(Strict = "Metric")}).
 Models that are not named are compared with the previous one. A model can
 only be compared with one that is listed before it.}
+
+\item{labels}{named character vector of variable labels, named by the
+variables, for the variables that the note names, such as the clusters of
+mixed models (e.g., \code{c(school_id = "School")}). They are added to the
+default labels set with \code{\link[=apa7_defaults]{apa7_defaults()}}, and replace them for the
+variables they name.}
 }
 \value{
 \code{apa7_tbl} (tibble)

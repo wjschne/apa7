@@ -58,7 +58,8 @@ gives "Group A")}
 \item{row_title_sep}{text between \code{row_title_prefix} and the heading
 (default: a space)}
 
-\item{row_title_border}{border drawn around each group of rows: a list of
+\item{row_title_border}{border drawn above each row title except the first,
+which is below the rule under the headers: a list of
 \code{color}, \code{style}, and \code{width} (in points), as in \code{\link[officer:fp_border]{officer::fp_border()}}}
 
 \item{left_column_padding}{left padding of the first column's body rows, in points, which indents them under left-aligned heading rows (only used with \code{row_title_column} and \code{row_title_align = "left"})}

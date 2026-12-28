@@ -47,7 +47,8 @@
 #'   gives "Group A")
 #' @param row_title_sep text between `row_title_prefix` and the heading
 #'   (default: a space)
-#' @param row_title_border border drawn around each group of rows: a list of
+#' @param row_title_border border drawn above each row title except the first,
+#'   which is below the rule under the headers: a list of
 #'   `color`, `style`, and `width` (in points), as in [officer::fp_border()]
 #' @param left_column_padding left padding of the first column's body rows, in points, which indents them under left-aligned heading rows (only used with `row_title_column` and `row_title_align = "left"`)
 #' @param col_keys columns to display, in order (default: all columns of

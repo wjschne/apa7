@@ -47,7 +47,7 @@
 #'   not labeled. They are added to the default labels set with
 #'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
 #'   replace them for the variables they name.
-#' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns.
+#' @param t_with_df if `TRUE` (default), the *t* column header includes the degrees of freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows have the same *df*. If `FALSE`, *t* and *df* are separate columns, as they always are for lists of models.
 #' @param equivalence equivalence bounds of coefficients, named by the
 #'   predictors: a single number *x* for \eqn{-x} and \eqn{x}, or two numbers
 #'   for the lower and upper bounds (e.g.,

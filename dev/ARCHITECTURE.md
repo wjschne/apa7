@@ -2,13 +2,13 @@
 
 How apa7 turns `lm(...) |> apa_parameters()` into an APA table, written so
 that a maintainer or an AI assistant can find the right file without reading
-all 70 of them. `dev/CONVENTIONS.md` says what to do; this file says how the
+all 95 of them. `dev/CONVENTIONS.md` says what to do; this file says how the
 package works. A rule there that depends on a fact here links to it, and this
 file links to rules by ID (e.g., TAB-7) rather than repeating them. When this
 file and the code disagree, the code is right and this file is stale.
 
 Written 2026-12-24 from the code after the 0.4.0 release (on CRAN
-2026-12-21). Sections marked *(skimmed)* describe files read for structure
+2026-12-21), and reviewed against it 2026-12-28. Sections marked *(skimmed)* describe files read for structure
 only, not line by line.
 
 ## The shape of it
@@ -72,9 +72,9 @@ order](#load-order)). This table is by role.
 | Tests of data | `htest.R`, `htest_object.R`, `htest_stack.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
 | Other tables | `descriptives.R`, `cor.R` (`apa_cor()`), `cor_table.R` (the steps that the three kinds of `apa_cor()` table share: `correlation_source()` reads the correlations of a sample, and `correlation_table()` lays out a matrix of them, stars, and the note), `cor_samples.R` (two samples, one in each triangle), `cor_levels.R` (within and between groups), `cor_sets.R` (two sets of variables, one in rows and one in columns), `summary_columns.R` (statistics in columns, for both), `cor_correlation.R` (output of the correlation package), `loadings.R`, `n_factors.R`, `reliability.R`, `clusters.R`, `meta_subgroups.R`, `publication_bias.R`, `collinearity.R`, `balance.R`, `agreement.R` | One table function each (see [Other table functions](#other-table-functions)) |
 
-The largest files are `htest.R`, `modelbased.R`, `list_rows.R`,
-`settings.R` (more than half of it the list of column formats), `anova.R`,
-and `notes.R`, each with 1,400–2,100 lines. See [Structural debt](#structural-debt).
+The largest files are `htest.R`, `list_rows.R`, `settings.R` (more than half
+of it the list of column formats), `modelbased.R`, `anova.R`, `text.R`,
+`notes.R`, and `marginaleffects.R`, each with 1,400–2,100 lines. See [Structural debt](#structural-debt).
 
 ## Two class systems
 
@@ -96,11 +96,12 @@ and `notes.R`, each with 1,400–2,100 lines. See [Structural debt](#structural-
 
 ### `apa_parameters()`
 
-The generic (`parameters.R`) does two things before `UseMethod()`: it turns a
+The generic (`parameters.R`) does three things before `UseMethod()`: it turns a
 clustered `vcov` formula into a matrix with `cluster_vcov()` (`vcov.R`;
 parameters ignores the formula, see [Dependencies](#dependencies-on-other-packages)),
-and it checks `equivalence` bounds against the model
-(`check_equivalence_model()`, `equivalence.R`).
+it checks `equivalence` bounds against the model
+(`check_equivalence_model()`, `equivalence.R`), and it takes out
+`predictor_headings` (below).
 
 A method then follows the same steps; `apa_parameters.svyglm()`
 (`survey.R`) is a short, typical one:
@@ -476,6 +477,7 @@ Everything mutable lives in `the`:
 | `column_formats`, `columns` | Build time; `apa7_defaults(column_formats =)` | Session |
 | `call_labels` | `local_call_labels()` | One call (restored on exit) |
 | `in_model_list` | `apa_parameters.list()` | One call; read by `meta.R` |
+| `in_model_sequences` | `parameters_sequences()` | One call; read by `parameters_list.R` and `predictor_headings.R` |
 | `htest_keep_raw` | `htest_stack.R` | One call |
 | `font_available`, `document_metadata`, `bib_entries` | Their readers | Caches |
 | `note_citations` | `add_note_citations()` | One document |
@@ -537,7 +539,8 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    classes. (`test_family()` holds the groups of models that can be
    compared with each other.)
 2. **Global state for labels and list membership** (`the$call_labels`,
-   `the$in_model_list`), set and restored with `on.exit()`.
+   `the$in_model_list`, `the$in_model_sequences`), set and restored with
+   `on.exit()`.
 3. **Accuracy is pushed into formatters by rewriting their formals**
    (`column_formats@accuracy`'s setter).
 4. **Kinds of mixed models.** `list_rows.R` ("Kinds of mixed models")
@@ -554,7 +557,7 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 
 ## Testing
 
-`tests/testthat/` has about 80 `test-*.R` files, one or more per table
+`tests/testthat/` has about 95 `test-*.R` files, one or more per table
 function or model family (TEST-1), plus `tests.R`, an older file of
 formatting tests that testthat also runs. `test-conventions.R` checks the
 rules marked *Checked* in CONVENTIONS by introspecting the namespace and
@@ -570,7 +573,7 @@ There are no snapshot tests in the suite: values and note phrases are
 compared directly, so a refactor can change a header, a column order, or a
 sentence without failing a test. For that, `dev/snapshots.R` (outside the
 suite, because it needs many model packages) records the cells, note, and
-attribute names, and the values that `apa_text()` reads, of about 450 tables to `dev/snapshots/<label>/` (gitignored),
+attribute names, and the values that `apa_text()` reads, of about 510 tables to `dev/snapshots/<label>/` (gitignored),
 and compares two runs with `git diff --no-index`. The tables are of each
 model class alone, in lists in rows and columns, and in
 `apa_performance_comparison()` (also with `metrics = "all"`, `vcov`, and

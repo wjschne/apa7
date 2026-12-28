@@ -143,7 +143,7 @@ multiple comparisons, and the note says so when the other *p*-values are.
 `effect_size` values in `apa_htest()` are the names of the effectsize
 functions that compute them (`"cohens_d"`, `"cramers_v"`,
 `"eta_squared"`), because most of its effect sizes have no shorter name in
-apa7. `apa_anova()` and `apa_manova()` use `"eta"`, `"omega"`, and
+apa7. `apa_anova()` uses `"eta"`, `"omega"`, and
 `"epsilon"`, and `apa_htest()` accepts these short names for one-way
 analyses of variance too.
 
@@ -170,7 +170,8 @@ the link function of its analyses (with `mira` objects, `NULL` works as
 elsewhere). `apa_anova()` of survey-weighted models has
 `effect_size = NULL` and its own `anova_parameters`, because sums of squares
 and effect sizes are not defined for design-based Wald tests, and
-`type = NULL` means Type II. `apa_anova()` of `afex::mixed()` models has its own
+`type = NULL` means Type II. `apa_anova()` of mixed models also has
+`effect_size = NULL`. `apa_anova()` of `afex::mixed()` models has its own
 `anova_parameters`, which include both `"F"` and `"Chi2"`, because the
 method set when fitting decides whether the tests are *F* or likelihood
 ratio tests (in likelihood ratio tables, `"F"` stands for `"Chi2"`).
@@ -201,7 +202,7 @@ accepting `TRUE` and `FALSE` as shorthand for two of its values.
 Arguments come after `...` only when `...` holds a tidyselect selection
 (e.g., `add_star_column()`), a set of models (`apa_performance_comparison()`),
 or arguments passed to another package (e.g., `apa_means()`), or when the
-argument is deprecated (ARG-7).
+argument is deprecated (ARG-7). `labels` follows `...` in generics (ARG-2).
 
 **ARG-7: Renaming an argument.**
 The old name moves after `...` (or to the end, if the function has no
@@ -779,9 +780,13 @@ they call.
 ## NEWS and versions
 
 **NEWS-1:** Entries go under these headings, in this order: "Changes that
-can affect existing tables", "New table functions", "Statistics in running
-text", "New models", "Table
-notes and citations", "Settings", "Other improvements and bug fixes".
+can affect existing tables", "New table functions", "New options for tables"
+(new arguments, layouts, and tests of existing functions), "Statistics in
+running text", "New models", "Table notes and citations", "Settings", "Other
+improvements and bug fixes". Before a release with many entries, a
+"Highlights" section goes first, which starts with the results that users
+should check. Changes to results that may have been reported come first under
+"Changes that can affect existing tables".
 
 **NEWS-2:** An entry says what changed, what happened before, and how to
 get the old behavior if it changed.
@@ -927,3 +932,14 @@ zero, FMT-3), 47 (notes define only what lists show, and name the null model
 of models without a constant, TAB-7), and 48 (references added to the help of
 `apa_balance()`, `apa_parameters()`, and `apa_performance_comparison()`,
 DOC-5).
+
+Found in the release review of 2026-12-28 (the work since the review of
+2026-12-23: equivalence tests, robust mixed models, `model_kinds`, nesting,
+models side by side and by outcome, predictor headings, and the new kinds of
+`apa_cor()` table), and resolved the same day: 49
+(`apa_performance_comparison()` takes `labels`, for the clusters that its note
+names, FMT-9), 50 (arguments of `apa_flextable()`, `apa_style()`,
+`apa_anova()`, and others that no test covered are tested in
+`test-table-options.R`, TEST-1), 51 (NEWS.md had a heading that NEWS-1
+does not list), and 52 (123 more tests skipped on CRAN, TEST-6: the tests that
+run there take 227 s of processor time instead of 494).

@@ -52,6 +52,11 @@
 #'   named by the models to compare with them (e.g., `c(Strict = "Metric")`).
 #'   Models that are not named are compared with the previous one. A model can
 #'   only be compared with one that is listed before it.
+#' @param labels named character vector of variable labels, named by the
+#'   variables, for the variables that the note names, such as the clusters of
+#'   mixed models (e.g., `c(school_id = "School")`). They are added to the
+#'   default labels set with [apa7_defaults()], and replace them for the
+#'   variables they name.
 #'
 #' @references
 #' Harel, O. (2009). The estimation of *R*^2^ and adjusted *R*^2^ in
@@ -128,13 +133,10 @@ apa_performance_comparison <- function(
   vcov = NULL,
   vcov_args = NULL,
   se = NULL,
-  compare_with = "previous"
+  compare_with = "previous",
+  labels = NULL
 ) {
   R2 <- Model <- pstar <- df <- df_diff <- Name <- NULL
-
-  if (is.null(column_formats)) {
-    column_formats <- the$column_formats
-  }
 
   .dots <- rlang::list2(...)
 
@@ -142,6 +144,11 @@ apa_performance_comparison <- function(
   models <- .dots
   if (length(.dots) == 1 && is.list(.dots[[1]]) && !is.object(.dots[[1]])) {
     models <- .dots[[1]]
+  }
+  # The note names variables, such as the clusters of mixed models (FMT-9)
+  local_call_labels(labels, column_formats, if (length(models) > 0) models[[1]])
+  if (is.null(column_formats)) {
+    column_formats <- the$column_formats
   }
   # Several sequences of models, each under a heading
   if (are_sequences(models)) {
@@ -153,7 +160,8 @@ apa_performance_comparison <- function(
       vcov = vcov,
       vcov_args = vcov_args,
       se = se,
-      compare_with = compare_with
+      compare_with = compare_with,
+      labels = labels
     ))
   }
   # Several fixest estimations at once: their models, named
@@ -170,7 +178,8 @@ apa_performance_comparison <- function(
       vcov = vcov,
       vcov_args = vcov_args,
       se = se,
-      compare_with = compare_with
+      compare_with = compare_with,
+      labels = labels
     ))
   }
   references <- resolve_compare_with(compare_with, models)

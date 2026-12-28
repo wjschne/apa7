@@ -214,7 +214,8 @@ apa_parameters.list <- function(
       starred = starred,
       vcov = if (use_vcov) dots[["vcov"]],
       vcov_args = dots[["vcov_args"]],
-      se = if (tests_have_se(fit)) dots[["se"]]
+      se = if (tests_have_se(fit)) dots[["se"]],
+      labels = labels
     )
     note_formats <- attr(comparison, "column_formats", exact = TRUE) %||% column_formats
     # The first model has no change to report (apa_performance_comparison()

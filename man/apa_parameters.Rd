@@ -915,7 +915,7 @@ models of each outcome})}
 
 \item{column_formats}{\code{\link[=column_formats]{column_formats()}} object to format columns. If \code{NULL} (default), the column formats set with \code{\link[=apa7_defaults]{apa7_defaults()}}.}
 
-\item{t_with_df}{if \code{TRUE} (default), the \emph{t} column header includes the degrees of freedom (e.g., \emph{t}(29)), and the \emph{df} column is dropped, when all rows have the same \emph{df}. If \code{FALSE}, \emph{t} and \emph{df} are separate columns.}
+\item{t_with_df}{if \code{TRUE} (default), the \emph{t} column header includes the degrees of freedom (e.g., \emph{t}(29)), and the \emph{df} column is dropped, when all rows have the same \emph{df}. If \code{FALSE}, \emph{t} and \emph{df} are separate columns, as they always are for lists of models.}
 
 \item{...}{arguments passed to methods. For \code{lm}, \code{glm}, \code{polr}, \code{clm}, \code{stanreg}, and \code{brmsfit} models, further arguments are passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. For example, \code{vcov = "HC3"} gives heteroskedasticity-consistent (robust) standard errors, and the test statistics, \emph{p}-values, and confidence intervals are based on them. In lists of most models, so are the tests of the change in fit (see Details). \code{vcov = ~school} gives standard errors clustered by school (see Details). \code{ci = .90} sets the confidence level.}
 
