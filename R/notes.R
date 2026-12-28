@@ -678,10 +678,25 @@ loadings_note_sentences <- function(record) {
   if (is_cfa) {
     sentences <- c(
       cfa_intro_sentences(record),
-      "Loadings are fully standardized estimates from a confirmatory factor analysis."
+      paste0(
+        "Loadings are fully standardized estimates from a ",
+        if (length(record$group_n) > 1) "multiple-group ",
+        "confirmatory factor analysis",
+        if (length(record$se) > 0) ", and their standard errors are for the standardized estimates",
+        "."
+      ),
+      group_equal_sentences(record),
+      lavaan_se_sentence(record)
     )
     if (isTRUE(record$fixed_zero)) {
-      sentences <- c(sentences, "Blank cells are loadings fixed at 0.")
+      sentences <- c(
+        sentences,
+        if (length(record$group_n) > 1) {
+          "Blank cells are loadings that are not in the group's model."
+        } else {
+          "Blank cells are loadings fixed at 0."
+        }
+      )
     }
   } else {
     sentences <- fa_method_sentence(record)
@@ -702,7 +717,11 @@ loadings_note_sentences <- function(record) {
   if (isTRUE(record$bold_max)) {
     sentences <- c(
       sentences,
-      "The largest loading for each variable is in bold."
+      if (length(record$group_n) > 1) {
+        "The largest loading for each variable in each group is in bold."
+      } else {
+        "The largest loading for each variable is in bold."
+      }
     )
   }
 
@@ -741,10 +760,7 @@ factor_cor_note_sentences <- function(record) {
 #' @keywords internal
 #' @noRd
 cfa_intro_sentences <- function(record) {
-  sentences <- character(0)
-  if (length(record$n) == 1 && !is.na(record$n)) {
-    sentences <- n_sentence(record$n)
-  }
+  sentences <- lavaan_n_sentence(record)
   if (length(record$estimator) > 0) {
     sentences <- c(sentences, paste0("Estimation used ", record$estimator, "."))
   }

@@ -1452,6 +1452,13 @@ the$columns <- list(
     formatter = trim_leading_zero_setting,
     abbreviation = "communality"
   ),
+  Std_Loading = column_format(
+    name = "Std_Loading",
+    header = "&lambda;",
+    latex = "$\\lambda$",
+    formatter = trim_leading_zero_setting,
+    abbreviation = "standardized factor loading"
+  ),
   u2 = column_format(
     name = "u2",
     header = "*u*^2^",

@@ -45,7 +45,7 @@ note_fields <- list(
   ),
   factor_cor = c(
     "method", "nfactors", "rotation", "n", "estimator", "missing",
-    "structural"
+    "structural", "group_n"
   ),
   fit = c(
     "n", "estimator", "scaled", "robust_indices", "robust_kind", "missing",
@@ -67,7 +67,9 @@ note_fields <- list(
   loadings = c(
     "method", "rotation", "oblique", "nfactors", "min_loading",
     "bold_max", "abbreviations",
-    "variance", "n", "estimator", "missing", "fixed_zero"
+    "variance", "n", "estimator", "missing", "fixed_zero", "group_n",
+    "group_equal", "group_partial", "standardize", "se",
+    "bootstrap"
   ),
   medsens = c(
     "rho_by", "any_missing", "abbreviations"

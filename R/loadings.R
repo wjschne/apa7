@@ -26,8 +26,18 @@
 #' residual variance. Variable and factor names are shown as written in the
 #' model, with the first letter capitalized and underscores replaced by
 #' spaces. Loadings of higher-order factors (regressions among latent
-#' variables) are not part of this table; see [apa_parameters()]. Multiple-group
-#' models are not yet supported.
+#' variables) are not part of this table; see [apa_parameters()].
+#'
+#' For a multiple-group `lavaan` model (e.g., `group = "school"`), the groups
+#' are side by side, each with its standardized loadings (\eqn{\lambda}{lambda}) and their
+#' standard errors under a column spanner. The variables are under a heading
+#' for each factor, so a variable that loads on two factors has a row under
+#' each. They keep the order of the model syntax unless `sort_loading = TRUE`,
+#' which sorts them within each factor by the size of their loadings,
+#' averaged across the groups. [apa_note()] gives the size of each group and
+#' names the kinds of parameters that `group.equal` constrained to be equal.
+#' Equal loadings can differ once they are standardized, because the groups'
+#' variances differ.
 #'
 #' Loadings smaller in absolute value than `min_loading` are left blank. With
 #' `bold_max = TRUE`, the largest displayed loading in each row is bolded.
@@ -47,12 +57,12 @@
 #' table is rendered.
 #'
 #' @param fit a `psych::fa`, `psych::principal`, `parameters::factor_analysis`, `parameters::principal_components`, or `lavaan` object
-#' @param sort_loading sort the rows so that variables are grouped by the factor with their largest loading, and by the size of that loading within each factor (as in [psych::fa.sort()]). If `FALSE`, the rows keep the order of the model (for `lavaan` models, the order of the model syntax).
+#' @param sort_loading sort the rows so that variables are grouped by the factor with their largest loading, and by the size of that loading within each factor (as in [psych::fa.sort()]). If `FALSE`, the rows keep the order of the model (for `lavaan` models, the order of the model syntax). Defaults to `TRUE`, except for multiple-group models.
 #' @param min_loading minimum absolute loading to display. Use `NA` or 0 to show all loadings. Defaults to .2, except for `lavaan` models, whose estimated loadings are all shown.
 #' @param factor_names names for the factors. Either an unnamed character vector in the order the factors appear in the table (psych orders factors by variance explained), or a named vector that maps the original names to new names (e.g., `c(PA1 = "Verbal")`). The unnamed form is safer: after an oblimin rotation, the labels psych assigns (PA1, PA2, ...) can change from one run to the next, but the order of the factors does not.
 #' @param variance if `TRUE`, rows are added for the variance explained by
 #'   each factor (sums of squared loadings, proportion, and cumulative
-#'   proportion). Not to be confused with the `variances` argument of
+#'   proportion). Not available for multiple-group models. Not to be confused with the `variances` argument of
 #'   [apa_parameters()] for `lavaan` models, which adds residual variances.
 #' @param communality add a communality (*h*^2^) column
 #' @param uniqueness add a uniqueness (*u*^2^) column
@@ -95,6 +105,15 @@
 #'   fit_cfa <- lavaan::cfa(hs_model, data = lavaan::HolzingerSwineford1939)
 #'   apa_loadings(fit_cfa, communality = TRUE)
 #'   apa_factor_cor(fit_cfa)
+#'
+#'   # Loadings of several groups, side by side
+#'   lavaan::cfa(
+#'     hs_model,
+#'     data = lavaan::HolzingerSwineford1939,
+#'     group = "school",
+#'     group.equal = "loadings"
+#'   ) |>
+#'     apa_loadings()
 #' }
 apa_loadings <- function(
   fit,
@@ -110,12 +129,31 @@ apa_loadings <- function(
   digits = 2,
   labels = NULL
 ) {
-  parts <- fa_parts(fit)
+  parts <- fa_parts(fit, by_group = TRUE)
   is_cfa <- identical(parts$method, "lavaan")
   labels <- resolve_labels(labels, data = model_data(fit))
   if (is_cfa && missing(min_loading)) {
     # Every loading estimated in a confirmatory model is shown
     min_loading <- NA
+  }
+  if (!is.null(parts$groups)) {
+    if (variance) {
+      cli::cli_abort(c(
+        "{.arg variance} is not available for multiple-group models.",
+        i = "Use {.code communality = TRUE} to show how much of each indicator's variance the factors explain."
+      ))
+    }
+    return(group_loadings(
+      parts,
+      sort_loading = sort_loading && !missing(sort_loading),
+      min_loading = min_loading,
+      factor_names = factor_names,
+      extra = c(h2 = communality, u2 = uniqueness, Complexity = complexity),
+      bold_max = bold_max,
+      format_variable_names = format_variable_names,
+      digits = digits,
+      labels = labels
+    ))
   }
   L <- parts$loadings
   factor_columns <- colnames(L)
@@ -230,6 +268,8 @@ apa_loadings <- function(
 #' For a `lavaan` model, the table shows the correlations among the latent
 #' variables in the fully standardized solution. When latent variables are
 #' linked by regression paths, these correlations are implied by the model.
+#' Multiple-group models are not yet supported: [apa_parameters()] shows the
+#' correlations of each group.
 #'
 #' The factors are numbered in the first column, and the numbers are used as
 #' column headers. Only the lower triangle is shown. The factors are in the
@@ -306,19 +346,151 @@ apa_factor_cor <- function(
   as_apa7_tbl(d)
 }
 
+# Loadings of several groups ----
+
+#' Loadings of each group of a lavaan model, side by side
+#'
+#' The indicators go under a heading for each factor, so an indicator that
+#' loads on two factors has a row under each.
+#' @param parts from `lavaan_group_parts()`
+#' @param extra named logical: the `h2`, `u2`, and `Complexity` columns
+#' @keywords internal
+#' @noRd
+group_loadings <- function(
+  parts,
+  sort_loading,
+  min_loading,
+  factor_names,
+  extra,
+  bold_max,
+  format_variable_names,
+  digits,
+  labels,
+  call = rlang::caller_env()
+) {
+  groups <- parts$groups
+  factors <- colnames(groups[[1]]$loadings)
+  items <- rownames(groups[[1]]$loadings)
+  factor_labels <- fa_factor_names(factors, factor_names, TRUE, labels, call = call)
+  item_labels <- display_names(items, labels, format_variable_names)
+  cutoff <- if (!is.na(min_loading) && min_loading > 0) min_loading else NA
+
+  shown <- purrr::map(groups, \(g) {
+    g$estimated & (is.na(cutoff) | abs(g$loadings) >= cutoff)
+  })
+  in_any_group <- Reduce(`|`, shown)
+  size <- Reduce(`+`, purrr::map(groups, \(g) abs(g$loadings)))
+  # One row for each loading that any group shows, under its factor
+  rows <- purrr::map(seq_along(factors), \(j) {
+    i <- which(in_any_group[, j])
+    i <- i[order(if (sort_loading) -size[i, j] else parts$place[i, j])]
+    cbind(i, rep(j, length(i)))
+  })
+  rows <- rows[purrr::map_int(rows, nrow) > 0]
+  cells <- do.call(rbind, rows)
+  # The place of each cell in the table, after the headings
+  heading_at <- cumsum(c(1, purrr::map_int(rows, nrow) + 1))[seq_along(rows)]
+  n_rows <- nrow(cells) + length(rows)
+  cell_at <- setdiff(seq_len(n_rows), heading_at)
+
+  variable <- character(n_rows)
+  variable[heading_at] <- factor_labels[purrr::map_int(rows, \(r) r[1, 2])]
+  variable[cell_at] <- paste0("\u2003", item_labels[cells[, 1]])
+
+  column <- function(values, keep, trim, bold = FALSE) {
+    out <- character(n_rows)
+    keep <- keep & !is.na(values)
+    # Decimals are kept when every value is whole, as they can be in one group
+    text <- align_chr(
+      values[keep],
+      accuracy = .1^digits,
+      trim_leading_zeros = trim,
+      format_integers = TRUE
+    )
+    bold <- rep_len(bold, length(values))[keep]
+    text[bold] <- bold_padded(text[bold])
+    out[cell_at[keep]] <- text
+    out
+  }
+  cf <- the$column_formats
+  header <- function(name, default) {
+    if (is.null(cf[[name]])) default else cf[[name]]@header
+  }
+  extra <- names(extra)[extra]
+
+  d <- tibble::tibble(Variable = variable)
+  for (k in seq_along(groups)) {
+    g <- groups[[k]]
+    L <- g$loadings
+    show <- shown[[k]][cells]
+    is_max <- abs(L) == apply(abs(L), 1, max)
+    in_group <- rowSums(g$estimated)[cells[, 1]] > 0
+    values <- list()
+    values[[header("Std_Loading", "&lambda;")]] <- column(
+      L[cells], show, TRUE, bold = bold_max & is_max[cells]
+    )
+    if (!is.null(g$se)) {
+      values[[header("SE", "*SE*")]] <- column(g$se[cells], show, FALSE)
+    }
+    for (name in extra) {
+      item_values <- switch(
+        name,
+        h2 = 1 - g$uniqueness,
+        u2 = g$uniqueness,
+        Complexity = rowSums(L^2)^2 / rowSums(L^4)
+      )
+      values[[header(name, name)]] <- column(
+        item_values[cells[, 1]], in_group, name != "Complexity"
+      )
+    }
+    spanner <- gsub("_", " ", names(groups)[k], fixed = TRUE)
+    names(values) <- paste0(spanner, "_", names(values))
+    d <- dplyr::bind_cols(d, tibble::as_tibble(values))
+  }
+
+  attr(d, "no_format_columns") <- "Variable"
+  attr(d, "apa_note") <- note_record(
+    "loadings",
+    method = parts$method,
+    rotation = "none",
+    oblique = FALSE,
+    nfactors = length(factors),
+    min_loading = cutoff,
+    bold_max = bold_max,
+    abbreviations = column_abbreviations(c("Std_Loading", extra), cf),
+    n = parts$n,
+    estimator = parts$estimator,
+    missing = parts$missing,
+    # Loadings that only some groups have
+    fixed_zero = any(purrr::map_lgl(groups, \(g) {
+      any(!g$estimated[in_any_group])
+    })),
+    group_n = parts$group_n,
+    group_equal = parts$group_equal,
+    # Labeled now, while the call's labels are in effect (FMT-9)
+    group_partial = lavaan_partial_label(parts$group_partial),
+    standardize = TRUE,
+    se = parts$se,
+    bootstrap = parts$bootstrap
+  )
+  as_apa7_tbl(d)
+}
+
 # Extracting factor solutions ----
 
 #' Extract what the loadings tables need from a supported fit object
 #'
+#' @param by_group for multiple-group lavaan models, return the parts of each
+#'   group (see `lavaan_group_parts()`) instead of an error
 #' @returns list with `loadings` (matrix, variables by factors, in the model's
 #'   factor order), `uniqueness`, `ss` and `prop` (sum of squared loadings and
 #'   proportion of variance per factor), `Phi` (factor correlations or NULL),
 #'   and `rotation`
 #' @keywords internal
 #' @noRd
-fa_parts <- function(fit, call = rlang::caller_env()) {
+fa_parts <- function(fit, by_group = FALSE, call = rlang::caller_env()) {
   if (inherits(fit, "lavaan")) {
-    return(lavaan_fa_parts(fit, call = call))
+    return(lavaan_fa_parts(fit, by_group = by_group, call = call))
   }
   if (inherits(fit, c("parameters_efa", "parameters_pca"))) {
     model <- attr(fit, "model")

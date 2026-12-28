@@ -308,7 +308,7 @@ record of its own `table` kind. *(skimmed)*
 | `apa_cor()` | `cor.R` (correlation output read in `cor_correlation.R`) | data or `easycorrelation` | psych, correlation |
 | `apa_htest()` | `htest.R`, `htest_object.R`, `htest_stack.R` (mixed kinds, TAB-8), `bayes_factor.R` | data + formulas, `htest` objects or lists, BayesFactor results | stats, effectsize |
 | `apa_chisq()`, `apa_pairwise()` | `chisq.R`, `pairwise.R` | data | stats, effectsize |
-| `apa_loadings()`, `apa_factor_cor()` | `loadings.R` | psych, parameters, or lavaan factor models | psych, parameters |
+| `apa_loadings()`, `apa_factor_cor()` | `loadings.R` (`fa_parts()` reads the model; `group_loadings()` makes the table of several groups), `lavaan.R` (`lavaan_fa_parts()`, `lavaan_group_parts()`) | psych, parameters, or lavaan factor models | psych, parameters |
 | `apa_n_factors()`, `apa_reliability()`, `apa_clusters()` | `n_factors.R`, `reliability.R`, `clusters.R` | data or easystats output | parameters, psych |
 | `apa_subgroups()`, `apa_publication_bias()` | `meta_subgroups.R`, `publication_bias.R` | `metafor::rma` | metafor |
 | `apa_collinearity()` | `collinearity.R` | a model | performance |

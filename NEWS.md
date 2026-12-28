@@ -156,6 +156,8 @@ What is new:
 
 * `apa_performance_comparison()` makes one table of several sequences of models (e.g., tests of measurement invariance by school and by sex), each under a heading, when it is given a named list of lists of models. `compare_with` chooses the model that each is compared with: the previous one (default), the first one, or, by name, any earlier one (e.g., `compare_with = c(Strict = "Metric")`).
 
+* `apa_loadings()` takes multiple-group `lavaan` models (e.g., `group = "school"`), such as those of measurement invariance studies. Each group's standardized loadings and their standard errors are under a column spanner, and the variables are under a heading for each factor. The note gives the size of each group and names the parameters constrained to be equal (`group.equal`). Before, these models gave an error.
+
 * `apa_cor(columns = )` makes a table of the correlations between two sets of variables, with the variables in `columns` in the columns and the others in the rows. Each correlation can have its confidence interval beside it (`show_ci = TRUE`). Output of `correlation::correlation(x, y)`, which gave an error, makes the same table. `ci`, the confidence level, is now an argument of `apa_cor()`.
 
 * `apa_cor()` makes one table of two samples when it is given a named list of two data frames (e.g., `apa_cor(list(Men = d_men, Women = d_women))`): the correlations of the first are below the diagonal, and those of the second above it, with the means and standard deviations of each. The two can also be two kinds of correlations of the same variables, such as ordinary and partial correlations.

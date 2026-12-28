@@ -383,6 +383,12 @@ other_cases <- list(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
     lavaan::HolzingerSwineford1939
   ))),
+  `lavaan-loadings-groups` = list("lavaan", \() apa_loadings(lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
+    lavaan::HolzingerSwineford1939,
+    group = "school",
+    group.equal = "loadings"
+  ))),
   `lavaan-performance` = list("lavaan", \() apa_performance(lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
     lavaan::HolzingerSwineford1939

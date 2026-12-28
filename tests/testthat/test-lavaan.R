@@ -258,19 +258,167 @@ test_that("apa_factor_cor() shows latent correlations for lavaan models", {
   expect_no_match(apa_note(apa_loadings(fit_1)), "Blank cells", fixed = TRUE)
 })
 
-test_that("higher-order factors are left out; groups are not yet supported", {
+test_that("higher-order factors are left out of the loadings", {
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     paste(sep = "\n", hs_model, "g =~ visual + textual + speed"),
     data = lavaan::HolzingerSwineford1939
   )
   expect_equal(colnames(apa_loadings(fit))[-1], c("Visual", "Textual", "Speed"))
-  fit_g <- lavaan::cfa(
-    "visual =~ x1 + x2 + x3",
+})
+
+test_that("apa_loadings() shows the groups side by side", {
+  skip_on_cran()
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    cross_model,
+    data = lavaan::HolzingerSwineford1939,
+    group = "school",
+    group.equal = "loadings",
+    group.partial = "visual=~x9"
+  )
+  result <- apa_loadings(fit, communality = TRUE)
+  expect_equal(
+    colnames(result),
+    c("Variable", paste0(
+      rep(c("Pasteur_", "Grant-White_"), each = 3),
+      c("&lambda;", "*SE*", "*h*^2^")
+    ))
+  )
+  # Under a heading for each factor, in the order of the model syntax. X9
+  # loads on two factors, so it is under both.
+  item <- \(x) paste0("\u2003X", x)
+  expect_equal(
+    result$Variable,
+    c("Visual", item(c(1:3, 9)), "Textual", item(4:6), "Speed", item(7:9))
+  )
+  # Every number is lavaan's
+  ss <- lavaan::standardizedSolution(fit)
+  ss <- ss[ss$op == "=~", ]
+  ss <- ss[order(match(ss$lhs, c("visual", "textual", "speed"))), ]
+  r2 <- lavaan::lavInspect(fit, "rsquare")
+  cells <- result[startsWith(result$Variable, "\u2003"), ]
+  for (g in 1:2) {
+    s <- ss[ss$group == g, ]
+    shown <- cells[startsWith(colnames(cells), c("Pasteur", "Grant-White")[g])]
+    expect_equal(as_num(shown[[1]]), round(s$est.std, 2))
+    expect_equal(as_num(shown[[2]]), round(s$se, 2))
+    expect_equal(as_num(shown[[3]]), round(unname(r2[[g]][s$rhs]), 2))
+  }
+
+  note <- apa_note(result)
+  expect_match(note, "*N*\u00A0=\u00A0301 (Pasteur: *n*\u00A0=\u00A0156; Grant-White: *n*\u00A0=\u00A0145).", fixed = TRUE)
+  expect_match(note, "from a multiple-group confirmatory factor analysis, and their standard errors are for the standardized estimates.", fixed = TRUE)
+  expect_match(note, "Loadings were constrained to be equal across groups, except Visual \u2192 X9.", fixed = TRUE)
+  expect_match(note, "Standardized estimates of equal parameters can differ", fixed = TRUE)
+  expect_match(note, "&lambda;\u00A0=\u00A0standardized factor loading", fixed = TRUE)
+  # Both groups have every loading that is in the table
+  expect_no_match(note, "Blank cells", fixed = TRUE)
+
+  ft <- apa_flextable(result)
+  expect_equal(ft$body$dataset[[1]], result$Variable)
+  expect_true(all(c("Pasteur", "Grant-White") %in% unlist(ft$header$dataset[1, ])))
+})
+
+test_that("the options of apa_loadings() work with several groups", {
+  skip_on_cran()
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    cross_model,
     data = lavaan::HolzingerSwineford1939,
     group = "school"
   )
-  expect_error(apa_loadings(fit_g), "multiple-group")
+  item <- \(x) paste0("\u2003X", x)
+  L <- purrr::map(lavaan::lavInspect(fit, "std"), "lambda")
+
+  # Sorted by the average size of the loadings
+  size <- (abs(L[[1]]) + abs(L[[2]]))[c("x4", "x5", "x6"), "textual"]
+  sorted <- apa_loadings(fit, sort_loading = TRUE)
+  expect_equal(
+    sorted$Variable[match("Textual", sorted$Variable) + 1:3],
+    item(sub("x", "", names(sort(size, decreasing = TRUE))))
+  )
+
+  # Small loadings are blank with their standard errors, and rows without a
+  # loading are left out
+  cut <- apa_loadings(fit, min_loading = .45)
+  x2 <- cut$Variable == item(2)
+  expect_equal(trimws(cut$`Pasteur_&lambda;`[x2]), "")
+  expect_equal(trimws(cut$`Pasteur_*SE*`[x2]), "")
+  expect_equal(as_num(cut$`Grant-White_&lambda;`[x2]), round(L[[2]]["x2", "visual"], 2))
+  expect_equal(sum(cut$Variable == item(9)), sum(pmax(abs(L[[1]]), abs(L[[2]]))["x9", ] >= .45))
+  expect_match(apa_note(cut), "smaller than .45", fixed = TRUE)
+
+  # The largest loading in each group is bold
+  bold <- apa_loadings(fit, bold_max = TRUE)
+  is_bold <- grepl("**", bold$`Pasteur_&lambda;`, fixed = TRUE)
+  x9 <- bold$Variable == item(9)
+  expect_equal(is_bold[x9], unname(L[[1]]["x9", c("visual", "speed")] == max(L[[1]]["x9", ])))
+  expect_true(all(is_bold[startsWith(bold$Variable, "\u2003") & !x9]))
+  expect_match(apa_note(bold), "in each group is in bold", fixed = TRUE)
+
+  named <- apa_loadings(
+    fit,
+    factor_names = c(speed = "Processing speed"),
+    labels = c(x1 = "Visual perception"),
+    uniqueness = TRUE,
+    complexity = TRUE,
+    digits = 3
+  )
+  expect_true(all(c("Processing speed", "\u2003Visual perception") %in% named$Variable))
+  expect_equal(
+    as_num(named$`Pasteur_&lambda;`[2]),
+    round(L[[1]]["x1", "visual"], 3)
+  )
+  x9 <- which(named$Variable == item(9))[1]
+  l9 <- L[[1]]["x9", ]
+  expect_equal(as_num(named$Pasteur_Complexity[x9]), round(sum(l9^2)^2 / sum(l9^4), 3))
+
+  expect_error(apa_loadings(fit, variance = TRUE), "not available for multiple-group")
+  expect_error(apa_loadings(fit, factor_names = "a"), "3 factors")
+  expect_error(apa_factor_cor(fit), "multiple-group")
+})
+
+test_that("the groups can have different loadings, and no standard errors", {
+  skip_on_cran()
+  skip_if_not_installed("lavaan")
+  d <- lavaan::HolzingerSwineford1939
+  fit <- lavaan::cfa(
+    "group: 1
+     visual =~ x1 + x2 + x3
+     group: 2
+     visual =~ x1 + x2 + x3 + x4
+     speed =~ x7 + x8 + x9",
+    data = d,
+    group = "school",
+    estimator = "MLR"
+  )
+  result <- apa_loadings(fit, uniqueness = TRUE)
+  x4 <- result$Variable == "\u2003X4"
+  pasteur <- startsWith(colnames(result), "Pasteur")
+  expect_equal(unlist(result[x4, pasteur], use.names = FALSE), rep("", 3))
+  L <- lavaan::lavInspect(fit, "std")[[2]]$lambda
+  expect_equal(as_num(result$`Grant-White_&lambda;`[x4]), round(L["x4", "visual"], 2))
+  expect_equal(tail(result$Variable, 4), c("Speed", paste0("\u2003X", 7:9)))
+  note <- apa_note(result)
+  expect_match(note, "Blank cells are loadings that are not in the group's model.", fixed = TRUE)
+  expect_match(note, "Standard errors are robust.", fixed = TRUE)
+  expect_no_match(note, "constrained", fixed = TRUE)
+
+  # Higher-order factors are left out
+  fit_none <- lavaan::cfa(
+    paste(sep = "\n", hs_model, "g =~ visual + textual + speed"),
+    data = d,
+    group = "school",
+    se = "none"
+  )
+  result <- apa_loadings(fit_none)
+  expect_equal(
+    colnames(result),
+    c("Variable", "Pasteur_&lambda;", "Grant-White_&lambda;")
+  )
+  expect_false("G" %in% result$Variable)
+  expect_no_match(apa_note(result), "standard errors", ignore.case = TRUE)
 })
 
 invariance_fits <- function(...) {

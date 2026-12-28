@@ -31,6 +31,8 @@ components) from an obliquely rotated solution: a \code{\link[psych:fa]{psych::f
 For a \code{lavaan} model, the table shows the correlations among the latent
 variables in the fully standardized solution. When latent variables are
 linked by regression paths, these correlations are implied by the model.
+Multiple-group models are not yet supported: \code{\link[=apa_parameters]{apa_parameters()}} shows the
+correlations of each group.
 }
 \details{
 The factors are numbered in the first column, and the numbers are used as

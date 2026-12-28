@@ -22,7 +22,7 @@ apa_loadings(
 \arguments{
 \item{fit}{a \code{psych::fa}, \code{psych::principal}, \code{parameters::factor_analysis}, \code{parameters::principal_components}, or \code{lavaan} object}
 
-\item{sort_loading}{sort the rows so that variables are grouped by the factor with their largest loading, and by the size of that loading within each factor (as in \code{\link[psych:fa.sort]{psych::fa.sort()}}). If \code{FALSE}, the rows keep the order of the model (for \code{lavaan} models, the order of the model syntax).}
+\item{sort_loading}{sort the rows so that variables are grouped by the factor with their largest loading, and by the size of that loading within each factor (as in \code{\link[psych:fa.sort]{psych::fa.sort()}}). If \code{FALSE}, the rows keep the order of the model (for \code{lavaan} models, the order of the model syntax). Defaults to \code{TRUE}, except for multiple-group models.}
 
 \item{min_loading}{minimum absolute loading to display. Use \code{NA} or 0 to show all loadings. Defaults to .2, except for \code{lavaan} models, whose estimated loadings are all shown.}
 
@@ -30,7 +30,7 @@ apa_loadings(
 
 \item{variance}{if \code{TRUE}, rows are added for the variance explained by
 each factor (sums of squared loadings, proportion, and cumulative
-proportion). Not to be confused with the \code{variances} argument of
+proportion). Not available for multiple-group models. Not to be confused with the \code{variances} argument of
 \code{\link[=apa_parameters]{apa_parameters()}} for \code{lavaan} models, which adds residual variances.}
 
 \item{communality}{add a communality (\emph{h}^2^) column}
@@ -81,8 +81,18 @@ by the factors (\eqn{R^2}{R^2}), and the uniqueness is its standardized
 residual variance. Variable and factor names are shown as written in the
 model, with the first letter capitalized and underscores replaced by
 spaces. Loadings of higher-order factors (regressions among latent
-variables) are not part of this table; see \code{\link[=apa_parameters]{apa_parameters()}}. Multiple-group
-models are not yet supported.
+variables) are not part of this table; see \code{\link[=apa_parameters]{apa_parameters()}}.
+
+For a multiple-group \code{lavaan} model (e.g., \code{group = "school"}), the groups
+are side by side, each with its standardized loadings (\eqn{\lambda}{lambda}) and their
+standard errors under a column spanner. The variables are under a heading
+for each factor, so a variable that loads on two factors has a row under
+each. They keep the order of the model syntax unless \code{sort_loading = TRUE},
+which sorts them within each factor by the size of their loadings,
+averaged across the groups. \code{\link[=apa_note]{apa_note()}} gives the size of each group and
+names the kinds of parameters that \code{group.equal} constrained to be equal.
+Equal loadings can differ once they are standardized, because the groups'
+variances differ.
 
 Loadings smaller in absolute value than \code{min_loading} are left blank. With
 \code{bold_max = TRUE}, the largest displayed loading in each row is bolded.
@@ -127,5 +137,14 @@ if (requireNamespace("lavaan", quietly = TRUE)) {
   fit_cfa <- lavaan::cfa(hs_model, data = lavaan::HolzingerSwineford1939)
   apa_loadings(fit_cfa, communality = TRUE)
   apa_factor_cor(fit_cfa)
+
+  # Loadings of several groups, side by side
+  lavaan::cfa(
+    hs_model,
+    data = lavaan::HolzingerSwineford1939,
+    group = "school",
+    group.equal = "loadings"
+  ) |>
+    apa_loadings()
 }
 }

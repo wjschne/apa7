@@ -287,11 +287,7 @@ apa_parameters.lavaan <- function(
   }
 
   options <- lavaan::lavInspect(fit, "options")
-  tests <- setdiff(
-    options$test,
-    c("standard", "none", "browne.residual.nt", "browne.residual.adf",
-      "browne.residual.nt.model", "browne.residual.adf.model")
-  )
+  tests <- lavaan_scaled_tests(options)
   fixed_loadings <- unique(d[fixed & d$op == "=~", c("lhs", "rhs")])
   nobs <- lavaan::lavInspect(fit, "nobs")
 
@@ -356,11 +352,7 @@ lavaan_fit_info <- function(fit) {
   }
 
   options <- lavaan::lavInspect(fit, "options")
-  tests <- setdiff(
-    options$test,
-    c("standard", "none", "browne.residual.nt", "browne.residual.adf",
-      "browne.residual.nt.model", "browne.residual.adf.model")
-  )
+  tests <- lavaan_scaled_tests(options)
   scaled <- length(tests) > 0 && !is.na(get("chisq.scaled"))
 
   if (scaled) {
@@ -405,6 +397,18 @@ lavaan_fit_info <- function(fit) {
     robust_kind = robust_kind,
     missing = options$missing,
     rmsea_ci_level = if (is.na(ci_level)) 0.90 else ci_level
+  )
+}
+
+#' Scaled test statistics in use (e.g., "satorra.bentler")
+#' @param options lavInspect(fit, "options")
+#' @keywords internal
+#' @noRd
+lavaan_scaled_tests <- function(options) {
+  setdiff(
+    options$test,
+    c("standard", "none", "browne.residual.nt", "browne.residual.adf",
+      "browne.residual.nt.model", "browne.residual.adf.model")
   )
 }
 
@@ -731,21 +735,45 @@ sem_note_record <- function(
   )
 }
 
+#' Sample size of a lavaan model, with the size of each group
 #' @keywords internal
 #' @noRd
-sem_note_sentences <- function(record) {
-  sentences <- character(0)
+lavaan_n_sentence <- function(record) {
   if (length(record$group_n) > 1) {
     group_n <- paste0(
       names(record$group_n), ": *n* = ", format(record$group_n, big.mark = ",", trim = TRUE)
     )
-    sentences <- c(
-      sentences,
-      n_sentence(record$n, paste0(" (", paste(group_n, collapse = "; "), ")"))
-    )
-  } else if (!is.na(record$n)) {
-    sentences <- c(sentences, n_sentence(record$n))
+    return(n_sentence(record$n, paste0(" (", paste(group_n, collapse = "; "), ")")))
   }
+  if (length(record$n) == 1 && !is.na(record$n)) {
+    return(n_sentence(record$n))
+  }
+  character(0)
+}
+
+#' Sentence about bootstrapped or robust standard errors of a lavaan model
+#' @keywords internal
+#' @noRd
+lavaan_se_sentence <- function(record, percentile_ci = FALSE) {
+  if (identical(record$se, "bootstrap")) {
+    return(paste0(
+      "Standard errors are based on ",
+      format(record$bootstrap, big.mark = ","),
+      " bootstrap samples",
+      if (percentile_ci) ", and confidence intervals are bootstrap percentile intervals",
+      "."
+    ))
+  }
+  if (isTRUE(record$se %in% c("robust.huber.white", "robust.sem", "robust.mlr"))) {
+    return("Standard errors are robust.")
+  }
+  character(0)
+}
+
+#' @keywords internal
+#' @noRd
+sem_note_sentences <- function(record) {
+  sentences <- lavaan_n_sentence(record)
   if (length(record$estimator) > 0) {
     sentences <- c(sentences, paste0("Estimation used ", record$estimator, "."))
   }
@@ -756,20 +784,7 @@ sem_note_sentences <- function(record) {
     )
   }
   sentences <- c(sentences, group_equal_sentences(record))
-  if (identical(record$se, "bootstrap")) {
-    sentences <- c(
-      sentences,
-      paste0(
-        "Standard errors are based on ",
-        format(record$bootstrap, big.mark = ","),
-        " bootstrap samples",
-        if (isTRUE(record$percentile_ci)) ", and confidence intervals are bootstrap percentile intervals",
-        "."
-      )
-    )
-  } else if (isTRUE(record$se %in% c("robust.huber.white", "robust.sem", "robust.mlr"))) {
-    sentences <- c(sentences, "Standard errors are robust.")
-  }
+  sentences <- c(sentences, lavaan_se_sentence(record, isTRUE(record$percentile_ci)))
   if (any(record$missing %in% c("ml", "ml.x", "fiml", "direct"))) {
     sentences <- c(
       sentences,
@@ -871,14 +886,19 @@ lavaan_partial_label <- function(x) {
 #' Loadings, residual variances, and latent correlations come from the fully
 #' standardized solution. Loadings that are fixed at 0 (not part of the model)
 #' are marked in `estimated` so that they are left blank.
+#' @param by_group return the parts of each group of a multiple-group model
+#'   (see `lavaan_group_parts()`) instead of an error
 #' @keywords internal
 #' @noRd
-lavaan_fa_parts <- function(fit, call = rlang::caller_env()) {
+lavaan_fa_parts <- function(fit, by_group = FALSE, call = rlang::caller_env()) {
   if (lavaan::lavInspect(fit, "ngroups") > 1) {
-    cli::cli_abort(
-      "{.fn apa_loadings} and {.fn apa_factor_cor} do not yet support multiple-group lavaan models.",
-      call = call
-    )
+    if (by_group) {
+      return(lavaan_group_parts(fit, call = call))
+    }
+    cli::cli_abort(c(
+      "{.fn apa_factor_cor} does not yet support multiple-group lavaan models.",
+      i = "{.fn apa_parameters} shows the correlations among the latent variables of each group."
+    ), call = call)
   }
   std <- lavaan::lavInspect(fit, "std")
   if (is.null(std$lambda) || ncol(std$lambda) == 0) {
@@ -907,11 +927,7 @@ lavaan_fa_parts <- function(fit, call = rlang::caller_env()) {
 
   ss <- colSums(L^2)
   options <- lavaan::lavInspect(fit, "options")
-  tests <- setdiff(
-    options$test,
-    c("standard", "none", "browne.residual.nt", "browne.residual.adf",
-      "browne.residual.nt.model", "browne.residual.adf.model")
-  )
+  tests <- lavaan_scaled_tests(options)
   list(
     loadings = L,
     estimated = estimated,
@@ -925,6 +941,86 @@ lavaan_fa_parts <- function(fit, call = rlang::caller_env()) {
     estimator = lavaan_estimator_name(options, tests),
     missing = options$missing,
     structural = structural
+  )
+}
+
+#' What apa_loadings() needs from a multiple-group lavaan model
+#'
+#' The groups can have different indicators and factors. Every matrix has the
+#' indicators and factors of all the groups, in the order they first appear,
+#' and `estimated` marks the loadings that are part of each group's model.
+#' @returns list with `groups`, a list with the `loadings`, `estimated`, `se`
+#'   (`NULL` without standard errors), and `uniqueness` of each group, and
+#'   `place`, a matrix of the order of the loadings in the model syntax
+#' @keywords internal
+#' @noRd
+lavaan_group_parts <- function(fit, call = rlang::caller_env()) {
+  if (lavaan::lavInspect(fit, "nlevels") > 1) {
+    cli::cli_abort(
+      "{.fn apa_loadings} does not support multilevel lavaan models with several groups.",
+      call = call
+    )
+  }
+  std <- lavaan::lavInspect(fit, "std")
+  est <- lavaan::lavInspect(fit, "est")
+  free <- lavaan::lavInspect(fit, "free")
+  estimated <- purrr::map(seq_along(std), \(g) {
+    unclass(free[[g]]$lambda) != 0 | unclass(est[[g]]$lambda) != 0
+  })
+  # Higher-order factors have no indicators in lambda
+  items <- unique(unlist(purrr::map(estimated, \(e) rownames(e)[rowSums(e) > 0])))
+  factors <- unique(unlist(purrr::map(estimated, \(e) colnames(e)[colSums(e) > 0])))
+  if (length(items) == 0) {
+    cli::cli_abort("{.arg fit} has no latent variables with indicators.", call = call)
+  }
+  ss <- lavaan::standardizedSolution(fit)
+  ss <- ss[ss$op == "=~" & ss$rhs %in% items & ss$lhs %in% factors, ]
+
+  all_groups <- function(x, value) {
+    m <- matrix(value, length(items), length(factors), dimnames = list(items, factors))
+    i <- intersect(items, rownames(x))
+    j <- intersect(factors, colnames(x))
+    m[i, j] <- unclass(x)[i, j]
+    m
+  }
+  groups <- purrr::map(seq_along(std), \(g) {
+    se <- NULL
+    if (!is.null(ss$se)) {
+      in_group <- ss[ss$group == g, ]
+      se <- all_groups(matrix(0, 0, 0), NA_real_)
+      se[cbind(in_group$rhs, in_group$lhs)] <- in_group$se
+      # A loading that was not estimated has no standard error (FMT-10)
+      se[!is.na(se) & se == 0] <- NA
+    }
+    list(
+      loadings = all_groups(std[[g]]$lambda, 0),
+      estimated = all_groups(estimated[[g]], FALSE),
+      se = se,
+      uniqueness = diag(unclass(std[[g]]$theta))[items]
+    )
+  })
+  group_labels <- lavaan::lavInspect(fit, "group.label")
+  names(groups) <- group_labels
+
+  options <- lavaan::lavInspect(fit, "options")
+  tests <- lavaan_scaled_tests(options)
+  nobs <- lavaan::lavInspect(fit, "nobs")
+  # Where each loading comes in the model syntax
+  at <- unique(ss[c("rhs", "lhs")])
+  place <- all_groups(matrix(0, 0, 0), NA_real_)
+  place[cbind(at$rhs, at$lhs)] <- seq_len(nrow(at))
+  list(
+    groups = groups,
+    place = place,
+    method = "lavaan",
+    n = sum(nobs),
+    group_n = stats::setNames(nobs, group_labels),
+    group_equal = options$group.equal,
+    group_partial = options$group.partial,
+    se = if (!is.null(ss$se)) options$se,
+    bootstrap = if (identical(options$se, "bootstrap")) lavaan_boot_count(fit, options),
+    estimator = lavaan_estimator_name(options, tests),
+    missing = options$missing
   )
 }
 

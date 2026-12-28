@@ -304,7 +304,10 @@ Cramér's *V*, Kendall's *W*) are not, so they have no `abbreviation`.
   unstandardized *B* on request. Fit is reported with `apa_performance()`,
   parameters with `apa_parameters()` and component headings, CFA loadings
   with `apa_loadings()`, and nested comparisons with
-  `apa_performance_comparison()`.
+  `apa_performance_comparison()`. With several groups, `apa_loadings()` puts
+  the groups side by side (&lambda; and *SE*) and the indicators under a
+  heading for each factor, in the order of the model syntax, so that groups
+  are compared across a row (decided 2026-12-28).
 * *Correlations*: the lower triangle, with *M* and *SD* before it. A list of
   two samples (or kinds of correlations) puts the first below the diagonal
   and the second above it, and the note says which is which. With `by`,
