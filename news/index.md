@@ -1135,6 +1135,14 @@ What is new:
 
 ### Other improvements and bug fixes
 
+- Tables of [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html)
+  models that were fit in a function work, with their tests. Before,
+  they gave an error, or left out a test with a message such as “cannot
+  coerce class ‘“function”’ to a data.frame”, because `gls()` keeps only
+  the name of its data. If the data no longer exist, the table of a
+  model is made without them, and a message says that the tests need
+  them.
+
 - New function
   [`check_apaquarto()`](https://wjschne.github.io/apa7/reference/check_apaquarto.md)
   says whether a project has the latest version of the apaquarto
