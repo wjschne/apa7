@@ -284,6 +284,47 @@ To use the same labels in every table, set them once with
 `apa7_defaults(labels = )`, as described in [Getting
 Started](https://wjschne.github.io/apa7/articles/apa7.html#variable-labels).
 
+With `predictor_headings`, predictors go under headings (e.g., control
+variables, or Level 1 and Level 2 predictors). Name the variables as
+they are in the model. A factor brings all its levels:
+
+``` r
+
+apa_parameters(
+  lm3,
+  predictor_headings = list(
+    Demographics = c("age", "gender"),
+    Education = "education",
+    `SAT Scores` = c("SATV", "SATQ")
+  ),
+  labels = c(SATV = "SAT Verbal", SATQ = "SAT Quantitative")
+)
+```
+
+| Variable                | B    | SE   | β   | t(677) | p      |
+|-------------------------|------|------|-----|--------|--------|
+| Constant                | 8.15 | 1.09 |     |  7.46  | \<.001 |
+| Demographics            |      |      |     |        |        |
+|  Age                    | 0.05 | 0.02 | .11 |  2.77  |  .006  |
+|  Gender–Female          | 0.23 | 0.30 | .02 |  0.75  |  .45   |
+| Education               |      |      |     |        |        |
+|  Education–High School  | 0.08 | 0.75 | .00 |  0.10  |  .92   |
+|  Education–Some College | 0.14 | 0.77 | .01 |  0.18  |  .86   |
+|  Education–Bachelor     | 0.86 | 0.55 | .09 |  1.57  |  .12   |
+|  Education–Master       | 1.12 | 0.64 | .09 |  1.75  |  .08   |
+|  Education–Doctorate    | 1.05 | 0.69 | .09 |  1.52  |  .13   |
+| SAT Scores              |      |      |     |        |        |
+|  SAT Verbal             | 0.01 | 0.00 | .31 |  8.01  | \<.001 |
+|  SAT Quantitative       | 0.02 | 0.00 | .39 | 10.12  | \<.001 |
+
+Table 7
+
+Regression of ACT Scores With Predictors Under Headings
+
+Headings and predictors are in the order of the list. The constant and
+any predictors left out of the list go first. Lists of models can have
+headings, too.
+
 Models of different outcomes can also go in one list. They are not
 nested, so the table has the fit of each model, without changes in fit
 or tests, and the note says so. The names of the list label the models:
@@ -316,7 +357,7 @@ list(
 |                  | Gender–Female | −40.08 |  9.09 | −.17 | −4.41 | 684 | \<.001 |
 |                  | R2            |    .03 |       |      |       |     |        |
 
-Table 7
+Table 8
 
 Regressions of ACT and SAT Scores on Age and Gender
 
@@ -347,7 +388,7 @@ list(
 | Gender–Female | −0.40     (0.38) |  |  −4.92     (9.03)  |  | −40.08\*\*\* (9.09)  |
 | R2 |   .01     |  |    .00     |  |    .03     |
 
-Table 8
+Table 9
 
 Regressions of ACT and SAT Scores Side by Side
 
@@ -401,7 +442,7 @@ tbl_equivalence
 | Age           |  0.06 | \[ 0.02,  0.09\] | 0.02 |  .11 |  2.93  |  .003  | .01    |
 | Gender–Female | −0.40 | \[−1.03,  0.23\] | 0.38 | −.04 | −1.03  |  .30   | .06    |
 
-Table 9
+Table 10
 
 Regression of ACT Scores on Age and Gender With Equivalence Tests
 
@@ -453,7 +494,7 @@ apa_collinearity(lm3) |>
 | SATQ | 1.79 | \[1.62, 1.93\] | .56 |
 | Note. For Education, which has more than 1 df, VIF is the generalized VIF ([Fox](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[&](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[Monette,](#ref-foxGeneralizedCollinearityDiagnostics1992)[ ](#ref-foxGeneralizedCollinearityDiagnostics1992)[1992](#ref-foxGeneralizedCollinearityDiagnostics1992)). Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 10
+Table 11
 
 Collinearity Diagnostics of the Full Model of ACT Scores
 
@@ -480,7 +521,7 @@ lm(ACT ~ SATV * SATQ, data = d) |>
 | SATV × SATQ | 57.17 | \[51.06, 63.12\] | .02 |
 | Note. The VIFs of interaction terms and their components are high partly because product terms are correlated with their components; this does not affect the tests of the interactions. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. VIFs of 10 or more are bolded. |  |  |  |
 
-Table 11
+Table 12
 
 Collinearity Diagnostics With an Uncentered Interaction
 
@@ -501,7 +542,7 @@ lm(ACT ~ SATV * SATQ, data = datawizard::center(d)) |>
 | SATV × SATQ | 1.20 | \[1.13, 1.27\] | .84 |
 | Note. Tolerance = 1/VIF, the proportion of a predictor’s variance not explained by the other predictors. VIF = variance inflation factor; CI = confidence interval. |  |  |  |
 
-Table 12
+Table 13
 
 Collinearity Diagnostics With a Centered Interaction
 
@@ -611,7 +652,7 @@ tbl_lm
 |         | ΔR2                    |    .39        |      |      |       |     |        |
 |         | F(2, 677)              | 231.40\*\*\*  |      |      |       |     |        |
 
-Table 13
+Table 14
 
 Hierarchical Regression Predicting ACT Scores
 
@@ -642,7 +683,7 @@ apa_parameters(glm1, starred = "p") |>
 | Sex–Male | −0.24 | 0.11 | 0.79 | −2.12 |  .03 \*   |
 | Note. N = 1,421. OR = odds ratio. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 14
+Table 15
 
 Logistic Regression With a Generated Note
 

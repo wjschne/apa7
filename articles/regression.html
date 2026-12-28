@@ -1341,9 +1341,157 @@
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
 <p>To use the same labels in every table, set them once with <code>apa7_defaults(labels = )</code>, as described in <a href="apa7.html#variable-labels">Getting Started</a>.</p>
 </div>
-<p>Models of different outcomes can also go in one list. They are not nested, so the table has the fit of each model, without changes in fit or tests, and the note says so. The names of the list label the models:</p>
+<p>With <code>predictor_headings</code>, predictors go under headings (e.g., control variables, or Level 1 and Level 2 predictors). Name the variables as they are in the model. A factor brings all its levels:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
+<span>  <span class="va">lm3</span>,</span>
+<span>  predictor_headings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    Demographics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"gender"</span><span class="op">)</span>,</span>
+<span>    Education <span class="op">=</span> <span class="st">"education"</span>,</span>
+<span>    `SAT Scores` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SATV"</span>, <span class="st">"SATQ"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>SATV <span class="op">=</span> <span class="st">"SAT Verbal"</span>, SATQ <span class="op">=</span> <span class="st">"SAT Quantitative"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-lm-headings" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-headings-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 7</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Regression of ACT Scores With Predictors Under Headings</p>
+</div>
+</figcaption><div aria-describedby="tbl-lm-headings-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-9c7a5009{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:13.3pt;padding-right:10.3pt;line-height: 1.442;background-color:transparent;}.cl-e5fe8055{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:12.6pt;padding-right:9.6pt;line-height: 1.442;background-color:transparent;}.cl-055ff9d0{width:3.157in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e71c28d4{width:0.637in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f681a953{width:0.499in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dbb418ac{width:0.795in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-9066d338{width:0.775in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f6adb477{width:3.157in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-cd35e113{width:0.637in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fca05268{width:0.499in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bdc639f2{width:0.795in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e008e1b9{width:0.775in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-027abfb8{width:3.157in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6aea589b{width:0.637in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-73d77a68{width:0.499in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-12624d80{width:0.795in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6afffa58{width:0.775in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-055ff9d0"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th class="cl-e71c28d4"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">B</span></p></th>
+<th class="cl-e71c28d4"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-f681a953"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">β</span></p></th>
+<th class="cl-dbb418ac"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">t</span><span class="cl-cbf2dfd9">(677)</span></p></th>
+<th class="cl-9066d338"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Constant</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">8.15</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.09</span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"> 7.46</span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Demographics</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Age</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.05</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.02</span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.11</span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"> 2.77</span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9"> .006</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Gender–Female</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.23</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.30</span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.02</span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"> 0.75</span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9"> .45 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Education</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Education–High</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">School</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.08</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.75</span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.00</span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"> 0.10</span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9"> .92 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Education–Some</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">College</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.14</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.77</span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.01</span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"> 0.18</span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9"> .86 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Education–Bachelor</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.86</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.55</span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.09</span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"> 1.57</span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9"> .12 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Education–Master</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.12</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.64</span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.09</span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"> 1.75</span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9"> .08 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> Education–Doctorate</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">1.05</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.69</span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.09</span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"> 1.52</span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9"> .13 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">SAT</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Scores</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-f6adb477"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> SAT</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Verbal</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.01</span></p></td>
+<td class="cl-cd35e113"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.00</span></p></td>
+<td class="cl-fca05268"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.31</span></p></td>
+<td class="cl-bdc639f2"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9"> 8.01</span></p></td>
+<td class="cl-e008e1b9"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-027abfb8"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> SAT</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Quantitative</span></p></td>
+<td class="cl-6aea589b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.02</span></p></td>
+<td class="cl-6aea589b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.00</span></p></td>
+<td class="cl-73d77a68"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.39</span></p></td>
+<td class="cl-12624d80"><p class="cl-9c7a5009"><span class="cl-cbf2dfd9">10.12</span></p></td>
+<td class="cl-6afffa58"><p class="cl-e5fe8055"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>Headings and predictors are in the order of the list. The constant and any predictors left out of the list go first. Lists of models can have headings, too.</p>
+</div>
+<p>Models of different outcomes can also go in one list. They are not nested, so the table has the fit of each model, without changes in fit or tests, and the note says so. The names of the list label the models:</p>
+<div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  ACT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">gender</span>, <span class="va">d</span><span class="op">)</span>,</span>
 <span>  `SAT Verbal` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">SATV</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">gender</span>, <span class="va">d</span><span class="op">)</span>,</span>
@@ -1352,7 +1500,7 @@
 <span>  <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-lm-outcomes" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-outcomes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 7</p>
+<p>Table 8</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Regressions of ACT and SAT Scores on Age and Gender</p>
@@ -1535,7 +1683,7 @@
 <p>With <code>models = "columns"</code>, the models go side by side, so that readers can compare each predictor across outcomes. To save more room, <code>"Coefficient_SE"</code> puts each estimate and its standard error in one cell:</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  ACT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">gender</span>, <span class="va">d</span><span class="op">)</span>,</span>
 <span>  `SAT Verbal` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">SATV</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">gender</span>, <span class="va">d</span><span class="op">)</span>,</span>
@@ -1548,7 +1696,7 @@
 <span>  <span class="op">)</span></span></code></pre></div>
 <div id="tbl-lm-side-by-side" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-side-by-side-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 8</p>
+<p>Table 9</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Regressions of ACT and SAT Scores Side by Side</p>
@@ -1623,24 +1771,24 @@
 </h3>
 <p>A nonsignificant coefficient is not evidence that the predictor has no effect, and a significant one can be too small to matter. An equivalence test asks whether a coefficient is within bounds that you consider negligible <span class="citation" data-cites="schuirmannComparisonTwoOnesided1987 lakensEquivalenceTestsPractical2017">(<a href="#ref-lakensEquivalenceTestsPractical2017" role="doc-biblioref">Lakens, 2017</a>; <a href="#ref-schuirmannComparisonTwoOnesided1987" role="doc-biblioref">Schuirmann, 1987</a>)</span>. Predictors have different units, so name the bounds by predictor. Suppose that, before seeing the data, we had decided that less than 0.1 ACT points per year of age and less than 1 point between genders are too small to matter:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_equivalence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
 <span>  <span class="va">lm1</span>,</span>
 <span>  equivalence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fl">.1</span>, gender <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="*p*~equiv~ is the larger *p*-value of two one-sided tests of whether each coefficient is within its equivalence bounds [@lakensEquivalenceTestsPractical2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for Gender–Female. *N* = 687. CI = confidence interval; β = standardized coefficient." data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-lm-equivalence</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Regression of ACT Scores on Age and Gender With Equivalence Tests"</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr 'apa_note(tbl_equivalence)'</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>tbl_equivalence</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-lm-equivalence</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Regression of ACT Scores on Age and Gender With Equivalence Tests"</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr 'apa_note(tbl_equivalence)'</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>tbl_equivalence</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <div id="tbl-lm-equivalence" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="*p*~equiv~ is the larger *p*-value of two one-sided tests of whether each coefficient is within its equivalence bounds [@lakensEquivalenceTestsPractical2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for Gender–Female. *N* = 687. CI = confidence interval; β = standardized coefficient." data-apa7-width="landscape" data-apa-note-written="58cec7ca">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-equivalence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 9</p>
+<p>Table 10</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Regression of ACT Scores on Age and Gender With Equivalence Tests</p>
@@ -1709,12 +1857,12 @@
 </h2>
 <p><code>apa_collinearity</code> reports the variance inflation factor (<em>VIF</em>) and tolerance of each predictor, as computed by <code><a href="https://easystats.github.io/performance/reference/check_collinearity.html" class="external-link">performance::check_collinearity</a></code>. In the third ACT model above, the two SAT scores are correlated, but not enough to inflate their standard errors much:</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_collinearity.html">apa_collinearity</a></span><span class="op">(</span><span class="va">lm3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-collinearity" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-collinearity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 10</p>
+<p>Table 11</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Collinearity Diagnostics of the Full Model of ACT Scores</p>
@@ -1774,13 +1922,13 @@
 <p>Education has more than 1 degree of freedom, so its <em>VIF</em> is the generalized <em>VIF</em>, and the note says so. Add <code>"SE_factor"</code> to <code>columns</code> for <em>VIF</em><sup>1/(2<em>df</em>)</sup>, which can be compared across terms with different degrees of freedom. To bold large <em>VIF</em>s, set <code>flag</code> to your cutoff (e.g., <code>flag = 5</code> or <code>flag = 10</code>). In models with interactions, the <em>VIF</em>s of the interaction and its components are high in part because product terms are correlated with their components, and the note explains that this does not affect the test of the interaction.</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">SATV</span> <span class="op">*</span> <span class="va">SATQ</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_collinearity.html">apa_collinearity</a></span><span class="op">(</span>flag <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-collinearity-interaction" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-collinearity-interaction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 11</p>
+<p>Table 12</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Collinearity Diagnostics With an Uncentered Interaction</p>
@@ -1828,13 +1976,13 @@
 <p>With centered predictors, these <em>VIF</em>s are small, and the note leaves this out.</p>
 </div>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ACT</span> <span class="op">~</span> <span class="va">SATV</span> <span class="op">*</span> <span class="va">SATQ</span>, data <span class="op">=</span> <span class="fu">datawizard</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/datawizard/reference/center.html" class="external-link">center</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_collinearity.html">apa_collinearity</a></span><span class="op">(</span>flag <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-collinearity-centered" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-collinearity-centered-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 12</p>
+<p>Table 13</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Collinearity Diagnostics With a Centered Interaction</p>
@@ -1882,7 +2030,7 @@
 </h2>
 <p>A regression table often needs a note that defines its symbols and explains its stars. <code>apa_parameters</code> records how each table was made, and <code>apa_note</code> turns that record into note text. For the hierarchical regression above, the note defines the standardized coefficient, the change in <em>R</em><sup>2</sup>, and the <em>F</em> tests, and it explains the stars:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_lm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">lm1</span>, <span class="va">lm2</span>, <span class="va">lm3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_lm</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -1891,7 +2039,7 @@
 </div>
 <p>The note changes with the table. With robust standard errors (<code>vcov</code>) and confidence intervals, it says which standard errors were used and defines CI:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
 <span>  <span class="va">lm3</span>,</span>
 <span>  predictor_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Coefficient"</span>, <span class="st">"SE"</span>, <span class="st">"CI"</span>, <span class="st">"t"</span>, <span class="st">"df_error"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
@@ -1904,7 +2052,7 @@
 </div>
 <p>For logistic regression, it defines the odds ratio. For count models, it defines the incidence rate ratio, and for ordinal models, it says that thresholds are not tested. For mixed models (<code>lme4</code>), it gives the method used to approximate the degrees of freedom of the <em>t</em> tests (Kenward–Roger by default).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glm1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span></span>
 <span>  <span class="va">volunteer</span> <span class="op">~</span> <span class="va">extraversion</span> <span class="op">+</span> <span class="va">neuroticism</span> <span class="op">+</span> <span class="va">sex</span>,</span>
 <span>  data <span class="op">=</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Cowles.html" class="external-link">Cowles</a></span>,</span>
@@ -1918,16 +2066,16 @@
 </div>
 <p>The text is in markdown and does not start with “<em>Note</em>.” because apaquarto adds that. With <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>, use <code>apa_note</code> in the <code>apa-note</code> chunk option with <code>!expr</code>. Chunk options are evaluated before the chunk runs, so make the table in an earlier chunk (as <code>tbl_lm</code> was made above) and display it in the chunk with the note. Write it as <code><a href="../reference/apa_note.html">apa7::apa_note</a></code>, because in documents with cached chunks, chunk options can be evaluated before <code><a href="https://github.com/wjschne/apa7" class="external-link">library(apa7)</a></code> takes effect:</p>
 <div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-lm-note</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Hierarchical Regression Predicting ACT Scores</span></span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_lm)</span></span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>tbl_lm</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-lm-note</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Hierarchical Regression Predicting ACT Scores</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_lm)</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>tbl_lm</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <div id="tbl-lm-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa7-width="landscape" data-apa-note-written="58cec7ca">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 13</p>
+<p>Table 14</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Hierarchical Regression Predicting ACT Scores</p>
@@ -2282,12 +2430,12 @@
 </div>
 <p>Without apaquarto (e.g., in a plain Quarto or R Markdown document, or a table saved to Word with <code><a href="https://davidgohel.github.io/flextable/reference/save_as_docx.html" class="external-link">flextable::save_as_docx</a></code>), <code>apa_flextable</code> can put the note below the table itself. With <code>note = TRUE</code>, it uses the note from <code>apa_note</code>; a character string is used as the note instead. The note is added after the column widths are set, so a long note does not stretch the table.</p>
 <div class="cell FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">glm1</span>, starred <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-lm-flextable-note" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-flextable-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 14</p>
+<p>Table 15</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Logistic Regression With a Generated Note</p>
@@ -2352,7 +2500,7 @@
 </div>
 <p>The definitions come from the <code>abbreviation</code> slot of each column’s format, so any column with a definition is defined in the note. Symbols such as <em>SE</em> and <em>t</em> have no definition by default. To add one, or to reword a definition, change the slot in the <code>column_formats</code> passed to <code>apa_parameters</code> (or set it for every table with <code>apa7_defaults(column_formats = cf)</code>):</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/column_formats.html">column_formats</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">cf</span><span class="op">$</span><span class="va">SE</span><span class="op">@</span><span class="va">abbreviation</span> <span class="op">&lt;-</span> <span class="st">"standard error"</span></span>
 <span><span class="va">cf</span><span class="op">$</span><span class="va">Std_Coefficient</span><span class="op">@</span><span class="va">abbreviation</span> <span class="op">&lt;-</span> <span class="st">"standardized regression coefficient"</span></span>
@@ -2368,10 +2516,10 @@
 <p>Some notes cite the articles that describe a method: for example, the notes of meta-analysis tables cite the articles on trim and fill and the multilevel <em>I</em><sup>2</sup>, and the notes of <code>lavaan</code> model comparisons cite the article on the scaled <em>χ</em><sup>2</sup> difference test. In the console, and in documents without the references, the citations are written as text (e.g., “(Duval &amp; Tweedie, 2000)”), which you would add to the reference list by hand.</p>
 <p>To have the citations formatted and added to the reference list automatically, write the references that come with apa7 to the document’s folder in the setup chunk and list the file in the YAML header:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">apa7</span><span class="fu">::</span><span class="fu"><a href="../reference/apa7_write_bib.html">apa7_write_bib</a></span><span class="op">(</span><span class="st">"apa7.bib"</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="sourceCode" id="cb28"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bibliography</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">references.bib</span><span class="kw">,</span><span class="at"> apa7.bib</span><span class="kw">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bibliography</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">references.bib</span><span class="kw">,</span><span class="at"> apa7.bib</span><span class="kw">]</span></span></code></pre></div>
 <p>In a Quarto project, the bibliography can also be set for the whole project in <code>_quarto.yml</code> or for a folder in <code>_metadata.yml</code>, and apa7 finds it there.</p>
 <p>When the document is rendered, <code>apa_note</code> writes each citation whose reference is in the document’s bibliography as a Pandoc citation key (e.g., <code>[@duvalTrimFillSimple2000]</code>), which Pandoc (or <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a>) turns into a citation such as “(Duval &amp; Tweedie, 2000)” and an entry in the reference list. This works for notes in the <code>apa-note</code> chunk option and from <code>apa_flextable(note = TRUE)</code>. The keys are those that the Better BibTeX extension for Zotero makes, so references exported from Zotero work, too.</p>
 <p>To choose the form yourself, use <code>apa_note(tbl, citations = "keys")</code> or <code>citations = "text"</code>, or set it for all notes with <code>options(apa7.citations = "keys")</code>. Text is the right choice for tables saved directly to Word (e.g., with <code><a href="https://davidgohel.github.io/flextable/reference/save_as_docx.html" class="external-link">flextable::save_as_docx</a></code>), because Pandoc never sees them.</p>
@@ -2387,7 +2535,7 @@
 <code>"tibble"</code>: tibble everywhere.</li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>apa7.print <span class="op">=</span> <span class="st">"flextable"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>To get the table with non-default settings, pass the output to <code>apa_flextable</code>, which always returns a flextable.</p>

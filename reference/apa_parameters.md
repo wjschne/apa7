@@ -524,6 +524,7 @@ apa_parameters(
   performance_layout = c("rows", "columns"),
   models = c("rows", "columns"),
   ...,
+  predictor_headings = NULL,
   labels = NULL
 )
 
@@ -1273,6 +1274,12 @@ apa_parameters(
   narrower table, use `predictor_parameters = "Coefficient_SE"` with
   `starred = "Coefficient"`.
 
+- predictor_headings:
+
+  named list that puts predictors under headings, e.g.,
+  `list(Controls = c("age", "sex"), "Level 2" = "team_size")`. `NULL`
+  (default) for no headings. See **Predictors under headings**.
+
 - vcov:
 
   for panel models ([`plm::plm`](https://rdrr.io/pkg/plm/man/plm.html)),
@@ -1280,11 +1287,11 @@ apa_parameters(
   tests, and intervals of the table and of the tests of lists of models:
   `NULL` (default), plm's ordinary estimate; a character string, `"HC0"`
   to `"HC4"` (cluster-robust estimates of that type, from
-  [`plm::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html)),
+  [`plm::vcovHC()`](https://rdrr.io/pkg/sandwich/man/vcovHC.html)),
   `"vcovHC"`, `"vcovBK"`, `"vcovSCC"`, `"vcovNW"`, or `"vcovDC"` (the
   plm function of that name); a function that takes the model (e.g.,
-  [`plm::vcovHC`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html));
-  or a matrix. For other models, `vcov` is passed to
+  [`plm::vcovHC`](https://rdrr.io/pkg/sandwich/man/vcovHC.html)); or a
+  matrix. For other models, `vcov` is passed to
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html)
   through `...`.
 
@@ -1369,7 +1376,7 @@ as `"HC3"` need a model that the sandwich package supports: `lm`, `glm`,
 `ivreg`, and multivariate models (and `fixest` and `plm` models, with
 their own packages). A formula (e.g., `vcov = ~school`) gives
 cluster-robust standard errors, from
-[`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html),
+[`sandwich::vcovCL()`](https://rdrr.io/pkg/sandwich/man/vcovCL.html),
 for these models and for `polr`, `clm`, zero-inflated, and hurdle
 models. (For `plm` models, which are clustered by unit, use a name such
 as `"HC1"`.) Other models that use `vcov`, such as `clmm`, `survreg`,
@@ -2157,6 +2164,25 @@ basic table without an apa7 note
 (`parameters::model_parameters(fit) |> apa_format_columns() |> apa_flextable()`).
 To ask for support of a model, open an issue at
 <https://github.com/wjschne/apa7/issues>.
+
+## Predictors under headings
+
+`predictor_headings` is a list named by the headings, which are shown as
+written. Each element has the names of its predictors: a variable or
+term of the model's formula (which covers all levels of a factor), an
+interaction (e.g., `"age:sex"`), or one coefficient (e.g., `"sexMale"`).
+A variable in only one term can stand for it (e.g., `"income"` for
+`log(income)`).
+
+Headings and their predictors are in the order of the list. The constant
+and predictors that are not in the list go first, without a heading. In
+models with several parts (e.g., the count and zero-inflation models of
+[`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html)), each
+part has the headings of its predictors. Random effects do not go under
+these headings.
+
+For lists of models, a predictor needs to be in only one of the models.
+With models in rows, each model has the headings of its own predictors.
 
 ## Equivalence tests
 

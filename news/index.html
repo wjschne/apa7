@@ -186,7 +186,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="other-improvements-and-bug-fixes-development-version">Other improvements and bug fixes<a class="anchor" aria-label="anchor" href="#other-improvements-and-bug-fixes-development-version"></a></h3>
-<ul><li><p>Tables with several columns of confidence intervals, such as <code>apa_parameters(models = "columns")</code> with <code>"CI"</code> in <code>predictor_parameters</code>, can be displayed. They gave the error “no such index at level 1”.</p></li>
+<ul><li><p><code>apa_parameters(predictor_headings = )</code> puts predictors under headings, e.g., <code>list(Controls = c("age", "sex"), "Level 2" = "team_size")</code>. It works for single models and for lists of models, in rows or side by side.</p></li>
+<li><p>Tables with several columns of confidence intervals, such as <code>apa_parameters(models = "columns")</code> with <code>"CI"</code> in <code>predictor_parameters</code>, can be displayed. They gave the error “no such index at level 1”.</p></li>
 <li><p><code>apa_cor(columns = )</code> makes a table of the correlations between two sets of variables, with the variables in <code>columns</code> in the columns and the others in the rows. Each correlation can have its confidence interval beside it (<code>show_ci = TRUE</code>). Output of <code>correlation::correlation(x, y)</code>, which gave an error, makes the same table. <code>ci</code>, the confidence level, is now an argument of <code><a href="../reference/apa_cor.html">apa_cor()</a></code>.</p></li>
 <li><p><code>apa_performance_comparison(starred = "p")</code> shows the significant <em>p</em>-values with their stars, instead of leaving them blank.</p></li>
 <li><p>The note of <code>apa_cor(bold_significant = TRUE)</code> no longer says that significant correlations are bolded when none of them are.</p></li>
