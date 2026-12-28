@@ -37,6 +37,7 @@ apa_parameters.gls <- function(
   ...,
   labels = NULL
 ) {
+  fit <- nlme_with_data(fit)
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "gls")
   if (is.null(column_formats)) {
@@ -49,7 +50,7 @@ apa_parameters.gls <- function(
   # Names are formatted here, because the residual rows are built below
   name_formatter <- column_formats$Parameter@formatter
   original_names <- d_b$Parameter
-  d_b$Parameter <- name_formatter(format_model_terms(fit))
+  d_b$Parameter <- name_formatter(format_model_terms(fit) %||% gls_term_names(fit, original_names))
   # Before the rows of the residual structure, which have no tests, are added
   text <- fixed_effects_text(d_b, original_names, column_formats)
   d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_accuracy(column_formats, "Coefficient"))
@@ -104,6 +105,7 @@ apa_performance.gls <- function(
   column_formats = NULL,
   labels = NULL
 ) {
+  fit <- nlme_with_data(fit)
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_performance", "gls")
   performance_table(fit, metrics = metrics, column_formats = column_formats, text = TRUE)
@@ -159,6 +161,65 @@ gls_group_name <- function(struct) {
   NULL
 }
 
+# Finding the data ----
+
+#' An nlme model that has its data
+#'
+#' gls() keeps the name of the data, not the data. nlme and insight look for
+#' the name in the workspace, so they do not find the data of a model that was
+#' fit in a function, or they find something else with the same name (e.g., the
+#' function `data()`). The model's formula remembers where the model was fit.
+#' @returns the model, with the data themselves in its call if they were found
+#' @keywords internal
+#' @noRd
+nlme_with_data <- function(fit) {
+  if (!is.null(fit$data) || is.null(fit$call$data)) {
+    return(fit)
+  }
+  places <- list(environment(stats::formula(fit)), globalenv())
+  for (place in places[!vapply(places, is.null, NA)]) {
+    data <- tryCatch(eval(fit$call$data, place), error = \(e) NULL)
+    if (is.data.frame(data)) {
+      fit$call$data <- data
+      break
+    }
+  }
+  fit
+}
+
+#' The rows of the data that an nlme model used, to refit it
+#' @keywords internal
+#' @noRd
+nlme_data <- function(fit) {
+  name <- paste(deparse(fit$call$data), collapse = "")
+  data <- tryCatch(nlme::getData(nlme_with_data(fit)), error = \(e) NULL)
+  if (!is.data.frame(data)) {
+    cli::cli_abort(c(
+      "The data of the model ({.code {name}}) could not be found, and the test needs them to refit the model.",
+      i = "Fit the model again where {.code {name}} exists, and make the table there."
+    ), call = NULL)
+  }
+  data
+}
+
+#' Names of the terms of a gls model whose data cannot be found
+#'
+#' The model keeps the contrasts of its factors, which say what part of a
+#' name is the level (e.g., "SexFemale" is "Sex \[Female\]").
+#' @param raw names of the coefficients
+#' @keywords internal
+#' @noRd
+gls_term_names <- function(fit, raw) {
+  known <- purrr::imap(fit$contrasts, \(contrast, variable) {
+    levels <- if (is.matrix(contrast)) colnames(contrast)
+    stats::setNames(paste0(variable, " [", levels, "]", recycle0 = TRUE), paste0(variable, levels, recycle0 = TRUE))
+  })
+  known <- unlist(unname(known))
+  purrr::map_chr(strsplit(raw, ":", fixed = TRUE), \(parts) {
+    paste(dplyr::coalesce(unname(known[parts]), parts), collapse = " \u00d7 ")
+  })
+}
+
 # Refitting by maximum likelihood ----
 
 #' Refit an nlme::gls model by maximum likelihood, optionally with another
@@ -172,7 +233,7 @@ gls_refit <- function(fit, model = NULL) {
   cl <- fit$call
   cl[[1]] <- quote(nlme::gls)
   cl$method <- "ML"
-  cl$data <- nlme::getData(fit)
+  cl$data <- nlme_data(fit)
   if (!is.null(model)) {
     # The model formula is the argument named model, or the first one
     at <- which(names(cl) == "model")

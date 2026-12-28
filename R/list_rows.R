@@ -1148,7 +1148,7 @@ lme_refit <- function(fit, fixed = NULL) {
   cl <- fit$call
   cl[[1]] <- quote(nlme::lme)
   cl$method <- "ML"
-  cl$data <- nlme::getData(fit)
+  cl$data <- nlme_data(fit)
   if (!is.null(fixed)) {
     cl$fixed <- fixed
   }

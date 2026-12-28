@@ -93,3 +93,68 @@ test_that("lists of gls models are compared by AIC in the columns layout", {
   expect_true("*AIC*" %in% colnames(tbl))
   expect_false(any(grepl("R\\*\\^2", colnames(tbl))))
 })
+
+# Models whose data are not in the workspace ----
+
+# (`data` is also the name of a function, which nlme would find instead)
+fit_elsewhere <- function(data) {
+  list(
+    nlme::gls(distance ~ age, data),
+    nlme::gls(distance ~ age * Sex, data)
+  )
+}
+
+# The data are gone when the function ends
+fit_and_forget <- function(data) {
+  jaws <- data
+  fits <- list(
+    nlme::gls(distance ~ age, jaws),
+    nlme::gls(distance ~ age * Sex, jaws)
+  )
+  rm(jaws)
+  fits
+}
+
+test_that("gls models fit in a function have the usual tables", {
+  skip_on_cran()
+  jaws <- as.data.frame(nlme::Orthodont)
+  usual <- list(
+    nlme::gls(distance ~ age, jaws),
+    nlme::gls(distance ~ age * Sex, jaws)
+  )
+  fits <- fit_elsewhere(jaws)
+  expect_no_warning(tbl <- apa_parameters(fits))
+  expect_equal(as.data.frame(tbl), as.data.frame(apa_parameters(usual)))
+  expect_equal(
+    as.data.frame(apa_performance_comparison(fits[[1]], fits[[2]])),
+    as.data.frame(apa_performance_comparison(usual[[1]], usual[[2]]))
+  )
+  # The test against a model with only a constant needs the data, too
+  expect_no_warning(fit_statistics <- apa_performance(fits[[2]]))
+  expect_equal(fit_statistics, apa_performance(usual[[2]]))
+})
+
+test_that("gls models whose data are gone have a table, and a clear message about tests", {
+  skip_on_cran()
+  jaws <- as.data.frame(nlme::Orthodont)
+  fits <- fit_and_forget(jaws)
+  usual <- nlme::gls(distance ~ age * Sex, jaws)
+  # The levels of factors are named with the contrasts that the model keeps
+  rm(jaws)
+  tbl <- apa_parameters(fits[[2]])
+  jaws <- as.data.frame(nlme::Orthodont)
+  expect_equal(as.data.frame(tbl), as.data.frame(apa_parameters(usual)))
+  rm(jaws)
+  expect_error(apa_performance_comparison(fits), "data of the model (`jaws`) could not be found", fixed = TRUE)
+  expect_warning(apa_performance(fits[[2]]), "data of the model (`jaws`)", fixed = TRUE)
+})
+
+test_that("the data of refits have the subset and missing values of the model", {
+  jaws <- as.data.frame(nlme::Orthodont)
+  jaws$distance[3] <- NA
+  fit_subset <- function(some_data) {
+    nlme::gls(distance ~ age, some_data, subset = age > 8, na.action = stats::na.omit)
+  }
+  fit <- fit_subset(jaws)
+  expect_equal(nrow(nlme_data(fit)), stats::nobs(fit))
+})

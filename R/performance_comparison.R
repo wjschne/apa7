@@ -145,6 +145,9 @@ apa_performance_comparison <- function(
   if (length(.dots) == 1 && is.list(.dots[[1]]) && !is.object(.dots[[1]])) {
     models <- .dots[[1]]
   }
+  # (gls models do not keep their data)
+  is_gls <- purrr::map_lgl(models, inherits, "gls")
+  models[is_gls] <- lapply(models[is_gls], nlme_with_data)
   # (Structural equation models have an error of their own)
   if (length(models) > 0 && !inherits(models[[1]], "lavaan")) {
     check_unknown_columns(
@@ -256,7 +259,12 @@ apa_performance_comparison <- function(
   test_failed <- FALSE
   comparison <- withCallingHandlers(
     if (is.null(make_table)) {
-      usual_comparison_table(..., .models = models, .opts = opts)
+      if (any(is_gls)) {
+        # (The models that have their data)
+        usual_comparison_table(models, .models = models, .opts = opts)
+      } else {
+        usual_comparison_table(..., .models = models, .opts = opts)
+      }
     } else {
       make_table(models, opts)
     },

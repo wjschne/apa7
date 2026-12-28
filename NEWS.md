@@ -238,6 +238,8 @@ What is new:
 
 ## Other improvements and bug fixes
 
+* Tables of `nlme::gls()` models that were fit in a function work, with their tests. Before, they gave an error, or left out a test with a message such as "cannot coerce class '"function"' to a data.frame", because `gls()` keeps only the name of its data. If the data no longer exist, the table of a model is made without them, and a message says that the tests need them.
+
 * New function `check_apaquarto()` says whether a project has the latest version of the apaquarto extension. Each project keeps the version it was made with until you update it with `install_apaquarto()`.
 
 * Arguments that do not exist give a warning, with a suggestion: `apa_parameters(fit, stars = TRUE)` says that there is no argument `stars` and asks if you meant `starred`. So do unknown names in `predictor_parameters`, `anova_parameters`, `performance_parameters`, `metrics`, `starred`, and `bolded`. Before, most table functions ignored them without a word. **Check tables of `apa_contrasts()` made with `adjust` (e.g., `adjust = "tukey"`)**: it was ignored, so the *p*-values were not adjusted. The argument is `p_adjust`.
