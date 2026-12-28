@@ -344,6 +344,51 @@ test_that("str_wrap_equal breaks after slashes between words only", {
   }
 })
 
+test_that("str_wrap_equal breaks after dashes between words, but not hyphens", {
+  expect_equal(
+    str_wrap_equal("African American\u2013White difference in test-taking", 20),
+    "African American\u2013\nWhite difference\nin test-taking"
+  )
+  expect_equal(str_wrap_equal("anxiety\u2014depression", 12), "anxiety\u2014\ndepression")
+  expect_equal(str_wrap_equal("ages 10\u201312", 5), "ages\n10\u201312")
+  expect_equal(str_wrap_equal("problem-solving", 8), "problem-solving")
+  # Words can have accents
+  expect_equal(str_wrap_equal("sant\u00e9/\u00e9ducation", 8), "sant\u00e9/\n\u00e9ducation")
+})
+
+test_that("str_wrap_equal breaks after the characters in break_after", {
+  expect_equal(str_wrap_equal("parental_income_percentile_rank", 20, break_after = "_"), "parental_income_\npercentile_rank")
+  expect_equal(str_wrap_equal("problem-solving", 8, break_after = "-"), "problem-\nsolving")
+  # Only those, and only between words
+  expect_equal(str_wrap_equal("reading/writing", 8, break_after = "-"), "reading/writing")
+  expect_equal(str_wrap_equal("p-value", 3, break_after = "-"), "p-value")
+  expect_equal(str_wrap_equal("https://my-site.org/one-page", 5, break_after = "-"), "https://my-site.org/one-page")
+  # Characters that mean something in regular expressions
+  for (character in c(".", "+", "|", "\\", "^", "&", ")")) {
+    expect_equal(
+      str_wrap_equal(paste0("one", character, "two"), 4, break_after = character),
+      paste0("one", character, "\ntwo"),
+      label = character
+    )
+  }
+  expect_equal(str_wrap_equal("one&nbsp;two", 4, break_after = "&"), "one&nbsp;two")
+  # Spaces only
+  expect_equal(str_wrap_equal("reading/writing skills", 8, break_after = NULL), "reading/writing\nskills")
+  expect_equal(str_wrap_equal("reading/writing skills", 8, break_after = character(0)), "reading/writing\nskills")
+  expect_error(str_wrap_equal("a b", break_after = "ab"), "break_after")
+  expect_error(str_wrap_equal("a b", break_after = 1), "break_after")
+  expect_error(str_wrap_equal("a b", break_after = NA_character_), "break_after")
+})
+
+test_that("hanging_indent passes on where equal lines can break", {
+  wrap <- function(...) {
+    hanging_indent("reading/problem-solving", width = 10, indent = 0, newline = "\n", wrap_equal_width = TRUE, ...)
+  }
+  expect_equal(wrap(), "reading/\nproblem-solving")
+  expect_equal(wrap(break_after = c("/", "-")), "reading/\nproblem-\nsolving")
+  expect_equal(wrap(whitespace_only = TRUE), "reading/problem-solving")
+})
+
 # star_balance ----
 
 test_that("star_balance prepends padding for starred strings", {

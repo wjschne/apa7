@@ -11,7 +11,8 @@ hanging_indent(
   space = NULL,
   newline = "\\\\\\\\\\n",
   whitespace_only = FALSE,
-  wrap_equal_width = FALSE
+  wrap_equal_width = FALSE,
+  break_after = c("/", "–", "—")
 )
 }
 \arguments{
@@ -25,9 +26,11 @@ hanging_indent(
 
 \item{newline}{text inserted at each line break (default: a markdown hard line break, a backslash followed by a newline)}
 
-\item{whitespace_only}{if \code{TRUE}, lines break only at spaces. If \code{FALSE} (default), they can also break after hyphens and slashes (see \code{\link[stringr:str_wrap]{stringr::str_wrap()}}).}
+\item{whitespace_only}{if \code{TRUE}, lines break only at spaces. If \code{FALSE} (default), they can also break after hyphens and slashes (see \code{\link[stringr:str_wrap]{stringr::str_wrap()}}), or after the characters in \code{break_after} if \code{wrap_equal_width = TRUE}.}
 
 \item{wrap_equal_width}{if \code{TRUE}, lines are made roughly equal in width (see \code{\link[=str_wrap_equal]{str_wrap_equal()}}). If \code{FALSE} (default), each line is filled up to \code{width}.}
+
+\item{break_after}{with \code{wrap_equal_width = TRUE}, characters that lines can break after, besides spaces (see \code{\link[=str_wrap_equal]{str_wrap_equal()}})}
 }
 \value{
 character vector

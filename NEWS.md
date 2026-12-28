@@ -96,6 +96,8 @@ What is new:
 
 * `str_wrap_equal()` (and `hanging_indent()` with `wrap_equal_width = TRUE`) finds the line breaks that make the lines most equal in width, in as few lines as possible, so some lines break in different places. Short last lines were common before. It also no longer stops with an error for empty text, inserts "NA" in long texts, or breaks web addresses at slashes, and it replaces every line break in the text rather than the first only.
 
+* `str_wrap_equal()` and `hanging_indent()` have a `break_after` argument with the characters that lines can break after, besides spaces (e.g., `break_after = "_"` for names of variables). By default, lines now also break after dashes between words (e.g., "American–White"), as they do after slashes. `hanging_indent(whitespace_only = TRUE)` now breaks lines only at spaces when `wrap_equal_width = TRUE`, too.
+
 * `apa_htest()` tables of one-sample and paired Bayes factor *t* tests (`BayesFactor::ttestBF()`) measure *&delta;* from the mean under the null hypothesis (`mu`). Before, *&delta;* and its credible interval were measured from 0 whatever mean was tested, so they were wrong unless `mu` was 0. The Bayes factors were correct.
 
 * `apa_htest()` labels inverted Bayes factors (e.g., `1 / ttestBF(x, y)`) BF~01~, and shows the effect's posterior. Before, they were labeled BF~10~, with an effect of 0. A Bayes factor that compares two alternative hypotheses gives an error.

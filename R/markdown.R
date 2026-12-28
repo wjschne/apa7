@@ -7,8 +7,9 @@
 #' @param width maximum number of characters per line
 #' @param space indenting character. If `NULL` (default), a non-breaking space.
 #' @param newline text inserted at each line break (default: a markdown hard line break, a backslash followed by a newline)
-#' @param whitespace_only if `TRUE`, lines break only at spaces. If `FALSE` (default), they can also break after hyphens and slashes (see [stringr::str_wrap()]).
+#' @param whitespace_only if `TRUE`, lines break only at spaces. If `FALSE` (default), they can also break after hyphens and slashes (see [stringr::str_wrap()]), or after the characters in `break_after` if `wrap_equal_width = TRUE`.
 #' @param wrap_equal_width if `TRUE`, lines are made roughly equal in width (see [str_wrap_equal()]). If `FALSE` (default), each line is filled up to `width`.
+#' @param break_after with `wrap_equal_width = TRUE`, characters that lines can break after, besides spaces (see [str_wrap_equal()])
 #'
 #' @return character vector
 #' @export
@@ -24,7 +25,8 @@ hanging_indent <- function(
   space = NULL,
   newline = "\\\\\n",
   whitespace_only = FALSE,
-  wrap_equal_width = FALSE
+  wrap_equal_width = FALSE,
+  break_after = c("/", "\u2013", "\u2014")
 ) {
   if (is.null(space)) {
     space <- "\u00A0" # non-breaking space
@@ -34,7 +36,7 @@ hanging_indent <- function(
   x <- stringr::str_replace_all(x, "\u2007", "\u2057")
 
   if (wrap_equal_width) {
-    x <- str_wrap_equal(x, max_width = width)
+    x <- str_wrap_equal(x, max_width = width, break_after = if (!whitespace_only) break_after)
   } else {
     x <- stringr::str_wrap(x, width = width, whitespace_only = whitespace_only)
   }
@@ -49,9 +51,11 @@ hanging_indent <- function(
 #' the last line is not left with a word or two.
 #'
 #' @details
-#' Lines break at spaces, and after slashes between words (e.g.,
-#' `"reading/writing"`), but not at the slashes in web addresses, DOIs, numbers
-#' (e.g., `"1/2"`), and abbreviations (e.g., `"n/a"`). Existing line breaks and
+#' Lines break at spaces, and after the characters in `break_after` when they are
+#' between words: by default, slashes (e.g., `"reading/writing"`) and dashes, but
+#' not hyphens. A word here has at least two letters, so lines do not break in
+#' numbers (e.g., `"1/2"`), in abbreviations (e.g., `"n/a"`), or after the hyphen
+#' of `"p-value"`, nor do they in web addresses and DOIs. Existing line breaks and
 #' repeated spaces are replaced by single spaces, and non-breaking spaces are
 #' kept. A word that is longer than `max_width` has a line of its own. Widths
 #' are counted in characters, including any markdown markup.
@@ -59,17 +63,27 @@ hanging_indent <- function(
 #' @param x character
 #' @param max_width maximum number of characters per line
 #' @param sep text inserted at each line break
+#' @param break_after characters that lines can break after, besides spaces: by
+#'   default, slashes, en dashes, and em dashes. The character stays at the end
+#'   of the line. Add `"-"` to break after hyphens, or use `NULL` to break only
+#'   at spaces.
 #'
 #' @return character
 #' @export
 #'
 #' @examples
 #' str_wrap_equal("This function splits the string into lines with roughly equal width.")
-str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
+#'
+#' # Names of variables
+#' str_wrap_equal("parental_income_percentile_rank", max_width = 20, break_after = "_")
+str_wrap_equal <- function(x, max_width = 30L, sep = "\n", break_after = c("/", "\u2013", "\u2014")) {
   if (!is.numeric(max_width) || length(max_width) != 1 || is.na(max_width) || max_width < 1) {
     cli::cli_abort("{.arg max_width} must be a single number that is at least 1.")
   }
-  purrr::map_chr(x, \(xi) wrap_equal_lines(as.character(xi), max_width, sep))
+  if (!is.null(break_after) && !(is.character(break_after) && all(nchar(break_after) %in% 1))) {
+    cli::cli_abort("{.arg break_after} must be a vector of single characters (e.g., {.code c(\"/\", \"-\")}), or {.code NULL}.")
+  }
+  purrr::map_chr(x, \(xi) wrap_equal_lines(as.character(xi), max_width, sep, break_after))
 }
 
 #' Wrap one string into the fewest lines, with widths as equal as possible
@@ -79,7 +93,7 @@ str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
 #' for the first pieces of the text are found for each number of pieces in turn.
 #' @keywords internal
 #' @noRd
-wrap_equal_lines <- function(x, max_width, sep) {
+wrap_equal_lines <- function(x, max_width, sep, break_after) {
   if (is.na(x)) {
     return(NA_character_)
   }
@@ -89,7 +103,7 @@ wrap_equal_lines <- function(x, max_width, sep) {
   if (length(words) == 0) {
     return("")
   }
-  pieces <- purrr::map(words, split_at_slashes)
+  pieces <- purrr::map(words, split_after, characters = break_after)
   # The space before each piece, if it is not the first of its line
   space <- unlist(purrr::map(pieces, \(p) c(" ", rep("", length(p) - 1))))
   pieces <- unlist(pieces)
@@ -131,21 +145,25 @@ wrap_equal_lines <- function(x, max_width, sep) {
   paste(out, collapse = sep)
 }
 
-#' Split a word after the slashes where a line may break
+#' Split a word after the characters where a line may break
 #'
-#' Slashes with at least two letters on both sides, but not those of web
-#' addresses, DOIs, and HTML tags.
+#' Those with at least two letters on both sides, but not in web addresses,
+#' DOIs, HTML tags, and HTML entities.
 #' @keywords internal
 #' @noRd
-split_at_slashes <- function(word) {
-  if (grepl("://|www\\.|10\\.[0-9]{4,}/|<|\\.[[:alpha:]]{2,}/", word)) {
+split_after <- function(word, characters) {
+  if (length(characters) == 0 || grepl("://|www\\.|10\\.[0-9]{4,}/|<|\\.[[:alpha:]]{2,}/", word)) {
     return(word)
   }
-  strsplit(
-    gsub("([[:alpha:]]{2}[*_]*/)(?=[*_]*[[:alpha:]]{2})", "\\1\n", word, perl = TRUE),
-    "\n",
-    fixed = TRUE
-  )[[1]]
+  # (Each character as it is, e.g., "." is not any character)
+  any_of_them <- paste0("(?:", paste0("\\Q", characters, "\\E", collapse = "|"), ")")
+  pattern <- paste0(
+    "(\\p{L}{2}[*_]*", any_of_them, ")",
+    # The start of an entity (e.g., "&nbsp;") is not a word
+    "(?!(?<=&)[[:alnum:]]+;)",
+    "(?=[*_]*\\p{L}{2})"
+  )
+  strsplit(gsub(pattern, "\\1\n", word, perl = TRUE), "\n", fixed = TRUE)[[1]]
 }
 
 # Markdown tags ----
