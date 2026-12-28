@@ -225,6 +225,26 @@ model_problems <- function(example) {
     }
   }
 
+  # A predictor can go under a heading, which adds only its row
+  key <- if (!is.null(parameters)) ns$predictor_keys(parameters, larger)$term
+  if (length(key)) {
+    h <- list(`Zebra heading` = utils::tail(key[!is.na(key)], 1))
+    plain <- \(tbl) sort(gsub("[\u2003 ]", "", do.call(paste, lapply(as.data.frame(tbl), \(x) ifelse(is.na(x), "", x)))))
+    headed <- make("headings", apa_parameters(larger, predictor_headings = h), "apa_parameters")
+    headed_beside <- make("headings side by side", apa_parameters(fits, models = "columns", predictor_headings = h), "apa_parameters")
+    check("headings", headed)
+    check("headings side by side", headed_beside, spanners = TRUE)
+    for (pair in list(list(parameters, headed), list(beside, headed_beside))) {
+      if (any(vapply(pair, is.null, NA))) next
+      with_heading <- plain(pair[[2]])
+      if (!"Zebraheading" %in% with_heading || !identical(plain(pair[[1]]), with_heading[with_heading != "Zebraheading"])) {
+        add("headings", "the rows are not those of the table without headings")
+      }
+    }
+  } else {
+    add("headings", "no predictors are known")
+  }
+
   # The largest table renders
   if (!is.null(rows)) {
     ft <- make("flextable", apa_flextable(rows), "apa_flextable")

@@ -555,6 +555,7 @@ apa_parameters(
   performance_layout = c("rows", "columns"),
   models = c("rows", "columns"),
   ...,
+  predictor_headings = NULL,
   labels = NULL
 )
 
@@ -1043,6 +1044,10 @@ category and predictor (e.g., "Part time: Children").}
 \item{performance_layout}{for lists of models, where the model comparison metrics go: \code{"rows"} (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., \emph{R}^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in \emph{R}^2^ of the first model) are left out; \code{"columns"} (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.}
 
 \item{models}{for lists of models, where each model goes: \code{"rows"} (default), under a heading row, or \code{"columns"}, side by side under a column spanner, e.g., for the same predictors of several outcomes. Side by side, each parameter has one row for all the models, the fit statistics are in rows below, and the degrees of freedom of the tests of change have a row of their own if they differ. To leave room for several models, standardized coefficients, \emph{t} or \emph{z}, and their degrees of freedom are left out unless \code{predictor_parameters} includes them. For an even narrower table, use \code{predictor_parameters = "Coefficient_SE"} with \code{starred = "Coefficient"}.}
+
+\item{predictor_headings}{named list that puts predictors under headings,
+e.g., \code{list(Controls = c("age", "sex"), "Level 2" = "team_size")}. \code{NULL}
+(default) for no headings. See \strong{Predictors under headings}.}
 
 \item{vcov}{for panel models (\code{plm::plm}), the covariance matrix of the
 coefficients behind the standard errors, tests, and intervals of the
@@ -1670,6 +1675,24 @@ without an apa7 note (\code{parameters::model_parameters(fit) |> apa_format_colu
 \url{https://github.com/wjschne/apa7/issues}.
 }
 
+\section{Predictors under headings}{
+
+\code{predictor_headings} is a list named by the headings, which are shown as
+written. Each element has the names of its predictors: a variable or term of
+the model's formula (which covers all levels of a factor), an interaction
+(e.g., \code{"age:sex"}), or one coefficient (e.g., \code{"sexMale"}). A variable in
+only one term can stand for it (e.g., \code{"income"} for \code{log(income)}).
+
+Headings and their predictors are in the order of the list. The constant and
+predictors that are not in the list go first, without a heading. In models
+with several parts (e.g., the count and zero-inflation models of
+\code{pscl::zeroinfl()}), each part has the headings of its predictors. Random
+effects do not go under these headings.
+
+For lists of models, a predictor needs to be in only one of the models. With
+models in rows, each model has the headings of its own predictors.
+}
+
 \section{Equivalence tests}{
 
 With \code{equivalence}, the table of an \code{lm()}, \code{glm()}, \code{MASS::glm.nb()},
@@ -1703,6 +1726,15 @@ likelihood intervals that are shown otherwise can disagree with the test.
 lm(mpg ~ cyl + wt, data = mtcars) |>
    apa_parameters() |>
    apa_flextable()
+
+# Predictors under headings
+lm(mpg ~ cyl + wt + hp + qsec, data = mtcars) |>
+  apa_parameters(
+    predictor_headings = list(
+      Engine = c("cyl", "hp"),
+      `Other Features` = c("wt", "qsec")
+    )
+  )
 
 # Confidence intervals with robust (HC3) standard errors
 \donttest{

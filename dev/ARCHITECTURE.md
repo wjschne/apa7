@@ -66,7 +66,7 @@ order](#load-order)). This table is by role.
 | Foundations | `settings.R`, `format_columns.R`, `align.R`, `p_values.R`, `markdown.R`, `labels.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers |
 | Notes and text | `notes.R`, `note_records.R`, `citations.R`, `text.R` | `apa_note()` and the `*_note_sentences()` writers, `cite()` and citation resolution, `apa_text()` |
 | Output and layout | `flextable.R` (`apa_flextable()`, `apa_style()`), `add_columns.R` (break, list, and star columns), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
-| Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `nesting.R`, `model_kinds.R`, `comparison_tables.R`, `comparison_sequences.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
+| Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `nesting.R`, `model_kinds.R`, `predictor_headings.R`, `comparison_tables.R`, `comparison_sequences.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
 | Model tables (per class) | `bayesian.R`, `betareg.R`, `clmm.R`, `coxme.R`, `estimatr.R`, `fixest.R`, `gam.R`, `gee.R`, `gls.R`, `ivreg.R`, `lavaan.R`, `logistf.R`, `mediation.R`, `meta.R`, `mice.R`, `mice_mixed.R`, `mlm.R`, `multinom.R`, `plm.R`, `pscl.R`, `quantreg.R`, `rlmer.R`, `rms.R`, `robust.R`, `survey.R`, `survival.R`, `tobit.R`, `weightit.R` | `apa_parameters()`/`apa_performance()` methods for one package's models, with their note sentences and test helpers |
 | ANOVA and estimated effects | `anova.R`, `manova.R`, `modelbased.R`, `emmeans.R`, `marginaleffects.R`, `johnson_neyman.R` | `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()` |
 | Tests of data | `htest.R`, `htest_object.R`, `htest_stack.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
@@ -140,6 +140,14 @@ finished:
 7. Attach `parameters_note_record(note, headers, abbreviations, ...)`
    (`notes.R`) as `"apa_note"` and `text_record()` (`text.R`) as
    `"apa7_text"`, and return `as_apa7_tbl()`.
+
+`predictor_headings` is not an argument of the methods. The generic makes the
+table without it and then adds the headings to the finished table
+(`with_predictor_headings()`, `predictor_headings.R`), so new classes need no
+code for it. `predictor_keys()` matches row labels to coefficients and terms,
+from the `"apa7_text"` record and `format_model_terms()`. A class with neither
+gives an error. Lists do the same for each model's table, or for the
+whole table when the models are side by side.
 
 Methods for the common classes (`lm`, `glm`, `polr`, `clm`, `merMod`,
 `glmmTMB`, `lme`) and for lists are in `parameters.R`, `ordinal.R`,

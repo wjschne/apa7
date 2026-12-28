@@ -72,6 +72,7 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Labels of variables, named by the variables (FMT-9); after `...` in S3 generics and their methods, so that methods with extra arguments keep the generic's argument order (last in `apa_performance()`, whose generic has no `...`) | `labels` | `NULL` |
 | Statistics of one result to report, by column format name | `statistics` | `NULL` (the usual ones for the kind of table) |
 | Model fit statistics to show | `metrics` | per model class |
+| Headings for groups of predictors, as a named list of the predictors | `predictor_headings` | `NULL` (no headings) |
 | Columns of each variable's ratings, as a named list (like `scales` in `apa_reliability()`) | `ratings` | `NULL` (all columns) |
 | Statistics that describe each variable, in columns of their own: names of functions, or a named list of functions | `summary_functions` | *M* and *SD* in `apa_cor()`, `NULL` (one cell) in `apa_descriptives()` |
 | Reliabilities of the variables, named by the variables, and what they are (`"alpha"`, `"omega"`, or words for the note) | `reliability`, `reliability_coefficient` | `NULL` (none) |
@@ -102,6 +103,10 @@ headings introduce, and default to `TRUE`: `component_headings` (betareg,
 `pscl`), `category_headings` (multinom), and `effect_headings` (mixed
 models, `clmm`). With `FALSE`, rows that a heading introduced are labeled
 instead (e.g., "Precision: ").
+`predictor_headings` is the exception: it is a list, not a switch, because the
+model does not say how to group its predictors (decided 2026-12-27). The
+constant and predictors that are not in the list go first, and each part of a
+model (e.g., fixed effects) has its own headings.
 
 When one model holds several fits, the argument for where they go is
 named for what is laid out (`quantiles` for `rq`, `groups` for lavaan,

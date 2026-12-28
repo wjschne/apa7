@@ -134,6 +134,24 @@ apa_parameters(
 
 To use the same labels in every table, set them once with `apa7_defaults(labels = )`, as described in [Getting Started](apa7.html#variable-labels).
 
+With `predictor_headings`, predictors go under headings (e.g., control variables, or Level 1 and Level 2 predictors). Name the variables as they are in the model. A factor brings all its levels:
+
+```{r}
+#| label: tbl-lm-headings
+#| tbl-cap: "Regression of ACT Scores With Predictors Under Headings"
+apa_parameters(
+  lm3,
+  predictor_headings = list(
+    Demographics = c("age", "gender"),
+    Education = "education",
+    `SAT Scores` = c("SATV", "SATQ")
+  ),
+  labels = c(SATV = "SAT Verbal", SATQ = "SAT Quantitative")
+)
+```
+
+Headings and predictors are in the order of the list. The constant and any predictors left out of the list go first. Lists of models can have headings, too.
+
 Models of different outcomes can also go in one list. They are not nested, so the table has the fit of each model, without changes in fit or tests, and the note says so. The names of the list label the models:
 
 ```{r}

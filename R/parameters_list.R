@@ -13,9 +13,13 @@ apa_parameters.list <- function(
   performance_layout = c("rows", "columns"),
   models = c("rows", "columns"),
   ...,
+  predictor_headings = NULL,
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  if (!is.null(predictor_headings)) {
+    predictor_headings <- check_predictor_headings(predictor_headings)
+  }
   # rms models are refit as the models whose tables apa7 makes
   fit <- rms_refits(fit)
   # The tests of robust mixed models use the degrees of freedom of the
@@ -135,6 +139,15 @@ apa_parameters.list <- function(
       )
     }
   )
+  if (!is.null(predictor_headings)) {
+    keys <- lapply(seq_along(fit), \(i) predictor_keys(model_tables[[i]], fit[[i]]))
+    heading_rows <- find_predictors(predictor_headings, keys, call = call)
+    if (!side_by_side) {
+      for (i in seq_along(fit)) {
+        model_tables[[i]] <- add_predictor_headings(model_tables[[i]], heading_rows[[i]], keys[[i]]$label)
+      }
+    }
+  }
   d_fit <- dplyr::bind_rows(model_tables, .id = "Model")
 
   # Each model was aligned separately; re-align values across all models.
@@ -264,6 +277,11 @@ apa_parameters.list <- function(
     is_empty <- tolower(d_fit[[1]]) == tolower(no_predictors_label) &
       rowSums(d_fit[-1] != "") == 0
     d_fit <- d_fit[!is_empty, ]
+    if (!is.null(predictor_headings)) {
+      groups <- lapply(rlang::set_names(names(predictor_headings)), \(h) unique(unlist(lapply(heading_rows, \(r) r[[h]]))))
+      d_fit <- add_predictor_headings(d_fit, groups, unlist(lapply(keys, \(k) k$label)))
+      labels_done <- TRUE
+    }
   }
   if (labels_done) {
     attr(d_fit, "no_format_columns") <- colnames(d_fit)[if (side_by_side) 1 else 2]

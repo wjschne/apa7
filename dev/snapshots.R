@@ -358,6 +358,14 @@ other_cases <- list(
   sequences = list(character(0), \() apa_performance_comparison(two_sequences())),
   `sequences-all` = list(character(0), \() apa_performance_comparison(two_sequences(), metrics = "all")),
   `sequences-first` = list(character(0), \() apa_performance_comparison(two_sequences(), compare_with = "first")),
+  `headings-lm` = list(character(0), \() apa_parameters(
+    lm(mpg ~ wt + factor(cyl) + hp * am, mtcars),
+    predictor_headings = list(Controls = c("am", "cyl"), Engine = c("hp", "hp:am"))
+  )),
+  `headings-side-by-side` = list(character(0), \() apa_parameters(
+    list(lm(mpg ~ wt, mtcars), lm(mpg ~ wt + hp + am, mtcars)),
+    models = "columns", predictor_headings = list(Controls = c("am", "wt"), Engine = "hp")
+  )),
   `htest-t` = list(character(0), \() apa_htest(mtcars, mpg ~ am)),
   chisq = list(character(0), \() apa_chisq(mtcars, am, vs)),
   means = list("modelbased", \() apa_means(lm(breaks ~ tension, warpbreaks), by = "tension")),

@@ -177,6 +177,8 @@
 
 ## Other improvements and bug fixes
 
+* `apa_parameters(predictor_headings = )` puts predictors under headings, e.g., `list(Controls = c("age", "sex"), "Level 2" = "team_size")`. It works for single models and for lists of models, in rows or side by side.
+
 * Tables with several columns of confidence intervals, such as `apa_parameters(models = "columns")` with `"CI"` in `predictor_parameters`, can be displayed. They gave the error "no such index at level 1".
 
 * `apa_cor(columns = )` makes a table of the correlations between two sets of variables, with the variables in `columns` in the columns and the others in the rows. Each correlation can have its confidence interval beside it (`show_ci = TRUE`). Output of `correlation::correlation(x, y)`, which gave an error, makes the same table. `ci`, the confidence level, is now an argument of `apa_cor()`.

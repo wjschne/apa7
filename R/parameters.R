@@ -133,6 +133,9 @@
 #' `performance_parameters` to choose the statistics yourself.
 #' @param performance_layout for lists of models, where the model comparison metrics go: `"rows"` (default) adds a row for each metric below the model's parameters (and random effects), labeled in the variable column (e.g., *R*^2^ and \eqn{\Delta R^2}{Delta R^2}) with its value in the first value column, as in many hierarchical regression tables, and metrics without a value (e.g., the change in *R*^2^ of the first model) are left out; `"columns"` (the default before apa7 0.3.0) adds a column for each metric, with its value on the model's heading row.
 #' @param models for lists of models, where each model goes: `"rows"` (default), under a heading row, or `"columns"`, side by side under a column spanner, e.g., for the same predictors of several outcomes. Side by side, each parameter has one row for all the models, the fit statistics are in rows below, and the degrees of freedom of the tests of change have a row of their own if they differ. To leave room for several models, standardized coefficients, *t* or *z*, and their degrees of freedom are left out unless `predictor_parameters` includes them. For an even narrower table, use `predictor_parameters = "Coefficient_SE"` with `starred = "Coefficient"`.
+#' @param predictor_headings named list that puts predictors under headings,
+#'   e.g., `list(Controls = c("age", "sex"), "Level 2" = "team_size")`. `NULL`
+#'   (default) for no headings. See **Predictors under headings**.
 #'
 #' @return `apa7_tbl` (tibble)
 #' @export
@@ -141,6 +144,15 @@
 #' lm(mpg ~ cyl + wt, data = mtcars) |>
 #'    apa_parameters() |>
 #'    apa_flextable()
+#'
+#' # Predictors under headings
+#' lm(mpg ~ cyl + wt + hp + qsec, data = mtcars) |>
+#'   apa_parameters(
+#'     predictor_headings = list(
+#'       Engine = c("cyl", "hp"),
+#'       `Other Features` = c("wt", "qsec")
+#'     )
+#'   )
 #'
 #' # Confidence intervals with robust (HC3) standard errors
 #' \donttest{
@@ -184,6 +196,21 @@
 #' without an apa7 note (`parameters::model_parameters(fit) |> apa_format_columns() |>
 #' apa_flextable()`). To ask for support of a model, open an issue at
 #' <https://github.com/wjschne/apa7/issues>.
+#' @section Predictors under headings:
+#' `predictor_headings` is a list named by the headings, which are shown as
+#' written. Each element has the names of its predictors: a variable or term of
+#' the model's formula (which covers all levels of a factor), an interaction
+#' (e.g., `"age:sex"`), or one coefficient (e.g., `"sexMale"`). A variable in
+#' only one term can stand for it (e.g., `"income"` for `log(income)`).
+#'
+#' Headings and their predictors are in the order of the list. The constant and
+#' predictors that are not in the list go first, without a heading. In models
+#' with several parts (e.g., the count and zero-inflation models of
+#' `pscl::zeroinfl()`), each part has the headings of its predictors. Random
+#' effects do not go under these headings.
+#'
+#' For lists of models, a predictor needs to be in only one of the models. With
+#' models in rows, each model has the headings of its own predictors.
 #' @section Equivalence tests:
 #' With `equivalence`, the table of an `lm()`, `glm()`, `MASS::glm.nb()`,
 #' `lme4::lmer()`, or `lme4::glmer()` model adds a test of whether a
@@ -256,6 +283,19 @@ apa_parameters <- function(
   }
   if (!is.null(list(...)[["equivalence"]])) {
     check_equivalence_model(fit)
+  }
+  # Headings are added to the finished table, whatever the model's class
+  # (lists of models, and fixest_multi objects, which become lists, add them
+  # to the table of each model)
+  predictor_headings <- list(...)[["predictor_headings"]]
+  if (!is.null(predictor_headings) && !(is.list(fit) && !is.object(fit)) && !inherits(fit, "fixest_multi")) {
+    check_predictor_headings(predictor_headings)
+    new_call <- match.call()
+    new_call[[1]] <- quote(apa7::apa_parameters)
+    new_call$fit <- fit
+    new_call$predictor_headings <- NULL
+    tbl <- eval(new_call, parent.frame())
+    return(with_predictor_headings(tbl, fit, predictor_headings, labels, column_formats))
   }
   UseMethod("apa_parameters")
 }
