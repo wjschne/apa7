@@ -812,10 +812,13 @@ running text", "New models", "Table notes and citations", "Settings", "Other
 improvements and bug fixes". Before a release with many entries, a
 "Highlights" section goes first, which starts with the results that users
 should check. Changes to results that may have been reported come first under
-"Changes that can affect existing tables".
+"Changes that can affect existing tables". A heading with many entries can
+have subheadings by topic.
 
 **NEWS-2:** An entry says what changed, what happened before, and how to
-get the old behavior if it changed.
+get the old behavior if it changed, in a few sentences. Methods, options,
+and examples belong in the help pages and articles. Problems that were
+never in a release have no entry.
 
 **NEWS-3: The version lives in `DESCRIPTION`, and NEWS.md follows it.**
 Between releases the version ends in `.9000` (e.g., 0.3.0.9000), set with

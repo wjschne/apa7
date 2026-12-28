@@ -5,14 +5,15 @@
 This version corrects some results of earlier versions. **If you have
 reported tables with any of the following, make them again and compare:**
 
+* `apa_contrasts()` with `adjust` (e.g., `adjust = "tukey"`), which did not adjust the *p*-values
+* Standard errors clustered with a formula (`vcov = ~cluster`), and tests of fixest models clustered with `vcov`
+* Lists of models given `vcov`
 * Lists of models that are not nested, or that have different outcomes, samples, or cases
 * The marginal *R*^2^ of mixed models
 * Confidence intervals of *&omega;*^2^ and *&epsilon;*^2^
-* Standard errors clustered with a formula (`vcov = ~cluster`)
-* Lists of models given `vcov`
 * *p*-values of partial correlations, and of `glm()` models with an estimated dispersion
+* Tests of change in lists of models pooled after multiple imputation, and in comparisons of meta-analyses
 * Degrees of freedom of the *F* tests of three or more nested models
-* Tests of fixest models clustered with `vcov`
 
 What is new:
 
@@ -23,302 +24,250 @@ What is new:
 * `apa_cor()` can compare two samples, show correlations within and between groups, or relate two sets of variables, and can show reliabilities.
 * Equivalence tests in `apa_htest()`, `apa_parameters()`, and `apa_contrasts()`, and robust tests of trimmed means in `apa_htest()`
 * Tables of panel, robust mixed, Firth logistic, conditional logistic, mixed-effects Cox, rms, and weighted (WeightIt) models, and of emmeans and marginaleffects output
+* Misspelled arguments and columns give a warning.
 
 ## Changes that can affect existing tables
 
-* Lists of mixed models (`lmer()`, `glmer()`, `glmmTMB()`, `lme()`), `gls()`, `coxme()`, multivariate `lm()`, metafor, and pooled (`mice`) models have no test of the change in fit for a model that is not nested with the one before it (e.g., `y ~ a + b` and then `y ~ c`). **Remove any such tests from earlier versions**, which mean nothing. The note says why the test is missing. Models are nested if the predictors of one can produce those of the other, so a line and a curve (`poly(x, 2)`) are compared, now also in lists of `lm()`, `glm()`, and similar models.
+### Tests, standard errors, and *p*-values
 
-* The marginal *R*^2^ of mixed models (`lmer()`, `glmer()`, `glmmTMB()`, `lme()`, and `clmm()`) always takes the random effects into account, and the conditional *R*^2^ and ICC are shown when a random-effect variance is near 0. **Check the marginal *R*^2^ of mixed models whose tables had no conditional *R*^2^.** Before, if one of several variances was 0, or a correlation of random effects was 1 or &minus;1, the marginal *R*^2^ was computed as if the model had no random effects, so it was too large. This also happened to models without such problems when the outcome had small units: for a random-slope model of `lme4::sleepstudy`, the marginal *R*^2^ was .28 with reaction times in milliseconds, but .58 in seconds, because the easystats packages compare the variances with a fixed limit. The averages of pooled mixed models (`mice`), which were left out in these cases, are now shown. Coefficients and tests were not affected.
+* `apa_contrasts(adjust = )` gives a warning. **Check tables made with it.** It was ignored without a word, so the *p*-values were not adjusted. The argument is `p_adjust`.
 
-* Confidence intervals of *&omega;*^2^ and *&epsilon;*^2^ (`effect_size = "omega"` or `"epsilon"`) are computed from the observed *F* (Steiger, 2004) in `apa_anova()` tables with a `"CI"` column and in one-way tests of `apa_htest()`, which show them by default. **Replace any such intervals from earlier versions.** They came from effectsize, which computes them from a smaller *F*, so they were too low: whenever *F* was below 1 they were [.00, .00], and they could include 0 when *F* was significant. In simulated samples of 80 cases, 95% intervals contained a true effect of .05 only 83% of the time. In repeated-measures designs, *&omega;*^2^ no longer has an interval, because its denominator includes the differences between subjects, which *F* does not reflect. The effect sizes themselves, and the intervals of *&eta;*^2^, have not changed.
+* `vcov = ~cluster` (e.g., `apa_parameters(fit, vcov = ~school)`) gives cluster-robust standard errors for `lm()`, `glm()`, `polr()`, `clm()`, `ivreg()`, zero-inflated, hurdle, multivariate, and rms models. **Check tables made this way.** Before, the formula was ignored, and the table had the ordinary standard errors, although most notes said otherwise. Tables made with `vcov = "vcovCL"`, and those of fixest models, had the right standard errors. Models that cannot use a formula give an error, and quantile regressions, additive models, and generalized estimating equations warn that they ignore `vcov`.
 
-* `vcov = ~cluster` (e.g., `apa_parameters(fit, vcov = ~school)`) gives cluster-robust standard errors for `lm()`, `glm()`, `polr()`, `clm()`, `ivreg()`, zero-inflated, hurdle, multivariate, and rms models, and the note names the clusters. Before, the formula was ignored without a warning: the table had the ordinary standard errors, tests, and *p*-values, and the note of most models said that the standard errors were "from a user-supplied covariance matrix". **Check tables made this way.** Tables made with `vcov = "vcovCL", vcov_args = list(cluster = ~school)`, and those of fixest models, were right. Models that cannot use a formula give an error, and quantile regressions, additive models, and generalized estimating equations warn that they ignore `vcov`.
+* Coefficients of fixest models clustered with `vcov` are tested with the number of clusters minus 1 as the degrees of freedom. **Check tables made this way.** Before, the residual degrees of freedom were used, so *p* could be much too small. Models fit with clustered standard errors were right.
 
-* Lists of models of different outcomes (e.g., the same predictors of several outcomes) or of different samples (e.g., a model for men and one for women) show each model's fit without changes in fit or tests, and the note says so, in `apa_parameters()` and `apa_performance_comparison()`. **Check tables of such lists of mixed, `gls`, `gam`, `rq`, fixest, `plm`, `ivreg`, `lm_robust`, survey-weighted, robust mixed, Firth logistic, multivariate, and pooled models.** Before, they had tests that meant nothing, such as a likelihood ratio test of a model of one outcome against a model of another. Lists of `lm()`, `glm()`, and most other models gave an error. `apa_text()` reports the fit of each model.
+* Lists of `lm()`, `glm()`, `ivreg()`, fixest, ordinal, `survreg()`, Tobit, `gls()`, zero-inflated, and hurdle models given `vcov` test the change in fit with the same standard errors as the coefficients, with Wald tests. **Check tables of such lists.** Before, the tests were the ordinary ones, and the note did not say so. Notes say when a test does not use `vcov`. `apa_performance_comparison()` has the arguments `vcov` and `vcov_args` for the same tests.
 
-* Lists of models that were fit to different cases, usually because a predictor of the larger model has missing values, show each model's fit without changes in fit or tests, with a warning that says how to compare them. **Check tables of nested models with different numbers of cases.** Before, lists of `lm()`, `glm()`, and most other models gave an unclear error ("don't have the same data"), but mixed, `gls`, `gam`, `rq`, fixest, and other models were compared without a warning. Likelihood ratio tests and changes in *R*^2^ are not valid for such models.
+* `se` reaches every test of lists of `rq()` and `gee()` models. Before, tests in columns or chosen with `performance_parameters` used the default standard errors. `apa_performance_comparison()` has the argument `se`, too.
 
-* `apa7_defaults(number_formatter = )` and `apa7_defaults(trim_leading_zero = )` change the numbers in tables, as documented: coefficients, standard errors, test statistics, and fit statistics use `number_formatter`, and standardized coefficients, correlations, and *R*^2^ use `trim_leading_zero`. Before, the column formats kept the default formatters, so these settings changed only a few values (e.g., in `lavaan` fit tables and Bayes factor tables). **Check tables made after setting either one.**
+* Generalized linear models (`glm()`) have the *p*-values, tests, and information criteria of `summary()`, `anova()`, and `AIC()`. Logistic and Poisson models were affected only if the outcome was computed in the formula. Before:
 
-* Tjur's *R*^2^ of logistic regressions fit with case weights (`glm(weights = )`) counts each case by its weight, so it is the same for a row with a weight of 5 as for 5 rows. Before, the weights were ignored. The *R*^2^ of weighted Gaussian `glm()` models also uses the weights, as that of `lm()` does.
+  * With an estimated dispersion (Gamma, inverse Gaussian, Gaussian, and quasi families), *p* came from the normal distribution instead of the *t* distribution, so it was too small in small samples (e.g., .06 instead of .08 with *N* = 15).
+  * The *F* tests that compare such models (except Gaussian ones) used another estimate of the dispersion, and those of quasi-binomial models were left out.
+  * Models whose outcome is computed in the formula (e.g., `status == 2 ~ age` or `cbind(k, 8 - k) ~ age`) could have a wrong or infinite *AIC* and *BIC*, and a wrong likelihood ratio test or none. So could the *AIC* and *BIC* of GAMs, and the *R*^2^ of Gaussian and inverse Gaussian GLMs.
+  * `apa_performance_comparison()` gave an error for binomial models of counts.
 
-* Lists of models without a constant (e.g., `y ~ 0 + x`) say in their notes that the first model is tested against a model with no predictors. Before, the notes said that it was compared with a model with only a constant. Models whose test needs that comparison (e.g., mixed models), but do not contain a constant, have no test of the first model.
+* Partial correlations in `apa_cor(partial = TRUE)` are tested with degrees of freedom that count the control variables (*N* - 2 - *k*). **Check the *p*-values and stars of such tables.** Before, they were those of `correlation::correlation()`, which (through version 0.8.8) uses *N* - 2, so they were too small. The correlations were right. Partial rank correlations and multilevel correlations keep the tests of the correlation package.
+
+* *p*-values are rounded correctly, with halves rounded up on every platform. Before, they were rounded twice, so about 1 in 20 was off by one in the last digit shown (e.g., .27456 was shown as .28). Stars and bold were right.
+
+* The *F* tests of three or more nested linear models (and GLMs with an estimated dispersion) show the error degrees of freedom that the tests use, those of the largest model, as in `anova()`. **Check the degrees of freedom of comparisons you have reported.** Before, each model's own were shown (e.g., *F*(1, 29) instead of *F*(1, 27)). *F* and *p* were right.
+
+* Likelihood ratio tests of mixed models fit by REML refit them by maximum likelihood when their fixed effects differ, as `anova()` does for lme4 models. Before, they were not refit, which can change *p* noticeably with few clusters (e.g., .04 instead of .03). *AIC* and *BIC* of mixed and `gls()` models are from the refit models as well, and the note says so. Models fit by maximum likelihood are not affected.
+
+* Lists of pooled `lm()` and `glm()` models (`mice`) test one added coefficient with its own pooled degrees of freedom, so the test agrees with the coefficient's *t* test. Before, the formula of `mice::D1()` was used, which is not valid for few imputations: with mice's default of 5, the denominator *df* was always 4. Tests of several coefficients are still those of `mice::D1()`, but are left out, with a warning, when there are too few imputations.
+
+* `apa_performance_comparison()` and lists compare meta-analyses (metafor) with likelihood ratio tests, as metafor's `anova()` does, after refitting by maximum likelihood when needed. The *F* tests it gave before were not valid. The table also has *&tau;*^2^, the heterogeneity explained by the moderators, *AIC*, and *BIC*.
+
+* `apa_performance_comparison(m1, m2)` compares every model when the models are of S4 classes (e.g., `lme4::lmer()`). Before, it showed only the first. Lists of models were right.
+
+* The first model of a list of `lmer()` or `glmer()` models is tested when its outcome is computed in the formula. Before, it had no test.
+
+### Lists of models that cannot be compared
+
+* Lists of mixed, `gls()`, `coxme()`, multivariate, metafor, and pooled models have no test of the change in fit for a model that is not nested with the one before it. **Remove any such tests from earlier versions**, which mean nothing. The note says why the test is missing. Models are nested if the predictors of one can produce those of the other, so a line and a curve (`poly(x, 2)`) are compared.
+
+* Lists of models of different outcomes or samples (e.g., a model for men and one for women) show each model's fit without changes in fit or tests. **Check such lists of mixed, `gls()`, `gam()`, `rq()`, fixest, `plm()`, `ivreg()`, `lm_robust()`, survey-weighted, robust mixed, Firth logistic, multivariate, and pooled models.** Before, they had tests that meant nothing. Most other models gave an error.
+
+* Lists of models fit to different cases, usually because of missing values, do the same, with a warning that says how to compare them. **Check tables of nested models with different numbers of cases.** Before, mixed, `gls()`, `gam()`, `rq()`, fixest, and some other models were compared without a warning. Most others gave an error.
+
+* Lists of models of different kinds, including `glm()` models with different links or distributions, do the same. Before, some had tests that meant nothing, such as a likelihood ratio test of a parametric survival model against a Cox model. Poisson and negative binomial models are still tested against each other.
+
+* Lists of models without a constant (e.g., `y ~ 0 + x`) say that the first model is tested against a model with no predictors, as do lists of Cox models. Before, the note named a model with only a constant. Models whose test needs a constant (e.g., mixed models) have no test of the first model.
+
+### Effect sizes and fit statistics
+
+* The marginal *R*^2^ of mixed models always takes the random effects into account, and the conditional *R*^2^ and ICC are shown when a random-effect variance is near 0. **Check the marginal *R*^2^ of mixed models whose tables had no conditional *R*^2^.** Before, if one of several variances was near 0, or a correlation of random effects was 1 or &minus;1, the marginal *R*^2^ was too large. This could also happen when the outcome had small units: for a model of `lme4::sleepstudy`, it was .28 with reaction times in milliseconds, but .58 in seconds. Coefficients and tests were right.
+
+* Confidence intervals of *&omega;*^2^ and *&epsilon;*^2^ in `apa_anova()` and one-way `apa_htest()` tables are computed from the observed *F* (Steiger, 2004). **Replace any such intervals from earlier versions**, which came from effectsize and were too low. In repeated-measures designs, *&omega;*^2^ no longer has an interval. The effect sizes, and the intervals of *&eta;*^2^, have not changed.
+
+* `apa_anova(partial = FALSE)` leaves out the confidence intervals of effect sizes, with a warning, in designs with more than one effect or with repeated measures. They were too wide. The effect sizes were right.
+
+* Tjur's *R*^2^ of logistic regressions, and the *R*^2^ of Gaussian `glm()` models, use case weights. Before, the weights were ignored.
+
+* *BIC* and *AICc* of Cox models use the number of events as the sample size, as `BIC()` does. *AIC* and *BIC* of a single `gls()` model fit by REML are from its restricted likelihood, as in `AIC()`.
+
+* `apa_htest()` tables of one-sample and paired Bayes factor *t* tests measure *&delta;* from `mu`. Before, it was measured from 0, so it was wrong unless `mu` was 0. Inverted Bayes factors (e.g., `1 / ttestBF(x, y)`) are labeled BF~01~ and show the effect's posterior. Before, they were labeled BF~10~, with an effect of 0. The Bayes factors were right.
+
+* Tables of Bayesian models have only coefficients and thresholds. Before, some ordinal and `rstanarm` models had repeated or extra rows. Covariances of random effects (`random_scale = "variance"`) are medians of their posterior draws, with credible intervals.
+
+### Formatting
+
+* `apa7_defaults(number_formatter = )` and `apa7_defaults(trim_leading_zero = )` change the numbers in tables, as documented. **Check tables made after setting either one.** Before, they changed only a few values.
 
 * Levels of confidence that are not whole percentages are not rounded in headers (e.g., "97.5% CI" instead of "98% CI").
 
-* Lists of `lm()`, `glm()`, `ivreg::ivreg()`, fixest, ordinal (`polr`, `clm`, `clmm`), `survreg`, Tobit, `gls`, zero-inflated, and hurdle models given `vcov` (e.g., `apa_parameters(list(m1, m2), vcov = "HC3")` for `lm()` models) test the change in fit with the same standard errors as the coefficients. Before, the coefficients had robust standard errors, but the tests (and the stars of &Delta;*R*^2^) were the ordinary ones, and the note did not say so. The tests are now Wald tests, as the note says. The tests of multivariate, `lmrob`, and mixed models still do not use `vcov`, and their notes say that. `apa_performance_comparison()` has new arguments, `vcov` and `vcov_args`, for the same tests.
+* `p2stars()` and `add_star_column()` give the right stars for *p*-values that are text. Before, most got three stars.
 
-* Lists of pooled `lm()` and `glm()` models after multiple imputation (`mice`) test one added coefficient with its own pooled degrees of freedom, so that the test of the change agrees with the coefficient's *t* test (*F* = *t*^2^, with the same *p*). Before, the degrees of freedom came from a formula of `mice::D1()` that is not valid for few imputations: with mice's default of 5, the denominator *df* was always 4 (and with fewer, the table could show *F*(1, NA)), whatever the data (e.g., *F*(1, 4) = 7.46, *p* = .052, for a coefficient with *t*(9.43) = 2.73, *p* = .022). With many imputations, the *df* change slightly. Tests of several coefficients are those of `mice::D1()`, as before, but are left out, with a warning, when there are too few imputations for its formula.
-
-* Notes of pooled models made with `mice::as.mira()` no longer say that mice imputed the missing values, because another package may have done so.
-
-* `apa_performance()` labels the test of the moderators of a meta-regression *F*~M~, with both degrees of freedom, when the coefficients have *t* tests (e.g., `metafor::rma(test = "knha")`). Before, the *F* statistic was labeled *Q*~M~, which is a chi-squared test. The values are the same.
-
-* `se` reaches every test of lists of `quantreg::rq()` and `gee::gee()` models in `apa_parameters()`. Before, tests shown in columns (`performance_layout = "columns"`) or chosen with `performance_parameters` used the default standard errors. `apa_performance_comparison()` has a new argument, `se`, for the same tests.
-
-* Notes of mixed models (`lmer`, `glmer`, `lme`, `glmmTMB`) and robust regressions (`rlm`, `lmrob`, `glmrob`) say when `vcov` changed the standard errors. Before, they did not say so, or described the model's own standard errors.
-
-* Notes of Cox, conditional logistic, multinomial, beta, and Tobit regressions no longer name robust standard errors that the table does not have. These models ignore `vcov = "HC1"` and similar values (with a warning), so the standard errors were the ordinary ones, but the note said they were robust.
-
-* `apa_parameters()` tests the coefficients of fixest models with the degrees of freedom that go with `vcov`. Before, clustering with `vcov` (e.g., `vcov = ~school`) gave the right standard errors, but the *t* tests and confidence intervals used the residual degrees of freedom instead of the number of clusters minus 1, so *p* could be much too small. Models fit with clustered standard errors were not affected.
-
-* Lists of models of different kinds show each model's fit without changes in fit or tests, and the note says so, in `apa_parameters()` and `apa_performance_comparison()`. Before, some had tests that meant nothing, such as a likelihood ratio test of a parametric survival model against a Cox model, an ordinary *F* test of a robust regression against an `lm` model, or an *F* test of a mixed model against an `lm` model. This also applies to `glm` models with different links or distributions. Poisson and negative binomial models are still tested against each other.
-
-* `apa_performance_comparison()` compares every model when models of S4 classes (e.g., `lme4::lmer()` fits) are given as separate arguments (`apa_performance_comparison(m1, m2)`). Before, the table showed only the first model's fit, without tests; a list of models (`apa_performance_comparison(list(m1, m2))`) was not affected.
-
-* `apa_anova(partial = FALSE)` leaves out the confidence intervals of *&eta;*^2^, *&omega;*^2^, and *&epsilon;*^2^, with a warning, in designs with more than one effect or with repeated measures. effectsize computes them as if the other effects were error, so they were too wide and could include 0 when the *F* test was clearly significant (e.g., [.00, .21] for an effect with *p* < .001). The effect sizes were correct and have not changed. Partial effect sizes (the default) and one-way between-subjects designs keep their intervals.
-
-* Lists of Cox models (`survival::coxph()`) in `apa_parameters()` define the first model's test as a test "from a model with no predictors", since Cox models have no constant. Before, the note said "from a model with only a constant".
-
-* *p*-values are rounded correctly. Before, `apa_p()`, which formats the *p*-values of every table, rounded twice, so about 1 in 20 was off by one in the last digit shown (e.g., *p* = .00253 was shown as .002 on Windows, and *p* = .27456 as .28), and some were shown differently on Windows than on other platforms. Halves are now rounded up everywhere (.0025 is .003). Stars and bold were correct, because they use the *p*-values before rounding.
-
-* Likelihood ratio tests of nested mixed models fit by restricted maximum likelihood (REML, the default of `lme4::lmer()` and `nlme::lme()`) refit the models by maximum likelihood first when their fixed effects differ. Before, the *&chi;*^2^ of `apa_performance_comparison()` and of the test rows of lists of models in `apa_parameters()` came from `performance::test_likelihoodratio()`, which does not refit them. The difference is small in large samples, but with few clusters it can change *p* noticeably (e.g., .04 instead of .03), and for `glmmTMB` models with `REML = TRUE` it was larger, also in the test of the first model. Models that differ only in their random effects are compared as `anova()` compares them: by maximum likelihood for `lme4` models, and by REML for `lme` and `glmmTMB` models. Models fit by maximum likelihood, including generalized linear mixed models, are not affected.
-
-* Generalized linear models (`glm()`) have the *p*-values, tests, and information criteria of `summary()`, `anova()`, and `AIC()`. Models with a fixed dispersion (e.g., logistic and Poisson regression) were affected only if the outcome was computed in the formula. Before:
-
-  * With an estimated dispersion (Gamma, inverse Gaussian, Gaussian, and quasi families), `apa_parameters()` showed *t* with its degrees of freedom but took *p* from the normal distribution, so *p* was too small in small samples (e.g., .06 instead of .08 with *N* = 15).
-  * The *F* tests that compare such models (except Gaussian ones) used another estimate of the dispersion (e.g., *F* = 3.82 instead of 3.39), and those of quasi-binomial models were left out.
-  * Models whose outcome is computed in the formula (e.g., `status == 2 ~ age`, `factor(status) ~ age`, or `I(k + 1) ~ age`) could have an infinite or wrong *AIC* and *BIC*, and a wrong likelihood ratio test or none. *AIC* and *BIC* of GAMs (`mgcv::gam()`) with such outcomes were wrong in the same way, and so was the *R*^2^ of Gaussian and inverse Gaussian GLMs.
-  * Binomial models of counts with the failures computed from a number, such as `cbind(k, 8 - k)`, had an infinite or wrong *AIC* and *BIC* and no likelihood ratio test.
-  * `apa_performance_comparison()` stopped with an error for binomial models of counts, which have no *R*^2^.
-
-* Partial correlations in `apa_cor(partial = TRUE)` are tested with degrees of freedom that count the control variables (*N* - 2 - *k*), so a partial Pearson correlation has the *p*-value of the coefficient in the corresponding regression. Before, the *p*-values were those of `correlation::correlation()`, which (through version 0.8.8) uses *N* - 2 whatever the number of control variables, so they were too small (e.g., .122 instead of .135 for `mpg` and `cyl` in `mtcars[1:4]`), most of all with many variables and few cases. The correlations have not changed, but some stars may. Output of `correlation::correlation(partial = TRUE)` given to `apa_cor()` is corrected too. Partial rank correlations (e.g., Spearman) and multilevel correlations keep the tests of the correlation package. Too few cases to test the partial correlations give an error.
-
-* The *F* tests of three or more nested linear models show the error degrees of freedom that the tests use: those of the largest model, whose residual mean square is the error term of every test, as in `anova()`. Before, `apa_performance_comparison()` tables with a `df` column, and the test rows of lists of models in `apa_parameters()`, showed each model's own residual degrees of freedom (e.g., *F*(1, 29) instead of *F*(1, 27)). GLMs with an estimated dispersion are also affected. *F* and *p* were correct and have not changed, and neither have comparisons of two models listed from smaller to larger. Check the degrees of freedom of comparisons you have reported.
-
-* `apa_performance_comparison()` compares meta-analyses (metafor) with likelihood ratio tests, as metafor's `anova()` does. The *F* tests it gave before were not valid for these models. Models fit by REML are refit by maximum likelihood when their moderators differ. The table also has *&tau;*^2^, the heterogeneity explained by the moderators, *AIC*, and *BIC*. Lists of meta-analyses in `apa_parameters()` have the same tests, and can include a model without moderators.
-
-* When mixed models and `gls` models fit by REML are refit by maximum likelihood for likelihood ratio tests, *AIC* and *BIC* are now from the refit models too, as in `anova()`, and the note says so. Before, they were from the likelihood at the REML estimates, which differs slightly. Notes of lists of models in `apa_parameters()` say so, too.
-
-* *AIC* and *BIC* of a single `gls` model fit by REML are from its restricted likelihood, as in `AIC()` and as for mixed models.
-
-* *BIC* and *AICc* of Cox models use the number of events as the sample size, not the number of cases, as `BIC()` does and as apa7 does for mixed-effects Cox models.
-
-* `str_wrap_equal()` (and `hanging_indent()` with `wrap_equal_width = TRUE`) finds the line breaks that make the lines most equal in width, in as few lines as possible, so some lines break in different places. Short last lines were common before. It also no longer stops with an error for empty text, inserts "NA" in long texts, or breaks web addresses at slashes, and it replaces every line break in the text rather than the first only.
-
-* `str_wrap_equal()` and `hanging_indent()` have a `break_after` argument with the characters that lines can break after, besides spaces (e.g., `break_after = "_"` for names of variables). By default, lines now also break after dashes between words (e.g., "American–White"), as they do after slashes. `hanging_indent(whitespace_only = TRUE)` now breaks lines only at spaces when `wrap_equal_width = TRUE`, too.
-
-* `apa_htest()` tables of one-sample and paired Bayes factor *t* tests (`BayesFactor::ttestBF()`) measure *&delta;* from the mean under the null hypothesis (`mu`). Before, *&delta;* and its credible interval were measured from 0 whatever mean was tested, so they were wrong unless `mu` was 0. The Bayes factors were correct.
-
-* `apa_htest()` labels inverted Bayes factors (e.g., `1 / ttestBF(x, y)`) BF~01~, and shows the effect's posterior. Before, they were labeled BF~10~, with an effect of 0. A Bayes factor that compares two alternative hypotheses gives an error.
-
-* Tables of Bayesian models have only coefficients and thresholds. Before, `apa_parameters()` repeated the thresholds of `brms` ordinal models, had extra rows for `rstanarm::stan_polr()` and for `rstanarm` models with a prior on *R*^2^, and stopped with an error for `rstanarm::stan_glm.nb()`. Thresholds are named by the levels they separate, follow the predictors, and have no *pd* or odds ratio, as in other ordinal tables.
-
-* Covariances of random effects in Bayesian models (`random_scale = "variance"`) are the medians of their posterior draws, with credible intervals. Before, they were computed from the medians of the correlation and *SD*s, without intervals.
-
-* Notes of Bayesian tables name probit, ordinal, and beta regressions correctly, say which model has which priors in lists of models, and say when a `brms` model has predictors (e.g., of the residual *SD*) that are not shown. `apa_performance()` supports `brms` models with several outcomes, with an *R*^2^ for each.
-
-* Notes of mediation tables give the values of the covariates when effects are for given values (the `covariates` argument of `mediation::mediate()`).
-
-* `p2stars()` and `add_star_column()` give the right stars for *p*-values that are text (e.g., formatted by `apa_p()`). They gave most of them three stars before.
-
-* `add_star_column()` puts each star column next to its own column when the columns are selected in a different order from the data. With `merge = TRUE`, empty cells stay empty instead of showing "NA", and stars that are not superscripts are balanced at full size. Its `star` argument now has an effect.
+* `add_star_column()` puts each star column next to its own column, whatever the order of selection, and leaves empty cells empty with `merge = TRUE`. Its `star` argument has an effect.
 
 * `apa_p()` keeps the bound of text such as `"<.05"`, which it changed to <.001, and returns `NA` for a missing value with `inline = TRUE`. `apa_p_star_note()` shows thresholds below .001, which it showed as 0.
 
-* `align_chr()` leaves room for the missing decimal point of values such as "10" in a column with "11.5", so that they line up. Its `center` can be any text, including `"("` and `"+"`.
+* `str_wrap_equal()`, and `hanging_indent(wrap_equal_width = TRUE)`, find the line breaks that make lines most equal in width, so some lines break in different places. Lines also break after dashes between words. The new argument `break_after` chooses the characters that lines can break after, and `hanging_indent(whitespace_only = TRUE)` breaks lines only at spaces. Empty text no longer gives an error, and web addresses are not broken.
 
-* `sci_md()` writes negative numbers by the same rules as positive ones, with a minus sign, and writes 0 and infinite values without a power of 10.
+* `align_chr()` lines up whole numbers with decimals (e.g., "10" and "11.5"), and its `center` can be any text. `sci_md()` writes negative numbers by the same rules as positive ones, and 0 and infinite values without a power of 10.
 
-* `add_break_columns()` can be used more than once on a table, `separate_star_column()` accepts several columns, and `matrix_display()` makes valid LaTeX with `include_names = FALSE` and accepts `bracket = ""`.
+* `add_break_columns()` can be used more than once on a table, `separate_star_column()` accepts several columns, and `matrix_display()` makes valid LaTeX with `include_names = FALSE`.
 
-* Notes of `apa_contrasts()` tables with adjusted *p*-values say whether the confidence intervals are adjusted, and how. They are not with the default backend of modelbased, and are with its emmeans backend.
+### Notes
 
-* Notes of `apa_anova()` tables with `type = 3` say when factors have contrasts that do not sum to zero (e.g., R's default contrasts), because effects that are part of an interaction with them are then not tested as averages over their levels.
+* Notes of mixed models and robust regressions say when `vcov` changed the standard errors. **Notes of Cox, conditional logistic, multinomial, beta, and Tobit regressions no longer say that standard errors are robust when they are not.** These models ignore values such as `vcov = "HC1"`, with a warning.
 
-* The first model of a list of `lme4::glmer()` or `lme4::lmer()` models in `apa_parameters()` is tested when the outcome is computed in the formula (e.g., `status == 2`). Before, it had no test.
+* `apa_performance()` labels the test of moderators *F*~M~ when a meta-regression has *t* tests (e.g., `test = "knha"`). Before, it was labeled *Q*~M~. The values are the same.
+
+* Notes of lists of meta-analyses describe every model. **Check notes of lists of meta-analyses with different studies.** Before, they described only the first, and defined a test and stars that the table did not have.
+
+* Notes of `apa_contrasts()` say whether confidence intervals are adjusted for multiple comparisons, and how.
+
+* Notes of `apa_anova(type = 3)` say when factors have contrasts that do not sum to zero (e.g., R's default), because the tests of effects in interactions then have another meaning.
+
+* Notes of Bayesian models name probit, ordinal, and beta regressions correctly, say which model has which priors, and say when a `brms` model has predictors that are not shown.
+
+* Notes of mediation tables give the values of the covariates that effects are for. Notes of models made with `mice::as.mira()` no longer say that mice imputed the missing values.
 
 ## New table functions
 
-* `apa_agreement()` makes tables of agreement between raters: Cohen's kappa (with weights for ordered categories), Fleiss' kappa for three or more raters, and intraclass correlations, with confidence intervals. The note says which kind was used, and `apa_text()` writes a result in a sentence. See the new article, *Agreement Between Raters*.
+* `apa_agreement()` makes tables of agreement between raters: Cohen's kappa (with weights for ordered categories), Fleiss' kappa, and intraclass correlations, with confidence intervals.
 
-* `apa_balance()` shows how similar groups are on their covariates before and after weighting (`WeightIt::weightit()`) or matching (`MatchIt::matchit()`): the mean of each group and standardized mean differences, from `cobalt::bal.tab()`. Variance ratios and Kolmogorov–Smirnov statistics can be added (`statistics`), and the balance before weighting or matching can be left out (`unadjusted = FALSE`). Several groups have the largest difference between any two, and continuous treatments have correlations. Binary covariates have standardized differences like the others, unless `binary = "raw"`. `apa_note()` names the method and the estimand and gives effective sample sizes. A new article, "Propensity Scores", goes from the balance table to the treatment effect.
+* `apa_balance()` shows how similar groups are on their covariates before and after weighting (`WeightIt::weightit()`) or matching (`MatchIt::matchit()`): means and standardized mean differences from `cobalt::bal.tab()`, and, with `statistics`, variance ratios and Kolmogorov–Smirnov statistics. The note names the method and the estimand and gives effective sample sizes.
 
-* `apa_pairwise()` makes post hoc tables: it compares every pair of groups, with one row per pair, of independent groups (`y ~ group`) or of conditions measured in the same blocks (`y ~ condition | id`). Several outcomes (`y1 + y2 ~ group`) each get a heading row with their pairs below. *p*-values are adjusted for multiple comparisons within each outcome (`p_adjust`, Hochberg's method by default, as in WRS2), and each pair has an effect size with its confidence interval. The kinds of comparisons follow the omnibus tests of `apa_htest()`:
-  * `test = "t"` (default): Welch's or Student's *t* tests, or paired *t* tests, with the difference, its standard error and confidence interval, and Cohen's *d* (or *d*~av~ and the other paired *d*s of `apa_htest()`).
-  * `test = "wilcoxon"`: Wilcoxon rank-sum or signed-rank tests with rank-biserial correlations.
-  * `test = "dunn"`: Dunn's (1964) tests of the mean ranks of independent groups after a Kruskal–Wallis test, ranking all the groups together, with *z*, its *p*-value, and rank-biserial correlations. apa7 computes them itself, so they need no other package.
-  * `test = "yuen"`: robust tests of trimmed means after `apa_htest(test = "t1way")` or `"rmanova"`, Yuen's *t* tests with the simultaneous intervals of `WRS2::lincon()` for independent groups and trimmed-mean *t* tests of the differences with the intervals of `WRS2::rmmcp()` for conditions in the same blocks, with the robust standardized difference *d*~R~ of Algina et al. (2005). WRS2 does not return the *t* statistics and their *df*, so apa7 computes them with WRS2's formulas.
-
-  A new article, "Post Hoc Comparisons", follows each omnibus test of `apa_htest()` with its `apa_pairwise()` table and explains the choice of `p_adjust`.
+* `apa_pairwise()` compares every pair of independent groups (`y ~ group`) or of conditions measured in the same blocks (`y ~ condition | id`), for one outcome or several. *p*-values are adjusted within each outcome (`p_adjust`, Hochberg's method by default), and each pair has an effect size with its confidence interval. `test` chooses *t* tests (`"t"`, the default), Wilcoxon tests (`"wilcoxon"`), Dunn's tests (`"dunn"`), or robust tests of trimmed means (`"yuen"`).
 
 ## New options for tables
 
-* `apa_parameters(outcomes = "columns")` shows the regressions of a `lavaan` path model with predictors in rows and outcomes in columns, and the *R*^2^ of each outcome below. The usual table, with a row for each path and the other parameters, is still the default.
+### Regression and other models
 
-* `apa_means(letters = TRUE)` marks which means differ with superscript letters: means that do not share a letter differ at *p* &le; .05. The tests are those of `apa_contrasts()`, adjusted for multiple comparisons with `p_adjust` (e.g., `"tukey"`). With several variables in `by`, means are compared with the others under the same heading.
+* `apa_parameters(models = "columns")` puts the models of a list side by side, each under a column spanner, with the fit statistics and tests of change in rows below. By default, standardized coefficients and *t* or *z* are left out for room. Models stay in rows by default.
 
-* Lists of models can go side by side in `apa_parameters()`, with `models = "columns"`: each model under a column spanner with its name, one row for each parameter, and the fit statistics and tests of change in rows below. It suits the same predictors of several outcomes and hierarchical regressions alike. To leave room, standardized coefficients and *t* or *z* are left out unless `predictor_parameters` includes them. Models stay in rows by default.
+* `apa_parameters()` takes a list of lists of models for several models of each outcome, such as `list(Reading = list(r1, r2), Math = list(m1, m2))`. Models are compared only with those of the same outcome.
 
-* `apa_parameters()` takes a list of lists of models, such as `list(Reading = list(r1, r2), Math = list(m1, m2))`, for several models of each outcome. The models are side by side under a spanner for each outcome (`models = "columns"`) or in rows under a heading for each. Each model is compared only with the models of the same outcome.
+* `apa_parameters(predictor_headings = )` puts predictors under headings, e.g., `list(Controls = c("age", "sex"), "Level 2" = "team_size")`.
 
-* `apa_parameters(predictor_headings = )` puts predictors under headings, e.g., `list(Controls = c("age", "sex"), "Level 2" = "team_size")`. It works for single models and for lists of models, in rows or side by side.
+* `apa_parameters(outcomes = "columns")` shows the regressions of a `lavaan` path model with predictors in rows and outcomes in columns, and the *R*^2^ of each outcome below.
 
-* `apa_parameters()` can put the estimate and its standard error in one cell, e.g., 0.06 (0.01), with `"Coefficient_SE"` in `predictor_parameters`. With `starred = "Coefficient"`, the stars go after the estimate.
+* `"Coefficient_SE"` in `predictor_parameters` puts the estimate and its standard error in one cell, e.g., 0.06 (0.01).
 
-* `apa_performance_comparison()` makes one table of several sequences of models (e.g., tests of measurement invariance by school and by sex), each under a heading, when it is given a named list of lists of models. `compare_with` chooses the model that each is compared with: the previous one (default), the first one, or, by name, any earlier one (e.g., `compare_with = c(Strict = "Metric")`).
+* `apa_performance_comparison()` takes a named list of lists of models and shows each sequence under a heading. `compare_with` chooses the model that each is compared with: the previous one (default), the first one, or, by name, any earlier one.
 
-* `apa_loadings()` takes multiple-group `lavaan` models (e.g., `group = "school"`), such as those of measurement invariance studies. Each group's standardized loadings and their standard errors are under a column spanner, and the variables are under a heading for each factor. The note gives the size of each group and names the parameters constrained to be equal (`group.equal`). Before, these models gave an error.
+* `apa_loadings()` shows the loadings of the groups of a multiple-group `lavaan` model side by side. Before, these models gave an error.
 
-* `apa_cor(columns = )` makes a table of the correlations between two sets of variables, with the variables in `columns` in the columns and the others in the rows. Each correlation can have its confidence interval beside it (`show_ci = TRUE`). Output of `correlation::correlation(x, y)`, which gave an error, makes the same table. `ci`, the confidence level, is now an argument of `apa_cor()`.
+* `apa_means(letters = TRUE)` marks which means differ with superscript letters: means that do not share a letter differ at *p* &le; .05, adjusted for multiple comparisons with `p_adjust`.
 
-* `apa_cor()` makes one table of two samples when it is given a named list of two data frames (e.g., `apa_cor(list(Men = d_men, Women = d_women))`): the correlations of the first are below the diagonal, and those of the second above it, with the means and standard deviations of each. The two can also be two kinds of correlations of the same variables, such as ordinary and partial correlations.
+### Correlations and descriptive statistics
 
-* `apa_cor(by = )` makes one table of the correlations within groups (below the diagonal) and between groups (above it) for clustered data, such as pupils in schools or daily reports of people. The summary columns have the *SD* within groups, the *SD* of the group means, and the intraclass correlation.
+* `apa_cor()` has new layouts: two sets of variables, one in columns and one in rows (`columns`), with confidence intervals if `show_ci = TRUE`; two samples, or two kinds of correlations, in one table (a named list of two); and correlations within and between groups (`by`), with both *SD*s and the intraclass correlation. `ci` sets the confidence level.
 
-* `apa_cor()` can show reliabilities in parentheses on the diagonal, with `reliability`: a vector named by the variables (e.g., `c(Anxiety = .87)`) or a table made by `apa_reliability()`. The note says what they are (`reliability_coefficient`, e.g., `"alpha"` or `"omega"`), and variables without one keep the dash.
+* `apa_cor(reliability = )` shows reliabilities in parentheses on the diagonal, from a named vector or an `apa_reliability()` table.
 
-* `apa_descriptives()` can show each statistic in its own column, with `summary_functions` (e.g., `c("n", "M", "SD", "Range", "Skewness")`, as in `apa_cor()`). With `by`, each group's columns are under a heading. `reliability` adds a column of reliabilities.
+* `apa_descriptives(summary_functions = )` shows each statistic in its own column (e.g., `c("n", "M", "SD", "Range")`), and `reliability` adds a column of reliabilities.
 
-* `apa_htest()` runs robust tests of trimmed means from the WRS2 package (Mair & Wilcox, 2020): `test = "yuen"` for Yuen's *t* test of two groups (`y ~ group`) or of two paired variables (`Pair(y1, y2) ~ 1`), `test = "t1way"` for a robust one-way analysis of variance, and `test = "rmanova"` for a robust repeated-measures analysis of variance (`y ~ condition | id`, as for Friedman tests). The new `trim` argument (default .2) sets the trimming of the tests and of the trimmed means the table shows (*M*~t~). The effect size is the explanatory measure *&xi;* (Wilcox & Tian, 2011), with a bootstrap confidence interval except for paired variables, or, for two groups, `effect_size = "akp"`: the robust standardized difference *d*~R~ of Algina et al. (2005). Yuen's *t* has the sign of the difference in trimmed means, which WRS2 does not print. These tests stack with the other kinds (e.g., `list(t1way = y ~ group, oneway = y ~ group)`). WRS2 joins Suggests.
+### Tests
 
-* `apa_htest()` has a new argument, `equivalence`, which tests whether a difference or correlation is too small to matter, with two one-sided tests (Lakens, 2017; Schuirmann, 1987): `apa_htest(d, anxiety ~ group, equivalence = 2)`. The usual test stays in the table, the mean difference and its 90% confidence interval take the place of Cohen's *d*, and *p*~equiv~ is the *p*-value of the equivalence test. Bounds can be asymmetric (`c(-1, 3)`), differ by outcome (a named list), or be in standard deviations (`equivalence_units = "sd"`). It works with two-group, paired, and one-sample *t* tests, Pearson correlations, and the output of `t.test()` and `cor.test()`. `apa_note()` gives the bounds, and `apa_text()` reports the test.
+* `apa_htest()` runs robust tests of trimmed means from WRS2: `test = "yuen"` for two groups or paired variables, `"t1way"` for several groups, and `"rmanova"` for repeated measures. `trim` sets the trimming (.2 by default). The effect size is the explanatory measure *&xi;* or, with `effect_size = "akp"`, the robust standardized difference *d*~R~.
 
-* `apa_parameters()` has the same argument for `lm()`, `glm()`, `MASS::glm.nb()`, `lme4::lmer()`, and `lme4::glmer()` models, with bounds named by the predictors (`equivalence = list(age = .5, group = 2)`). When the table shows odds ratios or other ratios, the bounds are ratios (`list(age = 1.25)` for 0.80 to 1.25). Other models and lists of models give an error.
-
-* `apa_contrasts()` has the same argument for contrasts of models and for the output of modelbased, emmeans, and marginaleffects, with one set of bounds for all contrasts, in the units of the differences, as ratios, or in standard deviations (`equivalence_units = "sd"`). The equivalence tests are not adjusted for multiple comparisons, and the note says so.
+* `equivalence` in `apa_htest()`, `apa_parameters()`, and `apa_contrasts()` tests whether a difference, correlation, or coefficient is too small to matter, with two one-sided tests (e.g., `apa_htest(d, anxiety ~ group, equivalence = 2)`). Bounds can be asymmetric, differ by outcome or predictor, or be in standard deviations (`equivalence_units = "sd"`, not in `apa_parameters()`). In `apa_htest()`, it works with *t* tests and Pearson correlations, and in `apa_parameters()`, with `lm()`, `glm()`, `glm.nb()`, `lmer()`, and `glmer()` models.
 
 ## Statistics in running text
 
-* The new function `apa_text()` writes one result of a table as APA-style text for a sentence (e.g., `apa_text(tbl, "wt")` gives "*t*(26) = &minus;4.15, *p* < .001" with the coefficient and its interval), with the numbers and rounding of the table. It reads tables of linear, generalized linear, mixed (`lme4`, `glmmTMB`, and `nlme::lme()`), ordinal (`polr`, `clm`), multinomial (`multinom`), survival (`coxph`, `clogit`, `survreg`), robust (`rlm`, `lmrob`, `glmrob`, `lm_robust`), survey-weighted (`svyglm`, `svyolr`, `svycoxph`), panel and fixed-effects (`plm`, `fixest`), instrumental-variable (`ivreg`, `fixest`), zero-inflated, hurdle (`zeroinfl`, `hurdle`), pooled (`mice`), additive (`gam`, `bam`), quantile (`rq`), beta (`betareg`), generalized least squares (`gls`), Tobit (`tobit`, `censReg`, `vglm`), multivariate (`mlm`), mixed ordinal and Cox (`clmm`, `coxme`), rms, Firth (`logistf`), robust mixed (`rlmer`), and weighted (WeightIt) regression models, generalized estimating equations (`geeglm`, `gee`), and meta-analyses (`rma`, `rma.mv`), alone or in lists, from `apa_parameters()` and `apa_performance()` (*R*^2^ with the test of the whole model), comparisons of such models from `apa_performance_comparison()` (&Delta;*R*^2^ with its test), correlations of two variables from `apa_cor()`, and the tables of `apa_anova()`, `apa_htest()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()`, `apa_pairwise()`, and `apa_agreement()`. Results are found by variable name or by label, after the name of the model or test when a table has several (e.g., `apa_text(tbl, c("Model 2", "wt"))`), or after the outcome category in multinomial models (e.g., `c("fulltime", "income")`) or the part of zero-inflated and hurdle models (e.g., `c("zero", "income")`), and `statistics` chooses what to report. Random effects of mixed models are named by their cluster and term (e.g., `c("Subject", "Days")`), and their text is a standard deviation or a correlation. Other tables give an error. The new article "Statistics in Running Text" shows it with each kind of table.
-
-* `apa_text()` supports Bayesian models (`rstanarm` and `brms`): the posterior median, credible interval, and probability of direction of a coefficient (e.g., "*Mdn* = &minus;3.22, 95% CrI [&minus;4.96, &minus;1.57], *pd* = 1.000"), the credible intervals of random effects, the Bayesian *R*^2^ of a model, and the difference in ELPD between models with its standard error.
+* `apa_text()` writes one result of a table as APA-style text for a sentence, with the numbers and rounding of the table (e.g., `apa_text(tbl, "wt")` gives a coefficient with its interval and "*t*(26) = &minus;4.15, *p* < .001"). Results are found by variable name or label, after the name of the model or test when a table has several (e.g., `c("Model 2", "wt")`), and `statistics` chooses what to report. It reads tables of most regression models, Bayesian ones included, alone or in lists, and those of `apa_performance()`, `apa_performance_comparison()`, `apa_anova()`, `apa_htest()`, `apa_cor()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()`, `apa_pairwise()`, and `apa_agreement()`. The help page lists the models. Other tables give an error.
 
 ## New models
 
-* Robust linear mixed models (`robustlmm::rlmer()`), which give unusual observations and clusters less weight: `apa_parameters()`, alone and in lists, `apa_performance()`, `apa_performance_comparison()`, and `apa_text()`. Coefficients have *t* tests with robustlmm's robust Satterthwaite degrees of freedom, whatever the size of the data set (`ci_method = "wald"` gives *z* tests, which avoid a wait of many minutes for models with correlated random slopes or thousands of cases). Lists have robust Wald *F* tests of the added fixed effects. Notes give the number of observations and clusters whose robustness weights are below .10.
+Each has a note that says how the model was fit and tested, and most can be compared in lists and with `apa_performance_comparison()`. The help pages of `apa_parameters()` and `apa_performance()` give the details.
 
-* Firth logistic regressions (`logistf::logistf()`), for rare outcomes and predictors that separate the outcomes perfectly: `apa_parameters()`, alone and in lists, `apa_performance()` (Tjur's *R*^2^), `apa_performance_comparison()`, and `apa_text()`. Tables show the model's own tests and confidence intervals (by default, penalized likelihood ratio tests and profile likelihood intervals), with the interval of the odds ratio, and notes say that they are not based on the standard errors. Lists have penalized likelihood ratio tests of the added terms, computed by apa7 because `anova()` in logistf 1.26.1 is wrong for factor outcomes and added interactions.
+* Robust linear mixed models (`robustlmm::rlmer()`), with robust Satterthwaite degrees of freedom. `ci_method = "wald"` is faster for large data sets.
 
-* Models weighted for covariate balance (e.g., with propensity scores) by WeightIt: `WeightIt::lm_weightit()`, `glm_weightit()`, `ordinal_weightit()`, `multinom_weightit()`, and `coxph_weightit()`, in `apa_parameters()`, alone and in lists, in `apa_performance_comparison()`, and in `apa_text()`. Standard errors are those of the model, which by default account for the estimation of the weights, and the tests are the *z* tests of its `summary()`. Notes name the weighting method, the estimand, and the kind of standard errors. `covariates = FALSE` shows only the constant and the terms with the treatment. Lists have the Wald tests of WeightIt's `anova()`, except between models with different weights. `apa_balance()` shows the balance of the weights. Before, `lm_weightit()` and `glm_weightit()` models got the table of `glm()` models, with a warning.
+* Firth logistic regressions (`logistf::logistf()`), with the model's own penalized likelihood ratio tests and profile likelihood intervals.
 
-* Mixed models pooled after multiple imputation: `apa_parameters()`, `apa_performance()`, `apa_performance_comparison()`, and `apa_text()` support `mira` objects of `lme4::lmer()` and `lme4::glmer()` models (e.g., `with(imp, lme4::lmer(...))`, or `mice::as.mira()` for data imputed by other packages). Fixed effects are pooled with Rubin's rules from the Kenward–Roger standard errors and degrees of freedom of each data set (`ci_method` also takes `"satterthwaite"` and `"mice"`), random effects from their average variances and covariances, and *R*^2^ and ICC are averages. Lists of models have pooled Wald tests of the added fixed effects.
+* Models weighted for covariate balance by WeightIt (`lm_weightit()`, `glm_weightit()`, `ordinal_weightit()`, `multinom_weightit()`, and `coxph_weightit()`). `covariates = FALSE` shows only the constant and the terms with the treatment. Before, `lm_weightit()` and `glm_weightit()` models got the table of `glm()` models, with a warning.
 
-* `apa_slopes()`, `apa_contrasts()`, and `apa_means()` take the output of the marginaleffects package: `slopes()` and `avg_slopes()` in `apa_slopes()`, `comparisons()` and `avg_comparisons()` in `apa_contrasts()`, and `predictions()` and `avg_predictions()` in `apa_means()`. Tests of hypotheses, computed with a `hypothesis` or `hypotheses()`, go in `apa_contrasts()`, with the adjustment for multiple comparisons in the note. The estimates and tests are those of marginaleffects, which uses *z* tests even for `lm()` models unless `df` is set. `apa_note()` says what was averaged and over which cases, the values at which other predictors were held, and whether standard errors are robust. Risk ratios (*RR*), odds ratios (*OR*), and other ratios are shown with tests of whether they differ from 1; tests of whether a ratio is 0, the default of `comparison = "ratio"`, are left out with a warning. Ordinal and multinomial models have estimates for each category of the outcome. Models with variable names that are not syntactic (e.g., `` `Partner Status` ``) give an error, because marginaleffects computes wrong standard errors for them.
+* Mixed models pooled after multiple imputation (`mice`), from `lme4::lmer()` and `lme4::glmer()`.
 
-* `apa_means()` and `apa_contrasts()` take the output of the emmeans package: `emmeans::emmeans()` for means, `pairs()` and `emmeans::contrast()` for contrasts, and `emmeans::emmeans(fit, pairwise ~ group)` for both. They gave a misleading error before. The tables look like those made from a model, and keep the scale, confidence level, and adjustment chosen in emmeans. Contrasts of models with a log or logit link and `type = "response"` are ratios or odds ratios (*OR*). `apa_note()` names the adjustments that emmeans used for the *p*-values and for the confidence intervals, which can differ (e.g., Holm's method and the Bonferroni correction). Cohen's *d* is added when `sd` is given.
+* Panel regressions (`plm::plm()`), with robust standard errors chosen with `vcov` and `vcov_args`.
 
-* `apa_parameters()` and `apa_performance()` support panel regressions fit with `plm::plm()`: fixed-effects (within, with individual, time, or two-way effects), random-effects, pooled, first-difference, and between models. They gave an error before. Coefficients are tested with plm's *t* tests (*z* tests for random-effects models), and intervals are at the level of `ci`. The new `vcov` and `vcov_args` arguments give robust standard errors from plm's covariance functions (e.g., `vcov = "HC1"` for standard errors clustered by unit, or `vcov = "vcovSCC"` for Driscoll–Kraay estimates). `apa_note()` names the estimator, its effects (with θ for random-effects models), the kind of standard errors, and the numbers of units and periods, and cites plm (Croissant & Millo, 2008). `apa_performance()` gives *R*^2^ and the residual *SD*, plus the within *R*^2^ for within models, as for `fixest` models. Lists of models are compared with Wald *F* tests of the added coefficients, from the covariance matrix that `vcov` gives (with the number of clusters minus 1 as the denominator *df* when standard errors are clustered). Models with instruments give an error.
+* Generalized estimating equations fit with `gee::gee()`, with robust standard errors, or gee's model-based ones with `se = "naive"`. Before, they got the table of `glm()` models, with a warning and the model-based standard errors.
 
-* `apa_parameters()` and `apa_performance()` support generalized estimating equations fit with `gee::gee()`, which got the table of `glm` models before (with a warning, the model-based standard errors, and a GLM note). The table is that of `geepack::geeglm()` models: robust (sandwich) standard errors by default, or gee's model-based ones with `se = "naive"`, Wald *z* tests, exponentiated coefficients for logit and log links, and the parameters of the working correlation (without standard errors, which gee does not estimate). `apa_note()` names the link, the working correlation, the kind of standard errors, and the numbers of observations and clusters, and cites gee (Carey, 2026). `apa_performance()` gives QIC, QICu, and CIC, computed as `geepack::QIC()` computes them. Lists of models are compared by QIC and Wald *&chi;*^2^ tests of the added coefficients, instead of the likelihood ratio tests they got as `glm` models.
+* Conditional logistic regressions (`survival::clogit()`), mixed-effects Cox models (`coxme::coxme()`), and Cox models with `frailty()` or `ridge()` terms. Before, models with a frailty got the table of Cox models, with a warning and an empty row.
 
-* `apa_parameters()` and `apa_performance()` support conditional logistic regressions (`survival::clogit()`), which gave an error before. Exponentiated coefficients are odds ratios, labeled *OR*, and `apa_note()` names the variable that defines the matched sets, with the numbers of matched sets, observations, and cases. Fit statistics and comparisons are those of Cox models.
+* Regressions fit with rms: `ols()`, `lrm()`, `orm()`, and `psm()`. All but `psm()` models are refit with the function whose table apa7 makes, which gives the same estimates. Penalized models and terms such as `rcs()` give an error.
 
-* Penalized Cox models (`coxph.penal`, from `survival::coxph()` with `frailty()` or `ridge()` terms) get their own table. They got the table of Cox models before, with a warning and an empty row for the frailty. The frailty has no row; `apa_note()` gives its distribution, its variance, and its Wald test. Predictors in `ridge()` terms are named by their variables, and the note gives the penalty. Models with `pspline()` terms give an error.
+* Robust generalized linear models (`robustbase::glmrob()`), compared with robust Wald tests. They have no likelihood, so `apa_performance()` gives an error. Before, they got the table of `glm()` models, with a warning.
 
-* `apa_parameters()` and `apa_performance()` support linear, logistic, and ordinal regressions fit with the rms package (`rms::ols()`, `rms::lrm()`, and `rms::orm()`). Each model is refit with the function whose table apa7 makes, which gives the same estimates: `lm()` for `ols()`, a binomial `glm()` for `lrm()` with two outcome levels, and `ordinal::clm()` for ordinal outcomes, with the link that matches the `orm()` family. `apa_note()` says that the model was fit with rms (Harrell, 2026), and, for ordinal models, that the thresholds are the negatives of the intercepts rms reports. Lists of these models are compared like the models they are refit as. Penalized models and terms that rms builds itself (e.g., `rcs()` and `pol()`) give an error. Before, `ols()` models got the `lm` table with a warning and rms's term names, and `lrm()` models gave an internal error.
+* Output of the marginaleffects package: `slopes()` in `apa_slopes()`, `comparisons()` and `hypotheses()` in `apa_contrasts()`, and `predictions()` in `apa_means()`, with their averaged versions. Models with variable names that are not syntactic give an error, because marginaleffects computes wrong standard errors for them.
 
-* `apa_parameters()` supports robust generalized linear models fit with `robustbase::glmrob()` (by its default method, Mallows quasi-likelihood estimation). They got the `glm` table before, with a warning and no note. The table is the same, with robust standard errors and exponentiated coefficients for logit and log links, and `apa_note()` names the estimator (Cantoni & Ronchetti, 2001), its Huber weights and tuning constant, the weights for the predictors, and the number of cases whose weights are below .10. The models have no likelihood, so `apa_performance()` gives an error instead of the *AIC* and pseudo-*R*^2^ that performance computes as if they were ordinary GLMs, and lists of them are compared with robust Wald tests (`robustbase::anova.glmrob()`). Models fit with the other methods (`"BY"`, `"WBY"`, `"MT"`) give an error.
+* Output of the emmeans package: `emmeans()` in `apa_means()`, and `pairs()` and `contrast()` in `apa_contrasts()`, with the scale, confidence level, and adjustment chosen in emmeans.
 
-* `apa_parameters()` and `apa_performance()` support mixed-effects Cox models fit with `coxme::coxme()`, which gave an error before. Fixed effects are shown as for Cox models (hazard ratios, *HR*, by default), and random effects as for `lme4` models (standard deviations and correlations of the log hazard, by cluster, or with `random_scale = "variance"`, variances and covariances). `apa_note()` gives the numbers of cases, events, and clusters. *AIC* and *BIC* come from the integrated partial likelihood, and nested models are compared with likelihood ratio tests of it, in lists the first model against a model with only the random effects. coxme joins Suggests.
-
-* Parametric survival models fit with `rms::psm()` get the table of `survival::survreg()` models, without the warning they got before, and with the Log(scale) row they lacked.
+* `apa_performance()` supports `brms` models with several outcomes.
 
 ## Table notes and citations
 
-* `apa_note()` has a new argument, `exclude`, which leaves parts out of a note: the sample size (`"n"`), definitions of `"abbreviations"`, the meaning of stars and bold (`"probability"`), descriptions of the `"methods"`, and `"citations"`. `apa7_defaults(note_exclude = )` leaves them out of every note. Notes are complete by default, as before.
+* `apa_note(exclude = )` leaves parts out of a note: the sample size (`"n"`), `"abbreviations"`, the meaning of stars and bold (`"probability"`), `"methods"`, or `"citations"`. `apa7_defaults(note_exclude = )` leaves them out of every note. `citations = "none"` also leaves out citations. Notes are complete by default.
 
-* `citations = "none"`, in `apa_note()` and `apa7_defaults()`, leaves citations out of notes.
+* `apa_note()` works with `apa_performance_comparison()` tables of every kind of model. Before, it gave an error except for `lavaan` models. `apa_performance_comparison()` has the argument `labels` for the variables that its note names.
 
-* Notes of lists that mix a robust regression with an `lm()` or `glm()` model give the sample size once. Before, they gave it twice.
-
-* Notes of `apa_means()`, `apa_contrasts()`, and `apa_slopes()` give the sample size (e.g., "*N* = 45."), with the number of clusters for mixed models. emmeans output does not include the model, so its notes give no *N*.
-
-* `apa_note()` works with `apa_performance_comparison()` tables of every kind of model, not only `lavaan` models. The note gives the sample size (one sentence that names each model's *N* when they differ, with the events of survival models), defines the abbreviated headers and the test of the change in fit (e.g., "*F* = Wald test of the change in fit from the previous model"), and explains the stars when `starred` is used. Before, it gave an error.
-
-* `apa_performance_comparison()` has a new argument, `labels`, for the variables that its note names, such as the clusters of mixed models. The note also uses the variables' own `"label"` attributes.
+* Notes of `apa_means()`, `apa_contrasts()`, and `apa_slopes()` give the sample size, except for emmeans output, which does not include it.
 
 ## Settings
 
-* `column_format()` has an `accuracy` property, for a column with its own number of decimals (e.g., `my_formats$SE@accuracy <- .0001`). The column keeps it when the `accuracy` of the other columns changes. Before, an accuracy written into a custom formatter (e.g., `\(x, accuracy = .0001) ...`) was replaced by the general setting without a message, and it still is.
+* `choose_options()` asks about the main settings of `apa7_defaults()` in the console, shows their effect on a sample table, and gives the code that sets what you chose. It changes no files.
 
-* `column_format()` works without a `header` or a `formatter`. The header is the name, numbers are formatted as other numbers in tables are, and text is left as it is. Before, a table with such a column gave an error.
+* `apa7_settings()` lists every setting, its value, its default, and whether it is changed.
 
-* The new function `choose_options()` asks about the main settings of `apa7_defaults()` in the console: the font, font size, line spacing, decimals, name of the intercept, page and table widths, citations, and what notes leave out. A sample table shows the effect of each change. At the end, it gives the code that sets what you chose. It changes no files, and changes the session only if you say so.
-
-* The new function `apa7_settings()` lists every setting, its value, its default, and whether it is changed.
+* `column_format()` has an `accuracy` property, for a column with its own number of decimals (e.g., `my_formats$SE@accuracy <- .0001`). It also works without a `header` or a `formatter`.
 
 ## Other improvements and bug fixes
 
-* Tables of `nlme::gls()` models that were fit in a function work, with their tests. Before, they gave an error, or left out a test with a message such as "cannot coerce class '"function"' to a data.frame", because `gls()` keeps only the name of its data. If the data no longer exist, the table of a model is made without them, and a message says that the tests need them.
+* Arguments that do not exist give a warning, with a suggestion: `apa_parameters(fit, stars = TRUE)` asks if you meant `starred`. So do unknown names of columns and fit statistics. Before, most table functions ignored them. `apa_performance_comparison()` names an argument that it does not have in an error.
 
-* New function `check_apaquarto()` says whether a project has the latest version of the apaquarto extension. Each project keeps the version it was made with until you update it with `install_apaquarto()`.
+* `check_apaquarto()` says whether a project has the latest version of the apaquarto extension.
 
-* Arguments that do not exist give a warning, with a suggestion: `apa_parameters(fit, stars = TRUE)` says that there is no argument `stars` and asks if you meant `starred`. So do unknown names in `predictor_parameters`, `anova_parameters`, `performance_parameters`, `metrics`, `starred`, and `bolded`. Before, most table functions ignored them without a word. **Check tables of `apa_contrasts()` made with `adjust` (e.g., `adjust = "tukey"`)**: it was ignored, so the *p*-values were not adjusted. The argument is `p_adjust`.
+* `apa_flextable()` and `apa_style()` are faster, most of all on computers where programs are slow to start.
 
-* `apa_performance_comparison()` names an argument that it does not have (e.g., `metric`). Before, it took the argument for a model, and the error did not make sense.
+* New articles: "Post Hoc Comparisons", "Agreement Between Raters", "Propensity Scores", "Statistics in Running Text", "A Guide for AI Assistants", which can be given to an assistant that writes apa7 code, and others on marginaleffects and on more kinds of regression.
 
-* A new article, "A Guide for AI Assistants", can be given to an AI assistant that writes apa7 code. It says which function makes which table and what each shows by default, lists mistakes that give no error, has complete examples, and says what authors should check and which data to keep private.
+### Tables that gave an error
 
-* `apa_flextable()` and `apa_style()` are faster. They start pandoc, which converts the markdown in tables, twice for a new table instead of eight times, and not at all for a table (or text) that was already converted in the session. (Tables with links, code, citations, or footnotes gain less.) The difference is large on computers where programs are slow to start (e.g., because antivirus software checks them). The tables are the same.
+* Tables with confidence intervals can be rendered in PDF documents made with xelatex or lualatex (e.g., Quarto's `pdf` format). Before, the document stopped with an error, or an interval could disappear.
 
-* `apa_flextable()` puts an outer column spanner over all of its inner spanners in tables with three rows of headers. Before, the narrow columns between the inner spanners split it, so it was repeated above each.
+* Tables with several columns of confidence intervals (e.g., of groups side by side) can be displayed.
 
-* Tables with several columns of confidence intervals, such as `apa_parameters(models = "columns")` with `"CI"` in `predictor_parameters`, can be displayed. They gave the error "no such index at level 1".
+* Models with only a constant or without predictors work: `ivreg()`, Cox, ordinal, and, in `apa_performance()` and lists, `betareg()` models.
 
-* `apa_performance_comparison(starred = "p")` shows the significant *p*-values with their stars, instead of leaving them blank.
+* Models with a redundant predictor (e.g., the same variable in two units) work, without that predictor: `lm()`, `glm()`, `glm.nb()`, `ivreg()`, `clm()`, and `tobit()`.
 
-* The note of `apa_cor(bold_significant = TRUE)` no longer says that significant correlations are bolded when none of them are.
+* Lists of models that are not nested are shown without that test. Before, lists of `lm()`, `glm()`, and most other models gave an error.
 
-* `apa_parameters()` works with `ivreg::ivreg()` and WeightIt models with only a constant, and with Cox models (`survival::coxph()`) without predictors, so lists of models can start with one. Before, it gave an error. A Cox model has no constant, so the table has a row that says "No predictors".
+* `gls()` models that were fit in a function work, with their tests. If their data no longer exist, a message says that the tests need them.
 
-* `apa_parameters()` lists and `apa_performance_comparison()` warn when a test of the change in fit is left out because it gave an error, and show the error. Before, the test was missing without a word.
+* `survreg()` models of left- or interval-censored outcomes work in `apa_performance()` and in lists, without a concordance index.
 
-* Lists of `lm()`, `glm()`, `polr()`, `clm()`, `clmm()`, `coxph()`, `survreg()`, `multinom()`, `tobit()`, `betareg()`, `glmmTMB()`, `glm.nb()`, zero-inflated, `lmrob()`, and `glmrob()` models that are not nested are shown without that test, and the note says why, in `apa_parameters()` and `apa_performance_comparison()`. Before, they gave an error. The other models of the list keep their tests.
+* `apa_means()` and `apa_slopes()` work with a numeric variable that the formula makes a factor (e.g., `factor(cyl)`), and show each of its levels.
 
-* `apa_parameters()` works for `lm()`, `glm()`, `glm.nb()`, `ivreg()`, `clm()`, and `tobit()` models with a redundant predictor (e.g., the same variable in two units), which is left out of the table. Before, it gave an error.
+* `apa_cor(summary_functions = "Range")` shows the minimum and maximum, and `keep_empty_star_columns = FALSE` works when several columns have no stars. `"Quantile"`, which never worked, is no longer listed.
 
-* `apa_performance()` and lists of models work for `betareg()` models with only a constant.
+### Tables that were incomplete or mislabeled
 
-* Notes of `apa_parameters()` lists say when a model has no test of the change in fit because it does not simply add predictors to the model before it (e.g., mixed models that are not nested). A model that is not nested in a list of `geeglm()` models no longer removes the tests of the others.
+* `apa_performance_comparison(starred = "p")` shows the significant *p*-values, which were blank.
 
-* Notes of lists of mixed and `gls()` models whose first model has only a constant no longer describe a test of the first model, which the table does not have.
+* Lists in which two models have the same name give an error that asks for different names. Before, both were under one heading, without their *R*^2^.
 
-* Lists in which two models have the same name (e.g., `list(A = m1, A = m2)`) give an error that asks for different names. Before, the table put both models under one heading, without their *R*^2^.
+* Lists warn when a test of the change in fit is left out because it gave an error, and show the error. Tests of `ivreg()` and pooled models are no longer missing when an interaction is named in a different order (e.g., `x:z` and `z:x`).
 
-* `apa_parameters()` of additive models (`gam`, `bam`) can show confidence intervals of the parametric terms (`"CI"` in `predictor_parameters`).
+* Lists of one model, and `apa_performance_comparison()` of one model, show the marginal *R*^2^ of mixed models and the pseudo-*R*^2^ of other models, which were missing or not labeled as such.
 
-* Factor levels that contain a colon (e.g., "No: other") are shown as levels. Before, `apa_parameters()` labeled them as interactions and did not use the variable's label, and tables of `lm()` models gave an error.
+* Lists of Bayesian models show `"ELPD_diff"` for the first model, too, and additive models can show confidence intervals (`"CI"`) of the parametric terms.
 
-* Lists of `ivreg::ivreg()` and pooled models test the added terms when the models name an interaction in a different order (e.g., `x:z` and `z:x`). Before, the test was missing.
+* Lists of pooled `glm()` models in columns have no empty *R*^2^ columns, and `apa_performance()` of a list of meta-analyses has one column for each test, whatever the degrees of freedom.
 
-* Notes of lists of models define only the fit statistics that the table shows, not others in `performance_parameters` that the models do not have.
+* Factor levels that contain a colon (e.g., "No: other") are shown as levels, not as interactions. `apa_cor(include_factors = TRUE)` names the indicators of factors by their variables.
 
-* Notes of `apa_performance_comparison()` tables of pooled models (`mice`) give *N*.
+* `apa_flextable()` puts an outer column spanner over all of its inner spanners in tables with three rows of headers.
 
-* Lists of pooled `glm()` models in columns (`performance_layout = "columns"`) no longer have empty *R*^2^ and &Delta;*R*^2^ columns, because mice pools no fit statistics for them.
+### Notes and warnings
 
-* Tables of hurdle models (`pscl::hurdle()`) no longer give the warning "NaNs produced".
+* Notes of lists define only the statistics, tests, and stars that the table shows, say when a model has no test, and give the sample size of pooled models, and that of lists with a robust regression only once. The note of `apa_cor(bold_significant = TRUE)` mentions bold only if a correlation is bold.
 
-* Lists of Bayesian models that show the difference in ELPD from the best model (`"ELPD_diff"` in `performance_parameters`) show it for the first model too. Before, only its standard error was shown.
-
-* Notes of lists of meta-analyses (`metafor`) give the number of studies of each model and name the models that were fit in different ways. **Check notes of lists of meta-analyses with different studies.** Before, the note described only the first model, called models without moderators meta-regressions, and defined a test and stars that the table did not have.
-
-* `apa_performance()` of a list of meta-analyses with different numbers of studies or moderators has one column for each test and a column for its degrees of freedom. Before, each number of degrees of freedom had its own column (e.g., *Q*(12) and *Q*(8)). The note also describes all of the models, not only the first.
-
-* `apa_performance_comparison()` of one model, and `apa_parameters()` of a list of one model, show the marginal *R*^2^ of mixed models and the pseudo-*R*^2^ of other models (e.g., logistic regressions), which were missing. For multinomial and beta regressions, it was labeled only *R*^2^.
-
-* `apa_cor(keep_empty_star_columns = FALSE)` works when two or more columns have no significant correlations. Before, it gave an error.
-
-* `apa_cor(summary_functions = "Range")` shows the minimum and maximum (e.g., "10.40–33.90"). Before, it gave an error. Any function that returns two numbers can be used, and names that are not available give a clear error. `"Quantile"`, which never worked, is no longer listed.
-
-* Notes of lists of models without any test (e.g., one model with only a constant) no longer define the test or explain stars.
-
-* `apa_parameters()` makes tables of ordinal models without predictors (e.g., `ordinal::clm(y ~ 1)`), alone or as the first model in a list. Before, they gave an error.
-
-* `apa_means()` and `apa_slopes()` show each level of a numeric variable that the model's formula makes a factor (e.g., `by = "cyl"` for `lm(mpg ~ factor(cyl) + wt)`). Before, they gave an error, because they set the variable to its mean and 1 *SD* above and below it.
-
-* `apa_cor(include_factors = TRUE)` names the indicators of factors by their variables. Before, it showed names that apa7 uses internally (e.g., "Apa7var4 6").
-
-* Tables with confidence intervals render in PDF documents made with xelatex or lualatex (e.g., Quarto's `pdf` format). LaTeX read the opening bracket of an interval as options of the font command that flextable writes before it, so the document stopped with the error `Argument of \fontspec has an extra }` or the interval could disappear. This applies to every flextable styled by `apa_flextable()` or `apa_style()`, including text in brackets that you add yourself.
-
-* `apa_performance_comparison()` no longer warns "NaNs produced" for Cox models when the survey package is loaded. It now asks performance only for the metrics Cox comparisons show (*AIC*, *AICc*, *BIC*, and *R*^2^), as `apa_performance()` does, so the residual *SD* that survey's `deviance()` method for `coxph` made NaN is no longer computed.
-
-* `apa_performance()` and lists of models support `survival::survreg()` models of left- or interval-censored outcomes, alone or in a list with other survival models (e.g., a Tobit model). Before, they gave the error "left or interval censored data is not supported", because the survival package has no concordance index for these outcomes. The index is left out for them.
-
-* Notes of lists of models in columns (`performance_layout = "columns"`) explain stars only if the table has them. Before, the notes of `glmrob`, `coxme`, `metafor::rma.mv()`, WeightIt, and pooled `glm()` models explained stars that were not there.
-
-* Lists of one Cox or conditional logistic regression model no longer warn that weighted residuals cannot be calculated, and lists of `fixest::fepois()` and other fixest models without a residual *SD* no longer warn about an unknown column `Sigma`. The tables have not changed.
+* Unneeded warnings are gone from tables of hurdle models, Cox models (when the survey package is loaded, or in a list of one), and lists of fixest models without a residual *SD*.
 
 # apa7 0.4.0 _2026-12-21_
 
