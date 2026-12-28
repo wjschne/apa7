@@ -38,6 +38,28 @@
 #' - `null_model`: the function that fits the null model, for kinds that
 #'   `refit_null_model()` does not suit
 #'
+#' These are decided for each model of a list (see `kind_value()`), so each is
+#' a value, or a function of one model that returns it:
+#'
+#' - `family`: a string that is the same for models that can be tested against
+#'   each other (see `test_family()`). Without one, all models of the kind can.
+#' - `vcov_tests`: how the tests use the `vcov` argument (see
+#'   `tests_use_vcov()`): `"model"` for Wald tests of the coefficients that a
+#'   model adds, `"named"` for the same tests with coefficients matched by name,
+#'   if the standard errors use `vcov`, `"own"` for the kind's own tests, and
+#'   `"ignored"` for coefficients that use it and tests that do not. Without
+#'   one, nothing uses it, or the class's own file says so in the note.
+#' - `null_constant`: whether the null model has a constant: `"never"`,
+#'   `"always"` (also when the model has none, so it is not tested), or
+#'   `"model"` if the model has one. Without one, as `"model"` for a test from
+#'   `null_test`, and `"always"` for a null model that is fit.
+#' - `by_reml`: whether a model was fit by REML, or another method without a
+#'   maximum likelihood
+#' - `refit_ml`: the model that likelihood ratio tests against the null model
+#'   use, for kinds that can be fit by REML
+#' - `loglik`: its log-likelihood, for kinds that `stats::logLik()` does not
+#'   suit
+#'
 #' Functions of other files are called in functions, because files are loaded
 #' in alphabetical order.
 #' @keywords internal
@@ -63,7 +85,9 @@ model_kinds <- list(
       all = c("Chi2", "df", "p")
     ),
     table = \(models, opts) test_only_table(models, opts, weightit_wald_tests),
-    null_test = \(fit, ...) weightit_null_test(fit)
+    null_test = \(fit, ...) weightit_null_test(fit),
+    family = \(fit) paste(c("weightit", class(fit)[1], fit$family$family, fit$family$link), collapse = " "),
+    null_constant = \(fit) if (inherits(fit, "coxph")) "never"
   ),
   # Firth logistic regressions: Tjur's R2 and penalized likelihood ratio
   # tests, without AIC, because the likelihood is penalized
@@ -88,7 +112,8 @@ model_kinds <- list(
       metrics = c("Pillai", "F", "df", "p"),
       all = c("Pillai", "F", "df", "p")
     ),
-    table = \(models, opts) test_only_table(models, opts, mlm_change_tests)
+    table = \(models, opts) test_only_table(models, opts, mlm_change_tests),
+    vcov_tests = "ignored"
   ),
   # Quantile regressions: Wald F tests of the added coefficients
   # (quantreg::anova.rq())
@@ -121,7 +146,8 @@ model_kinds <- list(
       metrics = c("R2", "deltaR2", "Chi2", "df", "p"),
       all = c("R2", "deltaR2", "R2_adjusted", "Sigma_robust", "Chi2", "df", "p")
     ),
-    table = \(models, opts) robust_comparison_table(models, opts)
+    table = \(models, opts) robust_comparison_table(models, opts),
+    vcov_tests = "ignored"
   ),
   # Robust GLMs have no likelihood, so no fit statistics: robust Wald tests
   glmrob = list(
@@ -131,7 +157,8 @@ model_kinds <- list(
       metrics = c("Chi2", "df", "p"),
       all = c("Chi2", "df", "p")
     ),
-    table = \(models, opts) test_only_table(models, opts, lmrob_wald_tests)
+    table = \(models, opts) test_only_table(models, opts, lmrob_wald_tests),
+    vcov_tests = "ignored"
   ),
   # Nested tests are not well defined for penalized smooths, so GAMs are
   # compared by R2 and AIC, without p-values or stars
@@ -151,7 +178,10 @@ model_kinds <- list(
       all = c("AIC", "AICc", "BIC", "Sigma", "Chi2", "df", "p")
     ),
     # (By maximum likelihood, with the same correlation and variance structures)
-    null_model = \(fit) gls_refit(fit, model = stats::update(stats::formula(fit), . ~ 1))
+    null_model = \(fit) gls_refit(fit, model = stats::update(stats::formula(fit), . ~ 1)),
+    vcov_tests = "named",
+    by_reml = \(fit) identical(fit$method, "REML"),
+    refit_ml = \(fit) if (identical(fit$method, "REML")) gls_refit(fit) else fit
   ),
   # Meta-analyses: likelihood ratio tests (refit by ML when the moderators
   # differ) and AIC
@@ -174,7 +204,9 @@ model_kinds <- list(
       )
     },
     table = \(models, opts) meta_comparison_table(models, opts),
-    null_model = \(fit) meta_null_model(fit)
+    null_model = \(fit) meta_null_model(fit),
+    by_reml = \(fit) !fit$method %in% c("ML", "FE", "EE", "CE"),
+    refit_ml = \(fit) meta_refit(fit)
   ),
   # Mixed-effects Cox models: likelihood ratio tests of the integrated
   # partial likelihoods, and AIC
@@ -186,12 +218,18 @@ model_kinds <- list(
       all = c("AIC", "BIC", "Chi2", "df", "p")
     ),
     table = \(models, opts) coxme_comparison_table(models, opts),
-    null_model = \(fit) coxme_null_model(fit)
+    null_model = \(fit) coxme_null_model(fit),
+    loglik = \(fit) coxme_loglik(fit),
+    null_constant = "never"
   ),
   mixed = list(
     classes = c("merMod", "glmmTMB", "lme", "clmm"),
     rows = list(fit = c("R2", "R2_conditional"), test = "chisq", extra = "AIC"),
-    null_model = \(fit) mixed_null_model(fit)
+    null_model = \(fit) ml_refit_mixed(mixed_null_model(fit)),
+    family = \(fit) if (inherits(fit, "clmm")) "clmm" else paste("mixed", distribution_family(fit)),
+    vcov_tests = \(fit) if (inherits(fit, "clmm")) "named" else "ignored",
+    by_reml = \(fit) is_mixed_model(fit) && is_reml(fit),
+    refit_ml = \(fit) ml_refit_mixed(fit)
   ),
   # Robust mixed models have no likelihood: robust Wald tests of the added
   # fixed effects
@@ -207,7 +245,8 @@ model_kinds <- list(
       tests <- c(change_test_kinds[[test]]$statistic, "df", "p")
       list(metrics = c(r2, tests), all = c(r2, "ICC", "Sigma", tests), test = test)
     },
-    table = \(models, opts) rlmer_comparison_table(models, opts)
+    table = \(models, opts) rlmer_comparison_table(models, opts),
+    null_constant = "model"
   ),
   # Survey-weighted Cox models (which inherit from coxph) have no
   # likelihood: the concordance and design-based Wald F tests
@@ -220,18 +259,25 @@ model_kinds <- list(
       all = c("Concordance", "F", "df", "p")
     ),
     table = \(models, opts) svy_comparison_table(models, opts),
-    null_test = \(fit, ...) svy_null_test(fit)
+    null_test = \(fit, ...) svy_null_test(fit),
+    null_constant = "never"
   ),
   # Tobit models (which inherit from survreg) have no concordance
   tobit = list(
     classes = "tobit",
     rows = list(fit = "R2", test = "chisq", extra = "AIC"),
-    null_test = \(fit, ...) survival_null_test(fit)
+    null_test = \(fit, ...) survival_null_test(fit),
+    family = \(fit) survival_family(fit),
+    vcov_tests = "named",
+    null_constant = "always"
   ),
   survival = list(
     classes = c("coxph", "survreg"),
     rows = list(fit = c("R2", "Concordance"), test = "chisq", extra = "AIC"),
-    null_test = \(fit, ...) survival_null_test(fit)
+    null_test = \(fit, ...) survival_null_test(fit),
+    family = \(fit) survival_family(fit),
+    vcov_tests = \(fit) if (inherits(fit, "survreg")) "named",
+    null_constant = \(fit) if (inherits(fit, "coxph")) "never" else "always"
   ),
   betareg = list(
     classes = "betareg",
@@ -240,12 +286,16 @@ model_kinds <- list(
   # Ordinal and multinomial
   categorical = list(
     classes = c("polr", "clm", "multinom"),
-    rows = list(fit = "R2", test = "chisq", extra = "AIC")
+    rows = list(fit = "R2", test = "chisq", extra = "AIC"),
+    family = \(fit) categorical_family(fit),
+    vcov_tests = \(fit) if (inherits(fit, c("polr", "clm"))) "named"
   ),
   zero_inflated = list(
     classes = c("zeroinfl", "hurdle"),
     rows = list(fit = character(0), test = "chisq", extra = "AIC"),
-    columns = "AIC"
+    columns = "AIC",
+    family = \(fit) if (inherits(fit, "hurdle")) "hurdle" else "zeroinfl",
+    vcov_tests = "named"
   ),
   # GEE models have no likelihood: QIC and Wald tests of the added terms
   # (gee::gee and geepack::geeglm models, which are also of class gee; gee
@@ -278,7 +328,8 @@ model_kinds <- list(
     columns = \(models) econ_default_metrics(models),
     comparison = \(models) econ_comparison_defaults(models),
     table = \(models, opts) econ_comparison_table(models, opts),
-    null_test = \(fit, vcov, vcov_args, ...) ivreg_null_test(fit, vcov, vcov_args)
+    null_test = \(fit, vcov, vcov_args, ...) ivreg_null_test(fit, vcov, vcov_args),
+    vcov_tests = "own"
   ),
   fixest = list(
     classes = "fixest",
@@ -286,7 +337,8 @@ model_kinds <- list(
     columns = \(models) econ_default_metrics(models),
     comparison = \(models) econ_comparison_defaults(models),
     table = \(models, opts) econ_comparison_table(models, opts),
-    null_test = \(fit, vcov, vcov_args, ...) fixest_null_test(fit, vcov, vcov_args)
+    null_test = \(fit, vcov, vcov_args, ...) fixest_null_test(fit, vcov, vcov_args),
+    vcov_tests = "own"
   ),
   plm = list(
     classes = "plm",
@@ -294,7 +346,8 @@ model_kinds <- list(
     columns = \(models) econ_default_metrics(models),
     comparison = \(models) econ_comparison_defaults(models),
     table = \(models, opts) econ_comparison_table(models, opts),
-    null_test = \(fit, vcov, vcov_args, ...) plm_null_test(fit, plm_vcov(fit, vcov, vcov_args))
+    null_test = \(fit, vcov, vcov_args, ...) plm_null_test(fit, plm_vcov(fit, vcov, vcov_args)),
+    vcov_tests = "own"
   ),
   # Survey-weighted GLMs have no likelihood: design-based Wald F tests of the
   # added terms
@@ -333,7 +386,8 @@ model_kinds <- list(
       all = c("R2", "deltaR2", "R2_conditional", "deltaR2_conditional", "ICC", "F", "df", "p")
     ),
     table = \(models, opts) mice_comparison_table(models, opts),
-    null_test = \(fit, ...) mice_null_test(fit)
+    null_test = \(fit, ...) mice_null_test(fit),
+    family = \(fit) paste("mira", test_family(fit$analyses[[1]]))
   ),
   mice = list(
     classes = "mira",
@@ -344,7 +398,9 @@ model_kinds <- list(
       list(metrics = c(r2, "F", "df", "p"), all = c(r2, if (lm) "R2_adjusted", "F", "df", "p"))
     },
     table = \(models, opts) mice_comparison_table(models, opts),
-    null_test = \(fit, ...) mice_null_test(fit)
+    null_test = \(fit, ...) mice_null_test(fit),
+    family = \(fit) paste("mira", test_family(fit$analyses[[1]])),
+    null_constant = "always"
   ),
   glm = list(
     classes = "glm",
@@ -355,14 +411,18 @@ model_kinds <- list(
         list(fit = c("R2", "deltaR2"), test = "F", extra = character(0))
       }
     },
-    null_test = \(fit, test, ...) glm_null_test(fit, test)
+    null_test = \(fit, test, ...) glm_null_test(fit, test),
+    family = \(fit) paste("linear", distribution_family(fit)),
+    vcov_tests = \(fit) if (class(fit)[1] %in% c("glm", "negbin")) "model"
   ),
   # (glm objects inherit from lm, but a list of lm models has no glm in it)
   lm = list(
     classes = "lm",
     matches = \(m) inherits(m, "lm") && !inherits(m, "glm"),
     rows = list(fit = c("R2", "deltaR2"), test = "F", extra = character(0)),
-    null_test = \(fit, test, ...) if (test == "F") fstatistic_null_test(summary(fit)$fstatistic)
+    null_test = \(fit, test, ...) if (test == "F") fstatistic_null_test(summary(fit)$fstatistic),
+    family = \(fit) paste("linear", distribution_family(fit)),
+    vcov_tests = \(fit) if (class(fit)[1] == "lm") "model"
   )
 )
 
@@ -373,13 +433,74 @@ model_kinds <- list(
 #' @keywords internal
 #' @noRd
 model_kind <- function(models) {
+  name <- model_kind_name(models)
+  if (!is.null(name)) model_kinds[[name]]
+}
+
+#' @rdname model_kind
+#' @returns the name of the entry, or `NULL`
+#' @keywords internal
+#' @noRd
+model_kind_name <- function(models) {
   if (length(models) == 0) {
     return(NULL)
   }
-  purrr::detect(model_kinds, \(kind) {
+  i <- purrr::detect_index(model_kinds, \(kind) {
     matches <- kind$matches %||% \(m) inherits(m, kind$classes)
     all(purrr::map_lgl(models, matches))
   })
+  if (i > 0) names(model_kinds)[i]
+}
+
+#' What the kind of a model says about it
+#' @param fit fitted model
+#' @param field a field of `model_kinds` that is decided for each model (e.g.,
+#'   `"family"`)
+#' @returns the value for this model, or `NULL` if its kind has none
+#' @keywords internal
+#' @noRd
+kind_value <- function(fit, field) {
+  value <- model_kind(list(fit))[[field]]
+  if (is.function(value)) value(fit) else value
+}
+
+# Families of models that can be compared (`family` in `model_kinds`) ----
+
+#' The distribution and link of a linear or generalized linear (mixed) model
+#'
+#' Models with different links or distributions are not nested.
+#' @keywords internal
+#' @noRd
+distribution_family <- function(fit) {
+  if (inherits(fit, "lme") || !inherits(fit, c("glm", "merMod", "glmmTMB"))) {
+    return("gaussian identity")
+  }
+  f <- stats::family(fit)
+  # A Poisson model is a negative binomial model without overdispersion
+  name <- if (grepl("^(Negative Binomial|nbinom)", f$family)) "poisson" else f$family
+  paste(name, f$link)
+}
+
+#' Cox, conditional logistic, and parametric survival models
+#' @keywords internal
+#' @noRd
+survival_family <- function(fit) {
+  if (inherits(fit, "coxph")) {
+    return(if (inherits(fit, "clogit")) "clogit" else "coxph")
+  }
+  dist <- if (is.character(fit$dist)) fit$dist else "custom"
+  # Weibull models with a fixed scale
+  paste("survreg", if (dist %in% c("exponential", "rayleigh")) "weibull" else dist)
+}
+
+#' Ordinal models, by their link, and multinomial models
+#' @keywords internal
+#' @noRd
+categorical_family <- function(fit) {
+  if (inherits(fit, "polr")) {
+    return(paste("polr", fit$method))
+  }
+  if (inherits(fit, "clm")) paste("clm", fit$link) else "multinom"
 }
 
 # Default statistics of lists of models ----

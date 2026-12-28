@@ -398,8 +398,8 @@ its entry in `model_kinds` (`R/model_kinds.R`), listed in the Details of
   the sample size for Cox models.
 * *Models of different kinds* have no changes in fit and no tests, in either
   layout and in `apa_performance_comparison()`, and the note says so.
-  `test_family()` decides which models can be compared; a new kind of model
-  is added there. Models with different links or distributions are of
+  The `family` of an entry in `model_kinds` says which models of that kind
+  can be compared (all of them, without one). Models with different links or distributions are of
   different kinds, except where one is a limit of the other (Poisson and
   negative binomial; exponential and Weibull).
 * *Models of different outcomes, samples, or cases* also have no changes in
@@ -435,7 +435,8 @@ its entry in `model_kinds` (`R/model_kinds.R`), listed in the Details of
 
 A new model class gets an entry in `model_kinds`, before any class it
 inherits from (a list is of the first kind that fits every model), with
-its `null_test` if the model stores one, a check that `refit_null_model()`
+its `null_test` if the model stores one, its `vcov_tests` if its standard
+errors use `vcov`, a check that `refit_null_model()`
 can refit it (or its own `null_model`), a row in the table in the Details of `apa_parameters()`, and a
 test of its default rows. It also gets an example for the shared checks
 (TEST-8). *Checked* (a test covers the default rows of each

@@ -397,7 +397,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
   - [x] Split `R/tables.R` by topic into nine files (2026-12-25; no function changed, and no `Collate` field was needed).
   - [x] Split `R/formatting.R` by topic into six files (2026-12-25). Code that runs while the package loads stays together in `R/settings.R`.
   - [x] Give note records a checked set of fields (2026-12-25; NOTE-9, `R/note_records.R`). No sentence was missing.
-  - [ ] Move the remaining decisions about each class into `model_kinds`.
+  - [x] Move the remaining decisions about each class into `model_kinds` (2026-12-28): which models can be compared, whether tests use `vcov`, whether the null model has a constant, and refits by maximum likelihood. What stays outside, and why, is in ARCHITECTURE.md.
   - Install the missing suggested packages first (coxme, fixest, gee, ivreg, estimatr, logistf, rms, robustlmm, censReg, VGAM, rstanarm, brms, loo, BayesFactor, WeightIt, cobalt, MatchIt, emmeans, WRS2 were missing on one machine on 2026-12-25), so the snapshots cover every class.
 
 - [ ] **Monitor some APA journals for ideas about improving tables** (idea, 2026-12-25). Mostly journals of empirical articles. Suggested list (from general knowledge of the journals, not yet checked against recent issues), with the tables to look for:

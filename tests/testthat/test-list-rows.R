@@ -1025,6 +1025,56 @@ test_that("a list of models is of the first kind that fits every model", {
   }
 })
 
+test_that("entries of model_kinds have only the fields and values that are read", {
+  fields <- c(
+    "classes", "matches", "rows", "columns", "comparison", "table", "null_test", "null_model",
+    "family", "vcov_tests", "null_constant", "by_reml", "refit_ml", "loglik"
+  )
+  values <- list(
+    vcov_tests = c("model", "named", "own", "ignored"),
+    null_constant = c("never", "always", "model")
+  )
+  for (name in names(model_kinds)) {
+    kind <- model_kinds[[name]]
+    # (A misspelled field would be ignored)
+    expect_true(all(names(kind) %in% fields), label = name)
+    for (field in names(values)) {
+      value <- kind[[field]]
+      if (is.function(value)) {
+        # The text that the function can return, besides names of classes
+        text <- unlist(lapply(kind$classes, \(cls) value(structure(list(), class = cls))))
+      } else {
+        text <- value
+      }
+      expect_true(all(text %in% values[[field]]), label = paste(name, field))
+    }
+    for (field in intersect(names(kind), c("family", "by_reml", "refit_ml", "loglik"))) {
+      expect_equal(names(formals(kind[[field]])), "fit", label = paste(name, field))
+    }
+  }
+})
+
+test_that("models are compared only within their family", {
+  like <- function(class, ...) structure(list(...), class = class)
+  expect_equal(test_family(lm(mpg ~ wt, mtcars)), test_family(glm(mpg ~ wt, data = mtcars)))
+  poisson <- glm(carb ~ wt, poisson, mtcars)
+  expect_false(test_family(poisson) == test_family(glm(am ~ wt, binomial, mtcars)))
+  expect_false(test_family(poisson) == test_family(glm(carb ~ wt, poisson("sqrt"), mtcars)))
+  # Kinds with a family of their own for each class
+  expect_equal(test_family(like("coxph")), "coxph")
+  expect_equal(test_family(like(c("clogit", "coxph"))), "clogit")
+  expect_equal(test_family(like("survreg", dist = "exponential")), test_family(like("survreg", dist = "weibull")))
+  expect_equal(test_family(like(c("tobit", "survreg"), dist = "gaussian")), test_family(like("survreg", dist = "gaussian")))
+  expect_false(test_family(like("zeroinfl")) == test_family(like("hurdle")))
+  expect_false(test_family(like("clm", link = "logit")) == test_family(like("clm", link = "probit")))
+  expect_false(test_family(like("clmm")) == test_family(like("lme")))
+  pooled <- like("mira", analyses = list(lm(mpg ~ wt, mtcars)))
+  expect_false(test_family(pooled) == test_family(lm(mpg ~ wt, mtcars)))
+  # Kinds without one, and models of no kind
+  expect_equal(test_family(like("ivreg")), "ivreg")
+  expect_equal(test_family(like(c("unknown", "other"))), "unknown")
+})
+
 test_that("the entry for WeightIt models has the classes of weightit_classes", {
   expect_setequal(model_kinds$weightit$classes, weightit_classes)
 })

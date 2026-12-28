@@ -296,12 +296,13 @@ tests_use_vcov <- function(models, vcov, vcov_args = NULL) {
   if (is.null(vcov) || length(models) == 0) {
     return(FALSE)
   }
-  all(purrr::map_lgl(models, \(m) class(m)[1] %in% c("lm", "glm", "negbin"))) ||
-    all(purrr::map_lgl(models, \(m) inherits(m, "ivreg"))) ||
-    all(purrr::map_lgl(models, \(m) inherits(m, "fixest"))) ||
-    all(purrr::map_lgl(models, \(m) inherits(m, "plm"))) ||
+  uses <- purrr::map(models, kind_value, field = "vcov_tests")
+  all_use <- \(use) all(purrr::map_lgl(uses, identical, use))
+  all_use("model") ||
+    # (Each of these kinds has a test of its own)
+    (all_use("own") && !is.null(model_kind(models))) ||
     # Some of these ignore some values of vcov
-    (all(purrr::map_lgl(models, has_named_wald)) &&
+    (all_use("named") &&
       all(purrr::map_lgl(models, standard_errors_use_vcov, dots = list(vcov = vcov, vcov_args = vcov_args))))
 }
 
@@ -310,7 +311,7 @@ tests_use_vcov <- function(models, vcov, vcov_args = NULL) {
 #' @keywords internal
 #' @noRd
 has_named_wald <- function(fit) {
-  inherits(fit, c("polr", "clm", "clmm", "survreg", "gls", "zeroinfl", "hurdle"))
+  identical(kind_value(fit, "vcov_tests"), "named")
 }
 
 #' Do the coefficients of these models use `vcov`, but not their tests?
@@ -325,7 +326,7 @@ tests_ignore_vcov <- function(models, vcov, vcov_args = NULL) {
     return(FALSE)
   }
   any(purrr::map_lgl(models, \(m) {
-    inherits(m, c("mlm", "lmrob", "glmrob", "merMod", "glmmTMB", "lme")) &&
+    identical(kind_value(m, "vcov_tests"), "ignored") &&
       standard_errors_use_vcov(m, list(vcov = vcov, vcov_args = vcov_args))
   }))
 }
@@ -635,22 +636,16 @@ constant_only <- function(fit) {
 #'
 #' Computed from the log-likelihoods, because performance::test_likelihoodratio()
 #' looks for the data of each model and cannot find the null model's. Models
-#' fit by REML are refit by maximum likelihood, because their fixed effects
-#' differ.
+#' fit by REML are refit by maximum likelihood (`refit_ml` in `model_kinds`),
+#' because their fixed effects differ. The null model already is.
 #' @keywords internal
 #' @noRd
 null_lrt <- function(null_fit, fit) {
-  if (is_mixed_model(fit)) {
-    fit <- ml_refit_mixed(fit)
-    null_fit <- ml_refit_mixed(null_fit)
+  kind <- model_kind(list(fit))
+  if (!is.null(kind$refit_ml)) {
+    fit <- kind$refit_ml(fit)
   }
-  if (inherits(fit, "gls") && identical(fit$method, "REML")) {
-    fit <- gls_refit(fit)
-  }
-  if (inherits(fit, "rma")) {
-    fit <- meta_refit(fit)
-  }
-  loglik <- if (inherits(fit, "coxme")) coxme_loglik else stats::logLik
+  loglik <- kind$loglik %||% stats::logLik
   ll1 <- loglik(fit)
   ll0 <- loglik(null_fit)
   chisq <- 2 * (as.numeric(ll1) - as.numeric(ll0))
@@ -670,13 +665,13 @@ null_lrt <- function(null_fit, fit) {
 #' @noRd
 stored_null_test <- function(fit, test, vcov = NULL, vcov_args = NULL, se = "nid") {
   # (Their null models have a constant, so they would not be nested)
-  if ((inherits(fit, "survreg") || (inherits(fit, "mira") && !is_mice_mixed(fit))) && !nests_constant(fit)) {
+  if (identical(kind_value(fit, "null_constant"), "always") && !nests_constant(fit)) {
     return(NULL)
   }
   # Models with other standard errors: the Wald test of all the slopes,
   # instead of the test that the model stores
   if (
-    test %in% c("F", "chisq") && !inherits(fit, c("ivreg", "fixest", "plm")) &&
+    test %in% c("F", "chisq") && !identical(kind_value(fit, "vcov_tests"), "own") &&
       tests_use_vcov(list(fit), vcov, vcov_args)
   ) {
     wald <- if (has_named_wald(fit)) named_wald else model_wald
@@ -854,20 +849,19 @@ nests_constant <- function(fit) {
 #'
 #' The tests that models store, and Wald tests of all the coefficients, are,
 #' if the model has no constant. (Null models that are fit for the test have
-#' one.)
+#' one.) See `null_constant` in `model_kinds`.
 #' @param test,vcov,vcov_args as in `null_test()`
 #' @keywords internal
 #' @noRd
 null_has_no_predictors <- function(fit, test, vcov = NULL, vcov_args = NULL) {
-  if (inherits(fit, c("coxph", "svycoxph", "coxme"))) {
-    return(TRUE)
-  }
-  if (inherits(fit, "rlmerMod")) {
-    return(lacks_constant(fit))
-  }
-  lacks_constant(fit) && !inherits(fit, "survreg") &&
-    (!inherits(fit, "mira") || is_mice_mixed(fit)) &&
-    !is.null(tryCatch(stored_null_test(fit, test, vcov = vcov, vcov_args = vcov_args), error = function(e) NULL))
+  switch(
+    kind_value(fit, "null_constant") %||% "stored",
+    never = TRUE,
+    always = FALSE,
+    model = lacks_constant(fit),
+    stored = lacks_constant(fit) &&
+      !is.null(tryCatch(stored_null_test(fit, test, vcov = vcov, vcov_args = vcov_args), error = function(e) NULL))
+  )
 }
 
 # Null models ----
@@ -918,8 +912,9 @@ refit_null_model <- function(fit, bars = NULL, ml = FALSE) {
 
 #' Mixed models with only a constant and the random effects
 #'
-#' By maximum likelihood, because the fixed effects differ from the model's.
-#' `null_lrt()` refits both models by maximum likelihood, too.
+#' lme and glmmTMB models are fit by maximum likelihood, because the fixed
+#' effects differ from the model's. (`null_model` in `model_kinds` refits lme4
+#' models, too.)
 #' @keywords internal
 #' @noRd
 mixed_null_model <- function(fit) {
@@ -1137,13 +1132,7 @@ list_is_refit <- function(models) {
 #' @keywords internal
 #' @noRd
 fit_by_reml <- function(fit) {
-  if (inherits(fit, "rma")) {
-    return(!fit$method %in% c("ML", "FE", "EE", "CE"))
-  }
-  if (inherits(fit, "gls")) {
-    return(identical(fit$method, "REML"))
-  }
-  is_mixed_model(fit) && is_reml(fit)
+  isTRUE(kind_value(fit, "by_reml"))
 }
 
 # Refitting nlme models ----
@@ -1714,52 +1703,11 @@ outcome_values <- function(fit) {
 }
 
 #' The family of models that a model can be tested against
+#'
+#' The `family` of the model's kind in `model_kinds`, or else the kind.
 #' @returns a string that is the same for models that can be compared
 #' @keywords internal
 #' @noRd
 test_family <- function(fit) {
-  # Most specific classes first (e.g., gam and svyglm models are also glm)
-  groups <- list(
-    bayes = c("stanreg", "brmsfit"),
-    weightit = weightit_classes,
-    logistf = "logistf", rlmerMod = "rlmerMod",
-    mlm = "mlm", rq = "rq", rlm = "rlm", lmrob = "lmrob", glmrob = "glmrob",
-    gam = "gam", gls = "gls", rma = "rma", coxme = "coxme", clmm = "clmm",
-    mixed = c("merMod", "glmmTMB", "lme"),
-    svycoxph = "svycoxph", clogit = "clogit", coxph = "coxph",
-    survreg = "survreg", betareg = "betareg",
-    polr = "polr", clm = "clm", multinom = "multinom",
-    zeroinfl = "zeroinfl", hurdle = "hurdle", gee = "gee",
-    lm_robust = "lm_robust", ivreg = "ivreg", fixest = "fixest", plm = "plm",
-    mira = "mira", svyolr = "svyolr", svyglm = "svyglm",
-    glm = c("glm", "lm")
-  )
-  group <- names(groups)[purrr::map_lgl(groups, \(x) inherits(fit, x))][1]
-  if (is.na(group)) {
-    return(class(fit)[1])
-  }
-  # Models with different links or distributions are not nested
-  detail <- switch(
-    group,
-    glm = ,
-    mixed = if (inherits(fit, "lme") || !inherits(fit, c("glm", "merMod", "glmmTMB"))) {
-      "gaussian identity"
-    } else {
-      f <- stats::family(fit)
-      # A Poisson model is a negative binomial model without overdispersion
-      name <- if (grepl("^(Negative Binomial|nbinom)", f$family)) "poisson" else f$family
-      paste(name, f$link)
-    },
-    # Pooled models are compared as their analyses are
-    mira = test_family(fit$analyses[[1]]),
-    weightit = paste(class(fit)[1], fit$family$family, fit$family$link),
-    polr = fit$method,
-    clm = fit$link,
-    survreg = {
-      dist <- if (is.character(fit$dist)) fit$dist else "custom"
-      # Weibull models with a fixed scale
-      if (dist %in% c("exponential", "rayleigh")) "weibull" else dist
-    }
-  )
-  paste(c(group, detail), collapse = " ")
+  kind_value(fit, "family") %||% model_kind_name(list(fit)) %||% class(fit)[1]
 }

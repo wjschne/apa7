@@ -256,7 +256,7 @@ A new class with lists of models touches, besides its own file:
 | Where | What |
 |---|---|
 | `unsupported.R`: `checked_model_classes` | The classes each generic was checked for (TAB-9); also feeds `apa_supported_models()` |
-| `model_kinds.R`: `model_kinds` | Fit, test key, and extras for rows; metrics for columns if the class has no valid *R*^2^ or no nested tests; and metrics for `apa_performance_comparison()` if they are not the usual ones (order matters: GEE and `svycoxph` models also inherit `glm` and `coxph`) |
+| `model_kinds.R`: `model_kinds` | Fit, test key, and extras for rows; metrics for columns if the class has no valid *R*^2^ or no nested tests; and metrics for `apa_performance_comparison()` if they are not the usual ones (order matters: GEE and `svycoxph` models also inherit `glm` and `coxph`). Also, where the defaults do not fit: which models can be compared (`family`), whether tests use `vcov` (`vcov_tests`), whether the null model has a constant (`null_constant`), and refits by maximum likelihood (`by_reml`, `refit_ml`, `loglik`) |
 | `list_rows.R`: `change_test_kinds` | Only for a new kind of test: its statistic (*F* or *&chi;*^2^), its wording in the note, and the function that computes it |
 | `list_rows.R` or the class's own file | The test of the first model, if the model stores one or its coefficients give it (`null_test` in its `model_kinds` entry), or how to fit its null model (`null_model`), if `refit_null_model()` cannot |
 | `comparison_tables.R` | A function for the class's table in `apa_performance_comparison()`, named in its `model_kinds` entry, if performance does not compute its statistics or tests |
@@ -542,14 +542,14 @@ upgrade.
 Recorded so a change does not make it worse; roughly in order of payoff.
 Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 
-1. **Some per-class decisions are outside `model_kinds`.** The defaults,
-   comparison tables, and null tests of lists are in one table
-   (`model_kinds`), and the kinds of tests in another
-   (`change_test_kinds`), but the roxygen table must agree with
-   `model_kinds` by hand, and `test_family()`, `tests_use_vcov()`,
-   `null_lrt()`, and `null_has_no_predictors()` have their own checks of
-   classes. (`test_family()` holds the groups of models that can be
-   compared with each other.)
+1. **A few per-class decisions are outside `model_kinds`.** What a list of
+   models needs to know about a class is in its `model_kinds` entry, and the
+   kinds of tests are in `change_test_kinds`. Left, on purpose: the roxygen
+   table of `apa_parameters()` must agree with `model_kinds` by hand;
+   `lacks_constant()` looks for the constant where each class keeps it;
+   `has_fixed_dispersion()` and `apa_text()` (`text.R`) also serve single
+   models; and `correct_criteria()` corrects what performance gets wrong for
+   some classes.
 2. **Global state for labels and list membership** (`the$call_labels`,
    `the$in_model_list`, `the$in_model_sequences`), set and restored with
    `on.exit()`.
@@ -559,10 +559,9 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    has three helpers for three questions: `is_mixed_model()` (lme4,
    glmmTMB, and nlme models), `has_random_effects()` (any mixed model,
    including ordinal, Cox, robust, and pooled ones), and
-   `has_conditional_r2()`. Two other lists are written out on purpose:
+   `has_conditional_r2()`. One other list is written out on purpose:
    classes whose fixed-effect standard errors follow `vcov`
-   (`standard_errors_use_vcov()`, `list_rows.R` and `notes.R`), and the
-   comparability groups of `are_comparable()`. The `mixed` entry of
+   (`standard_errors_use_vcov()`, `notes.R`). The `mixed` entry of
    `model_kinds` does not use `has_conditional_r2()`, because robust mixed
    models (`rlmerMod`, which do not inherit from `merMod`) are a kind of
    their own.
