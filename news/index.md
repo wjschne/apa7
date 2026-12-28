@@ -529,7 +529,7 @@ What is new:
   weighting
   ([`WeightIt::weightit()`](https://ngreifer.github.io/WeightIt/reference/weightit.html))
   or matching
-  ([`MatchIt::matchit()`](https://rdrr.io/pkg/MatchIt/man/matchit.html)):
+  ([`MatchIt::matchit()`](https://kosukeimai.github.io/MatchIt/reference/matchit.html)):
   the mean of each group and standardized mean differences, from
   [`cobalt::bal.tab()`](https://ngreifer.github.io/cobalt/reference/bal.tab.html).
   Variance ratios and Kolmogorov–Smirnov statistics can be added
@@ -1134,6 +1134,12 @@ What is new:
   changed.
 
 ### Other improvements and bug fixes
+
+- A new article, “A Guide for AI Assistants”, can be given to an AI
+  assistant that writes apa7 code. It says which function makes which
+  table and what each shows by default, lists mistakes that give no
+  error, has complete examples, and says what authors should check and
+  which data to keep private.
 
 - [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
   and

@@ -54,5 +54,7 @@
 
 - [Statistics in Running
   Text](https://wjschne.github.io/apa7/articles/running-text.md):
+- [A Guide for AI
+  Assistants](https://wjschne.github.io/apa7/articles/ai-guide.md):
 - [Building Tables by
   Hand](https://wjschne.github.io/apa7/articles/summarize.md):

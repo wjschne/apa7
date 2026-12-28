@@ -71,6 +71,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Writing and customizing</h6></li>
     <li><a class="dropdown-item" href="../articles/running-text.html">Statistics in Running Text</a></li>
+    <li><a class="dropdown-item" href="../articles/ai-guide.html">A Guide for AI Assistants</a></li>
     <li><a class="dropdown-item" href="../articles/summarize.html">Building Tables by Hand</a></li>
   </ul>
 </li>
@@ -690,7 +691,7 @@
 <p><code><a href="../reference/apa_balance.html">apa_balance()</a></code> makes the same table for matched groups. Here each person who was trained is matched with one person from the comparison group whose propensity score is close, within 0.2 standard deviations:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m_training</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/MatchIt/man/matchit.html" class="external-link">matchit</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">m_training</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://kosukeimai.github.io/MatchIt/reference/matchit.html" class="external-link">matchit</a></span><span class="op">(</span></span>
 <span>  <span class="va">training</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">education</span> <span class="op">+</span> <span class="va">race</span> <span class="op">+</span> <span class="va">married</span> <span class="op">+</span> <span class="va">earnings_1974</span> <span class="op">+</span> <span class="va">earnings_1975</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">d_training</span>,</span>
 <span>  caliper <span class="op">=</span> <span class="fl">0.2</span></span>
@@ -842,7 +843,7 @@
 <p>Fit the outcome model to the matched data, with standard errors clustered by matched pair:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d_matched</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/MatchIt/man/match_data.html" class="external-link">match_data</a></span><span class="op">(</span><span class="va">m_training</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">d_matched</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://kosukeimai.github.io/MatchIt/reference/match_data.html" class="external-link">match_data</a></span><span class="op">(</span><span class="va">m_training</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">lm_weightit</a></span><span class="op">(</span></span>
 <span>  <span class="va">earnings_1978</span> <span class="op">~</span> <span class="va">training</span>,</span>

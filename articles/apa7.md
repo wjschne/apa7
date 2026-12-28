@@ -223,6 +223,12 @@ apa_parameters(list(
 |         | ΔR2          |    .09       |      |     |       |     |        |
 |         | F(1, 684)    |  99.79\*\*\* |      |     |       |     |        |
 
+If you use an AI assistant to write apa7 code, give it the address of
+the [guide for AI
+assistants](https://wjschne.github.io/apa7/articles/ai-guide.html),
+which says which function makes which table and lists the mistakes that
+are easy to make.
+
 ## Variable Labels
 
 Names that work well in code often read poorly in a table. Code-like
