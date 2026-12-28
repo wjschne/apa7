@@ -1,0 +1,283 @@
+---
+title: "A Guide for AI Assistants"
+format: html
+execute:
+  cache: false
+---
+
+```{r}
+#| label: web-font
+#| include: false
+#| cache: false
+# Open Sans, from Google Fonts, so that tables look the same in every browser
+my_font <- "Open Sans"
+gdtools::register_gfont(my_font,
+                        subset = c("latin", "latin-ext", "greek"))
+knitr::knit_meta_add(list(gdtools::gfontHtmlDependency(
+  my_font,
+  subset = c("latin", "latin-ext", "greek"))))
+```
+
+```{r}
+#| label: setup
+#| include: false
+#| cache: false
+library(apa7)
+
+apa7_defaults(font_family = my_font, line_spacing = 1.5)
+```
+
+This page is written for AI assistants that write apa7 code. It says which function makes which table, lists the mistakes that are easy to make, and has complete examples to start from. People may find it a useful summary, too.
+
+If you use an AI assistant, give it the address of this page, or paste its text into the conversation. Without help, assistants tend to build by hand the tables that apa7 makes in one line. A plain-text index of every help page and article is at <https://wjschne.github.io/apa7/llms.txt>. You are responsible for what you publish, so check [what an assistant cannot check for you](#before-you-finish).
+
+# How to work
+
+1. Fit the model, or get the data ready, as usual in R.
+2. Find the function that makes the table ([below](#which-function-to-start-from)). Do not compute the statistics or assemble the table yourself unless no function does.
+3. Give the model or data to the function, with `labels` for the variables.
+4. Finish with `apa_flextable(note = TRUE)`, which adds a note that matches the table.
+5. Run the code and compare the result with what was asked: every column, label, and test.
+6. Take the numbers in sentences from the table with `apa_text()`.
+
+**Do not guess the name of an argument.** Most misspelled or invented arguments are ignored without a warning, so code that runs can still leave out what was asked for. Look at the help page (e.g., `?apa_parameters`), and see that each argument changed the table.
+
+# The basics
+
+```{r}
+#| label: tbl-basics
+#| tbl-cap: "Predictors of Gas Mileage"
+fit <- lm(mpg ~ wt + hp, data = mtcars)
+
+tbl <- apa_parameters(fit, labels = c(wt = "Weight", hp = "Horsepower"))
+
+apa_flextable(tbl, note = TRUE)
+```
+
+* **Table functions return a tibble** that prints as an APA-style table in Quarto and R Markdown documents. Rows and columns can be changed with dplyr.
+* **`apa_flextable()` makes a flextable**, which can be changed with flextable functions or saved. Do this last.
+* **The cells are formatted text**, not numbers. For calculations, go back to the model.
+* **`labels`** is a named vector, with the names used in the code (`c(wt = "Weight")`). Every table function takes it. `apa7_defaults(labels = )` sets labels for every table. Levels of factors are named with `factor()`.
+* **`apa_note()`** writes the note as text. `apa_flextable(note = TRUE)` puts it below the table.
+* **`apa_text(tbl, row)`** writes a result for a sentence: `apa_text(tbl, "wt")` gives "`r apa_text(tbl, "wt")`".
+
+# Which function to start from
+
+| To make a table of | Start from |
+|:----------------------------|:------------------------------------------------|
+| Descriptive statistics, overall or by group | `apa_descriptives(d, c(x, y), by = group)` |
+| Correlations, with means and *SD*s | `apa_cor(d)`, with only the variables to show |
+| *t* tests of one or more outcomes, or another `test` (e.g., `"wilcox"` or `"oneway"`) | `apa_htest(d, cbind(y1, y2) ~ group)` |
+| Counts of two categorical variables | `apa_chisq(d, x, y)` |
+| Analysis of variance | `apa_anova(fit)` |
+| Comparisons of means from a model | `apa_contrasts(fit, contrast = "x", p_adjust = "tukey")` |
+| Comparisons of groups without a model | `apa_pairwise(d, y ~ group)` |
+| Estimated means or simple slopes | `apa_means(fit, by = "x")` or `apa_slopes(fit, "x", by = "z")` |
+| Coefficients of one model of almost any kind | `apa_parameters(fit)` |
+| Hierarchical regression, with the change in *R*^2^ | `apa_parameters(list(m1, m2))` |
+| The same predictors of several outcomes, side by side | `apa_parameters(list(A = m1, B = m2), models = "columns")` |
+| Fit of one or more models | `apa_performance(fit)` |
+| Comparisons of fit (e.g., measurement invariance) | `apa_performance_comparison(Configural = f1, Metric = f2)` |
+| Factor loadings, exploratory or confirmatory | `apa_loadings(fit)` |
+| Reliability | `apa_reliability(d, scales = list(A = c("a1", "a2")))` |
+| Any other data frame | `apa_flextable(d)` (see [building tables by hand](summarize.html)) |
+
+`apa_supported_models()` lists the kinds of models that `apa_parameters()`, `apa_performance()`, and `apa_anova()` take. Each family of tables has [an article](https://wjschne.github.io/apa7/articles/index.html) with its options.
+
+## What the tables show unless you ask for something else
+
+| Function | By default |
+|:----------------------------|:------------------------------------------------|
+| `apa_descriptives()` | *M* (*SD*), or *n* (%) for categorical variables. With `by`, a column for each group and a total |
+| `apa_cor()` | *M*, *SD*, and correlations below the diagonal, with stars at .05, .01, and .001 |
+| `apa_htest()` | *M* and *SD* of each group, Welch's *t*, *df*, *p*, and Cohen's *d* with its 95% confidence interval |
+| `apa_anova()` | *SS*, *df*, *MS*, *F*, *p*, and partial *&eta;*^2^ (*&eta;*^2^ with one factor) |
+| `apa_contrasts()` | Differences with *SE*, 95% confidence interval, *d*, *t*, and *p*, averaged over the other predictors. The note says which |
+| `apa_parameters()` of `lm()` | *B*, *SE*, *&beta;*, *t*, and *p*, without confidence intervals |
+| `apa_parameters()` of a logistic regression | *B*, *SE*, *OR*, *z*, and *p*, without confidence intervals |
+| `apa_parameters()` of a list | The same, with *R*^2^, its change, and the *F* test of the change below each model (other statistics for other kinds of models) |
+| `apa_loadings()` | Loadings of .20 or more, sorted by factor. For lavaan models, all the standardized loadings, with groups side by side |
+| `apa_text()` | Coefficient, 95% confidence interval, test, and *p*, as Markdown |
+
+The coefficient of a factor is labeled with its level (e.g., "Transmission–Manual").
+
+# Mistakes that are easy to make
+
+None of these gives an error or a warning.
+
+| Mistake | What happens | Instead |
+|:-------------------------|:-------------------------|:-------------------------|
+| An invented argument, such as `predictor_labels` or `stars` | It is ignored | `labels`, `starred`, and others in the help page |
+| An unknown column in `predictor_parameters` | It is left out | A name in [the list of columns](#choosing-columns) |
+| Assuming that a confidence interval is shown | Coefficient tables leave it out unless it is chosen | `"CI"`, or `"Exp_CI"` for odds ratios, in `predictor_parameters` |
+| Showing a table without its note | Abbreviations, tests, and most stars are not explained | `apa_flextable(note = TRUE)` |
+| Writing the note by hand | It can define what is not in the table, or miss what is | `apa_note()`, with sentences added by `paste()` |
+| ``filter(tbl, `*p*` < .05)`` | Text is compared as text, so a row with *p* = .99 can be kept | Choose rows by name, or calculate from the model |
+| `paste("*p*", apa_p(p, inline = TRUE))` | "*p* *p* < .001" | `apa_text()`, or `apa_p(p, inline = TRUE)` alone |
+| Statistics pasted together with `formatC()` or `round()` | Hyphens instead of minus signs, and numbers that can differ from the table's | `apa_text()` |
+| Numbers that stand for groups (e.g., 0 and 1, or 4, 6, and 8) | The columns are headed "0" and "1", or the groups are treated as a quantity | `factor(x, levels = , labels = )` before fitting |
+
+More to keep in mind:
+
+* `apa_text()` takes the table made by a table function, before `apa_flextable()`.
+* In a list, each model is compared with the one before it, so put the models in order. Models that are not nested are not tested, and the note says so.
+* The sign of a difference depends on the order of the groups. Read which group comes first in the table before writing that one is higher.
+* Headers and cells are Markdown: `"*M*"`, `"*R*^2^"`, and `"&beta;"` work.
+* A column name with an underscore, such as `Men_*M*`, makes a column *M* under a heading *Men*.
+* The word for the intercept is "Constant" unless it is changed with `apa7_defaults(intercept_text = "Intercept")`.
+
+# Complete examples
+
+## Two groups, with several outcomes
+
+```{r}
+#| label: tbl-groups
+#| tbl-cap: "Differences Between Cars With Automatic and Manual Transmissions"
+d_cars <- mtcars
+d_cars$am <- factor(d_cars$am, levels = 0:1, labels = c("Automatic", "Manual"))
+car_labels <- c(
+  mpg = "Miles per gallon",
+  hp = "Horsepower",
+  wt = "Weight (1,000 lbs)"
+)
+
+apa_htest(d_cars, cbind(mpg, hp, wt) ~ am, labels = car_labels) |>
+  apa_flextable(note = TRUE)
+```
+
+## Hierarchical regression
+
+```{r}
+#| label: tbl-hierarchical
+#| tbl-cap: "Hierarchical Regression Predicting Gas Mileage"
+tbl_steps <- apa_parameters(
+  list(
+    `Step 1` = lm(mpg ~ wt, data = d_cars),
+    `Step 2` = lm(mpg ~ wt + hp, data = d_cars)
+  ),
+  labels = car_labels
+)
+
+apa_flextable(tbl_steps, note = TRUE)
+```
+
+In a sentence, with the numbers of the table:
+
+```` markdown
+Adding horsepower improved the model, `r knitr::inline_expr('apa_text(tbl_steps, "Step 2")')`.
+````
+
+> Adding horsepower improved the model, `r apa_text(tbl_steps, "Step 2")`.
+
+## Choosing columns
+
+`predictor_parameters` chooses the columns of a coefficient table. This logistic regression has odds ratios with their confidence intervals:
+
+```{r}
+#| label: tbl-logistic
+#| tbl-cap: "Predictors of a Manual Transmission"
+glm(am ~ wt, data = d_cars, family = binomial) |>
+  apa_parameters(
+    predictor_parameters = c("Parameter", "Exp_Coefficient", "Exp_CI", "z", "p"),
+    labels = car_labels
+  ) |>
+  apa_flextable(note = TRUE)
+```
+
+The columns most often chosen are `"Parameter"`, `"Coefficient"`, `"SE"`, `"CI"`, `"Std_Coefficient"`, `"Exp_Coefficient"` (e.g., odds ratios), `"Exp_CI"`, `"t"` or `"z"`, `"df_error"`, and `"p"`. The names of all of them are in `?column_formats`.
+
+## Analysis of variance and comparisons
+
+```{r}
+#| label: tbl-anova
+#| tbl-cap: "Analysis of Variance of Breaks in Yarn"
+fit_breaks <- aov(breaks ~ wool * tension, data = warpbreaks)
+apa_anova(fit_breaks) |>
+  apa_flextable(note = TRUE)
+```
+
+```{r}
+#| label: tbl-contrasts
+#| tbl-cap: "Comparisons of the Levels of Tension"
+#| message: false
+apa_contrasts(fit_breaks, contrast = "tension", p_adjust = "tukey") |>
+  apa_flextable(note = TRUE)
+```
+
+## A table in a Word file
+
+```{r}
+#| label: word
+#| eval: false
+apa_descriptives(d_cars, c(mpg, hp, wt), by = am, labels = car_labels) |>
+  apa_flextable(note = TRUE) |>
+  flextable::save_as_docx(path = "descriptives.docx")
+```
+
+## An apaquarto document
+
+[apaquarto](https://wjschne.github.io/apaquarto/) formats a whole manuscript in APA style. Run `apa7::install_apaquarto()` in the project first. The note goes in the `apa-note` chunk option rather than in the table (with both, it appears twice). Chunk options are evaluated before the chunk runs, so make the table in an earlier chunk:
+
+````` markdown
+---
+title: "Sleep Deprivation and Reaction Time"
+shorttitle: "Sleep Deprivation"
+author:
+  - name: First Author
+    corresponding: true
+    affiliations:
+      - name: Example University
+abstract: "A study of reaction time."
+format:
+  apaquarto-docx: default
+---
+
+```{{r}}
+#| label: setup
+#| include: false
+library(apa7)
+fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
+tbl_sleep <- apa_parameters(
+  fit,
+  labels = c(Days = "Days of deprivation", Subject = "Participant")
+)
+```
+
+# Results
+
+Reaction times slowed with each day of sleep deprivation,
+`r knitr::inline_expr('apa_text(tbl_sleep, "Days")')` (see @tbl-sleep).
+
+```{{r}}
+#| label: tbl-sleep
+#| tbl-cap: "Mixed Model of Reaction Time"
+#| apa-note: !expr apa7::apa_note(tbl_sleep)
+tbl_sleep
+```
+`````
+
+# Data that should stay private
+
+Writing apa7 code does not take anyone's data. The names of the variables, their types, and what they mean are enough:
+
+* Do not ask for, or paste into a conversation, the records of participants, students, patients, or clients, even without their names. A combination of ordinary details can identify a person.
+* Write and test code with made-up data, or with a data set that comes with R, and let the person run it on the real data.
+* An error message or a printed table can contain data, too. Tables of small groups can identify people.
+
+Whether data may be shared with a particular AI service is decided by the consent form, the ethics board, and the institution, not by the assistant.
+
+# Before you finish
+
+An assistant should check these:
+
+* The code runs from the top in a new R session.
+* Every column, label, and test that was asked for is in the table, and nothing is explained in the note that the table does not have.
+* The sample size in the note is the one expected. If it is smaller, cases with missing values were dropped.
+* No number in the text was typed by hand.
+
+The author should check these, because the code cannot:
+
+* The analysis answers the research question, and its assumptions are reasonable.
+* The sentences say what the numbers mean, in the right direction, without claiming more than the design allows.
+* The note describes what was done. It is written from what the model records, so it does not know, for example, how the sample was chosen.
+* The use of AI is reported as the journal or publisher requires.

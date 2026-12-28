@@ -147,6 +147,8 @@ apa_parameters(list(
 ))
 ```
 
+If you use an AI assistant to write apa7 code, give it the address of the [guide for AI assistants](https://wjschne.github.io/apa7/articles/ai-guide.html), which says which function makes which table and lists the mistakes that are easy to make.
+
 # Variable Labels
 
 Names that work well in code often read poorly in a table. Code-like names are reformatted automatically: they are split into words in sentence case (e.g., `reading_comp` and `readingComp` become "Reading comp"). Names that are already written for display, such as "Reading comprehension" or "Weight (1000 lbs)", are kept as they are.

@@ -47,6 +47,7 @@ articles:
     navbar: Writing and customizing
     contents:
       - articles/running-text
+      - articles/ai-guide
       - articles/summarize
 reference:
   - title: Create flextables

@@ -678,6 +678,10 @@ print them, so the PDF manual fails on CRAN. Write `\eqn{\chi^2}{chi-squared}`.
 function's behavior step by step (e.g., *Building Tables by Hand*), the
 help page's Details follow the same steps.
 
+The guide for AI assistants (`vignettes/articles/ai-guide.qmd`) lists the main
+functions, their defaults, and mistakes that give no error, so update it when
+one of these changes (decided 2026-12-28).
+
 **DOC-7: Every article is listed in the `articles:` section of
 `_pkgdown.yml`**, which sets the groups and order on the website: from
 describing data to more specialized models, with the most widely used

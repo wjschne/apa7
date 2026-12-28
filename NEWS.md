@@ -238,6 +238,8 @@ What is new:
 
 ## Other improvements and bug fixes
 
+* A new article, "A Guide for AI Assistants", can be given to an AI assistant that writes apa7 code. It says which function makes which table and what each shows by default, lists mistakes that give no error, has complete examples, and says what authors should check and which data to keep private.
+
 * `apa_flextable()` and `apa_style()` are faster. They start pandoc, which converts the markdown in tables, twice for a new table instead of eight times, and not at all for a table (or text) that was already converted in the session. (Tables with links, code, citations, or footnotes gain less.) The difference is large on computers where programs are slow to start (e.g., because antivirus software checks them). The tables are the same.
 
 * `apa_flextable()` puts an outer column spanner over all of its inner spanners in tables with three rows of headers. Before, the narrow columns between the inner spanners split it, so it was repeated above each.
