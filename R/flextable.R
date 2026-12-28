@@ -373,6 +373,10 @@ apa_flextable <- function(
     }
   }
 
+  text <- note_text(note_source, note)
+  if (apa_style && markdown_header && markdown_body) {
+    convert_table_markdown(ft, if (!is.null(text)) note_markdown(text))
+  }
 
   if (apa_style) {
     ft <- apa_style(
@@ -450,7 +454,6 @@ apa_flextable <- function(
   }
 
   # Added last so that the note does not affect column widths
-  text <- note_text(note_source, note)
   ft <- add_note_footer(
     ft,
     text,
@@ -727,6 +730,9 @@ apa_style <- function(
     opts_word = list(keep_with_next = TRUE)
   )
 
+  if (markdown_header && markdown_body) {
+    convert_table_markdown(x)
+  }
   if (markdown_header) {
     # Make sure content is not already formatted
     dt <- x$header$content$data
@@ -741,11 +747,7 @@ apa_style <- function(
       }
     }
     if (length(hh) > 0) {
-      x <- ftExtra::colformat_md(
-        x,
-        j = dplyr::all_of(!!hh),
-        part = "header"
-      )
+      x <- format_markdown_cells(x, hh, "header")
     }
   }
   if (markdown_body) {
@@ -761,11 +763,7 @@ apa_style <- function(
       }
     }
     if (length(hh) > 0) {
-      x <- ftExtra::colformat_md(
-        x,
-        j = dplyr::all_of(!!hh),
-        part = "body"
-      )
+      x <- format_markdown_cells(x, hh, "body")
     }
   }
   x <- flextable::valign(x, valign = header_align_vertical, part = "header")

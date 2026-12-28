@@ -1276,7 +1276,7 @@ add_note_footer <- function(
   n_before <- flextable::nrow_part(ft, "footer")
   ft <- flextable::add_footer_lines(
     ft,
-    values = ftExtra::as_paragraph_md(paste0("*Note*. ", text))
+    values = note_paragraph(text)
   )
   i <- n_before + 1
   ft |>

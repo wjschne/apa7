@@ -65,7 +65,7 @@ order](#load-order)). This table is by role.
 |---|---|---|
 | Foundations | `settings.R`, `choose_options.R`, `format_columns.R`, `align.R`, `p_values.R`, `markdown.R`, `labels.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers |
 | Notes and text | `notes.R`, `note_records.R`, `citations.R`, `text.R` | `apa_note()` and the `*_note_sentences()` writers, `cite()` and citation resolution, `apa_text()` |
-| Output and layout | `flextable.R` (`apa_flextable()`, `apa_style()`), `add_columns.R` (break, list, and star columns), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
+| Output and layout | `flextable.R` (`apa_flextable()`, `apa_style()`), `convert_markdown.R`, `add_columns.R` (break, list, and star columns), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
 | Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `parameters_sequences.R`, `nesting.R`, `model_kinds.R`, `predictor_headings.R`, `comparison_tables.R`, `comparison_sequences.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
 | Model tables (per class) | `bayesian.R`, `betareg.R`, `clmm.R`, `coxme.R`, `estimatr.R`, `fixest.R`, `gam.R`, `gee.R`, `gls.R`, `ivreg.R`, `lavaan.R`, `logistf.R`, `mediation.R`, `meta.R`, `mice.R`, `mice_mixed.R`, `mlm.R`, `multinom.R`, `plm.R`, `pscl.R`, `quantreg.R`, `rlmer.R`, `rms.R`, `robust.R`, `survey.R`, `survival.R`, `tobit.R`, `weightit.R` | `apa_parameters()`/`apa_performance()` methods for one package's models, with their note sentences and test helpers |
 | ANOVA and estimated effects | `anova.R`, `manova.R`, `modelbased.R`, `mean_letters.R`, `emmeans.R`, `marginaleffects.R`, `johnson_neyman.R` | `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()` |
@@ -436,8 +436,13 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   `ci_md()`/`realign_ci()` write and align `[LL, UL]`.
 - **Markdown.** Cells and headers use Pandoc markdown (`*t*`, `^2^`,
   `~sub~`, HTML entities); it is converted only at output, by
-  `ftExtra::colformat_md()` in `apa_style()` and `ftExtra::as_paragraph_md()`
-  for notes. Underscores in headers make spanners (TAB-1).
+  `convert_markdown.R`. Pandoc can be slow to start, so
+  `convert_table_markdown()` has `ftExtra::as_paragraph_md()` convert the
+  header, body, and note of a table at once, and `the$markdown_cache` keeps
+  the result for `format_markdown_cells()` and `note_paragraph()`, and for
+  later tables. A header or body with text that affects other cells (e.g.,
+  citations, footnotes, links, code; see `needs_context()`) is left to
+  `ftExtra::colformat_md()`. Underscores in headers make spanners (TAB-1).
 
 ## Output
 
@@ -486,6 +491,7 @@ Everything mutable lives in `the`:
 | `in_model_sequences` | `parameters_sequences()` | One call; read by `parameters_list.R` and `predictor_headings.R` |
 | `htest_keep_raw` | `htest_stack.R` | One call |
 | `font_available`, `document_metadata`, `bib_entries` | Their readers | Caches |
+| `markdown_cache`, `markdown_context` | `convert_markdown()` | Cache, emptied when the document's metadata or pandoc changes |
 | `note_citations` | `add_note_citations()` | One document |
 
 ## Load order

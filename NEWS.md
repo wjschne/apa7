@@ -230,6 +230,8 @@ What is new:
 
 ## Other improvements and bug fixes
 
+* `apa_flextable()` and `apa_style()` are faster. They start pandoc, which converts the markdown in tables, twice for a new table instead of eight times, and not at all for a table (or text) that was already converted in the session. (Tables with links, code, citations, or footnotes gain less.) The difference is large on computers where programs are slow to start (e.g., because antivirus software checks them). The tables are the same.
+
 * `apa_flextable()` puts an outer column spanner over all of its inner spanners in tables with three rows of headers. Before, the narrow columns between the inner spanners split it, so it was repeated above each.
 
 * Tables with several columns of confidence intervals, such as `apa_parameters(models = "columns")` with `"CI"` in `predictor_parameters`, can be displayed. They gave the error "no such index at level 1".
