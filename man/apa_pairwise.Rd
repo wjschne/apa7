@@ -28,7 +28,8 @@ apa_pairwise(
 \code{outcome ~ condition | id} compares conditions measured in the same
 blocks (e.g., participants), with one row per block and condition.
 Several outcomes (\code{y1 + y2 ~ group}) each get a heading row with their
-pairs below, and their \emph{p}-values are adjusted within each outcome.}
+pairs below, and their \emph{p}-values are adjusted within each outcome.
+Variables can be computed in the formula (e.g., \code{log(y) ~ group}).}
 
 \item{test}{kind of comparisons:
 \itemize{

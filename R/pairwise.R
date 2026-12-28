@@ -21,6 +21,7 @@
 #'   blocks (e.g., participants), with one row per block and condition.
 #'   Several outcomes (`y1 + y2 ~ group`) each get a heading row with their
 #'   pairs below, and their *p*-values are adjusted within each outcome.
+#'   Variables can be computed in the formula (e.g., `log(y) ~ group`).
 #' @param test kind of comparisons:
 #'   * `"t"` (default): *t* tests of means, Welch's tests unless
 #'     `var_equal = TRUE`, or paired *t* tests of conditions in the same
@@ -206,6 +207,10 @@ apa_pairwise <- function(
     cli::cli_abort("{.arg p_adjust} must be one of {.or {.val {stats::p.adjust.methods}}}.")
   }
 
+  # Terms such as log(y) become columns
+  computed <- formula_columns(data, formula)
+  data <- computed$data
+  formula <- computed$formula
   outcomes <- htest_outcomes(formula[[2]])
   if (is.list(outcomes)) {
     cli::cli_abort(c(
@@ -260,6 +265,8 @@ apa_pairwise <- function(
     column_formats <- the$column_formats
   }
   labels <- resolve_labels(labels, column_formats, data = data)
+  # (So that log(y) is shown with the label of y)
+  local_call_labels(labels)
   name_formatter <- \(v) {
     display_names(v, labels, format = format_variable_names, formatter = column_formats$Parameter@formatter)
   }
@@ -294,7 +301,9 @@ apa_pairwise <- function(
     d$pair <- NULL
     list(d = tibble::add_column(d, Parameter = pair, .before = 1), n = n)
   }
-  results <- lapply(outcomes, compare)
+  results <- lapply(outcomes, \(outcome) {
+    with_outcome_name(compare(outcome), outcome, data[[outcome]], data[[predictor]], call = user_call)
+  })
   n_by_outcome <- vapply(results, \(r) r$n, numeric(1))
   outcome_labels <- name_formatter(outcomes)
   several <- length(outcomes) > 1

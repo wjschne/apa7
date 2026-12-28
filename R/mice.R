@@ -578,10 +578,10 @@ mice_note_sentences <- function(pooled, first = NULL, imputed = FALSE, in_mice =
       model <- paste0(
         "Each imputed data set was analyzed with a generalized linear ",
         if (inherits(first, "glmerMod")) "mixed ",
-        "model with a ",
-        fam$family,
-        " family and a ",
-        link_name(fam$link),
+        "model with ",
+        with_article(fam$family),
+        " family and ",
+        with_article(link_name(fam$link)),
         " link."
       )
     }

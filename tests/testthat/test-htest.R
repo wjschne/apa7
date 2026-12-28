@@ -303,8 +303,9 @@ test_that("paired tests use complete pairs and say what mu is", {
 
 test_that("Pair() gives clear errors", {
   expect_error(apa_htest(d_paired, Pair(drug1, drug2) + drug1 ~ 1), "mix")
-  expect_error(apa_htest(d_paired, Pair(drug1) ~ 1), "two variable names")
-  expect_error(apa_htest(d_paired, Pair(drug1, drug2 * 2) ~ 1), "two variable names")
+  expect_error(apa_htest(d_paired, Pair(drug1) ~ 1), "two variables")
+  # Variables can be computed
+  expect_equal(apa_htest(d_paired, Pair(drug1, drug2 * 2) ~ 1)$Variable, "Drug1 vs. Drug2 * 2")
   expect_error(apa_htest(d_htest, Pair(mpg, hp) ~ am), "1")
   expect_error(apa_htest(d_paired, Pair(drug1, drug2) ~ 1, test = "cor"), "Pair")
   expect_error(apa_htest(d_paired, Pair(drug1, nope) ~ 1), "nope")

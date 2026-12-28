@@ -673,8 +673,9 @@ default_pvalue_formatter <- function(x, accuracy = the$accuracy, ...) {
 }
 the$pvalue_formatter <- default_pvalue_formatter
 
-default_trim_leading_zero <- function(x, accuracy = the$accuracy, ...) {
-  align_chr(x, accuracy = accuracy, trim_leading_zeros = TRUE, ...)
+# (Proportions of exactly 0 or 1 are not counts, so they keep their decimals)
+default_trim_leading_zero <- function(x, accuracy = the$accuracy, format_integers = TRUE, ...) {
+  align_chr(x, accuracy = accuracy, trim_leading_zeros = TRUE, format_integers = format_integers, ...)
 }
 the$trim_leading_zero <- default_trim_leading_zero
 # (From labels.R, which loads first)

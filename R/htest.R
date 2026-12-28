@@ -34,6 +34,10 @@
 #'   the right, separated by `|`, as in [stats::friedman.test()] (e.g.,
 #'   `score ~ condition | id`, with one row per participant and condition).
 #'
+#'   Variables can be computed in the formula, as in `log(mpg) ~ am` or
+#'   `mpg ~ cut(wt, 2)`. Put sums and other arithmetic with a constant in
+#'   `I()` (e.g., `I(mpg + 1) ~ am`).
+#'
 #'   A list of formulas, named by test (e.g., `list(t = mpg + wt ~ am, chisq
 #'   = vs ~ am, cor = mpg ~ hp)`), gives one table of different tests (see
 #'   **Different tests in one table**). Unnamed formulas use `test`.
@@ -473,6 +477,12 @@ apa_htest <- function(
   ...
 ) {
   check_unknown_arguments(...names(), "apa_htest")
+  if ("subset" %in% ...names()) {
+    cli::cli_abort(c(
+      "{.fn apa_htest} has no argument {.arg subset}.",
+      i = "Give it only the rows to use (e.g., {.code apa_htest(data[data$age > 17, ], ...)})."
+    ))
+  }
   equivalence_units <- match.arg(equivalence_units)
   # The interval that corresponds to an equivalence test at .05
   if (!is.null(equivalence) && missing(ci)) {
@@ -562,6 +572,10 @@ apa_htest <- function(
     rlang::check_installed("WRS2", reason = "for robust tests of trimmed means.")
   }
 
+  # Terms such as log(y) become columns
+  computed <- formula_columns(data, formula)
+  data <- computed$data
+  formula <- computed$formula
   outcomes <- htest_outcomes(formula[[2]])
   # Friedman tests take conditions and blocks: y ~ condition | id
   rhs <- formula[[3]]
@@ -644,6 +658,8 @@ apa_htest <- function(
   # tests label the first and second variable of each pair
   # Variables are named by their labels (FMT-9) or formatted names
   labels <- resolve_labels(labels, column_formats, data = data)
+  # (So that log(y) is shown with the label of y)
+  local_call_labels(labels)
   name_formatter <- \(v) {
     display_names(
       v,
@@ -681,20 +697,20 @@ apa_htest <- function(
   }
   rows <- lapply(outcomes, \(v) {
     if (paired) {
-      row <- switch(
+      row <- with_outcome_name(name = paste(v, collapse = " - "), y = numeric_difference(data, v), call = user_call, expr = switch(
         test,
         t = htest_t_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ..., call = user_call),
         wilcoxon = htest_wilcoxon_paired(data[[v[1]]], data[[v[2]]], v, mu, effect_size, ci, ..., call = user_call),
         mcnemar = htest_mcnemar(data[[v[1]]], data[[v[2]]], v, effect_size, ci, ..., call = user_call),
         yuen = htest_yuen_paired(data[[v[1]]], data[[v[2]]], v, trim, effect_size, ci, ..., call = user_call)
-      )
+      ))
       row <- with_equivalence(row, v, \() htest_pairs(data[[v[1]]], data[[v[2]]], v, "t", call = user_call))
       row$Parameter <- paste(name_formatter(v[1]), "vs.", name_formatter(v[2]))
       return(row)
     }
     y <- data[[v]]
     x <- if (one_sample) NULL else data[[predictor]]
-    row <- switch(
+    row <- with_outcome_name(name = v, y = y, x = if (!is.null(groups)) x, call = user_call, expr = switch(
       test,
       t = htest_t(y, x, groups, v, var_equal, mu, effect_size, ci, ..., call = user_call),
       wilcoxon = htest_wilcoxon(y, x, groups, v, mu, effect_size, ci, ..., call = user_call),
@@ -707,7 +723,7 @@ apa_htest <- function(
       yuen = htest_yuen(y, x, groups, v, trim, effect_size, ci, ..., call = user_call),
       t1way = htest_t1way(y, x, groups, v, trim, effect_size, ci, ..., call = user_call),
       rmanova = htest_rmanova(y, x, data[[block]], groups, v, block, trim, ..., call = user_call)
-    )
+    ))
     row <- with_equivalence(row, v, \() if (one_sample) list(y) else htest_split(y, x, groups))
     row$Parameter <- name_formatter(v)
     row
@@ -1023,8 +1039,8 @@ htest_outcomes <- function(lhs, call = rlang::caller_env()) {
     ), call = call)
   }
   if (all(is_pair)) {
-    pair_error <- "{.fn Pair} takes two variable names, as in {.code Pair(pre, post)}."
-    return(purrr::map(terms, \(e) {
+    pair_error <- "{.fn Pair} takes two variables, as in {.code Pair(pre, post)}."
+    return(lapply(terms, \(e) {
       args <- as.list(e)[-1]
       if (length(args) != 2 || !all(purrr::map_lgl(args, is.name))) {
         cli::cli_abort(pair_error, call = call)
@@ -1053,6 +1069,15 @@ htest_pair_labels <- function(pair_labels, pairs, formatter, call = rlang::calle
     return(formatter(pairs[[1]]))
   }
   c("First", "Second")
+}
+
+#' Differences of a pair of variables, or the first if they are not numeric
+#' @keywords internal
+#' @noRd
+numeric_difference <- function(data, pair) {
+  a <- data[[pair[1]]]
+  b <- data[[pair[2]]]
+  if (is.numeric(a) && is.numeric(b)) a - b else a
 }
 
 #' The groups of a grouping variable, in factor level order

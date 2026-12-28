@@ -198,8 +198,8 @@ betareg_note_sentences <- function(fit) {
     paste0(
       "Estimates are from a beta regression ",
       cite(c("ferrariBetaRegressionModelling2004", "smithsonBetterLemonSqueezer2006")),
-      " with a ",
-      link_name(mean_link),
+      " with ",
+      with_article(link_name(mean_link)),
       " link for the mean."
     ),
     n_sentence(fit$nobs),

@@ -120,7 +120,7 @@ no equivalence tests. See \strong{Equivalence tests}.}
 units of the differences, or \code{"sd"} for standard deviations (i.e., bounds
 of Cohen's \emph{d})}
 
-\item{trend}{predictor whose slopes are estimated (e.g., \code{trend = wt}),
+\item{trend}{continuous predictor whose slopes are estimated (e.g., \code{trend = wt}),
 quoted or unquoted. Passed to \code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}}.}
 
 \item{johnson_neyman}{in \code{apa_slopes()}, whether the note gives the

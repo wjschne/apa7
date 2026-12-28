@@ -1314,6 +1314,13 @@ add_note_footer <- function(
 
 # Shared note wording ----
 
+#' Text after "a" or "an" (e.g., "an identity")
+#' @keywords internal
+#' @noRd
+with_article <- function(x) {
+  paste(ifelse(grepl("^[aeio]", x), "an", "a"), x)
+}
+
 #' Link names as written in notes (e.g., "cloglog" becomes "complementary
 #' log-log"); names not listed are kept as R gives them
 #' @param link character vector of R's link names

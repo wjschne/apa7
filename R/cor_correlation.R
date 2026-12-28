@@ -312,6 +312,18 @@ correlation_from_data <- function(
   logical_columns <- vapply(data, is.logical, logical(1))
   data[logical_columns] <- lapply(data[logical_columns], as.numeric)
 
+  is_factor <- !vapply(data, is.numeric, logical(1))
+  include_factors <- isTRUE(dots$include_factors)
+  if (any(is_factor) && include_factors) {
+    # A level without cases would be a variable that does not vary
+    data[is_factor] <- lapply(data[is_factor], \(v) if (is.factor(v)) droplevels(v) else v)
+  } else if (any(is_factor) && !isTRUE(dots$multilevel)) {
+    left_out <- colnames(data)[is_factor]
+    cli::cli_inform(c(
+      i = "{.val {left_out}} {?is/are} not numeric, so {?it is/they are} not in the table of correlations."
+    ))
+  }
+
   original <- colnames(data)
   internal <- paste0("apa7var", seq_along(original))
   colnames(data) <- internal
@@ -333,7 +345,34 @@ correlation_from_data <- function(
     colnames(d) <- rename(colnames(d))
     attr(x, "data") <- d
   }
+  if (include_factors) {
+    levels_of <- lapply(data[is_factor], \(v) unique(as.character(v[!is.na(v)])))
+    variable <- rep(original[is_factor], lengths(levels_of))
+    level <- unlist(levels_of, use.names = FALSE)
+    attr(x, "apa7_indicators") <- data.frame(name = paste0(variable, ".", level), variable = variable, level = level)
+  }
   x
+}
+
+#' Names shown for correlated variables (FMT-8, FMT-9)
+#'
+#' Indicators of factors are named by the variable and the level as it is
+#' (e.g., "Group 10%").
+#' @param x output of [correlation::correlation()]
+#' @param vars names of the variables
+#' @param labels labels, already merged with `resolve_labels()`
+#' @keywords internal
+#' @noRd
+correlation_display_names <- function(x, vars, labels, format, formatter) {
+  display <- display_names(vars, labels, format = format, formatter = formatter)
+  indicators <- attr(x, "apa7_indicators", exact = TRUE)
+  i <- match(vars, indicators$name)
+  hit <- !is.na(i) & !(vars %in% names(labels))
+  display[hit] <- paste(
+    display_names(indicators$variable[i[hit]], labels, format = format, formatter = formatter),
+    indicators$level[i[hit]]
+  )
+  display
 }
 
 # Aligning correlations ----

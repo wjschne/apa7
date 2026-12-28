@@ -42,7 +42,8 @@ correlation_source <- function(
   parts <- correlation_parts(data, call = call)
   # Names shown in the table: labels (FMT-9), or code-like names
   # reformatted (FMT-8)
-  display <- display_names(
+  display <- correlation_display_names(
+    data,
     parts$vars,
     labels = resolve_labels(labels, column_formats, data = parts$data, call = call),
     format = format_variable_names,

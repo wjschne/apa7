@@ -449,8 +449,8 @@ fixest_note_sentences <- function(fit, vcov = NULL) {
     "a logistic regression"
   } else {
     paste0(
-      "a generalized linear model with a ", fam$family,
-      " family and a ", link_name(fam$link), " link"
+      "a generalized linear model with ", with_article(fam$family),
+      " family and ", with_article(link_name(fam$link)), " link"
     )
   }
   fe <- fixest_fixef_text(fit)

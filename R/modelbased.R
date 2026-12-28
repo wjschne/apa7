@@ -188,7 +188,7 @@
 #' @param contrast variable whose levels (or values) are compared (e.g.,
 #'   `contrast = cyl`), quoted or unquoted. Passed to
 #'   [modelbased::estimate_contrasts()].
-#' @param trend predictor whose slopes are estimated (e.g., `trend = wt`),
+#' @param trend continuous predictor whose slopes are estimated (e.g., `trend = wt`),
 #'   quoted or unquoted. Passed to [modelbased::estimate_slopes()].
 #' @param ... other arguments passed to the modelbased function when `fit` is a
 #'   model (e.g., `p_adjust = "holm"`, `predict = "link"`, or
@@ -516,12 +516,78 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
       values[[arg]] <- modelbased_rename_specs(values[[arg]], renamed$names)
     }
   }
+  if (fun == "estimate_slopes") {
+    check_slope_trend(x, if (is.null(renamed)) data else NULL, values$trend, call = call)
+  }
   out <- do.call(modelbased_estimates, c(list(x, fun), values, list(call = call)))
   if (!is.null(renamed)) {
     # Syntactic names, named by the original names
     attr(out, "apa7_original_names") <- stats::setNames(names(renamed$names), renamed$names)
   }
   out
+}
+
+#' Stop if a slope is asked of a variable that has none
+#'
+#' modelbased gives a slope of 0 for a variable that is not in the model, and
+#' differences between groups, without their names, for a factor.
+#' @param model a model
+#' @param data the model's data, or `NULL`
+#' @param trend `trend` argument of apa_slopes()
+#' @keywords internal
+#' @noRd
+check_slope_trend <- function(model, data, trend, call = rlang::caller_env()) {
+  if (!is.character(trend)) {
+    return(invisible(NULL))
+  }
+  trend <- trimws(sub("[=[].*$", "", trend))
+  predictors <- tryCatch(
+    insight::find_predictors(model, effects = "all", component = "all", flatten = TRUE, verbose = FALSE),
+    error = function(e) NULL
+  )
+  unknown <- setdiff(trend, predictors)
+  if (length(predictors) > 0 && length(unknown) > 0) {
+    cli::cli_abort(c(
+      "{.arg trend} must be a predictor of the model, and {.val {unknown}} {?is/are} not.",
+      i = "The predictors are {.val {predictors}}."
+    ), call = call)
+  }
+  categorical <- trend[vapply(trend, \(v) {
+    v %in% model_factors(model) || (!is.null(data[[v]]) && !is.numeric(data[[v]]))
+  }, logical(1))]
+  if (length(categorical) > 0) {
+    cli::cli_abort(c(
+      "{.val {categorical}} {?is/are} categorical, so {?it has/they have} no slope.",
+      i = "To compare groups, use {.code apa_contrasts(fit, contrast = \"{categorical[1]}\")}."
+    ), call = call)
+  }
+  invisible(NULL)
+}
+
+#' Outcome of modelbased output, with its transformation (e.g., `log(y)`)
+#'
+#' Estimates that were transformed back are of the variable itself. Outcomes
+#' that are categories (e.g., `status == 2`) keep the variable's name.
+#' @param a attributes of modelbased output
+#' @keywords internal
+#' @noRd
+modelbased_response <- function(a) {
+  response <- a[["response"]]
+  back_transformed <- !is.null(a[["transform"]]) && !isFALSE(a[["transform"]])
+  if (length(response) != 1 || is.null(a[["model"]]) || back_transformed) {
+    return(response)
+  }
+  term <- tryCatch(insight::find_terms(a[["model"]])$response, error = function(e) NULL)
+  categories <- "^(cbind|factor|ordered|as[._][a-z]+)\\(|[=<>]|%in%|Surv\\("
+  if (length(term) != 1 || grepl(categories, term)) {
+    return(response)
+  }
+  # Models refit with syntactic names
+  original <- a[["apa7_original_names"]]
+  for (name in names(original)) {
+    term <- gsub(name, original[[name]], term, fixed = TRUE)
+  }
+  term
 }
 
 #' The model refit with syntactic variable names
@@ -1359,7 +1425,8 @@ modelbased_table <- function(
     modelbased_shortcut_abbreviations(shortcuts)
   )
   record$kind <- kind
-  record$response <- if (is.null(a$response)) NULL else label(a$response)
+  response <- modelbased_response(a)
+  record$response <- if (is.null(response)) NULL else label(response)
   record$coef_name <- coef_col
   record$estimate <- a$estimate
   record$held <- held

@@ -188,3 +188,12 @@ test_that("stars on p-values keep the p-values", {
   expect_no_warning(x <- apa_performance_comparison(g, starred = c("p", "deltaR2")))
   expect_match(x[["*p*"]][2], "<\\.001\\^")
 })
+
+test_that("starring the change in R2 does not hide that of the first model", {
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- lm(mpg ~ wt + hp, data = mtcars)
+  plain <- apa_performance_comparison(m1, m2)
+  starred <- apa_performance_comparison(m1, m2, starred = "deltaR2")
+  expect_equal(trimws(starred[["&Delta;*R*^2^"]][1]), trimws(plain[["&Delta;*R*^2^"]][1]))
+  expect_match(starred[["&Delta;*R*^2^"]][2], "*", fixed = TRUE)
+})

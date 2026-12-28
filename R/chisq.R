@@ -99,6 +99,12 @@ apa_chisq <- function(
   }
   data <- as.data.frame(data)
   pick <- function(quo, arg) {
+    if (rlang::is_formula(rlang::quo_get_expr(quo))) {
+      cli::cli_abort(c(
+        "{.fn apa_chisq} does not take a formula.",
+        i = "Name the two variables (e.g., {.code apa_chisq(data, smoking, by = sex)})."
+      ), call = NULL)
+    }
     out <- tryCatch(
       select_names(quo, data),
       error = function(e) {

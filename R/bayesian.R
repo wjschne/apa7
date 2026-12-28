@@ -627,14 +627,14 @@ bayes_model_kind <- function(fit) {
     } else if (link == "probit") {
       paste0(if (ordinal) "ordinal ", "probit regression")
     } else {
-      paste0(if (ordinal) "ordinal" else "binomial", " regression with a ", link_name(link), " link")
+      paste0(if (ordinal) "ordinal" else "binomial", " regression with ", with_article(link_name(link)), " link")
     }
   } else if (isTRUE(info$is_negbin) || (length(family) == 1 && grepl("neg_?binom", family))) {
     "negative binomial regression"
   } else if (isTRUE(info$is_poisson)) {
     "Poisson regression"
   } else if (length(family) == 1) {
-    paste0("regression with a ", family, " family")
+    paste0("regression with ", with_article(family), " family")
   } else {
     "regression"
   }

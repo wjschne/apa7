@@ -5,6 +5,7 @@
 This version corrects some results of earlier versions. **If you have
 reported tables with any of the following, make them again and compare:**
 
+* `apa_htest()` with a function in the formula (e.g., `log(y) ~ group`), which was ignored
 * `apa_contrasts()` with `adjust` (e.g., `adjust = "tukey"`), which did not adjust the *p*-values
 * Standard errors clustered with a formula (`vcov = ~cluster`), and tests of fixest models clustered with `vcov`
 * Lists of models given `vcov`
@@ -29,6 +30,8 @@ What is new:
 ## Changes that can affect existing tables
 
 ### Tests, standard errors, and *p*-values
+
+* `apa_htest()` uses variables computed in its formula, such as `log(y) ~ group` or `y ~ cut(x, 2)`. **Check tables made with such formulas.** Before, the function was ignored without a word, so the table had the test of `y` itself, and `y - x ~ group` gave two tests, one of each variable. Arithmetic with a constant goes in `I()` (e.g., `I(y + 1) ~ group`).
 
 * `apa_contrasts(adjust = )` gives a warning. **Check tables made with it.** It was ignored without a word, so the *p*-values were not adjusted. The argument is `p_adjust`.
 
@@ -93,6 +96,8 @@ What is new:
 
 ### Formatting
 
+* Statistics such as *R*^2^ and the ICC keep their decimals when every value in the column is 0 or 1 (".00" instead of "0").
+
 * `apa7_defaults(number_formatter = )` and `apa7_defaults(trim_leading_zero = )` change the numbers in tables, as documented. **Check tables made after setting either one.** Before, they changed only a few values.
 
 * Levels of confidence that are not whole percentages are not rounded in headers (e.g., "97.5% CI" instead of "98% CI").
@@ -116,6 +121,8 @@ What is new:
 * `apa_performance()` labels the test of moderators *F*~M~ when a meta-regression has *t* tests (e.g., `test = "knha"`). Before, it was labeled *Q*~M~. The values are the same.
 
 * Notes of lists of meta-analyses describe every model. **Check notes of lists of meta-analyses with different studies.** Before, they described only the first, and defined a test and stars that the table did not have.
+
+* Notes of `apa_means()`, `apa_contrasts()`, and `apa_slopes()` name the transformation of the outcome (e.g., "Income (log)" for `log(income)`). Before, they named only the variable, as if the values were in its units.
 
 * Notes of `apa_contrasts()` say whether confidence intervals are adjusted for multiple comparisons, and how.
 
@@ -243,9 +250,15 @@ Each has a note that says how the model was fit and tested, and most can be comp
 
 * `apa_means()` and `apa_slopes()` work with a numeric variable that the formula makes a factor (e.g., `factor(cyl)`), and show each of its levels.
 
+* `apa_htest()` and `apa_pairwise()` name the outcome, and any group with one value, when a test cannot be run. Before, they gave only the message of the test (e.g., "data are essentially constant").
+
 * `apa_cor(summary_functions = "Range")` shows the minimum and maximum, and `keep_empty_star_columns = FALSE` works when several columns have no stars. `"Quantile"`, which never worked, is no longer listed.
 
 ### Tables that were incomplete or mislabeled
+
+* `apa_slopes()` gives an error for a `trend` that is not in the model or is categorical. Before, it showed a slope of 0, or differences between groups without their names.
+
+* `apa_cor()` says which variables it leaves out because they are not numeric.
 
 * `apa_performance_comparison(starred = "p")` shows the significant *p*-values, which were blank.
 
@@ -259,7 +272,7 @@ Each has a note that says how the model was fit and tested, and most can be comp
 
 * Lists of pooled `glm()` models in columns have no empty *R*^2^ columns, and `apa_performance()` of a list of meta-analyses has one column for each test, whatever the degrees of freedom.
 
-* Factor levels that contain a colon (e.g., "No: other") are shown as levels, not as interactions. `apa_cor(include_factors = TRUE)` names the indicators of factors by their variables.
+* Factor levels that contain a colon (e.g., "No: other") are shown as levels, not as interactions. `apa_cor(include_factors = TRUE)` names the indicators of factors by their variables and levels.
 
 * `apa_flextable()` puts an outer column spanner over all of its inner spanners in tables with three rows of headers.
 

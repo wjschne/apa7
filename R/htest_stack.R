@@ -172,7 +172,7 @@ htest_stack_formulas <- function(data, formulas, test, effect_size, args, call =
   offset <- 0
   blocks <- lapply(seq_along(formulas), \(i) {
     f <- formulas[[i]]
-    paired <- length(f) == 3 && is.list(htest_outcomes(f[[2]], call = call))
+    paired <- length(f) == 3 && is.list(htest_outcomes(formula_columns(data, f, call = call)$formula[[2]], call = call))
     es <- htest_stack_effect_size(effect_size, \(e) htest_effect_size(tests_each[i], e, paired))
     used[[as.character(i)]] <<- !is.null(es) && !identical(es, "none")
     tbl <- do.call(

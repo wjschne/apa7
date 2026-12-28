@@ -318,6 +318,7 @@ apa_performance_comparison <- function(
   starred <- starred[!is.na(starred) & starred != ""]
   if (length(starred) > 0) {
     p_empty <- is.na(cp$p)
+    unstarred <- cp
     pstar <- p2stars(cp$p, superscript = TRUE)
     pstar[is.na(pstar)] <- ""
     # Each starred column is formatted, and then the stars are appended
@@ -328,12 +329,7 @@ apa_performance_comparison <- function(
         column_formats[[s_col]]@formatter(cp[[s_col]])
       }
       cp[[s_col]] <- ifelse(is.na(formatted), pstar, paste0(formatted, pstar))
-    }
-    cp[p_empty, starred] <- NA
-    # Leave every change column blank where there is no test of the change
-    delta_columns <- intersect(c("deltaR2", "deltaR2_conditional"), colnames(cp))
-    if (any(starred %in% delta_columns)) {
-      cp[p_empty, delta_columns] <- NA
+      cp[[s_col]][is.na(unstarred[[s_col]]) & p_empty] <- NA
     }
   }
 

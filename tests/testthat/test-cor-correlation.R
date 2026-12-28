@@ -286,3 +286,12 @@ test_that("summary functions that return two numbers give a range", {
   expect_error(apa_cor(d, summary_functions = list(q = stats::quantile)), "must return one number")
   expect_error(apa_cor(d, summary_functions = c("M", "Rnage")), "no function named")
 })
+
+test_that("variables that are not numeric are left out with a message", {
+  d <- data.frame(a = mtcars$mpg, b = mtcars$wt, group = factor(rep(c("10%", "No: other"), 16), levels = c("10%", "No: other", "Empty")))
+  expect_message(tbl <- apa_cor(d), "\"group\" is not numeric")
+  expect_equal(tbl$Variable, c("A", "B"))
+  # Indicators are named by the variable and the level, without empty levels
+  expect_no_message(tbl <- apa_cor(d, include_factors = TRUE))
+  expect_equal(tbl$Variable, c("A", "B", "Group 10%", "Group No: other"))
+})

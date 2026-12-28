@@ -50,6 +50,10 @@ Friedman tests, put the conditions and the blocks (e.g., participants) on
 the right, separated by \code{|}, as in \code{\link[stats:friedman.test]{stats::friedman.test()}} (e.g.,
 \code{score ~ condition | id}, with one row per participant and condition).
 
+Variables can be computed in the formula, as in \code{log(mpg) ~ am} or
+\code{mpg ~ cut(wt, 2)}. Put sums and other arithmetic with a constant in
+\code{I()} (e.g., \code{I(mpg + 1) ~ am}).
+
 A list of formulas, named by test (e.g., \code{list(t = mpg + wt ~ am, chisq = vs ~ am, cor = mpg ~ hp)}), gives one table of different tests (see
 \strong{Different tests in one table}). Unnamed formulas use \code{test}.}
 

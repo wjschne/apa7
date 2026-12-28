@@ -442,3 +442,22 @@ test_that("notes give the number of cases (NOTE-6)", {
   fit <- lm(mpg ~ factor(cyl), data = mtcars)
   expect_match(gsub("\u00A0", " ", apa_note(apa_means(fit, by = "cyl"))), "*N* = 32.", fixed = TRUE)
 })
+
+test_that("notes name the transformation of the outcome", {
+  skip_if_not_installed("marginaleffects")
+  fit <- lm(log(mpg) ~ factor(cyl) + wt, data = mtcars)
+  expect_match(apa_note(apa_means(fit, by = "cyl")), "marginal means of Mpg (log).", fixed = TRUE)
+  expect_match(apa_note(apa_contrasts(fit, contrast = "cyl")), "marginal means of Mpg (log) (", fixed = TRUE)
+  expect_match(apa_note(apa_slopes(fit, trend = "wt")), "expected change in Mpg (log)", fixed = TRUE)
+  # Means that were transformed back are of the variable itself
+  expect_match(apa_note(apa_means(fit, by = "cyl", transform = TRUE)), "marginal means of Mpg.", fixed = TRUE)
+  logistic <- glm(factor(am) ~ wt, data = mtcars, family = binomial)
+  expect_match(apa_note(apa_means(logistic, by = "wt")), "probabilities of Am.", fixed = TRUE)
+})
+
+test_that("apa_slopes() needs a continuous predictor of the model", {
+  skip_if_not_installed("marginaleffects")
+  fit <- lm(mpg ~ factor(cyl) + wt, data = mtcars)
+  expect_error(apa_slopes(fit, trend = "hp"), "must be a predictor of the model")
+  expect_error(apa_slopes(fit, trend = "cyl"), "categorical, so it has no slope")
+})
