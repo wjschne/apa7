@@ -45,7 +45,8 @@ apa_pairwise(
   conditions measured in the same blocks (e.g., participants), with one
   row per block and condition. Several outcomes (`y1 + y2 ~ group`) each
   get a heading row with their pairs below, and their *p*-values are
-  adjusted within each outcome.
+  adjusted within each outcome. Variables can be computed in the formula
+  (e.g., `log(y) ~ group`).
 
 - test:
 

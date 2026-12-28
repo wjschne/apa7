@@ -77,6 +77,10 @@ apa_htest(
   (e.g., `score ~ condition | id`, with one row per participant and
   condition).
 
+  Variables can be computed in the formula, as in `log(mpg) ~ am` or
+  `mpg ~ cut(wt, 2)`. Put sums and other arithmetic with a constant in
+  [`I()`](https://rdrr.io/r/base/AsIs.html) (e.g., `I(mpg + 1) ~ am`).
+
   A list of formulas, named by test (e.g.,
   `list(t = mpg + wt ~ am, chisq = vs ~ am, cor = mpg ~ hp)`), gives one
   table of different tests (see **Different tests in one table**).

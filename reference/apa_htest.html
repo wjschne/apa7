@@ -156,6 +156,9 @@ McNemar's tests of paired categorical variables. For
 Friedman tests, put the conditions and the blocks (e.g., participants) on
 the right, separated by <code>|</code>, as in <code><a href="https://rdrr.io/r/stats/friedman.test.html" class="external-link">stats::friedman.test()</a></code> (e.g.,
 <code>score ~ condition | id</code>, with one row per participant and condition).</p>
+<p>Variables can be computed in the formula, as in <code>log(mpg) ~ am</code> or
+<code>mpg ~ cut(wt, 2)</code>. Put sums and other arithmetic with a constant in
+<code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code> (e.g., <code>I(mpg + 1) ~ am</code>).</p>
 <p>A list of formulas, named by test (e.g., <code>list(t = mpg + wt ~ am, chisq = vs ~ am, cor = mpg ~ hp)</code>), gives one table of different tests (see
 <strong>Different tests in one table</strong>). Unnamed formulas use <code>test</code>.</p></dd>
 

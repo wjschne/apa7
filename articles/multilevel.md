@@ -59,7 +59,7 @@ apa_performance(sleep0)
 
 | R2marginal | R2conditional | ICC |
 |------------|---------------|-----|
-| 0          | .49           | .49 |
+| .00        | .49           | .49 |
 
 Table 1
 

@@ -162,8 +162,8 @@ apa_slopes(
 
 - trend:
 
-  predictor whose slopes are estimated (e.g., `trend = wt`), quoted or
-  unquoted. Passed to
+  continuous predictor whose slopes are estimated (e.g., `trend = wt`),
+  quoted or unquoted. Passed to
   [`modelbased::estimate_slopes()`](https://easystats.github.io/modelbased/reference/estimate_slopes.html).
 
 - johnson_neyman:
