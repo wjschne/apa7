@@ -149,6 +149,8 @@ Functions for creating apaquarto documents
 
 - [`install_apaquarto()`](https://wjschne.github.io/apa7/reference/install_apaquarto.md)
   : Install the apaquarto extension
+- [`check_apaquarto()`](https://wjschne.github.io/apa7/reference/check_apaquarto.md)
+  : Check whether a project's apaquarto extension is current
 - [`make_apaquarto()`](https://wjschne.github.io/apa7/reference/make_apaquarto.md)
   : Run shiny app to make a document in APA style via Quarto
 - [`apa7_write_bib()`](https://wjschne.github.io/apa7/reference/apa7_write_bib.md)

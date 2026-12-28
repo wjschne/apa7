@@ -1135,6 +1135,13 @@ What is new:
 
 ### Other improvements and bug fixes
 
+- New function
+  [`check_apaquarto()`](https://wjschne.github.io/apa7/reference/check_apaquarto.md)
+  says whether a project has the latest version of the apaquarto
+  extension. Each project keeps the version it was made with until you
+  update it with
+  [`install_apaquarto()`](https://wjschne.github.io/apa7/reference/install_apaquarto.md).
+
 - Arguments that do not exist give a warning, with a suggestion:
   `apa_parameters(fit, stars = TRUE)` says that there is no argument
   `stars` and asks if you meant `starred`. So do unknown names in

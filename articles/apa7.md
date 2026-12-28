@@ -503,3 +503,9 @@ that writes a new document for you:
 install_apaquarto()
 make_apaquarto()
 ```
+
+Each project keeps the version of apaquarto it was made with.
+[`check_apaquarto()`](https://wjschne.github.io/apa7/reference/check_apaquarto.md)
+says whether a newer one is available, and
+[`install_apaquarto()`](https://wjschne.github.io/apa7/reference/install_apaquarto.md)
+updates it.

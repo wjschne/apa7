@@ -317,10 +317,12 @@ apa_descriptives(d_cars, c(mpg, hp, wt), by = am, labels = car_labels) |>
 [apaquarto](https://wjschne.github.io/apaquarto/) formats a whole
 manuscript in APA style. Run
 [`apa7::install_apaquarto()`](https://wjschne.github.io/apa7/reference/install_apaquarto.md)
-in the project first. The note goes in the `apa-note` chunk option
-rather than in the table (with both, it appears twice). Chunk options
-are evaluated before the chunk runs, so make the table in an earlier
-chunk:
+in the project first. (If the project already has it,
+[`apa7::check_apaquarto()`](https://wjschne.github.io/apa7/reference/check_apaquarto.md)
+says whether it is the latest version.) The note goes in the `apa-note`
+chunk option rather than in the table (with both, it appears twice).
+Chunk options are evaluated before the chunk runs, so make the table in
+an earlier chunk:
 
 ```` markdown
 ---
