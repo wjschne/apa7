@@ -113,13 +113,13 @@ model (e.g., fixed effects) has its own headings.
 
 When one model holds several fits, the argument for where they go is
 named for what is laid out (`quantiles` for `rq`, `groups` for lavaan,
-`outcomes` for `mlm`). Its values are `c("columns", "rows")` or
+`outcomes` for `mlm` and lavaan path models). Its values are `c("columns", "rows")` or
 `c("rows", "columns")`: `"columns"` puts each fit under a column spanner,
 and `"rows"` puts each under a heading row. The default is `"columns"` when
 the fits estimate the same parameters of the same outcome (quantiles,
 groups), so readers compare them across a row, and `"rows"` when the fits
 are of different outcomes, whose coefficients are on different scales
-(`mlm`). Lists of models follow the same pattern with `models`, whose default
+(`mlm`, lavaan). Lists of models follow the same pattern with `models`, whose default
 is `"rows"`. Side by side, the coefficients have one row for all the models,
 and by default standardized coefficients and test statistics are left out for
 room (decided 2026-12-25). (`performance_layout` is about where the fit

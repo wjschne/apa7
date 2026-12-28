@@ -595,3 +595,55 @@ test_that("partial invariance labels name the freed parameters", {
     )
   )
 })
+
+# Outcomes in columns ----
+
+test_that("path models can have predictors in rows and outcomes in columns", {
+  skip_on_cran()
+  d <- lavaan::HolzingerSwineford1939
+  # The mediator (x4) is the second outcome, and the last predictor
+  fit <- lavaan::sem("x7 ~ x4 + ageyr\n x4 ~ x1 + ageyr", data = d)
+  tbl <- apa_parameters(fit, outcomes = "columns", labels = c(ageyr = "Age", x7 = "Speed"))
+  expect_equal(tbl$Variable, c("Age", "X1", "X4", "*R*^2^"))
+  expect_equal(
+    colnames(tbl)[-1],
+    paste0(rep(c("Speed_", "X4_"), each = 3), c("&beta;", "*SE*", "*p*"))
+  )
+  # The estimates and R2 are lavaan's, and absent paths are blank
+  numbers <- \(x) as.numeric(gsub("\u2212", "-", trimws(x, whitespace = "[\\h\\v]"), fixed = TRUE))
+  std <- lavaan::standardizedSolution(fit)
+  est <- \(lhs, rhs) round(std$est.std[std$lhs == lhs & std$op == "~" & std$rhs == rhs], 2)
+  r2 <- round(lavaan::lavInspect(fit, "r2"), 2)
+  expect_equal(numbers(tbl[["Speed_&beta;"]]), c(est("x7", "ageyr"), NA, est("x7", "x4"), r2[["x7"]]))
+  expect_equal(numbers(tbl[["X4_&beta;"]]), c(est("x4", "ageyr"), est("x4", "x1"), NA, r2[["x4"]]))
+  expect_match(apa_note(tbl), "Paths without an estimate are not in the model.", fixed = TRUE)
+  expect_s3_class(apa_flextable(tbl), "flextable")
+})
+
+test_that("only the regressions are shown with outcomes in columns", {
+  skip_on_cran()
+  model <- "visual =~ x1 + x2 + x3\n textual =~ x4 + x5 + x6\n visual ~ ageyr\n textual ~ ageyr"
+  fit <- lavaan::sem(model, data = lavaan::HolzingerSwineford1939)
+  tbl <- apa_parameters(fit, outcomes = "columns", standardize = FALSE)
+  expect_equal(tbl$Variable, c("Ageyr", "*R*^2^"))
+  note <- apa_note(tbl)
+  # No loadings, so nothing about those fixed at 1, and every path is there
+  expect_no_match(note, "fixed at 1")
+  expect_no_match(note, "Paths without an estimate")
+  # An interval in the first column is left as it is
+  tbl_ci <- apa_parameters(fit, outcomes = "columns", predictor_parameters = c("Parameter", "CI"))
+  expect_match(tbl_ci[["Visual_95% CI"]][1], "[", fixed = TRUE)
+})
+
+test_that("models that cannot have outcomes in columns give clear errors", {
+  skip_on_cran()
+  d <- lavaan::HolzingerSwineford1939
+  expect_error(
+    apa_parameters(lavaan::cfa("visual =~ x1 + x2 + x3", data = d), outcomes = "columns"),
+    "this model has none"
+  )
+  expect_error(
+    apa_parameters(lavaan::sem("x4 ~ x1", data = d, group = "school"), outcomes = "columns"),
+    "one group and one level"
+  )
+})

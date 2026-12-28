@@ -144,6 +144,8 @@ What is new:
 
 ## New options for tables
 
+* `apa_parameters(outcomes = "columns")` shows the regressions of a `lavaan` path model with predictors in rows and outcomes in columns, and the *R*^2^ of each outcome below. The usual table, with a row for each path and the other parameters, is still the default.
+
 * `apa_means(letters = TRUE)` marks which means differ with superscript letters: means that do not share a letter differ at *p* &le; .05. The tests are those of `apa_contrasts()`, adjusted for multiple comparisons with `p_adjust` (e.g., `"tukey"`). With several variables in `by`, means are compared with the others under the same heading.
 
 * Lists of models can go side by side in `apa_parameters()`, with `models = "columns"`: each model under a column spanner with its name, one row for each parameter, and the fit statistics and tests of change in rows below. It suits the same predictors of several outcomes and hierarchical regressions alike. To leave room, standardized coefficients and *t* or *z* are left out unless `predictor_parameters` includes them. Models stay in rows by default.

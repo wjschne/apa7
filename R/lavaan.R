@@ -101,10 +101,22 @@ apa_performance.lavaan <- function(
 #' @param standardize for `lavaan` models, if `TRUE` (default), fully standardized estimates (\eqn{\beta}{beta}) are displayed with their standard errors and *p*-values. If `FALSE`, unstandardized estimates (*B*) are displayed.
 #' @param variances,intercepts for `lavaan` models, if `TRUE`, sections for (residual) variances or intercepts are added. Both are `FALSE` by default. (The `variance` argument of [apa_loadings()] is different: it adds rows for the variance explained by each factor.)
 #' @param groups for multiple-group `lavaan` models, `"columns"` (default) shows the groups side by side, each under a column spanner, and `"rows"` stacks them, each under a heading row.
+#'   For path models, `outcomes = "columns"` shows only the regressions, with a
+#'   row for each predictor and a column spanner for each outcome.
 #' @details
 #' For structural equation models and confirmatory factor analyses fit with `lavaan`, estimates come from [lavaan::standardizedSolution()] (`standardize = TRUE`, default) or [lavaan::parameterEstimates()] (`standardize = FALSE`). Each kind of parameter is introduced by a heading row: "Factor loadings" (e.g., Visual \eqn{\rightarrow}{->} x1), "Regressions" (e.g., Speed \eqn{\leftarrow}{<-} Visual), "Correlations" (or "Covariances", if unstandardized; e.g., Visual \eqn{\leftrightarrow}{<->} Textual), and "Defined parameters" (e.g., indirect effects defined with `:=`), followed, if requested, by variances, intercepts, and thresholds. The default columns are the estimate, its standard error, and its *p*-value; `"z"`, `"CI"`, and (with `standardize = TRUE`) `"Coefficient"` for unstandardized estimates can be added to `predictor_parameters`. Unstandardized parameters fixed to set the scale of a factor (e.g., marker loadings fixed at 1) are not tested. Variable names are shown as written in the model, with the first letter capitalized and underscores replaced by spaces.
 #'
 #' For multiple-group models (e.g., `group = "school"`), the groups are shown side by side by default, with one row for each parameter and a column spanner for each group, so that the groups can be compared row by row. With `groups = "rows"`, each group has a heading row, with the kinds of parameters indented below it. A defined parameter that uses the labels of one group is shown with that group. One that combines groups (e.g., the difference between two groups' paths) is shown in the first group's columns, or under an "Across groups" heading. [apa_note()] gives the size of each group and names the parameters constrained to be equal across groups (`group.equal`), and any exceptions (`group.partial`). Standardized estimates of equal parameters can still differ across groups, because standardization uses each group's variances.
+#'
+#' For path models with several outcomes, `outcomes = "columns"` makes a table
+#' like those of several regressions side by side: a row for each predictor, a
+#' column spanner for each outcome, and a row with each outcome's
+#' \eqn{R^2}{R^2}. Outcomes that predict other outcomes (e.g., mediators) are
+#' the last predictors. Only the regressions are shown, not the other
+#' parameters (e.g., loadings, correlations, and indirect effects), which are
+#' in the usual table (`outcomes = "rows"`). The \eqn{R^2}{R^2} of an ordered outcome is that of
+#' the continuous variable assumed to underlie it. This layout is for models of
+#' one group.
 #' @export
 #' @rdname apa_parameters
 #' @examples
@@ -125,6 +137,17 @@ apa_performance.lavaan <- function(
 #'     group.equal = "loadings"
 #'   ) |>
 #'     apa_parameters()
+#'
+#'   # A path model, with the outcomes side by side
+#'   lavaan::sem(
+#'     "speed ~ age + textual
+#'      textual ~ age + visual",
+#'     data = with(
+#'       lavaan::HolzingerSwineford1939,
+#'       data.frame(age = ageyr, visual = x1, textual = x4, speed = x7)
+#'     )
+#'   ) |>
+#'     apa_parameters(outcomes = "columns")
 #' }
 #' }
 apa_parameters.lavaan <- function(
@@ -140,6 +163,7 @@ apa_parameters.lavaan <- function(
   thresholds = FALSE,
   ci = 0.95,
   groups = c("columns", "rows"),
+  outcomes = c("rows", "columns"),
   ...,
   labels = NULL
 ) {
@@ -147,6 +171,10 @@ apa_parameters.lavaan <- function(
   check_model_class(fit, "apa_parameters", "lavaan")
   rlang::check_installed("lavaan", reason = "for lavaan models.")
   groups <- match.arg(groups)
+  outcomes <- match.arg(outcomes)
+  if (outcomes == "columns") {
+    check_outcome_columns(fit)
+  }
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -216,7 +244,8 @@ apa_parameters.lavaan <- function(
   if (standardize) {
     column_formats <- es_ci_format(column_formats)
   }
-  if (column_formats$Parameter@header == "Variable") {
+  # (With outcomes in columns, the rows are variables)
+  if (outcomes == "rows" && column_formats$Parameter@header == "Variable") {
     column_formats$Parameter@header <- "Parameter"
     column_formats$Parameter@latex <- "Parameter"
   }
@@ -234,7 +263,9 @@ apa_parameters.lavaan <- function(
 
   group_labels <- NULL
   cross_group_defined <- FALSE
-  if (!multigroup) {
+  if (outcomes == "columns") {
+    d_new <- lavaan_outcome_columns(d, fit, format_rows, column_formats)
+  } else if (!multigroup) {
     d_new <- format_rows(lavaan_section_rows(d, standardize, include))
   } else {
     group_labels <- lavaan::lavInspect(fit, "group.label")
@@ -300,13 +331,15 @@ apa_parameters.lavaan <- function(
     percentile_ci = identical(options$se, "bootstrap") && !standardize &&
       "CI" %in% predictor_parameters,
     missing = options$missing,
-    fixed = if (!standardize && nrow(fixed_loadings) > 0) {
+    fixed = if (!standardize && nrow(fixed_loadings) > 0 && outcomes == "rows") {
       paste0(lavaan_label(fixed_loadings$lhs), " \u2192 ", lavaan_label(fixed_loadings$rhs))
     },
     abbreviations = attr(d_new, "apa_note", exact = TRUE)$abbreviations,
     starred = anova_marked(starred, predictor_parameters),
     bolded = anova_marked(bolded, predictor_parameters)
   )
+  record$absent_paths <- isTRUE(attr(d_new, "absent_paths", exact = TRUE))
+  attr(d_new, "absent_paths") <- NULL
   if (multigroup) {
     record$group_n <- stats::setNames(nobs, group_labels)
     record$group_equal <- options$group.equal
@@ -665,6 +698,81 @@ lavaan_section_rows <- function(d, standardize, include) {
   out[setdiff(colnames(out), c("lhs", "op", "rhs", "group"))]
 }
 
+#' Stop if a lavaan model cannot have its outcomes in columns
+#' @keywords internal
+#' @noRd
+check_outcome_columns <- function(fit, call = rlang::caller_env()) {
+  if (!any(lavaan::parTable(fit)$op == "~")) {
+    cli::cli_abort(c(
+      "{.code outcomes = \"columns\"} shows the regressions of a model, and this model has none.",
+      i = "Leave out {.arg outcomes} to see its parameters."
+    ), call = call)
+  }
+  if (lavaan::lavInspect(fit, "ngroups") > 1 || lavaan::lavInspect(fit, "nlevels") > 1) {
+    cli::cli_abort(c(
+      "{.code outcomes = \"columns\"} is only for models of one group and one level.",
+      i = "Leave out {.arg outcomes} to see the parameters of each group."
+    ), call = call)
+  }
+}
+
+#' Regressions of a lavaan model, with predictors in rows and outcomes in
+#' columns
+#' @param d parameter estimates
+#' @param format_rows function that formats rows of estimates
+#' @returns tibble with a column spanner for each outcome, and an
+#'   `absent_paths` attribute: whether a predictor of one outcome is not a
+#'   predictor of another
+#' @keywords internal
+#' @noRd
+lavaan_outcome_columns <- function(d, fit, format_rows, column_formats) {
+  d <- d[d$op == "~", ]
+  outcomes <- unique(d$lhs)
+  predictors <- unique(d$rhs)
+  # Predictors that are outcomes themselves (e.g., mediators) go last
+  predictors <- c(setdiff(predictors, outcomes), intersect(outcomes, predictors))
+  r2 <- column_formats$R2@formatter(unname(unclass(lavaan::lavInspect(fit, "r2"))[outcomes]))
+
+  absent <- FALSE
+  pieces <- purrr::map(seq_along(outcomes), \(i) {
+    rows <- d[d$lhs == outcomes[i], ]
+    rows <- rows[match(predictors, rows$rhs), ]
+    absent <<- absent || anyNA(rows$rhs)
+    rows$Parameter <- lavaan_label(predictors)
+    formatted <- format_rows(rows[setdiff(colnames(rows), c("lhs", "op", "rhs", "group"))])
+    record <- attr(formatted, "apa_note", exact = TRUE)
+    values <- tibble::as_tibble(formatted)[-1]
+    values[] <- lapply(values, as.character)
+    # R2 goes below the estimates, in line with them
+    values <- dplyr::bind_rows(values, stats::setNames(tibble::tibble(r2[i]), colnames(values)[1]))
+    values[] <- lapply(values, \(x) dplyr::coalesce(x, ""))
+    first <- values[[1]]
+    if (!is_ci_md(first[seq_along(predictors)])) {
+      shown <- nzchar(trimws(first))
+      first[shown] <- realign_values(first[shown])
+      values[[1]] <- first
+    }
+    colnames(values) <- paste0(lavaan_label(outcomes[i]), "_", colnames(values))
+    list(
+      labels = stats::setNames(
+        tibble::tibble(c(formatted[[1]], column_formats$R2@header)),
+        colnames(formatted)[1]
+      ),
+      values = values,
+      record = record
+    )
+  })
+  out <- dplyr::bind_cols(pieces[[1]]$labels, purrr::map(pieces, "values"))
+  record <- pieces[[1]]$record
+  record$abbreviations <- combine_abbreviations(
+    record$abbreviations,
+    column_abbreviations("R2", column_formats)
+  )
+  attr(out, "apa_note") <- record
+  attr(out, "absent_paths") <- absent
+  out
+}
+
 #' The group of each defined parameter: the group of the labels it uses, or 0
 #' when it uses labels of several groups
 #' @keywords internal
@@ -812,6 +920,9 @@ sem_note_sentences <- function(record) {
         " columns."
       )
     )
+  }
+  if (isTRUE(record$absent_paths)) {
+    sentences <- c(sentences, "Paths without an estimate are not in the model.")
   }
   sentences <- c(sentences, abbreviation_sentence(record$abbreviations))
   c(sentences, probability_note_sentences(record$starred, record$bolded))

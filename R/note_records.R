@@ -110,7 +110,8 @@ note_fields <- list(
   sem = c(
     "percentile_ci", "standardize", "n", "estimator", "se", "bootstrap",
     "missing", "fixed", "abbreviations", "starred", "bolded", "group_n",
-    "group_equal", "group_partial", "cross_group_defined", "first_group"
+    "group_equal", "group_partial", "cross_group_defined", "first_group",
+    "absent_paths"
   ),
   model = c(
     "n", "vcov", "df_method", "thresholds", "components", "residual",

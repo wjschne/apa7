@@ -345,6 +345,7 @@ apa_parameters(
   thresholds = FALSE,
   ci = 0.95,
   groups = c("columns", "rows"),
+  outcomes = c("rows", "columns"),
   ...,
   labels = NULL
 )
@@ -997,7 +998,14 @@ in fit use the same kind of standard errors.}
 
 \item{variances, intercepts}{for \code{lavaan} models, if \code{TRUE}, sections for (residual) variances or intercepts are added. Both are \code{FALSE} by default. (The \code{variance} argument of \code{\link[=apa_loadings]{apa_loadings()}} is different: it adds rows for the variance explained by each factor.)}
 
-\item{groups}{for multiple-group \code{lavaan} models, \code{"columns"} (default) shows the groups side by side, each under a column spanner, and \code{"rows"} stacks them, each under a heading row.}
+\item{groups}{for multiple-group \code{lavaan} models, \code{"columns"} (default) shows the groups side by side, each under a column spanner, and \code{"rows"} stacks them, each under a heading row.
+For path models, \code{outcomes = "columns"} shows only the regressions, with a
+row for each predictor and a column spanner for each outcome.}
+
+\item{outcomes}{for multivariate linear models (\code{lm(cbind(y1, y2) ~ x)}),
+where each outcome's coefficients go: \code{"rows"} (default), under a heading
+row for each outcome, or \code{"columns"}, side by side under a column spanner
+for each outcome.}
 
 \item{conditions}{for \code{\link[mediation:mediate]{mediation::mediate()}} objects whose effects differ
 between the treatment and control conditions, \code{"average"} (default) for
@@ -1028,11 +1036,6 @@ are computed: \code{"kenward"} (Kenward-Roger, the default when \code{NULL}),
 \code{"satterthwaite"}, or \code{"mice"} (those of \code{mice::pool()}). Other pooled
 models do not use it. For the \code{ci_method} of mixed models that are not
 pooled, see Details.}
-
-\item{outcomes}{for multivariate linear models (\code{lm(cbind(y1, y2) ~ x)}),
-where each outcome's coefficients go: \code{"rows"} (default), under a heading
-row for each outcome, or \code{"columns"}, side by side under a column spanner
-for each outcome.}
 
 \item{category_headings}{for multinomial models, if \code{TRUE} (default), the
 coefficients of each outcome category are introduced by a heading row
@@ -1326,6 +1329,16 @@ effects and standard errors as the model).
 For structural equation models and confirmatory factor analyses fit with \code{lavaan}, estimates come from \code{\link[lavaan:standardizedSolution]{lavaan::standardizedSolution()}} (\code{standardize = TRUE}, default) or \code{\link[lavaan:parameterEstimates]{lavaan::parameterEstimates()}} (\code{standardize = FALSE}). Each kind of parameter is introduced by a heading row: "Factor loadings" (e.g., Visual \eqn{\rightarrow}{->} x1), "Regressions" (e.g., Speed \eqn{\leftarrow}{<-} Visual), "Correlations" (or "Covariances", if unstandardized; e.g., Visual \eqn{\leftrightarrow}{<->} Textual), and "Defined parameters" (e.g., indirect effects defined with \verb{:=}), followed, if requested, by variances, intercepts, and thresholds. The default columns are the estimate, its standard error, and its \emph{p}-value; \code{"z"}, \code{"CI"}, and (with \code{standardize = TRUE}) \code{"Coefficient"} for unstandardized estimates can be added to \code{predictor_parameters}. Unstandardized parameters fixed to set the scale of a factor (e.g., marker loadings fixed at 1) are not tested. Variable names are shown as written in the model, with the first letter capitalized and underscores replaced by spaces.
 
 For multiple-group models (e.g., \code{group = "school"}), the groups are shown side by side by default, with one row for each parameter and a column spanner for each group, so that the groups can be compared row by row. With \code{groups = "rows"}, each group has a heading row, with the kinds of parameters indented below it. A defined parameter that uses the labels of one group is shown with that group. One that combines groups (e.g., the difference between two groups' paths) is shown in the first group's columns, or under an "Across groups" heading. \code{\link[=apa_note]{apa_note()}} gives the size of each group and names the parameters constrained to be equal across groups (\code{group.equal}), and any exceptions (\code{group.partial}). Standardized estimates of equal parameters can still differ across groups, because standardization uses each group's variances.
+
+For path models with several outcomes, \code{outcomes = "columns"} makes a table
+like those of several regressions side by side: a row for each predictor, a
+column spanner for each outcome, and a row with each outcome's
+\eqn{R^2}{R^2}. Outcomes that predict other outcomes (e.g., mediators) are
+the last predictors. Only the regressions are shown, not the other
+parameters (e.g., loadings, correlations, and indirect effects), which are
+in the usual table (\code{outcomes = "rows"}). The \eqn{R^2}{R^2} of an ordered outcome is that of
+the continuous variable assumed to underlie it. This layout is for models of
+one group.
 
 Logistic regressions fit with Firth's penalized likelihood
 (\code{logistf::logistf()}), which gives finite estimates when an outcome is rare
@@ -1935,6 +1948,17 @@ if (requireNamespace("lavaan", quietly = TRUE)) {
     group.equal = "loadings"
   ) |>
     apa_parameters()
+
+  # A path model, with the outcomes side by side
+  lavaan::sem(
+    "speed ~ age + textual
+     textual ~ age + visual",
+    data = with(
+      lavaan::HolzingerSwineford1939,
+      data.frame(age = ageyr, visual = x1, textual = x4, speed = x7)
+    )
+  ) |>
+    apa_parameters(outcomes = "columns")
 }
 }
 # Firth logistic regression: every participant with dia = 1 is a case, so

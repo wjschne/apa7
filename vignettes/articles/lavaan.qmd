@@ -536,6 +536,23 @@ tbl_pd
 
 Most of industrialization's effect on democracy in 1965 is indirect: industrialization predicts democracy in 1960, which strongly predicts democracy in 1965.
 
+With `outcomes = "columns"`, the regressions go in a table like those of several regressions side by side: predictors in rows and outcomes in columns, with the *R*^2^ of each outcome below. It suits path models with several outcomes. Everything else, such as the loadings and the indirect effect, is left out:
+
+```{r}
+#| label: tbl-pd-outcomes
+#| tbl-cap: "Regressions of the Political Democracy Model, by Outcome"
+apa_parameters(
+  fit_pd,
+  outcomes = "columns",
+  labels = c(
+    ind60 = "Industrialization, 1960",
+    dem60 = "Democracy, 1960",
+    dem65 = "Democracy, 1965"
+  )
+) |>
+  apa_flextable(note = TRUE)
+```
+
 ## Bootstrapped indirect effects
 
 Because the sampling distribution of an indirect effect is usually skewed, indirect effects are often tested with bootstrapped confidence intervals. With `se = "bootstrap"`, lavaan's unstandardized confidence intervals are bootstrap percentile intervals. Show them with `standardize = FALSE` and `"CI"`:
