@@ -585,6 +585,11 @@ What is new:
 
 ### New options for tables
 
+- `apa_parameters(outcomes = "columns")` shows the regressions of a
+  `lavaan` path model with predictors in rows and outcomes in columns,
+  and the *R*² of each outcome below. The usual table, with a row for
+  each path and the other parameters, is still the default.
+
 - `apa_means(letters = TRUE)` marks which means differ with superscript
   letters: means that do not share a letter differ at *p* ≤ .05. The
   tests are those of

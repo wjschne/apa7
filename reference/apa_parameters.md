@@ -299,6 +299,7 @@ apa_parameters(
   thresholds = FALSE,
   ci = 0.95,
   groups = c("columns", "rows"),
+  outcomes = c("rows", "columns"),
   ...,
   labels = NULL
 )
@@ -1168,7 +1169,16 @@ apa_parameters(
 
   for multiple-group `lavaan` models, `"columns"` (default) shows the
   groups side by side, each under a column spanner, and `"rows"` stacks
-  them, each under a heading row.
+  them, each under a heading row. For path models,
+  `outcomes = "columns"` shows only the regressions, with a row for each
+  predictor and a column spanner for each outcome.
+
+- outcomes:
+
+  for multivariate linear models (`lm(cbind(y1, y2) ~ x)`), where each
+  outcome's coefficients go: `"rows"` (default), under a heading row for
+  each outcome, or `"columns"`, side by side under a column spanner for
+  each outcome.
 
 - conditions:
 
@@ -1215,13 +1225,6 @@ apa_parameters(
   [`mice::pool()`](https://amices.org/mice/reference/pool.html)). Other
   pooled models do not use it. For the `ci_method` of mixed models that
   are not pooled, see Details.
-
-- outcomes:
-
-  for multivariate linear models (`lm(cbind(y1, y2) ~ x)`), where each
-  outcome's coefficients go: `"rows"` (default), under a heading row for
-  each outcome, or `"columns"`, side by side under a column spanner for
-  each outcome.
 
 - category_headings:
 
@@ -1662,6 +1665,16 @@ equal across groups (`group.equal`), and any exceptions
 (`group.partial`). Standardized estimates of equal parameters can still
 differ across groups, because standardization uses each group's
 variances.
+
+For path models with several outcomes, `outcomes = "columns"` makes a
+table like those of several regressions side by side: a row for each
+predictor, a column spanner for each outcome, and a row with each
+outcome's \\R^2\\. Outcomes that predict other outcomes (e.g.,
+mediators) are the last predictors. Only the regressions are shown, not
+the other parameters (e.g., loadings, correlations, and indirect
+effects), which are in the usual table (`outcomes = "rows"`). The
+\\R^2\\ of an ordered outcome is that of the continuous variable assumed
+to underlie it. This layout is for models of one group.
 
 Logistic regressions fit with Firth's penalized likelihood
 ([`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html)),

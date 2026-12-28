@@ -826,6 +826,38 @@ Most of industrialization’s effect on democracy in 1965 is indirect:
 industrialization predicts democracy in 1960, which strongly predicts
 democracy in 1965.
 
+With `outcomes = "columns"`, the regressions go in a table like those of
+several regressions side by side: predictors in rows and outcomes in
+columns, with the *R*² of each outcome below. It suits path models with
+several outcomes. Everything else, such as the loadings and the indirect
+effect, is left out:
+
+``` r
+
+apa_parameters(
+  fit_pd,
+  outcomes = "columns",
+  labels = c(
+    ind60 = "Industrialization, 1960",
+    dem60 = "Democracy, 1960",
+    dem65 = "Democracy, 1965"
+  )
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | Democracy, 1960 |  |  |  | Democracy, 1965 |  |  |
+|----|----|----|----|----|----|----|----|
+|  | β | SE | p |  | β | SE | p |
+| Industrialization, 1960 | .45 | 0.10 | \<.001 |  | .18 | 0.07 |  .01  |
+| Democracy, 1960 |  |  |  |  | .89 | 0.05 | \<.001 |
+| R2 | .20 |  |  |  | .96 |  |  |
+| Note. N = 75. Estimation used maximum likelihood (ML). Estimates are fully standardized, and their standard errors and p-values are for the standardized estimates. Paths without an estimate are not in the model. β = standardized coefficient. |  |  |  |  |  |  |  |
+
+Table 13
+
+Regressions of the Political Democracy Model, by Outcome
+
 ### Bootstrapped indirect effects
 
 Because the sampling distribution of an indirect effect is usually
@@ -881,7 +913,7 @@ apa_parameters(
 |  Total | 1.81 | 0.41 | \[ 1.01, 2.67\] | .58 |
 | Note. N = 75. Estimation used maximum likelihood (ML). Standard errors are based on 500 bootstrap samples, and confidence intervals are bootstrap percentile intervals. To set the scale of each factor, the loadings Ind60 → X1, Dem60 → Y1, and Dem65 → Y5 were fixed at 1. CI = confidence interval; β = standardized coefficient. |  |  |  |  |
 
-Table 13
+Table 14
 
 Parameter Estimates of the Political Democracy Model With Bootstrap
 Confidence Intervals
@@ -936,7 +968,7 @@ tbl_pd
 |  Indirect          | .40 | 0.09 | \<.001\*\*\* |
 |  Total             | .58 | 0.09 | \<.001\*\*\* |
 
-Table 14
+Table 15
 
 Standardized Parameter Estimates of the Political Democracy Model
 

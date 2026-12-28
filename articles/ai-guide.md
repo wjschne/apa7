@@ -91,6 +91,7 @@ Predictors of Gas Mileage
 | Coefficients of one model of almost any kind | `apa_parameters(fit)` |
 | Hierarchical regression, with the change in *R*² | `apa_parameters(list(m1, m2))` |
 | The same predictors of several outcomes, side by side | `apa_parameters(list(A = m1, B = m2), models = "columns")` |
+| The regressions of a lavaan path model, with a column for each outcome | `apa_parameters(fit, outcomes = "columns")` |
 | Fit of one or more models | `apa_performance(fit)` |
 | Comparisons of fit (e.g., measurement invariance) | `apa_performance_comparison(Configural = f1, Metric = f2)` |
 | Factor loadings, exploratory or confirmatory | `apa_loadings(fit)` |
