@@ -342,3 +342,5 @@ Proportions are then proportions of the column (e.g., `table_width = .5` is half
 install_apaquarto()
 make_apaquarto()
 ```
+
+Each project keeps the version of apaquarto it was made with. `check_apaquarto()` says whether a newer one is available, and `install_apaquarto()` updates it.

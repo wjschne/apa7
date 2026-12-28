@@ -83,6 +83,135 @@ install_apaquarto <- function(
   )
 } # nocov end
 
+#' Check whether a project's apaquarto extension is current
+#'
+#' Compares the version of the apaquarto extension in a project with the latest
+#' version on GitHub. Each project has its own copy of the extension, which
+#' stays as it is until you update it with [install_apaquarto()].
+#'
+#' The check needs an internet connection. It downloads one small public file
+#' from GitHub, and changes nothing in the project. Without a connection, or if
+#' the project does not have the extension, a message says so.
+#'
+#' @param path folder of the project or of a document in it. The default is the
+#'   working directory.
+#' @returns A list, invisibly, with the `installed` and `latest` versions
+#'   (`NA` if not found) and `current`: `TRUE`, `FALSE`, or `NA` if either
+#'   version was not found.
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' check_apaquarto()
+#' }
+check_apaquarto <- function(path = ".") {
+  if (!rlang::is_string(path) || !dir.exists(path)) {
+    cli::cli_abort("{.arg path} must be a folder that exists.")
+  }
+  file <- find_apaquarto(path)
+  installed <- if (is.null(file)) NA_character_ else extension_version(readLines(file, warn = FALSE))
+  result <- list(installed = installed, latest = NA_character_, current = NA)
+
+  if (is.null(file)) {
+    cli::cli_inform(c(
+      "!" = "The apaquarto extension was not found in {.path {normalizePath(path, winslash = '/')}}.",
+      i = "Install it with {.run apa7::install_apaquarto()}."
+    ))
+    return(invisible(result))
+  }
+  if (is.na(installed)) {
+    cli::cli_inform(c("!" = "{.file {file}} does not say which version of apaquarto it is."))
+    return(invisible(result))
+  }
+
+  result$latest <- latest_apaquarto_version()
+  if (is.na(result$latest)) {
+    cli::cli_inform(c(
+      "!" = "This project has apaquarto {installed}. The latest version could not be read from GitHub.",
+      i = "Check your internet connection."
+    ))
+    return(invisible(result))
+  }
+
+  result$current <- numeric_version(installed) >= numeric_version(result$latest)
+  if (result$current) {
+    cli::cli_inform(c(v = "apaquarto {installed} is current."))
+  } else {
+    # The extension is installed in the working directory
+    root <- sub("/_extensions/.*$", "", file)
+    elsewhere <- root != normalizePath(getwd(), winslash = "/")
+    cli::cli_inform(c(
+      "!" = "This project has apaquarto {installed}, but {result$latest} is available.",
+      # (No link to click if it would install the extension somewhere else)
+      i = if (elsewhere) {
+        "To update it, make {.path {root}} the working directory, and then run {.code apa7::install_apaquarto()}."
+      } else {
+        "Update it with {.run apa7::install_apaquarto()}."
+      }
+    ))
+  }
+  invisible(result)
+}
+
+#' The apaquarto extension that a document in a folder would use
+#'
+#' Quarto looks in the document's folder, and then in the folders above it, up
+#' to the folder of the project (the one with `_quarto.yml`).
+#' @returns path of the extension's `_extension.yml`, or `NULL`
+#' @keywords internal
+#' @noRd
+find_apaquarto <- function(path) {
+  folder <- normalizePath(path, winslash = "/")
+  folders <- folder
+  while (dirname(folder) != folder) {
+    folder <- dirname(folder)
+    folders <- c(folders, folder)
+  }
+  is_project <- file.exists(file.path(folders, "_quarto.yml")) |
+    file.exists(file.path(folders, "_quarto.yaml"))
+  # Without a project, only the document's folder counts
+  folders <- folders[seq_len(if (any(is_project)) which(is_project)[1] else 1)]
+  files <- as.vector(t(outer(
+    folders,
+    c("wjschne/apaquarto", "apaquarto"),
+    \(folder, extension) file.path(folder, "_extensions", extension, "_extension.yml")
+  )))
+  files <- files[file.exists(files)]
+  if (length(files) == 0) NULL else files[1]
+}
+
+#' The version in the lines of an extension's `_extension.yml`
+#' @returns string, or `NA` if there is no version that can be compared
+#' @keywords internal
+#' @noRd
+extension_version <- function(lines) {
+  line <- grep("^version:", lines, value = TRUE)
+  if (length(line) == 0) {
+    return(NA_character_)
+  }
+  version <- gsub("^version:|#.*$|[\"'[:space:]]", "", line[1])
+  if (is.na(numeric_version(version, strict = FALSE))) NA_character_ else version
+}
+
+#' The latest version of apaquarto on GitHub
+#' @returns string, or `NA` if it cannot be read
+#' @keywords internal
+#' @noRd
+latest_apaquarto_version <- function() {
+  # nocov start
+  # (Do not wait a minute, R's default, for a slow connection)
+  old <- options(timeout = 10)
+  on.exit(options(old))
+  lines <- tryCatch(
+    suppressWarnings(readLines(
+      "https://raw.githubusercontent.com/wjschne/apaquarto/HEAD/_extensions/apaquarto/_extension.yml",
+      warn = FALSE
+    )),
+    error = \(e) character(0)
+  )
+  extension_version(lines)
+} # nocov end
+
 # Installing missing packages ----
 
 # nocov start

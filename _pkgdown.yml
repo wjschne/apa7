@@ -121,6 +121,7 @@ reference:
     desc: Functions for creating apaquarto documents
     contents:
       - install_apaquarto
+      - check_apaquarto
       - make_apaquarto
       - apa7_write_bib
   - title: Misc
