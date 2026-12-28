@@ -266,6 +266,10 @@ apa_style`and`apa_flextable\`
 
 - [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
   : Set defaults for apa7 package
+- [`apa7_settings()`](https://wjschne.github.io/apa7/reference/apa7_settings.md)
+  : List the settings of apa7 and their values
+- [`choose_options()`](https://wjschne.github.io/apa7/reference/choose_options.md)
+  : Choose apa7's settings one at a time
 - [`column_format()`](https://wjschne.github.io/apa7/reference/column_format.md)
   : Column format class
 - [`column_formats()`](https://wjschne.github.io/apa7/reference/column_formats.md)

@@ -24,6 +24,9 @@ What is new:
 
 - [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
   writes a result of a table in a sentence.
+- [`choose_options()`](https://wjschne.github.io/apa7/reference/choose_options.md)
+  asks about apa7’s settings one at a time, and gives the code that sets
+  them.
 - [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
   makes post hoc tables,
   [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md)
@@ -1082,7 +1085,34 @@ What is new:
   such as the clusters of mixed models. The note also uses the
   variables’ own `"label"` attributes.
 
+### Settings
+
+- The new function
+  [`choose_options()`](https://wjschne.github.io/apa7/reference/choose_options.md)
+  asks about the main settings of
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  in the console: the font, font size, line spacing, decimals, name of
+  the intercept, page and table widths, citations, and what notes leave
+  out. A sample table shows the effect of each change. At the end, it
+  gives the code that sets what you chose. It changes no files, and
+  changes the session only if you say so.
+
+- The new function
+  [`apa7_settings()`](https://wjschne.github.io/apa7/reference/apa7_settings.md)
+  lists every setting, its value, its default, and whether it is
+  changed.
+
 ### Other improvements and bug fixes
+
+- [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
+  and
+  [`apa_style()`](https://wjschne.github.io/apa7/reference/apa_style.md)
+  are faster. They start pandoc, which converts the markdown in tables,
+  twice for a new table instead of eight times, and not at all for a
+  table (or text) that was already converted in the session. (Tables
+  with links, code, citations, or footnotes gain less.) The difference
+  is large on computers where programs are slow to start (e.g., because
+  antivirus software checks them). The tables are the same.
 
 - [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
   puts an outer column spanner over all of its inner spanners in tables

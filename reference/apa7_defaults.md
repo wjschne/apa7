@@ -239,6 +239,13 @@ The default column formats follow `accuracy`: changing it (with
 decimals in tables. Setting `column_formats` without `accuracy` makes
 the formats' own accuracy the `accuracy` setting.
 
+## See also
+
+[`choose_options()`](https://wjschne.github.io/apa7/reference/choose_options.md)
+to be asked about the main settings one at a time, and
+[`apa7_settings()`](https://wjschne.github.io/apa7/reference/apa7_settings.md)
+to list the values of all of them
+
 ## Examples
 
 ``` r

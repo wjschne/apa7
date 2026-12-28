@@ -366,6 +366,13 @@ apa7_defaults(accuracy = .001,
 apa7_defaults(reset = TRUE)
 ```
 
+To be asked about the main settings one at a time, run
+[`choose_options()`](https://wjschne.github.io/apa7/reference/choose_options.md)
+in the console. It shows the effect of each change on a sample table,
+and gives the code to put at the top of your document. To list every
+setting, its value, and whether you have changed it, use
+[`apa7_settings()`](https://wjschne.github.io/apa7/reference/apa7_settings.md).
+
 Each of these settings is also an R option
 
 | Argument            | Option                   | Default           |

@@ -89,6 +89,8 @@
 <ul><li>
 <code><a href="../reference/apa_text.html">apa_text()</a></code> writes a result of a table in a sentence.</li>
 <li>
+<code><a href="../reference/choose_options.html">choose_options()</a></code> asks about apa7’s settings one at a time, and gives the code that sets them.</li>
+<li>
 <code><a href="../reference/apa_pairwise.html">apa_pairwise()</a></code> makes post hoc tables, <code><a href="../reference/apa_agreement.html">apa_agreement()</a></code> tables of agreement between raters, and <code><a href="../reference/apa_balance.html">apa_balance()</a></code> tables of covariate balance.</li>
 <li>Models can go side by side, for one outcome or several, and predictors can go under headings.</li>
 <li>
@@ -222,8 +224,14 @@
 <li><p><code><a href="../reference/apa_performance_comparison.html">apa_performance_comparison()</a></code> has a new argument, <code>labels</code>, for the variables that its note names, such as the clusters of mixed models. The note also uses the variables’ own <code>"label"</code> attributes.</p></li>
 </ul></div>
 <div class="section level3">
+<h3 id="settings-development-version">Settings<a class="anchor" aria-label="anchor" href="#settings-development-version"></a></h3>
+<ul><li><p>The new function <code><a href="../reference/choose_options.html">choose_options()</a></code> asks about the main settings of <code><a href="../reference/apa7_defaults.html">apa7_defaults()</a></code> in the console: the font, font size, line spacing, decimals, name of the intercept, page and table widths, citations, and what notes leave out. A sample table shows the effect of each change. At the end, it gives the code that sets what you chose. It changes no files, and changes the session only if you say so.</p></li>
+<li><p>The new function <code><a href="../reference/apa7_settings.html">apa7_settings()</a></code> lists every setting, its value, its default, and whether it is changed.</p></li>
+</ul></div>
+<div class="section level3">
 <h3 id="other-improvements-and-bug-fixes-development-version">Other improvements and bug fixes<a class="anchor" aria-label="anchor" href="#other-improvements-and-bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/apa_flextable.html">apa_flextable()</a></code> puts an outer column spanner over all of its inner spanners in tables with three rows of headers. Before, the narrow columns between the inner spanners split it, so it was repeated above each.</p></li>
+<ul><li><p><code><a href="../reference/apa_flextable.html">apa_flextable()</a></code> and <code><a href="../reference/apa_style.html">apa_style()</a></code> are faster. They start pandoc, which converts the markdown in tables, twice for a new table instead of eight times, and not at all for a table (or text) that was already converted in the session. (Tables with links, code, citations, or footnotes gain less.) The difference is large on computers where programs are slow to start (e.g., because antivirus software checks them). The tables are the same.</p></li>
+<li><p><code><a href="../reference/apa_flextable.html">apa_flextable()</a></code> puts an outer column spanner over all of its inner spanners in tables with three rows of headers. Before, the narrow columns between the inner spanners split it, so it was repeated above each.</p></li>
 <li><p>Tables with several columns of confidence intervals, such as <code>apa_parameters(models = "columns")</code> with <code>"CI"</code> in <code>predictor_parameters</code>, can be displayed. They gave the error “no such index at level 1”.</p></li>
 <li><p><code>apa_performance_comparison(starred = "p")</code> shows the significant <em>p</em>-values with their stars, instead of leaving them blank.</p></li>
 <li><p>The note of <code>apa_cor(bold_significant = TRUE)</code> no longer says that significant correlations are bolded when none of them are.</p></li>
