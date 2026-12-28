@@ -106,7 +106,7 @@ Entropy balancing equates means by design, so for this method the means say litt
 ```{r}
 #| label: tbl-balance-stats
 #| tbl-cap: "Variance Ratios and Kolmogorov–Smirnov Statistics"
-apa_balance(w_training, stats = c("vr", "ks"), means = FALSE) |>
+apa_balance(w_training, statistics = c("vr", "ks"), means = FALSE) |>
   apa_flextable(note = TRUE)
 ```
 

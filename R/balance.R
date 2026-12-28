@@ -43,7 +43,7 @@
 #' multiply imputed data are not supported.
 #'
 #' @param fit output of [WeightIt::weightit()] or [MatchIt::matchit()]
-#' @param stats statistics to show: `"smd"` (standardized mean differences,
+#' @param statistics statistics to show: `"smd"` (standardized mean differences,
 #'   the default), `"vr"` (ratios of the groups' variances, for covariates that
 #'   are not binary), and `"ks"` (Kolmogorov–Smirnov statistics, the largest
 #'   difference between the cumulative distributions). For several groups, the
@@ -52,7 +52,7 @@
 #' @param binary differences of binary covariates: `"std"` (default) for
 #'   standardized differences or `"raw"` for differences in proportions
 #' @param means if `TRUE` (default), the means of each group are shown
-#' @param un if `TRUE` (default), balance before weighting or matching is
+#' @param unadjusted if `TRUE` (default), balance before weighting or matching is
 #'   shown, too
 #' @param format_variable_names if `TRUE` (default), names of covariates are
 #'   formatted for display
@@ -109,30 +109,30 @@
 #'   if (requireNamespace("MatchIt", quietly = TRUE)) {
 #'     m <- MatchIt::matchit(treat ~ age + educ + race + re74, data = lalonde)
 #'     # Only the differences, with variance ratios
-#'     apa_balance(m, stats = c("smd", "vr"), means = FALSE) |>
+#'     apa_balance(m, statistics = c("smd", "vr"), means = FALSE) |>
 #'       apa_note()
 #'   }
 #' }
 #' }
 apa_balance <- function(
   fit,
-  stats = "smd",
+  statistics = "smd",
   binary = c("std", "raw"),
   means = TRUE,
-  un = TRUE,
+  unadjusted = TRUE,
   format_variable_names = TRUE,
   column_formats = NULL,
   labels = NULL
 ) {
   binary <- match.arg(binary)
   check_balance_input(fit)
-  unknown <- setdiff(stats, c("smd", "vr", "ks"))
-  if (length(stats) == 0 || length(unknown) > 0) {
+  unknown <- setdiff(statistics, c("smd", "vr", "ks"))
+  if (length(statistics) == 0 || length(unknown) > 0) {
     cli::cli_abort(
-      "{.arg stats} must contain only {.or {.val {c('smd', 'vr', 'ks')}}}{if (length(unknown) > 0) paste0(', not ', paste0('\"', unknown, '\"', collapse = ', ')) else ''}."
+      "{.arg statistics} must contain only {.or {.val {c('smd', 'vr', 'ks')}}}{if (length(unknown) > 0) paste0(', not ', paste0('\"', unknown, '\"', collapse = ', ')) else ''}."
     )
   }
-  for (arg in c("means", "un", "format_variable_names")) {
+  for (arg in c("means", "unadjusted", "format_variable_names")) {
     value <- get(arg)
     if (!(is.logical(value) && length(value) == 1 && !is.na(value))) {
       cli::cli_abort("{.arg {arg}} must be {.code TRUE} or {.code FALSE}.")
@@ -143,17 +143,17 @@ apa_balance <- function(
   labels <- resolve_labels(labels, column_formats, data = covariates)
   column_formats <- column_formats %||% the$column_formats
 
-  b <- balance_values(fit, stats, binary)
-  if (b$type == "continuous" && !identical(stats, "smd")) {
+  b <- balance_values(fit, statistics, binary)
+  if (b$type == "continuous" && !identical(statistics, "smd")) {
     cli::cli_abort(c(
-      "{.arg stats} must be {.val smd} for continuous treatments.",
+      "{.arg statistics} must be {.val smd} for continuous treatments.",
       i = "Their balance is measured by correlations of the covariates with the treatment."
     ))
   }
   process <- if (inherits(fit, "matchit")) "matching" else "weighting"
 
   # A matchit object made with `method = NULL` has only the original sample
-  phases <- c(if (un || !b$adjusted) "Un", if (b$adjusted) "Adj")
+  phases <- c(if (unadjusted || !b$adjusted) "Un", if (b$adjusted) "Adj")
   d <- tibble::tibble(Variable = character(nrow(b$values)))
   for (phase in phases) {
     prefix <- paste0(if (phase == "Un") "Before " else "After ", process, "_")
@@ -172,7 +172,7 @@ apa_balance <- function(
         formatter = column_formats$M@formatter
       )
     }
-    for (s in balance_columns(stats, b$type)) {
+    for (s in balance_columns(statistics, b$type)) {
       cf <- column_formats[[s]]
       header <- paste0(if (b$type == "multinomial") "Largest ", cf@header)
       value <- b$values[[paste(s, phase)]]
@@ -196,15 +196,15 @@ apa_balance <- function(
     groups = balance_group(b$groups),
     denominator = b$denominator,
     focal = b$focal,
-    stats = stats,
+    stats = statistics,
     raw = binary == "raw" && any(b$binary) && b$type != "continuous",
     proportions = means && any(b$binary),
     missing = any(rows$missing),
-    same_means = if (means && un && b$adjusted) balance_group(b$groups[!b$reweighted]),
+    same_means = if (means && unadjusted && b$adjusted) balance_group(b$groups[!b$reweighted]),
     n = b$n,
     effective = if (b$adjusted) b$effective,
     matched = if (process == "matching" && b$adjusted) b$matched,
-    abbreviations = column_abbreviations(balance_columns(stats, b$type), column_formats)
+    abbreviations = column_abbreviations(balance_columns(statistics, b$type), column_formats)
   )
   as_apa7_tbl(labels_formatted(d))
 }

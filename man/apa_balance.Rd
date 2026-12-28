@@ -6,10 +6,10 @@
 \usage{
 apa_balance(
   fit,
-  stats = "smd",
+  statistics = "smd",
   binary = c("std", "raw"),
   means = TRUE,
-  un = TRUE,
+  unadjusted = TRUE,
   format_variable_names = TRUE,
   column_formats = NULL,
   labels = NULL
@@ -18,7 +18,7 @@ apa_balance(
 \arguments{
 \item{fit}{output of \code{\link[WeightIt:weightit]{WeightIt::weightit()}} or \code{\link[MatchIt:matchit]{MatchIt::matchit()}}}
 
-\item{stats}{statistics to show: \code{"smd"} (standardized mean differences,
+\item{statistics}{statistics to show: \code{"smd"} (standardized mean differences,
 the default), \code{"vr"} (ratios of the groups' variances, for covariates that
 are not binary), and \code{"ks"} (Kolmogorov–Smirnov statistics, the largest
 difference between the cumulative distributions). For several groups, the
@@ -30,7 +30,7 @@ standardized differences or \code{"raw"} for differences in proportions}
 
 \item{means}{if \code{TRUE} (default), the means of each group are shown}
 
-\item{un}{if \code{TRUE} (default), balance before weighting or matching is
+\item{unadjusted}{if \code{TRUE} (default), balance before weighting or matching is
 shown, too}
 
 \item{format_variable_names}{if \code{TRUE} (default), names of covariates are
@@ -104,7 +104,7 @@ if (requireNamespace("cobalt", quietly = TRUE)) {
   if (requireNamespace("MatchIt", quietly = TRUE)) {
     m <- MatchIt::matchit(treat ~ age + educ + race + re74, data = lalonde)
     # Only the differences, with variance ratios
-    apa_balance(m, stats = c("smd", "vr"), means = FALSE) |>
+    apa_balance(m, statistics = c("smd", "vr"), means = FALSE) |>
       apa_note()
   }
 }

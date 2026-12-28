@@ -71,6 +71,7 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Flag values past a cutoff | `flag` | `NULL` (no flag) |
 | Labels of variables, named by the variables (FMT-9); after `...` in S3 generics and their methods, so that methods with extra arguments keep the generic's argument order (last in `apa_performance()`, whose generic has no `...`) | `labels` | `NULL` |
 | Statistics of one result to report, by column format name | `statistics` | `NULL` (the usual ones for the kind of table) |
+| Statistics of covariate balance to show (`apa_balance()`) | `statistics` | `"smd"` |
 | Model fit statistics to show | `metrics` | per model class |
 | Headings for groups of predictors, as a named list of the predictors | `predictor_headings` | `NULL` (no headings) |
 | Columns of each variable's ratings, as a named list (like `scales` in `apa_reliability()`) | `ratings` | `NULL` (all columns) |

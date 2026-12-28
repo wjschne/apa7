@@ -67,10 +67,10 @@ test_that("the layout follows the weights, means, and un", {
   expect_match(att$`Before weighting_Treated *M*`[4], "^\\D*[.]84")
   w <- WeightIt::weightit(treat ~ age + race, data = d, method = "ebal")
   expect_equal(sum(grepl("After", colnames(apa_balance(w)))), 3)
-  expect_equal(colnames(apa_balance(w, means = FALSE, un = FALSE)), c("Variable", "After weighting_*SMD*"))
+  expect_equal(colnames(apa_balance(w, means = FALSE, unadjusted = FALSE)), c("Variable", "After weighting_*SMD*"))
   # Without a "before" part, every group has its means
   expect_equal(
-    ncol(apa_balance(WeightIt::weightit(treat ~ age, data = d, estimand = "ATT"), un = FALSE)),
+    ncol(apa_balance(WeightIt::weightit(treat ~ age, data = d, estimand = "ATT"), unadjusted = FALSE)),
     4
   )
   expect_equal(apa_balance(w, labels = c(age = "Age in years"))$Variable[1], "Age in years")
@@ -85,7 +85,7 @@ test_that("raw differences, variance ratios, and KS statistics are those of coba
   expect_equal(v$`SMD Adj`, b$Diff.Adj)
   expect_equal(v$`V_ratio Un`, b$V.Ratio.Un)
   expect_equal(v$`KS Adj`, b$KS.Adj)
-  tbl <- apa_balance(w, stats = c("smd", "vr", "ks"), binary = "raw", means = FALSE)
+  tbl <- apa_balance(w, statistics = c("smd", "vr", "ks"), binary = "raw", means = FALSE)
   expect_equal(ncol(tbl), 7)
   # Binary covariates have no variance ratio
   expect_equal(trimws(tbl$`Before weighting_*VR*`[3]), "")
@@ -149,7 +149,7 @@ test_that("continuous treatments have correlations", {
   tbl <- apa_balance(w)
   expect_true("Before weighting_*r*" %in% colnames(tbl))
   expect_match(apa_note(tbl), "Correlations are those of the covariates with the treatment", fixed = TRUE)
-  expect_error(apa_balance(w, stats = "ks"), "continuous treatments")
+  expect_error(apa_balance(w, statistics = "ks"), "continuous treatments")
 })
 
 test_that("balance of matches is that of cobalt, and the note describes the match", {
@@ -201,7 +201,7 @@ test_that("unsupported input of apa_balance() gives errors", {
   expect_error(apa_balance(structure(list(), class = "mimids")), "multiply imputed")
   skip_if_no_balance()
   w <- WeightIt::weightit(treat ~ age, data = balance_data())
-  expect_error(apa_balance(w, stats = "t"), "must contain only")
+  expect_error(apa_balance(w, statistics = "t"), "must contain only")
   expect_error(apa_balance(w, means = NA), "must be")
 })
 
