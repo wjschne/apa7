@@ -45,6 +45,7 @@ test_that("apa_performance() gives the robust R2 and the robust scale", {
 })
 
 test_that("lmrob models are compared with robust Wald tests, and rlm models without tests", {
+  skip_on_cran()
   comparison <- apa_performance_comparison(mm_additive, mm)
   wald <- as.data.frame(stats::anova(mm, mm_additive))
   expect_equal(strip(comparison$`*&chi;*^2^`[2]), sprintf("%.2f", wald$Test.Stat[2]))

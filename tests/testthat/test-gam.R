@@ -39,6 +39,7 @@ test_that("GAMs get parametric and smooth terms under headings", {
 })
 
 test_that("terms, binomial models, and factor-by smooths", {
+  skip_on_cran()
   d <- gam_data()
   fit <- mgcv::gam(y ~ g + s(x0), data = d, method = "REML")
   smooth <- apa_parameters(fit, terms = "smooth")

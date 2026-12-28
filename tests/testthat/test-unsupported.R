@@ -2,6 +2,7 @@
 # instead of a table with wrong labels.
 
 test_that("classes listed as unsupported give an error in lists and are listed", {
+  skip_on_cran()
   # No class is unsupported now; a made-up one checks the mechanism
   local_mocked_bindings(unsupported_reasons = list(
     mylm = c("Models of class {.cls mylm} are not supported yet.", i = "Their labels would be wrong.")

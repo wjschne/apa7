@@ -11,6 +11,7 @@ note_of <- function(x) plain(apa_note(x))
 digits <- function(x) as.numeric(gsub("[^0-9.-]", "", gsub("\u2212", "-", x)))
 
 test_that("each sequence has a heading and its own comparisons", {
+  skip_on_cran()
   x <- apa_performance_comparison(list(MPG = mpg, Time = qsec))
   expect_s3_class(x, "apa7_tbl")
   expect_equal(x$Model, c(
@@ -58,6 +59,7 @@ test_that("compare_with names the models to compare with", {
 })
 
 test_that("compare_with works with robust tests and models refit by ML", {
+  skip_on_cran()
   skip_if_not_installed("sandwich")
   x <- apa_performance_comparison(mpg, compare_with = "first", vcov = "HC3")
   b <- coef(mpg[[3]])[3:4]
@@ -111,6 +113,7 @@ test_that("apa_text() finds the models of sequences", {
 })
 
 test_that("lavaan models have sequences and comparison models", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   d <- lavaan::HolzingerSwineford1939
   d$sex <- factor(d$sex)

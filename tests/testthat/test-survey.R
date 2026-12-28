@@ -13,6 +13,7 @@ svy_designs <- function() {
 }
 
 test_that("survey-weighted linear models have design-based t tests and a design note", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   d <- svy_designs()
   fit <- survey::svyglm(api00 ~ ell + meals + mobility, design = d$strat)
@@ -32,6 +33,7 @@ test_that("survey-weighted linear models have design-based t tests and a design 
 })
 
 test_that("survey-weighted logistic models show odds ratios and the clusters", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   d <- svy_designs()
   fit <- survey::svyglm(I(sch.wide == "Yes") ~ ell + meals, design = d$clus2, family = stats::quasibinomial())
@@ -59,6 +61,7 @@ test_that("replicate-weight designs name the replicates", {
 })
 
 test_that("survey-weighted models are compared with design-based Wald tests", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   d <- svy_designs()
   m1 <- survey::svyglm(api00 ~ ell, design = d$strat)
@@ -105,6 +108,7 @@ test_that("lists of survey-weighted models have design-based Wald tests in their
 })
 
 test_that("apa_anova() gives design-based Wald F tests of each term of survey-weighted models", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   skip_if_not_installed("car")
   d <- svy_designs()
@@ -206,6 +210,7 @@ svy_pbc <- function() {
 }
 
 test_that("survey-weighted Cox models have hazard ratios and a design note", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   skip_if_not_installed("survival")
   design <- svy_pbc()

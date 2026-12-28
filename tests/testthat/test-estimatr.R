@@ -19,6 +19,7 @@ minus <- function(x) {
 }
 
 test_that("apa_parameters() shows lm_robust coefficients with HC2 standard errors", {
+  skip_on_cran()
   skip_if_not_installed("estimatr")
   fit <- estimatr::lm_robust(mpg ~ wt + hp, data = robust_data())
   result <- apa_parameters(fit)

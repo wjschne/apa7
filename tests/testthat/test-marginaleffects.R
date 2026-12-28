@@ -77,6 +77,7 @@ test_that("variables in by and datagrid() label rows and headings", {
 })
 
 test_that("apa_contrasts() shows comparisons of levels, with Cohen's d", {
+  skip_on_cran()
   fit <- lm_fit()
   comparisons <- marginaleffects::avg_comparisons(fit, variables = list(cyl = "pairwise"))
   result <- apa_contrasts(comparisons)

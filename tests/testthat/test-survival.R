@@ -6,6 +6,7 @@ cox1 <- survival::coxph(survival::Surv(week, arrest) ~ fin + age + prio, data = 
 cox2 <- survival::coxph(survival::Surv(week, arrest) ~ fin + age + prio + wexp + mar, data = rossi)
 
 test_that("apa_parameters() shows hazard ratios for Cox models", {
+  skip_on_cran()
   tbl <- apa_parameters(cox1)
   expect_s3_class(tbl, "apa7_tbl")
   expect_equal(colnames(tbl), c("Variable", "*B*", "*SE*", "*HR*", "*z*", "*p*"))
@@ -44,6 +45,7 @@ test_that("nested Cox models are compared with likelihood ratio tests", {
 })
 
 test_that("Cox comparisons don't compute residual metrics, which survey's deviance() makes NaN", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   # survey's deviance() method for coxph is negative, so sigma() warns
   loadNamespace("survey")
@@ -65,6 +67,7 @@ weibull <- survival::survreg(survival::Surv(week, arrest) ~ fin + age + prio, da
 strip <- function(x) trimws(x, whitespace = "[\\h\\v]")
 
 test_that("apa_parameters() shows time ratios for parametric survival models", {
+  skip_on_cran()
   tbl <- apa_parameters(weibull)
   expect_equal(colnames(tbl), c("Variable", "*B*", "*SE*", "*TR*", "*z*", "*p*"))
   expect_equal(strip(tbl$Variable[5]), "Log(scale)")
@@ -81,6 +84,7 @@ test_that("apa_parameters() shows time ratios for parametric survival models", {
 })
 
 test_that("the note names the distribution, the cases, and the events", {
+  skip_on_cran()
   note <- apa_note(apa_parameters(weibull))
   expect_match(note, "accelerated failure time model (Wei, 1992) with a Weibull distribution.", fixed = TRUE)
   expect_match(note, "*N*\u00A0=\u00A0432, with 114 events.", fixed = TRUE)
@@ -153,6 +157,7 @@ test_that("conditional logistic regressions show odds ratios", {
 })
 
 test_that("the clogit note names the matched sets, observations, and cases", {
+  skip_on_cran()
   note <- apa_note(apa_parameters(clogit2))
   expect_match(note, "conditional logistic regression of cases and controls matched within levels of Stratum (83 matched sets).", fixed = TRUE)
   expect_match(note, "*N*\u00A0=\u00A0248, with 83 cases.", fixed = TRUE)
@@ -244,6 +249,7 @@ test_that("psm models get the table of survreg models", {
 })
 
 test_that("left- and interval-censored models have no concordance index", {
+  skip_on_cran()
   skip_if_not_installed("survival")
   Surv <- survival::Surv
   left1 <- survival::survreg(Surv(durable, durable > 0, type = "left") ~ age, survival::tobin, dist = "gaussian")

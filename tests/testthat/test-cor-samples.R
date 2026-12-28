@@ -8,6 +8,7 @@ numbers <- as.character(1:4)
 stars_of <- function(x) x[endsWith(names(x), "apa7starcolumn")]
 
 test_that("the second sample is above the diagonal", {
+  skip_on_cran()
   x <- apa_cor(list(Men = men, Women = women))
   expect_s3_class(x, "apa7_tbl")
   a <- as.matrix(as.data.frame(apa_cor(men))[numbers])
@@ -84,6 +85,7 @@ test_that("apa_text() needs the name of the sample", {
 })
 
 test_that("tables of two samples have a header for every column", {
+  skip_on_cran()
   d <- list(first_sample = men, Women = women)
   names(d$first_sample)[1] <- names(d$Women)[1] <- "my_age"
   ft <- apa_flextable(apa_cor(d), note = TRUE)

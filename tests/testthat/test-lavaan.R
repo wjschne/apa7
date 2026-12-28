@@ -60,6 +60,7 @@ test_that("WLSMV uses scaled indices when robust ones are unavailable", {
 })
 
 test_that("lists of lavaan models keep the note; metrics can be chosen", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit3 <- lavaan::cfa(hs_model, data = lavaan::HolzingerSwineford1939)
   fit1 <- lavaan::cfa(

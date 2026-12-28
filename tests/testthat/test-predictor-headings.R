@@ -12,6 +12,7 @@ rows <- function(x, column = 1) gsub("\u2003", ">", trimws(x[[column]], whitespa
 row_heading <- function(x, heading) which(rows(x) == heading)
 
 test_that("predictors go under headings, in the order of the list", {
+  skip_on_cran()
   fit <- lm(mpg ~ wt + hp + qsec + am, d)
   x <- apa_parameters(fit, predictor_headings = list(Features = c("qsec", "wt"), Engine = "hp"))
   expect_equal(rows(x), c("Constant", "Am", "Features", ">Qsec", ">Wt", "Engine", ">Hp"))
@@ -32,6 +33,7 @@ test_that("predictors go under headings, in the order of the list", {
 })
 
 test_that("predictors are named by variables, terms, or coefficients", {
+  skip_on_cran()
   fit <- lm(mpg ~ log(wt) + cyl_n * hp + grp + read.x, d)
   x <- apa_parameters(fit, predictor_headings = list(
     Controls = c("read.x", "grp"),
@@ -54,6 +56,7 @@ test_that("predictors are named by variables, terms, or coefficients", {
 })
 
 test_that("headings work with labels, standard errors, and equivalence tests", {
+  skip_on_cran()
   fit <- lm(mpg ~ wt + hp, d)
   h <- list(Engine = "hp")
   x <- apa_parameters(fit, predictor_headings = h, labels = c(hp = "Horsepower"))
@@ -70,6 +73,7 @@ test_that("headings work with labels, standard errors, and equivalence tests", {
 })
 
 test_that("lists of models have headings", {
+  skip_on_cran()
   models <- list(
     M1 = lm(mpg ~ qsec + am, d),
     M2 = lm(mpg ~ gear + wt, d),
@@ -102,6 +106,7 @@ test_that("lists of models have headings", {
 })
 
 test_that("each part of a model has its own headings", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   s <- lme4::sleepstudy
   s$x <- rep(c(1, 3, 2, 5, 4), 36)
@@ -130,6 +135,7 @@ test_that("rows that are not predictors stay last", {
 })
 
 test_that("smooth terms and several outcomes have headings", {
+  skip_on_cran()
   skip_if_not_installed("mgcv")
   fit <- mgcv::gam(mpg ~ am + s(wt, k = 5) + s(hp, k = 5), data = d)
   x <- apa_parameters(fit, predictor_headings = list(Engine = c("hp", "am")))
@@ -144,6 +150,7 @@ test_that("smooth terms and several outcomes have headings", {
 })
 
 test_that("headings that do not fit the model give an error", {
+  skip_on_cran()
   fit <- lm(mpg ~ wt + hp, d)
   expect_error(apa_parameters(fit, predictor_headings = list("wt")), "named by the headings")
   expect_error(apa_parameters(fit, predictor_headings = TRUE), "named by the headings")

@@ -42,6 +42,7 @@ test_that("zero-inflated models get count and zero-inflation blocks", {
 })
 
 test_that("hurdle models get a zero hurdle block and their own note", {
+  skip_on_cran()
   d <- biochemists()
   fit <- pscl::hurdle(art ~ fem + kid5 + ment | ment, data = d)
   result <- apa_parameters(fit)
@@ -72,6 +73,7 @@ test_that("performance and comparisons of zero-inflated models use LR tests", {
 })
 
 test_that("component_headings\ =\ FALSE labels zero-model coefficients instead", {
+  skip_on_cran()
   d <- biochemists()
   fit <- pscl::zeroinfl(art ~ fem + kid5 + ment | ment, data = d, dist = "negbin")
   result <- apa_parameters(fit, component_headings = FALSE)

@@ -39,6 +39,7 @@ test_that("notes can still be made from records without a class", {
 })
 
 test_that("tables have checked records", {
+  skip_on_cran()
   tables <- list(
     apa_parameters(lm(mpg ~ wt, mtcars)),
     apa_parameters(list(lm(mpg ~ wt, mtcars), lm(mpg ~ wt + hp, mtcars))),
@@ -51,6 +52,7 @@ test_that("tables have checked records", {
 })
 
 test_that("something reads every field, so that no fact is lost", {
+  skip_on_cran()
   package <- asNamespace("apa7")
   code <- unlist(lapply(ls(package, all.names = TRUE), \(name) {
     f <- get(name, envir = package)

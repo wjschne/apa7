@@ -23,6 +23,7 @@ shown_ci <- function(x) {
 }
 
 test_that("equivalence tests equal two one-sided t tests", {
+  skip_on_cran()
   a <- d$anx[d$group == "A"]
   b <- d$anx[d$group == "B"]
   for (bounds in list(c(-5, 5), c(-1, 9), c(-9, 1), c(1, 4))) {
@@ -45,6 +46,7 @@ test_that("equivalence tests equal two one-sided t tests", {
 })
 
 test_that("paired and one-sample tests have equivalence tests", {
+  skip_on_cran()
   paired <- apa_htest(d, Pair(anx, post) ~ 1, equivalence = 2)
   expect_equal(shown_p(paired), as_shown(tost(d$anx, d$post, paired = TRUE, bounds = c(-2, 2))))
   one <- apa_htest(d, anx ~ 1, mu = 48, equivalence = c(-2, 5))
@@ -218,6 +220,7 @@ test_that("equivalence tests that cannot be done give an error", {
 })
 
 test_that("columns named Difference keep their header in flextables", {
+  skip_on_cran()
   header <- function(x) {
     rows <- apa_flextable(x)$header$content$data
     vapply(rows[nrow(rows), ], \(cell) paste(cell$txt, collapse = ""), character(1), USE.NAMES = FALSE)
@@ -249,6 +252,7 @@ test_that("a two-group coefficient has the equivalence test of Student's t test"
 })
 
 test_that("only the named coefficients are tested, by term, variable, or coefficient", {
+  skip_on_cran()
   fit <- lm(mpg ~ factor(cyl) + wt * hp, mtcars)
   s <- summary(fit)$coefficients
   p <- function(i, bounds) as_shown(by_hand(s[i, 1], s[i, 2], bounds, df.residual(fit)))
@@ -321,6 +325,7 @@ test_that("bounds are ratios when the table shows ratios", {
 })
 
 test_that("fixed effects of mixed models have equivalence tests", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("pbkrtest")
   fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
@@ -345,6 +350,7 @@ test_that("fixed effects of mixed models have equivalence tests", {
 })
 
 test_that("notes of coefficients say what was tested", {
+  skip_on_cran()
   fit <- lm(mpg ~ cyl + wt, cars)
   expect_match(
     apa_note(apa_parameters(fit, equivalence = list(wt = 1), labels = c(wt = "Weight"))),
@@ -398,6 +404,7 @@ test_that("equivalence tests of contrasts equal those of emmeans and marginaleff
 })
 
 test_that("contrasts of a model have equivalence tests and matching intervals", {
+  skip_on_cran()
   skip_if_not_installed("modelbased")
   skip_if_not_installed("marginaleffects")
   fit <- lm(mpg ~ cyl + wt, cars)
@@ -434,6 +441,7 @@ test_that("contrasts of a model have equivalence tests and matching intervals", 
 })
 
 test_that("equivalence tests of contrasts are not adjusted, and the note says so", {
+  skip_on_cran()
   skip_if_not_installed("modelbased")
   skip_if_not_installed("marginaleffects")
   skip_if_not_installed("emmeans")

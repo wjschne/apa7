@@ -45,6 +45,7 @@ test_that("apa_publication_bias shows Egger's test, the rank test, and trim and 
 })
 
 test_that("methods, transform, and Knapp-Hartung options", {
+  skip_on_cran()
   fit <- bcg_fit()
   all <- apa_publication_bias(fit, methods = c("egger", "rank", "trimfill", "fsn"), transform = FALSE)
   expect_equal(nrow(all), 4)

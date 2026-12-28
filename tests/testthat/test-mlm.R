@@ -3,6 +3,7 @@ strip <- function(x) trimws(x, whitespace = "[\\h\\v]")
 mlm_fit <- function() lm(cbind(mpg, qsec) ~ wt + hp, data = mtcars)
 
 test_that("multivariate models show each outcome's coefficients under a heading", {
+  skip_on_cran()
   tbl <- apa_parameters(mlm_fit())
   expect_s3_class(tbl, "apa7_tbl")
   expect_equal(

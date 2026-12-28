@@ -36,6 +36,7 @@ test_that("every class that apa_parameters() takes has an example", {
 })
 
 test_that("the checks find problems", {
+  skip_on_cran()
   tbl <- apa_parameters(lm(mpg ~ wt, mtcars))
   expect_length(c(table_problems(tbl), note_problems(tbl), text_problems(tbl)), 0)
   bad <- tbl

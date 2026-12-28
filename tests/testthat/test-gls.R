@@ -58,6 +58,7 @@ test_that("the note describes the estimation, correlations, variances, and group
 })
 
 test_that("lists and comparisons of gls models use likelihood ratio tests of ML refits", {
+  skip_on_cran()
   f0 <- nlme::gls(distance ~ age, data = nlme::Orthodont, correlation = nlme::corCompSymm(form = ~ 1 | Subject))
   f1 <- stats::update(f0, . ~ . + Sex)
   ml <- stats::anova(stats::update(f0, method = "ML"), stats::update(f1, method = "ML"))

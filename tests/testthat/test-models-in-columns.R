@@ -3,6 +3,7 @@ speed <- lm(qsec ~ wt + cyl, mtcars)
 blank <- \(x) trimws(x) == ""
 
 test_that("models go side by side, with a row for each parameter", {
+  skip_on_cran()
   tbl <- apa_parameters(list(Mileage = mileage, Speed = speed), models = "columns")
   expect_s3_class(tbl, "apa7_tbl")
   expect_identical(
@@ -27,6 +28,7 @@ test_that("models go side by side, with a row for each parameter", {
 })
 
 test_that("nested models side by side have tests, and their degrees of freedom", {
+  skip_on_cran()
   small <- lm(mpg ~ wt, mtcars)
   tbl <- apa_parameters(list(small, mileage), models = "columns")
   expect_identical(tbl$Variable, c("Constant", "Wt", "Hp", "*R*^2^", "&Delta;*R*^2^", "*F*", "*df*"))
@@ -40,6 +42,7 @@ test_that("nested models side by side have tests, and their degrees of freedom",
 })
 
 test_that("rows with the same label under different headings stay apart", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   tbl <- apa_parameters(
     list(
@@ -73,6 +76,7 @@ test_that("columns, labels, names, and layouts can be chosen", {
 })
 
 test_that("the estimate and its standard error can be in one cell", {
+  skip_on_cran()
   tbl <- apa_parameters(mileage, predictor_parameters = c("Coefficient_SE", "p"))
   expect_identical(colnames(tbl), c("Variable", "*B* (*SE*)", "*p*"))
   expect_identical(

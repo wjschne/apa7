@@ -5,6 +5,7 @@ number <- \(x) as.numeric(gsub("[^0-9.]", "", x))
 reason <- "does not simply add predictors"
 
 test_that("linear and logistic models that are not nested are shown without that test", {
+  skip_on_cran()
   w <- lm(mpg ~ wt, mtcars)
   wh <- lm(mpg ~ wt + hp, mtcars)
   q <- lm(mpg ~ qsec, mtcars)
@@ -102,6 +103,7 @@ test_that("nested mixed models keep their tests, however their predictors are wr
 })
 
 test_that("redundant predictors are left out of the table", {
+  skip_on_cran()
   d <- transform(mtcars, wt2 = 2 * wt, cyl = factor(cyl))
   expect_message(tbl <- apa_parameters(lm(mpg ~ wt + wt2 + hp + cyl, d), labels = c(wt = "Weight")), "wt2")
   expect_identical(tbl$Variable, c("Constant", "Weight", "Hp", "Cyl\u20136", "Cyl\u20138"))

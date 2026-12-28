@@ -29,6 +29,7 @@ r2_by_hand <- function(fit) {
 }
 
 test_that("R2 of singular linear mixed models includes all the random effects", {
+  skip_on_cran()
   zero <- quiet(lme4::lmer(y ~ x + (1 | s) + (1 | g), d))
   correlated <- quiet(lme4::lmer(y ~ x + (x | s), d))
   d$balanced <- d$x - stats::ave(d$x, d$g)

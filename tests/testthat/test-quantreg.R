@@ -11,6 +11,7 @@ quartile_fit <- rq_fit(ACT ~ education + female, tau = c(.25, .5, .75))
 f_value <- function(x) as.numeric(regmatches(x, regexpr("[0-9]+[.][0-9]+", x)))
 
 test_that("apa_parameters() makes a coefficient table for quantile regression", {
+  skip_on_cran()
   tbl <- apa_parameters(median_fit)
   expect_s3_class(tbl, "apa7_tbl")
   expect_equal(colnames(tbl), c("Variable", "*B*", "*SE*", "*t*(697)", "*p*"))
@@ -68,6 +69,7 @@ test_that("apa_performance() gives the Koenker-Machado R1", {
 })
 
 test_that("lists of quantile regressions are compared by R1, AIC, and Wald tests", {
+  skip_on_cran()
   small <- rq_fit(ACT ~ education, tau = .5)
   comparison <- apa_performance_comparison(small, median_fit)
   expect_equal(colnames(comparison), c("Model", "*R*^1^", "*AIC*", "*F*", "*df*", "*p*"))

@@ -55,6 +55,7 @@ test_that("intervals are beside the correlations", {
 })
 
 test_that("tables with several columns of intervals can be displayed", {
+  skip_on_cran()
   ft <- apa_flextable(apa_cor(d, columns = columns, show_ci = TRUE))
   expect_s3_class(ft, "flextable")
   expect_equal(sum(grepl("95% CI", unlist(ft$header$dataset), fixed = TRUE)), 2)

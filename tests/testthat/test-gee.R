@@ -55,6 +55,7 @@ test_that("se = \"naive\" gives gee's model-based standard errors", {
 })
 
 test_that("the gee note names the link, correlation, SEs, and clusters", {
+  skip_on_cran()
   note <- apa_note(apa_parameters(gee_fit()))
   expect_match(note, "generalized estimating equations (Liang & Zeger, 1986) with a logit link and an exchangeable working correlation, fit with the gee package (Carey, 2026).", fixed = TRUE)
   expect_match(note, "Standard errors are robust (sandwich) estimates.", fixed = TRUE)

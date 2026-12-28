@@ -34,6 +34,7 @@ test_that("fixest tables name the fixed effects and the clustering in the note",
 })
 
 test_that("apa_performance() of fixest models gives R2 and the within R2", {
+  skip_on_cran()
   skip_if_not_installed("fixest")
   skip_if_not_installed("AER")
   d <- star_data()
@@ -47,6 +48,7 @@ test_that("apa_performance() of fixest models gives R2 and the within R2", {
 })
 
 test_that("fixest GLMs are exponentiated and report dropped groups", {
+  skip_on_cran()
   skip_if_not_installed("fixest")
   skip_if_not_installed("AER")
   d <- star_data()
@@ -67,6 +69,7 @@ test_that("fixest GLMs are exponentiated and report dropped groups", {
 })
 
 test_that("fixest IV models are described and tested like ivreg models", {
+  skip_on_cran()
   skip_if_not_installed("fixest")
   skip_if_not_installed("ivreg")
   data("SchoolingReturns", package = "ivreg", envir = environment())

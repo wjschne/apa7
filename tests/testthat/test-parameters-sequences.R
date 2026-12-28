@@ -10,6 +10,7 @@ rows <- function(x, column = 1) gsub("\u2003", ">", trimws(x[[column]], whitespa
 cells <- function(x) gsub("[\u2000-\u200B ]", "", x)
 
 test_that("models go side by side under each outcome", {
+  skip_on_cran()
   x <- apa_parameters(outcomes, models = "columns")
   expect_s3_class(x, "apa7_tbl")
   expect_equal(rows(x), c("Constant", "Wt", "Hp", "Am", "*R*^2^", "&Delta;*R*^2^", "*F*", "*df*"))
@@ -37,6 +38,7 @@ test_that("models go side by side under each outcome", {
 })
 
 test_that("the name of an outcome goes over all its models", {
+  skip_on_cran()
   ft <- apa_flextable(apa_parameters(outcomes, models = "columns", predictor_parameters = "Coefficient_SE"))
   is_break <- grepl("^apa7breakcolumn", ft$col_keys)
   expect_equal(is_break, c(FALSE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE))
@@ -52,6 +54,7 @@ test_that("the name of an outcome goes over all its models", {
 })
 
 test_that("models go in rows under each outcome", {
+  skip_on_cran()
   x <- apa_parameters(outcomes)
   expect_equal(rows(x)[rows(x) != ""], c("Mileage", ">Model 1", ">Model 2", "Speed", ">Model 1", ">Model 2"))
   expect_equal(colnames(x), colnames(apa_parameters(outcomes$Mileage)))
@@ -67,6 +70,7 @@ test_that("models go in rows under each outcome", {
 })
 
 test_that("predictors go under headings in the tables of several outcomes", {
+  skip_on_cran()
   h <- list(Controls = "wt", Focal = c("hp", "drat"))
   models <- list(Mileage = outcomes$Mileage, Speed = list(lm(qsec ~ drat, d)))
   x <- apa_parameters(models, models = "columns", predictor_headings = h)
@@ -81,6 +85,7 @@ test_that("predictors go under headings in the tables of several outcomes", {
 })
 
 test_that("arguments reach the table of each outcome", {
+  skip_on_cran()
   x <- apa_parameters(
     outcomes,
     models = "columns",
@@ -102,6 +107,7 @@ test_that("arguments reach the table of each outcome", {
 })
 
 test_that("notes name the outcomes that differ", {
+  skip_on_cran()
   d$wt[1:3] <- NA
   models <- list(
     Mileage = list(lm(mpg ~ hp, d), lm(mpg ~ hp + wt, d)),
@@ -118,6 +124,7 @@ test_that("notes name the outcomes that differ", {
 })
 
 test_that("apa_text() finds results of each outcome", {
+  skip_on_cran()
   x <- apa_parameters(outcomes)
   expect_equal(apa_text(x, c("Speed", "Model 2", "hp")), apa_text(apa_parameters(outcomes$Speed), c("Model 2", "hp")))
   expect_equal(apa_text(x, c("Speed", "Model 2")), apa_text(apa_parameters(outcomes$Speed), "Model 2"))
@@ -127,6 +134,7 @@ test_that("apa_text() finds results of each outcome", {
 })
 
 test_that("other kinds of models can have several outcomes", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   s <- lme4::sleepstudy
   s$other <- s$Reaction + rep(c(-20, 30, 5, 0, -15, 10), 30)
@@ -148,6 +156,7 @@ test_that("other kinds of models can have several outcomes", {
 })
 
 test_that("lists that cannot be combined give an error", {
+  skip_on_cran()
   expect_error(apa_parameters(list(outcomes$Mileage, lm(mpg ~ wt, d))), "not both")
   expect_error(apa_parameters(list(A = outcomes$Mileage, A = outcomes$Speed)), "two named")
   expect_error(apa_parameters(list(A = outcomes$Mileage, B = list())), "has none")

@@ -14,6 +14,7 @@ note_text <- function(x) {
 }
 
 test_that("apa_parameters() makes tables of Tobit models censored below", {
+  skip_on_cran()
   skip_if_not_installed("AER")
   d <- tobit_data()
   fit <- AER::tobit(affairs ~ age + yearsmarried + rating, data = d)
@@ -111,6 +112,7 @@ test_that("apa_performance() gives the fit of Tobit models", {
 })
 
 test_that("lists of Tobit models are compared with likelihood ratio tests", {
+  skip_on_cran()
   skip_if_not_installed("AER")
   d <- tobit_data()
   m1 <- AER::tobit(affairs ~ age + yearsmarried, data = d)

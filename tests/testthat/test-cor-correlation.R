@@ -86,6 +86,7 @@ test_that("correlation_note_sentences() names other adjustments", {
 })
 
 test_that("apa_cor() computes Pearson correlations with unadjusted p-values, as before", {
+  skip_on_cran()
   tbl <- apa_cor(d_cor)
   ct <- attr(tbl, "cortest")
   expect_equal(unname(ct$r), unname(cor(d_cor)))
@@ -115,6 +116,7 @@ test_that("apa_cor() keeps variable names with spaces for every kind of correlat
 })
 
 test_that("apa_cor() accepts the old psych::corTest() arguments with a warning", {
+  skip_on_cran()
   expect_warning(
     tbl <- apa_cor(d_cor, adjust = "holm"),
     "p_adjust"
@@ -208,6 +210,7 @@ test_that("partial correlations are tested with df that count the controls", {
 })
 
 test_that("corrected partial correlations keep the p-value adjustment", {
+  skip_on_cran()
   raw <- cor_p(apa_cor(d_cor, partial = TRUE))
   # From data and from correlation::correlation() output (Holm's method)
   from_data <- cor_p(apa_cor(d_cor, partial = TRUE, p_adjust = "holm"))
@@ -242,6 +245,7 @@ test_that("partial rank correlations keep their tests, and too few cases stop", 
 })
 
 test_that("one-sided tests of partial correlations stay one-sided", {
+  skip_on_cran()
   two <- cor_p(apa_cor(d_cor, partial = TRUE))["mpg", "wt"]
   # The partial correlation of mpg and wt is negative
   less <- cor_p(apa_cor(d_cor, partial = TRUE, alternative = "less"))["mpg", "wt"]

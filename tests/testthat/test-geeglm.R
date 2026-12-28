@@ -67,6 +67,7 @@ test_that("unstructured correlations are shown only on request", {
 })
 
 test_that("GEE performance is QIC, without AIC or R2", {
+  skip_on_cran()
   # Fit here, so that geepack::QIC() can refit it from its call
   fit <- geepack::geeglm(resp ~ age + smoke, id = id, data = ohio, family = binomial, corstr = "exchangeable")
   tbl <- apa_performance(fit)

@@ -13,6 +13,7 @@ stack_formulas <- function(...) {
 }
 
 test_that("a list of formulas gives one row per test, in order, with a shared layout", {
+  skip_on_cran()
   tbl <- stack_formulas()
   expect_equal(
     colnames(tbl),

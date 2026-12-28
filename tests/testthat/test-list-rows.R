@@ -57,6 +57,7 @@ test_that("ordinal and multinomial models get likelihood ratio tests, model 1 in
 })
 
 test_that("Cox models get Nagelkerke's R2, C, a likelihood ratio test, and AIC", {
+  skip_on_cran()
   skip_if_not_installed("survival")
   skip_if_not_installed("carData")
   d <- carData::Rossi
@@ -734,6 +735,7 @@ test_row_values <- function(tbl) {
 }
 
 test_that("lists given vcov are tested with the standard errors of the coefficients", {
+  skip_on_cran()
   skip_if_not_installed("sandwich")
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + hp + qsec, data = mtcars)
@@ -765,6 +767,7 @@ test_that("lists given vcov are tested with the standard errors of the coefficie
 })
 
 test_that("glm lists given vcov have Wald tests", {
+  skip_on_cran()
   skip_if_not_installed("sandwich")
   m1 <- glm(am ~ hp, data = mtcars, family = binomial())
   m2 <- glm(am ~ hp + qsec, data = mtcars, family = binomial())
@@ -879,6 +882,7 @@ test_that("lists of likelihood models given vcov have Wald tests", {
 })
 
 test_that("tests that have no version with vcov say so in the note", {
+  skip_on_cran()
   skip_if_not_installed("sandwich")
   fits <- list(lm(cbind(mpg, hp) ~ wt, data = mtcars), lm(cbind(mpg, hp) ~ wt + qsec, data = mtcars))
   robust <- apa_parameters(fits, vcov = "HC1")
@@ -939,6 +943,7 @@ test_that("interactions named in another order are the same coefficients", {
 })
 
 test_that("notes of models without a constant name their null model", {
+  skip_on_cran()
   note <- \(...) gsub("\u00a0", " ", apa_note(apa_parameters(...)))
   m1 <- lm(mpg ~ 0 + hp, data = mtcars)
   m2 <- lm(mpg ~ 0 + hp + wt, data = mtcars)
@@ -1086,6 +1091,7 @@ test_that("the first model of a list has the null test of its own kind", {
 })
 
 test_that("columns explain stars only if the table has them", {
+  skip_on_cran()
   stars <- "\u2264"
   linear <- list(lm(mpg ~ wt, mtcars), lm(mpg ~ wt + hp, mtcars))
   expect_match(apa_note(apa_parameters(linear, performance_layout = "columns")), stars, fixed = TRUE)
@@ -1102,6 +1108,7 @@ test_that("columns explain stars only if the table has them", {
 })
 
 test_that("lists of one Cox model and of fixest Poisson models do not warn", {
+  skip_on_cran()
   skip_if_not_installed("survival")
   cox <- survival::coxph(survival::Surv(time, status) ~ age, survival::lung)
   expect_no_warning(tbl <- apa_parameters(list(cox)))

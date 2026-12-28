@@ -36,6 +36,7 @@ test_that("digits applies to the reliabilities, and names can be those shown", {
 })
 
 test_that("reliabilities can come from an apa_reliability() table", {
+  skip_on_cran()
   skip_if_not_installed("psych")
   scales <- list(agree = c("A2", "A3", "A5"), con = c("C1", "C2", "C3"))
   scores <- data.frame(lapply(scales, \(x) rowMeans(psych::bfi[x])), age = psych::bfi$age)

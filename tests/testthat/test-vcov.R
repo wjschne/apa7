@@ -4,6 +4,7 @@ se_shown <- function(tbl, rows = seq_len(nrow(tbl))) plain(tbl[["*SE*"]][rows])
 rounded <- function(x) formatC(x, format = "f", digits = 2)
 
 test_that("a formula in vcov clusters the standard errors", {
+  skip_on_cran()
   skip_if_not_installed("sandwich")
   fit <- lm(mpg ~ wt + am, data = d)
   clustered <- sandwich::vcovCL(fit, ~clinic)
@@ -44,6 +45,7 @@ test_that("a formula in vcov works for other models that sandwich can cluster", 
 })
 
 test_that("tests of lists use the clusters", {
+  skip_on_cran()
   skip_if_not_installed("sandwich")
   m1 <- lm(mpg ~ wt, data = d)
   m2 <- lm(mpg ~ wt + hp, data = d)

@@ -42,6 +42,7 @@ test_that("limits name registered classes", {
 })
 
 test_that("apa_supported_models() marks classes that stop with an error", {
+  skip_on_cran()
   m <- apa_supported_models()
   row <- function(cls, f) m[m$class == cls & m$apa_function == f, ]
   expect_false(row("glm", "apa_anova")$supported)

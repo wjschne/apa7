@@ -25,6 +25,7 @@ test_that("intervals of omega and epsilon squared come from the observed F", {
 })
 
 test_that("intervals contain the estimate and exclude 0 when F is significant", {
+  skip_on_cran()
   g <- expand.grid(f = c(.01, .5, 1, 1.5, 3, 5, 10, 50, 500), df = c(1, 3, 10), df_error = c(5, 30, 500))
   estimates <- list(omega = effectsize::F_to_omega2, epsilon = effectsize::F_to_epsilon2)
   p <- stats::pf(g$f, g$df, g$df_error, lower.tail = FALSE)
@@ -37,6 +38,7 @@ test_that("intervals contain the estimate and exclude 0 when F is significant", 
 })
 
 test_that("ANOVA tables show these intervals", {
+  skip_on_cran()
   fit <- aov(yield ~ N + P + K, npk)
   a <- anova(fit)
   for (es in c("omega", "epsilon")) {

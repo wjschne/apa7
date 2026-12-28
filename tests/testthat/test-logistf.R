@@ -177,6 +177,7 @@ test_that("fit is Tjur's R2, as for glm models", {
 })
 
 test_that("added terms have penalized likelihood ratio tests", {
+  skip_on_cran()
   m3 <- logistf::logistf(case ~ age + oc + dia + vic + vicl, data = sex2)
   tests <- change_tests(list(m1, m2, m3), "logistf")
   # The first against a model with only a constant
@@ -276,6 +277,7 @@ test_that("models that cannot be compared are not tested, and the note says so",
 })
 
 test_that("glm and Firth models can be shown together, without tests", {
+  skip_on_cran()
   models <- list(ML = glm(case ~ age + oc, data = sex2, family = binomial), Firth = m1)
   tbl <- apa_parameters(models)
   expect_equal(sum(tbl$Variable == "*R*^2^~Tjur~"), 2)
@@ -292,6 +294,7 @@ test_that("glm and Firth models can be shown together, without tests", {
 # Text ----
 
 test_that("apa_text() reports Firth logistic regressions", {
+  skip_on_cran()
   expect_match(plain(apa_text(apa_parameters(m2), "dia")), "*&chi;*^2^(1) = 7.23, *p* = .007", fixed = TRUE)
   expect_match(plain(apa_text(apa_performance(m2))), "*R*^2^~Tjur~ = .05, *&chi;*^2^(3) = 12.91, *p* = .005", fixed = TRUE)
   expect_match(plain(apa_text(apa_parameters(list(m1, m2)), "Model 2")), "*&chi;*^2^(1) = 7.23", fixed = TRUE)
@@ -355,6 +358,7 @@ test_that("Tjur's R2 counts cases by their weights", {
 })
 
 test_that("notes describe only the tests that lists show", {
+  skip_on_cran()
   no_constant <- list(logistf::logistf(case ~ 0 + age, data = sex2), logistf::logistf(case ~ 0 + age + oc, data = sex2))
   note <- note_of(apa_parameters(no_constant))
   expect_match(note, "change in fit from the previous model")

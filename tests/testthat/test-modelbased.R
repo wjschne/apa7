@@ -68,6 +68,7 @@ test_that("apa_contrasts() labels differences and names the p-value adjustment",
 })
 
 test_that("other variables in by become heading rows", {
+  skip_on_cran()
   d <- cars_data()
   fit <- lm(mpg ~ cyl * am + wt, data = d)
 

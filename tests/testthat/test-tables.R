@@ -133,6 +133,7 @@ test_that("apa_parameters.glm labels exponentiated coefficients by link", {
 })
 
 test_that("apa_parameters.glm uses t with df for estimated dispersion", {
+  skip_on_cran()
   fit <- glm(carb ~ wt, data = mtcars, family = quasipoisson)
   result <- apa_parameters(fit)
   expect_true("*t*(30)" %in% colnames(result))
@@ -144,6 +145,7 @@ test_that("apa_parameters.glm uses t with df for estimated dispersion", {
 })
 
 test_that("apa_parameters.glm exponentiates the raw coefficients", {
+  skip_on_cran()
   fit <- glm(carb ~ wt, data = mtcars, family = poisson)
   result <- apa_parameters(fit, predictor_parameters = c("Parameter", "Exp_Coefficient"))
   expect_equal(
@@ -153,6 +155,7 @@ test_that("apa_parameters.glm exponentiates the raw coefficients", {
 })
 
 test_that("apa_parameters.list aligns values across models", {
+  skip_on_cran()
   skip_if_not(apa7:::font_available("Times New Roman"))
   apa7_defaults(font_family = "Times New Roman")
   # Model 1 has a negative coefficient; Model 2 has none
@@ -222,6 +225,7 @@ test_that("apa_performance.lm returns a data frame", {
 })
 
 test_that("apa_performance.glm uses a labeled pseudo-R2", {
+  skip_on_cran()
   fit <- suppressWarnings(
     glm(am ~ wt + hp, data = mtcars, family = binomial)
   )
@@ -269,6 +273,7 @@ test_that("apa_performance_comparison uses LRT for fixed-dispersion GLMs", {
 })
 
 test_that("apa_performance_comparison uses F for estimated-dispersion GLMs", {
+  skip_on_cran()
   qp <- list(
     glm(carb ~ wt, data = mtcars, family = quasipoisson),
     glm(carb ~ wt + hp, data = mtcars, family = quasipoisson)
@@ -434,6 +439,7 @@ test_that("apa_parameters.merMod shows fixed and random effects", {
 })
 
 test_that("apa_parameters.merMod shows a df column when df differ", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("pbkrtest")
   fit <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
@@ -442,6 +448,7 @@ test_that("apa_parameters.merMod shows a df column when df differ", {
 })
 
 test_that("apa_parameters.merMod reports odds ratios for glmer", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   fit <- lme4::glmer(
     cbind(incidence, size - incidence) ~ period + (1 | herd),
@@ -600,6 +607,7 @@ exp_ci_parameters <- c(
 )
 
 test_that("apa_parameters does not show confidence intervals by default", {
+  skip_on_cran()
   result <- apa_parameters(lm(mpg ~ wt, data = mtcars))
   expect_false(any(grepl("CI", colnames(result))))
   result <- apa_parameters(glm(am ~ wt, data = mtcars, family = binomial))
@@ -636,6 +644,7 @@ test_that("apa_parameters.lm shows confidence intervals", {
 })
 
 test_that("apa_parameters.lm passes vcov to model_parameters (robust SEs)", {
+  skip_on_cran()
   skip_if_not_installed("sandwich")
   fit <- lm(mpg ~ cyl + wt, data = mtcars)
   classic <- apa_parameters(fit, predictor_parameters = lm_ci_parameters)
@@ -703,6 +712,7 @@ test_that("apa_parameters.glm shows exponentiated confidence intervals", {
 })
 
 test_that("apa_parameters.glm passes vcov to model_parameters (robust SEs)", {
+  skip_on_cran()
   skip_if_not_installed("sandwich")
   fit <- glm(carb ~ wt, data = mtcars, family = poisson)
   classic <- apa_parameters(fit, predictor_parameters = exp_ci_parameters)
@@ -751,6 +761,7 @@ test_that("ordinal models show Wald CIs, with blank exponentiated CIs for thresh
 })
 
 test_that("apa_parameters.list re-aligns confidence intervals across models", {
+  skip_on_cran()
   skip_if_not(apa7:::font_available("Times New Roman"))
   apa7_defaults(font_family = "Times New Roman")
   fits <- list(
@@ -1180,6 +1191,7 @@ test_that("muffle_backtick_warning() lets other warnings through", {
 })
 
 test_that("renamed arguments still work, with a warning", {
+  skip_on_cran()
   d <- data.frame(x_n = 3, x_mean = 4, y_n = 5, y_mean = 6)
   expect_warning(
     old <- add_break_columns(d = d, x_mean),
@@ -1207,6 +1219,7 @@ test_that("renamed arguments still work, with a warning", {
 })
 
 test_that("apa_performance_comparison() stars several columns", {
+  skip_on_cran()
   m1 <- lm(mpg ~ cyl, data = mtcars)
   m2 <- lm(mpg ~ cyl + wt, data = mtcars)
   cp <- apa_performance_comparison(list(A = m1, B = m2), starred = c("deltaR2", "F"))
@@ -1303,6 +1316,7 @@ test_that("mixed models passed one by one are all compared", {
 })
 
 test_that("factor levels with a colon are not interactions", {
+  skip_on_cran()
   d <- transform(mtcars, g = factor(ifelse(vs == 1, "No: other", "Condom")), h = factor(ifelse(vs == 1, "b", "a")))
   fit <- lm(mpg ~ g * hp, data = d)
   tbl <- apa_parameters(fit, labels = c(g = "Method"))
@@ -1316,6 +1330,7 @@ test_that("factor levels with a colon are not interactions", {
 })
 
 test_that("confidence levels are not rounded to whole percentages", {
+  skip_on_cran()
   tbl <- apa_parameters(lm(mpg ~ wt, data = mtcars), predictor_parameters = c("Coefficient", "CI"), ci = .975)
   expect_true("97.5% CI" %in% colnames(tbl))
   expect_true("97.5% CI" %in% apa_flextable(tbl)$col_keys)

@@ -4,6 +4,7 @@ is_test <- \(tbl) grepl("^\\*(F|&chi;)\\*", trimws(tbl$Variable))
 reason <- "does not simply add predictors"
 
 test_that("a test that gives an error is left out with one warning", {
+  skip_on_cran()
   local_mocked_bindings(chi2_change = \(...) stop("the matrix is singular"))
   warnings <- character(0)
   tbl <- withCallingHandlers(

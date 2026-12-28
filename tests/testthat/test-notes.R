@@ -55,6 +55,7 @@ test_that("describe_vcov names covariance estimators", {
 })
 
 test_that("apa_note defines exponentiated coefficients", {
+  skip_on_cran()
   fit_logit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
   x <- apa_parameters(
     fit_logit,
@@ -121,6 +122,7 @@ test_that("apa_note describes mixed models", {
 })
 
 test_that("apa_note describes satterthwaite df", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("lmerTest")
   m1 <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
@@ -252,6 +254,7 @@ test_that("column_abbreviations names terms by header and drops duplicates", {
 })
 
 test_that("custom abbreviations appear in notes for any table type", {
+  skip_on_cran()
   cf <- column_formats()
   cf$SE@abbreviation <- "standard error"
   cf$Std_Coefficient@abbreviation <- "standardized regression coefficient"
@@ -445,6 +448,7 @@ test_that("notes of mixed and robust models name a vcov that the table uses", {
 # What notes include (NOTE-8) ----
 
 test_that("each kind of note sentence can be left out, and the rest stay", {
+  skip_on_cran()
   skip_if_not_installed("car")
   skip_if_not_installed("effectsize")
   d <- mtcars
@@ -575,6 +579,7 @@ test_that("defaults say what notes leave out, and the call overrides them", {
 })
 
 test_that("a note with everything left out adds no footer", {
+  skip_on_cran()
   tbl <- apa_parameters(lm(mpg ~ wt, data = mtcars))
   everything <- c("n", "abbreviations", "probability", "methods")
   expect_identical(apa_note(tbl, exclude = everything), "")
@@ -584,6 +589,7 @@ test_that("a note with everything left out adds no footer", {
 })
 
 test_that("lists of robust and ordinary regressions give N once", {
+  skip_on_cran()
   ols <- lm(mpg ~ wt, data = mtcars)
   robust <- MASS::rlm(mpg ~ wt + hp, data = mtcars)
   fewer <- MASS::rlm(mpg ~ wt + hp, data = mtcars[1:27, ])

@@ -19,6 +19,7 @@ test_that("models are nested by what their predictors can produce", {
 })
 
 test_that("a line and a curve are tested in lists of linear and logistic models", {
+  skip_on_cran()
   line <- lm(mpg ~ wt, mtcars)
   curve <- lm(mpg ~ poly(wt, 2), mtcars)
   compared <- apa_performance_comparison(line, curve, metrics = c("F", "p"))

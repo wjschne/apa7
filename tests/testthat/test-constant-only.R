@@ -4,6 +4,7 @@ plain <- function(x) gsub("\u00a0|&nbsp;", " ", as.character(x))
 shown <- c("Parameter", "Coefficient", "SE", "CI", "t", "p")
 
 test_that("ivreg models with only a constant have the table of lm()", {
+  skip_on_cran()
   skip_if_not_installed("ivreg")
   fit <- suppressWarnings(ivreg::ivreg(mpg ~ 1, data = mtcars))
   reference <- lm(mpg ~ 1, data = mtcars)
@@ -38,6 +39,7 @@ test_that("WeightIt models with only a constant have a table", {
 })
 
 test_that("Cox models without predictors say so", {
+  skip_on_cran()
   skip_if_not_installed("survival")
   Surv <- survival::Surv
   d <- na.omit(survival::lung[, c("time", "status", "age")])

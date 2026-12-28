@@ -43,6 +43,7 @@ test_that("multinomial models get a block of coefficients for each category", {
 })
 
 test_that("category labels instead of headings, CIs, and no exponentiation", {
+  skip_on_cran()
   d <- womenlf()
   fit <- nnet::multinom(partic ~ hincome + children, data = d, trace = FALSE)
   flat <- apa_parameters(

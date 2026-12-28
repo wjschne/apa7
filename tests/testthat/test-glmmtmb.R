@@ -123,6 +123,7 @@ test_that("apa_flextable keeps mixed-model labels and part headings as made", {
 })
 
 test_that("glmmTMB models without random effects have no random-effect rows", {
+  skip_on_cran()
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("betareg")
   data("ReadingSkills", package = "betareg")

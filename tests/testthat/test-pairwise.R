@@ -35,6 +35,7 @@ test_that("independent groups get Yuen's tests with lincon()'s intervals", {
 })
 
 test_that("p_adjust adjusts the p-values of each pair", {
+  skip_on_cran()
   raw <- apa_pairwise(d_tooth, len ~ dose, test = "yuen", p_adjust = "none", effect_size = "none")
   expect_match(apa_note(raw), "*p*-values are not adjusted for multiple comparisons.", fixed = TRUE)
   holm <- apa_pairwise(d_tooth, len ~ dose, test = "yuen", p_adjust = "holm", trim = 0.1, effect_size = "none")

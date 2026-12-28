@@ -38,6 +38,7 @@ test_that("apa_text() reports the coefficients of linear models", {
 })
 
 test_that("apa_text() values are those shown in the table", {
+  skip_on_cran()
   tbl <- apa_parameters(fit, starred = "Coefficient", bolded = "p")
   plain_tbl <- apa_parameters(fit)
   for (i in seq_len(nrow(tbl))) {
