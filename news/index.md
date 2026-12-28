@@ -405,6 +405,16 @@ What is new:
   long texts, or breaks web addresses at slashes, and it replaces every
   line break in the text rather than the first only.
 
+- [`str_wrap_equal()`](https://wjschne.github.io/apa7/reference/str_wrap_equal.md)
+  and
+  [`hanging_indent()`](https://wjschne.github.io/apa7/reference/hanging_indent.md)
+  have a `break_after` argument with the characters that lines can break
+  after, besides spaces (e.g., `break_after = "_"` for names of
+  variables). By default, lines now also break after dashes between
+  words (e.g., “American–White”), as they do after slashes.
+  `hanging_indent(whitespace_only = TRUE)` now breaks lines only at
+  spaces when `wrap_equal_width = TRUE`, too.
+
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   tables of one-sample and paired Bayes factor *t* tests
   ([`BayesFactor::ttestBF()`](https://rdrr.io/pkg/BayesFactor/man/ttestBF.html))
@@ -1086,6 +1096,19 @@ What is new:
   variables’ own `"label"` attributes.
 
 ### Settings
+
+- [`column_format()`](https://wjschne.github.io/apa7/reference/column_format.md)
+  has an `accuracy` property, for a column with its own number of
+  decimals (e.g., `my_formats$SE@accuracy <- .0001`). The column keeps
+  it when the `accuracy` of the other columns changes. Before, an
+  accuracy written into a custom formatter (e.g.,
+  `\(x, accuracy = .0001) ...`) was replaced by the general setting
+  without a message, and it still is.
+
+- [`column_format()`](https://wjschne.github.io/apa7/reference/column_format.md)
+  works without a `header` or a `formatter`. The header is the name,
+  numbers are formatted as other numbers in tables are, and text is left
+  as it is. Before, a table with such a column gave an error.
 
 - The new function
   [`choose_options()`](https://wjschne.github.io/apa7/reference/choose_options.md)

@@ -12,7 +12,8 @@ hanging_indent(
   space = NULL,
   newline = "\\\\\n",
   whitespace_only = FALSE,
-  wrap_equal_width = FALSE
+  wrap_equal_width = FALSE,
+  break_after = c("/", "–", "—")
 )
 ```
 
@@ -43,13 +44,20 @@ hanging_indent(
 
   if `TRUE`, lines break only at spaces. If `FALSE` (default), they can
   also break after hyphens and slashes (see
-  [`stringr::str_wrap()`](https://stringr.tidyverse.org/reference/str_wrap.html)).
+  [`stringr::str_wrap()`](https://stringr.tidyverse.org/reference/str_wrap.html)),
+  or after the characters in `break_after` if `wrap_equal_width = TRUE`.
 
 - wrap_equal_width:
 
   if `TRUE`, lines are made roughly equal in width (see
   [`str_wrap_equal()`](https://wjschne.github.io/apa7/reference/str_wrap_equal.md)).
   If `FALSE` (default), each line is filled up to `width`.
+
+- break_after:
+
+  with `wrap_equal_width = TRUE`, characters that lines can break after,
+  besides spaces (see
+  [`str_wrap_equal()`](https://wjschne.github.io/apa7/reference/str_wrap_equal.md))
 
 ## Value
 

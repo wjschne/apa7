@@ -83,7 +83,8 @@
 <span>  space <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  newline <span class="op">=</span> <span class="st">"\\\\\n"</span>,</span>
 <span>  whitespace_only <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  wrap_equal_width <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  wrap_equal_width <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  break_after <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"/"</span>, <span class="st">"–"</span>, <span class="st">"—"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -112,11 +113,15 @@
 
 
 <dt id="arg-whitespace-only">whitespace_only<a class="anchor" aria-label="anchor" href="#arg-whitespace-only"></a></dt>
-<dd><p>if <code>TRUE</code>, lines break only at spaces. If <code>FALSE</code> (default), they can also break after hyphens and slashes (see <code><a href="https://stringr.tidyverse.org/reference/str_wrap.html" class="external-link">stringr::str_wrap()</a></code>).</p></dd>
+<dd><p>if <code>TRUE</code>, lines break only at spaces. If <code>FALSE</code> (default), they can also break after hyphens and slashes (see <code><a href="https://stringr.tidyverse.org/reference/str_wrap.html" class="external-link">stringr::str_wrap()</a></code>), or after the characters in <code>break_after</code> if <code>wrap_equal_width = TRUE</code>.</p></dd>
 
 
 <dt id="arg-wrap-equal-width">wrap_equal_width<a class="anchor" aria-label="anchor" href="#arg-wrap-equal-width"></a></dt>
 <dd><p>if <code>TRUE</code>, lines are made roughly equal in width (see <code><a href="str_wrap_equal.html">str_wrap_equal()</a></code>). If <code>FALSE</code> (default), each line is filled up to <code>width</code>.</p></dd>
+
+
+<dt id="arg-break-after">break_after<a class="anchor" aria-label="anchor" href="#arg-break-after"></a></dt>
+<dd><p>with <code>wrap_equal_width = TRUE</code>, characters that lines can break after, besides spaces (see <code><a href="str_wrap_equal.html">str_wrap_equal()</a></code>)</p></dd>
 
 </dl></div>
     <div class="section level2">

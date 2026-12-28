@@ -237,7 +237,9 @@ document.
 The default column formats follow `accuracy`: changing it (with
 `apa7_defaults()` or the `apa7.accuracy` option) changes the number of
 decimals in tables. Setting `column_formats` without `accuracy` makes
-the formats' own accuracy the `accuracy` setting.
+the formats' own accuracy the `accuracy` setting. To give one column its
+own number of decimals, set the `accuracy` of its
+[`column_format()`](https://wjschne.github.io/apa7/reference/column_format.md).
 
 ## See also
 

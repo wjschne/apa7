@@ -28,6 +28,9 @@ column_formats(
   rounding accuracy of the formatters (e.g., `.01` for two decimals). If
   `NULL` (default), the `accuracy` set with
   [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md).
+  A format with its own `accuracy` (see
+  [`column_format()`](https://wjschne.github.io/apa7/reference/column_format.md))
+  keeps it.
 
 - labels:
 

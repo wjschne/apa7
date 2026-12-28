@@ -78,10 +78,11 @@
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">column_format</span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
-<span>  header <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
-<span>  latex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
-<span>  formatter <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="cn">NULL</span>,</span>
-<span>  abbreviation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
+<span>  header <span class="op">=</span> <span class="va">name</span>,</span>
+<span>  latex <span class="op">=</span> <span class="va">name</span>,</span>
+<span>  formatter <span class="op">=</span> <span class="va">default_column_formatter</span>,</span>
+<span>  abbreviation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
+<span>  accuracy <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -94,19 +95,23 @@
 
 
 <dt id="arg-header">header<a class="anchor" aria-label="anchor" href="#arg-header"></a></dt>
-<dd><p>markdown representation of header name</p></dd>
+<dd><p>markdown representation of header name. By default, the name.</p></dd>
 
 
 <dt id="arg-latex">latex<a class="anchor" aria-label="anchor" href="#arg-latex"></a></dt>
-<dd><p>latex representation of header name</p></dd>
+<dd><p>latex representation of header name. By default, the name.</p></dd>
 
 
 <dt id="arg-formatter">formatter<a class="anchor" aria-label="anchor" href="#arg-formatter"></a></dt>
-<dd><p>function that formats the column values. It should take a vector of values and return a character vector of formatted values.</p></dd>
+<dd><p>function that formats the column values. It should take a vector of values and return a character vector of formatted values. By default, numbers are formatted as other numbers in tables are, and text is left as it is.</p></dd>
 
 
 <dt id="arg-abbreviation">abbreviation<a class="anchor" aria-label="anchor" href="#arg-abbreviation"></a></dt>
 <dd><p>what the header stands for, used by <code><a href="apa_note.html">apa_note()</a></code> to define the abbreviations in a table's note (e.g., <code>"standardized coefficient"</code> defines the <code>&amp;beta;</code> header as <code>"&amp;beta; = standardized coefficient"</code>). The term defined is the header, unless the string is named (e.g., <code>c(CI = "confidence interval")</code> defines "CI" for a header such as "95% CI"). Leave empty (the default) for symbols that need no definition, such as <em>M</em>, <em>SD</em>, <em>t</em>, and <em>p</em>.</p></dd>
+
+
+<dt id="arg-accuracy">accuracy<a class="anchor" aria-label="anchor" href="#arg-accuracy"></a></dt>
+<dd><p>rounding accuracy of this column (e.g., <code>.0001</code> for four decimals), whatever the <code>accuracy</code> of the other columns. It is given to <code>formatter</code>, which must have an <code>accuracy</code> argument. If <code>NULL</code> (default), the column follows the <code>accuracy</code> set with <code><a href="apa7_defaults.html">apa7_defaults()</a></code> or <code><a href="column_formats.html">column_formats()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -150,6 +155,17 @@ functions use a format for every column with the same name as the format.</p>
 <span class="r-in"><span><span class="co"># Define an abbreviation in table notes</span></span></span>
 <span class="r-in"><span><span class="va">SS</span> <span class="op">&lt;-</span> <span class="fu"><a href="column_formats.html">column_formats</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sum_Squares</span></span></span>
 <span class="r-in"><span><span class="va">SS</span><span class="op">@</span><span class="va">abbreviation</span> <span class="op">&lt;-</span> <span class="st">"sum of squares"</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A column with its own number of decimals</span></span></span>
+<span class="r-in"><span><span class="va">my_formats</span> <span class="op">&lt;-</span> <span class="fu"><a href="column_formats.html">column_formats</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">my_formats</span><span class="op">$</span><span class="va">SE</span><span class="op">@</span><span class="va">accuracy</span> <span class="op">&lt;-</span> <span class="fl">.0001</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="apa_parameters.html">apa_parameters</a></span><span class="op">(</span>column_formats <span class="op">=</span> <span class="va">my_formats</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `*B*` `*SE*` `&amp;beta;` `*t*(30)` `*p*`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Constant 37.29 1.8776 <span style="color: #949494;">""</span>       19.86     &lt;.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Wt       −5.34 0.5591 <span style="color: #949494;">"</span>−.87<span style="color: #949494;">"</span>   −9.56     &lt;.001</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

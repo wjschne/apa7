@@ -9,10 +9,11 @@ the header abbreviates.
 ``` r
 column_format(
   name = character(0),
-  header = character(0),
-  latex = character(0),
-  formatter = function() NULL,
-  abbreviation = character(0)
+  header = name,
+  latex = name,
+  formatter = default_column_formatter,
+  abbreviation = character(0),
+  accuracy = NULL
 )
 ```
 
@@ -24,16 +25,18 @@ column_format(
 
 - header:
 
-  markdown representation of header name
+  markdown representation of header name. By default, the name.
 
 - latex:
 
-  latex representation of header name
+  latex representation of header name. By default, the name.
 
 - formatter:
 
   function that formats the column values. It should take a vector of
-  values and return a character vector of formatted values.
+  values and return a character vector of formatted values. By default,
+  numbers are formatted as other numbers in tables are, and text is left
+  as it is.
 
 - abbreviation:
 
@@ -46,6 +49,16 @@ column_format(
   `c(CI = "confidence interval")` defines "CI" for a header such as "95%
   CI"). Leave empty (the default) for symbols that need no definition,
   such as *M*, *SD*, *t*, and *p*.
+
+- accuracy:
+
+  rounding accuracy of this column (e.g., `.0001` for four decimals),
+  whatever the `accuracy` of the other columns. It is given to
+  `formatter`, which must have an `accuracy` argument. If `NULL`
+  (default), the column follows the `accuracy` set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  or
+  [`column_formats()`](https://wjschne.github.io/apa7/reference/column_formats.md).
 
 ## Value
 
@@ -90,4 +103,15 @@ R2@formatter(c(.123, .45))
 # Define an abbreviation in table notes
 SS <- column_formats()$Sum_Squares
 SS@abbreviation <- "sum of squares"
+
+# A column with its own number of decimals
+my_formats <- column_formats()
+my_formats$SE@accuracy <- .0001
+lm(mpg ~ wt, data = mtcars) |>
+  apa_parameters(column_formats = my_formats)
+#> # A tibble: 2 × 6
+#>   Variable `*B*` `*SE*` `&beta;` `*t*(30)` `*p*`
+#>   <chr>    <chr> <chr>  <chr>    <chr>     <chr>
+#> 1 Constant 37.29 1.8776 ""       19.86     <.001
+#> 2 Wt       −5.34 0.5591 "−.87"   −9.56     <.001
 ```
