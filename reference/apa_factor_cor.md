@@ -11,6 +11,9 @@ or
 For a `lavaan` model, the table shows the correlations among the latent
 variables in the fully standardized solution. When latent variables are
 linked by regression paths, these correlations are implied by the model.
+Multiple-group models are not yet supported:
+[`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+shows the correlations of each group.
 
 ## Usage
 

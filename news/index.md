@@ -529,7 +529,7 @@ What is new:
   weighting
   ([`WeightIt::weightit()`](https://ngreifer.github.io/WeightIt/reference/weightit.html))
   or matching
-  ([`MatchIt::matchit()`](https://kosukeimai.github.io/MatchIt/reference/matchit.html)):
+  ([`MatchIt::matchit()`](https://rdrr.io/pkg/MatchIt/man/matchit.html)):
   the mean of each group and standardized mean differences, from
   [`cobalt::bal.tab()`](https://ngreifer.github.io/cobalt/reference/bal.tab.html).
   Variance ratios and Kolmogorov–Smirnov statistics can be added
@@ -626,6 +626,14 @@ What is new:
   chooses the model that each is compared with: the previous one
   (default), the first one, or, by name, any earlier one (e.g.,
   `compare_with = c(Strict = "Metric")`).
+
+- [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md)
+  takes multiple-group `lavaan` models (e.g., `group = "school"`), such
+  as those of measurement invariance studies. Each group’s standardized
+  loadings and their standard errors are under a column spanner, and the
+  variables are under a heading for each factor. The note gives the size
+  of each group and names the parameters constrained to be equal
+  (`group.equal`). Before, these models gave an error.
 
 - `apa_cor(columns = )` makes a table of the correlations between two
   sets of variables, with the variables in `columns` in the columns and

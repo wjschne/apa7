@@ -27,7 +27,7 @@ apa_balance(
   output of
   [`WeightIt::weightit()`](https://ngreifer.github.io/WeightIt/reference/weightit.html)
   or
-  [`MatchIt::matchit()`](https://kosukeimai.github.io/MatchIt/reference/matchit.html)
+  [`MatchIt::matchit()`](https://rdrr.io/pkg/MatchIt/man/matchit.html)
 
 - statistics:
 

@@ -141,7 +141,7 @@
 <td>
 <code>apa_loadings</code>, <code>apa_factor_cor</code>
 </td>
-<td>Standardized CFA loadings with indicators as rows and factors as columns, and the correlations among the factors</td>
+<td>Standardized CFA loadings with indicators as rows and factors as columns (or groups as columns, for multiple-group models), and the correlations among the factors</td>
 </tr>
 <tr class="even">
 <td>Model comparison</td>
@@ -1343,12 +1343,152 @@
 <div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
 <p>The note gives the size of each group and says which parameters were constrained to be equal. The unstandardized loadings of the metric model are equal at the two schools, but the standardized loadings differ, because each school’s estimates are standardized with that school’s variances. With many groups, or with more columns, <code>groups = "rows"</code> stacks the groups, each under a heading.</p>
 </div>
+<p>When only the loadings matter, <code>apa_loadings</code> makes a shorter table of a multiple-group model. The tests are under a heading for each factor, in the order of the model syntax, and each group has its standardized loadings (λ) and their standard errors. Here are the loadings of the configural model, in which each school has its own:</p>
+<div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_loadings.html">apa_loadings</a></span><span class="op">(</span><span class="va">fit_configural</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-hs-group-loadings" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hs-group-loadings-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 10</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Standardized Factor Loadings by School</p>
+</div>
+</figcaption><div aria-describedby="tbl-hs-group-loadings-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-5430bca3{font-family:'DejaVu Sans';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-af093c23{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.164;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-beb59a9f{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.164;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-2f720ee9{width:2.071in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a740a0c1{width:0.962in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-531aaa58{width:1.228in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-16fb946d{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6e48bf2f{width:2.071in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-7771db39{width:0.962in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2593729e{width:1.228in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53385828{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d9ab40e8{width:2.071in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b700903e{width:0.962in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4596286b{width:1.228in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-76ad1ad5{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-898bb76d{width:2.071in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-deb8d6ec{width:0.962in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-79566bb1{width:1.228in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f2e5139c{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead>
+<tr style="overflow-wrap:break-word;">
+<th rowspan="2" class="cl-2f720ee9"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th colspan="2" class="cl-a740a0c1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Pasteur</span></p></th>
+<th rowspan="2" class="cl-16fb946d"><p class="cl-af093c23"><span class="cl-5430bca3"></span></p></th>
+<th colspan="2" class="cl-a740a0c1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Grant-White</span></p></th>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<th class="cl-a740a0c1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">λ</span></p></th>
+<th class="cl-531aaa58"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+<th class="cl-a740a0c1"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">λ</span></p></th>
+<th class="cl-531aaa58"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">SE</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Visual</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> V1</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.89</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.09</span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.68</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.07</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> V2</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.34</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.08</span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.52</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.08</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> V3</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.51</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.08</span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.69</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.07</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Textual</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> T1</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.82</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.03</span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.87</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.03</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> T2</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.86</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.03</span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.83</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.04</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> T3</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.84</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.03</span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.83</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.04</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">Speed</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9"></span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> S1</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.55</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.09</span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.66</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.06</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-6e48bf2f"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> S2</span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.68</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.09</span></p></td>
+<td class="cl-53385828"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-7771db39"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.80</span></p></td>
+<td class="cl-2593729e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.06</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d9ab40e8"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9"> S3</span></p></td>
+<td class="cl-b700903e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.55</span></p></td>
+<td class="cl-4596286b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.09</span></p></td>
+<td class="cl-76ad1ad5"><p class="cl-beb59a9f"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-b700903e"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">.70</span></p></td>
+<td class="cl-4596286b"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.06</span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="6" class="cl-898bb76d"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">N</span><span class="cl-cbf2dfd9"> = 301</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(Pasteur:</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> = 156;</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Grant-White:</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> = 145).</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Estimation</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">used</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">maximum</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">likelihood</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(ML).</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Loadings</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">fully</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">standardized</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">estimates</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">from</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">a</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">multiple-group</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">confirmatory</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">factor</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">analysis,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">and</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">their</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">standard</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">errors</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">for</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">standardized</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">estimates.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">λ = standardized</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">factor</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">loading.</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p><code>communality</code>, <code>uniqueness</code>, and <code>bold_max</code> work as they do for a single group, and <code>sort_loading = TRUE</code> sorts the tests within each factor by the size of their loadings, averaged across the groups.</p>
+</div>
 </section></section><section class="section level2"><h2 id="structural-equation-models">Structural Equation Models<a class="anchor" aria-label="anchor" href="#structural-equation-models"></a>
 </h2>
 <p>Does industrialization lead to democracy? In the classic <code>PoliticalDemocracy</code> data set <span class="citation" data-cites="bollenStructuralEquationsLatent1989">(<a href="#ref-bollenStructuralEquationsLatent1989" role="doc-biblioref">Bollen, 1989</a>)</span> from the lavaan package, industrialization in 1960 was measured in 75 developing countries with three indicators (<em>x</em><sub>1</sub> to <em>x</em><sub>3</sub>), and political democracy was measured in 1960 and in 1965 with four indicators each (<em>y</em><sub>1</sub> to <em>y</em><sub>4</sub> and <em>y</em><sub>5</sub> to <em>y</em><sub>8</sub>). The same democracy indicator measured in different years can share specific variance, so the residuals of matching indicators are allowed to correlate.</p>
 <p>In this model, industrialization affects democracy in 1965 directly (<em>c</em>′) and indirectly, through democracy in 1960 (<em>a</em> × <em>b</em>). The labels <code>a</code>, <code>b</code>, and <code>c</code> name the paths, and <code>:=</code> defines the indirect and total effects from them. The <a href="mediation.html">mediation article</a> compares this approach with causal mediation analysis, using observed variables.</p>
 <div class="cell fig-cap-location-top">
-<div class="sourceCode cell-code" id="cb14" data-cap-location="top"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model_pd</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
 <span><span class="st">  # Measurement model</span></span>
 <span><span class="st">  ind60 =~ x1 + x2 + x3</span></span>
@@ -1373,7 +1513,7 @@
 <span><span class="va">fit_pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">sem</a></span><span class="op">(</span><span class="va">model_pd</span>, data <span class="op">=</span> <span class="va">PoliticalDemocracy</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell fig-cap-location-top FigureWithoutNote" data-custom-style="FigureWithoutNote">
-<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb15" data-cap-location="top"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb16" data-cap-location="top"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">std_pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/standardizedSolution.html" class="external-link">standardizedSolution</a></span><span class="op">(</span><span class="va">fit_pd</span><span class="op">)</span></span>
 <span><span class="va">path</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">lhs</span>, <span class="va">rhs</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">std_pd</span> <span class="op">|&gt;</span> </span>
@@ -1499,11 +1639,11 @@
 <section class="level2"><h3 id="model-fit-1">Model fit<a class="anchor" aria-label="anchor" href="#model-fit-1"></a>
 </h3>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_performance.html">apa_performance</a></span><span class="op">(</span><span class="va">fit_pd</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-pd-performance" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pd-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 10</p>
+<p>Table 11</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Fit of the Political Democracy Model</p>
@@ -1547,12 +1687,12 @@
 </h3>
 <p>The parameter table has a section for each kind of parameter in the model: the measurement model’s loadings, the structural model’s regressions, the correlated residuals, and the defined parameters. Regressions are labeled with the arrow pointing from predictor to outcome (Dem65 ← Dem60 is read “Dem65 is predicted by Dem60”).</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span><span class="va">fit_pd</span>, starred <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span>
 <span><span class="va">tbl_pd</span></span></code></pre></div>
 <div id="tbl-pd-parameters" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pd-parameters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 11</p>
+<p>Table 12</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Standardized Parameter Estimates of the Political Democracy Model With Significance Stars</p>
@@ -1740,7 +1880,7 @@
 </h3>
 <p>Because the sampling distribution of an indirect effect is usually skewed, indirect effects are often tested with bootstrapped confidence intervals. With <code>se = "bootstrap"</code>, lavaan’s unstandardized confidence intervals are bootstrap percentile intervals. Show them with <code>standardize = FALSE</code> and <code>"CI"</code>:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">fit_pd_boot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">sem</a></span><span class="op">(</span></span>
 <span>  <span class="va">model_pd</span>,</span>
@@ -1756,7 +1896,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-pd-bootstrap" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pd-bootstrap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 12</p>
+<p>Table 13</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Parameter Estimates of the Political Democracy Model With Bootstrap Confidence Intervals</p>
@@ -1972,15 +2112,15 @@
 </h2>
 <p>As with other apa7 tables, <code>apa_note</code> writes the note from what the table records, and the note can be used in the <code>apa-note</code> chunk option with <a href="https://wjschne.github.io/apaquarto/" class="external-link">apaquarto</a> (make the table in an earlier chunk, and write <code><a href="../reference/apa_note.html">apa7::apa_note</a></code>):</p>
 <div class="cell FigureWithNote" data-apa-note="*N* = 75. Estimation used maximum likelihood (ML). Estimates are fully standardized, and their standard errors and *p*-values are for the standardized estimates. β = standardized coefficient. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-tbl-cap-location="top" data-custom-style="FigureWithNote">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-pd</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Standardized Parameter Estimates of the Political Democracy Model</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_pd)</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>tbl_pd</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-pd</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: Standardized Parameter Estimates of the Political Democracy Model</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_pd)</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>tbl_pd</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <div id="tbl-pd" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa-note="*N* = 75. Estimation used maximum likelihood (ML). Estimates are fully standardized, and their standard errors and *p*-values are for the standardized estimates. β = standardized coefficient. ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="0b1974d6">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 13</p>
+<p>Table 14</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Standardized Parameter Estimates of the Political Democracy Model</p>

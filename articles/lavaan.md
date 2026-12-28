@@ -22,7 +22,7 @@ their fit. The apa7 package makes all four types of tables:
 |----|----|----|
 | Model fit | `apa_performance` | *χ*² test, CFI, TLI, RMSEA with its 90% confidence interval, and SRMR |
 | Parameter estimates | `apa_parameters` | Standardized loadings, regressions, correlations, and defined parameters (e.g., indirect effects), under headings |
-| Loading matrix | `apa_loadings`, `apa_factor_cor` | Standardized CFA loadings with indicators as rows and factors as columns, and the correlations among the factors |
+| Loading matrix | `apa_loadings`, `apa_factor_cor` | Standardized CFA loadings with indicators as rows and factors as columns (or groups as columns, for multiple-group models), and the correlations among the factors |
 | Model comparison | `apa_performance_comparison` | Fit of nested models (e.g., measurement invariance), each compared with the previous model or another one, in one or several sequences |
 
 The path diagrams in this article are drawn with the
@@ -555,6 +555,43 @@ because each school’s estimates are standardized with that school’s
 variances. With many groups, or with more columns, `groups = "rows"`
 stacks the groups, each under a heading.
 
+When only the loadings matter, `apa_loadings` makes a shorter table of a
+multiple-group model. The tests are under a heading for each factor, in
+the order of the model syntax, and each group has its standardized
+loadings (λ) and their standard errors. Here are the loadings of the
+configural model, in which each school has its own:
+
+``` r
+
+apa_loadings(fit_configural) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | Pasteur |  |  | Grant-White |  |
+|----|----|----|----|----|----|
+|  | λ | SE |  | λ | SE |
+| Visual |  |  |  |  |  |
+|  V1 | .89 | 0.09 |  | .68 | 0.07 |
+|  V2 | .34 | 0.08 |  | .52 | 0.08 |
+|  V3 | .51 | 0.08 |  | .69 | 0.07 |
+| Textual |  |  |  |  |  |
+|  T1 | .82 | 0.03 |  | .87 | 0.03 |
+|  T2 | .86 | 0.03 |  | .83 | 0.04 |
+|  T3 | .84 | 0.03 |  | .83 | 0.04 |
+| Speed |  |  |  |  |  |
+|  S1 | .55 | 0.09 |  | .66 | 0.06 |
+|  S2 | .68 | 0.09 |  | .80 | 0.06 |
+|  S3 | .55 | 0.09 |  | .70 | 0.06 |
+| Note. N = 301 (Pasteur: n = 156; Grant-White: n = 145). Estimation used maximum likelihood (ML). Loadings are fully standardized estimates from a multiple-group confirmatory factor analysis, and their standard errors are for the standardized estimates. λ = standardized factor loading. |  |  |  |  |  |
+
+Table 10
+
+Standardized Factor Loadings by School
+
+`communality`, `uniqueness`, and `bold_max` work as they do for a single
+group, and `sort_loading = TRUE` sorts the tests within each factor by
+the size of their loadings, averaged across the groups.
+
 ## Structural Equation Models
 
 Does industrialization lead to democracy? In the classic
@@ -731,7 +768,7 @@ apa_performance(fit_pd)
 |-------|-----|-----|------|-----|-------|--------------|------|
 | 38.13 | 35  | .33 | 1.00 | .99 | .03   | \[.00, .09\] | .04  |
 
-Table 10
+Table 11
 
 Fit of the Political Democracy Model
 
@@ -781,7 +818,7 @@ tbl_pd
 |  Indirect          | .40 | 0.09 | \<.001\*\*\* |
 |  Total             | .58 | 0.09 | \<.001\*\*\* |
 
-Table 11
+Table 12
 
 Standardized Parameter Estimates of the Political Democracy Model With
 Significance Stars
@@ -845,7 +882,7 @@ apa_parameters(
 |  Total | 1.81 | 0.41 | \[ 1.01, 2.67\] | .58 |
 | Note. N = 75. Estimation used maximum likelihood (ML). Standard errors are based on 500 bootstrap samples, and confidence intervals are bootstrap percentile intervals. To set the scale of each factor, the loadings Ind60 → X1, Dem60 → Y1, and Dem65 → Y5 were fixed at 1. CI = confidence interval; β = standardized coefficient. |  |  |  |  |
 
-Table 12
+Table 13
 
 Parameter Estimates of the Political Democracy Model With Bootstrap
 Confidence Intervals
@@ -900,7 +937,7 @@ tbl_pd
 |  Indirect          | .40 | 0.09 | \<.001\*\*\* |
 |  Total             | .58 | 0.09 | \<.001\*\*\* |
 
-Table 13
+Table 14
 
 Standardized Parameter Estimates of the Political Democracy Model
 

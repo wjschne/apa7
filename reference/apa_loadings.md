@@ -40,7 +40,8 @@ apa_loadings(
   (as in
   [`psych::fa.sort()`](https://rdrr.io/pkg/psych/man/fa.sort.html)). If
   `FALSE`, the rows keep the order of the model (for `lavaan` models,
-  the order of the model syntax).
+  the order of the model syntax). Defaults to `TRUE`, except for
+  multiple-group models.
 
 - min_loading:
 
@@ -61,7 +62,8 @@ apa_loadings(
 
   if `TRUE`, rows are added for the variance explained by each factor
   (sums of squared loadings, proportion, and cumulative proportion). Not
-  to be confused with the `variances` argument of
+  available for multiple-group models. Not to be confused with the
+  `variances` argument of
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   for `lavaan` models, which adds residual variances.
 
@@ -138,7 +140,18 @@ capitalized and underscores replaced by spaces. Loadings of higher-order
 factors (regressions among latent variables) are not part of this table;
 see
 [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md).
-Multiple-group models are not yet supported.
+
+For a multiple-group `lavaan` model (e.g., `group = "school"`), the
+groups are side by side, each with its standardized loadings
+(\\\lambda\\) and their standard errors under a column spanner. The
+variables are under a heading for each factor, so a variable that loads
+on two factors has a row under each. They keep the order of the model
+syntax unless `sort_loading = TRUE`, which sorts them within each factor
+by the size of their loadings, averaged across the groups.
+[`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
+gives the size of each group and names the kinds of parameters that
+`group.equal` constrained to be equal. Equal loadings can differ once
+they are standardized, because the groups' variances differ.
 
 Loadings smaller in absolute value than `min_loading` are left blank.
 With `bold_max = TRUE`, the largest displayed loading in each row is
@@ -241,11 +254,30 @@ if (requireNamespace("lavaan", quietly = TRUE)) {
   fit_cfa <- lavaan::cfa(hs_model, data = lavaan::HolzingerSwineford1939)
   apa_loadings(fit_cfa, communality = TRUE)
   apa_factor_cor(fit_cfa)
+
+  # Loadings of several groups, side by side
+  lavaan::cfa(
+    hs_model,
+    data = lavaan::HolzingerSwineford1939,
+    group = "school",
+    group.equal = "loadings"
+  ) |>
+    apa_loadings()
 }
-#> # A tibble: 3 × 4
-#>   Factor     `1`   `2`    `3`  
-#>   <chr>      <chr> <chr>  <chr>
-#> 1 1. Visual  —     ""     ""   
-#> 2 2. Textual  .46  "—"    ""   
-#> 3 3. Speed    .47  " .28" "—"  
+#> # A tibble: 12 × 5
+#>    Variable `Pasteur_&lambda;` `Pasteur_*SE*` `Grant-White_&lambda;`
+#>    <chr>    <chr>              <chr>          <chr>                 
+#>  1 Visual   ""                 ""             ""                    
+#>  2  X1      ".77"              "0.06"         ".73"                 
+#>  3  X2      ".43"              "0.06"         ".47"                 
+#>  4  X3      ".60"              "0.06"         ".65"                 
+#>  5 Textual  ""                 ""             ""                    
+#>  6  X4      ".82"              "0.03"         ".86"                 
+#>  7  X5      ".82"              "0.03"         ".86"                 
+#>  8  X6      ".86"              "0.03"         ".80"                 
+#>  9 Speed    ""                 ""             ""                    
+#> 10  X7      ".51"              "0.06"         ".67"                 
+#> 11  X8      ".68"              "0.06"         ".79"                 
+#> 12  X9      ".58"              "0.06"         ".70"                 
+#> # ℹ 1 more variable: `Grant-White_*SE*` <chr>
 ```

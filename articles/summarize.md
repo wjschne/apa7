@@ -804,6 +804,7 @@ column_formats()@get_tibble |>
 | SMD | \*SMD\* | \$SMD\$ |
 | SRMR | SRMR | SRMR |
 | Std_Coefficient | &beta; | \$\beta\$ |
+| Std_Loading | &lambda; | \$\lambda\$ |
 | Sum_Squares | \*SS\* | \$SS\$ |
 | t | \*t\* | \$t\$ |
 | t_df | \*t\*({df}) | \$t\$({df}) |
