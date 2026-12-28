@@ -84,10 +84,10 @@ differences from <code><a href="https://ngreifer.github.io/cobalt/reference/bal.
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">apa_balance</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
-<span>  stats <span class="op">=</span> <span class="st">"smd"</span>,</span>
+<span>  statistics <span class="op">=</span> <span class="st">"smd"</span>,</span>
 <span>  binary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"std"</span>, <span class="st">"raw"</span><span class="op">)</span>,</span>
 <span>  means <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  un <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  unadjusted <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -102,7 +102,7 @@ differences from <code><a href="https://ngreifer.github.io/cobalt/reference/bal.
 <dd><p>output of <code><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">WeightIt::weightit()</a></code> or <code><a href="https://kosukeimai.github.io/MatchIt/reference/matchit.html" class="external-link">MatchIt::matchit()</a></code></p></dd>
 
 
-<dt id="arg-stats">stats<a class="anchor" aria-label="anchor" href="#arg-stats"></a></dt>
+<dt id="arg-statistics">statistics<a class="anchor" aria-label="anchor" href="#arg-statistics"></a></dt>
 <dd><p>statistics to show: <code>"smd"</code> (standardized mean differences,
 the default), <code>"vr"</code> (ratios of the groups' variances, for covariates that
 are not binary), and <code>"ks"</code> (Kolmogorov–Smirnov statistics, the largest
@@ -120,7 +120,7 @@ standardized differences or <code>"raw"</code> for differences in proportions</p
 <dd><p>if <code>TRUE</code> (default), the means of each group are shown</p></dd>
 
 
-<dt id="arg-un">un<a class="anchor" aria-label="anchor" href="#arg-un"></a></dt>
+<dt id="arg-unadjusted">unadjusted<a class="anchor" aria-label="anchor" href="#arg-unadjusted"></a></dt>
 <dd><p>if <code>TRUE</code> (default), balance before weighting or matching is
 shown, too</p></dd>
 
@@ -221,7 +221,7 @@ propensity score in observational studies for causal effects.
 <span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"MatchIt"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>    <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">MatchIt</span><span class="fu">::</span><span class="fu"><a href="https://kosukeimai.github.io/MatchIt/reference/matchit.html" class="external-link">matchit</a></span><span class="op">(</span><span class="va">treat</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">educ</span> <span class="op">+</span> <span class="va">race</span> <span class="op">+</span> <span class="va">re74</span>, data <span class="op">=</span> <span class="va">lalonde</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="co"># Only the differences, with variance ratios</span></span></span>
-<span class="r-in"><span>    <span class="fu">apa_balance</span><span class="op">(</span><span class="va">m</span>, stats <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"smd"</span>, <span class="st">"vr"</span><span class="op">)</span>, means <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>    <span class="fu">apa_balance</span><span class="op">(</span><span class="va">m</span>, statistics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"smd"</span>, <span class="st">"vr"</span><span class="op">)</span>, means <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>      <span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">}</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>

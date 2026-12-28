@@ -128,7 +128,7 @@ distributions are the same) show:
 
 ``` r
 
-apa_balance(w_training, stats = c("vr", "ks"), means = FALSE) |>
+apa_balance(w_training, statistics = c("vr", "ks"), means = FALSE) |>
   apa_flextable(note = TRUE)
 ```
 

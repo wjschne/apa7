@@ -13,7 +13,8 @@ apa_performance_comparison(
   vcov = NULL,
   vcov_args = NULL,
   se = NULL,
-  compare_with = "previous"
+  compare_with = "previous",
+  labels = NULL
 )
 ```
 
@@ -72,6 +73,15 @@ apa_performance_comparison(
   to compare with them (e.g., `c(Strict = "Metric")`). Models that are
   not named are compared with the previous one. A model can only be
   compared with one that is listed before it.
+
+- labels:
+
+  named character vector of variable labels, named by the variables, for
+  the variables that the note names, such as the clusters of mixed
+  models (e.g., `c(school_id = "School")`). They are added to the
+  default labels set with
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md),
+  and replace them for the variables they name.
 
 ## Value
 

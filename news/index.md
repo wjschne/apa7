@@ -2,6 +2,50 @@
 
 ## apa7 (development version)
 
+### Highlights
+
+This version corrects some results of earlier versions. **If you have
+reported tables with any of the following, make them again and
+compare:**
+
+- Lists of models that are not nested, or that have different outcomes,
+  samples, or cases
+- The marginal *R*² of mixed models
+- Confidence intervals of *ω*² and *ε*²
+- Standard errors clustered with a formula (`vcov = ~cluster`)
+- Lists of models given `vcov`
+- *p*-values of partial correlations, and of
+  [`glm()`](https://rdrr.io/r/stats/glm.html) models with an estimated
+  dispersion
+- Degrees of freedom of the *F* tests of three or more nested models
+- Tests of fixest models clustered with `vcov`
+
+What is new:
+
+- [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
+  writes a result of a table in a sentence.
+- [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
+  makes post hoc tables,
+  [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md)
+  tables of agreement between raters, and
+  [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md)
+  tables of covariate balance.
+- Models can go side by side, for one outcome or several, and predictors
+  can go under headings.
+- [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) can
+  compare two samples, show correlations within and between groups, or
+  relate two sets of variables, and can show reliabilities.
+- Equivalence tests in
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  and
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and robust tests of trimmed means in
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+- Tables of panel, robust mixed, Firth logistic, conditional logistic,
+  mixed-effects Cox, rms, and weighted (WeightIt) models, and of emmeans
+  and marginaleffects output
+
 ### Changes that can affect existing tables
 
 - Lists of mixed models
@@ -65,6 +109,45 @@
   fixest models, were right. Models that cannot use a formula give an
   error, and quantile regressions, additive models, and generalized
   estimating equations warn that they ignore `vcov`.
+
+- Lists of models of different outcomes (e.g., the same predictors of
+  several outcomes) or of different samples (e.g., a model for men and
+  one for women) show each model’s fit without changes in fit or tests,
+  and the note says so, in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  and
+  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
+  **Check tables of such lists of mixed, `gls`, `gam`, `rq`, fixest,
+  `plm`, `ivreg`, `lm_robust`, survey-weighted, robust mixed, Firth
+  logistic, multivariate, and pooled models.** Before, they had tests
+  that meant nothing, such as a likelihood ratio test of a model of one
+  outcome against a model of another. Lists of
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html), and most other models
+  gave an error.
+  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
+  reports the fit of each model.
+
+- Lists of models that were fit to different cases, usually because a
+  predictor of the larger model has missing values, show each model’s
+  fit without changes in fit or tests, with a warning that says how to
+  compare them. **Check tables of nested models with different numbers
+  of cases.** Before, lists of
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html), and most other models
+  gave an unclear error (“don’t have the same data”), but mixed, `gls`,
+  `gam`, `rq`, fixest, and other models were compared without a warning.
+  Likelihood ratio tests and changes in *R*² are not valid for such
+  models.
+
+- `apa7_defaults(number_formatter = )` and
+  `apa7_defaults(trim_leading_zero = )` change the numbers in tables, as
+  documented: coefficients, standard errors, test statistics, and fit
+  statistics use `number_formatter`, and standardized coefficients,
+  correlations, and *R*² use `trim_leading_zero`. Before, the column
+  formats kept the default formatters, so these settings changed only a
+  few values (e.g., in `lavaan` fit tables and Bayes factor tables).
+  **Check tables made after setting either one.**
 
 - Tjur’s *R*² of logistic regressions fit with case weights
   (`glm(weights = )`) counts each case by its weight, so it is the same
@@ -165,36 +248,6 @@
   of a mixed model against an `lm` model. This also applies to `glm`
   models with different links or distributions. Poisson and negative
   binomial models are still tested against each other.
-
-- Lists of models of different outcomes (e.g., the same predictors of
-  several outcomes) or of different samples (e.g., a model for men and
-  one for women) show each model’s fit without changes in fit or tests,
-  and the note says so, in
-  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-  and
-  [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md).
-  **Check tables of such lists of mixed, `gls`, `gam`, `rq`, fixest,
-  `plm`, `ivreg`, `lm_robust`, survey-weighted, robust mixed, Firth
-  logistic, multivariate, and pooled models.** Before, they had tests
-  that meant nothing, such as a likelihood ratio test of a model of one
-  outcome against a model of another. Lists of
-  [`lm()`](https://rdrr.io/r/stats/lm.html),
-  [`glm()`](https://rdrr.io/r/stats/glm.html), and most other models
-  gave an error.
-  [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md)
-  reports the fit of each model.
-
-- Lists of models that were fit to different cases, usually because a
-  predictor of the larger model has missing values, show each model’s
-  fit without changes in fit or tests, with a warning that says how to
-  compare them. **Check tables of nested models with different numbers
-  of cases.** Before, lists of
-  [`lm()`](https://rdrr.io/r/stats/lm.html),
-  [`glm()`](https://rdrr.io/r/stats/glm.html), and most other models
-  gave an unclear error (“don’t have the same data”), but mixed, `gls`,
-  `gam`, `rq`, fixest, and other models were compared without a warning.
-  Likelihood ratio tests and changes in *R*² are not valid for such
-  models.
 
 - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   compares every model when models of S4 classes (e.g.,
@@ -447,15 +500,6 @@
   is tested when the outcome is computed in the formula (e.g.,
   `status == 2`). Before, it had no test.
 
-- `apa7_defaults(number_formatter = )` and
-  `apa7_defaults(trim_leading_zero = )` change the numbers in tables, as
-  documented: coefficients, standard errors, test statistics, and fit
-  statistics use `number_formatter`, and standardized coefficients,
-  correlations, and *R*² use `trim_leading_zero`. Before, the column
-  formats kept the default formatters, so these settings changed only a
-  few values (e.g., in `lavaan` fit tables and Bayes factor tables).
-  **Check tables made after setting either one.**
-
 ### New table functions
 
 - [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md)
@@ -476,9 +520,11 @@
   the mean of each group and standardized mean differences, from
   [`cobalt::bal.tab()`](https://ngreifer.github.io/cobalt/reference/bal.tab.html).
   Variance ratios and Kolmogorov–Smirnov statistics can be added
-  (`stats`). Several groups have the largest difference between any two,
-  and continuous treatments have correlations. Binary covariates have
-  standardized differences like the others, unless `binary = "raw"`.
+  (`statistics`), and the balance before weighting or matching can be
+  left out (`unadjusted = FALSE`). Several groups have the largest
+  difference between any two, and continuous treatments have
+  correlations. Binary covariates have standardized differences like the
+  others, unless `binary = "raw"`.
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
   names the method and the estimand and gives effective sample sizes. A
   new article, “Propensity Scores”, goes from the balance table to the
@@ -524,7 +570,94 @@
   [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
   table and explains the choice of `p_adjust`.
 
-### Equivalence tests
+### New options for tables
+
+- Lists of models can go side by side in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
+  with `models = "columns"`: each model under a column spanner with its
+  name, one row for each parameter, and the fit statistics and tests of
+  change in rows below. It suits the same predictors of several outcomes
+  and hierarchical regressions alike. To leave room, standardized
+  coefficients and *t* or *z* are left out unless `predictor_parameters`
+  includes them. Models stay in rows by default.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  takes a list of lists of models, such as
+  `list(Reading = list(r1, r2), Math = list(m1, m2))`, for several
+  models of each outcome. The models are side by side under a spanner
+  for each outcome (`models = "columns"`) or in rows under a heading for
+  each. Each model is compared only with the models of the same outcome.
+
+- `apa_parameters(predictor_headings = )` puts predictors under
+  headings, e.g.,
+  `list(Controls = c("age", "sex"), "Level 2" = "team_size")`. It works
+  for single models and for lists of models, in rows or side by side.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  can put the estimate and its standard error in one cell, e.g., 0.06
+  (0.01), with `"Coefficient_SE"` in `predictor_parameters`. With
+  `starred = "Coefficient"`, the stars go after the estimate.
+
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  makes one table of several sequences of models (e.g., tests of
+  measurement invariance by school and by sex), each under a heading,
+  when it is given a named list of lists of models. `compare_with`
+  chooses the model that each is compared with: the previous one
+  (default), the first one, or, by name, any earlier one (e.g.,
+  `compare_with = c(Strict = "Metric")`).
+
+- `apa_cor(columns = )` makes a table of the correlations between two
+  sets of variables, with the variables in `columns` in the columns and
+  the others in the rows. Each correlation can have its confidence
+  interval beside it (`show_ci = TRUE`). Output of
+  `correlation::correlation(x, y)`, which gave an error, makes the same
+  table. `ci`, the confidence level, is now an argument of
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md).
+
+- [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
+  makes one table of two samples when it is given a named list of two
+  data frames (e.g., `apa_cor(list(Men = d_men, Women = d_women))`): the
+  correlations of the first are below the diagonal, and those of the
+  second above it, with the means and standard deviations of each. The
+  two can also be two kinds of correlations of the same variables, such
+  as ordinary and partial correlations.
+
+- `apa_cor(by = )` makes one table of the correlations within groups
+  (below the diagonal) and between groups (above it) for clustered data,
+  such as pupils in schools or daily reports of people. The summary
+  columns have the *SD* within groups, the *SD* of the group means, and
+  the intraclass correlation.
+
+- [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) can
+  show reliabilities in parentheses on the diagonal, with `reliability`:
+  a vector named by the variables (e.g., `c(Anxiety = .87)`) or a table
+  made by
+  [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md).
+  The note says what they are (`reliability_coefficient`, e.g.,
+  `"alpha"` or `"omega"`), and variables without one keep the dash.
+
+- [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
+  can show each statistic in its own column, with `summary_functions`
+  (e.g., `c("n", "M", "SD", "Range", "Skewness")`, as in
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)).
+  With `by`, each group’s columns are under a heading. `reliability`
+  adds a column of reliabilities.
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  runs robust tests of trimmed means from the WRS2 package (Mair &
+  Wilcox, 2020): `test = "yuen"` for Yuen’s *t* test of two groups
+  (`y ~ group`) or of two paired variables (`Pair(y1, y2) ~ 1`),
+  `test = "t1way"` for a robust one-way analysis of variance, and
+  `test = "rmanova"` for a robust repeated-measures analysis of variance
+  (`y ~ condition | id`, as for Friedman tests). The new `trim` argument
+  (default .2) sets the trimming of the tests and of the trimmed means
+  the table shows (*M*_(t)). The effect size is the explanatory measure
+  *ξ* (Wilcox & Tian, 2011), with a bootstrap confidence interval except
+  for paired variables, or, for two groups, `effect_size = "akp"`: the
+  robust standardized difference *d*_(R) of Algina et al. (2005). Yuen’s
+  *t* has the sign of the difference in trimmed means, which WRS2 does
+  not print. These tests stack with the other kinds (e.g.,
+  `list(t1way = y ~ group, oneway = y ~ group)`). WRS2 joins Suggests.
 
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   has a new argument, `equivalence`, which tests whether a difference or
@@ -897,20 +1030,6 @@
   models, without the warning they got before, and with the Log(scale)
   row they lacked.
 
-- Lists of models can go side by side in
-  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
-  with `models = "columns"`: each model under a column spanner with its
-  name, one row for each parameter, and the fit statistics and tests of
-  change in rows below. It suits the same predictors of several outcomes
-  and hierarchical regressions alike. To leave room, standardized
-  coefficients and *t* or *z* are left out unless `predictor_parameters`
-  includes them. Models stay in rows by default.
-
-- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-  can put the estimate and its standard error in one cell, e.g., 0.06
-  (0.01), with `"Coefficient_SE"` in `predictor_parameters`. With
-  `starred = "Coefficient"`, the stars go after the estimate.
-
 ### Table notes and citations
 
 - [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
@@ -950,6 +1069,11 @@
   Wald test of the change in fit from the previous model”), and explains
   the stars when `starred` is used. Before, it gave an error.
 
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  has a new argument, `labels`, for the variables that its note names,
+  such as the clusters of mixed models. The note also uses the
+  variables’ own `"label"` attributes.
+
 ### Other improvements and bug fixes
 
 - [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
@@ -957,50 +1081,16 @@
   with three rows of headers. Before, the narrow columns between the
   inner spanners split it, so it was repeated above each.
 
-- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
-  takes a list of lists of models, such as
-  `list(Reading = list(r1, r2), Math = list(m1, m2))`, for several
-  models of each outcome. The models are side by side under a spanner
-  for each outcome (`models = "columns"`) or in rows under a heading for
-  each. Each model is compared only with the models of the same outcome.
-
-- `apa_parameters(predictor_headings = )` puts predictors under
-  headings, e.g.,
-  `list(Controls = c("age", "sex"), "Level 2" = "team_size")`. It works
-  for single models and for lists of models, in rows or side by side.
-
 - Tables with several columns of confidence intervals, such as
   `apa_parameters(models = "columns")` with `"CI"` in
   `predictor_parameters`, can be displayed. They gave the error “no such
   index at level 1”.
-
-- `apa_cor(columns = )` makes a table of the correlations between two
-  sets of variables, with the variables in `columns` in the columns and
-  the others in the rows. Each correlation can have its confidence
-  interval beside it (`show_ci = TRUE`). Output of
-  `correlation::correlation(x, y)`, which gave an error, makes the same
-  table. `ci`, the confidence level, is now an argument of
-  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md).
 
 - `apa_performance_comparison(starred = "p")` shows the significant
   *p*-values with their stars, instead of leaving them blank.
 
 - The note of `apa_cor(bold_significant = TRUE)` no longer says that
   significant correlations are bolded when none of them are.
-
-- `apa_cor(by = )` makes one table of the correlations within groups
-  (below the diagonal) and between groups (above it) for clustered data,
-  such as pupils in schools or daily reports of people. The summary
-  columns have the *SD* within groups, the *SD* of the group means, and
-  the intraclass correlation.
-
-- [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
-  makes one table of two samples when it is given a named list of two
-  data frames (e.g., `apa_cor(list(Men = d_men, Women = d_women))`): the
-  correlations of the first are below the diagonal, and those of the
-  second above it, with the means and standard deviations of each. The
-  two can also be two kinds of correlations of the same variables, such
-  as ordinary and partial correlations.
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   works with
@@ -1010,14 +1100,6 @@
   without predictors, so lists of models can start with one. Before, it
   gave an error. A Cox model has no constant, so the table has a row
   that says “No predictors”.
-
-- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
-  makes one table of several sequences of models (e.g., tests of
-  measurement invariance by school and by sex), each under a heading,
-  when it is given a named list of lists of models. `compare_with`
-  chooses the model that each is compared with: the previous one
-  (default), the first one, or, by name, any earlier one (e.g.,
-  `compare_with = c(Strict = "Metric")`).
 
 - [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   lists and
@@ -1125,21 +1207,6 @@
   missing. For multinomial and beta regressions, it was labeled only
   *R*².
 
-- [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
-  can show each statistic in its own column, with `summary_functions`
-  (e.g., `c("n", "M", "SD", "Range", "Skewness")`, as in
-  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)).
-  With `by`, each group’s columns are under a heading. `reliability`
-  adds a column of reliabilities.
-
-- [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) can
-  show reliabilities in parentheses on the diagonal, with `reliability`:
-  a vector named by the variables (e.g., `c(Anxiety = .87)`) or a table
-  made by
-  [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md).
-  The note says what they are (`reliability_coefficient`, e.g.,
-  `"alpha"` or `"omega"`), and variables without one keep the dash.
-
 - `apa_cor(keep_empty_star_columns = FALSE)` works when two or more
   columns have no significant correlations. Before, it gave an error.
 
@@ -1155,22 +1222,6 @@
   makes tables of ordinal models without predictors (e.g.,
   `ordinal::clm(y ~ 1)`), alone or as the first model in a list. Before,
   they gave an error.
-
-- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
-  runs robust tests of trimmed means from the WRS2 package (Mair &
-  Wilcox, 2020): `test = "yuen"` for Yuen’s *t* test of two groups
-  (`y ~ group`) or of two paired variables (`Pair(y1, y2) ~ 1`),
-  `test = "t1way"` for a robust one-way analysis of variance, and
-  `test = "rmanova"` for a robust repeated-measures analysis of variance
-  (`y ~ condition | id`, as for Friedman tests). The new `trim` argument
-  (default .2) sets the trimming of the tests and of the trimmed means
-  the table shows (*M*_(t)). The effect size is the explanatory measure
-  *ξ* (Wilcox & Tian, 2011), with a bootstrap confidence interval except
-  for paired variables, or, for two groups, `effect_size = "akp"`: the
-  robust standardized difference *d*_(R) of Algina et al. (2005). Yuen’s
-  *t* has the sign of the difference in trimmed means, which WRS2 does
-  not print. These tests stack with the other kinds (e.g.,
-  `list(t1way = y ~ group, oneway = y ~ group)`). WRS2 joins Suggests.
 
 - [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   and

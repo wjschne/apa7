@@ -986,7 +986,8 @@ apa_parameters(
 
   if `TRUE` (default), the *t* column header includes the degrees of
   freedom (e.g., *t*(29)), and the *df* column is dropped, when all rows
-  have the same *df*. If `FALSE`, *t* and *df* are separate columns.
+  have the same *df*. If `FALSE`, *t* and *df* are separate columns, as
+  they always are for lists of models.
 
 - ...:
 

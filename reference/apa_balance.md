@@ -10,10 +10,10 @@ mean differences from
 ``` r
 apa_balance(
   fit,
-  stats = "smd",
+  statistics = "smd",
   binary = c("std", "raw"),
   means = TRUE,
-  un = TRUE,
+  unadjusted = TRUE,
   format_variable_names = TRUE,
   column_formats = NULL,
   labels = NULL
@@ -29,7 +29,7 @@ apa_balance(
   or
   [`MatchIt::matchit()`](https://kosukeimai.github.io/MatchIt/reference/matchit.html)
 
-- stats:
+- statistics:
 
   statistics to show: `"smd"` (standardized mean differences, the
   default), `"vr"` (ratios of the groups' variances, for covariates that
@@ -47,7 +47,7 @@ apa_balance(
 
   if `TRUE` (default), the means of each group are shown
 
-- un:
+- unadjusted:
 
   if `TRUE` (default), balance before weighting or matching is shown,
   too
@@ -168,7 +168,7 @@ if (requireNamespace("cobalt", quietly = TRUE)) {
   if (requireNamespace("MatchIt", quietly = TRUE)) {
     m <- MatchIt::matchit(treat ~ age + educ + race + re74, data = lalonde)
     # Only the differences, with variance ratios
-    apa_balance(m, stats = c("smd", "vr"), means = FALSE) |>
+    apa_balance(m, statistics = c("smd", "vr"), means = FALSE) |>
       apa_note()
   }
 }

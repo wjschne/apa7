@@ -84,7 +84,8 @@
 <span>  vcov <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  vcov_args <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  se <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  compare_with <span class="op">=</span> <span class="st">"previous"</span></span>
+<span>  compare_with <span class="op">=</span> <span class="st">"previous"</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -128,6 +129,14 @@ models, the kind of standard errors of the tests, as in
 named by the models to compare with them (e.g., <code>c(Strict = "Metric")</code>).
 Models that are not named are compared with the previous one. A model can
 only be compared with one that is listed before it.</p></dd>
+
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p>named character vector of variable labels, named by the
+variables, for the variables that the note names, such as the clusters of
+mixed models (e.g., <code>c(school_id = "School")</code>). They are added to the
+default labels set with <code><a href="apa7_defaults.html">apa7_defaults()</a></code>, and replace them for the
+variables they name.</p></dd>
 
 </dl></div>
     <div class="section level2">

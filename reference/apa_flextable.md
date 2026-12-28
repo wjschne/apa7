@@ -72,8 +72,9 @@ apa_flextable(
 
 - row_title_border:
 
-  border drawn around each group of rows: a list of `color`, `style`,
-  and `width` (in points), as in
+  border drawn above each row title except the first, which is below the
+  rule under the headers: a list of `color`, `style`, and `width` (in
+  points), as in
   [`officer::fp_border()`](https://davidgohel.github.io/officer/reference/fp_border.html)
 
 - left_column_padding:
