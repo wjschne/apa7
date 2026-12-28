@@ -437,6 +437,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
   - [x] `apa_cor(summary_functions = "Range")` stops ("must be size 1, not 2"), although the help lists `Range`. Fixed 2026-12-25.
   - [x] `apa_performance()` of a list of meta-analyses with different numbers of studies makes a *Q* column for each *df*, and puts the second after *I*^2^. Fixed 2026-12-25.
   - [x] The note of `apa_parameters()` for such a list defines *&chi;*^2^ and stars that the table does not have, and gives the number of studies of only one meta-analysis. Fixed 2026-12-25.
+- [ ] **`choose_options()`, like ggdiagram's function of the same name** (from the maintainer, 2026-12-28): asks about each setting in the console (what it sets, its value now, and the choices), shows the effect of each change on a sample table, and at the end gives the code that sets what was chosen, without changing any files. In ggdiagram it sets `options()`; here it would set `apa7_defaults()`. To decide: the settings to ask about (e.g., font, size, line spacing, decimals, leading zeros, widths, citations, and what notes leave out, but probably not `column_formats` or `number_formatter`), how to show the sample table (e.g., in the viewer), and whether to add a list of the settings, their defaults, and which have changed (ggdiagram's `diagram_settings()`).
 
 <!-- New ideas go here until they get a priority -->
 
