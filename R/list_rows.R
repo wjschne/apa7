@@ -1446,10 +1446,12 @@ narrow_parameters <- function(fit) {
 #' The labels of tests have their degrees of freedom (e.g., "*F*(1, 29)"). If
 #' these differ between models, they go in a row of their own.
 #' @param tests output of `test_rows()`
+#' @param separate whether the degrees of freedom have their own row even if
+#'   they are the same
 #' @keywords internal
 #' @noRd
-shared_test_rows <- function(tests) {
-  if (length(unique(tests$label)) < 2) {
+shared_test_rows <- function(tests, separate = FALSE) {
+  if (nrow(tests) == 0 || (!separate && length(unique(tests$label)) < 2)) {
     return(tests)
   }
   pattern <- "^(.*)[(](.*)[)]$"
@@ -1515,16 +1517,11 @@ models_in_columns <- function(d, models, n_parameters) {
   statistics <- colnames(d)[-(1:2)]
   blocks <- lapply(models, \(m) d[d$Model == m, ])
   blocks <- purrr::map2(blocks, n_parameters, \(b, n) {
-    is_fit <- seq_len(nrow(b)) > n
-    b$path <- c(paste0("parameter\r", row_paths(b[[label]][!is_fit])), paste0("fit\r", b[[label]][is_fit]))[seq_len(nrow(b))]
+    b$path <- block_paths(b[[label]], n)
     b
   })
   paths <- lapply(blocks, \(b) b$path)
-  # The fit statistics go below the parameters of every model
-  rows <- c(
-    merge_orders(lapply(paths, \(p) p[startsWith(p, "parameter")])),
-    merge_orders(lapply(paths, \(p) p[startsWith(p, "fit")]))
-  )
+  rows <- merge_block_paths(paths)
   all <- dplyr::bind_rows(blocks)
   out <- tibble::tibble(all[[label]][match(rows, all$path)], .name_repair = \(x) label)
   for (i in seq_along(blocks)) {
@@ -1543,7 +1540,32 @@ models_in_columns <- function(d, models, n_parameters) {
       out[[paste0(spanner, "_", s)]] <- x
     }
   }
+  attr(out, "n_parameters") <- sum(startsWith(rows, "parameter"))
   out
+}
+
+#' Names of the rows of a table whose fit statistics follow its parameters
+#' @param n number of rows of parameters
+#' @keywords internal
+#' @noRd
+block_paths <- function(labels, n) {
+  is_fit <- seq_along(labels) > n
+  c(
+    if (any(!is_fit)) paste0("parameter\r", row_paths(labels[!is_fit])),
+    if (any(is_fit)) paste0("fit\r", labels[is_fit])
+  )
+}
+
+#' Combine the rows of several tables, with the fit statistics below the
+#' parameters of every table
+#' @param paths list of `block_paths()`
+#' @keywords internal
+#' @noRd
+merge_block_paths <- function(paths) {
+  c(
+    merge_orders(lapply(paths, \(p) p[startsWith(p, "parameter")])),
+    merge_orders(lapply(paths, \(p) p[startsWith(p, "fit")]))
+  )
 }
 
 # Lists of models that cannot be compared ----

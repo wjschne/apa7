@@ -358,6 +358,11 @@ other_cases <- list(
   sequences = list(character(0), \() apa_performance_comparison(two_sequences())),
   `sequences-all` = list(character(0), \() apa_performance_comparison(two_sequences(), metrics = "all")),
   `sequences-first` = list(character(0), \() apa_performance_comparison(two_sequences(), compare_with = "first")),
+  `parameters-sequences` = list(character(0), \() apa_parameters(two_sequences())),
+  `parameters-sequences-columns` = list(character(0), \() apa_parameters(
+    two_sequences(), models = "columns", predictor_parameters = "Coefficient_SE", starred = "Coefficient",
+    predictor_headings = list(Engine = "hp", Other = c("qsec", "wt"))
+  )),
   `headings-lm` = list(character(0), \() apa_parameters(
     lm(mpg ~ wt + factor(cyl) + hp * am, mtcars),
     predictor_headings = list(Controls = c("am", "cyl"), Engine = c("hp", "hp:am"))

@@ -1018,6 +1018,17 @@ text_results <- function(text) {
 #' @keywords internal
 #' @noRd
 text_in_parts <- function(text, row, call = rlang::caller_env()) {
+  # Several lists of models: the list comes first, and then the model
+  if (!is.null(text$parts[[1]]$headings)) {
+    k <- if (is.character(row) && length(row) > 0) text_match(row[1], list(text$headings), seq_along(text$headings))
+    if (length(k) != 1) {
+      cli::cli_abort(c(
+        "{.arg row} must name one of the lists of models first: {.val {text$headings}}.",
+        i = "For example, {.code row = c(\"{text$headings[1]}\", \"{text$parts[[1]]$headings[1]}\", \"name\")}."
+      ), call = call)
+    }
+    return(text_in_parts(text$parts[[k]], if (length(row) > 1) row[-1], call = call))
+  }
   if (!is.null(text$parts[[1]]$pairs)) {
     return(text_pair_in_samples(text, row, call = call))
   }

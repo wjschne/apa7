@@ -141,12 +141,7 @@ are_sequences <- function(models, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 sequences_comparison <- function(model_lists, compare_with, ..., call = rlang::caller_env()) {
-  labels <- names(model_lists) %||% rep("", length(model_lists))
-  unnamed <- is.na(labels) | labels == ""
-  labels[unnamed] <- paste("Sequence", which(unnamed))
-  if (anyDuplicated(labels)) {
-    cli::cli_abort("Each sequence of models needs its own name, but there are two named {.val {labels[duplicated(labels)][1]}}.", call = call)
-  }
+  labels <- sequence_labels(model_lists, call = call)
   first_models <- lapply(model_lists, \(s) s[[1]])
   is_lavaan <- vapply(first_models, inherits, logical(1), what = "lavaan")
   if (any(is_lavaan) != all(is_lavaan) || (!any(is_lavaan) && test_kinds(first_models) > 1)) {

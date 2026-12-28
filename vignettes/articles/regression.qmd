@@ -184,6 +184,30 @@ list(
 
 Nested models can go side by side, too, with the tests of the change in fit below the coefficients.
 
+For several models of each outcome, use a list of lists. Each outcome is a heading over its models, and each model is compared only with the one before it for the same outcome:
+
+```{r}
+#| label: tbl-lm-outcomes-models
+#| tbl-cap: "Two Models of Each of Two Outcomes"
+list(
+  `SAT Verbal` = list(
+    lm(SATV ~ age + gender, d),
+    lm(SATV ~ age + gender + ACT, d)
+  ),
+  `SAT Quantitative` = list(
+    lm(SATQ ~ age + gender, d),
+    lm(SATQ ~ age + gender + ACT, d)
+  )
+) |>
+  apa_parameters(
+    models = "columns",
+    predictor_parameters = "Coefficient_SE",
+    starred = "Coefficient"
+  )
+```
+
+Without `models = "columns"`, each outcome is a heading with its models in rows below it.
+
 Lists of the same model in different samples (e.g., one model for men and one for women) work the same way.
 
 A regression with several outcomes (`lm(cbind(y1, y2) ~ x)`) gets a block of coefficients for each outcome. See the [multivariate analysis of variance section](anova.html#multivariate-analysis-of-variance) of the ANOVA article for an example, with multivariate tests of each predictor.

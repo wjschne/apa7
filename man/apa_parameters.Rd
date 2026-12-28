@@ -898,7 +898,8 @@ instrumental-variable (\code{ivreg::ivreg}), fixed-effects (\code{fixest::feols}
 \code{mipo} objects of \code{lm}, \code{glm}, \code{lme4::lmer}, and \code{lme4::glmer} analyses), or multivariate linear
 (\code{lm(cbind(y1, y2) ~ x)}) models, or a named list of models of the same
 kind (see
-\code{performance_parameters})}
+\code{performance_parameters}), or a named list of such lists (see \strong{Several
+models of each outcome})}
 
 \item{predictor_parameters}{columns to display, in order, named as in
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}}: \code{"Parameter"}, \code{"Coefficient"}, \code{"SE"},
@@ -1675,6 +1676,21 @@ without an apa7 note (\code{parameters::model_parameters(fit) |> apa_format_colu
 \url{https://github.com/wjschne/apa7/issues}.
 }
 
+\section{Several models of each outcome}{
+
+A named list of lists of models, such as
+\code{list(Reading = list(r1, r2), Math = list(m1, m2))}, makes one table with a
+heading for each list. With \code{models = "columns"}, each name is a spanner
+over its models, and with \code{models = "rows"}, a heading above them. Each model
+is compared only with the models of its own list. The lists can also be of
+different samples.
+
+Four models side by side fit on a portrait page if each has one column, with
+\code{predictor_parameters = "Coefficient_SE"} and \code{starred = "Coefficient"}. Use
+a landscape page for more. For \code{\link[=apa_text]{apa_text()}}, name the list, the model, and
+the predictor (e.g., \code{c("Reading", "Model 2", "age")}).
+}
+
 \section{Predictors under headings}{
 
 \code{predictor_headings} is a list named by the headings, which are shown as
@@ -1763,6 +1779,19 @@ apa_parameters(
   predictor_parameters = "Coefficient_SE",
   starred = "Coefficient"
 )
+
+# Two models of each of two outcomes
+\donttest{
+list(
+  Mileage = models,
+  Speed = list(lm(qsec ~ cyl, data = mtcars), lm(qsec ~ cyl + wt, data = mtcars))
+) |>
+  apa_parameters(
+    models = "columns",
+    predictor_parameters = "Coefficient_SE",
+    starred = "Coefficient"
+  )
+}
 
 # The same statistics in columns
 \donttest{

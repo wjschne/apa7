@@ -27,7 +27,8 @@
 #'   `mipo` objects of `lm`, `glm`, `lme4::lmer`, and `lme4::glmer` analyses), or multivariate linear
 #'   (`lm(cbind(y1, y2) ~ x)`) models, or a named list of models of the same
 #'   kind (see
-#'   `performance_parameters`)
+#'   `performance_parameters`), or a named list of such lists (see **Several
+#'   models of each outcome**)
 #' @param predictor_parameters columns to display, in order, named as in
 #'   [parameters::model_parameters()]: `"Parameter"`, `"Coefficient"`, `"SE"`,
 #'   `"Coefficient_SE"` (the coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
@@ -182,6 +183,19 @@
 #'   starred = "Coefficient"
 #' )
 #'
+#' # Two models of each of two outcomes
+#' \donttest{
+#' list(
+#'   Mileage = models,
+#'   Speed = list(lm(qsec ~ cyl, data = mtcars), lm(qsec ~ cyl + wt, data = mtcars))
+#' ) |>
+#'   apa_parameters(
+#'     models = "columns",
+#'     predictor_parameters = "Coefficient_SE",
+#'     starred = "Coefficient"
+#'   )
+#' }
+#'
 #' # The same statistics in columns
 #' \donttest{
 #' apa_parameters(models, performance_layout = "columns")
@@ -196,6 +210,18 @@
 #' without an apa7 note (`parameters::model_parameters(fit) |> apa_format_columns() |>
 #' apa_flextable()`). To ask for support of a model, open an issue at
 #' <https://github.com/wjschne/apa7/issues>.
+#' @section Several models of each outcome:
+#' A named list of lists of models, such as
+#' `list(Reading = list(r1, r2), Math = list(m1, m2))`, makes one table with a
+#' heading for each list. With `models = "columns"`, each name is a spanner
+#' over its models, and with `models = "rows"`, a heading above them. Each model
+#' is compared only with the models of its own list. The lists can also be of
+#' different samples.
+#'
+#' Four models side by side fit on a portrait page if each has one column, with
+#' `predictor_parameters = "Coefficient_SE"` and `starred = "Coefficient"`. Use
+#' a landscape page for more. For [apa_text()], name the list, the model, and
+#' the predictor (e.g., `c("Reading", "Model 2", "age")`).
 #' @section Predictors under headings:
 #' `predictor_headings` is a list named by the headings, which are shown as
 #' written. Each element has the names of its predictors: a variable or term of
@@ -265,8 +291,9 @@ apa_parameters <- function(
   labels = NULL
 ) {
   vcov <- list(...)[["vcov"]]
-  if (!is.null(vcov)) {
-    is_list <- is.list(fit) && !is.object(fit)
+  is_list <- is.list(fit) && !is.object(fit)
+  # (Of several lists of models, the table of each list reads the formula)
+  if (!is.null(vcov) && !(is_list && are_sequences(fit))) {
     if (!is_list) {
       warn_vcov_ignored(fit, vcov)
     }

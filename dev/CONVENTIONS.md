@@ -123,6 +123,11 @@ room (decided 2026-12-25). (`performance_layout` is about where the fit
 statistics of models in rows go. With `models = "columns"`, they are always in
 rows.)
 
+A list of lists of models (e.g., several models of each outcome) has a heading
+or an outer spanner for each list, in `apa_parameters()` as in
+`apa_performance_comparison()`. Models are compared only within their list
+(decided 2026-12-27).
+
 `stage = c("second", "first")` chooses which regressions of an
 instrumental-variable model a table shows (`ivreg`, `fixest`). The
 first-stage regressions are of different outcomes (the instrumented

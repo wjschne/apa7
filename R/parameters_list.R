@@ -17,6 +17,23 @@ apa_parameters.list <- function(
   labels = NULL
 ) {
   local_call_labels(labels, column_formats, fit)
+  # Several lists of models (e.g., one for each outcome)
+  if (are_sequences(fit)) {
+    args <- list(
+      predictor_parameters = predictor_parameters,
+      bolded = bolded,
+      column_formats = column_formats,
+      t_with_df = t_with_df,
+      performance_layout = match.arg(performance_layout),
+      models = match.arg(models),
+      ...,
+      labels = labels
+    )
+    # (Their defaults depend on the models)
+    if (!missing(starred)) args["starred"] <- list(starred)
+    if (!missing(performance_parameters)) args["performance_parameters"] <- list(performance_parameters)
+    return(parameters_sequences(fit, args$models == "columns", predictor_headings, args))
+  }
   if (!is.null(predictor_headings)) {
     predictor_headings <- check_predictor_headings(predictor_headings)
   }
@@ -139,8 +156,10 @@ apa_parameters.list <- function(
       )
     }
   )
-  if (!is.null(predictor_headings)) {
+  if (!is.null(predictor_headings) || isTRUE(the$in_model_sequences)) {
     keys <- lapply(seq_along(fit), \(i) predictor_keys(model_tables[[i]], fit[[i]]))
+  }
+  if (!is.null(predictor_headings)) {
     heading_rows <- find_predictors(predictor_headings, keys, call = call)
     if (!side_by_side) {
       for (i in seq_along(fit)) {
@@ -240,7 +259,7 @@ apa_parameters.list <- function(
         }
         tests <- test_rows(changes, names(fit), row_defaults$test)
         if (side_by_side) {
-          tests <- shared_test_rows(tests)
+          tests <- shared_test_rows(tests, separate = isTRUE(the$in_model_sequences))
         }
       }
       extra_headers <- vapply(
@@ -273,15 +292,23 @@ apa_parameters.list <- function(
     any(purrr::map_lgl(model_tables, \(x) !is.null(attr(x, "no_format_columns", exact = TRUE))))
   if (side_by_side) {
     d_fit <- models_in_columns(d_fit, names(fit), purrr::map_int(model_tables, nrow))
+    n_parameters <- attr(d_fit, "n_parameters", exact = TRUE)
+    attr(d_fit, "n_parameters") <- NULL
     # The row of a model without coefficients has nothing in any column
     is_empty <- tolower(d_fit[[1]]) == tolower(no_predictors_label) &
       rowSums(d_fit[-1] != "") == 0
     d_fit <- d_fit[!is_empty, ]
     if (!is.null(predictor_headings)) {
-      groups <- lapply(rlang::set_names(names(predictor_headings)), \(h) unique(unlist(lapply(heading_rows, \(r) r[[h]]))))
-      d_fit <- add_predictor_headings(d_fit, groups, unlist(lapply(keys, \(k) k$label)))
+      d_fit <- add_predictor_headings(d_fit, heading_groups(predictor_headings, heading_rows), unlist(lapply(keys, \(k) k$label)))
       labels_done <- TRUE
     }
+  }
+  # What the table of several lists of models needs to know of each
+  if (isTRUE(the$in_model_sequences)) {
+    attr(d_fit, "sequence_layout") <- list(
+      keys = keys,
+      n_parameters = if (side_by_side) n_parameters - sum(is_empty)
+    )
   }
   if (labels_done) {
     attr(d_fit, "no_format_columns") <- colnames(d_fit)[if (side_by_side) 1 else 2]

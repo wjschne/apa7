@@ -104,13 +104,16 @@ predictor_keys <- function(tbl, fit) {
 #' @keywords internal
 #' @noRd
 find_predictors <- function(predictor_headings, keys, call = rlang::caller_env()) {
-  if (all(vapply(keys, nrow, 1L) == 0)) {
+  # In several lists of models, a predictor may be in only one of the lists,
+  # which parameters_sequences() checks
+  strict <- !isTRUE(the$in_model_sequences)
+  if (strict && all(vapply(keys, nrow, 1L) == 0)) {
     cli::cli_abort("{.arg predictor_headings} does not work with this kind of model.", call = call)
   }
   found <- lapply(keys, \(k) lapply(predictor_headings, \(x) lapply(rlang::set_names(x), match_predictor, keys = k)))
   given <- unlist(predictor_headings, use.names = FALSE)
   in_models <- vapply(given, \(x) any(vapply(found, \(f) any(lengths(lapply(f, \(h) h[[x]])) > 0), NA)), NA)
-  if (!all(in_models)) {
+  if (strict && !all(in_models)) {
     known <- unique(unlist(lapply(keys, \(k) k$term[!is.na(k$term)])))
     cli::cli_abort(c(
       "{.arg predictor_headings} names {.val {unique(given[!in_models])}}, which {?is/are} not in the model{if (length(keys) > 1) 's'}.",
@@ -160,6 +163,17 @@ match_predictor <- function(name, keys) {
     }
   }
   keys$label[text_match(name, list(keys$label), seq_len(nrow(keys)))]
+}
+
+#' Labels under each heading, in any of several models
+#' @param heading_rows from `find_predictors()`
+#' @keywords internal
+#' @noRd
+heading_groups <- function(predictor_headings, heading_rows) {
+  lapply(
+    rlang::set_names(names(predictor_headings)),
+    \(h) unique(unlist(lapply(heading_rows, \(r) r[[h]])))
+  )
 }
 
 #' Put rows of a parameter table under headings

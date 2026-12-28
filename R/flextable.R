@@ -347,7 +347,8 @@ apa_flextable <- function(
   }
 
   if (separate_headers) {
-    ft <- flextable::separate_header(ft, split = "[_]")
+    ft <- flextable::separate_header(ft, split = "[_]") |>
+      join_outer_spanners()
   }
   if (!is_docx) {
     ft <- flextable::empty_blanks(ft)
@@ -627,7 +628,8 @@ apa_style <- function(
   listcolumn_labels <- l_keys |> `names<-`(listcolumn_keys)
 
   if (flextable::nrow_part(x, "header") == 1 && separate_headers) {
-    x <- flextable::separate_header(x, split = "[_]")
+    x <- flextable::separate_header(x, split = "[_]") |>
+      join_outer_spanners()
   }
 
   x <- x |>
@@ -772,6 +774,49 @@ apa_style <- function(
   # Printed by knit_print.apaflextable()
   class(x) <- unique(c("apaflextable", class(x)))
   x
+}
+
+#' Outer spanners go over the break columns between their inner spanners
+#'
+#' With three or more header rows (e.g., models under outcomes), the break
+#' columns between the inner spanners would split the outer one, which would be
+#' repeated above each.
+#' @param ft flextable with separated headers
+#' @keywords internal
+#' @noRd
+join_outer_spanners <- function(ft) {
+  n_rows <- flextable::nrow_part(ft, "header")
+  keys <- ft$col_keys
+  is_break <- grepl("^apa7breakcolumn", keys)
+  if (n_rows < 3 || !any(is_break)) {
+    return(ft)
+  }
+  path <- strsplit(keys, "_", fixed = TRUE)
+  # (The two lowest rows are the inner spanners and the headers)
+  for (i in seq_len(n_rows - 2)) {
+    outer <- vapply(path, \(p) if (length(p) > i + 1) paste(p[seq_len(i)], collapse = "_") else NA_character_, "")
+    # A break column belongs to the spanner on both sides of it
+    for (j in which(is_break)) {
+      if (j > 1 && j < length(keys) && !is.na(outer[j - 1]) && identical(outer[j - 1], outer[j + 1])) {
+        outer[j] <- outer[j - 1]
+      }
+    }
+    runs <- rle(ifelse(is.na(outer), paste0("\r", seq_along(outer)), outer))
+    last <- cumsum(runs$lengths)
+    first <- last - runs$lengths + 1
+    for (k in seq_along(first)) {
+      columns <- first[k]:last[k]
+      if (!any(is_break[columns]) || length(columns) < 2) next
+      # Each break column was one cell from the top to the bottom. Now that
+      # cell starts below the outer spanner, so that the lines under the inner
+      # spanners do not touch.
+      inside <- columns[is_break[columns]]
+      ft$header$spans$columns[i:n_rows, inside] <- 1
+      ft <- flextable::merge_at(ft, i = i, j = columns, part = "header")
+      ft$header$spans$columns[(i + 1):n_rows, inside] <- c(n_rows - i, rep(0, n_rows - i - 1))
+    }
+  }
+  ft
 }
 
 # Column widths ----
