@@ -349,7 +349,9 @@ because labels are gone by the time the note is written (FMT-9).
 Lists merge records with `merge_parameters_note_records()`:
 `combine_abbreviations()` keeps the first definition of each term, and
 `merge_n_sentences()` writes one *N* sentence, per model when they differ
-(NOTE-6). Stacked `apa_htest()` tables keep one record per kind and
+(NOTE-6). Before that, `label_prior_sentences()` adds the models' names to
+sentences on Bayesian and pooled models that are not true of all (NOTE-10).
+Stacked `apa_htest()` tables keep one record per kind and
 de-duplicate their sentences (`htest_stack_note_sentences()`).
 
 `apa_flextable(note = TRUE)` calls `apa_note()` through `note_text()` and

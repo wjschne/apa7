@@ -8,6 +8,7 @@ reported tables with any of the following, make them again and compare:**
 * `apa_htest()` with a function in the formula (e.g., `log(y) ~ group`), which was ignored
 * `apa_contrasts()` with `adjust` (e.g., `adjust = "tukey"`), which did not adjust the *p*-values
 * `apa_contrasts()` with `transform`, whose Cohen's *d* was wrong
+* Models pooled after multiple imputation, and Bayesian models, given `vcov`
 * Standard errors clustered with a formula (`vcov = ~cluster`), and tests of fixest models clustered with `vcov`
 * Lists of models given `vcov`
 * Lists of models that are not nested, or that have different outcomes, samples, or cases
@@ -68,6 +69,10 @@ What is new:
 * `apa_performance_comparison(m1, m2)` compares every model when the models are of S4 classes (e.g., `lme4::lmer()`). Before, it showed only the first. Lists of models were right.
 
 * The first model of a list of `lmer()` or `glmer()` models is tested when its outcome is computed in the formula. Before, it had no test.
+
+* `apa_parameters()` gives a warning when `vcov` or `standardize` is given for models pooled after multiple imputation, or `vcov` for Bayesian models. **Check tables made this way**, which have the ordinary standard errors or intervals. Before, the arguments were ignored without a word.
+
+* Notes of `brms` models with several outcomes give the priors of the intercepts. **Correct any such notes from earlier versions**, which said that these priors were flat.
 
 ### Lists of models that cannot be compared
 
@@ -257,7 +262,13 @@ Each has a note that says how the model was fit and tested, and most can be comp
 
 * `apa_cor(summary_functions = "Range")` shows the minimum and maximum, and `keep_empty_star_columns = FALSE` works when several columns have no stars. `"Quantile"`, which never worked, is no longer listed.
 
+* Models pooled after multiple imputation (`mice`) can be in a list with other models (e.g., to compare results with and without imputation). `apa_means()`, `apa_contrasts()`, and `apa_slopes()` explain how to make their tables of these models.
+
 ### Tables that were incomplete or mislabeled
+
+* Tables of `brms` models name factor levels, computed terms, smooth terms, and monotonic effects as in the data (e.g., "Group&ndash;10%" instead of "Group10%"), and the outcome of each coefficient of models with several outcomes. Tables of `mice::pool()` objects name levels with a colon correctly.
+
+* `ci` must be one number in `apa_parameters()`. Before, two numbers removed the interval from the table without a word.
 
 * `apa_slopes()` gives an error for a `trend` that is not in the model or is categorical. Before, it showed a slope of 0, or differences between groups without their names.
 
@@ -280,6 +291,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 * `apa_flextable()` puts an outer column spanner over all of its inner spanners in tables with three rows of headers.
 
 ### Notes and warnings
+
+* Notes of Bayesian models define only what the table shows, name approximations of the posterior distribution (e.g., `algorithm = "meanfield"`) instead of chains, say that the prior of the constant is for centered predictors, and say when smooth terms are not shown. Notes of lists say which Bayesian or pooled model each sentence is about.
 
 * Notes of lists define only the statistics, tests, and stars that the table shows, say when a model has no test, and give the sample size of pooled models, and that of lists with a robust regression only once. The note of `apa_cor(bold_significant = TRUE)` mentions bold only if a correlation is bold.
 

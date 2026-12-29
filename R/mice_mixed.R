@@ -61,7 +61,7 @@ mixed_analysis_estimates <- function(m, ci_method = NULL) {
     # As mice::pool() takes them
     df[] <- stats::df.residual(m)
   } else if (identical(ci_method, "satterthwaite")) {
-    d <- parameters::model_parameters(m, effects = "fixed", ci_method = "satterthwaite")
+    d <- suppressMessages(parameters::model_parameters(m, effects = "fixed", ci_method = "satterthwaite"))
     df <- d$df_error
   } else if (identical(ci_method, "kenward")) {
     adjusted <- pbkrtest::vcovAdj(m)
@@ -86,12 +86,7 @@ mixed_estimates <- function(fit, call = rlang::caller_env()) {
   } else if (identical(method, "satterthwaite")) {
     rlang::check_installed("lmerTest", reason = "for Satterthwaite degrees of freedom.")
   }
-  if (length(fit$analyses) < 2) {
-    cli::cli_abort(
-      "Pooling needs the models of at least 2 imputed data sets, not {length(fit$analyses)}.",
-      call = call
-    )
-  }
+  stop_one_imputation(length(fit$analyses), call = call)
   # (Not purrr::map(), which would wrap errors, CODE-2)
   parts <- lapply(fit$analyses, mixed_analysis_estimates, ci_method = method)
   terms <- names(parts[[1]]$b)
@@ -423,7 +418,7 @@ mice_mixed_sentences <- function(fit, estimates, random_kinds = NULL, random_sca
       "Within each data set, degrees of freedom are Satterthwaite approximations ",
       df_method_citation("satterthwaite"), "."
     ),
-    mice = "Degrees of freedom are based on the number of observations, not the number of clusters."
+    mice = mice_observations_df_sentence
   )
   averaged <- if (!is.null(random_kinds)) pooled_random_sentence(random_kinds, random_scale)
   c(

@@ -106,3 +106,61 @@ test_that("brms models with several outcomes have an R2 for each", {
   expect_match(plain(apa_text(tbl, statistics = "LOOIC")), "^LOOIC = ")
   expect_match(suppressWarnings(apa_note(apa_parameters(fit))), "Bayesian multivariate regression", fixed = TRUE)
 })
+
+test_that("names of brms coefficients are those of the data", {
+  d <- data.frame(
+    g = factor(c("A & B", "No: other", "10%")),
+    x = 1:3,
+    `body mass` = 1:3,
+    n = c(4, 6, 8),
+    check.names = FALSE
+  )
+  fit <- structure(
+    list(
+      formula = list(formula = y ~ g * x + `body mass` + I(x^2) + factor(n) + mo(x) + s(x, k = 3), pforms = list()),
+      data = d
+    ),
+    class = "brmsfit"
+  )
+  expect_equal(
+    bayes_parameter_names(fit, c(
+      "b_Intercept", "b_gNo:other", "b_g10%:x", "b_x:gNo:other", "b_bodymass", "b_IxE2", "b_factorn6", "bsp_mox", "bs_sx_1"
+    )),
+    c(
+      "(Intercept)", "g [No: other]", "g [10%] \u00D7 x", "x \u00D7 g [No: other]", "body mass", "I(x^2)", "n [6]",
+      "x (monotonic)", "x (linear)"
+    )
+  )
+  expect_equal(bayes_special_terms_sentences(fit), c(
+    "Only the linear part of the smooth term of X is shown.",
+    "The coefficient of the monotonic effect of X is the average difference between adjacent levels."
+  ))
+})
+
+test_that("brms priors are read as they were given", {
+  prior <- read_brms_prior("student_t(3, 0.1, 2.5)")
+  expect_equal(unlist(prior[-1], use.names = FALSE), c(0.1, 2.5, 3))
+  priors <- dplyr::bind_rows(lapply(c("student_t(3, 0.1, 2.5)", "normal(0, 1)", "horseshoe(1)", NA), read_brms_prior))
+  priors$Parameter <- c("(Intercept)", "x", "z", "w")
+  expect_equal(
+    plain(bayes_prior_sentence(priors)),
+    "Priors: Constant ~ Student *t*(3, 0.10, 2.50); X ~ Normal(0.00, 1.00); Z ~ Horseshoe(1); W ~ flat."
+  )
+})
+
+test_that("coefficients of brms models with several outcomes have their outcome and priors", {
+  skip_on_cran()
+  skip_if_not_installed("brms")
+  fit <- brm_fit(
+    brms::bf(brms::mvbind(mpg, qsec) ~ wt) + brms::set_rescor(FALSE),
+    mtcars,
+    prior = brms::set_prior("normal(0, 5)", class = "b", resp = "qsec")
+  )
+  tbl <- suppressWarnings(apa_parameters(fit))
+  expect_equal(tbl$Variable, c("Mpg: Constant", "Mpg: Wt", "Qsec: Constant", "Qsec: Wt"))
+  expect_no_error(suppressWarnings(apa_parameters(fit, exponentiate = TRUE)))
+  note <- plain(apa_note(tbl))
+  expect_match(note, "Mpg: Constant ~ Student *t*(3, ", fixed = TRUE)
+  expect_match(note, "Mpg: Wt ~ flat; Qsec: Constant ~ Student *t*(3, ", fixed = TRUE)
+  expect_match(note, "Qsec: Wt ~ Normal(0.00, 5.00).", fixed = TRUE)
+})

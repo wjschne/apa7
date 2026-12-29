@@ -149,7 +149,7 @@ test_that("choose_options() keeps, restores, stops, and sets", {
   expect_output(code <- answer_settings("q"), "nothing to set")
   expect_equal(as.character(code), "")
   # Why an answer cannot be used
-  expect_output(answer_settings(c("", "-1", "", "q")), "`font_size` must be a single positive number (points). Try again", fixed = TRUE)
+  expect_output(answer_settings(c("", "-1", "", "q")), "That is not a number from 4 to 72. Try again", fixed = TRUE)
   # A value without code
   apa7_defaults(number_formatter = \(x, ...) as.character(x))
   expect_output(code <- answer_settings("q"), "value of your own")
@@ -193,4 +193,17 @@ test_that("the sample table has something for each setting to change", {
   }
   apa7_defaults(note_exclude = NA, citations = "keys")
   expect_match(text(), "@schuirmann")
+})
+
+test_that("settings that no table can use are refused", {
+  withr::local_options(apa7.font_size = NULL, apa7.page_width = NULL, apa7.line_spacing = NULL)
+  for (setting in c("font_size", "page_width", "line_spacing", "accuracy", "landscape_width", "column_width")) {
+    expect_error(do.call(apa7_defaults, stats::setNames(list(Inf), setting)), setting)
+  }
+  # What is typed must be a likely value, too
+  expect_null(read_setting("1000", guided_settings$font_size, character(0)))
+  expect_equal(read_setting("11", guided_settings$font_size, character(0)), list(11))
+  expect_null(read_setting("12", guided_settings$line_spacing, character(0)))
+  expect_null(read_setting("600", guided_settings$page_width, character(0)))
+  expect_equal(read_setting("a5", guided_settings$page_width, character(0)), list("a5"))
 })

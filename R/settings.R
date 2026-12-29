@@ -502,13 +502,13 @@ apa7_defaults <- function(
   previous <- apa7_current_defaults()
 
   # Check values before changing anything
-  if (!is.null(accuracy) && !(is.numeric(accuracy) && length(accuracy) == 1 && !is.na(accuracy) && accuracy > 0)) {
+  if (!is.null(accuracy) && !(is.numeric(accuracy) && length(accuracy) == 1 && !is.na(accuracy) && accuracy > 0 && is.finite(accuracy))) {
     cli::cli_abort("{.arg accuracy} must be a single positive number (e.g., {.code .01}).")
   }
-  if (!is.null(font_size) && !(is.numeric(font_size) && length(font_size) == 1 && !is.na(font_size) && font_size > 0)) {
+  if (!is.null(font_size) && !(is.numeric(font_size) && length(font_size) == 1 && !is.na(font_size) && font_size > 0 && is.finite(font_size))) {
     cli::cli_abort("{.arg font_size} must be a single positive number (points).")
   }
-  if (!is.null(line_spacing) && !(is.numeric(line_spacing) && length(line_spacing) == 1 && !is.na(line_spacing) && line_spacing >= 1)) {
+  if (!is.null(line_spacing) && !(is.numeric(line_spacing) && length(line_spacing) == 1 && !is.na(line_spacing) && line_spacing >= 1 && is.finite(line_spacing))) {
     cli::cli_abort("{.arg line_spacing} must be a single number of at least 1 (e.g., 1 for single spacing or 2 for double spacing).")
   }
   for (arg in c("font_family", "intercept_text")) {
@@ -525,7 +525,7 @@ apa7_defaults <- function(
   }
   for (arg in c("landscape_width", "column_width")) {
     value <- get(arg)
-    if (!is.null(value) && !(length(value) == 1 && (is.na(value) || (is.numeric(value) && value > 0)))) {
+    if (!is.null(value) && !(length(value) == 1 && (is.na(value) || (is.numeric(value) && value > 0 && is.finite(value))))) {
       cli::cli_abort("{.arg {arg}} must be a single positive number (inches), or {.code NA} to compute it from {.arg page_width}.")
     }
   }

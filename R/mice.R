@@ -16,7 +16,8 @@
 #' for small samples (Barnard & Rubin, 1999), so the *df* are shown in their
 #' own column. Confidence intervals (`"CI"`, `"Exp_CI"`) use the same *df*.
 #' Add `"FMI"` to `predictor_parameters` to show each coefficient's fraction
-#' of missing information. Standardized coefficients are not available.
+#' of missing information. Standardized coefficients and robust standard errors
+#' (`vcov`) are not available.
 #' [apa_note()] gives the number of imputed data sets, the pooling rules, and
 #' *N*. A pooled object (`mipo`, from `mice::pool()`) gives the same table,
 #' but its note cannot name the link of `glm` analyses, so exponentiated
@@ -179,11 +180,13 @@ apa_parameters.mipo <- function(
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "mipo")
   rlang::check_installed("mice", reason = "for tables of pooled models after multiple imputation.")
+  stop_one_imputation(fit$m)
+  first <- pooled_first_analysis(fit, parent.frame())
   mice_parameters_table(
     pooled = fit,
     # format_parameters() finds the model by evaluating the pool() call, which
     # can fail (then the raw names are used)
-    names = tryCatch(format_model_terms(fit), error = function(e) NULL),
+    names = tryCatch(format_model_terms(first %||% fit), error = function(e) NULL),
     exp_label = NULL,
     predictor_parameters = predictor_parameters,
     starred = starred,
@@ -191,7 +194,10 @@ apa_parameters.mipo <- function(
     column_formats = column_formats,
     t_with_df = t_with_df,
     exponentiate = isTRUE(exponentiate),
-    model_sentences = mice_note_sentences(fit),
+    model_sentences = c(
+      mice_note_sentences(fit),
+      if (inherits(first, "lmerMod")) mice_observations_df_sentence
+    ),
     ci = ci
   )
 }
@@ -371,7 +377,33 @@ mice_first_analysis <- function(fit, call = rlang::caller_env()) {
       call = call
     )
   }
+  stop_one_imputation(length(analyses), call = call)
   analyses[[1]]
+}
+
+#' Stop if there are too few imputed data sets to pool
+#' @param m number of imputed data sets
+#' @keywords internal
+#' @noRd
+stop_one_imputation <- function(m, call = rlang::caller_env()) {
+  if (m < 2) {
+    cli::cli_abort("Pooling needs the models of at least 2 imputed data sets, not {m}.", call = call)
+  }
+  invisible(m)
+}
+
+#' The first analysis of a pooled object, if the models it was made from can
+#' be found
+#' @param fit mipo object
+#' @param envir where the user called apa7
+#' @keywords internal
+#' @noRd
+pooled_first_analysis <- function(fit, envir) {
+  models <- tryCatch(eval(fit$call$object, envir), error = function(e) NULL)
+  first <- if (inherits(models, "mira")) models$analyses[[1]]
+  terms <- if (!is.null(first)) tryCatch(insight::find_parameters(first, effects = "fixed", flatten = TRUE), error = function(e) NULL)
+  # (The name may be that of another object by now)
+  if (setequal(terms, gsub("`", "", as.character(fit$pooled$term), fixed = TRUE))) first
 }
 
 # Pooled fit statistics and Wald tests after multiple imputation ----
@@ -588,6 +620,9 @@ mice_note_sentences <- function(pooled, first = NULL, imputed = FALSE, in_mice =
   }
   c(pooling, model, mice_n_sentence(pooled))
 }
+
+# The degrees of freedom of mice::pool() for mixed models
+mice_observations_df_sentence <- "Degrees of freedom are based on the number of observations, not the number of clusters."
 
 #' The number of observations in each imputed data set, or NULL if it differs
 #' or is unknown

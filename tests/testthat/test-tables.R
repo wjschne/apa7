@@ -1338,8 +1338,12 @@ test_that("confidence levels are not rounded to whole percentages", {
 
 test_that("errors of the models in a list name the user's call and the model", {
   models <- list(First = lm(mpg ~ wt, data = mtcars), Second = lm(mpg ~ hp, data = mtcars))
-  err <- expect_error(apa_parameters(models, ci = "wide"), "First")
+  err <- expect_error(apa_parameters(models, vcov = "HC9"), "First")
   expect_no_match(conditionMessage(err), "In index")
+  expect_match(rlang::call_name(err$call), "^apa_parameters")
+  # A mistake that is not about one model names none
+  err <- expect_error(apa_parameters(models, ci = "wide"), "`ci` must be a single number")
+  expect_no_match(conditionMessage(err), "First")
   expect_match(rlang::call_name(err$call), "^apa_parameters")
 })
 

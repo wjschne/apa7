@@ -295,7 +295,7 @@ format_model_terms <- function(fit, raw = NULL) {
   pretty_parameter_names(fit, raw)
 }
 
-#' Write terms that have a factor level with a colon as "g [No: other]"
+#' Write terms that have a factor level with a colon as `g [No: other]`
 #' @param pretty readable names, named by the coefficients
 #' @keywords internal
 #' @noRd
@@ -317,26 +317,37 @@ repair_colon_levels <- function(pretty, fit) {
   known <- unlist(unname(known))
   known <- known[order(-nchar(names(known)))]
   has_colon <- which(grepl(":", names(known), fixed = TRUE))
-  # Private characters stand for the levels while the name is split
-  marks <- intToUtf8(0xE000 + seq_along(known), multiple = TRUE)
   raw <- gsub("`", "", names(pretty), fixed = TRUE)
   raw <- sub("^(count|zero)_", "", raw)
   for (i in which(purrr::map_lgl(raw, \(r) any(purrr::map_lgl(names(known)[has_colon], grepl, r, fixed = TRUE))))) {
-    term <- raw[i]
-    for (j in seq_along(known)) {
-      term <- sub(paste0("(^|:)\\Q", names(known)[j], "\\E(?=:|$)"), paste0("\\1", marks[j]), term, perl = TRUE)
-    }
-    if (!any(marks %in% strsplit(term, "")[[1]])) {
+    parts <- term_parts(raw[i], known)
+    if (all(is.na(parts$known))) {
       next
     }
-    parts <- strsplit(term, ":", fixed = TRUE)[[1]]
-    is_level <- parts %in% marks
-    parts[is_level] <- known[match(parts[is_level], marks)]
-    others <- match(parts[!is_level], raw)
-    parts[!is_level] <- ifelse(is.na(others), parts[!is_level], pretty[others])
-    pretty[i] <- paste(parts, collapse = " \u00d7 ")
+    pretty[i] <- paste(dplyr::coalesce(parts$known, unname(pretty[match(parts$raw, raw)]), parts$raw), collapse = " \u00d7 ")
   }
   pretty
+}
+
+#' Split the name of a coefficient at its colons, except those in factor
+#' levels
+#' @param term name of a coefficient (e.g., "gNo: other:x")
+#' @param known how terms are written, named by their coefficients, with the
+#'   longest names first
+#' @returns list with the parts as they are in the name (`raw`) and as they
+#'   are written (`known`, `NA` if not in `known`)
+#' @keywords internal
+#' @noRd
+term_parts <- function(term, known) {
+  known <- known[purrr::map_lgl(names(known), \(x) grepl(x, term, fixed = TRUE))]
+  # Private characters stand for the terms while the name is split
+  marks <- if (length(known) > 0) intToUtf8(0xE000 + seq_along(known), multiple = TRUE)
+  for (j in seq_along(known)) {
+    term <- sub(paste0("(^|:)\\Q", names(known)[j], "\\E(?=:|$)"), paste0("\\1", marks[j]), term, perl = TRUE)
+  }
+  parts <- strsplit(term, ":", fixed = TRUE)[[1]]
+  k <- match(parts, marks)
+  list(raw = dplyr::coalesce(names(known)[k], parts), known = unname(known)[k])
 }
 
 #' Standardized coefficients (each times the standard deviation of its column

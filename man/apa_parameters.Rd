@@ -1183,7 +1183,10 @@ these are the medians and limits of the exponentiated posterior.
 Ordinal models (\code{rstanarm::stan_polr()} and \code{brms::cumulative()}) show their
 thresholds after the predictors, without \emph{pd} or odds ratios. If a \code{brms}
 model has predictors of other parameters (e.g., of \code{sigma}), the note says
-that their coefficients are not shown.
+that their coefficients are not shown. It also says so of smooth terms, of
+which \code{brms} tables show only the linear part. In \code{brms} models with several
+outcomes, each coefficient's name begins with its outcome. Models fit with
+\code{algorithm = "optimizing"} have no table.
 
 For Bayesian mixed models (e.g., \code{rstanarm::stan_lmer()}, or \code{brms} models
 with group-level terms), the random effects are shown below the fixed
@@ -1419,7 +1422,8 @@ tested with a \emph{t} test on its own degrees of freedom, which are adjusted
 for small samples (Barnard & Rubin, 1999), so the \emph{df} are shown in their
 own column. Confidence intervals (\code{"CI"}, \code{"Exp_CI"}) use the same \emph{df}.
 Add \code{"FMI"} to \code{predictor_parameters} to show each coefficient's fraction
-of missing information. Standardized coefficients are not available.
+of missing information. Standardized coefficients and robust standard errors
+(\code{vcov}) are not available.
 \code{\link[=apa_note]{apa_note()}} gives the number of imputed data sets, the pooling rules, and
 \emph{N}. A pooled object (\code{mipo}, from \code{mice::pool()}) gives the same table,
 but its note cannot name the link of \code{glm} analyses, so exponentiated

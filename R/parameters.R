@@ -308,6 +308,16 @@ apa_parameters <- function(
       return(eval(new_call, parent.frame()))
     }
   }
+  if (!is.null(list(...)[["standardize"]]) && inherits(fit, c("mira", "mipo"))) {
+    cli::cli_warn(c(
+      "{.arg standardize} is ignored for pooled models.",
+      i = "Standardize the variables of each imputed data set before the analyses."
+    ))
+  }
+  ci <- list(...)[["ci"]]
+  if (!is.null(ci) && !(is.numeric(ci) && length(ci) == 1 && !is.na(ci) && ci > 0 && ci < 1)) {
+    cli::cli_abort("{.arg ci} must be a single number between 0 and 1.")
+  }
   if (!is.null(list(...)[["equivalence"]])) {
     check_equivalence_model(fit)
   }

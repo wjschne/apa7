@@ -215,3 +215,52 @@ test_that("comparisons of pooled models give N, and lists of glm analyses have n
   tbl <- suppressWarnings(apa_parameters(list(g1, g2), performance_layout = "columns"))
   expect_false(any(grepl("R*^2^", colnames(tbl), fixed = TRUE)))
 })
+
+test_that("arguments that pooled models cannot use give a warning", {
+  skip_if_not_installed("mice")
+  fit <- with(mice_imputations(), lm(bmi ~ age))
+  usual <- apa_parameters(fit)
+  expect_warning(tbl <- apa_parameters(fit, vcov = "HC3"), "`vcov` is ignored for <mira> models")
+  expect_equal(tbl, usual, ignore_attr = TRUE)
+  expect_warning(apa_parameters(mice::pool(fit), vcov = "HC3"), "`vcov` is ignored for <mipo> models")
+  expect_warning(apa_parameters(fit, standardize = "refit"), "`standardize` is ignored for pooled models")
+})
+
+test_that("pooled models can be in a list with other models", {
+  skip_on_cran()
+  skip_if_not_installed("mice")
+  fit <- with(mice_imputations(), lm(bmi ~ age))
+  models <- list(Complete = lm(bmi ~ age, data = mice::nhanes2), Imputed = fit)
+  tbl <- apa_parameters(models)
+  r2 <- mice_num(tbl[["*B*"]][grepl("*R*^2^", tbl[[2]], fixed = TRUE)])
+  expect_equal(r2, unname(round(c(summary(models[[1]])$r.squared, mice::pool.r.squared(fit)[1, "est"]), 2)))
+  # The note says which model was pooled
+  note <- plain_note(apa_note(tbl))
+  expect_match(note, "Imputed: Missing values were imputed with mice", fixed = TRUE)
+  expect_match(note, "the models are of different kinds", fixed = TRUE)
+  expect_equal(nrow(apa_performance_comparison(models)), 2)
+
+  logistic <- with(mice_imputations(), glm(hyp ~ bmi, family = binomial))
+  note <- plain_note(apa_note(apa_parameters(list(A = fit, B = logistic))))
+  expect_match(note, "B: Each imputed data set was analyzed with a generalized linear model", fixed = TRUE)
+  expect_no_match(note, "(A|B|A and B): Missing values were imputed")
+})
+
+test_that("pooled models without a table have a clear error", {
+  skip_if_not_installed("mice")
+  one <- suppressWarnings(mice::mice(mice::nhanes2, m = 1, seed = 1, printFlag = FALSE))
+  expect_error(apa_parameters(with(one, lm(bmi ~ age))), "at least 2 imputed data sets, not 1")
+  fit <- with(mice_imputations(), lm(bmi ~ age))
+  expect_error(apa_means(fit, by = "age"), "apa_means(emmeans::emmeans(fit, ~ group))", fixed = TRUE)
+  expect_error(apa_contrasts(fit, contrast = "age"), "emmeans pools the estimates", fixed = TRUE)
+  expect_error(apa_slopes(fit, trend = "age"), "marginaleffects pools the estimates", fixed = TRUE)
+})
+
+test_that("pooled objects name factor levels that have a colon", {
+  skip_if_not_installed("mice")
+  d <- mice::nhanes2
+  levels(d$age) <- c("Low", "No: other", "10%")
+  fit <- with(mice::mice(d, m = 2, seed = 1, printFlag = FALSE), lm(bmi ~ age))
+  pooled <- mice::pool(fit)
+  expect_equal(apa_parameters(pooled)$Variable, apa_parameters(fit)$Variable)
+})

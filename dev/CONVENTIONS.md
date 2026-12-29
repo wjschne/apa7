@@ -660,6 +660,14 @@ record with `note_record()`, and add a new field to `note_fields`
 field with another name would leave its sentence out without a word.
 *Checked.*
 
+**NOTE-10: Notes of lists say which model a sentence is about when it is
+not true of all** (decided 2026-12-28 for Bayesian and pooled models): the
+models' names and a colon come first (e.g., "Model 2: Each imputed data
+set was analyzed with ..."). A sentence that is true of every model has no
+names. `label_method_sentences()` adds them to the sentences whose
+beginnings it lists, so add new method sentences of these models there.
+Priors and *N* (NOTE-6) name the models within the sentence.
+
 ## Documentation
 
 **DOC-1: Every argument is documented** with its accepted values, units

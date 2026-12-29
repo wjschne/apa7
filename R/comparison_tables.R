@@ -299,6 +299,25 @@ usual_comparison_table <- function(..., .models, .opts) {
     # (With an R2 for each outcome, these models have no R2 to compare)
     dplyr::bind_rows(purrr::map(models, \(m) bayes_multivariate_fit(m)[c("ELPD", "LOOIC")])) |>
       tibble::add_column(Name = paste("Model", seq_along(models)), Model = "brmsfit", .before = 1)
+  } else if (any(purrr::map_lgl(models, \(m) inherits(m, "mira") || bayes_is_approximate(m)))) {
+    # performance cannot compare pooled models with others, and has no
+    # statistics of approximated Bayesian models
+    dplyr::bind_rows(purrr::map(models, \(m) {
+      if (inherits(m, "mira")) {
+        mice_performance(m)
+      } else if (bayes_is_approximate(m)) {
+        tibble::tibble(R2 = NA_real_)
+      } else {
+        quiet_output(muffle_backtick_warning(suppressMessages(
+          tibble::as_tibble(performance::model_performance(m, metrics = performance_metrics))
+        )))
+      }
+    })) |>
+      tibble::add_column(
+        Name = paste("Model", seq_along(models)),
+        Model = purrr::map_chr(models, \(m) class(m)[1]),
+        .before = 1
+      )
   } else {
     # (performance has a message about models of different data, which the note
     # of the table explains)

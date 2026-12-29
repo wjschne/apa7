@@ -115,3 +115,12 @@ test_that("columns that only some models have give no warning", {
     apa_parameters(fit, predictor_parameters = c("Parameter", "mine"), column_formats = my_formats)
   )
 })
+
+test_that("ci must be one number", {
+  fit <- lm(mpg ~ wt, data = mtcars)
+  expect_error(
+    apa_parameters(fit, predictor_parameters = c("Parameter", "CI"), ci = c(.8, .95)),
+    "`ci` must be a single number between 0 and 1"
+  )
+  expect_error(apa_parameters(fit, ci = 95), "`ci` must be a single number between 0 and 1")
+})

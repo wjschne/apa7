@@ -248,7 +248,7 @@ typst_paper_heights <- c(
 page_text_width <- function(page_width, margin = 1, call = rlang::caller_env()) {
   message <- "{.arg page_width} must be a single positive number (inches) or the name of a paper size."
   if (is.numeric(page_width)) {
-    if (length(page_width) != 1 || is.na(page_width) || page_width <= 0) {
+    if (length(page_width) != 1 || is.na(page_width) || page_width <= 0 || !is.finite(page_width)) {
       cli::cli_abort(message, call = call)
     }
     return(page_width)

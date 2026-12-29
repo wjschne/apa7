@@ -320,3 +320,52 @@ test_that("apa_text() reports the fit of Bayesian models and their differences i
   expect_equal(sum(cell_label(tbl$Variable) == "&Delta;ELPD"), 2)
   expect_equal(apa_text(tbl, "Model 1"), apa_text(comparison, "Model 1"))
 })
+
+test_that("Bayesian notes define only what the table shows", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  note_of <- \(...) plain(suppressWarnings(apa_note(apa_parameters(stan_fit("linear"), predictor_parameters = c(...)))))
+  expect_no_match(note_of("Parameter", "Median", "CI"), "*pd*", fixed = TRUE)
+  expect_match(note_of("Parameter", "Median", "CI"), "Credible intervals are equal-tailed.", fixed = TRUE)
+  expect_no_match(note_of("Parameter", "Median", "pd"), "Credible interval", fixed = TRUE)
+  expect_match(note_of("Parameter", "Median", "pd"), "*pd* is the probability", fixed = TRUE)
+  # rstanarm gives the prior of the intercept for centered predictors
+  expect_match(note_of("Parameter", "Median"), "The prior of Constant is for centered predictors.", fixed = TRUE)
+})
+
+test_that("arguments that Bayesian tables cannot use give a warning", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  fit <- stan_fit("linear")
+  usual <- suppressWarnings(apa_parameters(fit))
+  messages <- testthat::capture_warnings(tbl <- apa_parameters(fit, vcov = "HC3", centrality = "mean"))
+  expect_true(any(grepl("`vcov` is ignored for <stanreg> models", messages, fixed = TRUE)))
+  expect_true(any(grepl("`centrality` is ignored for Bayesian models", messages, fixed = TRUE)))
+  expect_equal(tbl, usual, ignore_attr = TRUE)
+})
+
+test_that("models whose posterior was not sampled say so", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  one <- \(...) suppressMessages(suppressWarnings(rstanarm::stan_glm(mpg ~ wt, data = mtcars, refresh = 0, seed = 1, ...)))
+  fit <- one(algorithm = "meanfield")
+  note <- plain(apa_note(apa_parameters(fit)))
+  expect_match(note, "with a mean-field variational approximation of the posterior distribution.", fixed = TRUE)
+  expect_no_match(note, "chain", fixed = TRUE)
+  expect_error(apa_performance(fit), "have no fit statistics")
+  expect_error(apa_parameters(one(algorithm = "optimizing")), "no tables of models fit with")
+  # Lists have the statistics of the models that were sampled, and the note
+  # says which model is which
+  note <- plain(suppressWarnings(apa_note(apa_parameters(list(A = stan_fit("small"), B = fit)))))
+  expect_match(note, "A: Estimates are posterior medians .* B: Estimates are posterior medians")
+  note <- plain(suppressWarnings(apa_note(apa_parameters(one(prior_PD = TRUE, chains = 1, iter = 500)))))
+  expect_match(note, "with 1 chain of 500 iterations", fixed = TRUE)
+  expect_match(note, "from the priors alone, without the data.", fixed = TRUE)
+})
+
+test_that("notes say when smooth terms are not shown", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  fit <- list(formula = mpg ~ s(wt) + s(hp, k = 4) + am)
+  expect_equal(bayes_special_terms_sentences(fit), "The smooth terms of Wt and Hp are not shown.")
+})

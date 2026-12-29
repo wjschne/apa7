@@ -130,11 +130,13 @@ guided_settings <- list(
   ),
   font_size = list(
     about = "The font size of tables and their notes, in points",
-    typed = "a number"
+    typed = "a number from 4 to 72",
+    read = \(x) if (is.numeric(x) && x >= 4 && x <= 72) x
   ),
   line_spacing = list(
     about = "The spacing between the lines of tables (notes are always single-spaced)",
-    typed = "1 for single spacing, 1.5, or 2 for double spacing"
+    typed = "a number from 1 to 4 (1 is single spacing, and 2 is double)",
+    read = \(x) if (is.numeric(x) && x >= 1 && x <= 4) x
   ),
   accuracy = list(
     about = "The number of decimals in model tables",
@@ -158,7 +160,8 @@ guided_settings <- list(
       '"us-letter"' = "6.5 inches, whatever the document",
       '"a4"' = "6.27 inches"
     ),
-    typed = "a width in inches (e.g., 7), or a paper size (e.g., a5)"
+    typed = "a width in inches (e.g., 7), or a paper size (e.g., a5)",
+    read = \(x) if (is.character(x) || (x >= 1 && x <= 50)) x
   ),
   table_width = list(
     about = "The width of tables",
@@ -323,7 +326,13 @@ ask_setting <- function(name) {
       return("quit")
     }
     value <- if (tolower(answer) == "d") list(NULL) else read_setting(answer, about, codes)
-    problem <- if (is.null(value)) "That cannot be used here." else set_setting(name, value[[1]])
+    problem <- if (!is.null(value)) {
+      set_setting(name, value[[1]])
+    } else if (length(codes) == 0 && !is.null(about$typed)) {
+      paste0("That is not ", about$typed, ".")
+    } else {
+      "That cannot be used here."
+    }
     if (is.null(problem)) {
       return(if (identical(getOption(option), stored)) "kept" else "changed")
     }

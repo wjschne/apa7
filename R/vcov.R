@@ -57,19 +57,25 @@ cluster_vcov <- function(models, vcov, vcov_args = NULL, call = rlang::caller_en
   )
 }
 
-#' Warn that `vcov` is ignored, for models with which parameters (0.32.0)
-#' ignores it without a warning
+#' Warn that `vcov` is ignored, for models whose tables cannot use it, and with
+#' which parameters (0.32.0) ignores it without a warning
 #' @keywords internal
 #' @noRd
 warn_vcov_ignored <- function(fit, vcov, call = rlang::caller_env()) {
-  if (is.null(vcov) || !inherits(fit, c("rq", "rqs", "gam", "geeglm", "gee"))) {
+  is_pooled <- inherits(fit, c("mira", "mipo"))
+  is_bayesian <- inherits(fit, c("stanreg", "brmsfit"))
+  if (is.null(vcov) || !(is_pooled || is_bayesian || inherits(fit, c("rq", "rqs", "gam", "geeglm", "gee")))) {
     return(invisible())
   }
+  why <- if (is_pooled) {
+    "The standard errors are pooled from those of the analyses."
+  } else if (is_bayesian) {
+    "The credible intervals are those of the posterior distribution."
+  } else {
+    "The standard errors are those of the model."
+  }
   cli::cli_warn(
-    c(
-      "{.arg vcov} is ignored for {.cls {class(fit)[1]}} models.",
-      i = "The standard errors are those of the model."
-    ),
+    c("{.arg vcov} is ignored for {.cls {class(fit)[1]}} models.", i = why),
     call = call
   )
 }

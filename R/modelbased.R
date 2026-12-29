@@ -471,6 +471,7 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
   args <- rlang::enquos(...)
   # Variable arguments that were given
   variable_args <- Filter(\(q) !rlang::quo_is_null(q), variable_args)
+  stop_modelbased_pooled(x, fun, call = call)
   package <- if (is_emmeans_output(x)) "emmeans" else if (is_marginaleffects_output(x)) "marginaleffects"
   if (!is.null(package)) {
     if (length(args) > 0 || length(variable_args) > 0) {
@@ -2043,4 +2044,28 @@ contrast_effect_sizes <- function(
   attr(out, "sd") <- sd
   attr(out, "source") <- source
   out
+}
+
+#' Stop for models pooled after multiple imputation, which modelbased cannot
+#' use, but emmeans and marginaleffects can
+#' @param fun name of the modelbased function
+#' @keywords internal
+#' @noRd
+stop_modelbased_pooled <- function(x, fun, call = rlang::caller_env()) {
+  if (!inherits(x, c("mira", "mipo", "mids"))) {
+    return(invisible(x))
+  }
+  code <- switch(
+    fun,
+    estimate_means = "apa_means(emmeans::emmeans(fit, ~ group))",
+    estimate_contrasts = "apa_contrasts(pairs(emmeans::emmeans(fit, ~ group)))",
+    "apa_slopes(marginaleffects::avg_slopes(fit, variables = \"x\"))"
+  )
+  cli::cli_abort(
+    c(
+      "{.pkg modelbased} cannot make this table from models of imputed data sets.",
+      i = "{if (fun == \"estimate_slopes\") \"marginaleffects\" else \"emmeans\"} pools the estimates of {.fn with} models: {.code {code}}"
+    ),
+    call = call
+  )
 }
