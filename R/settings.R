@@ -652,6 +652,10 @@ default_number_formatter <- function(x, accuracy = the$accuracy, ...) {
 the$number_formatter <- default_number_formatter
 
 the$sci_number_formatter <- \(x, digits = 2, ...) {
+  # (Text is formatted already)
+  if (is.character(x)) {
+    return(x)
+  }
   sci_md(x, digits = digits, align = TRUE)
 }
 default_pvalue_formatter <- function(x, accuracy = the$accuracy, ...) {
@@ -1719,7 +1723,7 @@ apa7_current_defaults <- function() {
     options_now[c("accuracy", "font_family", "font_size", "line_spacing", "intercept_text")],
     list(
       column_formats = the$column_formats,
-      number_formatter = number_formatter_setting,
+      number_formatter = the$number_formatter,
       trim_leading_zero = the$trim_leading_zero
     ),
     options_now[c("width_aware_padding", "page_width", "landscape_width", "column_width", "table_width", "print", "citations")],

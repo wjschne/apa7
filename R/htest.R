@@ -274,11 +274,15 @@
 #' correlation \eqn{\rho}{rho}, or the proportion), its equal-tailed credible
 #' interval (`ci`), and the Bayes factor of the alternative over the null
 #' hypothesis (BF~10~). Contingency tables show only the Bayes factor. The
-#' posterior is summarized from 10,000 draws, so set a seed (e.g.,
-#' `set.seed(1)`) for reproducible values. [apa_note()] names the prior and
-#' its scale, and says when the alternative is one-sided (`nullInterval`;
-#' the interval's Bayes factor is shown). Rows are labeled by the list's
-#' names, by the object's name, or "Test 1", "Test 2", and so on. Results that
+#' posterior is summarized from 100,000 draws, which are the same each time, so
+#' there is no need to set a seed. [apa_note()] names the prior and its scale,
+#' and the sampling plan of contingency tables, and says when the alternative is
+#' an interval (`nullInterval`), such as a one-sided alternative. The interval's
+#' Bayes factor is shown, or that of its complement if you give only the second
+#' result (e.g., `bf[2]`). Rows are labeled by the list's
+#' names (or `labels`), by the object's name, or "Test 1", "Test 2", and so on.
+#' Arguments that choose or change a test (e.g., `mu`) are ignored, with a
+#' warning, because the tests are already computed. Results that
 #' compare several models (e.g., [BayesFactor::anovaBF()] and
 #' [BayesFactor::regressionBF()]) give an error; for Bayesian regression and
 #' ANOVA tables, fit the model with rstanarm or brms and use
@@ -493,6 +497,21 @@ apa_htest <- function(
     if (!is.null(equivalence)) {
       check_equivalence_test("bayes")
     }
+    if (!is.numeric(ci) || length(ci) != 1 || is.na(ci) || ci <= 0 || ci >= 1) {
+      cli::cli_abort("{.arg ci} must be a number between 0 and 1.")
+    }
+    ignored <- c(
+      formula = !missing(formula), test = !missing(test), effect_size = !is.null(effect_size),
+      var_equal = !missing(var_equal), mu = !missing(mu), trim = !missing(trim),
+      method = !missing(method), pair_labels = !is.null(pair_labels)
+    )
+    if (any(ignored)) {
+      cli::cli_warn(c(
+        "{.arg {names(ignored)[ignored]}} {?is/are} ignored for Bayes factors, which are already computed.",
+        i = "Choose the test when you compute them (e.g., {.code BayesFactor::ttestBF(x, mu = 5)})."
+      ))
+    }
+    local_call_labels(labels, column_formats)
     return(bayes_factor_table(
       data,
       # A single object is labeled by its name

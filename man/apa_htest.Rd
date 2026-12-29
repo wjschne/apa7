@@ -328,11 +328,15 @@ of the effect (the standardized effect size \eqn{\delta}{delta}, the
 correlation \eqn{\rho}{rho}, or the proportion), its equal-tailed credible
 interval (\code{ci}), and the Bayes factor of the alternative over the null
 hypothesis (BF~10~). Contingency tables show only the Bayes factor. The
-posterior is summarized from 10,000 draws, so set a seed (e.g.,
-\code{set.seed(1)}) for reproducible values. \code{\link[=apa_note]{apa_note()}} names the prior and
-its scale, and says when the alternative is one-sided (\code{nullInterval};
-the interval's Bayes factor is shown). Rows are labeled by the list's
-names, by the object's name, or "Test 1", "Test 2", and so on. Results that
+posterior is summarized from 100,000 draws, which are the same each time, so
+there is no need to set a seed. \code{\link[=apa_note]{apa_note()}} names the prior and its scale,
+and the sampling plan of contingency tables, and says when the alternative is
+an interval (\code{nullInterval}), such as a one-sided alternative. The interval's
+Bayes factor is shown, or that of its complement if you give only the second
+result (e.g., \code{bf[2]}). Rows are labeled by the list's
+names (or \code{labels}), by the object's name, or "Test 1", "Test 2", and so on.
+Arguments that choose or change a test (e.g., \code{mu}) are ignored, with a
+warning, because the tests are already computed. Results that
 compare several models (e.g., \code{\link[BayesFactor:anovaBF]{BayesFactor::anovaBF()}} and
 \code{\link[BayesFactor:regressionBF]{BayesFactor::regressionBF()}}) give an error; for Bayesian regression and
 ANOVA tables, fit the model with rstanarm or brms and use

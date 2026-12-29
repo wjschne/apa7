@@ -207,3 +207,11 @@ test_that("settings that no table can use are refused", {
   expect_null(read_setting("600", guided_settings$page_width, character(0)))
   expect_equal(read_setting("a5", guided_settings$page_width, character(0)), list("a5"))
 })
+
+test_that("saved settings can be restored after number_formatter is changed", {
+  old <- apa7_defaults(number_formatter = \(x, ...) "changed")
+  withr::defer(apa7_defaults(reset = TRUE))
+  do.call(apa7_defaults, old)
+  tbl <- apa_parameters(stats::lm(mpg ~ wt, mtcars))
+  expect_match(tbl[["*B*"]][1], "37.29", fixed = TRUE)
+})

@@ -125,3 +125,84 @@ test_that("inverted Bayes factors are evidence for the null hypothesis", {
   parts <- BayesFactor::ttestBF(sleep$extra, nullInterval = c(0, Inf))
   expect_error(apa_htest(parts[1] / parts[2]), "null hypothesis")
 })
+
+test_that("the note states the alternative hypothesis of the result shown", {
+  skip_if_not_installed("BayesFactor")
+  note <- \(x, ...) plain_note(apa_note(apa_htest(x, ...)))
+  above <- BayesFactor::ttestBF(sleep$extra, nullInterval = c(0, Inf))
+  expect_match(note(above[1]), "is one-sided (*&delta;* > 0.00).", fixed = TRUE)
+  # The second result is of the complement of the interval
+  expect_match(note(above[2]), "is one-sided (*&delta;* < 0.00).", fixed = TRUE)
+  within <- BayesFactor::ttestBF(sleep$extra, nullInterval = c(-.2, .2))
+  expect_match(note(within[1]), "is an interval (\u22120.20 < *&delta;* < 0.20).", fixed = TRUE)
+  expect_match(note(within[2]), "is outside an interval (*&delta;* < \u22120.20 or *&delta;* > 0.20).", fixed = TRUE)
+  # The limits of a correlation are not part of the hypothesis
+  r <- BayesFactor::correlationBF(mtcars$mpg, mtcars$wt, nullInterval = c(-1, 0))
+  expect_match(note(r[1]), "is one-sided (*&rho;* < 0.00).", fixed = TRUE)
+  expect_match(note(r[2]), "is one-sided (*&rho;* > 0.00).", fixed = TRUE)
+})
+
+test_that("the note names the tests if their hypotheses, priors, or sampling plans differ", {
+  skip_if_not_installed("BayesFactor")
+  note <- \(x, ...) plain_note(apa_note(apa_htest(x, ...)))
+  two <- BayesFactor::ttestBF(sleep$extra)
+  one <- BayesFactor::ttestBF(sleep$extra, nullInterval = c(0, Inf), rscale = "ultrawide", mu = 1)
+  x <- note(list(Two = two, One = one[1]))
+  expect_match(x, "The alternative hypothesis of One is one-sided (*&delta;* > 0.00).", fixed = TRUE)
+  expect_match(x, "scale 0.71 (Two) and 1.41 (One)", fixed = TRUE)
+  expect_match(x, "(0 for Two; 1 for One)", fixed = TRUE)
+  counts <- table(mtcars$am, mtcars$vs)
+  plan <- \(type, ...) BayesFactor::contingencyTableBF(counts, sampleType = type, ...)
+  x <- note(list(Joint = plan("jointMulti"), Rows = plan("indepMulti", fixedMargin = "rows")))
+  expect_match(x, "a joint multinomial sampling plan, with the overall total fixed (Joint)", fixed = TRUE)
+  expect_match(x, "an independent multinomial sampling plan, with the row totals fixed (Rows)", fixed = TRUE)
+  expect_match(note(plan("poisson")), "a Poisson sampling plan, with no totals fixed", fixed = TRUE)
+  expect_match(note(plan("hypergeom")), "a hypergeometric sampling plan", fixed = TRUE)
+})
+
+test_that("a table of Bayes factors is the same each time and keeps the random numbers", {
+  skip_if_not_installed("BayesFactor")
+  bf <- BayesFactor::ttestBF(sleep$extra)
+  set.seed(1)
+  first <- apa_htest(bf)
+  after <- stats::runif(1)
+  set.seed(1)
+  expect_equal(stats::runif(1), after)
+  expect_equal(apa_htest(bf), first)
+})
+
+test_that("arguments of apa_htest() are checked or ignored with a warning for Bayes factors", {
+  skip_if_not_installed("BayesFactor")
+  bf <- BayesFactor::ttestBF(sleep$extra)
+  expect_error(apa_htest(bf, ci = 95), "between 0 and 1")
+  expect_error(apa_htest(bf, ci = c(.8, .95)), "between 0 and 1")
+  expect_warning(apa_htest(bf, mu = 1), "`mu` is ignored for Bayes factors")
+  expect_warning(apa_htest(bf, effect_size = "hedges_g", test = "t"), "are ignored for Bayes factors")
+  tbl <- apa_htest(list(wt = bf, bf), labels = c(wt = "Weight"))
+  expect_equal(tbl$Variable, c("Weight", "Test 2"))
+})
+
+test_that("extreme Bayes factors are shown, or a warning says why not", {
+  skip_if_not_installed("BayesFactor")
+  set.seed(1)
+  bf <- BayesFactor::ttestBF(stats::rnorm(500, 60))
+  log10_bf <- BayesFactor::extractBF(bf, logbf = TRUE)$bf / log(10)
+  power <- floor(log10_bf)
+  cell <- trimws(apa_htest(bf)[["BF~10~"]])
+  expect_match(cell, paste0("10^", power, "^"), fixed = TRUE)
+  expect_equal(as.numeric(sub("\u00d7.*", "", cell)), round(10^(log10_bf - power), 2))
+  expect_match(apa_htest(1 / bf)[["BF~01~"]], paste0("10^\u2212", power + 1, "^"), fixed = TRUE)
+
+  x <- stats::rnorm(50)
+  bf <- suppressWarnings(BayesFactor::correlationBF(x, x + stats::rnorm(50, sd = 1e-5)))
+  skip_if_not(is.na(BayesFactor::extractBF(bf)$bf))
+  expect_warning(apa_htest(bf), "could not be computed")
+})
+
+test_that("a Bayes factor column with the header BF can be a flextable", {
+  skip_if_not_installed("BayesFactor")
+  formats <- column_formats()
+  formats$BF@header <- "BF"
+  tbl <- apa_htest(BayesFactor::ttestBF(sleep$extra), column_formats = formats)
+  expect_equal(trimws(apa_flextable(tbl)$body$dataset$BF), trimws(tbl$BF))
+})

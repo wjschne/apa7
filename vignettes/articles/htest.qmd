@@ -855,12 +855,11 @@ When the data are at hand, giving them to `apa_htest` is better: the effect size
 
 # Bayes Factors
 
-`apa_htest` also makes tables of Bayes factor tests from the BayesFactor package: `ttestBF`, `correlationBF`, `proportionBF`, and `contingencyTableBF`, or a list of results of one kind. Each row shows the posterior median of the effect (here, the correlation *&rho;*), its equal-tailed credible interval, and the Bayes factor of the alternative over the null hypothesis (BF~10~). The posterior is summarized from random draws, so set a seed for values that do not change from run to run:
+`apa_htest` also makes tables of Bayes factor tests from the BayesFactor package: `ttestBF`, `correlationBF`, `proportionBF`, and `contingencyTableBF`, or a list of results of one kind. Each row shows the posterior median of the effect (here, the correlation *&rho;*), its equal-tailed credible interval, and the Bayes factor of the alternative over the null hypothesis (BF~10~).
 
 ```{r}
 #| label: tbl-htest-bayes-factors
 #| tbl-cap: "Bayesian Correlations of Neuroticism With Depression, Anxiety, and Extraversion"
-set.seed(1)
 list(
   Depression = BayesFactor::correlationBF(d_personality$Neuroticism, d_personality$Depression),
   Anxiety = BayesFactor::correlationBF(d_personality$Neuroticism, d_personality$Anxiety),

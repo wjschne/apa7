@@ -17,6 +17,7 @@ reported tables with any of the following, make them again and compare:**
 * *p*-values of partial correlations, and of `glm()` models with an estimated dispersion
 * Tests of change in lists of models pooled after multiple imputation, and in comparisons of meta-analyses
 * Degrees of freedom of the *F* tests of three or more nested models
+* Notes of one-sided Bayes factor tests, if you gave only the second result
 
 What is new:
 
@@ -97,6 +98,12 @@ What is new:
 * Tjur's *R*^2^ of logistic regressions, and the *R*^2^ of Gaussian `glm()` models, use case weights. Before, the weights were ignored.
 
 * *BIC* and *AICc* of Cox models use the number of events as the sample size, as `BIC()` does. *AIC* and *BIC* of a single `gls()` model fit by REML are from its restricted likelihood, as in `AIC()`.
+
+* `apa_htest()` notes of Bayes factors state the right alternative hypothesis if you give only the second result of a one-sided or interval test (e.g., `bf[2]`). Before, the note stated the opposite. **Check tables** of these results.
+
+* `apa_htest()` notes of Bayes factors say which test has which hypothesis, prior, or null value if they differ, and name the sampling plan of contingency tables. Before, the note named a Dirichlet prior for every plan, and called every interval alternative one-sided.
+
+* `apa_htest()` tables of Bayes factors are the same each time, without `set.seed()`. Their last digit can differ from before.
 
 * `apa_htest()` tables of one-sample and paired Bayes factor *t* tests measure *&delta;* from `mu`. Before, it was measured from 0, so it was wrong unless `mu` was 0. Inverted Bayes factors (e.g., `1 / ttestBF(x, y)`) are labeled BF~01~ and show the effect's posterior. Before, they were labeled BF~10~, with an effect of 0. The Bayes factors were right.
 
@@ -231,6 +238,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 * `column_format()` has an `accuracy` property, for a column with its own number of decimals (e.g., `my_formats$SE@accuracy <- .0001`). It also works without a `header` or a `formatter`.
 
 ## Other improvements and bug fixes
+
+* `apa_htest()` with Bayes factors uses `labels`, warns about arguments that it ignores (e.g., `mu`), checks `ci`, keeps the names of a list in which only some tests have names, and shows extremely large and small Bayes factors instead of Inf and 0.00.
 
 * Arguments that do not exist give a warning, with a suggestion: `apa_parameters(fit, stars = TRUE)` asks if you meant `starred`. So do unknown names of columns and fit statistics. Before, most table functions ignored them. `apa_performance_comparison()` names an argument that it does not have in an error.
 

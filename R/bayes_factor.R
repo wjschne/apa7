@@ -88,21 +88,31 @@ bayes_factor_table <- function(data, data_label, ci = 0.95, starred = NA, bolded
     ), call = call)
   }
   kind <- kinds[1]
-  labels <- if (inherits(data, "BFBayesFactor")) {
-    data_label %||% "Test 1"
-  } else if (!is.null(names(tests)) && all(nzchar(names(tests)))) {
-    names(tests)
-  } else {
-    paste("Test", seq_along(tests))
-  }
+  labels <- if (inherits(data, "BFBayesFactor")) data_label else names(tests)
+  labels <- labels %||% rep("", length(tests))
+  # Tests without a name are named by their position
+  unnamed <- is.na(labels) | !nzchar(labels)
+  labels[unnamed] <- paste("Test", seq_along(tests))[unnamed]
+  names_in_note <- display_names(labels, active_labels())
+  labels <- display_names(labels, active_labels(), format = FALSE)
 
   rows <- lapply(tests, \(x) bayes_factor_row(x, kind, ci, call = call))
   d_b <- dplyr::bind_rows(rows)
+  if (anyNA(d_b$log_BF)) {
+    cli::cli_warn(
+      c(
+        "The Bayes factor of {.val {labels[is.na(d_b$log_BF)]}} could not be computed, so its cell is blank.",
+        i = "BayesFactor cannot compute it when the evidence is extreme (e.g., a correlation near 1)."
+      ),
+      call = call
+    )
+  }
   if (inverted) {
-    d_b$BF <- 1 / d_b$BF
+    d_b$log_BF <- -d_b$log_BF
     column_formats$BF@header <- "BF~01~"
     column_formats$BF@latex <- "$BF_{01}$"
   }
+  d_b$BF <- exp(d_b$log_BF)
   d_b$Parameter <- labels
   d_b$CI <- ci
 
@@ -135,8 +145,17 @@ bayes_factor_table <- function(data, data_label, ci = 0.95, starred = NA, bolded
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
-    note = list(model_sentences = bayes_factor_note_sentences(tests, kind, inverted))
+    note = list(model_sentences = bayes_factor_note_sentences(tests, kind, inverted, names_in_note))
   )
+  # Bayes factors that are too large or small for R's numbers
+  extreme <- which(abs(d_b$log_BF) > 700)
+  bf_header <- as.character(column_formats$BF@header)
+  if (length(extreme) > 0 && bf_header %in% colnames(out)) {
+    cells <- out[[bf_header]]
+    cells[extreme] <- sci_from_log(d_b$log_BF[extreme])
+    cells[!is.na(cells)] <- align_chr(trimws(cells[!is.na(cells)], whitespace = "[\\h\\v]"))
+    out[[bf_header]] <- cells
+  }
   # Correlations and proportions have no leading zero, in their intervals too
   ci_header <- as.character(glue::glue(column_formats$CI@header, ci = ci))
   if (kind %in% c("cor", "proportion") && ci_header %in% colnames(out)) {
@@ -164,13 +183,16 @@ bayes_factor_effect <- function(kind) {
 #' @keywords internal
 #' @noRd
 bayes_factor_row <- function(x, kind, ci, call = rlang::caller_env()) {
-  bf <- BayesFactor::extractBF(x)$bf[1]
+  # (On the log scale, because very strong evidence is infinite in R's numbers)
+  log_bf <- BayesFactor::extractBF(x, logbf = TRUE)$bf[1]
   if (kind == "contingency") {
-    return(tibble::tibble(BF = bf))
+    return(tibble::tibble(log_BF = log_bf))
   }
   # Draws of the standardized effect (delta), the correlation (rho), or the
   # proportion (p)
-  draws <- suppressMessages(BayesFactor::posterior(bayes_factor_centered(x), iterations = 10000, progress = FALSE))
+  draws <- with_fixed_seed(suppressMessages(
+    BayesFactor::posterior(bayes_factor_centered(x), iterations = 1e5, progress = FALSE)
+  ))
   draws <- as.matrix(draws)
   column <- switch(kind, t = "delta", cor = "rho", proportion = "p")
   if (!(column %in% colnames(draws))) {
@@ -182,16 +204,63 @@ bayes_factor_row <- function(x, kind, ci, call = rlang::caller_env()) {
     Median = stats::median(values),
     CI_low = interval$CI_low,
     CI_high = interval$CI_high,
-    BF = bf
+    log_BF = log_bf
   )
+}
+
+#' Evaluate an expression with the same random numbers each time, without a
+#' change in the random numbers of the code that follows
+#' @keywords internal
+#' @noRd
+with_fixed_seed <- function(expr) {
+  env <- globalenv()
+  kind <- RNGkind()
+  old <- env[[".Random.seed"]]
+  on.exit({
+    if (is.null(old)) {
+      RNGkind(kind[1], kind[2], kind[3])
+      rm(list = ".Random.seed", envir = env)
+    } else {
+      assign(".Random.seed", old, envir = env)
+    }
+  })
+  set.seed(1, kind = "default", normal.kind = "default", sample.kind = "default")
+  force(expr)
+}
+
+#' Scientific notation of numbers given by their natural logarithms (e.g.,
+#' 7.18 times 10^312^)
+#' @keywords internal
+#' @noRd
+sci_from_log <- function(x, digits = 2) {
+  x <- x / log(10)
+  power <- floor(x)
+  mantissa <- round(10^(x - power), digits)
+  power <- power + (mantissa >= 10)
+  mantissa <- ifelse(mantissa >= 10, mantissa / 10, mantissa)
+  paste0(formatC(mantissa, digits = digits, format = "f"), "\u00D710^", signs::signs(power), "^")
+}
+
+#' What the tests of a table have, as text that names the tests if they differ
+#' (e.g., "0.71 (Memory) and 1.41 (Speed)")
+#' @param x text for each test
+#' @param labels names of the tests
+#' @keywords internal
+#' @noRd
+values_by_test <- function(x, labels) {
+  values <- unique(x)
+  if (length(values) == 1) {
+    return(values)
+  }
+  and_list(purrr::map_chr(values, \(v) paste0(v, " (", and_list(labels[x == v]), ")")))
 }
 
 #' Note sentences of a table of BayesFactor tests
 #' @keywords internal
 #' @noRd
-bayes_factor_note_sentences <- function(tests, kind, inverted = FALSE) {
+bayes_factor_note_sentences <- function(tests, kind, inverted = FALSE, labels = paste("Test", seq_along(tests))) {
   num <- \(x) trimws(signs::signs(x, accuracy = the$accuracy))
-  values <- \(x) and_list(unique(num(x)))
+  values <- \(x) values_by_test(num(x), labels)
   # The prior's settings, and the interval of a one-sided test
   prior_settings <- purrr::map(tests, \(x) x@numerator[[1]]@prior)
   identifier <- purrr::map(tests, \(x) x@numerator[[1]]@identifier)
@@ -214,15 +283,15 @@ bayes_factor_note_sentences <- function(tests, kind, inverted = FALSE) {
       ", with scale ", values(scales)
     ),
     contingency = paste0(
-      "independent Dirichlet priors with concentration ",
-      values(setting("a"))
+      "a prior concentration of ", values(setting("a")), " and ",
+      values_by_test(purrr::map_chr(tests, sampling_plan), labels)
     )
   )
   null <- switch(
     kind,
     t = "*&delta;* = 0",
     cor = "*&rho;* = 0",
-    proportion = "the null value",
+    proportion = "the proportion equals the null value",
     contingency = "independence"
   )
   sentences <- paste0(
@@ -240,34 +309,85 @@ bayes_factor_note_sentences <- function(tests, kind, inverted = FALSE) {
     if (any(mu != 0)) {
       sentences <- c(sentences, paste0(
         "*&delta;* is the standardized difference from the mean under the null hypothesis (",
-        and_list(unique(sub("^-", "\u2212", format_each(mu)))), ")."
+        if (length(unique(mu)) == 1) {
+          sub("^-", "\u2212", format_each(mu[1]))
+        } else {
+          values <- sub("^-", "\u2212", format_each(mu))
+          paste(paste0(values, " for ", labels), collapse = "; ")
+        },
+        ")."
       ))
     }
   }
   # One-sided or interval alternatives
-  intervals <- purrr::map(identifier, \(i) i$nullInterval)
-  intervals <- intervals[!purrr::map_lgl(intervals, is.null)]
-  if (length(intervals) > 0) {
-    symbol <- switch(kind, t = "*&delta;*", cor = "*&rho;*", proportion = "the proportion", "the effect")
-    restriction <- \(r) {
-      if (is.infinite(r[1])) {
-        paste0(symbol, " < ", num(r[2]))
-      } else if (is.infinite(r[2])) {
-        paste0(symbol, " > ", num(r[1]))
-      } else {
-        paste0(num(r[1]), " < ", symbol, " < ", num(r[2]))
-      }
+  symbol <- switch(kind, t = "*&delta;*", cor = "*&rho;*", proportion = "the proportion", "the effect")
+  limits <- switch(kind, cor = c(-1, 1), proportion = c(0, 1), c(-Inf, Inf))
+  alternatives <- purrr::map(identifier, \(i) alternative_interval(i$nullInterval, symbol, limits, num))
+  for (type in c("one-sided", "an interval", "outside an interval")) {
+    is_type <- purrr::map_lgl(alternatives, \(a) identical(a$type, type))
+    if (any(is_type)) {
+      sentences <- c(sentences, paste0(
+        "The alternative hypothesis",
+        if (!all(is_type)) paste0(" of ", and_list(labels[is_type])),
+        " is ", type, " (",
+        values_by_test(purrr::map_chr(alternatives[is_type], "text"), labels[is_type]),
+        ")."
+      ))
     }
-    sentences <- c(sentences, paste0(
-      "The alternative hypothesis is one-sided (",
-      and_list(unique(purrr::map_chr(intervals, restriction))),
-      ")."
-    ))
   }
   if (kind != "contingency") {
     sentences <- c(sentences, "Estimates are posterior medians with equal-tailed credible intervals.")
   }
   sentences
+}
+
+#' The interval of an alternative hypothesis, for the note
+#' @param interval `nullInterval` of a BayesFactor result. It has the attribute
+#'   "complement" if the hypothesis is everything outside the interval.
+#' @param symbol what the interval is of
+#' @param limits the smallest and largest possible values
+#' @param num function that formats numbers
+#' @returns list with `type` and `text`, or `NULL` if every value is possible
+#' @keywords internal
+#' @noRd
+alternative_interval <- function(interval, symbol, limits, num) {
+  if (is.null(interval)) {
+    return(NULL)
+  }
+  has_low <- interval[1] > limits[1]
+  has_high <- interval[2] < limits[2]
+  outside <- isTRUE(attr(interval, "complement"))
+  below <- \(x) paste0(symbol, " < ", num(x))
+  above <- \(x) paste0(symbol, " > ", num(x))
+  if (has_low && has_high) {
+    if (outside) {
+      list(type = "outside an interval", text = paste(below(interval[1]), "or", above(interval[2])))
+    } else {
+      list(type = "an interval", text = paste0(num(interval[1]), " < ", symbol, " < ", num(interval[2])))
+    }
+  } else if (has_low) {
+    list(type = "one-sided", text = if (outside) below(interval[1]) else above(interval[1]))
+  } else if (has_high) {
+    list(type = "one-sided", text = if (outside) above(interval[2]) else below(interval[2]))
+  }
+}
+
+#' The sampling plan of a Bayes factor of a contingency table, for the note
+#' @keywords internal
+#' @noRd
+sampling_plan <- function(x) {
+  model <- x@numerator[[1]]
+  switch(
+    model@type,
+    poisson = "a Poisson sampling plan, with no totals fixed",
+    "joint multinomial" = "a joint multinomial sampling plan, with the overall total fixed",
+    "independent multinomial" = paste0(
+      "an independent multinomial sampling plan, with the ",
+      if (identical(model@prior$fixedMargin, "rows")) "row" else "column", " totals fixed"
+    ),
+    hypergeometric = "a hypergeometric sampling plan, with the row and column totals fixed",
+    paste("a sampling plan of type", model@type)
+  )
 }
 
 #' Is a BayesFactor model the null hypothesis?
