@@ -487,7 +487,7 @@
 <span>              contrast <span class="op">=</span> <span class="va">Authoritarianism</span>, </span>
 <span>              p_adjust <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div id="tbl-contrasts-authoritarianism" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
+<div id="tbl-contrasts-authoritarianism" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-contrasts-authoritarianism-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 5</p>
 </div>
@@ -565,7 +565,7 @@
   Please rename your variables (e.g., `Partner.Status` instead of `Partner
   Status`) and fit the model again.</code></pre>
 </div>
-<div id="tbl-contrasts-by" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
+<div id="tbl-contrasts-by" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-contrasts-by-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 6</p>
 </div>
@@ -689,18 +689,81 @@
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_means.html">apa_contrasts</a></span><span class="op">(</span><span class="va">fit_mixed</span>, contrast <span class="op">=</span> <span class="va">condition</span>, sd <span class="op">=</span> <span class="fl">12.5</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p><em>d</em> is not computed for logistic regression and other generalized linear models, whose differences (e.g., in probabilities) are already on an interpretable scale.</p>
+</section><section class="level2"><h3 id="ratios-for-log-transformed-outcomes">Ratios for log-transformed outcomes<a class="anchor" aria-label="anchor" href="#ratios-for-log-transformed-outcomes"></a>
+</h3>
+<p>When the outcome is a logarithm, differences between means are hard to interpret. With <code>transform = TRUE</code>, the table shows ratios instead. In the <code>warpbreaks</code> data, yarn was woven at three levels of tension, and the breaks in each length were counted:</p>
+<div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_breaks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">breaks</span><span class="op">)</span> <span class="op">~</span> <span class="va">tension</span>, data <span class="op">=</span> <span class="va">warpbreaks</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/apa_means.html">apa_contrasts</a></span><span class="op">(</span><span class="va">fit_breaks</span>, contrast <span class="op">=</span> <span class="va">tension</span>, transform <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-contrasts-ratios" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-contrasts-ratios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 7</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Ratios of Yarn Breaks at Each Level of Tension</p>
+</div>
+</figcaption><div aria-describedby="tbl-contrasts-ratios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-7f4fbc6f{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-8d7f0425{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-1f3e33c2{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:23.1pt;padding-right:20.1pt;line-height: 1.442;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-37e1eeed{width:1.437in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-19d076ce{width:1.011in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-92b8f9a5{width:1.921in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-23762ee7{width:1.066in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3cb61cf9{width:1.437in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-878abf31{width:1.011in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-24718848{width:1.921in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-cfd9fc3c{width:1.066in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ea1229d8{width:1.066in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d57527ab{width:1.437in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ed12fe8c{width:1.011in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e018ff05{width:1.921in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4e37f896{width:1.066in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ad632ec0{width:1.066in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a14b7f2b{width:1.437in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-12c2d2f6{width:1.011in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-cc6d56ef{width:1.921in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8e32d638{width:1.066in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469">
+<thead><tr style="overflow-wrap:break-word;">
+<th class="cl-37e1eeed"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Tension</span></p></th>
+<th class="cl-19d076ce"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">Ratio</span></p></th>
+<th class="cl-92b8f9a5"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">95%</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">CI</span></p></th>
+<th class="cl-23762ee7"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">t</span><span class="cl-cbf2dfd9">(51)</span></p></th>
+<th class="cl-23762ee7"><p class="cl-7f4fbc6f"><span class="cl-a9d4540c">p</span></p></th>
+</tr></thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-3cb61cf9"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">M</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">/</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">L</span></p></td>
+<td class="cl-878abf31"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.75</span></p></td>
+<td class="cl-24718848"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">[0.58,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">0.98]</span></p></td>
+<td class="cl-cfd9fc3c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">−2.18</span></p></td>
+<td class="cl-ea1229d8"><p class="cl-1f3e33c2"><span class="cl-cbf2dfd9"> .03 </span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-3cb61cf9"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">H</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">/</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">L</span></p></td>
+<td class="cl-878abf31"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.61</span></p></td>
+<td class="cl-24718848"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">[0.47,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">0.80]</span></p></td>
+<td class="cl-cfd9fc3c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">−3.72</span></p></td>
+<td class="cl-ea1229d8"><p class="cl-1f3e33c2"><span class="cl-cbf2dfd9">&lt;.001</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-d57527ab"><p class="cl-8d7f0425"><span class="cl-cbf2dfd9">H</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">/</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">M</span></p></td>
+<td class="cl-ed12fe8c"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">0.82</span></p></td>
+<td class="cl-e018ff05"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">[0.63,</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">1.06]</span></p></td>
+<td class="cl-4e37f896"><p class="cl-7f4fbc6f"><span class="cl-cbf2dfd9">−1.54</span></p></td>
+<td class="cl-ad632ec0"><p class="cl-1f3e33c2"><span class="cl-cbf2dfd9"> .13 </span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="5" class="cl-a14b7f2b"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Values</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">ratios</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">back-transformed</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">estimated</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">marginal</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">means</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Breaks</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">first</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">level</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">divided</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">by</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">second).</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">A</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">ratio</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">1</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">means</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">no</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">difference.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">The</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">tests</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">were</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">done</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">on</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">the</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">log</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">scale.</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">p</span><span class="cl-cbf2dfd9">-values</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">not</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">adjusted</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">for</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">multiple</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">comparisons.</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">N</span><span class="cl-cbf2dfd9"> = 54.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">CI = confidence</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">interval.</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>Yarn at high tension broke about 0.61 times as often as yarn at low tension. The tests are those of the log scale, so the <em>p</em>-values are the same with or without <code>transform</code>. <code>apa_means</code> shows the means on the original scale, and <code>apa_slopes</code> shows the factor by which the outcome is multiplied for each one-unit increase in a predictor.</p>
+</div>
+<p>Other transformations, such as square roots, have no such interpretation, so with them, <code>transform = TRUE</code> gives an error for contrasts and slopes.</p>
 </section><section class="level2"><h3 id="equivalence-tests">Equivalence tests<a class="anchor" aria-label="anchor" href="#equivalence-tests"></a>
 </h3>
 <p>The levels of authoritarianism did not differ significantly, but does that mean that they are about the same? An equivalence test asks whether each difference is smaller than one that would matter <span class="citation" data-cites="schuirmannComparisonTwoOnesided1987 lakensEquivalenceTestsPractical2017">(<a href="#ref-lakensEquivalenceTestsPractical2017" role="doc-biblioref">Lakens, 2017</a>; <a href="#ref-schuirmannComparisonTwoOnesided1987" role="doc-biblioref">Schuirmann, 1987</a>)</span>. Suppose that, before seeing the data, we had decided that a difference of less than 3 conforming judgments is too small to matter:</p>
 <div class="cell FigureWithoutNote" data-apa7-width="landscape" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_means.html">apa_contrasts</a></span><span class="op">(</span><span class="va">fit</span>,</span>
 <span>              contrast <span class="op">=</span> <span class="va">Authoritarianism</span>,</span>
 <span>              equivalence <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div id="tbl-contrasts-equivalence" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
+<div id="tbl-contrasts-equivalence" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-contrasts-equivalence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 7</p>
+<p>Table 8</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Equivalence Tests of Levels of Authoritarianism</p>
@@ -764,14 +827,14 @@
 </h3>
 <p><code>apa_means</code> and <code>apa_contrasts</code> also take the output of the <a href="https://rvlenth.github.io/emmeans/" class="external-link">emmeans</a> package, so tables can be made from analyses that already use it:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">emmeans</span><span class="fu">::</span><span class="fu"><a href="https://rvlenth.github.io/emmeans/reference/emmeans.html" class="external-link">emmeans</a></span><span class="op">(</span><span class="va">fit</span>, <span class="op">~</span> <span class="va">Authoritarianism</span> <span class="op">|</span> <span class="va">`Partner Status`</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_means.html">apa_contrasts</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-emmeans" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-emmeans-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 8</p>
+<p>Table 9</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Pairwise Comparisons of Levels of Authoritarianism Within Each Partner Status, From emmeans</p>
@@ -872,7 +935,7 @@
 </h2>
 <p>A moderation analysis asks whether the effect of one predictor depends on another. The <code>globalWarm</code> data set in the psychTools package, from <span class="citation" data-cites="hayesIntroductionMediationModeration2022">Hayes (<a href="#ref-hayesIntroductionMediationModeration2022" role="doc-biblioref">2022</a>)</span>, has survey answers from 815 U.S. adults. Does the effect of negative emotions about climate change on support for government action to address it depend on age?</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_climate</span> <span class="op">&lt;-</span> <span class="fu">psychTools</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psychTools/man/globalWarm.html" class="external-link">globalWarm</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    Support <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">govact</span><span class="op">)</span>,</span>
@@ -886,7 +949,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-moderation" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-moderation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 9</p>
+<p>Table 10</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Regression of Support for Government Action on Negative Emotions, Age, and Their Interaction</p>
@@ -950,12 +1013,12 @@
 <p>Without <code>by</code>, <code>apa_slopes</code> gives the average slope of the predictor:</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_means.html">apa_slopes</a></span><span class="op">(</span><span class="va">fit_mod</span>, trend <span class="op">=</span> <span class="va">`Negative Emotions`</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-slope-average" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-slope-average-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 10</p>
+<p>Table 11</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Average Slope of Negative Emotions</p>
@@ -993,14 +1056,14 @@
 <p>Simple slopes show the effect of negative emotions at chosen ages (here, 30, 50, and 70):</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_means.html">apa_slopes</a></span><span class="op">(</span><span class="va">fit_mod</span>, </span>
 <span>           trend <span class="op">=</span> <span class="va">`Negative Emotions`</span>, </span>
 <span>           by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">50</span>, <span class="fl">70</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-slopes" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-slopes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 11</p>
+<p>Table 12</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Simple Slopes of Negative Emotions at Selected Ages</p>
@@ -1058,7 +1121,7 @@
 <p>The notes of the simple-slopes tables above also give the Johnson–Neyman intervals: the values of age, within its observed range, at which the slope of negative emotions is significant (here, the whole range). Rather than testing the slope at a few chosen values of the moderator, the Johnson–Neyman technique finds the values at which the slope’s test becomes significant, so readers can see where the effect holds. apa7 computes the boundaries exactly from the model’s coefficients and adds the intervals to the note whenever the slope depends on a single continuous moderator through a two-way interaction. Use <code>johnson_neyman = FALSE</code> to leave them out.</p>
 <p>For models with a link function, such as logistic regression, the intervals are computed on the link scale (here, log odds), where the slope changes linearly with the moderator. In the <code>Cowles</code> data from the carData package, students were asked to volunteer for a psychological study. Does the relation between extraversion and volunteering depend on neuroticism?</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_volunteer</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Cowles.html" class="external-link">Cowles</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    Volunteered <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">volunteer</span> <span class="op">==</span> <span class="st">"yes"</span><span class="op">)</span>,</span>
@@ -1076,7 +1139,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-slopes-logistic" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-slopes-logistic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 12</p>
+<p>Table 13</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Simple Slopes of Extraversion on the Probability of Volunteering</p>
@@ -1133,7 +1196,7 @@
 </div>
 <p>modelbased has shortcuts for common moderator values, and <code>apa_slopes</code> names the values they give. A numeric moderator named without values (<code>by = "Age"</code>) is set to its mean and 1 standard deviation above and below it, as with <code>by = "Age=[sd]"</code>:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_means.html">apa_slopes</a></span><span class="op">(</span><span class="va">fit_mod</span>, trend <span class="op">=</span> <span class="va">`Negative Emotions`</span>, by <span class="op">=</span> <span class="va">Age</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stderr">
@@ -1144,7 +1207,7 @@
 </div>
 <div id="tbl-slopes-sd" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-slopes-sd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 13</p>
+<p>Table 14</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Simple Slopes of Negative Emotions at the Mean Age and 1 <em>SD</em> Above and Below It</p>
@@ -1200,13 +1263,13 @@
 <p>With <code>by = "Age=[fivenum]"</code>, the slopes are at the minimum, lower quartile, median, upper quartile, and maximum:</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_means.html">apa_slopes</a></span><span class="op">(</span><span class="va">fit_mod</span>, trend <span class="op">=</span> <span class="va">`Negative Emotions`</span>, </span>
 <span>           by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Age <span class="op">=</span> <span class="st">"[fivenum]"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-slopes-fivenum" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-slopes-fivenum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 14</p>
+<p>Table 15</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Simple Slopes of Negative Emotions at the Five-Number Summary of Age</p>
@@ -1278,7 +1341,7 @@
 <p>Other named shortcuts are <code>"[quartiles]"</code>, <code>"[minmax]"</code>, and <code>"[mad]"</code> (the median and 1 median absolute deviation above and below it). The shortcuts, and the default for a numeric variable named without values, work the same way in <code>apa_means</code> and <code>apa_contrasts</code>. For example, in the <code>Garcia</code> data set in the psych package <span class="citation" data-cites="garciaWomensReactionsIngroup2010">(<a href="#ref-garciaWomensReactionsIngroup2010" role="doc-biblioref">Garcia et al., 2010</a>)</span>, 129 women read about a female lawyer who was denied a promotion because of sex discrimination and who either did not protest, protested on her own behalf, or protested on behalf of women in general. How much the women liked the lawyer depended on how pervasive they believed sexism to be. Here are the differences between the protest conditions at the mean of perceived sexism and 1 <em>SD</em> above and below it:</p>
 </div>
 <div class="cell FigureWithoutNote" data-apa7-width="landscape" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_protest</span> <span class="op">&lt;-</span> <span class="fu">psych</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psych/man/Garcia.html" class="external-link">Garcia</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    Liking <span class="op">=</span> <span class="va">liking</span>,</span>
@@ -1290,9 +1353,9 @@
 <span></span>
 <span><span class="fu"><a href="../reference/apa_means.html">apa_contrasts</a></span><span class="op">(</span><span class="va">fit_protest</span>, contrast <span class="op">=</span> <span class="va">Protest</span>, by <span class="op">=</span> <span class="va">Sexism</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div id="tbl-contrasts-sd" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
+<div id="tbl-contrasts-sd" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-contrasts-sd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 15</p>
+<p>Table 16</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Differences in Liking Between Protest Conditions at Three Levels of Perceived Sexism</p>
@@ -1449,7 +1512,7 @@
 </h2>
 <p>For models with a link function, modelbased reports estimates on the response scale by default. For logistic regression, the estimates are probabilities, which have no leading zero in APA style, and the contrasts are differences in probabilities. The <code>anorexia</code> data set in the MASS package <span class="citation" data-cites="handHandbookSmallData1994">(<a href="#ref-handHandbookSmallData1994" role="doc-biblioref">Hand et al., 1994</a>)</span> has the weights of 72 young women with anorexia before and after treatment with cognitive behavioral therapy, family therapy, or no therapy (control). Here, the probability of gaining weight depends on the treatment, holding the weight before treatment at its mean:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_anorexia</span> <span class="op">&lt;-</span> <span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/anorexia.html" class="external-link">anorexia</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    `Weight Gain` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">Postwt</span> <span class="op">&gt;</span> <span class="va">Prewt</span><span class="op">)</span>,</span>
@@ -1475,7 +1538,7 @@
 </div>
 <div id="tbl-logistic-means" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-logistic-means-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 16</p>
+<p>Table 17</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Estimated Probabilities of Gaining Weight by Treatment</p>
@@ -1516,12 +1579,12 @@
 </div>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_means.html">apa_contrasts</a></span><span class="op">(</span><span class="va">fit_logistic</span>, contrast <span class="op">=</span> <span class="va">Treatment</span>, p_adjust <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-logistic-contrasts" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-logistic-contrasts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 17</p>
+<p>Table 18</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Differences in the Probability of Gaining Weight Between Treatments</p>
@@ -1577,7 +1640,7 @@
 <p>With <code>predict = "link"</code>, modelbased gives estimates on the link scale (here, log odds) instead, and the note says so.</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_means.html">apa_contrasts</a></span><span class="op">(</span><span class="va">fit_logistic</span>, </span>
 <span>              contrast <span class="op">=</span> <span class="va">Treatment</span>, </span>
 <span>              p_adjust <span class="op">=</span> <span class="st">"holm"</span>, </span>
@@ -1585,7 +1648,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-logistic-link" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-logistic-link-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 18</p>
+<p>Table 19</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Differences in the Log Odds of Gaining Weight Between Treatments</p>

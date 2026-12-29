@@ -265,6 +265,17 @@ other variables in `by` get heading rows, with the rows below them
 indented. Numeric levels (e.g., values of a continuous moderator) are
 rounded to 2 decimals.
 
+With `transform = TRUE` and a model of a logarithm (e.g.,
+`lm(log(y) ~ x)`), `apa_means()` shows means on the original scale of
+the outcome, `apa_contrasts()` shows ratios of those means (e.g., "6 /
+4"), and `apa_slopes()` shows the factor by which the outcome is
+multiplied for a one-unit increase in the predictor. The tests are those
+of the log scale. For `log(y + 1)`, use `transform = exp` to show ratios
+of `y + 1`. In models with a log or logit link,
+`predict = "link", transform = exp` gives ratios or odds ratios.
+Differences and slopes of other transformations (e.g., `sqrt(y)`) cannot
+be transformed back.
+
 Values set with a modelbased shortcut are named, with the value in
 parentheses: `"x=[sd]"` (or `"x=[meansd]"`) gives "\\-\\1*SD*", "*M*",
 and "+1*SD*"; `"x=[mad]"` gives "\\-\\1*MAD*", "*Mdn*", and "+1*MAD*";

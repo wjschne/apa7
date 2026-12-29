@@ -1451,7 +1451,10 @@ and
 [`brms::cumulative()`](https://paulbuerkner.com/brms/reference/brmsfamily.html))
 show their thresholds after the predictors, without *pd* or odds ratios.
 If a `brms` model has predictors of other parameters (e.g., of `sigma`),
-the note says that their coefficients are not shown.
+the note says that their coefficients are not shown. It also says so of
+smooth terms, of which `brms` tables show only the linear part. In
+`brms` models with several outcomes, each coefficient's name begins with
+its outcome. Models fit with `algorithm = "optimizing"` have no table.
 
 For Bayesian mixed models (e.g.,
 [`rstanarm::stan_lmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html),
@@ -1776,7 +1779,8 @@ coefficients for logit and log links. Each coefficient is tested with a
 samples (Barnard & Rubin, 1999), so the *df* are shown in their own
 column. Confidence intervals (`"CI"`, `"Exp_CI"`) use the same *df*. Add
 `"FMI"` to `predictor_parameters` to show each coefficient's fraction of
-missing information. Standardized coefficients are not available.
+missing information. Standardized coefficients and robust standard
+errors (`vcov`) are not available.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
 gives the number of imputed data sets, the pooling rules, and *N*. A
 pooled object (`mipo`, from

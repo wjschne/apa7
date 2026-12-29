@@ -1286,7 +1286,10 @@ these are the medians and limits of the exponentiated posterior.</p>
 <p>Ordinal models (<code><a href="https://mc-stan.org/rstanarm/reference/stan_polr.html" class="external-link">rstanarm::stan_polr()</a></code> and <code><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">brms::cumulative()</a></code>) show their
 thresholds after the predictors, without <em>pd</em> or odds ratios. If a <code>brms</code>
 model has predictors of other parameters (e.g., of <code>sigma</code>), the note says
-that their coefficients are not shown.</p>
+that their coefficients are not shown. It also says so of smooth terms, of
+which <code>brms</code> tables show only the linear part. In <code>brms</code> models with several
+outcomes, each coefficient's name begins with its outcome. Models fit with
+<code>algorithm = "optimizing"</code> have no table.</p>
 <p>For Bayesian mixed models (e.g., <code><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">rstanarm::stan_lmer()</a></code>, or <code>brms</code> models
 with group-level terms), the random effects are shown below the fixed
 effects as for <code>lme4</code> models (<code>random</code>, <code>effect_headings</code>, and
@@ -1501,7 +1504,8 @@ tested with a <em>t</em> test on its own degrees of freedom, which are adjusted
 for small samples (Barnard &amp; Rubin, 1999), so the <em>df</em> are shown in their
 own column. Confidence intervals (<code>"CI"</code>, <code>"Exp_CI"</code>) use the same <em>df</em>.
 Add <code>"FMI"</code> to <code>predictor_parameters</code> to show each coefficient's fraction
-of missing information. Standardized coefficients are not available.
+of missing information. Standardized coefficients and robust standard errors
+(<code>vcov</code>) are not available.
 <code><a href="apa_note.html">apa_note()</a></code> gives the number of imputed data sets, the pooling rules, and
 <em>N</em>. A pooled object (<code>mipo</code>, from <code><a href="https://amices.org/mice/reference/pool.html" class="external-link">mice::pool()</a></code>) gives the same table,
 but its note cannot name the link of <code>glm</code> analyses, so exponentiated

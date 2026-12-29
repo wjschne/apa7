@@ -1371,12 +1371,10 @@ package: `ttestBF`, `correlationBF`, `proportionBF`, and
 `contingencyTableBF`, or a list of results of one kind. Each row shows
 the posterior median of the effect (here, the correlation *ρ*), its
 equal-tailed credible interval, and the Bayes factor of the alternative
-over the null hypothesis (BF₁₀). The posterior is summarized from random
-draws, so set a seed for values that do not change from run to run:
+over the null hypothesis (BF₁₀).
 
 ``` r
 
-set.seed(1)
 list(
   Depression = BayesFactor::correlationBF(d_personality$Neuroticism, d_personality$Depression),
   Anxiety = BayesFactor::correlationBF(d_personality$Neuroticism, d_personality$Anxiety),
@@ -1390,7 +1388,7 @@ list(
 |----|----|----|----|
 | Depression | .46 | \[ .35, .55\] | 1.15×1011 |
 | Anxiety | .58 | \[ .49, .66\] | 1.53×1020 |
-| Extraversion | .03 | \[−.09, .16\] | 0.18       |
+| Extraversion | .04 | \[−.09, .16\] | 0.18       |
 | Note. Bayes factors (BF10) compare the alternative hypothesis with the null hypothesis (ρ = 0), computed with the BayesFactor package ([Morey](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[&](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[Rouder,](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[2026](#ref-moreyBayesFactorComputationBayes2026)), with a stretched beta prior on ρ with scale 0.33 ([Ly](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[et](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[al.,](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[2016](#ref-lyHaroldJeffreyssDefault2016)). Estimates are posterior medians with equal-tailed credible intervals. ρ = correlation (posterior median); CrI = credible interval; BF = Bayes factor. |  |  |  |
 
 Table 29

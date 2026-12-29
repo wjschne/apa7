@@ -14,6 +14,10 @@ compare:**
 - [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   with `adjust` (e.g., `adjust = "tukey"`), which did not adjust the
   *p*-values
+- [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  with `transform`, whose Cohen’s *d* was wrong
+- Models pooled after multiple imputation, and Bayesian models, given
+  `vcov`
 - Standard errors clustered with a formula (`vcov = ~cluster`), and
   tests of fixest models clustered with `vcov`
 - Lists of models given `vcov`
@@ -27,6 +31,8 @@ compare:**
 - Tests of change in lists of models pooled after multiple imputation,
   and in comparisons of meta-analyses
 - Degrees of freedom of the *F* tests of three or more nested models
+- Notes of one-sided Bayes factor tests, if you gave only the second
+  result
 
 What is new:
 
@@ -73,6 +79,17 @@ What is new:
 - `apa_contrasts(adjust = )` gives a warning. **Check tables made with
   it.** It was ignored without a word, so the *p*-values were not
   adjusted. The argument is `p_adjust`.
+
+- [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  with `transform` show ratios for outcomes that are logarithms. **Check
+  the values of *d* in tables of contrasts made this way.** Before, *d*
+  was computed from the ratios instead of the differences, and the
+  ratios were labeled “Difference” or “Slope”. The *p*-values were
+  right. Tables of ratios have no *d*. With other transformations (e.g.,
+  `sqrt(y)`), `transform = TRUE` gives an error, because differences and
+  slopes cannot be transformed back.
 
 - `vcov = ~cluster` (e.g., `apa_parameters(fit, vcov = ~school)`) gives
   cluster-robust standard errors for
@@ -190,6 +207,17 @@ What is new:
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) models is tested
   when its outcome is computed in the formula. Before, it had no test.
 
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  gives a warning when `vcov` or `standardize` is given for models
+  pooled after multiple imputation, or `vcov` for Bayesian models.
+  **Check tables made this way**, which have the ordinary standard
+  errors or intervals. Before, the arguments were ignored without a
+  word.
+
+- Notes of `brms` models with several outcomes give the priors of the
+  intercepts. **Correct any such notes from earlier versions**, which
+  said that these priors were flat.
+
 #### Lists of models that cannot be compared
 
 - Lists of mixed, `gls()`, `coxme()`, multivariate, metafor, and pooled
@@ -261,6 +289,23 @@ What is new:
   size, as [`BIC()`](https://rdrr.io/r/stats/AIC.html) does. *AIC* and
   *BIC* of a single `gls()` model fit by REML are from its restricted
   likelihood, as in [`AIC()`](https://rdrr.io/r/stats/AIC.html).
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  notes of Bayes factors state the right alternative hypothesis if you
+  give only the second result of a one-sided or interval test (e.g.,
+  `bf[2]`). Before, the note stated the opposite. **Check tables** of
+  these results.
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  notes of Bayes factors say which test has which hypothesis, prior, or
+  null value if they differ, and name the sampling plan of contingency
+  tables. Before, the note named a Dirichlet prior for every plan, and
+  called every interval alternative one-sided.
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  tables of Bayes factors are the same each time, without
+  [`set.seed()`](https://rdrr.io/r/base/Random.html). Their last digit
+  can differ from before.
 
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   tables of one-sample and paired Bayes factor *t* tests measure *δ*
@@ -651,6 +696,12 @@ give the details.
 
 ### Other improvements and bug fixes
 
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  with Bayes factors uses `labels`, warns about arguments that it
+  ignores (e.g., `mu`), checks `ci`, keeps the names of a list in which
+  only some tests have names, and shows extremely large and small Bayes
+  factors instead of Inf and 0.00.
+
 - Arguments that do not exist give a warning, with a suggestion:
   `apa_parameters(fit, stars = TRUE)` asks if you meant `starred`. So do
   unknown names of columns and fit statistics. Before, most table
@@ -722,7 +773,27 @@ give the details.
   and `keep_empty_star_columns = FALSE` works when several columns have
   no stars. `"Quantile"`, which never worked, is no longer listed.
 
+- Models pooled after multiple imputation (`mice`) can be in a list with
+  other models (e.g., to compare results with and without imputation).
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  explain how to make their tables of these models.
+
 #### Tables that were incomplete or mislabeled
+
+- Tables of `brms` models name factor levels, computed terms, smooth
+  terms, and monotonic effects as in the data (e.g., “Group–10%” instead
+  of “Group10%”), and the outcome of each coefficient of models with
+  several outcomes. Tables of
+  [`mice::pool()`](https://amices.org/mice/reference/pool.html) objects
+  name levels with a colon correctly.
+
+- `ci` must be one number in
+  [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md).
+  Before, two numbers removed the interval from the table without a
+  word.
 
 - [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   gives an error for a `trend` that is not in the model or is
@@ -769,6 +840,13 @@ give the details.
   with three rows of headers.
 
 #### Notes and warnings
+
+- Notes of Bayesian models define only what the table shows, name
+  approximations of the posterior distribution (e.g.,
+  `algorithm = "meanfield"`) instead of chains, say that the prior of
+  the constant is for centered predictors, and say when smooth terms are
+  not shown. Notes of lists say which Bayesian or pooled model each
+  sentence is about.
 
 - Notes of lists define only the statistics, tests, and stars that the
   table shows, say when a model has no test, and give the sample size of
