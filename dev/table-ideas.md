@@ -266,28 +266,104 @@ No new problems in apa7 were found, other than the error with groups (idea 13), 
 | Sharma | 2025-10-02 | [10.1037/apl0001311](https://doi.org/10.1037/apl0001311) | T3: seven Cox models. T5: models under outcomes |
 | Peschmann | 2025-07-28 | [10.1037/apl0001300](https://doi.org/10.1037/apl0001300) | T4–T9: growth models side by side, fit statistics below |
 
+## Second trial: *Journal of Personality and Social Psychology* (2026-12-28, draft)
+
+### Sample and its limits
+
+38 articles supplied by the maintainer as PDFs of the published version, all in the 2026 issues and all from the section Attitudes and Social Cognition. Most report several experiments, which the first *JPSP* trial lacked. The journal's other two sections are not represented. None of the articles is in the first trial.
+
+- 24 have tables of statistics. The other 14 have only tables of text.
+- The start of the tables of statistics was read as text, and 56 pages also as images. Online supplements were not read.
+- "Tried" means with the committed version 72d9b38.
+
+### Ideas
+
+| Idea | Articles | apa7 now | Suggestion |
+|---|---|---|---|
+| **18. Several studies in one table** | 13: Mlynski, Choi, Prinzing, Mayiwar, Wang, Kim, Teas, Solomon, Chu, Tracy, Goksel, Vrantsidis, Waldfogel. Demographics (Teas, Solomon, Chu, Tracy), correlations (Mlynski, Kim, Goksel), tests (Kim, Solomon, Waldfogel), and models or estimates (Mlynski, Prinzing, Mayiwar, Vrantsidis) | Tried: works in `apa_descriptives()` (`by`) and in `apa_parameters()` (a list named by study). `apa_cor()` stops with three data frames. `apa_htest()` takes one data frame. Binding its tables by hand gives a *t* column for each *df*, because the *df* is in the column name | `apa_cor()`: three or more samples under headings. `apa_htest()`: a list of data frames, or a grouping column, with a row or heading per study |
+| **3. One row per model or outcome**, with only the key effects (again) | 5: Lisnek, Tracy, Fay, Soter, Vrantsidis. Often the contrasts between conditions in columns, and a row per outcome (Fay, Soter) | Tried: `apa_contrasts()` stops with a list of models. `apa_parameters(models = "columns")` has the outcomes in columns and all of the terms in rows | Lists of models in `apa_contrasts()`, with a row or heading per outcome, and an option for contrasts in columns. Then a choice of terms for `apa_parameters()` |
+| **17. Estimate and CI in one cell**, e.g., 0.82 [0.57, 1.07] | 5: Prinzing, Mayiwar, Dawtry, Vrantsidis, Waldfogel. Mlynski has RMSEA with its CI in one cell. Chu (second *JAP* trial) also has an estimate with its CI | Tried: `"Coefficient_CI"` is not a column (the warning suggests `"Coefficient_SE"`) | `"Coefficient_CI"`, made like `"Coefficient_SE"` |
+| **19. *M* (*SD*) by the cells of a factorial design**, with a spanner for each level of one factor | 4: Vaz, Contractor, Goksel, Soter | Tried: `by` in `apa_descriptives()` takes one variable. One variable with all of the cells gives the right numbers, but no spanners. `apa_means()` takes two factors, for one outcome, with model-based means and *SE*s | Two variables in `by`, the first as spanners |
+| **4. Separate columns for statistics** (again) | 3: Olivett, Choi, Kim | Tried: works (`summary_functions`) | None |
+| **1. Several outcomes side by side** (again) | 2: Prinzing, Soter | Tried: works (`models = "columns"`) | None |
+| **11. Indirect effects in columns** (again) | 2: Goksel (beside the *a* and *b* paths), Waldfogel | A row per effect | As before |
+| **2. Correlations between two sets of variables** (again) | 1: Lim | Works (`columns`) | None |
+| **8. Model comparisons under headings** (again) | 1: Mlynski (15 pairs of factor models) | Works (a list of lists of models) | None |
+| **14. Groups that differ marked with letters** (again) | 1: Vaz, on *M* (*SD*) and on difference scores | `apa_means()` has letters, but `apa_descriptives()` does not | As in `dev/priorities.md`. Low priority |
+| **16. Predictors under headings** (again) | 1: Mayiwar | Works (`predictor_headings`) | None |
+
+### Tables of limitations
+
+At least 25 of the 38 articles have a table of limitations: two or three columns of text, often with headings such as internal and statistical validity. `apa_flextable()` can make them from a data frame (tried, with `row_title_column`). They need no new function, but an example in an article would show how.
+
+### Problem in apa7 found while testing
+
+- `apa_flextable(row_title_column = )` leaves out the heading of a group with only one row, and hides the column, so the group's name is not in the table. The code does this on purpose (`column_n > 2` in `R/flextable.R`), but the help page does not say so, and there is no warning.
+
+### Details of the typeset tables
+
+- *M* (*SD*) in one cell is the usual form for experiments, with *n* in the column headings, as in `apa_descriptives()`.
+- Only one of the experiments' tables of means has letters. Most give the tests in the text, which `apa_text()` can write.
+- Statistics missing from a study are left blank (Choi, Vrantsidis) or shown as NA (Mlynski, Mayiwar, Chu).
+- Bold type marks significant results (Fay, Lim) or the rows of interest (Heidrich).
+- For the same model in two studies, one article has the studies under each statistic (*b*, 95% CI, *t*, *p*), so that estimates are next to each other (Mlynski). Others have the statistics under each study.
+
+### Articles
+
+| First author | DOI | Tables of interest |
+|---|---|---|
+| Vaz | [10.1037/pspa0000479](https://doi.org/10.1037/pspa0000479) | T1–T5: *M* (*SD*) by target and morality, with letters |
+| Mlynski | [10.1037/pspa0000443](https://doi.org/10.1037/pspa0000443) | T1 and T3: factor models by study. T5: correlations of two studies, interleaved. T6–T8: mixed models, with the random effects in a strip below |
+| Choi | [10.1037/pspa0000487](https://doi.org/10.1037/pspa0000487) | T1 and T2: a row per study, a spanner per measure |
+| Prinzing | [10.1037/pspa0000481](https://doi.org/10.1037/pspa0000481) | T2: three outcomes side by side, two surveys under headings, *b* [CI] in one cell |
+| Mayiwar | [10.1037/pspa0000444](https://doi.org/10.1037/pspa0000444) | T5: original study, replication, and generalizability test side by side, with Bayes factors |
+| Olivett | [10.1037/pspa0000461](https://doi.org/10.1037/pspa0000461) | T1–T3: *M* and *SD* columns under each condition |
+| Heidrich | [10.1037/pspa0000478](https://doi.org/10.1037/pspa0000478) | T1–T6: estimates and CIs by condition, key rows in bold |
+| Wang | [10.1037/pspa0000452](https://doi.org/10.1037/pspa0000452) | T2: reliability by study. T3: two correlations for each of eight countries |
+| Contractor | [10.1037/pspa0000476](https://doi.org/10.1037/pspa0000476) | T4, T7, and T9: *M* (*SD*) in a factorial design. T5, T8, and T10: effect size beside each coefficient |
+| Lisnek | [10.1037/pspa0000440](https://doi.org/10.1037/pspa0000440) | T1 and T3–T7: correlations with *M* (*SD*) by condition. T2: one row per outcome |
+| Kim | [10.1037/pspa0000490](https://doi.org/10.1037/pspa0000490) | T3: correlations of five studies under headings. T4: comparisons of means from five studies |
+| Teas | [10.1037/pspa0000489](https://doi.org/10.1037/pspa0000489) | T1 and T3: demographics by study |
+| Axt | [10.1037/pspa0000480](https://doi.org/10.1037/pspa0000480) | T2: descriptives and reliability, tasks under headings. T3 and T4: one-sample *t* tests |
+| Solomon | [10.1037/pspa0000470](https://doi.org/10.1037/pspa0000470) | T2: a row per sample (27 samples). T4: manipulation checks by study |
+| Chu | [10.1037/pspa0000475](https://doi.org/10.1037/pspa0000475) | T1: exclusions and demographics of eight studies |
+| Dawtry | [10.1037/pspa0000472](https://doi.org/10.1037/pspa0000472) | T1 and T2: *B* [CI] in one cell |
+| Lim | [10.1037/pspa0000485](https://doi.org/10.1037/pspa0000485) | T2: correlations between two sets, significant ones in bold |
+| Tracy | [10.1037/pspa0000486](https://doi.org/10.1037/pspa0000486) | T2: exclusions by study. T3–T8 and T10: key effects by outcome, with and without covariates |
+| Goksel | [10.1037/pspa0000477](https://doi.org/10.1037/pspa0000477) | T1–T5: *M* (*SD*) by condition. T6: indirect effects beside their paths. A4: correlations by study |
+| Fay | [10.1037/pspa0000467](https://doi.org/10.1037/pspa0000467) | T4 and T6: a row per outcome, three contrasts side by side. T5 and T7: stepwise models |
+| Soter | [10.1037/pspa0000474](https://doi.org/10.1037/pspa0000474) | T3–T5 and T7: contrasts by measure. B1–B3: *M* (*SD*) by condition |
+| Vrantsidis | [10.1037/pspa0000495](https://doi.org/10.1037/pspa0000495) | T3: a row per study, estimate [CI] in one cell |
+| Onyeador | [10.1037/pspa0000498](https://doi.org/10.1037/pspa0000498) | T2: correlations |
+| Waldfogel | [10.1037/pspa0000492](https://doi.org/10.1037/pspa0000492) | T3: equivalence tests of five studies. T4 and T5: moderated mediation |
+
+Only tables of text: Apfelbaum (482), Atir (483), Catapano (473), Eskreis-Winkler (468), Kardas (469), Kundro (457), Kurdi (491), Mileva (454), Raveendhran (494), Reich (450), Rodriguez-Mincey (488), Schöne (458), Speer (484), and Yin (493). The numbers are the last three digits of the DOI, 10.1037/pspa0000xxx.
+
 ## Across journals
 
-Articles with each idea, of 69 (13 *JPSP*, 11 *Psychological Assessment*, 9 and 21 in the two trials with the *Journal of Applied Psychology*, 15 *Journal of Educational Psychology*). Ideas 10 to 12 were added in the third trial, 13 in the fourth, and 14 to 16 in the fifth. Earlier articles were checked again for them only in the notes above, so their counts for the earlier trials may be low. Ideas 14 to 16 were counted only in the fifth.
+Articles with each idea, of 107 (13 and 38 in the two trials with *JPSP*, 11 *Psychological Assessment*, 9 and 21 in the two trials with the *Journal of Applied Psychology*, 15 *Journal of Educational Psychology*). Ideas 10 to 12 were added in the third trial, 13 in the fourth, 14 to 16 in the fifth, and 17 to 19 in the sixth (the second with *JPSP*). Earlier articles were checked again for them only in the notes above, so their counts for the earlier trials may be low. Ideas 14 to 16 were counted only in the fifth and sixth, and 17 to 19 only in the sixth (&ndash; = not counted).
 
-| Idea | *JPSP* | *PA* | *JAP* 1 | *JAP* 2 | *JEP* | Total |
-|---|---|---|---|---|---|---|
-| 1. Several outcomes side by side | 5 | 1 | 5 | 10 | 1 | 22 |
-| 12. Estimate and *SE* in one cell | 1 | 0 | 2 | 8 | 6 | 17 |
-| 4. Separate columns for *M*, *SD*, range, and others | 2 | 2 | 1 | 1 | 7 | 13 |
-| 10. Reliabilities on the diagonal | 1 | 0 | 5 | 6 | 0 | 12 |
-| 5. Within- and between-person statistics | 2 | 1 | 2 | 5 | 1 | 11 |
-| 8. Sequences of model comparisons under headings | 1 | 1 | 1 | 4 | 3 | 10 |
-| 9. Both triangles of a correlation matrix | 1 | 1 | 1 | 5 | 2 | 10 |
-| 2. Correlations between two sets of variables | 3 | 2 | 1 | 0 | 0 | 6 |
-| 11. Direct, indirect, and total effects in columns | 0 | 0 | 1 | 1 | 3 | 5 |
-| 3. One row per model | 3 | 0 | 0 | 2 | 0 | 5 |
-| 6. Several meta-analyses in one table | 2 | 0 | 0 | 3 | 0 | 5 |
-| 16. Predictors under headings | 0 | 0 | 0 | 5 | 0 | 5 |
-| 13. The same model in several groups | 0 | 0 | 1 | 0 | 2 | 3 |
-| 14. Groups that differ marked with letters | 0 | 0 | 0 | 3 | 0 | 3 |
-| 15. Latent profile analysis | 0 | 0 | 0 | 3 | 0 | 3 |
-| 7. Loadings by group side by side | 0 | 1 | 0 | 0 | 0 | 1 |
+| Idea | *JPSP* 1 | *JPSP* 2 | *PA* | *JAP* 1 | *JAP* 2 | *JEP* | Total |
+|---|---|---|---|---|---|---|---|
+| 1. Several outcomes side by side | 5 | 2 | 1 | 5 | 10 | 1 | 24 |
+| 12. Estimate and *SE* in one cell | 1 | 0 | 0 | 2 | 8 | 6 | 17 |
+| 4. Separate columns for *M*, *SD*, range, and others | 2 | 3 | 2 | 1 | 1 | 7 | 16 |
+| 18. Several studies in one table | – | 13 | – | – | – | – | 13 |
+| 10. Reliabilities on the diagonal | 1 | 0 | 0 | 5 | 6 | 0 | 12 |
+| 5. Within- and between-person statistics | 2 | 0 | 1 | 2 | 5 | 1 | 11 |
+| 8. Sequences of model comparisons under headings | 1 | 1 | 1 | 1 | 4 | 3 | 11 |
+| 3. One row per model | 3 | 5 | 0 | 0 | 2 | 0 | 10 |
+| 9. Both triangles of a correlation matrix | 1 | 0 | 1 | 1 | 5 | 2 | 10 |
+| 2. Correlations between two sets of variables | 3 | 1 | 2 | 1 | 0 | 0 | 7 |
+| 11. Direct, indirect, and total effects in columns | 0 | 2 | 0 | 1 | 1 | 3 | 7 |
+| 16. Predictors under headings | – | 1 | – | – | 5 | – | 6 |
+| 6. Several meta-analyses in one table | 2 | 0 | 0 | 0 | 3 | 0 | 5 |
+| 17. Estimate and CI in one cell | – | 5 | – | – | – | – | 5 |
+| 14. Groups that differ marked with letters | – | 1 | – | – | 3 | – | 4 |
+| 19. *M* (*SD*) by the cells of a factorial design | – | 4 | – | – | – | – | 4 |
+| 13. The same model in several groups | 0 | 0 | 0 | 1 | 0 | 2 | 3 |
+| 15. Latent profile analysis | – | 0 | – | – | 3 | – | 3 |
+| 7. Loadings by group side by side | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 
 ---
 
