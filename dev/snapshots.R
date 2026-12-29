@@ -386,6 +386,14 @@ other_cases <- list(
     lm(breaks ~ wool * tension, warpbreaks), by = c("wool", "tension"), letters = TRUE, p_adjust = "tukey"
   )),
   contrasts = list("modelbased", \() apa_contrasts(lm(breaks ~ tension, warpbreaks), contrast = "tension")),
+  `contrasts-outcomes` = list("modelbased", \() apa_contrasts(
+    list(lm(breaks ~ tension, warpbreaks), Root = lm(sqrt(breaks) ~ tension, warpbreaks)),
+    contrast = "tension", p_adjust = "holm"
+  )),
+  `contrasts-outcomes-columns` = list("modelbased", \() apa_contrasts(
+    list(lm(breaks ~ tension, warpbreaks), Root = lm(sqrt(breaks) ~ tension, warpbreaks)),
+    contrast = "tension", contrasts = "columns", starred = "Estimate"
+  )),
   `contrasts-ratios` = list("modelbased", \() apa_contrasts(
     lm(log(breaks) ~ tension, warpbreaks),
     contrast = "tension",

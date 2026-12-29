@@ -113,7 +113,7 @@ model (e.g., fixed effects) has its own headings.
 
 When one model holds several fits, the argument for where they go is
 named for what is laid out (`quantiles` for `rq`, `groups` for lavaan,
-`outcomes` for `mlm` and lavaan path models). Its values are `c("columns", "rows")` or
+`outcomes` for `mlm` and lavaan path models, `contrasts` in `apa_contrasts()`). Its values are `c("columns", "rows")` or
 `c("rows", "columns")`: `"columns"` puts each fit under a column spanner,
 and `"rows"` puts each under a heading row. The default is `"columns"` when
 the fits estimate the same parameters of the same outcome (quantiles,

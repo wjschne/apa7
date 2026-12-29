@@ -119,6 +119,17 @@
 #' variance). *d* is not computed for logistic and other generalized linear
 #' models.
 #'
+#' With a list of models, one for each outcome, `apa_contrasts()` puts each
+#' outcome in a heading over its contrasts, or in a row if there is only one
+#' contrast. `contrasts = "columns"` puts the contrasts side by side, with a row
+#' for each outcome, and shows only the difference, *d*, and the *p*-value.
+#' The outcomes have the names of the list, or else the names of the models'
+#' outcomes. The contrasts are those of each model alone, so `p_adjust` adjusts
+#' within each outcome, not for the number of outcomes, as the note says. The
+#' models must have contrasts of the same kind (e.g., not differences between
+#' means in one, and between probabilities in another). In [apa_text()], name
+#' the outcome first (e.g., `c("Speed", "B - A")`).
+#'
 #' In `apa_slopes()`, when the slope of `trend` depends on a single
 #' continuous moderator in `by` through a two-way interaction (e.g.,
 #' `lm(y ~ x * m)`), the note gives the Johnson-Neyman intervals (Johnson &
@@ -187,7 +198,9 @@
 #'   `apa_contrasts()`), or [modelbased::estimate_slopes()] (for
 #'   `apa_slopes()`). `apa_means()` and `apa_contrasts()` also take
 #'   `emmGrid` objects from the emmeans package, and all three take the output
-#'   of the marginaleffects package (see Details).
+#'   of the marginaleffects package (see Details). `apa_contrasts()` also takes
+#'   a list of any of these, one for each of several outcomes (e.g.,
+#'   `list(Speed = fit1, Accuracy = fit2)`).
 #' @param by variables whose levels (or values) the estimates are computed at
 #'   (e.g., `by = Species`, `by = c(am, cyl)`, `by = "hp=[sd]"`, or
 #'   `by = list(hp = "[sd]")`). Variable
@@ -235,6 +248,9 @@
 #' @param equivalence_units units of the bounds: `"raw"` (default) for the
 #'   units of the differences, or `"sd"` for standard deviations (i.e., bounds
 #'   of Cohen's *d*)
+#' @param contrasts in `apa_contrasts()` with a list of models, whether the
+#'   contrasts are in `"rows"` (default) or side by side in `"columns"` (not
+#'   with `by`)
 #' @param format_variable_names if `TRUE` (default), variable names are
 #'   formatted (e.g., `"Sepal.Length"` becomes "Sepal length"). Factor levels
 #'   are shown as they are.
@@ -292,6 +308,14 @@
 #'
 #'   # Do any two species differ by less than 0.5?
 #'   apa_contrasts(fit, contrast = "Species", equivalence = .5)
+#'
+#'   # Contrasts of two outcomes, in rows and side by side
+#'   fits <- list(
+#'     lm(Sepal.Width ~ Species, data = iris),
+#'     lm(Sepal.Length ~ Species, data = iris)
+#'   )
+#'   apa_contrasts(fits, contrast = "Species")
+#'   apa_contrasts(fits, contrast = "Species", contrasts = "columns")
 #'
 #'   # Simple slopes of sepal length in each species
 #'   apa_slopes(fit, trend = "Sepal.Length", by = "Species")
@@ -383,6 +407,7 @@ apa_contrasts <- function(
   sd = NULL,
   equivalence = NULL,
   equivalence_units = c("raw", "sd"),
+  contrasts = c("rows", "columns"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -390,6 +415,41 @@ apa_contrasts <- function(
   labels = NULL
 ) {
   equivalence_units <- match.arg(equivalence_units)
+  contrasts <- match.arg(contrasts)
+  # A model for each of several outcomes (R/contrast_outcomes.R)
+  if (is_outcome_list(fit)) {
+    contrast <- rlang::enquo(contrast)
+    by <- rlang::enquo(by)
+    args <- rlang::enquos(...)
+    check_unknown_arguments(names(args), "apa_contrasts")
+    return(contrast_outcomes(
+      fit,
+      \(model) {
+        rlang::inject(apa_contrasts(
+          model,
+          contrast = !!contrast,
+          by = !!by,
+          !!!args,
+          effect_size = effect_size,
+          sd = sd,
+          equivalence = equivalence,
+          equivalence_units = equivalence_units,
+          column_formats = column_formats,
+          format_variable_names = format_variable_names,
+          labels = labels
+        ))
+      },
+      contrasts = contrasts,
+      starred = starred,
+      bolded = bolded
+    ))
+  }
+  if (contrasts == "columns") {
+    cli::cli_abort(c(
+      "{.code contrasts = \"columns\"} needs a list of models, one for each outcome.",
+      i = "For example, {.code apa_contrasts(list(fit1, fit2), contrast = \"group\", contrasts = \"columns\")}."
+    ))
+  }
   local_call_labels(labels, column_formats, fit)
   if (!is.null(effect_size) && !(isTRUE(effect_size) || isFALSE(effect_size))) {
     cli::cli_abort("{.arg effect_size} must be {.code NULL}, {.code TRUE}, or {.code FALSE}.")
@@ -1468,20 +1528,10 @@ modelbased_table <- function(
     )
   }
   if (!is.null(es)) {
-    d_header <- "*d*"
-    d_ci_header <- paste0(round(ci * 100, 2), "% CI for *d*")
-    tbl[[d_header]] <- align_chr(es$d, accuracy = the$accuracy)
-    tbl[[d_ci_header]] <- ci_md(
-      align_chr(es$CI_low, accuracy = the$accuracy),
-      align_chr(es$CI_high, accuracy = the$accuracy)
-    )
-    text <- text_effect_size(text, tbl[[d_header]], tbl[[d_ci_header]], ci, d_header, "d")
-    # After the CI of the difference (before the test statistic)
-    before <- intersect(c(grep("CI$", colnames(tbl), value = TRUE)[1]), colnames(tbl))
-    if (length(before) == 1 && !is.na(before)) {
-      tbl <- dplyr::relocate(tbl, dplyr::all_of(c(d_header, d_ci_header)), .after = dplyr::all_of(before))
-    }
-    record$headers <- c(record$headers, stats::setNames(c(d_header, d_ci_header), c("d", "d_CI")))
+    added <- add_contrast_effect_sizes(tbl, text, record, es, ci)
+    tbl <- added$tbl
+    text <- added$text
+    record <- added$record
   }
 
   # Johnson-Neyman regions of significance for a single numeric moderator
@@ -1507,6 +1557,8 @@ modelbased_table <- function(
   }
 
   # Heading rows for the other variables in by
+  key <- NULL
+  ord <- seq_len(nrow(tbl))
   if (length(heading_vars) > 0) {
     keys <- purrr::map(heading_vars, \(v) {
       shortcut <- modelbased_shortcut_labels(d[[v]], v, a$by)
@@ -1524,21 +1576,8 @@ modelbased_table <- function(
     }
     text$heading <- text_clean(key)
     ord <- order(match(key, unique(key)))
-    tbl <- tbl[ord, , drop = FALSE]
     key <- key[ord]
-    tbl <- dplyr::mutate(tbl, dplyr::across(dplyr::everything(), as.character))
-    pieces <- purrr::map(unique(key), \(k) {
-      block <- tbl[key == k, , drop = FALSE]
-      block[[1]] <- paste0("\u2003", block[[1]])
-      heading <- tbl[0, , drop = FALSE]
-      heading[1, 1] <- k
-      dplyr::bind_rows(heading, block)
-    })
-    tbl <- dplyr::bind_rows(pieces)
-    tbl <- dplyr::mutate(
-      tbl,
-      dplyr::across(dplyr::everything(), \(v) ifelse(is.na(v), "", v))
-    )
+    tbl <- add_heading_rows(tbl[ord, , drop = FALSE], key)
   }
   colnames(tbl)[1] <- first_header
 
@@ -1642,7 +1681,70 @@ modelbased_table <- function(
   attr(tbl, "no_format_columns") <- first_header
   text$n_rows <- nrow(tbl)
   attr(tbl, "apa7_text") <- text
+  # What a table of several outcomes needs (R/contrast_outcomes.R)
+  if (isTRUE(the$contrasts_keep_raw)) {
+    attr(tbl, "apa7_contrasts_raw") <- list(
+      d_b = d_b[ord, ],
+      es = es[ord, ],
+      ci = ci,
+      heading = key,
+      column_formats = cf,
+      predictor_parameters = predictor_parameters,
+      probability = probability,
+      first_header = first_header,
+      response = response,
+      shortcut_abbreviations = modelbased_shortcut_abbreviations(shortcuts)
+    )
+  }
   as_apa7_tbl(labels_formatted(tbl))
+}
+
+#' Add Cohen's *d* and its interval to a table of contrasts
+#' @param tbl,text,record the table, its record for apa_text(), and its note
+#'   record
+#' @param es output of contrast_effect_sizes()
+#' @returns list of the changed `tbl`, `text`, and `record`
+#' @keywords internal
+#' @noRd
+add_contrast_effect_sizes <- function(tbl, text, record, es, ci) {
+  d_header <- "*d*"
+  d_ci_header <- paste0(round(ci * 100, 2), "% CI for *d*")
+  tbl[[d_header]] <- align_chr(es$d, accuracy = the$accuracy)
+  tbl[[d_ci_header]] <- ci_md(
+    align_chr(es$CI_low, accuracy = the$accuracy),
+    align_chr(es$CI_high, accuracy = the$accuracy)
+  )
+  # (In a list, some models may have no d)
+  none <- is.na(es$d)
+  tbl[none, c(d_header, d_ci_header)] <- NA_character_
+  text <- text_effect_size(text, tbl[[d_header]], tbl[[d_ci_header]], ci, d_header, "d")
+  # After the CI of the difference (before the test statistic)
+  before <- grep("CI$", colnames(tbl), value = TRUE)[1]
+  if (!is.na(before)) {
+    tbl <- dplyr::relocate(tbl, dplyr::all_of(c(d_header, d_ci_header)), .after = dplyr::all_of(before))
+  }
+  record$headers <- c(record$headers, stats::setNames(c(d_header, d_ci_header), c("d", "d_CI")))
+  list(tbl = tbl, text = text, record = record)
+}
+
+#' Put rows under headings
+#' @param tbl formatted table
+#' @param key heading of each row. Rows with the same heading are together.
+#' @keywords internal
+#' @noRd
+add_heading_rows <- function(tbl, key) {
+  tbl <- dplyr::mutate(tbl, dplyr::across(dplyr::everything(), as.character))
+  pieces <- purrr::map(unique(key), \(k) {
+    block <- tbl[key == k, , drop = FALSE]
+    block[[1]] <- paste0("\u2003", block[[1]])
+    heading <- tbl[0, , drop = FALSE]
+    heading[1, 1] <- k
+    dplyr::bind_rows(heading, block)
+  })
+  dplyr::mutate(
+    dplyr::bind_rows(pieces),
+    dplyr::across(dplyr::everything(), \(v) ifelse(is.na(v), "", v))
+  )
 }
 
 #' How the confidence intervals of modelbased contrasts were adjusted
@@ -1876,7 +1978,11 @@ modelbased_note_sentences <- function(record) {
       method <- p_adjust_name(adj)
       sentences <- c(
         sentences,
-        paste0("*p*-values are adjusted for multiple comparisons with ", method, "."),
+        paste0(
+          "*p*-values are adjusted for multiple comparisons ",
+          if (isTRUE(record$within_outcome)) "within each outcome ",
+          "with ", method, "."
+        ),
         switch(
           if (is.null(record$ci_adjust)) "unknown" else record$ci_adjust,
           none = "Confidence intervals are not adjusted.",

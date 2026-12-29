@@ -73,6 +73,7 @@ apa_flextable(tbl, note = TRUE)
 | Counts of two categorical variables | `apa_chisq(d, x, y)` |
 | Analysis of variance | `apa_anova(fit)` |
 | Comparisons of means from a model | `apa_contrasts(fit, contrast = "x", p_adjust = "tukey")` |
+| Comparisons of means for several outcomes | `apa_contrasts(list(Speed = fit1, Accuracy = fit2), contrast = "x")` |
 | Comparisons of groups without a model | `apa_pairwise(d, y ~ group)` |
 | Estimated means or simple slopes | `apa_means(fit, by = "x")` or `apa_slopes(fit, "x", by = "z")` |
 | Coefficients of one model of almost any kind | `apa_parameters(fit)` |

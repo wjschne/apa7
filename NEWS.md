@@ -187,6 +187,8 @@ What is new:
 
 ### Tests
 
+* `apa_contrasts()` takes a list of models, one for each of several outcomes (e.g., `apa_contrasts(list(Speed = fit1, Accuracy = fit2), contrast = "group")`). Each outcome is a heading over its contrasts, or a row if there is one contrast. `contrasts = "columns"` puts the contrasts side by side.
+
 * `apa_htest()` runs the same tests in several studies. Give it a named list of data frames (e.g., `apa_htest(list("Study 1" = d1, "Study 2" = d2), trust + warmth ~ condition)`, or `split(d, d$study)`). Each study is a heading over its tests, or a row if there is one outcome, and the note gives the sample size of each study.
 
 * `apa_htest()` runs robust tests of trimmed means from WRS2: `test = "yuen"` for two groups or paired variables, `"t1way"` for several groups, and `"rmanova"` for repeated measures. `trim` sets the trimming (.2 by default). The effect size is the explanatory measure *&xi;* or, with `effect_size = "akp"`, the robust standardized difference *d*~R~.

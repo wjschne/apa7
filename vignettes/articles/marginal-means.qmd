@@ -142,6 +142,43 @@ apa_contrasts(fit,
 
 The `p_adjust` argument of `estimate_contrasts` offers several methods, including `"tukey"`, `"bonferroni"`, `"holm"`, and `"fdr"`. The note names the method, or says that the *p*-values are not adjusted.
 
+## Several outcomes
+
+Give `apa_contrasts` a list of models to compare the same groups on several outcomes. In the `affect` data from the psychTools package, participants watched one of four films, and their mood was measured afterward. Here are the comparisons of three of the films for positive and negative affect:
+
+```{r}
+#| label: tbl-contrasts-outcomes
+#| apa7-width: landscape
+#| tbl-cap: "Pairwise Comparisons of Mood After Three Films"
+#| column: page-right
+d_film <- subset(psychTools::affect, Film != 3)
+d_film$Film <- factor(d_film$Film, labels = c("Sad", "Horror", "Comedy"))
+
+fits <- list(
+  `Positive affect` = lm(PA2 ~ Film, data = d_film),
+  `Negative affect` = lm(NA2 ~ Film, data = d_film)
+)
+
+apa_contrasts(fits, contrast = Film, p_adjust = "holm") |>
+  apa_flextable(note = TRUE)
+```
+
+Models without a name in the list are named by their outcome. The *p*-values are adjusted within each outcome, not for the number of outcomes, and the note says so. If there is only one contrast, each outcome has a row.
+
+With many outcomes, a table with the contrasts side by side is easier to read. It has a row for each outcome, and only the difference, *d*, and the *p*-value of each contrast:
+
+```{r}
+#| label: tbl-contrasts-columns
+#| apa7-width: landscape
+#| tbl-cap: "Comparisons of Mood After Three Films, Side by Side"
+#| column: page-right
+apa_contrasts(fits, 
+              contrast = Film, 
+              contrasts = "columns", 
+              p_adjust = "holm") |>
+  apa_flextable(note = TRUE)
+```
+
 ## Effect sizes
 
 The contrast tables above include Cohen's *d* with its confidence interval: each difference divided by the model's residual standard deviation (here, `r round(sigma(fit), 2)`), as in `emmeans::eff_size`. The interval accounts for the uncertainty in the residual standard deviation, and the note says how *d* was computed. Use `effect_size = FALSE` to leave *d* out.

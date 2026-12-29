@@ -28,6 +28,7 @@ apa_contrasts(
   sd = NULL,
   equivalence = NULL,
   equivalence_units = c("raw", "sd"),
+  contrasts = c("rows", "columns"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -54,7 +55,9 @@ apa_slopes(
 \code{apa_contrasts()}), or \code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}} (for
 \code{apa_slopes()}). \code{apa_means()} and \code{apa_contrasts()} also take
 \code{emmGrid} objects from the emmeans package, and all three take the output
-of the marginaleffects package (see Details).}
+of the marginaleffects package (see Details). \code{apa_contrasts()} also takes
+a list of any of these, one for each of several outcomes (e.g.,
+\code{list(Speed = fit1, Accuracy = fit2)}).}
 
 \item{by}{variables whose levels (or values) the estimates are computed at
 (e.g., \code{by = Species}, \code{by = c(am, cyl)}, \code{by = "hp=[sd]"}, or
@@ -119,6 +122,10 @@ no equivalence tests. See \strong{Equivalence tests}.}
 \item{equivalence_units}{units of the bounds: \code{"raw"} (default) for the
 units of the differences, or \code{"sd"} for standard deviations (i.e., bounds
 of Cohen's \emph{d})}
+
+\item{contrasts}{in \code{apa_contrasts()} with a list of models, whether the
+contrasts are in \code{"rows"} (default) or side by side in \code{"columns"} (not
+with \code{by})}
 
 \item{trend}{continuous predictor whose slopes are estimated (e.g., \code{trend = wt}),
 quoted or unquoted. Passed to \code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}}.}
@@ -250,6 +257,17 @@ square root of the sum of the variance components and the residual
 variance). \emph{d} is not computed for logistic and other generalized linear
 models.
 
+With a list of models, one for each outcome, \code{apa_contrasts()} puts each
+outcome in a heading over its contrasts, or in a row if there is only one
+contrast. \code{contrasts = "columns"} puts the contrasts side by side, with a row
+for each outcome, and shows only the difference, \emph{d}, and the \emph{p}-value.
+The outcomes have the names of the list, or else the names of the models'
+outcomes. The contrasts are those of each model alone, so \code{p_adjust} adjusts
+within each outcome, not for the number of outcomes, as the note says. The
+models must have contrasts of the same kind (e.g., not differences between
+means in one, and between probabilities in another). In \code{\link[=apa_text]{apa_text()}}, name
+the outcome first (e.g., \code{c("Speed", "B - A")}).
+
 In \code{apa_slopes()}, when the slope of \code{trend} depends on a single
 continuous moderator in \code{by} through a two-way interaction (e.g.,
 \code{lm(y ~ x * m)}), the note gives the Johnson-Neyman intervals (Johnson &
@@ -333,6 +351,14 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
 
   # Do any two species differ by less than 0.5?
   apa_contrasts(fit, contrast = "Species", equivalence = .5)
+
+  # Contrasts of two outcomes, in rows and side by side
+  fits <- list(
+    lm(Sepal.Width ~ Species, data = iris),
+    lm(Sepal.Length ~ Species, data = iris)
+  )
+  apa_contrasts(fits, contrast = "Species")
+  apa_contrasts(fits, contrast = "Species", contrasts = "columns")
 
   # Simple slopes of sepal length in each species
   apa_slopes(fit, trend = "Sepal.Length", by = "Species")
