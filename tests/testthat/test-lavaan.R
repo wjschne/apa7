@@ -647,3 +647,16 @@ test_that("models that cannot have outcomes in columns give clear errors", {
     "one group and one level"
   )
 })
+
+test_that("unstandardized estimates with the tests of standardized ones give a warning", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::sem("mpg ~ wt + hp", mtcars)
+  expect_warning(
+    apa_parameters(fit, predictor_parameters = c("Coefficient", "SE", "p")),
+    "\"SE\" and \"p\" are for the standardized estimates"
+  )
+  expect_no_warning(apa_parameters(fit, predictor_parameters = c("Coefficient", "SE"), standardize = FALSE))
+  expect_no_warning(apa_parameters(fit, predictor_parameters = c("Coefficient", "Std_Coefficient", "SE")))
+  expect_no_warning(apa_parameters(fit, predictor_parameters = "Coefficient"))
+  expect_no_warning(apa_parameters(fit))
+})

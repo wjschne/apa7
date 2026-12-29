@@ -241,6 +241,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 
 ## Other improvements and bug fixes
 
+* `apa_parameters()` warns if a standardized `lavaan` table shows only unstandardized estimates with the standard errors or tests of the standardized ones.
+
 * `apa_parameters(bolded = )` no longer puts "NA" around estimates that have no *p*-value, such as thresholds and fixed parameters.
 
 * `apa_htest()` with Bayes factors uses `labels`, warns about arguments that it ignores (e.g., `mu`), checks `ci`, keeps the names of a list in which only some tests have names, and shows extremely large and small Bayes factors instead of Inf and 0.00.

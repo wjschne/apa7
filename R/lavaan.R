@@ -104,7 +104,7 @@ apa_performance.lavaan <- function(
 #'   For path models, `outcomes = "columns"` shows only the regressions, with a
 #'   row for each predictor and a column spanner for each outcome.
 #' @details
-#' For structural equation models and confirmatory factor analyses fit with `lavaan`, estimates come from [lavaan::standardizedSolution()] (`standardize = TRUE`, default) or [lavaan::parameterEstimates()] (`standardize = FALSE`). Each kind of parameter is introduced by a heading row: "Factor loadings" (e.g., Visual \eqn{\rightarrow}{->} x1), "Regressions" (e.g., Speed \eqn{\leftarrow}{<-} Visual), "Correlations" (or "Covariances", if unstandardized; e.g., Visual \eqn{\leftrightarrow}{<->} Textual), and "Defined parameters" (e.g., indirect effects defined with `:=`), followed, if requested, by variances, intercepts, and thresholds. The default columns are the estimate, its standard error, and its *p*-value; `"z"`, `"CI"`, and (with `standardize = TRUE`) `"Coefficient"` for unstandardized estimates can be added to `predictor_parameters`. Unstandardized parameters fixed to set the scale of a factor (e.g., marker loadings fixed at 1) are not tested. Variable names are shown as written in the model, with the first letter capitalized and underscores replaced by spaces.
+#' For structural equation models and confirmatory factor analyses fit with `lavaan`, estimates come from [lavaan::standardizedSolution()] (`standardize = TRUE`, default) or [lavaan::parameterEstimates()] (`standardize = FALSE`). Each kind of parameter is introduced by a heading row: "Factor loadings" (e.g., Visual \eqn{\rightarrow}{->} x1), "Regressions" (e.g., Speed \eqn{\leftarrow}{<-} Visual), "Correlations" (or "Covariances", if unstandardized; e.g., Visual \eqn{\leftrightarrow}{<->} Textual), and "Defined parameters" (e.g., indirect effects defined with `:=`), followed, if requested, by variances, intercepts, and thresholds. The default columns are the estimate, its standard error, and its *p*-value; `"z"`, `"CI"`, and (with `standardize = TRUE`) `"Coefficient"` for unstandardized estimates can be added to `predictor_parameters`. The standard errors, tests, and intervals are of the standardized estimates, so a warning is given if only the unstandardized estimates are shown with them. Unstandardized parameters fixed to set the scale of a factor (e.g., marker loadings fixed at 1) are not tested. Variable names are shown as written in the model, with the first letter capitalized and underscores replaced by spaces.
 #'
 #' For multiple-group models (e.g., `group = "school"`), the groups are shown side by side by default, with one row for each parameter and a column spanner for each group, so that the groups can be compared row by row. With `groups = "rows"`, each group has a heading row, with the kinds of parameters indented below it. A defined parameter that uses the labels of one group is shown with that group. One that combines groups (e.g., the difference between two groups' paths) is shown in the first group's columns, or under an "Across groups" heading. [apa_note()] gives the size of each group and names the parameters constrained to be equal across groups (`group.equal`), and any exceptions (`group.partial`). Standardized estimates of equal parameters can still differ across groups, because standardization uses each group's variances.
 #'
@@ -186,6 +186,9 @@ apa_parameters.lavaan <- function(
     }
   }
   names(predictor_parameters) <- NULL
+  if (standardize) {
+    warn_raw_estimates(predictor_parameters)
+  }
 
   pe <- lavaan::parameterEstimates(fit, level = ci)
   ss <- lavaan::standardizedSolution(fit, level = ci)
@@ -633,6 +636,27 @@ and_list <- function(x) {
 }
 
 # Rows of parameter tables ----
+
+#' Warn if unstandardized estimates are shown with the standard errors, tests, or
+#' intervals of the standardized estimates, without the latter
+#' @keywords internal
+#' @noRd
+warn_raw_estimates <- function(predictor_parameters, call = rlang::caller_env()) {
+  belong <- intersect(c("SE", "z", "p", "CI"), predictor_parameters)
+  standardized <- c("Std_Coefficient", "Coefficient_SE", "Coefficient_CI")
+  if ("Coefficient" %in% predictor_parameters && length(belong) > 0 &&
+    !any(standardized %in% predictor_parameters)) {
+    cli::cli_warn(
+      c(
+        "{.val Coefficient} is the unstandardized estimate, but {.val {belong}} {?is/are} for the standardized estimates.",
+        i = "For standardized estimates, use {.val Std_Coefficient}.",
+        i = "For unstandardized estimates, use {.code standardize = FALSE}."
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
 
 #' Rows of a lavaan parameter table, under a heading for each kind of
 #' parameter
