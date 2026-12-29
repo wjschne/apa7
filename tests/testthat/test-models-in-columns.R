@@ -98,6 +98,49 @@ test_that("the estimate and its standard error can be in one cell", {
   expect_match(bold[["*B* (*SE*)"]][2:4], "^\\*\\*.*\\)\\*\\*$")
 })
 
+test_that("the estimate and its confidence interval can be in one cell", {
+  skip_on_cran()
+  cells <- \(x) gsub("[\\h\\v]", "", x, perl = TRUE)
+  tbl <- apa_parameters(mileage, predictor_parameters = c("Coefficient_CI", "p"), ci = .9)
+  expect_identical(colnames(tbl), c("Variable", "*B* [90% CI]", "*p*"))
+  apart <- apa_parameters(mileage, predictor_parameters = c("Coefficient", "CI"), ci = .9)
+  expect_identical(cells(tbl[[2]]), cells(paste0(apart[["*B*"]], apart[["90% CI"]])))
+  expect_match(apa_note(tbl), "CI\\h=\\hconfidence\\hinterval", perl = TRUE)
+  marked <- apa_parameters(mileage, predictor_parameters = "Coefficient_CI", starred = "Coefficient", bolded = "Coefficient")
+  expect_match(marked[[2]], "^\\*\\*.*\\^\\h+\\[.*\\]\\*\\*$", perl = TRUE)
+  expect_match(apa_note(marked), "\u2264", fixed = TRUE)
+  # The intervals come right after the estimates, although an F below them has
+  # stars
+  tbl <- apa_parameters(list(mileage, speed), predictor_parameters = "Coefficient_CI")
+  x <- grep("[", tbl[["*B* [95% CI]"]], fixed = TRUE, value = TRUE)
+  expect_length(x, 6)
+  expect_match(x, "[0-9] \\[")
+})
+
+test_that("standardized estimates are shown with their own standard errors and intervals", {
+  skip_on_cran()
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::sem("mpg ~ wt + hp", mtcars)
+  tbl <- apa_parameters(
+    fit,
+    predictor_parameters = c("Std_Coefficient", "SE", "Coefficient_SE", "CI", "Coefficient_CI"),
+    starred = "Coefficient", bolded = "Coefficient", variances = TRUE
+  )
+  expect_true(all(c("&beta; (*SE*)", "&beta; [95% CI]") %in% colnames(tbl)))
+  cells <- \(x) gsub("[\\h\\v*^\\\\]", "", x, perl = TRUE)
+  tested <- cells(tbl[["*SE*"]]) != ""
+  expect_identical(cells(tbl[["&beta; (*SE*)"]])[tested], cells(paste0(tbl[["&beta;"]], "(", tbl[["*SE*"]], ")"))[tested])
+  expect_identical(cells(tbl[["&beta; [95% CI]"]])[tested], cells(paste0(tbl[["&beta;"]], tbl[["95% CI"]]))[tested])
+  # Estimates without a test are not bold
+  expect_no_match(unlist(tbl), "NA", fixed = TRUE)
+  expect_match(apa_note(tbl), "\u2264", fixed = TRUE)
+})
+
+test_that("an equivalence test does not repeat the interval in the cell of the estimate", {
+  tbl <- apa_parameters(mileage, predictor_parameters = c("Coefficient_CI", "p"), equivalence = list(wt = 1))
+  expect_identical(colnames(tbl), c("Variable", "*B* [90% CI]", "*p*", "*p*~equiv~"))
+})
+
 test_that("the header of the combined column follows its parts", {
   formats <- column_formats()
   formats$Coefficient@header <- "*b*"
@@ -109,6 +152,8 @@ test_that("the header of the combined column follows its parts", {
 })
 
 test_that("estimates without a standard error are shown alone", {
+  expect_identical(estimate_ci(c("1.00", NA, "2.00"), c("[0.50, 1.50]", "[0.10, 0.20]", NA)), c("1.00 [0.50, 1.50]", "", "2.00"))
+  expect_identical(realign_values(c("**1.00 [0.50, 1.50]**", "2.00", "")), c("**1.00 [0.50, 1.50]**", "2.00", ""))
   expect_identical(estimate_se(c("1.00", NA, "2.00"), c("0.10", "0.20", NA)), c("1.00 (0.10)", "", "2.00"))
   # No spaces after the opening parenthesis
   expect_identical(estimate_se(c("1.00", "2.00"), c("0.10", "12.20")), c("1.00 (0.10)\u2007", "2.00 (12.20)"))

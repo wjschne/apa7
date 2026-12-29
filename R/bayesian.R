@@ -334,7 +334,7 @@ bayes_parameters <- function(
         exponentiated = isTRUE(exponentiate) && "Exp_Coefficient" %in% predictor_parameters,
         random_shown = is_mixed && random,
         shown = c(
-          CI = any(c("CI", "Exp_CI") %in% predictor_parameters),
+          CI = shows_ci(predictor_parameters, exponentiated = TRUE),
           pd = "pd" %in% predictor_parameters
         ),
         name_formatter = if (is_mixed && random) name_formatter else column_formats$Parameter@formatter,

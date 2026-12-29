@@ -969,6 +969,12 @@ the$columns <- list(
     latex = "$B$ ($SE$)",
     formatter = \(x, ...) x
   ),
+  Coefficient_CI = column_format(
+    name = "Coefficient_CI",
+    header = "*B* [95% CI]",
+    latex = "$B$ [95\\% CI]",
+    formatter = \(x, ...) x
+  ),
   Cohens_g = column_format(
     name = "Cohens_g",
     header = "Cohen's *g*",

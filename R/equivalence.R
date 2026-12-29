@@ -422,7 +422,8 @@ add_coefficient_equivalence <- function(
     estimate <- "Exp_Coefficient"
     interval <- "Exp_CI"
   }
-  if (!(interval %in% predictor_parameters)) {
+  # (Unless the estimates are shown with it in one cell)
+  if (!(interval %in% predictor_parameters) && !(interval == "CI" && shows_ci(predictor_parameters))) {
     after <- match(estimate, predictor_parameters, nomatch = length(predictor_parameters))
     predictor_parameters <- append(predictor_parameters, interval, after = after)
   }

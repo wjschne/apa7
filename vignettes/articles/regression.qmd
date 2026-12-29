@@ -182,6 +182,15 @@ list(
   )
 ```
 
+For confidence intervals instead of standard errors, `"Coefficient_CI"` puts each estimate and its interval in one cell:
+
+```{r}
+#| label: tbl-lm-estimate-ci
+#| tbl-cap: "Regression of ACT Scores With Confidence Intervals"
+lm(ACT ~ age + gender, d) |>
+  apa_parameters(predictor_parameters = c("Coefficient_CI", "p"))
+```
+
 Nested models can go side by side, too, with the tests of the change in fit below the coefficients.
 
 For several models of each outcome, use a list of lists. Each outcome is a heading over its models, and each model is compared only with the one before it for the same outcome:

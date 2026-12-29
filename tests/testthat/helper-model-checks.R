@@ -193,6 +193,11 @@ model_problems <- function(example) {
     if (!is.null(one_cell) && !any(grepl("(*SE*)", colnames(one_cell), fixed = TRUE))) {
       add("estimate and SE", "no column with both")
     }
+    with_ci <- make("estimate and CI", apa_parameters(larger, predictor_parameters = c("Coefficient_CI", "p")), "apa_parameters")
+    check("estimate and CI", with_ci)
+    if (!is.null(with_ci) && !any(grepl("% C(r)?I\\]", colnames(with_ci)))) {
+      add("estimate and CI", "no column with both")
+    }
     narrow <- make(
       "estimate and SE side by side",
       apa_parameters(fits, predictor_parameters = "Coefficient_SE", starred = "Coefficient", models = "columns"),

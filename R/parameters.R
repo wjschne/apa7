@@ -32,6 +32,7 @@
 #' @param predictor_parameters columns to display, in order, named as in
 #'   [parameters::model_parameters()]: `"Parameter"`, `"Coefficient"`, `"SE"`,
 #'   `"Coefficient_SE"` (the coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
+#'   `"Coefficient_CI"` (the coefficient and its confidence interval in one cell, e.g., 0.82 \[0.57, 1.07\]),
 #'   `"Std_Coefficient"` (standardized coefficient, \eqn{\beta}{beta}), `"CI"`, `"t"`,
 #'   `"z"`, `"Chi2"` (Firth logistic regressions), `"df_error"`, `"p"`, and, for models with a log or logit link,
 #'   `"Exp_Coefficient"` and `"Exp_CI"`. If named vector, column names will be vector names. Columns not present in the model output (e.g., `t` for a model tested with *z*) are silently dropped. For lists of models, `NULL` (default) uses the default for each model's class. Add `"CI"` to show confidence intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of exponentiated coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals are not shown by default, except for Firth logistic regressions (`logistf`).
@@ -219,7 +220,8 @@
 #' different samples.
 #'
 #' Four models side by side fit on a portrait page if each has one column, with
-#' `predictor_parameters = "Coefficient_SE"` and `starred = "Coefficient"`. Use
+#' `predictor_parameters = "Coefficient_SE"` (or `"Coefficient_CI"`, which needs
+#' more room) and `starred = "Coefficient"`. Use
 #' a landscape page for more. For [apa_text()], name the list, the model, and
 #' the predictor (e.g., `c("Reading", "Model 2", "age")`).
 #' @section Predictors under headings:
@@ -605,7 +607,7 @@ ratio_text_statistics <- c("Exp_Coefficient", "Exp_CI", "t", "z", "p", "p_equiva
 #' Shared by `apa_parameters` methods. `d_b` holds unformatted parameters with
 #' `Parameter` and `p` columns. `text` (see `text_record()`) stores the values
 #' that `apa_text()` reads (RET-3); without it, `apa_text()` does not support
-#' the table.
+#' the table. `estimate` is the column that `SE` and `CI` belong to.
 #' @keywords internal
 #' @noRd
 format_apa_parameters <- function(
@@ -616,7 +618,8 @@ format_apa_parameters <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   note = list(),
-  text = NULL
+  text = NULL,
+  estimate = if ("Coefficient" %in% colnames(d_b)) "Coefficient" else "Median"
 ) {
   # Prevent warnings
   pstar <- df_error <- header <- name <- NULL
@@ -719,31 +722,48 @@ format_apa_parameters <- function(
   # Before stars and bold
   formatted <- d_b_new[intersect(predictor_parameters, colnames(d_b_new))]
 
-  # The estimate and its standard error in one column, headed as the two are
-  # (stars of either column go after the estimate)
-  if ("Coefficient_SE" %in% predictor_parameters && all(c("Coefficient", "SE") %in% colnames(d_b))) {
+  # The estimate and its standard error or interval in one column, headed as
+  # the two are (stars of either column go after the estimate)
+  combined <- intersect(
+    c(
+      if (all(c(estimate, "CI_low", "CI_high") %in% colnames(d_b)) && !is.null(column_formats$CI)) {
+        "Coefficient_CI"
+      },
+      if (all(c(estimate, "SE") %in% colnames(d_b))) "Coefficient_SE"
+    ),
+    predictor_parameters
+  )
+  for (column in combined) {
     as_shown <- \(name) {
       f <- column_formats[[name]]
       if (is.null(f)) as.character(d_b[[name]]) else f@formatter(d_b[[name]])
     }
-    pstar <- if (any(c("Coefficient", "Coefficient_SE") %in% starred)) {
+    header_of <- \(name, slot) if (is.null(column_formats[[name]])) name else S7::prop(column_formats[[name]], slot)
+    pstar <- if (any(c("Coefficient", estimate, column) %in% starred)) {
       dplyr::coalesce(p2stars(d_b$p, superscript = TRUE), "")
     } else {
       ""
     }
-    d_b_new$Coefficient_SE <- estimate_se(as_shown("Coefficient"), as_shown("SE"), pstar)
-    if (!is.null(column_formats$Coefficient_SE)) {
-      header_of <- \(name, slot) if (is.null(column_formats[[name]])) name else S7::prop(column_formats[[name]], slot)
-      if (identical(column_formats$Coefficient_SE@header, the$columns$Coefficient_SE@header)) {
-        column_formats$Coefficient_SE@header <- paste0(header_of("Coefficient", "header"), " (", header_of("SE", "header"), ")")
-        column_formats$Coefficient_SE@latex <- paste0(header_of("Coefficient", "latex"), " (", header_of("SE", "latex"), ")")
+    if (column == "Coefficient_SE") {
+      d_b_new[[column]] <- estimate_se(as_shown(estimate), as_shown("SE"), pstar)
+      heading <- \(slot) paste0(header_of(estimate, slot), " (", header_of("SE", slot), ")")
+    } else {
+      interval <- column_formats$CI@formatter(d_b$CI_low, d_b$CI_high)
+      d_b_new[[column]] <- estimate_ci(as_shown(estimate), interval, pstar)
+      heading <- \(slot) {
+        paste0(header_of(estimate, slot), " [", glue::glue(header_of("CI", slot), ci = ci_level), "]")
       }
+    }
+    if (!is.null(column_formats[[column]]) &&
+      identical(column_formats[[column]]@header, the$columns[[column]]@header)) {
+      column_formats[[column]]@header <- heading("header")
+      column_formats[[column]]@latex <- heading("latex")
     }
   }
 
   # add starred column
-  combined_stars <- "Coefficient_SE" %in% colnames(d_b_new) && any(c("Coefficient", "Coefficient_SE") %in% starred)
-  starred <- setdiff(starred[starred %in% colnames(d_b_new)], "Coefficient_SE")
+  combined_stars <- length(combined) > 0 && any(c("Coefficient", estimate, combined) %in% starred)
+  starred <- setdiff(starred[starred %in% colnames(d_b_new)], combined)
   is_starred <- length(starred) > 0 && !anyNA(starred) && all(starred != "")
   if (is_starred) {
     pstar <- p2stars(d_b$p, superscript = TRUE)
@@ -758,13 +778,14 @@ format_apa_parameters <- function(
   }
 
   # bold star
-  if ("Coefficient_SE" %in% colnames(d_b_new) && "Coefficient" %in% bolded) {
-    bolded <- c(bolded, "Coefficient_SE")
+  if (any(c("Coefficient", estimate) %in% bolded)) {
+    bolded <- c(bolded, combined)
   }
   is_bolded <- length(bolded) > 0 && !anyNA(bolded) && !all(bolded == "") &&
     any(bolded %in% colnames(d_b_new))
   if (is_bolded) {
-    my_bold <- ifelse(d_b$p <= 0.05, "**", "")
+    # (Estimates that are not tested have no p-value)
+    my_bold <- ifelse(!is.na(d_b$p) & d_b$p <= 0.05, "**", "")
     d_b_new <- d_b_new |>
       dplyr::mutate(
         dplyr::across(
@@ -789,7 +810,9 @@ format_apa_parameters <- function(
     headers = stats::setNames(names(shown), shown),
     abbreviations = column_abbreviations(
       # (The combined column has the abbreviations of its parts)
-      unlist(lapply(unname(shown), \(x) if (x == "Coefficient_SE") c("Coefficient", "SE") else x)),
+      unlist(lapply(unname(shown), \(x) {
+        switch(x, Coefficient_SE = c(estimate, "SE"), Coefficient_CI = c(estimate, "CI"), x)
+      })),
       column_formats
     ),
     starred = is_starred || combined_stars,
@@ -805,6 +828,25 @@ format_apa_parameters <- function(
     )
   }
   as_apa7_tbl(d_b_new)
+}
+
+#' Are any of the columns starred or bolded? (Stars and bold of the coefficients
+#' also mark the cells that show them with a standard error or interval.)
+#' @keywords internal
+#' @noRd
+parameters_marked <- function(marked, predictor_parameters) {
+  if (any(c("Coefficient_SE", "Coefficient_CI") %in% predictor_parameters)) {
+    predictor_parameters <- c(predictor_parameters, "Coefficient", "Std_Coefficient")
+  }
+  anova_marked(marked, predictor_parameters)
+}
+
+#' Do the columns show confidence intervals of the coefficients?
+#' @param exponentiated also count intervals of exponentiated coefficients?
+#' @keywords internal
+#' @noRd
+shows_ci <- function(predictor_parameters, exponentiated = FALSE) {
+  any(c("CI", "Coefficient_CI", if (exponentiated) "Exp_CI") %in% predictor_parameters)
 }
 
 # Exponentiated coefficients ----

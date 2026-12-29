@@ -40,7 +40,8 @@
 #' @param data data.frame or tibble
 #' @param row_title_column column whose values become heading rows that group
 #'   the rows below them (unquoted or quoted name, or a tidyselect helper). The
-#'   column itself is not displayed. Rows should already be sorted by it.
+#'   column itself is not displayed. Rows should already be sorted by it. A
+#'   single row whose value is `""` has no heading.
 #' @param row_title_align alignment of the heading rows: `"left"` (default),
 #'   `"center"`, or `"right"`
 #' @param row_title_prefix text placed before each heading (e.g., `"Group"`
@@ -318,7 +319,8 @@ apa_flextable <- function(
 
     d <- d |>
       dplyr::mutate(column_n = dplyr::n(), .by = !!row_title_column) |>
-      dplyr::filter(column_n > 2 | is.na(row_title)) |>
+      # (A group of one row without a name has no heading)
+      dplyr::filter(column_n > 2 | is.na(row_title) | nzchar(trimws(as.character(row_title)))) |>
       dplyr::select(-column_n)
 
     ft <- flextable::flextable(

@@ -363,6 +363,10 @@ other_cases <- list(
     two_sequences(), models = "columns", predictor_parameters = "Coefficient_SE", starred = "Coefficient",
     predictor_headings = list(Engine = "hp", Other = c("qsec", "wt"))
   )),
+  `parameters-estimate-ci` = list(character(0), \() apa_parameters(
+    list(lm(mpg ~ wt, mtcars), lm(mpg ~ wt + hp, mtcars)),
+    models = "columns", predictor_parameters = "Coefficient_CI", starred = "Coefficient"
+  )),
   `headings-lm` = list(character(0), \() apa_parameters(
     lm(mpg ~ wt + factor(cyl) + hp * am, mtcars),
     predictor_headings = list(Controls = c("am", "cyl"), Engine = c("hp", "hp:am"))

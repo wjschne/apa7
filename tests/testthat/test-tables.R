@@ -309,6 +309,13 @@ test_that("apa_flextable handles Model as the row title column", {
   expect_false("Model" %in% ft$col_keys)
 })
 
+test_that("a group of one row has a heading, unless its name is blank", {
+  d <- data.frame(Study = c("Study 1", "Study 1", "Study 2", ""), Variable = letters[1:4], M = 1:4)
+  rows <- apa_flextable(d, row_title_column = Study)$body$dataset
+  expect_identical(rows$row_title[!is.na(rows$row_title)], c("Study 1", "Study 2"))
+  expect_equal(nrow(rows), 6)
+})
+
 # ordinal models ----
 
 test_that("apa_parameters.polr reports ORs, z tests, and thresholds", {

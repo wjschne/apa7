@@ -268,7 +268,7 @@ logistf_note <- function(fit, predictor_parameters) {
 #' @noRd
 logistf_tests_sentence <- function(fit, predictor_parameters) {
   tests <- any(c("Chi2", "p") %in% predictor_parameters)
-  intervals <- any(c("CI", "Exp_CI") %in% predictor_parameters)
+  intervals <- shows_ci(predictor_parameters, exponentiated = TRUE)
   kinds <- unique(fit$method.ci)
   if (!tests && !intervals || all(kinds == "-")) {
     return(NULL)

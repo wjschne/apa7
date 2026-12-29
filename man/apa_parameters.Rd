@@ -905,6 +905,7 @@ models of each outcome})}
 \item{predictor_parameters}{columns to display, in order, named as in
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}}: \code{"Parameter"}, \code{"Coefficient"}, \code{"SE"},
 \code{"Coefficient_SE"} (the coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
+\code{"Coefficient_CI"} (the coefficient and its confidence interval in one cell, e.g., 0.82 [0.57, 1.07]),
 \code{"Std_Coefficient"} (standardized coefficient, \eqn{\beta}{beta}), \code{"CI"}, \code{"t"},
 \code{"z"}, \code{"Chi2"} (Firth logistic regressions), \code{"df_error"}, \code{"p"}, and, for models with a log or logit link,
 \code{"Exp_Coefficient"} and \code{"Exp_CI"}. If named vector, column names will be vector names. Columns not present in the model output (e.g., \code{t} for a model tested with \emph{z}) are silently dropped. For lists of models, \code{NULL} (default) uses the default for each model's class. Add \code{"CI"} to show confidence intervals as [\emph{LL}, \emph{UL}] (headed, e.g., "95\% CI"), and, for \code{glm}, \code{polr}, and \code{clm} models, \code{"Exp_CI"} to show confidence intervals of exponentiated coefficients (headed, e.g., "95\% CI for \emph{OR}"). Confidence intervals are not shown by default, except for Firth logistic regressions (\code{logistf}).}
@@ -1703,7 +1704,8 @@ is compared only with the models of its own list. The lists can also be of
 different samples.
 
 Four models side by side fit on a portrait page if each has one column, with
-\code{predictor_parameters = "Coefficient_SE"} and \code{starred = "Coefficient"}. Use
+\code{predictor_parameters = "Coefficient_SE"} (or \code{"Coefficient_CI"}, which needs
+more room) and \code{starred = "Coefficient"}. Use
 a landscape page for more. For \code{\link[=apa_text]{apa_text()}}, name the list, the model, and
 the predictor (e.g., \code{c("Reading", "Model 2", "age")}).
 }

@@ -47,7 +47,8 @@ apa_flextable(
 
 \item{row_title_column}{column whose values become heading rows that group
 the rows below them (unquoted or quoted name, or a tidyselect helper). The
-column itself is not displayed. Rows should already be sorted by it.}
+column itself is not displayed. Rows should already be sorted by it. A
+single row whose value is \code{""} has no heading.}
 
 \item{row_title_align}{alignment of the heading rows: \code{"left"} (default),
 \code{"center"}, or \code{"right"}}

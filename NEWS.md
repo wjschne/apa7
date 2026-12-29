@@ -103,6 +103,8 @@ What is new:
 
 * `apa_htest()` notes of Bayes factors say which test has which hypothesis, prior, or null value if they differ, and name the sampling plan of contingency tables. Before, the note named a Dirichlet prior for every plan, and called every interval alternative one-sided.
 
+* `apa_flextable(row_title_column = )` shows the heading of a group with only one row. Before, the heading was left out, so the group's name was not in the table.
+
 * `apa_htest()` tables of Bayes factors are the same each time, without `set.seed()`. Their last digit can differ from before.
 
 * `apa_htest()` tables of one-sample and paired Bayes factor *t* tests measure *&delta;* from `mu`. Before, it was measured from 0, so it was wrong unless `mu` was 0. Inverted Bayes factors (e.g., `1 / ttestBF(x, y)`) are labeled BF~01~ and show the effect's posterior. Before, they were labeled BF~10~, with an effect of 0. The Bayes factors were right.
@@ -167,7 +169,7 @@ What is new:
 
 * `apa_parameters(outcomes = "columns")` shows the regressions of a `lavaan` path model with predictors in rows and outcomes in columns, and the *R*^2^ of each outcome below.
 
-* `"Coefficient_SE"` in `predictor_parameters` puts the estimate and its standard error in one cell, e.g., 0.06 (0.01).
+* `"Coefficient_SE"` in `predictor_parameters` puts the estimate and its standard error in one cell, e.g., 0.06 (0.01), and `"Coefficient_CI"` the estimate and its confidence interval, e.g., 0.82 [0.57, 1.07].
 
 * `apa_performance_comparison()` takes a named list of lists of models and shows each sequence under a heading. `compare_with` chooses the model that each is compared with: the previous one (default), the first one, or, by name, any earlier one.
 
@@ -238,6 +240,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 * `column_format()` has an `accuracy` property, for a column with its own number of decimals (e.g., `my_formats$SE@accuracy <- .0001`). It also works without a `header` or a `formatter`.
 
 ## Other improvements and bug fixes
+
+* `apa_parameters(bolded = )` no longer puts "NA" around estimates that have no *p*-value, such as thresholds and fixed parameters.
 
 * `apa_htest()` with Bayes factors uses `labels`, warns about arguments that it ignores (e.g., `mu`), checks `ci`, keeps the names of a list in which only some tests have names, and shows extremely large and small Bayes factors instead of Inf and 0.00.
 

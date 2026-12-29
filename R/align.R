@@ -497,8 +497,54 @@ estimate_se <- function(estimate, se, stars = "") {
   se <- align_chr(se)
   digits <- trimws(se, whitespace = "[\\h\\v]")
   se <- paste0("(", digits, ")", strrep("\u2007", nchar(se) - nchar(digits)))
-  out <- paste0(align_chr(estimate), " ", se)
-  out[no_se] <- align_chr(estimate)[no_se]
+  estimate <- align_estimates(estimate, alone = no_se)
+  out <- paste0(estimate, " ", se)
+  out[no_se] <- estimate[no_se]
+  out[no_estimate] <- ""
+  out
+}
+
+#' Align estimates that share a cell with something after them
+#'
+#' The stars of values that are alone in their cells (e.g., an *F*) do not leave
+#' room after the other estimates.
+#' @param estimate formatted values
+#' @param alone logical vector: is nothing after the value?
+#' @keywords internal
+#' @noRd
+align_estimates <- function(estimate, alone) {
+  pattern <- "\\^(\\\\\\*)+\\^$"
+  has_stars <- alone & grepl(pattern, trimws(estimate, whitespace = "[\\h\\v]"), perl = TRUE)
+  if (!any(has_stars)) {
+    return(align_chr(estimate))
+  }
+  starred <- trimws(estimate[has_stars], whitespace = "[\\h\\v]")
+  estimate[has_stars] <- sub(pattern, "", starred, perl = TRUE)
+  out <- align_chr(estimate)
+  out[has_stars] <- paste0(
+    trimws(out[has_stars], "right", whitespace = "[\\h\\v]"),
+    stringr::str_extract(starred, pattern)
+  )
+  out
+}
+
+#' Estimates and confidence intervals in one cell, e.g., "0.82 \[0.57, 1.07\]"
+#'
+#' Estimates without an interval are shown alone.
+#' @param estimate formatted values
+#' @param interval formatted intervals, e.g., "\[0.57, 1.07\]"
+#' @param stars markdown to put after each estimate
+#' @keywords internal
+#' @noRd
+estimate_ci <- function(estimate, interval, stars = "") {
+  is_blank <- \(x) is.na(x) | !nzchar(trimws(x, whitespace = "[\\h\\v]"))
+  no_estimate <- is_blank(estimate)
+  # (An interval without limits is made of brackets and spaces)
+  no_interval <- is_blank(gsub("[][,]", "", interval)) | no_estimate
+  estimate <- ifelse(no_estimate, NA_character_, paste0(estimate, stars))
+  estimate <- align_estimates(estimate, alone = no_interval)
+  out <- estimate
+  out[!no_interval] <- paste(estimate[!no_interval], realign_ci(interval[!no_interval]))
   out[no_estimate] <- ""
   out
 }
@@ -506,7 +552,7 @@ estimate_se <- function(estimate, se, stars = "") {
 #' Re-align formatted values that were formatted separately (e.g., one table
 #' per model)
 #' @param x character vector of numbers, intervals, or estimates with standard
-#'   errors
+#'   errors or intervals
 #' @keywords internal
 #' @noRd
 realign_values <- function(x) {
@@ -526,6 +572,17 @@ realign_values <- function(x) {
   bold <- grepl("^\\*\\*[^*].*\\)\\h*\\*\\*$", x, perl = TRUE)
   plain <- ifelse(bold, substr(x, 3, nchar(x) - 2), x)
   combined <- grepl(pattern, plain, perl = TRUE)
+  # Estimates with intervals (e.g., "0.82 [0.57, 1.07]")
+  ci_pattern <- "^([^\\[]+) (\\[[^]]+, [^]]+\\])\\h*$"
+  ci_bold <- grepl("^\\*\\*[^*].*\\]\\h*\\*\\*$", x, perl = TRUE)
+  ci_plain <- ifelse(ci_bold, substr(x, 3, nchar(x) - 2), x)
+  with_ci <- grepl(ci_pattern, ci_plain, perl = TRUE)
+  if (any(with_ci)) {
+    interval <- rep(NA_character_, length(x))
+    interval[with_ci] <- sub(ci_pattern, "\\2", ci_plain[with_ci], perl = TRUE)
+    ci_plain[with_ci] <- trimws(sub(ci_pattern, "\\1", ci_plain[with_ci], perl = TRUE), whitespace = "[\\h\\v]")
+    return(tagger(estimate_ci(ci_plain, interval), ifelse(ci_bold, "**", "")))
+  }
   if (!any(combined)) {
     return(align_chr(x))
   }

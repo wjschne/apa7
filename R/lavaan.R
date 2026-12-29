@@ -234,7 +234,7 @@ apa_parameters.lavaan <- function(
   for (col in c("SE", "z", "p", "CI_low", "CI_high")) {
     d[[col]][untested] <- NA
   }
-  if ("CI" %in% predictor_parameters) {
+  if (shows_ci(predictor_parameters)) {
     d$CI <- ci
   }
 
@@ -256,7 +256,9 @@ apa_parameters.lavaan <- function(
       starred = starred,
       bolded = bolded,
       column_formats = column_formats,
-      t_with_df = FALSE
+      t_with_df = FALSE,
+      # (The standard errors and intervals are of the estimates displayed)
+      estimate = if (standardize) "Std_Coefficient" else "Coefficient"
     )
   }
   include <- c(variances = variances, intercepts = intercepts, thresholds = thresholds)
@@ -329,14 +331,14 @@ apa_parameters.lavaan <- function(
     se = options$se,
     bootstrap = if (identical(options$se, "bootstrap")) lavaan_boot_count(fit, options),
     percentile_ci = identical(options$se, "bootstrap") && !standardize &&
-      "CI" %in% predictor_parameters,
+      shows_ci(predictor_parameters),
     missing = options$missing,
     fixed = if (!standardize && nrow(fixed_loadings) > 0 && outcomes == "rows") {
       paste0(lavaan_label(fixed_loadings$lhs), " \u2192 ", lavaan_label(fixed_loadings$rhs))
     },
     abbreviations = attr(d_new, "apa_note", exact = TRUE)$abbreviations,
-    starred = anova_marked(starred, predictor_parameters),
-    bolded = anova_marked(bolded, predictor_parameters)
+    starred = parameters_marked(starred, predictor_parameters),
+    bolded = parameters_marked(bolded, predictor_parameters)
   )
   record$absent_paths <- isTRUE(attr(d_new, "absent_paths", exact = TRUE))
   attr(d_new, "absent_paths") <- NULL
