@@ -127,7 +127,7 @@ note_fields <- list(
 note_fields$modelbased <- unique(c(
   note_fields$parameters,
   c(
-    "marginaleffects", "probability_outcome", "kind", "response", "coef_name",
+    "marginaleffects", "probability_outcome", "kind", "response", "transformation", "coef_name",
     "estimate", "held", "held_values", "probability", "averaged", "link",
     "predict", "p_adjust", "ci_adjust", "trend", "moderators",
     "contrast_vars", "contrast_values", "johnson_neyman", "emmeans",

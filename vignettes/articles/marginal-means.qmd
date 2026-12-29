@@ -156,6 +156,23 @@ apa_contrasts(fit_mixed, contrast = condition, sd = 12.5)
 
 *d* is not computed for logistic regression and other generalized linear models, whose differences (e.g., in probabilities) are already on an interpretable scale.
 
+## Ratios for log-transformed outcomes
+
+When the outcome is a logarithm, differences between means are hard to interpret. With `transform = TRUE`, the table shows ratios instead. In the `warpbreaks` data, yarn was woven at three levels of tension, and the breaks in each length were counted:
+
+```{r}
+#| label: tbl-contrasts-ratios
+#| tbl-cap: "Ratios of Yarn Breaks at Each Level of Tension"
+fit_breaks <- lm(log(breaks) ~ tension, data = warpbreaks)
+
+apa_contrasts(fit_breaks, contrast = tension, transform = TRUE) |>
+  apa_flextable(note = TRUE)
+```
+
+Yarn at high tension broke about `r round(exp(coef(fit_breaks)[["tensionH"]]), 2)` times as often as yarn at low tension. The tests are those of the log scale, so the *p*-values are the same with or without `transform`. `apa_means` shows the means on the original scale, and `apa_slopes` shows the factor by which the outcome is multiplied for each one-unit increase in a predictor.
+
+Other transformations, such as square roots, have no such interpretation, so with them, `transform = TRUE` gives an error for contrasts and slopes.
+
 ## Equivalence tests
 
 The levels of authoritarianism did not differ significantly, but does that mean that they are about the same? An equivalence test asks whether each difference is smaller than one that would matter [@schuirmannComparisonTwoOnesided1987; @lakensEquivalenceTestsPractical2017]. Suppose that, before seeing the data, we had decided that a difference of less than 3 conforming judgments is too small to matter:

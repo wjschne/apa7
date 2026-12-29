@@ -79,6 +79,16 @@
 #' indented. Numeric levels (e.g., values of a continuous moderator) are
 #' rounded to 2 decimals.
 #'
+#' With `transform = TRUE` and a model of a logarithm (e.g.,
+#' `lm(log(y) ~ x)`), `apa_means()` shows means on the original scale of the
+#' outcome, `apa_contrasts()` shows ratios of those means (e.g., "6 / 4"), and
+#' `apa_slopes()` shows the factor by which the outcome is multiplied for a
+#' one-unit increase in the predictor. The tests are those of the log scale.
+#' For `log(y + 1)`, use `transform = exp` to show ratios of `y + 1`. In
+#' models with a log or logit link, `predict = "link", transform = exp` gives
+#' ratios or odds ratios. Differences and slopes of other transformations
+#' (e.g., `sqrt(y)`) cannot be transformed back.
+#'
 #' Values set with a modelbased shortcut are named, with the value in
 #' parentheses: `"x=[sd]"` (or `"x=[meansd]"`) gives "\eqn{-}{-}1*SD*",
 #' "*M*", and "+1*SD*"; `"x=[mad]"` gives "\eqn{-}{-}1*MAD*", "*Mdn*", and
@@ -520,6 +530,27 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
     check_slope_trend(x, if (is.null(renamed)) data else NULL, values$trend, call = call)
   }
   out <- do.call(modelbased_estimates, c(list(x, fun), values, list(call = call)))
+  if (fun != "estimate_means" && !is.null(values$transform) && !isFALSE(values$transform)) {
+    # modelbased leaves out the tests of contrasts that it back-transforms
+    if (!any(c("t", "z") %in% colnames(out))) {
+      plain <- values
+      plain$transform <- NULL
+      plain <- do.call(modelbased_estimates, c(list(x, fun), plain, list(call = call)))
+      for (stat in intersect(c("t", "z"), colnames(plain))) {
+        if (nrow(plain) == nrow(out) && isTRUE(all.equal(plain$p, out$p))) {
+          out[[stat]] <- plain[[stat]]
+        }
+      }
+    }
+  }
+  # The transformation and scale of slopes. modelbased records functions as
+  # TRUE.
+  if (!is.null(values$transform)) {
+    attr(out, "transform") <- values$transform
+  }
+  if (is.null(attr(out, "predict", exact = TRUE)) && is.character(values$predict)) {
+    attr(out, "predict") <- values$predict
+  }
   if (!is.null(renamed)) {
     # Syntactic names, named by the original names
     attr(out, "apa7_original_names") <- stats::setNames(names(renamed$names), renamed$names)
@@ -564,16 +595,126 @@ check_slope_trend <- function(model, data, trend, call = rlang::caller_env()) {
   invisible(NULL)
 }
 
+#' What differences or slopes are after the transformation in `transform`
+#'
+#' Differences of logarithms become ratios. Differences on other scales (e.g.,
+#' of square roots) have no meaning after they are transformed back.
+#' @param a attributes of modelbased output
+#' @param info modelbased model information
+#' @param kind `"contrasts"` or `"slopes"`
+#' @returns `NULL` when the values were not transformed, otherwise a list with
+#'   `coef_name`, the name of the values (`NULL` for differences in other
+#'   units), and `scale`, the scale of the tests
+#' @keywords internal
+#' @noRd
+modelbased_transformation <- function(a, info, kind, call = rlang::caller_env()) {
+  transform <- a[["transform"]]
+  if (is.null(transform) || isFALSE(transform)) {
+    return(NULL)
+  }
+  given <- !isTRUE(transform)
+  inverse <- if (is.character(transform)) {
+    match.fun(transform)
+  } else if (is.function(transform)) {
+    transform
+  } else {
+    tryCatch(
+      insight::get_transformation(a[["model"]], verbose = FALSE)$inverse,
+      error = function(e) NULL
+    )
+  }
+  # The function's values show what it does to differences
+  values <- tryCatch(
+    suppressWarnings(as.numeric(inverse(c(0, 1, 2, 3)))),
+    error = function(e) NULL
+  )
+  if (length(values) != 4 || !all(is.finite(values))) {
+    values <- c(0, 0, 0, 1)
+  }
+  same <- \(x, y) isTRUE(all.equal(x, y))
+  if (same(values, c(0, 1, 2, 3))) {
+    return(NULL)
+  }
+  link <- if (is.null(info$link_function)) "identity" else info$link_function
+  if (same(values[1], 1) && same(values[2] * values[3], values[4])) {
+    # An exponential function
+    predict <- a[["predict"]]
+    on_link <- link == "identity" || is.null(predict) || identical(predict, "link")
+    if (!on_link || !link %in% c("identity", "log", "logit")) {
+      cli::cli_abort(c(
+        "The {kind} cannot be exponentiated, because they are not on a log scale.",
+        i = if (link %in% c("log", "logit")) "For ratios, use {.code predict = \"link\"} with {.arg transform}."
+      ), call = call)
+    }
+    base <- outcome_log_base(a[["model"]])
+    if (link == "identity" && !is.null(base) && !same(values[2], base)) {
+      cli::cli_abort(c(
+        if (is.na(base)) {
+          "The {kind} cannot be exponentiated, because the outcome is not a logarithm."
+        } else {
+          "The function in {.arg transform} does not undo the logarithm of the outcome, which has base {signif(base, 4)}."
+        },
+        i = if (!is.na(base)) "For ratios, use {.code transform = \\(x) {if (same(base, exp(1))) 'exp(x)' else paste0(signif(base, 4), '^x')}}."
+      ), call = call)
+    }
+    return(list(
+      coef_name = if (link == "logit") "Odds ratio" else "Ratio",
+      scale = if (link == "logit") "log odds" else "log"
+    ))
+  }
+  if (same(values[1], 0) && same(values[2] + values[3], values[4])) {
+    # Other units (e.g., percentages)
+    return(list(coef_name = NULL))
+  }
+  if (given) {
+    return(list(coef_name = "Estimate"))
+  }
+  term <- tryCatch(insight::find_terms(a[["model"]])$response, error = function(e) NULL)
+  base <- outcome_log_base(a[["model"]])
+  what <- if (kind == "contrasts") "Differences" else "Slopes"
+  cli::cli_abort(c(
+    "{what}{if (length(term) == 1) paste0(' of `', term, '`') else ''} cannot be transformed back to the scale of the outcome.",
+    i = "Leave out {.arg transform} to show them on the scale of the model.",
+    i = if (isTRUE(same(base, exp(1)))) "For ratios, use {.code transform = exp}.",
+    i = if (kind == "contrasts") "{.fn apa_means} can show means that are transformed back."
+  ), call = call)
+}
+
+#' Base of the logarithm in the outcome of a model
+#' @param model a model, or `NULL`
+#' @returns the base, `NA` if the outcome is computed in some other way, or
+#'   `NULL` if it is a variable (which may be a logarithm) or is not known
+#' @keywords internal
+#' @noRd
+outcome_log_base <- function(model) {
+  term <- tryCatch(str2lang(insight::find_terms(model)$response), error = function(e) NULL)
+  if (!is.call(term)) {
+    return(NULL)
+  }
+  f <- deparse1(term[[1]])
+  if (f == "log1p") {
+    return(exp(1))
+  }
+  if (!f %in% c("log", "log2", "log10")) {
+    return(NA_real_)
+  }
+  term[[2]] <- exp(1)
+  tryCatch(exp(1 / eval(term, baseenv())), error = function(e) NULL)
+}
+
 #' Outcome of modelbased output, with its transformation (e.g., `log(y)`)
 #'
 #' Estimates that were transformed back are of the variable itself. Outcomes
 #' that are categories (e.g., `status == 2`) keep the variable's name.
 #' @param a attributes of modelbased output
+#' @param transformation output of modelbased_transformation()
 #' @keywords internal
 #' @noRd
-modelbased_response <- function(a) {
+modelbased_response <- function(a, transformation = NULL) {
   response <- a[["response"]]
-  back_transformed <- !is.null(a[["transform"]]) && !isFALSE(a[["transform"]])
+  ratio <- isTRUE(transformation$coef_name == "Ratio")
+  back_transformed <- !is.null(a[["transform"]]) && !isFALSE(a[["transform"]]) &&
+    is.null(transformation)
   if (length(response) != 1 || is.null(a[["model"]]) || back_transformed) {
     return(response)
   }
@@ -587,7 +728,13 @@ modelbased_response <- function(a) {
   for (name in names(original)) {
     term <- gsub(name, original[[name]], term, fixed = TRUE)
   }
-  term
+  # Ratios are of what is in the logarithm (e.g., y + 1 in log(y + 1))
+  if (ratio && grepl("^log[0-9a-z]*\\(", term)) {
+    inside <- tryCatch(deparse1(str2lang(term)[[2]]), error = function(e) response)
+    if (grepl("^log1p", term)) paste(inside, "+ 1") else inside
+  } else {
+    term
+  }
 }
 
 #' The model refit with syntactic variable names
@@ -1065,6 +1212,25 @@ modelbased_table <- function(
     cli::cli_abort("Cannot find the estimates in {.arg fit}.", call = call) # nocov
   }
   estimates <- d[[if (own_estimate) "apa7_estimate" else coef_col]]
+  # Differences and slopes that were transformed back (e.g., to ratios)
+  transformation <- if (!own_estimate && kind != "means") {
+    modelbased_transformation(a, info, kind, call = call)
+  }
+  if (!is.null(transformation)) {
+    coef_col <- transformation$coef_name %||% coef_col
+    if (kind == "contrasts") {
+      if (isTRUE(effect_size) || !is.null(sd) || (!is.null(equivalence) && equivalence_units == "sd")) {
+        cli::cli_abort(c(
+          "Cohen's {.emph d} cannot be computed from differences that were transformed.",
+          i = "Leave out {.arg transform}."
+        ), call = call)
+      }
+      effect_size <- FALSE
+    }
+  } else if (!own_estimate && kind == "contrasts" && coef_col == "Ratio") {
+    # comparison = "ratio"
+    transformation <- list(coef_name = "Ratio")
+  }
   focal <- intersect(a$focal_terms, colnames(d))
   # Labels of a variable's levels, naming shortcut values (e.g., "+1*SD*")
   shortcuts <- character(0)
@@ -1125,7 +1291,7 @@ modelbased_table <- function(
       level2 <- suppressWarnings(as.numeric(as.character(d$Level2)))
       values <- sort(unique(c(level1, level2)))
       if (!is.null(names) && !anyNA(values) && length(values) == length(names)) {
-        row_label <- paste0(names[match(level1, values)], " \u2212 ", names[match(level2, values)])
+        row_label <- paste0(names[match(level1, values)], if (ratio) " / " else " \u2212 ", names[match(level2, values)])
         shortcuts <- c(shortcuts, shortcut)
         contrast_values <- paste0(names, " = ", modelbased_values(values))
       }
@@ -1425,9 +1591,10 @@ modelbased_table <- function(
     modelbased_shortcut_abbreviations(shortcuts)
   )
   record$kind <- kind
-  response <- modelbased_response(a)
+  response <- modelbased_response(a, transformation)
   record$response <- if (is.null(response)) NULL else label(response)
   record$coef_name <- coef_col
+  record$transformation <- transformation
   record$estimate <- a$estimate
   record$held <- held
   record$held_values <- held_values
@@ -1560,9 +1727,10 @@ modelbased_note_sentences <- function(record) {
   estimates <- if (probability) "estimated probabilities" else "estimated marginal means"
 
   # What the values are
+  transformed <- transformed_estimates_sentence(record, estimates, of)
   sentences <- c(
     sentences,
-    switch(
+    if (!is.null(transformed)) transformed else switch(
       record$kind,
       means = paste0("Values are ", estimates, of, "."),
       contrasts = if (is.null(record$emmeans)) {
@@ -1631,7 +1799,15 @@ modelbased_note_sentences <- function(record) {
   sentences <- c(sentences, emmeans_covariate_sentence(record$emmeans$covariates))
 
   # Scale of estimates from models with a link function
-  if (record$coef_name %in% c("Odds ratio", "Ratio")) {
+  if (!is.null(transformed)) {
+    ratio <- if (record$kind == "contrasts") "A ratio of 1 means no difference." else "A ratio of 1 means no change."
+    scale <- record$transformation$scale
+    sentences <- c(
+      sentences,
+      if (record$coef_name %in% c("Odds ratio", "Ratio")) ratio,
+      if (!is.null(scale)) paste0("The tests were done on the ", scale, " scale.")
+    )
+  } else if (record$coef_name %in% c("Odds ratio", "Ratio")) {
     scale <- if (record$coef_name == "Ratio") link_name(record$link) else "log odds ratio"
     sentences <- c(
       sentences,
@@ -1715,6 +1891,55 @@ modelbased_note_sentences <- function(record) {
 
   # Abbreviations and probability notes
   c(sentences, parameters_note_sentences(record))
+}
+
+#' What differences or slopes are after they were transformed
+#' @param record note record
+#' @param estimates what is compared (e.g., "estimated marginal means")
+#' @param of " of " and the response, or ""
+#' @returns `NULL` when they are still differences or slopes
+#' @keywords internal
+#' @noRd
+transformed_estimates_sentence <- function(record, estimates, of) {
+  transformation <- record$transformation
+  if (is.null(transformation$coef_name)) {
+    return(NULL)
+  }
+  odds <- record$coef_name == "Odds ratio"
+  ratio <- odds || record$coef_name == "Ratio"
+  if (record$kind == "contrasts") {
+    return(if (odds) {
+      paste0(
+        "Values are odds ratios", sub("^ of", " for", of),
+        " (the odds at the first level divided by the odds at the second)."
+      )
+    } else if (ratio) {
+      paste0(
+        "Values are ratios of ", if (!is.null(transformation$scale)) "back-transformed ",
+        estimates, of, " (the first level divided by the second)."
+      )
+    } else {
+      paste0(
+        "Values are transformed differences between ", estimates, of,
+        " (the first level minus the second)."
+      )
+    })
+  }
+  several <- length(record$moderators) > 0
+  at <- if (several) paste0(" at each value of ", and_list(record$moderators))
+  if (!ratio) {
+    return(paste0(
+      if (several) "Values are transformed simple slopes of " else "The estimate is the transformed average slope of ",
+      record$trend, at, "."
+    ))
+  }
+  outcome <- if (is.null(record$response)) "the outcome" else record$response
+  paste0(
+    if (several) "Values are ratios" else "The estimate is a ratio",
+    " (", if (!several) "on average, ", "the factor by which ",
+    if (odds) paste("the odds of", outcome, "are") else paste(outcome, "is"),
+    " multiplied for a one-unit increase in ", record$trend, ")", at, "."
+  )
 }
 
 #' Note sentence that defines Cohen's *d* of the differences

@@ -484,6 +484,10 @@ log_ratio_se <- function(d, estimate, ci, me = NULL, call = rlang::caller_env())
       return(se)
     }
   }
+  # Back-transformed output of modelbased, tested on the log scale
+  if (is.null(me) && is.null(d$SE) && !is.null(stat) && all(stat != 0)) {
+    return(abs(log(estimate) / stat))
+  }
   # marginaleffects gives only the interval, unless it was adjusted
   if (isTRUE(me$ratio$log) && is.null(me$ci_adjust) && !is.null(d$CI_high)) {
     return((log(d$CI_high) - log(d$CI_low)) / (2 * stats::qt((1 + ci) / 2, df)))

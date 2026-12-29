@@ -210,6 +210,16 @@ Any other variables in \code{by} get heading rows, with the rows below them
 indented. Numeric levels (e.g., values of a continuous moderator) are
 rounded to 2 decimals.
 
+With \code{transform = TRUE} and a model of a logarithm (e.g.,
+\code{lm(log(y) ~ x)}), \code{apa_means()} shows means on the original scale of the
+outcome, \code{apa_contrasts()} shows ratios of those means (e.g., "6 / 4"), and
+\code{apa_slopes()} shows the factor by which the outcome is multiplied for a
+one-unit increase in the predictor. The tests are those of the log scale.
+For \code{log(y + 1)}, use \code{transform = exp} to show ratios of \code{y + 1}. In
+models with a log or logit link, \verb{predict = "link", transform = exp} gives
+ratios or odds ratios. Differences and slopes of other transformations
+(e.g., \code{sqrt(y)}) cannot be transformed back.
+
 Values set with a modelbased shortcut are named, with the value in
 parentheses: \code{"x=[sd]"} (or \code{"x=[meansd]"}) gives "\eqn{-}{-}1\emph{SD}",
 "\emph{M}", and "+1\emph{SD}"; \code{"x=[mad]"} gives "\eqn{-}{-}1\emph{MAD}", "\emph{Mdn}", and

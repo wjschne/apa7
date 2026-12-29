@@ -446,7 +446,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [x] **Warn about unknown arguments and columns** (found and done 2026-12-28, while writing the guide for AI assistants; an argument that exists but does nothing for a kind of model still gives no warning): `apa_parameters(fit, stars = TRUE)`, `apa_htest(d, y ~ g, effectsize = "g")`, and an unknown name in `predictor_parameters` were ignored without a word, so a table could lack what was asked for.
 
 - [x] **Bug hunt before the release** (2026-12-28): about 270 cases with messy data and combined options. Ten problems found and fixed the same day; the worst was that `apa_htest()` and `apa_pairwise()` ignored functions in their formulas (`R/formula_columns.R`). Not covered: Bayesian and pooled models, and `choose_options()`.
-- [ ] **Back-transformed contrasts and slopes are labeled as differences** (found 2026-12-28): with `transform = TRUE` and a log outcome, modelbased's "Difference" is a proportional change (the ratio minus 1, e.g., &minus;.24 for a ratio of .76), and its slope is a ratio, but `apa_contrasts()` and `apa_slopes()` call them differences and slopes. To decide: name them, or show ratios.
+- [x] **Back-transformed contrasts and slopes are labeled as differences** (found 2026-12-28): with `transform = TRUE` and a log outcome, the values were ratios, but `apa_contrasts()` and `apa_slopes()` called them differences and slopes, and *d* was computed from the ratios (also in 0.4.0). Done 2026-12-28: ratios, without *d*, and an error for transformations such as `sqrt()`.
 
 <!-- New ideas go here until they get a priority -->
 

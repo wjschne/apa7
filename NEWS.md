@@ -7,6 +7,7 @@ reported tables with any of the following, make them again and compare:**
 
 * `apa_htest()` with a function in the formula (e.g., `log(y) ~ group`), which was ignored
 * `apa_contrasts()` with `adjust` (e.g., `adjust = "tukey"`), which did not adjust the *p*-values
+* `apa_contrasts()` with `transform`, whose Cohen's *d* was wrong
 * Standard errors clustered with a formula (`vcov = ~cluster`), and tests of fixest models clustered with `vcov`
 * Lists of models given `vcov`
 * Lists of models that are not nested, or that have different outcomes, samples, or cases
@@ -34,6 +35,8 @@ What is new:
 * `apa_htest()` uses variables computed in its formula, such as `log(y) ~ group` or `y ~ cut(x, 2)`. **Check tables made with such formulas.** Before, the function was ignored without a word, so the table had the test of `y` itself, and `y - x ~ group` gave two tests, one of each variable. Arithmetic with a constant goes in `I()` (e.g., `I(y + 1) ~ group`).
 
 * `apa_contrasts(adjust = )` gives a warning. **Check tables made with it.** It was ignored without a word, so the *p*-values were not adjusted. The argument is `p_adjust`.
+
+* `apa_contrasts()` and `apa_slopes()` with `transform` show ratios for outcomes that are logarithms. **Check the values of *d* in tables of contrasts made this way.** Before, *d* was computed from the ratios instead of the differences, and the ratios were labeled "Difference" or "Slope". The *p*-values were right. Tables of ratios have no *d*. With other transformations (e.g., `sqrt(y)`), `transform = TRUE` gives an error, because differences and slopes cannot be transformed back.
 
 * `vcov = ~cluster` (e.g., `apa_parameters(fit, vcov = ~school)`) gives cluster-robust standard errors for `lm()`, `glm()`, `polr()`, `clm()`, `ivreg()`, zero-inflated, hurdle, multivariate, and rms models. **Check tables made this way.** Before, the formula was ignored, and the table had the ordinary standard errors, although most notes said otherwise. Tables made with `vcov = "vcovCL"`, and those of fixest models, had the right standard errors. Models that cannot use a formula give an error, and quantile regressions, additive models, and generalized estimating equations warn that they ignore `vcov`.
 

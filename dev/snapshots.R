@@ -378,6 +378,12 @@ other_cases <- list(
     lm(breaks ~ wool * tension, warpbreaks), by = c("wool", "tension"), letters = TRUE, p_adjust = "tukey"
   )),
   contrasts = list("modelbased", \() apa_contrasts(lm(breaks ~ tension, warpbreaks), contrast = "tension")),
+  `contrasts-ratios` = list("modelbased", \() apa_contrasts(
+    lm(log(breaks) ~ tension, warpbreaks),
+    contrast = "tension",
+    transform = TRUE
+  )),
+  `slopes-ratios` = list("modelbased", \() apa_slopes(lm(log(mpg) ~ wt, mtcars), trend = "wt", transform = TRUE)),
   loadings = list("psych", \() apa_loadings(psych::fa(psych::bfi[, 1:10], nfactors = 2))),
   lavaan = list("lavaan", \() apa_parameters(lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",

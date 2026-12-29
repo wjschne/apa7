@@ -461,3 +461,93 @@ test_that("apa_slopes() needs a continuous predictor of the model", {
   expect_error(apa_slopes(fit, trend = "hp"), "must be a predictor of the model")
   expect_error(apa_slopes(fit, trend = "cyl"), "categorical, so it has no slope")
 })
+
+test_that("contrasts of logarithms that are transformed back are ratios", {
+  skip_if_not_installed("marginaleffects")
+  d <- transform(mtcars, cyl = factor(cyl), log_mpg = log(mpg))
+  number <- \(x) as.numeric(gsub("\u2212", "-", x))
+  fit <- lm(log(mpg) ~ cyl, data = d)
+  means <- as.vector(tapply(log(d$mpg), d$cyl, mean))
+  result <- apa_contrasts(fit, contrast = "cyl", transform = TRUE)
+  # No d, which would be computed from the ratios
+  expect_equal(colnames(result), c("Cyl", "Ratio", "95% CI", "*t*(29)", "*p*"))
+  expect_equal(result$Cyl, c("6 / 4", "8 / 4", "8 / 6"))
+  expect_equal(number(result$Ratio), round(exp(means[c(2, 3, 3)] - means[c(1, 1, 2)]), 2))
+  # The tests are those of the differences
+  plain <- apa_contrasts(fit, contrast = "cyl")
+  expect_equal(number(result$`*t*(29)`), number(plain$`*t*(29)`))
+  expect_equal(result$`*p*`, plain$`*p*`)
+  note <- apa_note(result)
+  expect_match(note, "Values are ratios of back-transformed estimated marginal means of Mpg (the first", fixed = TRUE)
+  expect_match(note, "The tests were done on the log scale.", fixed = TRUE)
+  expect_no_match(note, "*d*", fixed = TRUE)
+  # Other ways to write the same model
+  same <- \(formula, transform) {
+    apa_contrasts(lm(formula, data = d), contrast = "cyl", transform = transform)$Ratio
+  }
+  expect_equal(same(log10(mpg) ~ cyl, TRUE), result$Ratio)
+  expect_equal(same(log10(mpg) ~ cyl, \(x) 10^x), result$Ratio)
+  expect_equal(same(log_mpg ~ cyl, exp), result$Ratio)
+  # modelbased output has no test statistics
+  output <- modelbased::estimate_contrasts(fit, "cyl", transform = TRUE)
+  expect_equal(apa_contrasts(output)$Ratio, result$Ratio)
+  plus <- apa_contrasts(lm(log(mpg + 1) ~ cyl, data = d), contrast = "cyl", transform = exp)
+  expect_match(apa_note(plus), "means of Mpg + 1 (", fixed = TRUE)
+})
+
+test_that("ratios can be tested for equivalence, as in emmeans", {
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("emmeans")
+  fit <- lm(log(mpg) ~ factor(cyl), data = mtcars)
+  result <- apa_contrasts(fit, contrast = "cyl", transform = TRUE, equivalence = 1.5)
+  pairs <- emmeans::contrast(emmeans::emmeans(fit, "cyl"), "revpairwise", adjust = "none", type = "response")
+  expected <- apa_contrasts(pairs, equivalence = 1.5)
+  expect_equal(sort(trimws(result$`*p*~equiv~`)), sort(trimws(expected$`*p*~equiv~`)))
+})
+
+test_that("models with log and logit links give ratios", {
+  skip_if_not_installed("marginaleffects")
+  d <- transform(mtcars, cyl = factor(cyl))
+  fit <- glm(am ~ wt, data = d, family = binomial)
+  result <- apa_slopes(fit, trend = "wt", predict = "link", transform = exp)
+  expect_equal(as.numeric(result$`*OR*`), round(exp(coef(fit)[["wt"]]), 2))
+  expect_match(apa_note(result), "the factor by which the odds of Am are multiplied for a one-unit increase in Wt", fixed = TRUE)
+  fit <- glm(carb ~ cyl, data = d, family = poisson)
+  result <- apa_contrasts(fit, contrast = "cyl", predict = "link", transform = exp)
+  expect_equal(as.numeric(result$Ratio[1:2]), round(unname(exp(coef(fit)[2:3])), 2))
+  expect_error(apa_contrasts(fit, contrast = "cyl", transform = exp), "not on a log scale")
+})
+
+test_that("slopes of logarithms that are transformed back are ratios", {
+  skip_if_not_installed("marginaleffects")
+  fit <- lm(log(mpg) ~ wt, data = mtcars)
+  for (transform in list(TRUE, exp)) {
+    result <- apa_slopes(fit, trend = "wt", transform = transform)
+    expect_equal(as.numeric(result$Ratio), round(exp(coef(fit)[["wt"]]), 2))
+  }
+  expect_match(apa_note(result), "the factor by which Mpg is multiplied for a one-unit increase in Wt", fixed = TRUE)
+})
+
+test_that("differences that cannot be transformed back give an error", {
+  skip_if_not_installed("marginaleffects")
+  d <- transform(mtcars, cyl = factor(cyl))
+  contrasts <- \(formula, ...) apa_contrasts(lm(formula, data = d), contrast = "cyl", ...)
+  expect_error(contrasts(sqrt(mpg) ~ cyl, transform = TRUE), "cannot be transformed back")
+  expect_error(contrasts(sqrt(mpg) ~ cyl, transform = exp), "not a logarithm")
+  expect_error(contrasts(log(mpg + 1) ~ cyl, transform = TRUE), "transform = exp", fixed = TRUE)
+  expect_error(contrasts(log10(mpg) ~ cyl, transform = exp), "base 10")
+  expect_error(contrasts(log(mpg) ~ cyl, transform = TRUE, effect_size = TRUE), "cannot be computed")
+  expect_error(apa_slopes(lm(sqrt(mpg) ~ wt, d), trend = "wt", transform = TRUE), "Slopes of")
+  # Other functions
+  percent <- contrasts(log(mpg) ~ cyl, transform = \(x) 100 * (exp(x) - 1))
+  expect_equal(colnames(percent)[2], "Estimate")
+  expect_match(apa_note(percent), "Values are transformed differences", fixed = TRUE)
+  expect_false("*d*" %in% colnames(contrasts(mpg ~ cyl, transform = \(x) 100 * x)))
+})
+
+test_that("ratios of means are not called differences", {
+  skip_if_not_installed("marginaleffects")
+  result <- apa_contrasts(lm(mpg ~ factor(cyl), data = mtcars), contrast = "cyl", comparison = "ratio")
+  expect_equal(result$Cyl[1], "6 / 4")
+  expect_match(apa_note(result), "Values are ratios of estimated marginal means of Mpg (", fixed = TRUE)
+})
