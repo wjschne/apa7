@@ -500,8 +500,10 @@ named by its position. Each study is a heading over its results, or a row
 headed "Study" if it has only one result. The results are computed study by
 study by the code that makes the table of one study, and formatted together.
 The note gives each study's sample size. What a study does not have is left out
-of it with a message, not with blank cells. *Checked in part*
-(`test-htest-studies.R`).
+of it with a message, not with blank cells. In `apa_cor()`, two samples share
+one matrix, one in each triangle; more than two each have a matrix under a
+heading with the sample size, and all must have the same variables. *Checked in
+part* (`test-htest-studies.R`, `test-cor-samples.R`).
 
 ## Formatting values
 

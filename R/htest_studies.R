@@ -11,15 +11,16 @@ is_study_list <- function(data) {
 #' Names of the studies in a list
 #'
 #' A study without a name is named by its position.
+#' @param what what each data frame is, for that name
 #' @keywords internal
 #' @noRd
-study_labels <- function(data, call = rlang::caller_env()) {
+study_labels <- function(data, what = "Study", call = rlang::caller_env()) {
   labels <- names(data) %||% rep("", length(data))
   unnamed <- is.na(labels) | trimws(labels) == ""
-  labels[unnamed] <- paste("Study", seq_along(data))[unnamed]
+  labels[unnamed] <- paste(what, seq_along(data))[unnamed]
   if (anyDuplicated(labels) > 0) {
     cli::cli_abort(
-      "Each study needs its own name: {.val {unique(labels[duplicated(labels)])}} is used more than once.",
+      "Each {tolower(what)} needs its own name: {.val {unique(labels[duplicated(labels)])}} is used more than once.",
       call = call
     )
   }

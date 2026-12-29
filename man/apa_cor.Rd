@@ -42,7 +42,8 @@ apa_cor(
 \item{data}{data.frame or tibble with variables to be correlated, or the
 output of \code{\link[correlation:correlation]{correlation::correlation()}} (see Details). For two samples in
 one table, a named list of two of either (e.g., \code{list(Men = d_men, Women = d_women)}), with the same variables: the correlations of the first are
-below the diagonal, and those of the second above it.}
+below the diagonal, and those of the second above it. With three or more
+(e.g., several studies), each has a matrix of its own under its name.}
 
 \item{alpha}{\emph{p}-value thresholds for significance stars, from largest to
 smallest (default: \code{c(.05, .01, .001)}, for one, two, and three stars).
@@ -100,7 +101,7 @@ as written. They are added to the default labels set with
 \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of \code{column_formats}), and
 replace them for the variables they name.}
 
-\item{reliability}{(not for two samples or two sets of variables)
+\item{reliability}{(not for several samples or two sets of variables)
 reliabilities to show in parentheses on the diagonal: a numeric vector named by the variables (e.g., \code{c(anxiety = .87)}), or a
 table made by \code{\link[=apa_reliability]{apa_reliability()}} whose scales have the names of the
 variables. Variables without a reliability (or with \code{NA}) have a dash, as
@@ -187,6 +188,12 @@ ordinary and partial correlations from \code{\link[correlation:correlation]{corr
 variables have the order of the first. In \code{\link[=apa_text]{apa_text()}}, name the sample
 before the variables (e.g., \code{c("Men", "ACT", "SATV")}).
 
+With three or more samples, each has its own summary columns and
+correlations, below the diagonal, under a heading with its name and sample
+size. \code{p_adjust} counts the correlations of one sample at a time.
+\code{split(d, d$study)} makes the list from one data frame (leave out the
+grouping variable itself).
+
 With \code{by}, the correlations within groups are those of the deviations from
 the group means, tested with \emph{N} - \emph{J} - 1 degrees of freedom, where \emph{J} is
 the number of groups. The correlations between groups are those of the
@@ -208,8 +215,8 @@ correlations are between two sets of variables, one in rows and the other in
 columns. The summaries of the variables in columns are in rows at the bottom.
 \code{p_adjust} counts only the correlations in the table, and with \code{partial},
 each correlation controls for all of the other variables in both sets. The
-note gives the sample size. \code{by}, \code{reliability}, and two samples are not
-available.
+note gives the sample size. \code{by}, \code{reliability}, and lists of samples are
+not available.
 
 \code{apa_cor()} returns an \code{apa7_tbl}, which is displayed as an APA-style
 table in documents (see \link{apa7_tbl}). \code{\link[=apa_note]{apa_note()}} writes its note: what
@@ -263,6 +270,9 @@ tbl <- apa_cor(list(
 tbl
 apa_note(tbl)
 apa_text(tbl, c("Men", "ACT", "SATV"))
+
+# Three samples, each under its name
+apa_cor(split(iris[1:4], iris$Species))
 
 # Pupils in schools: within schools below the diagonal, and between
 # schools above it

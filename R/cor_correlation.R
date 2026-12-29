@@ -393,7 +393,7 @@ pad_correlations <- function(R) {
   font <- if (isTRUE(the$width_aware_padding)) the$font_family else NA
   for (j in seq_len(ncol(R))) {
     # (The diagonal is a dash, or a reliability that lines up with the rest)
-    is_dash <- seq_len(nrow(R)) == j & R[j, j] == "\u2014"
+    is_dash <- !is.na(R[, j]) & R[, j] == "\u2014"
     i <- which(!is.na(R[, j]) & R[, j] != "" & !is_dash)
     if (length(i) == 0) {
       next
@@ -401,11 +401,11 @@ pad_correlations <- function(R) {
     plain <- c(gsub("**", "", R[i, j], fixed = TRUE), ".")
     padded <- align_chr(plain, side = "left")
     prefix <- substr(padded, 1, nchar(padded) - nchar(plain))
-    cells <- paste0(prefix, c(R[i, j], if (any(is_dash)) R[j, j]))
+    cells <- paste0(prefix, c(R[i, j], if (any(is_dash)) "\u2014"))
     cells <- num_pad(cells, pad_left = FALSE, padding_character = "\u2007", font_family = font)
     R[i, j] <- cells[seq_along(i)]
     if (any(is_dash)) {
-      R[j, j] <- cells[length(cells)]
+      R[is_dash, j] <- cells[length(cells)]
     }
   }
   R

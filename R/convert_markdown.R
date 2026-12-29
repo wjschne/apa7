@@ -139,8 +139,14 @@ format_markdown_cells <- function(x, j, part) {
 #' @keywords internal
 #' @noRd
 note_paragraph <- function(text) {
-  text <- note_markdown(text)
-  if (needs_context(text)) {
+  markdown_paragraph(note_markdown(text))
+}
+
+#' Markdown text as flextable paragraphs
+#' @keywords internal
+#' @noRd
+markdown_paragraph <- function(text) {
+  if (any(needs_context(text))) {
     return(ftExtra::as_paragraph_md(text))
   }
   set_unused_formats(convert_markdown(text))

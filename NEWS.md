@@ -179,7 +179,7 @@ What is new:
 
 ### Correlations and descriptive statistics
 
-* `apa_cor()` has new layouts: two sets of variables, one in columns and one in rows (`columns`), with confidence intervals if `show_ci = TRUE`; two samples, or two kinds of correlations, in one table (a named list of two); and correlations within and between groups (`by`), with both *SD*s and the intraclass correlation. `ci` sets the confidence level.
+* `apa_cor()` has new layouts: two sets of variables, one in columns and one in rows (`columns`), with confidence intervals if `show_ci = TRUE`; several samples, such as studies, in one table (a named list: two share a matrix, one in each triangle, and three or more each have their own under a heading); and correlations within and between groups (`by`), with both *SD*s and the intraclass correlation. `ci` sets the confidence level.
 
 * `apa_cor(reliability = )` shows reliabilities in parentheses on the diagonal, from a named vector or an `apa_reliability()` table.
 

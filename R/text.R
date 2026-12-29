@@ -1165,7 +1165,7 @@ text_pair_in_samples <- function(text, row, call = rlang::caller_env()) {
   if (length(part) != 1) {
     variables <- text$parts[[1]]$variables$labels
     cli::cli_abort(c(
-      "For correlations of two samples, {.arg row} must be the name of a sample and the names of two variables (e.g., {.code c(\"{text$headings[1]}\", \"{variables[1]}\", \"{variables[2]}\")}).",
+      "For correlations of several samples, {.arg row} must be the name of a sample and the names of two variables (e.g., {.code c(\"{text$headings[1]}\", \"{variables[1]}\", \"{variables[2]}\")}).",
       i = "The samples are {.val {text$headings}}."
     ), call = call)
   }

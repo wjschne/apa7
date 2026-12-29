@@ -1,7 +1,7 @@
 # Steps shared by the kinds of apa_cor() tables ----
 #
-# apa_cor() makes a table of one sample, cor_samples() of two samples, and
-# cor_levels() of two levels. Each reads its correlations with
+# apa_cor() makes a table of one sample, cor_samples() of two samples (or more,
+# with stack_samples()), and cor_levels() of two levels. Each reads its correlations with
 # correlation_source() and gives a matrix of them, which may differ above and
 # below the diagonal, to correlation_table().
 
@@ -9,7 +9,8 @@
 #'
 #' @param data data frame, or output of correlation::correlation()
 #' @param ... other arguments of correlation::correlation()
-#' @returns list with the matrices `r` and `p`, the `names` of the variables
+#' @returns list with the matrices `r` and `p`, the `data` that the
+#'   correlations are from (`NULL` if not known), the `names` of the variables
 #'   and how they are shown (`display`), the summary columns (`summaries`, a
 #'   tibble with no columns if there are none), the `sentences` of the note,
 #'   and the record for apa_text() (`text`)
@@ -52,6 +53,7 @@ correlation_source <- function(
   list(
     r = parts$ct$r,
     p = parts$ct$p,
+    data = parts$data,
     names = parts$vars,
     display = display,
     # (Without the data, there is nothing to summarize)
@@ -66,13 +68,14 @@ correlation_source <- function(
 }
 
 #' Summary columns of the variables, formatted
+#' @param data data frame, or list of variables
 #' @returns tibble with a row for each variable, and no columns if there are no
 #'   `summary_functions`
 #' @keywords internal
 #' @noRd
 variable_summaries <- function(data, summary_functions, digits, column_formats, call = rlang::caller_env()) {
   if (length(summary_functions) == 0 || all(is.na(summary_functions))) {
-    return(tibble::new_tibble(list(), nrow = ncol(data)))
+    return(tibble::new_tibble(list(), nrow = length(data)))
   }
   summary_functions <- resolve_summary_functions(summary_functions, call = call)
   # (Not purrr::map(), which wraps errors, CODE-2)
@@ -84,7 +87,7 @@ variable_summaries <- function(data, summary_functions, digits, column_formats, 
   })
   # Headers (e.g., *M*) and the formats of whole numbers
   out <- apa_format_columns(tibble::as_tibble(columns), column_formats = column_formats)
-  tibble::new_tibble(as.list(out), nrow = ncol(data))
+  tibble::new_tibble(as.list(out), nrow = length(data))
 }
 
 #' Put the correlations of two sources in one matrix
@@ -115,6 +118,7 @@ combine_triangles <- function(sources) {
 #' @param sentences first sentences of the note
 #' @param both_triangles show the correlations above the diagonal?
 #' @param reliability numbers to show on the diagonal (`NA` for a dash)
+#' @param pad without star columns, line up the correlations on the decimal?
 #' @keywords internal
 #' @noRd
 correlation_table <- function(
@@ -133,7 +137,8 @@ correlation_table <- function(
   significance_note,
   keep_empty_star_columns,
   both_triangles = TRUE,
-  reliability = rep(NA_real_, length(display))
+  reliability = rep(NA_real_, length(display)),
+  pad = TRUE
 ) {
   k <- length(display)
   numbers <- as.character(seq_len(k))
@@ -176,7 +181,7 @@ correlation_table <- function(
     }
   } else {
     # Without star columns, the values are padded to line up on the decimal
-    columns <- pad_correlations(cells)
+    columns <- if (pad) pad_correlations(cells) else cells
   }
 
   out <- dplyr::bind_cols(

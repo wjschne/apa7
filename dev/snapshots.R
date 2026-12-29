@@ -348,6 +348,8 @@ other_cases <- list(
   `cor-samples-plain` = list(character(0), \() apa_cor(two_samples, summary_functions = NULL, star_significant = FALSE)),
   `cor-samples-empty-stars` = list(character(0), \() apa_cor(two_samples, keep_empty_star_columns = TRUE, p_adjust = "holm")),
   `cor-samples-correlation` = list(character(0), \() apa_cor(lapply(two_samples, correlation::correlation))),
+  `cor-three-samples` = list(character(0), \() apa_cor(split(iris[1:4], iris$Species))),
+  `cor-three-samples-bold` = list(character(0), \() apa_cor(split(iris[1:4], iris$Species), bold_significant = TRUE)),
   `cor-by` = list(c("lme4", "nlme"), \() apa_cor(pupils(), by = "schoolNR")),
   `cor-by-bold` = list(c("lme4", "nlme"), \() apa_cor(pupils(), by = "schoolNR", bold_significant = TRUE)),
   `cor-by-summaries` = list(c("lme4", "nlme"), \() apa_cor(pupils(), by = "schoolNR", summary_functions = c("n", "Range"), p_adjust = "holm")),

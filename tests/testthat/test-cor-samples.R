@@ -97,10 +97,10 @@ test_that("tables of two samples have a header for every column", {
 })
 
 test_that("unusable samples give errors", {
-  expect_error(apa_cor(list(men, women, women)), "two data frames")
-  expect_error(apa_cor(list(men)), "two data frames")
+  expect_error(apa_cor(list(men, women, 1:3)), "two or more data frames")
+  expect_error(apa_cor(list(men)), "two or more data frames")
   expect_error(apa_cor(list(men, women[1:3])), "Only \"Sample 1\" has \"SATQ\"")
-  expect_error(apa_cor(list(A = men, A = women)), "different names")
+  expect_error(apa_cor(list(A = men, A = women)), "needs its own name")
   expect_error(apa_cor(list(men, women), reliability = c(ACT = .8)), "two samples")
   expect_error(apa_cor(list(men, women), note = "x"), "apa_flextable")
   # A list of variables is still one sample
@@ -117,4 +117,85 @@ test_that("the note mentions bold only if a correlation is bold", {
   x <- apa_cor(list(A = d, B = d), alpha = 1e-8, bold_significant = TRUE)
   expect_no_match(apa_note(x), "bolded")
   expect_match(apa_note(apa_cor(list(A = d, B = mtcars[c("mpg", "wt", "hp")]), alpha = 1e-4, bold_significant = TRUE)), "bolded")
+})
+
+# Three or more samples ----
+
+three <- split(iris[1:4], iris$Species)
+names(three) <- paste("Study", 1:3)
+three[[2]] <- three[[2]][c(3, 1, 2, 4)]
+three[[3]]$Sepal.Width[1:5] <- NA
+squeeze <- function(x) gsub("[\\h\\v]", "", x, perl = TRUE)
+
+test_that("each of three or more samples has a matrix of its own", {
+  tbl <- apa_cor(three)
+  expect_s3_class(tbl, "apa7_tbl")
+  expect_equal(nrow(tbl), 15)
+  expect_equal(
+    tbl$apa7listcolumn[c(1, 6, 11)],
+    c("**Study 1** (*n* = 50)", "**Study 2** (*n* = 50)", "**Study 3** (*n* = 45\u201350)")
+  )
+  for (i in 1:3) {
+    alone <- apa_cor(three[[i]][names(three[[1]])])
+    expect_equal(colnames(tbl), colnames(alone) |> sub(pattern = "^(Sepal|Petal).*apa7", replacement = "apa7") |>
+      (\(x) replace(x, startsWith(x, "apa7star"), paste0(1:4, "apa7starcolumn")))())
+    for (j in seq_along(alone)) {
+      expect_equal(squeeze(tbl[[j]][(i - 1) * 5 + 2:5]), squeeze(alone[[j]]))
+    }
+  }
+  expect_match(squeeze(apa_note(tbl)), ".05.", fixed = TRUE)
+  expect_equal(
+    apa_text(tbl, c("Study 2", "Sepal.Length", "Petal.Width")),
+    apa_text(apa_cor(three[[2]]), c("Sepal.Length", "Petal.Width"))
+  )
+  expect_error(apa_text(tbl, c("Sepal.Length", "Petal.Width")), "name of a sample")
+  expect_named(attr(tbl, "cortest"), names(three))
+})
+
+test_that("correlations of three samples without stars line up", {
+  tbl <- apa_cor(three, bold_significant = TRUE, labels = c(Sepal.Length = "Sepals"))
+  expect_equal(tbl$Variable[c(2, 7, 12)], rep("Sepals", 3))
+  expect_match(apa_note(tbl), "bolded")
+  expect_false(any(grepl("starcolumn", colnames(tbl))))
+  cells <- gsub("**", "", tbl[["1"]][c(3:5, 8:10, 13:15)], fixed = TRUE)
+  expect_length(unique(regexpr(".", cells, fixed = TRUE)), 1)
+})
+
+test_that("p-values are adjusted, and empty columns of stars dropped, over the samples", {
+  tbl <- apa_cor(three, p_adjust = "holm", keep_empty_star_columns = FALSE, summary_functions = NULL)
+  # (No column can have stars on or above the diagonal)
+  expect_false("4apa7starcolumn" %in% colnames(tbl))
+  alone <- apa_cor(three[[3]], p_adjust = "holm", summary_functions = NULL)
+  expect_equal(tbl[["1apa7starcolumn"]][12:15], alone[["Sepal.Lengthapa7starcolumn"]])
+  expect_match(apa_note(tbl), "Holm")
+})
+
+test_that("three samples can be different kinds of correlations", {
+  tbl <- apa_cor(list(
+    A = three[[1]],
+    B = correlation::correlation(three[[2]], method = "kendall", p_adjust = "none"),
+    C = three[[3]]
+  ))
+  expect_match(squeeze(apa_note(tbl)), "B:ValuesareKendall")
+})
+
+test_that("the heading of each sample goes across the table", {
+  ft <- apa_flextable(apa_cor(three), note = TRUE)
+  expect_equal(unname(ft$body$spans$rows[1, 1]), length(ft$col_keys))
+  expect_equal(unname(ft$body$spans$rows[2, 1]), 1)
+  # (Bold, not asterisks)
+  heading <- ft$body$content$data[[1, "apa7listcolumn"]]
+  expect_match(paste(heading$txt, collapse = ""), "^Study 1 \\(n")
+  expect_true(heading$bold[1])
+  expect_s3_class(apa_flextable(apa_cor(three), table_width = 0), "flextable")
+})
+
+test_that("mistakes with three samples are explained", {
+  different <- three
+  different[[3]]$Petal.Width <- NULL
+  expect_error(apa_cor(different), "\"Study 1\" has \"Petal.Width\", and \"Study 3\" does not")
+  expect_error(apa_cor(three, reliability = c(Sepal.Length = .8)), "several samples")
+  expect_error(apa_cor(three, columns = "Petal.Width"), "several samples")
+  expect_error(apa_cor(three, by = "x"), "one data frame")
+  expect_error(apa_cor(three, show_ci = TRUE), "two sets of variables")
 })

@@ -6,7 +6,8 @@
 #'   output of [correlation::correlation()] (see Details). For two samples in
 #'   one table, a named list of two of either (e.g., `list(Men = d_men, Women =
 #'   d_women)`), with the same variables: the correlations of the first are
-#'   below the diagonal, and those of the second above it.
+#'   below the diagonal, and those of the second above it. With three or more
+#'   (e.g., several studies), each has a matrix of its own under its name.
 #' @param alpha *p*-value thresholds for significance stars, from largest to
 #'   smallest (default: `c(.05, .01, .001)`, for one, two, and three stars).
 #'   With `bold_significant = TRUE`, only the first is used.
@@ -57,7 +58,7 @@
 #'   as written. They are added to the default labels set with
 #'   [apa7_defaults()] (`labels`, or the `labels` of `column_formats`), and
 #'   replace them for the variables they name.
-#' @param reliability (not for two samples or two sets of variables)
+#' @param reliability (not for several samples or two sets of variables)
 #'   reliabilities to show in parentheses on the diagonal: a numeric vector named by the variables (e.g., `c(anxiety = .87)`), or a
 #'   table made by [apa_reliability()] whose scales have the names of the
 #'   variables. Variables without a reliability (or with `NA`) have a dash, as
@@ -124,6 +125,12 @@
 #' variables have the order of the first. In [apa_text()], name the sample
 #' before the variables (e.g., `c("Men", "ACT", "SATV")`).
 #'
+#' With three or more samples, each has its own summary columns and
+#' correlations, below the diagonal, under a heading with its name and sample
+#' size. `p_adjust` counts the correlations of one sample at a time.
+#' `split(d, d$study)` makes the list from one data frame (leave out the
+#' grouping variable itself).
+#'
 #' With `by`, the correlations within groups are those of the deviations from
 #' the group means, tested with *N* - *J* - 1 degrees of freedom, where *J* is
 #' the number of groups. The correlations between groups are those of the
@@ -145,8 +152,8 @@
 #' columns. The summaries of the variables in columns are in rows at the bottom.
 #' `p_adjust` counts only the correlations in the table, and with `partial`,
 #' each correlation controls for all of the other variables in both sets. The
-#' note gives the sample size. `by`, `reliability`, and two samples are not
-#' available.
+#' note gives the sample size. `by`, `reliability`, and lists of samples are
+#' not available.
 #'
 #' `apa_cor()` returns an `apa7_tbl`, which is displayed as an APA-style
 #' table in documents (see [apa7_tbl]). [apa_note()] writes its note: what
@@ -215,6 +222,9 @@
 #' tbl
 #' apa_note(tbl)
 #' apa_text(tbl, c("Men", "ACT", "SATV"))
+#'
+#' # Three samples, each under its name
+#' apa_cor(split(iris[1:4], iris$Species))
 #'
 #' # Pupils in schools: within schools below the diagonal, and between
 #' # schools above it
@@ -293,13 +303,14 @@ apa_cor <- function(
     column_formats <- the$column_formats
   }
 
-  # Tables with a layout of their own: two sets of variables (R/cor_sets.R), or
+  # Tables with a layout of their own: two sets of variables (R/cor_sets.R),
   # two samples or levels, one in each triangle (R/cor_samples.R,
-  # R/cor_levels.R)
+  # R/cor_levels.R), or more samples (R/cor_samples.R)
+  samples <- if (length(data) > 2) "several samples" else "two samples"
   two_sets <- !is.null(columns) || is_two_set_output(data)
   what <- c(
     "two sets of variables"[two_sets],
-    "two samples"[is_sample_list(data) && is.null(by)],
+    samples[is_sample_list(data) && is.null(by)],
     "two levels ({.arg by})"[!is.null(by)]
   )
   if (length(what) > 1) {
@@ -315,7 +326,13 @@ apa_cor <- function(
     if (!is.null(reliability) || !is.null(reliability_coefficient)) {
       cli::cli_abort(c(
         paste0("{.arg reliability} cannot be used with ", what, "."),
-        i = if (two_sets) "The table has no diagonal." else "The diagonal has room for the reliabilities of only one."
+        i = if (two_sets) {
+          "The table has no diagonal."
+        } else if (is.null(by) && length(data) > 2) {
+          "Each sample has reliabilities of its own."
+        } else {
+          "The diagonal has room for the reliabilities of only one."
+        }
       ))
     }
   }
@@ -538,12 +555,23 @@ cor_layout <- function(ft, layout, table_width, font_size) {
     dplyr::mutate(width = max(value, na.rm = TRUE), .by = group) |>
     dplyr::pull(width)
 
+  # The number column is as wide as its labels need
+  number_width <- (.444 * font_size * layout$number_chars + 4) / 72
+  if (!is.null(layout$heading_rows)) {
+    # Headings of samples go across the table. (The number column is not
+    # converted from markdown, in which its numbers would be lists)
+    ft <- ft |>
+      flextable::mk_par(i = layout$heading_rows, j = 1, value = markdown_paragraph(layout$headings), part = "body") |>
+      flextable::align(i = layout$heading_rows, j = 1, align = "left", part = "body")
+    for (i in layout$heading_rows) {
+      ft <- flextable::merge_at(ft, i = i, part = "body")
+    }
+    w[1] <- number_width
+  }
   # With table_width = 0, the widths that fit the contents are kept
   if (table_width$inches > 0) {
-    # The number column is as wide as its labels need, and the other
-    # columns share the rest of the width in proportion to their widths,
-    # so the total is the requested width
-    number_width <- (.444 * font_size * layout$number_chars + 4) / 72
+    # The other columns share the rest of the width in proportion to their
+    # widths, so the total is the requested width
     rest <- max(table_width$inches - number_width, 0)
     w[-1] <- rest * w[-1] / sum(w[-1])
     w[1] <- number_width
