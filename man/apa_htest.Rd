@@ -28,7 +28,8 @@ apa_htest(
 )
 }
 \arguments{
-\item{data}{data frame, or test results already computed: an \code{htest}
+\item{data}{data frame, a named list of data frames for the same tests in
+several studies (see \strong{Several studies}), or test results already computed: an \code{htest}
 object from \code{\link[stats:t.test]{stats::t.test()}}, \code{\link[stats:wilcox.test]{stats::wilcox.test()}}, \code{\link[stats:cor.test]{stats::cor.test()}},
 \code{\link[stats:chisq.test]{stats::chisq.test()}}, \code{\link[stats:fisher.test]{stats::fisher.test()}}, \code{\link[stats:mcnemar.test]{stats::mcnemar.test()}},
 \code{\link[stats:oneway.test]{stats::oneway.test()}}, \code{\link[stats:kruskal.test]{stats::kruskal.test()}}, or
@@ -316,6 +317,19 @@ not keep the sample sizes.
 
 The rows are labeled by the list's names or, if unnamed, by the objects'
 data names (e.g., "mpg by am"). The table has no descriptive statistics.
+}
+
+\section{Several studies}{
+
+A named list of data frames (e.g., \code{list("Study 1" = d1, "Study 2" = d2)}, or
+\code{split(d, d$study)}) runs the tests of \code{formula} in each of them. With several
+outcomes, each study is a heading over its tests. With one outcome, each study
+has a row. The note gives the sample size of each study: the cases in the
+tests, or their range if the tests of a study have different cases. An outcome
+that a study does not have is left out of that study, with a message. The two
+groups of a test must be the same in every study, and are in the order that
+they have in the first. For \code{\link[=apa_text]{apa_text()}}, name the study and the outcome
+(e.g., \code{c("Study 1", "trust")}).
 }
 
 \section{Bayes factors}{

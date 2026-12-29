@@ -187,6 +187,8 @@ What is new:
 
 ### Tests
 
+* `apa_htest()` runs the same tests in several studies. Give it a named list of data frames (e.g., `apa_htest(list("Study 1" = d1, "Study 2" = d2), trust + warmth ~ condition)`, or `split(d, d$study)`). Each study is a heading over its tests, or a row if there is one outcome, and the note gives the sample size of each study.
+
 * `apa_htest()` runs robust tests of trimmed means from WRS2: `test = "yuen"` for two groups or paired variables, `"t1way"` for several groups, and `"rmanova"` for repeated measures. `trim` sets the trimming (.2 by default). The effect size is the explanatory measure *&xi;* or, with `effect_size = "akp"`, the robust standardized difference *d*~R~.
 
 * `equivalence` in `apa_htest()`, `apa_parameters()`, and `apa_contrasts()` tests whether a difference, correlation, or coefficient is too small to matter, with two one-sided tests (e.g., `apa_htest(d, anxiety ~ group, equivalence = 2)`). Bounds can be asymmetric, differ by outcome or predictor, or be in standard deviations (`equivalence_units = "sd"`, not in `apa_parameters()`). In `apa_htest()`, it works with *t* tests and Pearson correlations, and in `apa_parameters()`, with `lm()`, `glm()`, `glm.nb()`, `lmer()`, and `glmer()` models.

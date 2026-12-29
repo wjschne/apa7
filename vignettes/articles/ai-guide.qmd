@@ -68,6 +68,7 @@ apa_flextable(tbl, note = TRUE)
 | Descriptive statistics, overall or by group | `apa_descriptives(d, c(x, y), by = group)` |
 | Correlations, with means and *SD*s | `apa_cor(d)`, with only the variables to show |
 | *t* tests of one or more outcomes, or another `test` (e.g., `"wilcox"` or `"oneway"`) | `apa_htest(d, cbind(y1, y2) ~ group)` |
+| The same tests in several studies | `apa_htest(list("Study 1" = d1, "Study 2" = d2), y ~ group)` |
 | Counts of two categorical variables | `apa_chisq(d, x, y)` |
 | Analysis of variance | `apa_anova(fit)` |
 | Comparisons of means from a model | `apa_contrasts(fit, contrast = "x", p_adjust = "tukey")` |

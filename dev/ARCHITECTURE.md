@@ -69,7 +69,7 @@ order](#load-order)). This table is by role.
 | Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `parameters_sequences.R`, `nesting.R`, `model_kinds.R`, `predictor_headings.R`, `comparison_tables.R`, `comparison_sequences.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
 | Model tables (per class) | `bayesian.R`, `betareg.R`, `clmm.R`, `coxme.R`, `estimatr.R`, `fixest.R`, `gam.R`, `gee.R`, `gls.R`, `ivreg.R`, `lavaan.R`, `logistf.R`, `mediation.R`, `meta.R`, `mice.R`, `mice_mixed.R`, `mlm.R`, `multinom.R`, `plm.R`, `pscl.R`, `quantreg.R`, `rlmer.R`, `rms.R`, `robust.R`, `survey.R`, `survival.R`, `tobit.R`, `weightit.R` | `apa_parameters()`/`apa_performance()` methods for one package's models, with their note sentences and test helpers |
 | ANOVA and estimated effects | `anova.R`, `manova.R`, `modelbased.R`, `mean_letters.R`, `emmeans.R`, `marginaleffects.R`, `johnson_neyman.R` | `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()` |
-| Tests of data | `formula_columns.R` (terms such as `log(y)`), `htest.R`, `htest_object.R`, `htest_stack.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
+| Tests of data | `formula_columns.R` (terms such as `log(y)`), `htest.R`, `htest_object.R`, `htest_stack.R`, `htest_studies.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
 | Other tables | `descriptives.R`, `cor.R` (`apa_cor()`), `cor_table.R` (the steps that the three kinds of `apa_cor()` table share: `correlation_source()` reads the correlations of a sample, and `correlation_table()` lays out a matrix of them, stars, and the note), `cor_samples.R` (two samples, one in each triangle), `cor_levels.R` (within and between groups), `cor_sets.R` (two sets of variables, one in rows and one in columns), `summary_columns.R` (statistics in columns, for both), `cor_correlation.R` (output of the correlation package), `loadings.R`, `n_factors.R`, `reliability.R`, `clusters.R`, `meta_subgroups.R`, `publication_bias.R`, `collinearity.R`, `balance.R`, `agreement.R` | One table function each (see [Other table functions](#other-table-functions)) |
 
 The largest files are `htest.R`, `list_rows.R`, `settings.R` (more than half
@@ -306,7 +306,7 @@ record of its own `table` kind. *(skimmed)*
 |---|---|---|---|
 | `apa_descriptives()` | `descriptives.R` | data, variables | stats |
 | `apa_cor()` | `cor.R` (correlation output read in `cor_correlation.R`) | data or `easycorrelation` | psych, correlation |
-| `apa_htest()` | `htest.R`, `htest_object.R`, `htest_stack.R` (mixed kinds, TAB-8), `bayes_factor.R` | data + formulas, `htest` objects or lists, BayesFactor results | stats, effectsize |
+| `apa_htest()` | `htest.R`, `htest_object.R`, `htest_stack.R` (mixed kinds, TAB-8), `htest_studies.R` (several studies, TAB-10), `bayes_factor.R` | data (or a list of data frames) + formulas, `htest` objects or lists, BayesFactor results | stats, effectsize |
 | `apa_chisq()`, `apa_pairwise()` | `chisq.R`, `pairwise.R` | data | stats, effectsize |
 | `apa_loadings()`, `apa_factor_cor()` | `loadings.R` (`fa_parts()` reads the model; `group_loadings()` makes the table of several groups), `lavaan.R` (`lavaan_fa_parts()`, `lavaan_group_parts()`) | psych, parameters, or lavaan factor models | psych, parameters |
 | `apa_n_factors()`, `apa_reliability()`, `apa_clusters()` | `n_factors.R`, `reliability.R`, `clusters.R` | data or easystats output | parameters, psych |
@@ -495,6 +495,7 @@ Everything mutable lives in `the`:
 | `in_model_list` | `apa_parameters.list()` | One call; read by `meta.R` |
 | `in_model_sequences` | `parameters_sequences()` | One call; read by `parameters_list.R` and `predictor_headings.R` |
 | `htest_keep_raw` | `htest_stack.R` | One call |
+| `htest_keep_parts` | `htest_studies.R` | One call; `apa_htest()` returns its unformatted tests, which `one_kind_table()` formats together |
 | `font_available`, `document_metadata`, `bib_entries` | Their readers | Caches |
 | `markdown_cache`, `markdown_context` | `convert_markdown()` | Cache, emptied when the document's metadata or pandoc changes |
 | `note_citations` | `add_note_citations()` | One document |

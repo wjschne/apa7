@@ -56,7 +56,7 @@ note_fields <- list(
     "from_object", "kind", "null_values", "test", "n_tests", "one_sample",
     "paired", "var_equal", "mu", "trim", "method", "method_names",
     "alternative", "effect_size", "effect_size_header", "predictor", "block",
-    "pair", "abbreviations", "starred", "bolded", "equivalence"
+    "pair", "abbreviations", "starred", "bolded", "equivalence", "studies"
   ),
   htest_stack = c(
     "records", "abbreviations", "starred", "bolded"

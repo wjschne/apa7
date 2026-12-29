@@ -493,6 +493,16 @@ adds it to `other_supported_inputs`.
 *Why:* a model that silently gets another model's table can be reported
 with wrong labels or tests.
 
+**TAB-10: Several studies are a named list of data frames.** Functions that
+make a table from data take the list in `data`, so no new argument is needed,
+and `split(d, d$study)` makes it from one data frame. A study without a name is
+named by its position. Each study is a heading over its results, or a row
+headed "Study" if it has only one result. The results are computed study by
+study by the code that makes the table of one study, and formatted together.
+The note gives each study's sample size. What a study does not have is left out
+of it with a message, not with blank cells. *Checked in part*
+(`test-htest-studies.R`).
+
 ## Formatting values
 
 **FMT-1: Numbers are decimal-aligned.**

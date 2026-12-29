@@ -663,6 +663,43 @@ Because the tests report different statistics, the table has the same columns fo
 
 `effect_size` applies to the tests it concerns (e.g., `effect_size = "hedges_g"` changes the *t* tests and leaves the chi-square tests with Cramér's *V*). A list of test results of different kinds, such as `list(t.test(...), chisq.test(...))`, gives the same layout.
 
+# Several Studies in One Table
+
+The `affect` data come from two studies, called Maps and Flat. To run the same tests in each study, give `apa_htest` a named list with a data frame for each. Here, `split` makes the list from one data frame:
+
+```{r}
+#| label: tbl-studies
+#| apa7-width: landscape
+#| tbl-cap: "Welch's *t* Tests of Mood After a Sad Film and a Comedy in Two Studies"
+#| column: page-right
+d_studies <- psychTools::affect |>
+  filter(Film %in% c(1, 4)) |>
+  transmute(
+    Study = factor(Study, levels = c("maps", "flat"), labels = c("Maps", "Flat")),
+    Film = factor(Film, levels = c(1, 4), labels = c("Sad", "Comedy")),
+    `Positive Affect` = PA2,
+    `Negative Affect` = NA2
+  )
+
+split(d_studies, d_studies$Study) |>
+  apa_htest(`Positive Affect` + `Negative Affect` ~ Film) |>
+  apa_flextable(note = TRUE)
+```
+
+Data frames that are separate go in a list with the name of each study, such as `list("Study 1" = d1, "Study 2" = d2)`. The numbers are the same as in a table of each study alone, and the note gives the sample size of each. If a study did not measure one of the outcomes, a message says so, and that study has no row for it.
+
+With one outcome, each study has a row:
+
+```{r}
+#| label: tbl-studies-one
+#| apa7-width: landscape
+#| tbl-cap: "Welch's *t* Tests of Negative Affect After a Sad Film and a Comedy in Two Studies"
+#| column: page-right
+split(d_studies, d_studies$Study) |>
+  apa_htest(`Negative Affect` ~ Film) |>
+  apa_flextable(note = TRUE)
+```
+
 # Equivalence Tests
 
 A nonsignificant *t* test does not show that two means are about the same. It might only mean that the sample was too small. An equivalence test asks the question directly: Is the difference smaller than one that would matter? You choose the bounds, and two one-sided tests check whether the difference is above the lower bound and below the upper bound [@schuirmannComparisonTwoOnesided1987; @lakensEquivalenceTestsPractical2017].

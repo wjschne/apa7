@@ -376,6 +376,8 @@ other_cases <- list(
     models = "columns", predictor_headings = list(Controls = c("am", "wt"), Engine = "hp")
   )),
   `htest-t` = list(character(0), \() apa_htest(mtcars, mpg ~ am)),
+  `htest-studies` = list(character(0), \() apa_htest(split(mtcars, mtcars$am), mpg + hp ~ vs)),
+  `htest-studies-one` = list(character(0), \() apa_htest(split(mtcars, mtcars$am), mpg ~ vs)),
   chisq = list(character(0), \() apa_chisq(mtcars, am, vs)),
   means = list("modelbased", \() apa_means(lm(breaks ~ tension, warpbreaks), by = "tension")),
   `means-letters` = list("modelbased", \() apa_means(

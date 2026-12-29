@@ -13,7 +13,8 @@
 #' effect sizes are computed from the data with the effectsize package (e.g.,
 #' [effectsize::cohens_d()]).
 #'
-#' @param data data frame, or test results already computed: an `htest`
+#' @param data data frame, a named list of data frames for the same tests in
+#'   several studies (see **Several studies**), or test results already computed: an `htest`
 #'   object from [stats::t.test()], [stats::wilcox.test()], [stats::cor.test()],
 #'   [stats::chisq.test()], [stats::fisher.test()], [stats::mcnemar.test()],
 #'   [stats::oneway.test()], [stats::kruskal.test()], or
@@ -265,6 +266,16 @@
 #' The rows are labeled by the list's names or, if unnamed, by the objects'
 #' data names (e.g., "mpg by am"). The table has no descriptive statistics.
 #'
+#' @section Several studies:
+#' A named list of data frames (e.g., `list("Study 1" = d1, "Study 2" = d2)`, or
+#' `split(d, d$study)`) runs the tests of `formula` in each of them. With several
+#' outcomes, each study is a heading over its tests. With one outcome, each study
+#' has a row. The note gives the sample size of each study: the cases in the
+#' tests, or their range if the tests of a study have different cases. An outcome
+#' that a study does not have is left out of that study, with a message. The two
+#' groups of a test must be the same in every study, and are in the order that
+#' they have in the first. For [apa_text()], name the study and the outcome
+#' (e.g., `c("Study 1", "trust")`).
 #' @section Bayes factors:
 #' Results of [BayesFactor::ttestBF()] (independent groups, one sample, or
 #' paired), [BayesFactor::correlationBF()], [BayesFactor::proportionBF()],
@@ -545,6 +556,34 @@ apa_htest <- function(
   test <- match.arg(test)
   method <- match.arg(method)
 
+  # The same tests in several studies
+  if (is_study_list(data)) {
+    return(htest_studies(
+      data,
+      if (!missing(formula)) formula,
+      args = c(
+        list(
+          test = test,
+          effect_size = effect_size,
+          ci = ci,
+          var_equal = var_equal,
+          mu = mu,
+          trim = trim,
+          method = method,
+          descriptives = descriptives,
+          pair_labels = pair_labels,
+          format_variable_names = format_variable_names,
+          labels = labels,
+          starred = starred,
+          bolded = bolded,
+          column_formats = column_formats,
+          equivalence = equivalence,
+          equivalence_units = equivalence_units
+        ),
+        list(...)
+      )
+    ))
+  }
   if (!is.data.frame(data)) {
     cli::cli_abort("{.arg data} must be a data frame, not {.obj_type_friendly {data}}.")
   }
@@ -752,11 +791,7 @@ apa_htest <- function(
   d <- dplyr::bind_rows(rows)
   d <- dplyr::relocate(d, "Parameter")
 
-  if (!is.null(bounds) && one_sample) {
-    column_formats <- one_sample_difference(column_formats, mu)
-  }
-  formatted <- htest_format(
-    d,
+  parts <- list(
     test = test,
     ci = ci,
     descriptives = descriptives,
@@ -764,16 +799,9 @@ apa_htest <- function(
     bolded = bolded,
     column_formats = column_formats,
     groups = groups,
-    names = vapply(outcomes, paste, character(1), collapse = " vs. ")
-  )
-  d_new <- formatted$data
-  es_col <- formatted$noted_es
-  cf <- formatted$cf
-
-  record <- attr(d_new, "apa_note", exact = TRUE)
-  attr(d_new, "apa_note") <- htest_note_record(
-    test = test,
-    n_tests = nrow(d),
+    outcomes = outcomes,
+    names = vapply(outcomes, paste, character(1), collapse = " vs. "),
+    n = htest_n(data, outcomes, predictor, block, groups),
     one_sample = one_sample,
     paired = paired,
     var_equal = var_equal,
@@ -782,27 +810,103 @@ apa_htest <- function(
     method = method,
     method_names = method_names,
     alternative = alternative,
-    effect_size = es_col,
-    effect_size_header = if (!is.null(es_col)) cf[[es_col]]@header,
+    predictor_name = predictor,
     predictor = if (one_sample || paired) NULL else name_formatter(predictor),
     block = if (!is.null(block)) name_formatter(block),
-    pair = if (paired && length(outcomes) == 1) name_formatter(outcomes[[1]]) else NULL,
-    abbreviations = htest_trimmed_abbreviation(record$abbreviations, trim),
+    pair = if (paired && length(outcomes) == 1) name_formatter(outcomes[[1]]),
+    bounds = bounds,
+    equivalence_units = equivalence_units,
+    name_formatter = name_formatter
+  )
+  # (The tests of several studies go in one table)
+  if (isTRUE(the$htest_keep_parts)) {
+    return(list(d = d, parts = parts))
+  }
+  one_kind_table(d, parts)
+}
+
+#' Table of tests of one kind
+#' @param d one row per test, with `Parameter` first
+#' @param parts list of what the table and its note need, from `apa_htest()`
+#' @param studies for several studies, a list with `labels` and `n` (text) of
+#'   the studies, `study` (the study of each row of `d`), and `outcome` (the
+#'   label of the outcome if there is only one, and otherwise `NULL`)
+#' @keywords internal
+#' @noRd
+one_kind_table <- function(d, parts, studies = NULL) {
+  column_formats <- parts$column_formats
+  if (!is.null(parts$bounds) && parts$one_sample) {
+    column_formats <- one_sample_difference(column_formats, parts$mu)
+  }
+  tested <- d
+  heading <- NULL
+  names <- parts$names
+  if (!is.null(studies)) {
+    if (is.null(studies$outcome)) {
+      # Each study is a heading over its tests
+      place <- unlist(lapply(unique(studies$study), \(i) c(NA, which(studies$study == i))))
+      heading <- studies$labels[unique(studies$study)][cumsum(is.na(place))]
+      d <- d[place, ]
+      d$Parameter <- ifelse(is.na(place), heading, paste0("\u2003", d$Parameter))
+      names <- ifelse(is.na(place), heading, names[place])
+    } else {
+      d$Parameter <- studies$labels[studies$study]
+      names <- d$Parameter
+      column_formats$Parameter@header <- "Study"
+      column_formats$Parameter@latex <- "Study"
+    }
+  }
+  formatted <- htest_format(
+    d,
+    test = parts$test,
+    ci = parts$ci,
+    descriptives = parts$descriptives,
+    starred = parts$starred,
+    bolded = parts$bolded,
+    column_formats = column_formats,
+    groups = parts$groups,
+    names = names,
+    heading = heading
+  )
+  d_new <- formatted$data
+  es_col <- formatted$noted_es
+  cf <- formatted$cf
+
+  record <- attr(d_new, "apa_note", exact = TRUE)
+  bounded <- !duplicated(tested$Parameter)
+  attr(d_new, "apa_note") <- htest_note_record(
+    test = parts$test,
+    n_tests = nrow(tested),
+    one_sample = parts$one_sample,
+    paired = parts$paired,
+    var_equal = parts$var_equal,
+    mu = parts$mu,
+    trim = parts$trim,
+    method = parts$method,
+    method_names = parts$method_names,
+    alternative = parts$alternative,
+    effect_size = es_col,
+    effect_size_header = if (!is.null(es_col)) cf[[es_col]]@header,
+    predictor = parts$predictor,
+    block = parts$block,
+    pair = parts$pair,
+    abbreviations = htest_trimmed_abbreviation(record$abbreviations, parts$trim),
     starred = record$starred,
     bolded = record$bolded,
-    equivalence = if (!is.null(bounds)) {
+    equivalence = if (!is.null(parts$bounds)) {
       list(
-        bounds = bounds,
-        names = d$Parameter,
-        units = if (test == "cor") "r" else equivalence_units,
+        bounds = parts$bounds[bounded],
+        names = tested$Parameter[bounded],
+        units = if (parts$test == "cor") "r" else parts$equivalence_units,
         header = cf$p_equivalence@header
       )
-    }
+    },
+    studies = if (!is.null(studies)) studies[c("labels", "n", "outcome")]
   )
   if (isTRUE(the$htest_keep_raw)) {
     attr(d_new, "apa7_htest_raw") <- htest_raw(
       d,
-      htest_formula_kind(test, paired, one_sample, var_equal, method),
+      htest_formula_kind(parts$test, parts$paired, parts$one_sample, parts$var_equal, parts$method),
       formatted,
       attr(d_new, "apa_note", exact = TRUE)
     )
@@ -816,6 +920,7 @@ apa_htest <- function(
 #'
 #' @param d one row per test, with `Parameter` first
 #' @param names original names of the variables tested, for `apa_text()`
+#' @param heading the heading above each row, if any
 #' @returns list with the formatted table (`data`), the column formats
 #'   (`cf`), the effect size column (`es_col`, or NULL), and its header
 #'   (`es_header`, or NULL)
@@ -830,7 +935,8 @@ htest_format <- function(
   bolded,
   column_formats,
   groups = NULL,
-  names = NULL
+  names = NULL,
+  heading = NULL
 ) {
   # Columns and their formats
   es_cols <- intersect(htest_es_columns, colnames(d))
@@ -910,7 +1016,8 @@ htest_format <- function(
     text = list(
       kind = if (test == "cor") "correlation" else "htest",
       effect_size = if (is.na(es_col)) NULL else es_col,
-      names = names
+      names = names,
+      heading = heading
     )
   )
 
@@ -1784,7 +1891,8 @@ htest_note_record <- function(
   from_object = FALSE,
   kind = NULL,
   null_values = NULL,
-  equivalence = NULL
+  equivalence = NULL,
+  studies = NULL
 ) {
   note_record(
     "htest",
@@ -1809,7 +1917,8 @@ htest_note_record <- function(
     abbreviations = abbreviations,
     starred = isTRUE(starred),
     bolded = isTRUE(bolded),
-    equivalence = equivalence
+    equivalence = equivalence,
+    studies = studies
   )
 }
 
@@ -1948,7 +2057,7 @@ htest_note_sentences <- function(record) {
       )
     )
   }
-  sentences <- c(sentences, test_sentence)
+  sentences <- c(sentences, test_sentence, htest_studies_sentences(record))
 
   # Hypothesized difference for two-group tests
   if (!record$one_sample && record$test %in% c("t", "wilcoxon") && record$mu != 0) {
