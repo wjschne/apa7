@@ -702,6 +702,7 @@ column_formats()@get_tibble |>
 | CI_percent | {p}% CI | {p}\\ CI |
 | CIC | \*CIC\* | \$CIC\$ |
 | Coefficient | \*B\* | \$B\$ |
+| Coefficient_CI | \*B\* \[95% CI\] | \$B\$ \[95\\ CI\] |
 | Coefficient_SE | \*B\* (\*SE\*) | \$B\$ (\$SE\$) |
 | cohens_d | Cohen's \*d\* | Cohen's \$d\$ |
 | Cohens_d | Cohen's \*d\* | Cohen's \$d\$ |

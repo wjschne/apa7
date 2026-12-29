@@ -133,7 +133,8 @@ effect sizes are computed from the data with the effectsize package (e.g.,
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>data frame, or test results already computed: an <code>htest</code>
+<dd><p>data frame, a named list of data frames for the same tests in
+several studies (see <strong>Several studies</strong>), or test results already computed: an <code>htest</code>
 object from <code><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">stats::t.test()</a></code>, <code><a href="https://rdrr.io/r/stats/wilcox.test.html" class="external-link">stats::wilcox.test()</a></code>, <code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">stats::cor.test()</a></code>,
 <code><a href="https://rdrr.io/r/stats/chisq.test.html" class="external-link">stats::chisq.test()</a></code>, <code><a href="https://rdrr.io/r/stats/fisher.test.html" class="external-link">stats::fisher.test()</a></code>, <code><a href="https://rdrr.io/r/stats/mcnemar.test.html" class="external-link">stats::mcnemar.test()</a></code>,
 <code><a href="https://rdrr.io/r/stats/oneway.test.html" class="external-link">stats::oneway.test()</a></code>, <code><a href="https://rdrr.io/r/stats/kruskal.test.html" class="external-link">stats::kruskal.test()</a></code>, or
@@ -436,6 +437,20 @@ chi-square goodness-of-fit tests: no effect size, because the objects do
 not keep the sample sizes.</p></li>
 </ul><p>The rows are labeled by the list's names or, if unnamed, by the objects'
 data names (e.g., "mpg by am"). The table has no descriptive statistics.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="several-studies">Several studies<a class="anchor" aria-label="anchor" href="#several-studies"></a></h2>
+
+
+<p>A named list of data frames (e.g., <code>list("Study 1" = d1, "Study 2" = d2)</code>, or
+<code>split(d, d$study)</code>) runs the tests of <code>formula</code> in each of them. With several
+outcomes, each study is a heading over its tests. With one outcome, each study
+has a row. The note gives the sample size of each study: the cases in the
+tests, or their range if the tests of a study have different cases. An outcome
+that a study does not have is left out of that study, with a message. The two
+groups of a test must be the same in every study, and are in the order that
+they have in the first. For <code><a href="apa_text.html">apa_text()</a></code>, name the study and the outcome
+(e.g., <code>c("Study 1", "trust")</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="bayes-factors">Bayes factors<a class="anchor" aria-label="anchor" href="#bayes-factors"></a></h2>

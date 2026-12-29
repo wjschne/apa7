@@ -378,6 +378,48 @@ correlations (from
 [`correlation::correlation`](https://easystats.github.io/correlation/reference/correlation.html))
 above it.
 
+## Three or More Samples
+
+With three or more samples, such as the studies of an article, each has
+a matrix of its own under a heading with its name and sample size.
+Again, give `apa_cor` a named list of data frames with the same
+variables. `split` makes the list from one data frame with a grouping
+variable. Here are the measurements of three species of iris:
+
+``` r
+
+split(iris[1:4], iris$Species) |>
+  apa_cor() |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable |  | M | SD | 1 |  | 2 |  | 3 |  | 4 |  |
+|----|----|----|----|----|----|----|----|----|----|----|----|
+| setosa (n = 50) |  |  |  |  |  |  |  |  |  |  |  |
+| 1.  | Sepal length | 5.01 | 0.35 | — |  |  |  |  |  |  |  |
+| 2.  | Sepal width | 3.43 | 0.38 | .74 | \*\*\* | — |  |  |  |  |  |
+| 3.  | Petal length | 1.46 | 0.17 | .27 |  | .18 |  | — |  |  |  |
+| 4.  | Petal width | 0.25 | 0.11 | .28 |  | .23 |  | .33 | \* | — |  |
+| versicolor (n = 50) |  |  |  |  |  |  |  |  |  |  |  |
+| 1.  | Sepal length | 5.94 | 0.52 | — |  |  |  |  |  |  |  |
+| 2.  | Sepal width | 2.77 | 0.31 | .53 | \*\*\* | — |  |  |  |  |  |
+| 3.  | Petal length | 4.26 | 0.47 | .75 | \*\*\* | .56 | \*\*\* | — |  |  |  |
+| 4.  | Petal width | 1.33 | 0.20 | .55 | \*\*\* | .66 | \*\*\* | .79 | \*\*\* | — |  |
+| virginica (n = 50) |  |  |  |  |  |  |  |  |  |  |  |
+| 1.  | Sepal length | 6.59 | 0.64 | — |  |  |  |  |  |  |  |
+| 2.  | Sepal width | 2.97 | 0.32 | .46 | \*\*\* | — |  |  |  |  |  |
+| 3.  | Petal length | 5.55 | 0.55 | .86 | \*\*\* | .40 | \*\* | — |  |  |  |
+| 4.  | Petal width | 2.03 | 0.27 | .28 | \* | .54 | \*\*\* | .32 | \* | — |  |
+| Note. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |
+
+Table 11
+
+Correlations of Flower Measurements in Three Species of Iris
+
+Stars and `p_adjust` apply to each sample separately. In `apa_text`,
+name the sample first (e.g.,
+`c("setosa", "Sepal.Length", "Sepal.Width")`).
+
 ## Correlations Within and Between Groups
 
 When cases are in groups, such as pupils in schools or daily reports of
@@ -411,7 +453,7 @@ apa_cor(
 | 4.  | Arithmetic | 19.44 | 5.68 | 3.97 | .28 | .50 | \*\*\* | .31 | \*\*\* | .63 | \*\*\* | — |  |
 | Note. Correlations within groups (n = 2,287) are below the diagonal, and correlations between groups (of the group means, n = 131 groups) are above it. Groups are defined by school. ICC = intraclass correlation. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 11
+Table 12
 
 Correlations of Pupil Characteristics Within and Between Schools
 
@@ -465,7 +507,7 @@ apa_cor(
 | SD |  |  | 5.78     |  9.52     | 11.48     |
 | Note. N = 231. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 12
+Table 13
 
 Correlations of Personality With Depression and Anxiety
 
@@ -495,7 +537,7 @@ d_outcomes |>
 | Neuroticism |  .47\*\*\* | \[ .36,  .56\] |  |  .59\*\*\* | \[ .50,  .67\] |
 | Note. N = 231. CI = confidence interval. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |
 
-Table 13
+Table 14
 
 Correlations of Personality With Depression and Trait Anxiety, With
 Confidence Intervals
@@ -533,7 +575,7 @@ apa_cor(d_personality) |>
 | 6.  | Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 | 1This is a footnote. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 14
+Table 15
 
 Correlations Styled With flextable Functions
 
@@ -568,7 +610,7 @@ apa_cor(d_personality) |>
 | 5. Neuroticism |  87.97 | 23.34 | .29 | \*\*\* | .04 |  | .04 |  | −.04 |  | — |  |  |  |
 | 6. Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
 
-Table 15
+Table 16
 
 Correlations With a Row Title
 
@@ -599,7 +641,7 @@ apa_cor(d_personality, method = "spearman") |>
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 | \* | −.13 | \* | −.11 |  | .47 | \*\*\* | — |  |
 | Note. Values are Spearman correlations. \* p ≤ .05. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 16
+Table 17
 
 Spearman Rank Correlations Among Personality and Depression
 
@@ -644,7 +686,7 @@ apa_cor(d_personality, partial = TRUE) |>
 | 6.  | Depression |   6.78 |  5.78 | −.17 | \* | −.16 | \* | −.06 |  | .05 |  | .51 | \*\*\* | — |  |
 | Note. Values are partial Pearson correlations, each controlling for all other variables in the table. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 17
+Table 18
 
 Partial Correlations Among Personality and Depression
 
@@ -683,7 +725,7 @@ correlation(d_personality, method = "spearman") |>
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 |  | −.13 |  | −.11 |  | .47 | \*\*\* | — |  |
 | Note. Values are Spearman correlations. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Table 18
+Table 19
 
 Spearman Rank Correlations Computed by the correlation Package
 

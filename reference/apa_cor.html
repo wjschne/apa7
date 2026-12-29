@@ -120,7 +120,8 @@
 <dd><p>data.frame or tibble with variables to be correlated, or the
 output of <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> (see Details). For two samples in
 one table, a named list of two of either (e.g., <code>list(Men = d_men, Women = d_women)</code>), with the same variables: the correlations of the first are
-below the diagonal, and those of the second above it.</p></dd>
+below the diagonal, and those of the second above it. With three or more
+(e.g., several studies), each has a matrix of its own under its name.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -206,7 +207,7 @@ replace them for the variables they name.</p></dd>
 
 
 <dt id="arg-reliability">reliability<a class="anchor" aria-label="anchor" href="#arg-reliability"></a></dt>
-<dd><p>(not for two samples or two sets of variables)
+<dd><p>(not for several samples or two sets of variables)
 reliabilities to show in parentheses on the diagonal: a numeric vector named by the variables (e.g., <code>c(anxiety = .87)</code>), or a
 table made by <code><a href="apa_reliability.html">apa_reliability()</a></code> whose scales have the names of the
 variables. Variables without a reliability (or with <code>NA</code>) have a dash, as
@@ -305,6 +306,11 @@ two can also be other kinds of results for the same variables, such as
 ordinary and partial correlations from <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code>. The
 variables have the order of the first. In <code><a href="apa_text.html">apa_text()</a></code>, name the sample
 before the variables (e.g., <code>c("Men", "ACT", "SATV")</code>).</p>
+<p>With three or more samples, each has its own summary columns and
+correlations, below the diagonal, under a heading with its name and sample
+size. <code>p_adjust</code> counts the correlations of one sample at a time.
+<code>split(d, d$study)</code> makes the list from one data frame (leave out the
+grouping variable itself).</p>
 <p>With <code>by</code>, the correlations within groups are those of the deviations from
 the group means, tested with <em>N</em> - <em>J</em> - 1 degrees of freedom, where <em>J</em> is
 the number of groups. The correlations between groups are those of the
@@ -325,8 +331,8 @@ correlations are between two sets of variables, one in rows and the other in
 columns. The summaries of the variables in columns are in rows at the bottom.
 <code>p_adjust</code> counts only the correlations in the table, and with <code>partial</code>,
 each correlation controls for all of the other variables in both sets. The
-note gives the sample size. <code>by</code>, <code>reliability</code>, and two samples are not
-available.</p>
+note gives the sample size. <code>by</code>, <code>reliability</code>, and lists of samples are
+not available.</p>
 <p><code>apa_cor()</code> returns an <code>apa7_tbl</code>, which is displayed as an APA-style
 table in documents (see <a href="apa7_tbl.html">apa7_tbl</a>). <code><a href="apa_note.html">apa_note()</a></code> writes its note: what
 kind of correlations are shown (unless they are ordinary Pearson
@@ -435,6 +441,29 @@ Erlbaum. <a href="https://doi.org/10.4324/9781410601087" class="external-link">d
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Correlations for Men (*n* = 245–247) are below the diagonal, and correlations for Women (*n* = 442–453) are above it. ^\\* ^*p*&amp;nbsp;≤&amp;nbsp;.05. ^\\*\\*\\* ^*p*&amp;nbsp;≤&amp;nbsp;.001."</span>
 <span class="r-in"><span><span class="fu"><a href="apa_text.html">apa_text</a></span><span class="op">(</span><span class="va">tbl</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Men"</span>, <span class="st">"ACT"</span>, <span class="st">"SATV"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "*r*(245) = .61, *p* &lt; .001, 95% CI [.53, .69]"</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Three samples, each under its name</span></span></span>
+<span class="r-in"><span><span class="fu">apa_cor</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">iris</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="va">iris</span><span class="op">$</span><span class="va">Species</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 15 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    apa7listcolumn            Variable `*M*` `*SD*` `1`   `1apa7starcolumn` `2`  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> **setosa** (*n* = 50)     <span style="color: #949494;">""</span>       <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span>               <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 1.                        <span style="color: #949494;">"</span>Sepal … 5.01  0.35   —     <span style="color: #949494;">""</span>                <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 2.                        <span style="color: #949494;">"</span>Sepal … 3.43  0.38   .74   <span style="color: #949494;">"</span>^\\*\\*\\*^<span style="color: #949494;">"</span>     —    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 3.                        <span style="color: #949494;">"</span>Petal … 1.46  0.17   .27   <span style="color: #949494;">""</span>                .18  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 4.                        <span style="color: #949494;">"</span>Petal … 0.25  0.11   .28   <span style="color: #949494;">""</span>                .23  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> **versicolor** (*n* = 50) <span style="color: #949494;">""</span>       <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span>               <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 1.                        <span style="color: #949494;">"</span>Sepal … 5.94  0.52   —     <span style="color: #949494;">""</span>                <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 2.                        <span style="color: #949494;">"</span>Sepal … 2.77  0.31   .53   <span style="color: #949494;">"</span>^\\*\\*\\*^<span style="color: #949494;">"</span>     —    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 3.                        <span style="color: #949494;">"</span>Petal … 4.26  0.47   .75   <span style="color: #949494;">"</span>^\\*\\*\\*^<span style="color: #949494;">"</span>     .56  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 4.                        <span style="color: #949494;">"</span>Petal … 1.33  0.20   .55   <span style="color: #949494;">"</span>^\\*\\*\\*^<span style="color: #949494;">"</span>     .66  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> **virginica** (*n* = 50)  <span style="color: #949494;">""</span>       <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span>               <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> 1.                        <span style="color: #949494;">"</span>Sepal … 6.59  0.64   —     <span style="color: #949494;">""</span>                <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">13</span> 2.                        <span style="color: #949494;">"</span>Sepal … 2.97  0.32   .46   <span style="color: #949494;">"</span>^\\*\\*\\*^<span style="color: #949494;">"</span>     —    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">14</span> 3.                        <span style="color: #949494;">"</span>Petal … 5.55  0.55   .86   <span style="color: #949494;">"</span>^\\*\\*\\*^<span style="color: #949494;">"</span>     .40  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">15</span> 4.                        <span style="color: #949494;">"</span>Petal … 2.03  0.27   .28   <span style="color: #949494;">"</span>^\\*^<span style="color: #949494;">"</span>           .54  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: `2apa7starcolumn` &lt;chr&gt;, `3` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `3apa7starcolumn` &lt;chr&gt;, `4` &lt;chr&gt;, `4apa7starcolumn` &lt;chr&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Pupils in schools: within schools below the diagonal, and between</span></span></span>
 <span class="r-in"><span><span class="co"># schools above it</span></span></span>

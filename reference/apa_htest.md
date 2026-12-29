@@ -43,7 +43,9 @@ apa_htest(
 
 - data:
 
-  data frame, or test results already computed: an `htest` object from
+  data frame, a named list of data frames for the same tests in several
+  studies (see **Several studies**), or test results already computed:
+  an `htest` object from
   [`stats::t.test()`](https://rdrr.io/r/stats/t.test.html),
   [`stats::wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html),
   [`stats::cor.test()`](https://rdrr.io/r/stats/cor.test.html),
@@ -401,6 +403,20 @@ objects keep:
 
 The rows are labeled by the list's names or, if unnamed, by the objects'
 data names (e.g., "mpg by am"). The table has no descriptive statistics.
+
+## Several studies
+
+A named list of data frames (e.g.,
+`list("Study 1" = d1, "Study 2" = d2)`, or `split(d, d$study)`) runs the
+tests of `formula` in each of them. With several outcomes, each study is
+a heading over its tests. With one outcome, each study has a row. The
+note gives the sample size of each study: the cases in the tests, or
+their range if the tests of a study have different cases. An outcome
+that a study does not have is left out of that study, with a message.
+The two groups of a test must be the same in every study, and are in the
+order that they have in the first. For
+[`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
+name the study and the outcome (e.g., `c("Study 1", "trust")`).
 
 ## Bayes factors
 

@@ -1015,6 +1015,70 @@ chi-square tests with Cramér’s *V*). A list of test results of different
 kinds, such as `list(t.test(...), chisq.test(...))`, gives the same
 layout.
 
+## Several Studies in One Table
+
+The `affect` data come from two studies, called Maps and Flat. To run
+the same tests in each study, give `apa_htest` a named list with a data
+frame for each. Here, `split` makes the list from one data frame:
+
+``` r
+
+d_studies <- psychTools::affect |>
+  filter(Film %in% c(1, 4)) |>
+  transmute(
+    Study = factor(Study, levels = c("maps", "flat"), labels = c("Maps", "Flat")),
+    Film = factor(Film, levels = c(1, 4), labels = c("Sad", "Comedy")),
+    `Positive Affect` = PA2,
+    `Negative Affect` = NA2
+  )
+
+split(d_studies, d_studies$Study) |>
+  apa_htest(`Positive Affect` + `Negative Affect` ~ Film) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | Sad |  |  | Comedy |  | t | df | p | Cohen’s d | 95% CI |
+|----|----|----|----|----|----|----|----|----|----|----|
+|  | M | SD |  | M | SD |  |  |  |  |  |
+| Maps |  |  |  |  |  |  |  |  |  |  |
+|  Positive Affect | 8.83 | 6.16 |  | 14.16 | 5.94 | −3.93 | 77.68 | \<.001 | −0.88 | \[−1.34, −0.42\] |
+|  Negative Affect | 8.93 | 5.10 |  |  2.00 | 2.91 |  7.55 | 66.34 | \<.001 |  1.67 | \[ 1.15,  2.18\] |
+| Flat |  |  |  |  |  |  |  |  |  |  |
+|  Positive Affect | 5.66 | 5.28 |  |  9.77 | 5.97 | −3.41 | 85.00 |  .001 | −0.73 | \[−1.16, −0.29\] |
+|  Negative Affect | 8.40 | 5.65 |  |  1.61 | 2.88 |  6.93 | 57.90 | \<.001 |  1.51 | \[ 1.00,  2.02\] |
+| Note. Welch’s t tests compare the groups of Film without assuming equal variances. N = 80 (Maps) and 87 (Flat). Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. |  |  |  |  |  |  |  |  |  |  |
+
+Table 21
+
+Welch’s *t* Tests of Mood After a Sad Film and a Comedy in Two Studies
+
+Data frames that are separate go in a list with the name of each study,
+such as `list("Study 1" = d1, "Study 2" = d2)`. The numbers are the same
+as in a table of each study alone, and the note gives the sample size of
+each. If a study did not measure one of the outcomes, a message says so,
+and that study has no row for it.
+
+With one outcome, each study has a row:
+
+``` r
+
+split(d_studies, d_studies$Study) |>
+  apa_htest(`Negative Affect` ~ Film) |>
+  apa_flextable(note = TRUE)
+```
+
+| Study | Sad |  |  | Comedy |  | t | df | p | Cohen’s d | 95% CI |
+|----|----|----|----|----|----|----|----|----|----|----|
+|  | M | SD |  | M | SD |  |  |  |  |  |
+| Maps | 8.93 | 5.10 |  | 2.00 | 2.91 | 7.55 | 66.34 | \<.001 | 1.67 | \[1.15, 2.18\] |
+| Flat | 8.40 | 5.65 |  | 1.61 | 2.88 | 6.93 | 57.90 | \<.001 | 1.51 | \[1.00, 2.02\] |
+| Note. Welch’s t tests compare the groups of Film without assuming equal variances. The outcome is Negative Affect. N = 80 (Maps) and 87 (Flat). Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. |  |  |  |  |  |  |  |  |  |  |
+
+Table 22
+
+Welch’s *t* Tests of Negative Affect After a Sad Film and a Comedy in
+Two Studies
+
 ## Equivalence Tests
 
 A nonsignificant *t* test does not show that two means are about the
@@ -1062,7 +1126,7 @@ tbl_equivalence
 | SAT-V | 615.11 | 114.16 |  | 610.66 | 112.31 | 0.50 | 498.58 |  .62  |  4.45 | \[−10.35, 19.24\] | .04 |
 | SAT-Q | 635.87 | 116.02 |  | 596.00 | 113.07 | 4.35 | 492.94 | \<.001 | 39.88 | \[ 24.79, 54.97\] | .98 |
 
-Table 21
+Table 23
 
 Equivalence Tests of SAT Scores
 
@@ -1130,7 +1194,7 @@ tbl_equivalence_sd
 | SAT-V | 615.11 | 114.16 |  | 610.66 | 112.31 | 0.50 | 498.58 |  .62  | 0.04 | \[−0.09, 0.17\] | .02 |
 | SAT-Q | 635.87 | 116.02 |  | 596.00 | 113.07 | 4.35 | 492.94 | \<.001 | 0.35 | \[ 0.22, 0.48\] | .97 |
 
-Table 22
+Table 24
 
 Equivalence Tests With Bounds in Standard Deviations
 
@@ -1196,7 +1260,7 @@ tbl_film
 | Positive Affect | −0.35 | 0.91 |  |  0.34 | 0.97 | −4.74\*\*\* | 164.57 | \<.001 | −0.73 | \[−1.05, −0.42\] |
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 
-Table 23
+Table 25
 
 Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy
 
@@ -1221,7 +1285,7 @@ apa_flextable(tbl_film, note = TRUE)
 | Negative Affect |  0.63 | 0.97 |  | −0.62 | 0.52 | 10.32\*\*\* | 125.57 | \<.001 |  1.60 | \[ 1.24,  1.96\] |
 | Note. Welch’s t tests compare the groups of Film without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |
 
-Table 24
+Table 26
 
 Welch’s *t* Tests Comparing Affect After a Sad Film and a Comedy With a
 Generated Note
@@ -1250,7 +1314,7 @@ apa_htest(
 | Energetic Arousal | −0.25 | 0.90 |  |  0.24 | 1.04 | −3.27 | 162.32 |  .001 | −0.51 | \[−0.81, −0.20\] |
 | Tense Arousal |  0.43 | 1.07 |  | −0.42 | 0.71 |  6.00 | 142.09 | \<.001 |  0.93 | \[ 0.61,  1.25\] |
 
-Table 25
+Table 27
 
 Welch’s *t* Tests With Significant *p*-Values in Bold
 
@@ -1274,7 +1338,7 @@ apa_htest(
 | Energetic Arousal | −3.27 | 162.32 |  .001  |
 | Tense Arousal     |  6.00 | 142.09 | \<.001 |
 
-Table 26
+Table 28
 
 Welch’s *t* Tests Without Descriptive Statistics or Effect Sizes
 
@@ -1322,7 +1386,7 @@ apa_htest(neuroticism_tests) |>
 | Extraversion | 231 | .04 | \[−.09, .17\] |  0.56 |  .57  |
 | Note. Results are from Pearson correlation tests. CI = confidence interval for r. |  |  |  |  |  |
 
-Table 27
+Table 29
 
 Correlations of Neuroticism With Depression, Anxiety, and Extraversion
 
@@ -1356,7 +1420,7 @@ t.test(`Negative Affect` ~ Film, data = d_film) |>
 | Negative Affect by Film | 10.32 | \<.001 | 1.84 | \[1.42, 2.26\] |
 | Note. The result is from Welch’s t test. Cohen’s d is approximated from t and its degrees of freedom (2t/√df), which assumes groups of equal size. CI = confidence interval for Cohen’s d. |  |  |  |  |
 
-Table 28
+Table 30
 
 Welch’s *t* Test of Negative Affect by Film
 
@@ -1391,7 +1455,7 @@ list(
 | Extraversion | .04 | \[−.09, .16\] | 0.18       |
 | Note. Bayes factors (BF10) compare the alternative hypothesis with the null hypothesis (ρ = 0), computed with the BayesFactor package ([Morey](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[&](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[Rouder,](#ref-moreyBayesFactorComputationBayes2026)[ ](#ref-moreyBayesFactorComputationBayes2026)[2026](#ref-moreyBayesFactorComputationBayes2026)), with a stretched beta prior on ρ with scale 0.33 ([Ly](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[et](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[al.,](#ref-lyHaroldJeffreyssDefault2016)[ ](#ref-lyHaroldJeffreyssDefault2016)[2016](#ref-lyHaroldJeffreyssDefault2016)). Estimates are posterior medians with equal-tailed credible intervals. ρ = correlation (posterior median); CrI = credible interval; BF = Bayes factor. |  |  |  |
 
-Table 29
+Table 31
 
 Bayesian Correlations of Neuroticism With Depression, Anxiety, and
 Extraversion

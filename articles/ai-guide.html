@@ -212,9 +212,17 @@
 <code>apa_cor(d)</code>, with only the variables to show</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">Correlations in several samples</td>
+<td style="text-align: left;"><code>apa_cor(list("Study 1" = d1, "Study 2" = d2))</code></td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">
 <em>t</em> tests of one or more outcomes, or another <code>test</code> (e.g., <code>"wilcox"</code> or <code>"oneway"</code>)</td>
 <td style="text-align: left;"><code>apa_htest(d, cbind(y1, y2) ~ group)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">The same tests in several studies</td>
+<td style="text-align: left;"><code>apa_htest(list("Study 1" = d1, "Study 2" = d2), y ~ group)</code></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Counts of two categorical variables</td>

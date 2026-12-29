@@ -953,18 +953,20 @@ apa_parameters(
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html):
   `"Parameter"`, `"Coefficient"`, `"SE"`, `"Coefficient_SE"` (the
   coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
-  `"Std_Coefficient"` (standardized coefficient, \\\beta\\), `"CI"`,
-  `"t"`, `"z"`, `"Chi2"` (Firth logistic regressions), `"df_error"`,
-  `"p"`, and, for models with a log or logit link, `"Exp_Coefficient"`
-  and `"Exp_CI"`. If named vector, column names will be vector names.
-  Columns not present in the model output (e.g., `t` for a model tested
-  with *z*) are silently dropped. For lists of models, `NULL` (default)
-  uses the default for each model's class. Add `"CI"` to show confidence
-  intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`,
-  `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of
-  exponentiated coefficients (headed, e.g., "95% CI for *OR*").
-  Confidence intervals are not shown by default, except for Firth
-  logistic regressions (`logistf`).
+  `"Coefficient_CI"` (the coefficient and its confidence interval in one
+  cell, e.g., 0.82 \[0.57, 1.07\]), `"Std_Coefficient"` (standardized
+  coefficient, \\\beta\\), `"CI"`, `"t"`, `"z"`, `"Chi2"` (Firth
+  logistic regressions), `"df_error"`, `"p"`, and, for models with a log
+  or logit link, `"Exp_Coefficient"` and `"Exp_CI"`. If named vector,
+  column names will be vector names. Columns not present in the model
+  output (e.g., `t` for a model tested with *z*) are silently dropped.
+  For lists of models, `NULL` (default) uses the default for each
+  model's class. Add `"CI"` to show confidence intervals as \[*LL*,
+  *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm`
+  models, `"Exp_CI"` to show confidence intervals of exponentiated
+  coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals
+  are not shown by default, except for Firth logistic regressions
+  (`logistf`).
 
 - starred:
 
@@ -1293,11 +1295,11 @@ apa_parameters(
   tests, and intervals of the table and of the tests of lists of models:
   `NULL` (default), plm's ordinary estimate; a character string, `"HC0"`
   to `"HC4"` (cluster-robust estimates of that type, from
-  [`plm::vcovHC()`](https://rdrr.io/pkg/sandwich/man/vcovHC.html)),
+  [`plm::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html)),
   `"vcovHC"`, `"vcovBK"`, `"vcovSCC"`, `"vcovNW"`, or `"vcovDC"` (the
   plm function of that name); a function that takes the model (e.g.,
-  [`plm::vcovHC`](https://rdrr.io/pkg/sandwich/man/vcovHC.html)); or a
-  matrix. For other models, `vcov` is passed to
+  [`plm::vcovHC`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html));
+  or a matrix. For other models, `vcov` is passed to
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html)
   through `...`.
 
@@ -1382,7 +1384,7 @@ as `"HC3"` need a model that the sandwich package supports: `lm`, `glm`,
 `ivreg`, and multivariate models (and `fixest` and `plm` models, with
 their own packages). A formula (e.g., `vcov = ~school`) gives
 cluster-robust standard errors, from
-[`sandwich::vcovCL()`](https://rdrr.io/pkg/sandwich/man/vcovCL.html),
+[`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html),
 for these models and for `polr`, `clm`, zero-inflated, and hurdle
 models. (For `plm` models, which are clustered by unit, use a name such
 as `"HC1"`.) Other models that use `vcov`, such as `clmm`, `survreg`,
@@ -1649,10 +1651,12 @@ Textual), and "Defined parameters" (e.g., indirect effects defined with
 The default columns are the estimate, its standard error, and its
 *p*-value; `"z"`, `"CI"`, and (with `standardize = TRUE`)
 `"Coefficient"` for unstandardized estimates can be added to
-`predictor_parameters`. Unstandardized parameters fixed to set the scale
-of a factor (e.g., marker loadings fixed at 1) are not tested. Variable
-names are shown as written in the model, with the first letter
-capitalized and underscores replaced by spaces.
+`predictor_parameters`. The standard errors, tests, and intervals are of
+the standardized estimates, so a warning is given if only the
+unstandardized estimates are shown with them. Unstandardized parameters
+fixed to set the scale of a factor (e.g., marker loadings fixed at 1)
+are not tested. Variable names are shown as written in the model, with
+the first letter capitalized and underscores replaced by spaces.
 
 For multiple-group models (e.g., `group = "school"`), the groups are
 shown side by side by default, with one row for each parameter and a
@@ -2195,8 +2199,9 @@ them. Each model is compared only with the models of its own list. The
 lists can also be of different samples.
 
 Four models side by side fit on a portrait page if each has one column,
-with `predictor_parameters = "Coefficient_SE"` and
-`starred = "Coefficient"`. Use a landscape page for more. For
+with `predictor_parameters = "Coefficient_SE"` (or `"Coefficient_CI"`,
+which needs more room) and `starred = "Coefficient"`. Use a landscape
+page for more. For
 [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
 name the list, the model, and the predictor (e.g.,
 `c("Reading", "Model 2", "age")`).

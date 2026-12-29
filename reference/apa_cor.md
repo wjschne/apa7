@@ -49,7 +49,8 @@ apa_cor(
   (see Details). For two samples in one table, a named list of two of
   either (e.g., `list(Men = d_men, Women = d_women)`), with the same
   variables: the correlations of the first are below the diagonal, and
-  those of the second above it.
+  those of the second above it. With three or more (e.g., several
+  studies), each has a matrix of its own under its name.
 
 - alpha:
 
@@ -147,8 +148,8 @@ apa_cor(
 
 - reliability:
 
-  (not for two samples or two sets of variables) reliabilities to show
-  in parentheses on the diagonal: a numeric vector named by the
+  (not for several samples or two sets of variables) reliabilities to
+  show in parentheses on the diagonal: a numeric vector named by the
   variables (e.g., `c(anxiety = .87)`), or a table made by
   [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
   whose scales have the names of the variables. Variables without a
@@ -268,6 +269,12 @@ The variables have the order of the first. In
 [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
 name the sample before the variables (e.g., `c("Men", "ACT", "SATV")`).
 
+With three or more samples, each has its own summary columns and
+correlations, below the diagonal, under a heading with its name and
+sample size. `p_adjust` counts the correlations of one sample at a time.
+`split(d, d$study)` makes the list from one data frame (leave out the
+grouping variable itself).
+
 With `by`, the correlations within groups are those of the deviations
 from the group means, tested with *N* - *J* - 1 degrees of freedom,
 where *J* is the number of groups. The correlations between groups are
@@ -291,7 +298,7 @@ other in columns. The summaries of the variables in columns are in rows
 at the bottom. `p_adjust` counts only the correlations in the table, and
 with `partial`, each correlation controls for all of the other variables
 in both sets. The note gives the sample size. `by`, `reliability`, and
-two samples are not available.
+lists of samples are not available.
 
 `apa_cor()` returns an `apa7_tbl`, which is displayed as an APA-style
 table in documents (see

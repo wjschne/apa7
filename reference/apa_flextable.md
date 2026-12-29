@@ -55,7 +55,8 @@ apa_flextable(
 
   column whose values become heading rows that group the rows below them
   (unquoted or quoted name, or a tidyselect helper). The column itself
-  is not displayed. Rows should already be sorted by it.
+  is not displayed. Rows should already be sorted by it. A single row
+  whose value is `""` has no heading.
 
 - row_title_align:
 

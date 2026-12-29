@@ -302,6 +302,10 @@ What is new:
   tables. Before, the note named a Dirichlet prior for every plan, and
   called every interval alternative one-sided.
 
+- `apa_flextable(row_title_column = )` shows the heading of a group with
+  only one row. Before, the heading was left out, so the group’s name
+  was not in the table.
+
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   tables of Bayes factors are the same each time, without
   [`set.seed()`](https://rdrr.io/r/base/Random.html). Their last digit
@@ -466,7 +470,8 @@ What is new:
   and the *R*² of each outcome below.
 
 - `"Coefficient_SE"` in `predictor_parameters` puts the estimate and its
-  standard error in one cell, e.g., 0.06 (0.01).
+  standard error in one cell, e.g., 0.06 (0.01), and `"Coefficient_CI"`
+  the estimate and its confidence interval, e.g., 0.82 \[0.57, 1.07\].
 
 - [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   takes a named list of lists of models and shows each sequence under a
@@ -486,10 +491,12 @@ What is new:
 
 - [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) has
   new layouts: two sets of variables, one in columns and one in rows
-  (`columns`), with confidence intervals if `show_ci = TRUE`; two
-  samples, or two kinds of correlations, in one table (a named list of
-  two); and correlations within and between groups (`by`), with both
-  *SD*s and the intraclass correlation. `ci` sets the confidence level.
+  (`columns`), with confidence intervals if `show_ci = TRUE`; several
+  samples, such as studies, in one table (a named list: two share a
+  matrix, one in each triangle, and three or more each have their own
+  under a heading); and correlations within and between groups (`by`),
+  with both *SD*s and the intraclass correlation. `ci` sets the
+  confidence level.
 
 - `apa_cor(reliability = )` shows reliabilities in parentheses on the
   diagonal, from a named vector or an
@@ -501,6 +508,14 @@ What is new:
   adds a column of reliabilities.
 
 #### Tests
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  runs the same tests in several studies. Give it a named list of data
+  frames (e.g.,
+  `apa_htest(list("Study 1" = d1, "Study 2" = d2), trust + warmth ~ condition)`,
+  or `split(d, d$study)`). Each study is a heading over its tests, or a
+  row if there is one outcome, and the note gives the sample size of
+  each study.
 
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   runs robust tests of trimmed means from WRS2: `test = "yuen"` for two
@@ -695,6 +710,13 @@ give the details.
   without a `header` or a `formatter`.
 
 ### Other improvements and bug fixes
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  warns if a standardized `lavaan` table shows only unstandardized
+  estimates with the standard errors or tests of the standardized ones.
+
+- `apa_parameters(bolded = )` no longer puts “NA” around estimates that
+  have no *p*-value, such as thresholds and fixed parameters.
 
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   with Bayes factors uses `labels`, warns about arguments that it
