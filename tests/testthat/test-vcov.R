@@ -74,3 +74,53 @@ test_that("only vcov_args is not read as vcov", {
   tbl <- apa_parameters(lm(mpg ~ wt, data = d), vcov_args = list(type = "HC3"))
   expect_no_match(apa_note(tbl), "Standard errors")
 })
+
+test_that("a list in vcov is an error", {
+  fit <- lm(mpg ~ wt * hp, d)
+  expect_error(apa_parameters(fit, vcov = list("HC3")), "cannot be a list")
+  expect_error(apa_parameters(list(fit, fit), vcov = list("HC3", "HC1")), "cannot be a list")
+  skip_if_not_installed("marginaleffects")
+  expect_error(apa_slopes(fit, trend = wt, vcov = list("HC3")), "cannot be a list")
+})
+
+test_that("notes of means, contrasts, and slopes say which standard errors were asked for", {
+  skip_on_cran()
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("marginaleffects")
+  fit <- lm(mpg ~ gears + wt, d)
+  hc3 <- "Standard errors are heteroskedasticity-consistent (HC3)."
+  expect_match(apa_note(apa_means(fit, by = gears, vcov = "HC3")), hc3, fixed = TRUE)
+  expect_match(apa_note(apa_contrasts(fit, contrast = gears, vcov = "robust")), hc3, fixed = TRUE)
+  expect_match(apa_note(apa_slopes(fit, trend = wt, vcov = ~clinic)), "cluster-robust (clustered by Clinic).", fixed = TRUE)
+  expect_match(apa_note(apa_slopes(fit, trend = wt, vcov = sandwich::vcovHC(fit))), "user-supplied covariance matrix", fixed = TRUE)
+  expect_no_match(apa_note(apa_slopes(fit, trend = wt)), "Standard errors")
+  # Output of modelbased, and several outcomes
+  expect_match(apa_note(apa_slopes(modelbased::estimate_slopes(fit, trend = "wt", vcov = "HC3"))), hc3, fixed = TRUE)
+  several <- apa_note(apa_contrasts(list(fit, update(fit, qsec ~ .)), contrast = gears, vcov = "HC3"))
+  expect_equal(lengths(gregexpr(hc3, several, fixed = TRUE)), 1)
+})
+
+test_that("Johnson-Neyman intervals use the covariance matrix of the table", {
+  skip_on_cran()
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("marginaleffects")
+  fit <- lm(mpg ~ wt * hp, d)
+  V <- sandwich::vcovHC(fit, type = "HC3")
+  root <- apa7:::johnson_neyman(fit, "wt", "hp", vcov = V)$boundaries
+  own <- apa7:::johnson_neyman(fit, "wt", "hp")$boundaries
+  expect_gt(abs(root - own), 1)
+  # At the boundary, |t| is the critical value
+  a <- c(0, 1, 0, root)
+  expect_equal(abs(sum(a * coef(fit))) / sqrt(drop(t(a) %*% V %*% a)), qt(.975, 28))
+  text <- sprintf("from 52 to %.2f", root)
+  expect_match(apa_note(apa_slopes(fit, trend = wt, by = hp, vcov = "HC3")), text, fixed = TRUE)
+  expect_match(apa_note(apa_slopes(fit, trend = wt, by = hp, vcov = V)), text, fixed = TRUE)
+  output <- modelbased::estimate_slopes(fit, trend = "wt", by = "hp", vcov = "HC3")
+  expect_match(apa_note(apa_slopes(output)), text, fixed = TRUE)
+  # The matrix behind the output is not known, so there are no intervals
+  output <- modelbased::estimate_slopes(fit, trend = "wt", by = "hp", vcov = V)
+  expect_no_match(apa_note(apa_slopes(output)), "Neyman")
+  expect_error(apa_slopes(output, johnson_neyman = TRUE), "could not be computed")
+  # The numbers have no spaces for alignment
+  expect_no_match(apa_note(apa_slopes(fit, trend = wt, by = hp)), "[\u2007-\u200a]")
+})

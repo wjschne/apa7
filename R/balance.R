@@ -188,7 +188,7 @@ apa_balance <- function(
     "balance",
     process = process,
     method = if (process == "matching") {
-      matching_sentence(fit)
+      c(matching_sentence(fit), caliper_sentence(fit, labels))
     } else {
       weightit_weights_sentence(fit, weighted = b$adjusted)
     },
@@ -204,6 +204,10 @@ apa_balance <- function(
     n = b$n,
     effective = if (b$adjusted) b$effective,
     matched = if (process == "matching" && b$adjusted) b$matched,
+    # The group whose effect is estimated
+    target = if (process == "matching" && length(b$groups) == 2) {
+      switch(fit$estimand %||% "", ATT = 1, ATC = 2)
+    },
     abbreviations = column_abbreviations(balance_columns(statistics, b$type), column_formats)
   )
   as_apa7_tbl(labels_formatted(d))
@@ -560,6 +564,46 @@ matching_sentence <- function(m) {
   )
 }
 
+#' "Matched cases differ by no more than 0.2 standard deviations in propensity
+#' scores."
+#' @param m a matchit object
+#' @param labels labels of variables
+#' @keywords internal
+#' @noRd
+caliper_sentence <- function(m, labels = NULL) {
+  caliper <- m$caliper
+  # (A negative caliper is a least difference)
+  if (length(caliper) == 0 || !is.numeric(caliper) || anyNA(caliper) || any(caliper < 0)) {
+    return(NULL)
+  }
+  # The object has calipers in the units of the variables. What the user gave
+  # is known if it is written in the call.
+  written <- function(arg) tryCatch(eval(m$call[[arg]], baseenv()), error = function(e) NULL)
+  given <- written("caliper")
+  std <- if (is.null(m$call[["std.caliper"]])) TRUE else written("std.caliper")
+  standardized <- is.numeric(given) && length(given) == length(caliper) && is.logical(std) &&
+    length(std) %in% c(1, length(caliper)) && !anyNA(std)
+  std <- if (standardized) rep_len(std, length(caliper)) else rep(FALSE, length(caliper))
+  names <- names(caliper) %||% rep("", length(caliper))
+  names[is.na(names)] <- ""
+  distance <- if (!is_propensity_distance(m$info$distance)) {
+    "distance"
+  } else if (identical(m$info$link, "linear.logit")) {
+    "the logit of the propensity score"
+  } else {
+    "propensity scores"
+  }
+  sizes <- vapply(seq_along(caliper), \(i) {
+    if (std[i]) {
+      paste0(format(given[[i]]), if (isTRUE(given[[i]] == 1)) " standard deviation" else " standard deviations")
+    } else {
+      format(signif(caliper[[i]], 3), scientific = FALSE)
+    }
+  }, character(1))
+  variables <- ifelse(names == "", distance, display_names(names, labels))
+  paste0("Matched cases differ by no more than ", and_list(paste(sizes, "in", variables)), ".")
+}
+
 #' "Treated: *n* = 185; Control: *n* = 429" (NOTE-6)
 #' @keywords internal
 #' @noRd
@@ -634,6 +678,16 @@ balance_note_sentences <- function(record) {
       balance_group_n(record$matched, groups), ")."
     )
   }
+  # Cases of the group whose effect is estimated that have no match
+  target <- record$target
+  left_out <- if (!is.null(target) && !is.null(record$matched)) record$n[target] - record$matched[target] else 0
+  unmatched <- if (left_out > 0) {
+    paste0(
+      "Of the ", format(record$n[target], big.mark = ","), " cases in the ", groups[target], " group, ",
+      format(left_out, big.mark = ","), if (left_out == 1) " is" else " are",
+      " unmatched, so effects estimated from this sample are those for the matched cases of that group."
+    )
+  }
   # Effective sizes say nothing new when the cases have equal weights
   whole <- record$matched %||% record$n
   effective <- if (!is.null(record$effective) && any(abs(record$effective - whole) > .05)) {
@@ -650,7 +704,7 @@ balance_note_sentences <- function(record) {
   }
   c(
     sentences,
-    mark_note_kind("n", c(sizes, matched, effective)),
+    mark_note_kind("n", c(sizes, matched, unmatched, effective)),
     abbreviation_sentence(record$abbreviations)
   )
 }

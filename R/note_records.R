@@ -24,7 +24,7 @@ note_fields <- list(
   balance = c(
     "process", "method", "type", "groups", "denominator", "focal", "stats",
     "raw", "proportions", "missing", "same_means", "n", "effective",
-    "matched", "abbreviations"
+    "matched", "target", "abbreviations"
   ),
   chisq = c(
     "variable", "by", "percent", "result", "n_dropped"

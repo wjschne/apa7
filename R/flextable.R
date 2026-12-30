@@ -22,11 +22,15 @@
 #'    above it (`row_title_border`).
 #' 4. Separates the headers into spanners and deckered heads, if
 #'    `separate_headers = TRUE`.
-#' 5. Left-aligns the first column and centers the columns of numbers.
+#' 5. Left-aligns the first column and columns of long text (more than 25
+#'    characters in some cell), and centers the others. The tables of apa7's
+#'    functions have centered columns.
 #' 6. Applies [apa_style()] to style the table and convert markdown, if
 #'    `apa_style = TRUE`.
 #' 7. Aligns the row titles (`row_title_align`) and indents the rows under
-#'    them (`left_column_padding`).
+#'    them (`left_column_padding`). Row labels that start with em spaces are
+#'    indented with padding, and rows with nothing but a label go across the
+#'    table.
 #' 8. Sets the column widths with [pretty_widths()], if `pretty_widths = TRUE`.
 #' 9. Lines up numbers padded by [align_chr()] on their decimal points.
 #' 10. Draws a rule above the rows named in a `"rule_above"` attribute of the
@@ -358,8 +362,17 @@ apa_flextable <- function(
   }
 
   ft <- flextable::align(ft, j = 1)
-  center_me <- lapply(d, is_numeric_like) |> names()
-  center_me <- center_me[center_me %in% ft$col_keys]
+  # Long text is easier to read when it starts at the left. (The tables of
+  # apa7's functions have their own alignment.)
+  is_long_text <- vapply(d, \(x) {
+    !inherits(data, "apa7_tbl") && (is.character(x) || is.factor(x)) && !is_numeric_like(x) &&
+      any(nchar(as.character(x)) > 25, na.rm = TRUE)
+  }, logical(1))
+  center_me <- setdiff(intersect(names(d), ft$col_keys), names(d)[is_long_text])
+  left_me <- intersect(names(d)[is_long_text], ft$col_keys)
+  if (length(left_me) > 0) {
+    ft <- flextable::align(ft, j = left_me, align = "left")
+  }
   if (length(center_me) > 0) {
     ft <- flextable::align(ft, j = center_me, align = "center")
   }
@@ -422,7 +435,15 @@ apa_flextable <- function(
   } else {
     ft <- flextable::align(ft, j = 1, part = "body")
   }
+  ft <- arrange_row_labels(
+    ft,
+    font_size = if (is.null(font_size)) the$font_size else font_size,
+    horizontal_padding = horizontal_padding
+  )
   if (pretty_widths) {
+    tightened <- tighten_padding(ft, table_width, horizontal_padding, call = rlang::current_env())
+    ft <- tightened$ft
+    horizontal_padding <- tightened$horizontal_padding
     ft <- pretty_widths(ft, table_width = table_width)
   }
 
@@ -469,6 +490,56 @@ apa_flextable <- function(
 
   class(ft) <- unique(c("apaflextable", class(ft)))
 
+  ft
+}
+
+#' Indent row labels with padding, and let headings go across the table
+#'
+#' Row labels are indented with em spaces, which indent only the first line of
+#' a label that wraps. A heading (a row with nothing but a label) would wrap in
+#' the first column, although the rest of its row is empty.
+#' @param ft flextable
+#' @keywords internal
+#' @noRd
+arrange_row_labels <- function(ft, font_size, horizontal_padding) {
+  n <- flextable::nrow_part(ft, "body")
+  keys <- ft$col_keys
+  if (n == 0 || length(keys) == 0 || grepl("apa7(list|break|star)column", keys[1])) {
+    return(ft)
+  }
+  texts <- cell_texts(ft, "body", keys)
+  if (is.null(texts)) {
+    return(ft)
+  }
+  texts <- matrix(texts, nrow = n)
+
+  level <- nchar(sub("^(\u2003*).*$", "\\1", texts[, 1]))
+  cells <- ft$body$content$data
+  for (i in which(level > 0)) {
+    txt <- cells[[i, keys[1]]]$txt
+    left <- level[i]
+    for (k in seq_along(txt)) {
+      if (left == 0) break
+      if (is.na(txt[k])) next
+      spaces <- nchar(sub("^(\u2003*).*$", "\\1", txt[k]))
+      txt[k] <- substring(txt[k], spaces + 1)
+      left <- left - spaces
+    }
+    cells[[i, keys[1]]]$txt <- txt
+  }
+  ft$body$content$data <- cells
+  for (l in setdiff(unique(level), 0)) {
+    ft <- flextable::padding(ft, i = which(level == l), j = keys[1], padding.left = horizontal_padding + l * font_size)
+  }
+
+  if (length(keys) > 1) {
+    is_blank <- matrix(!nzchar(trimws(texts, whitespace = "[\\h\\v]")), nrow = n)
+    spans <- ft$body$spans
+    whole <- rowSums(spans$rows != 1) == 0 & rowSums(spans$columns != 1) == 0
+    for (i in which(whole & !is_blank[, 1] & rowSums(!is_blank) == 1)) {
+      ft <- flextable::merge_at(ft, i = i, part = "body")
+    }
+  }
   ft
 }
 
@@ -731,6 +802,17 @@ apa_style <- function(
     width = table_width$proportion
   )
 
+  # Rows of PDF tables are as far apart as they are in Word, relative to those
+  # of a double-spaced table with the document's font size, for which
+  # flextable's `arraystretch` is 1.5
+  document_size <- document_font_size() %||% 12
+  row_height <- \(size, spacing) size * (1.15 + (spacing - 1) * 4 / 3)
+  x$properties$opts_pdf$arraystretch <- round(max(
+    1.5 * row_height(font_size, line_spacing) / row_height(document_size, 2),
+    # (A line of text)
+    0.95 * font_size / document_size
+  ), 3)
+
   if (markdown_header && markdown_body) {
     convert_table_markdown(x)
   }
@@ -777,6 +859,19 @@ apa_style <- function(
   x
 }
 
+#' Which rows of a flextable's body have text in only one cell?
+#' @param x flextable
+#' @keywords internal
+#' @noRd
+is_heading_row <- function(x) {
+  n <- flextable::nrow_part(x, "body")
+  texts <- cell_texts(x, "body", x$col_keys) %||% rep("", n * length(x$col_keys))
+  texts <- matrix(trimws(texts), nrow = n)
+  # (Merged cells show the text of the first)
+  shown <- x$body$spans$rows[, match(x$col_keys, x$body$col_keys), drop = FALSE] > 0
+  length(x$col_keys) > 1 & rowSums(nzchar(texts) & shown) == 1
+}
+
 #' Keep the rows of a table on one page in Word
 #'
 #' Word keeps a row on the page of the next one when its paragraphs say so.
@@ -802,11 +897,7 @@ keep_rows_together <- function(x, row_height) {
   if ((n + n_header) * row_height <= room) {
     keep <- rep(TRUE, n)
   } else {
-    texts <- matrix(trimws(cell_texts(x, "body", x$col_keys) %||% rep("", n)), nrow = n)
-    # (Merged cells show the text of the first)
-    shown <- x$body$spans$rows[, match(x$col_keys, x$body$col_keys), drop = FALSE] > 0
-    is_heading <- rowSums(nzchar(texts) & shown) == 1
-    keep <- is_heading | seq_len(n) %in% c(1, n - 1)
+    keep <- is_heading_row(x) | seq_len(n) %in% c(1, n - 1)
   }
   keep[n] <- !is.null(knitr::opts_current$get("apa-note"))
   if (n_header > 0) {
@@ -912,14 +1003,15 @@ pretty_widths <- function(
   width <- resolve_table_width(table_width, unit = unit)
   # The total width in the requested unit (0 keeps the widths of the contents)
   table_width <- width$inches * c(`in` = 1, cm = 2.54, mm = 25.4)[[unit]]
-  pwidth <- flextable::dim_pretty(x, unit = unit)$widths
+  needed <- needed_widths(x, unit = unit)
+  pwidth <- needed$natural
   pwidth[pwidth < min_width] <- min_width
   slack <- width_slack * c(`in` = 1, cm = 2.54, mm = 25.4)[[unit]]
   is_break <- grepl("^apa7breakcolumn", x$col_keys)
   room <- table_width - sum(is_break) * min_width
   if (table_width > 0 && sum(pwidth[!is_break] + slack) > room) {
     # A table too wide for the page: columns of words give up their width first
-    least <- lapply(least_widths(x, unit = unit), \(w) pmax(w, min_width)[!is_break])
+    least <- lapply(needed$least, \(w) pmax(w, min_width)[!is_break])
     pwidth[!is_break] <- shrink_widths(pwidth[!is_break], least, room, slack)
     pwidth[is_break] <- min_width
   } else if (table_width > 0) {
@@ -992,10 +1084,148 @@ nowrap_numbers <- function(x, opts_html) {
   if (class_name %in% strsplit(opts_html$extra_class %||% "", " ")[[1]]) {
     return(opts_html)
   }
-  selectors <- paste0(".", class_name, " tbody td:nth-last-child(", from_right, ")", collapse = ",")
+  # (Headings that go across the table can wrap)
+  selectors <- paste0(".", class_name, " tbody td:nth-last-child(", from_right, "):not([colspan])", collapse = ",")
   opts_html$extra_css <- paste0(opts_html$extra_css, selectors, "{white-space:nowrap;}")
   opts_html$extra_class <- paste(c(opts_html$extra_class, class_name), collapse = " ")
   opts_html
+}
+
+#' Put the columns closer together if their longest words do not fit
+#'
+#' Otherwise words and numbers would be split or printed over each other (e.g.,
+#' in one column of a journal page). If that is not enough, a warning says how
+#' to make room.
+#' @param ft flextable
+#' @param table_width resolved table width
+#' @param horizontal_padding padding of its cells, in points
+#' @returns list with `ft` and `horizontal_padding`
+#' @keywords internal
+#' @noRd
+tighten_padding <- function(ft, table_width, horizontal_padding, call = rlang::caller_env()) {
+  out <- list(ft = ft, horizontal_padding = horizontal_padding)
+  room <- table_width$inches
+  if (room <= 0) {
+    return(out)
+  }
+  is_break <- grepl("^apa7breakcolumn", ft$col_keys)
+  # (Break columns keep the least width of `pretty_widths()`)
+  need <- \(x) sum(ifelse(is_break, 0.05, needed_widths(x)$least$broken + width_slack))
+  needed <- need(ft)
+  if (needed <= room) {
+    return(out)
+  }
+  less <- max(horizontal_padding - 1, 0)
+  for (part in c("header", "body")) {
+    for (side in c("padding.left", "padding.right")) {
+      padding <- ft[[part]]$styles$pars[[side]]$data
+      # (Indented labels stay indented)
+      padding[padding >= horizontal_padding] <- padding[padding >= horizontal_padding] - less
+      ft[[part]]$styles$pars[[side]]$data <- padding
+    }
+  }
+  needed <- needed - 2 * less / 72 * sum(!is_break)
+  # (Widths are measured for the fonts of this computer, so not exactly)
+  if (needed > room) {
+    # For Typst (see `knit_print.apaflextable()`)
+    ft$apa7_split_words <- TRUE
+  }
+  if (needed > 1.03 * room) {
+    cli::cli_warn(
+      c(
+        "The table is too wide: its longest words and numbers need {round(needed, 1)} inches, and its width is {round(room, 1)} inches.",
+        i = "They will be split or overlap. Make the table wider (e.g., {.code table_width = \"page\"} or {.val landscape}, or {.code #| apa-twocolumn: true} in a two-column document), its {.arg font_size} smaller, or show fewer columns."
+      ),
+      call = call
+    )
+  }
+  list(ft = ft, horizontal_padding = min(horizontal_padding, 1))
+}
+
+#' Widths that the columns of a flextable need
+#'
+#' flextable measures only cells that are not merged, so the columns under a
+#' spanner can be narrower than its longest word. They are widened by equal
+#' amounts.
+#' @param x flextable
+#' @returns list with `natural` (widths that fit the contents on one line) and
+#'   `least` (see `least_widths()`), with a third vector, `numbers`, that
+#'   keeps only numbers whole
+#' @keywords internal
+#' @noRd
+needed_widths <- function(x, unit = "in") {
+  natural <- flextable::dim_pretty(x, unit = unit)$widths
+  least <- least_widths(x, unit = unit)
+  for (spanner in spanner_widths(x, unit = unit)) {
+    widen <- \(w) {
+      w[spanner$columns] <- w[spanner$columns] +
+        max(spanner$width - sum(w[spanner$columns]), 0) / length(spanner$columns)
+      w
+    }
+    natural <- widen(natural)
+    least <- lapply(least, widen)
+  }
+  # If words must be split, numbers still have their room
+  least$numbers <- pmin(least$broken, number_widths(x, least$broken, unit = unit))
+  list(natural = natural, least = least)
+}
+
+#' Widths that keep numbers whole but let words be split
+#'
+#' Headers and columns of words get at least 60% of the width of their longest
+#' word.
+#' @param x flextable
+#' @param broken widths of the longest words
+#' @returns numeric vector
+#' @keywords internal
+#' @noRd
+number_widths <- function(x, broken, unit = "in") {
+  texts <- cell_texts(x, "body", x$col_keys)
+  n <- flextable::nrow_part(x, "body")
+  if (is.null(texts) || n == 0) {
+    return(broken)
+  }
+  texts <- matrix(texts, nrow = n)
+  has_words <- apply(texts, 2, \(v) any(grepl("[[:alpha:]]{3}", v)))
+  body <- least_widths(flextable::delete_part(x, "header"), unit = unit)$broken
+  ifelse(has_words, 0.6 * broken, pmax(body, 0.6 * broken))
+}
+
+#' Width of the longest word of each column spanner
+#' @returns list of lists with `columns` and `width`
+#' @keywords internal
+#' @noRd
+spanner_widths <- function(x, unit = "in") {
+  spans <- x$header$spans$rows
+  if (flextable::nrow_part(x, "header") == 0 || !any(spans > 1)) {
+    return(list())
+  }
+  spans <- spans[, match(x$col_keys, x$header$col_keys), drop = FALSE]
+  # Each spanner is measured in the first of its columns
+  x <- flextable::delete_part(x, "body") |>
+    flextable::delete_part("footer")
+  out <- list()
+  for (i in which(rowSums(spans > 1) > 0)) {
+    row <- x
+    cells <- row$header$content$data
+    first <- which(spans[i, ] > 1)
+    cells[] <- lapply(seq_along(cells), \(k) {
+      chunks <- cells[[k]]
+      at <- arrayInd(k, dim(cells))
+      chunks$txt <- if (at[1] == i && colnames(cells)[at[2]] %in% x$col_keys[first]) {
+        gsub(" ", "\n", chunks$txt, fixed = TRUE)
+      } else {
+        ""
+      }
+      chunks
+    })
+    row$header$content$data <- cells
+    row$header$spans$rows[] <- 1
+    row$header$spans$columns[] <- 1
+    widths <- flextable::dim_pretty(row, part = "header", unit = unit)$widths
+    out <- c(out, lapply(first, \(j) list(columns = seq(j, length.out = spans[i, j]), width = widths[j])))
+  }
+  out
 }
 
 # Room added to columns that are as narrow as their contents, in inches,

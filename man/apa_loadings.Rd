@@ -29,7 +29,7 @@ apa_loadings(
 \item{factor_names}{names for the factors. Either an unnamed character vector in the order the factors appear in the table (psych orders factors by variance explained), or a named vector that maps the original names to new names (e.g., \code{c(PA1 = "Verbal")}). The unnamed form is safer: after an oblimin rotation, the labels psych assigns (PA1, PA2, ...) can change from one run to the next, but the order of the factors does not.}
 
 \item{variance}{if \code{TRUE}, rows are added for the variance explained by
-each factor (sums of squared loadings, proportion, and cumulative
+each factor (its amount, proportion, and cumulative
 proportion). Not available for multiple-group models. Not to be confused with the \code{variances} argument of
 \code{\link[=apa_parameters]{apa_parameters()}} for \code{lavaan} models, which adds residual variances.}
 
@@ -98,12 +98,15 @@ Loadings smaller in absolute value than \code{min_loading} are left blank. With
 \code{bold_max = TRUE}, the largest displayed loading in each row is bolded.
 
 Rows for variance explained (\code{variance = TRUE}) are added below the
-loadings: the sum of squared loadings, the proportion of total variance,
+loadings: the variance that each factor explains (the sum of its squared
+loadings when the factors are uncorrelated), the proportion of total variance,
 and the cumulative proportion (the last only when there is more than one
 factor). \code{\link[=apa_flextable]{apa_flextable()}} draws a rule above these rows. With an oblique
-rotation the factors are correlated, so the variance explained by each
-factor overlaps with the others and the cumulative proportion is only
-approximate. Report the factor correlations with \code{\link[=apa_factor_cor]{apa_factor_cor()}}.
+rotation the factors are correlated, and sums of squared loadings do not add
+up to the variance explained. The variance of each factor is then the sum of
+the products of its pattern and structure coefficients, as in psych, and the
+first row is named "Variance explained" instead of "Sum of squared loadings".
+Report the factor correlations with \code{\link[=apa_factor_cor]{apa_factor_cor()}}.
 
 Code-like variable names are formatted (e.g., \code{reading_comp} becomes
 "Reading comp") when

@@ -462,7 +462,8 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
 - **`apa_flextable()`** (`flextable.R`; its help lists 11 steps): break columns
   between spanners, `apa_format_columns()` (unless `"no_format_columns"`),
   row titles (`as_grouped_data`), header splitting, alignment,
-  `apa_style()`, widths (`pretty_widths()`), decimal alignment, rules above
+  `apa_style()`, indented labels and headings (`arrange_row_labels()`),
+  widths (`pretty_widths()`), decimal alignment, rules above
   rows named in `"rule_above"`, and the note last so it does not widen the
   columns.
 - **`apa_style()`** (`flextable.R`; 9 steps in its help): fonts from `the`,
@@ -477,8 +478,8 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   `QUARTO_EXECUTE_INFO` (cached by file time) or `rmarkdown::metadata`;
   `page_width.R` has the Typst paper sizes. `pretty_widths()` divides the
   width among the columns: in proportion when there is room, and otherwise
-  from the least width that each column can have (`least_widths()`,
-  `shrink_widths()`, TAB-11). `cor_layout()` (`cor.R`) does the same for
+  from the least width that each column can have (`needed_widths()`,
+  `shrink_widths()`, TAB-11). `tighten_padding()` makes room before that. `cor_layout()` (`cor.R`) does the same for
   correlation tables, whose columns are equally wide. It also turns off the
   space that flextable puts around columns in LaTeX (`tabcolsep`), and
   adds the HTML style of columns of numbers (`nowrap_numbers()`).
@@ -486,13 +487,17 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   (`document_font_size()`), unless it is set.
 - **Word.** `keep_rows_together()` marks the rows that stay on the page of
   the next (TAB-12).
-- **LaTeX.** `knit_print.apaflextable()` (`latex.R`) patches flextable's
-  `\fontspec[` output; `knit_print.apa7_latex()` writes display math.
+- **LaTeX.** `apa_style()` sets the height of rows (`arraystretch`) from the
+  font size and line spacing. `knit_print.apaflextable()` (`latex.R`) patches
+  flextable's `\fontspec[` output and keeps headings with the next row
+  (`keep_latex_headings()`); `knit_print.apa7_latex()` writes display math.
   `apa_note()` writes *R̂* as math (`latex_hats()`).
 - **Typst.** `knit_print.apaflextable()` also undoes flextable's extra
   shrinking of superscripts and subscripts (`fix_typst_scripts()`; it does
   nothing if flextable stops shrinking them) and keeps padding with its
-  number (`join_typst_padding()`).
+  number (`join_typst_padding()`). Headings are second-level headers
+  (`keep_typst_headings()`), which need Typst 0.14. Words are
+  hyphenated in tables that are too wide (`apa7_split_words`).
   There is no apa7 Word writer; `flextable::save_as_docx()` does it.
 
 ## Text in sentences

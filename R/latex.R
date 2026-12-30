@@ -23,7 +23,9 @@ print.apa7_latex <- function(x, ...) {
 #' text of its cells, so that it also applies to changes made with flextable
 #' functions after `apa_flextable()`.
 #'
-#' In Typst, see `fix_typst_scripts()` and `join_typst_padding()`.
+#' Headings are kept on the page of the row after them (see
+#' `keep_latex_headings()` and `keep_typst_headings()`). In Typst, see also
+#' `fix_typst_scripts()` and `join_typst_padding()`.
 #' @param x a flextable made by [apa_flextable()] or [apa_style()]
 #' @param ... passed to [knitr::knit_print()]
 #' @returns the printed flextable
@@ -36,14 +38,20 @@ knit_print.apaflextable <- function(x, ...) {
   if (is.character(out) && isTRUE(knitr::pandoc_to("typst"))) {
     out[] <- out |>
       fix_typst_scripts(sizes = flextable_font_sizes(x)) |>
-      join_typst_padding()
+      join_typst_padding() |>
+      keep_typst_headings(x)
+    if (isTRUE(x$apa7_split_words)) {
+      # Without this, words wider than their columns overlap
+      out[] <- sub("#set par(justify: false)", "#set par(justify: false)\n#set text(hyphenate: true)", out, fixed = TRUE)
+    }
     return(out)
   }
   if (!is.character(out) || !knitr::is_latex_output()) {
     return(out)
   }
   # Keeps the attributes (e.g., the LaTeX packages the table needs)
-  out[] <- protect_latex_brackets(out)
+  out[] <- protect_latex_brackets(out) |>
+    keep_latex_headings(x)
   out
 }
 
@@ -53,6 +61,96 @@ knit_print.apaflextable <- function(x, ...) {
 #' @noRd
 protect_latex_brackets <- function(x) {
   gsub("(\\\\fontspec\\{[^{}]*\\})\\s*\\[", "\\1 {}[", x)
+}
+
+#' Rows after which a page must not end: headings
+#' @param x flextable
+#' @returns logical vector. The last row is `FALSE`.
+#' @keywords internal
+#' @noRd
+rows_kept_with_next <- function(x) {
+  n <- flextable::nrow_part(x, "body")
+  if (n == 0) {
+    return(logical(0))
+  }
+  keep <- is_heading_row(x)
+  keep[n] <- FALSE
+  keep
+}
+
+#' Keep headings with the next row in LaTeX
+#'
+#' longtable lets `\\nopagebreak` follow the end of a row.
+#' @param out string of LaTeX
+#' @param x the flextable that it shows
+#' @returns `out`, unchanged if its rows cannot be told apart
+#' @keywords internal
+#' @noRd
+keep_latex_headings <- function(out, x) {
+  keep <- rows_kept_with_next(x)
+  if (!any(keep) || length(out) != 1) {
+    return(out)
+  }
+  start <- regexpr("\\endhead", out, fixed = TRUE)
+  if (start < 0) {
+    return(out)
+  }
+  start <- start + attr(start, "match.length") - 1
+  body <- substring(out, start + 1)
+  ends <- gregexpr("\\\\\\\\(?=[ \\t]*(\\n|$))", body, perl = TRUE)[[1]]
+  if (length(ends) != length(keep) + flextable::nrow_part(x, "footer")) {
+    return(out)
+  }
+  for (at in rev(ends[which(keep)])) {
+    body <- paste0(substring(body, 1, at + 1), "\\nopagebreak", substring(body, at + 2))
+  }
+  paste0(substring(out, 1, start), body)
+}
+
+#' Keep headings with the next row in Typst
+#'
+#' Typst (0.14) does not leave a second-level header at the end of a page.
+#' Older versions have one header for each table, so the cells stay as they
+#' are.
+#' @inheritParams keep_latex_headings
+#' @keywords internal
+#' @noRd
+keep_typst_headings <- function(out, x) {
+  keep <- rows_kept_with_next(x)
+  if (!any(keep) || length(out) != 1) {
+    return(out)
+  }
+  lines <- strsplit(out, "\n", fixed = TRUE)[[1]]
+  header <- grep("^  table\\.header\\($", lines)
+  closing <- grep("^  \\),$", lines)
+  if (length(header) != 1 || !any(closing > header)) {
+    return(out)
+  }
+  cells <- grep("^  table\\.cell\\(", lines)
+  cells <- cells[cells > min(closing[closing > header])]
+  # Merged cells are written once
+  columns <- match(x$col_keys, x$body$col_keys)
+  spans <- x$body$spans
+  row <- row(spans$rows)[, columns, drop = FALSE]
+  written <- (spans$rows > 0 & spans$columns > 0)[, columns, drop = FALSE]
+  row <- sort(row[written])
+  if (length(cells) < length(row) || any(!grepl("\\],$", lines[cells[seq_along(row)]]))) {
+    return(out)
+  }
+  # Headings that follow each other are one header
+  runs <- rle(keep)
+  last <- cumsum(runs$lengths)
+  first <- last - runs$lengths + 1
+  for (k in which(runs$values)) {
+    own <- cells[seq_along(row)][row >= first[k] & row <= last[k]]
+    lines[own[1]] <- paste0(
+      "  ..((..cells) => if sys.version >= version(0, 14, 0) ",
+      "{ (table.header(level: 2, repeat: false, ..cells),) } else { cells.pos() })(\n",
+      lines[own[1]]
+    )
+    lines[own[length(own)]] <- paste0(lines[own[length(own)]], "\n  ),")
+  }
+  paste(lines, collapse = "\n")
 }
 
 #' Give superscripts and subscripts their full size in Typst

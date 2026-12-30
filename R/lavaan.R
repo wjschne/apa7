@@ -1062,7 +1062,10 @@ lavaan_fa_parts <- function(fit, by_group = FALSE, call = rlang::caller_env()) {
   beta <- std$beta
   structural <- !is.null(beta) && any(unclass(beta) != 0)
 
-  ss <- colSums(L^2)
+  # Products of pattern and structure coefficients, as psych computes the
+  # variance of correlated factors. Without cross-loadings, these are the sums
+  # of squared loadings.
+  ss <- if (is.null(Phi)) colSums(L^2) else colSums(L * (L %*% Phi))
   options <- lavaan::lavInspect(fit, "options")
   tests <- lavaan_scaled_tests(options)
   list(

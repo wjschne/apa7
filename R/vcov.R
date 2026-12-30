@@ -20,6 +20,25 @@ own_vcov_classes <- c(
   "aov", "aovlist", "afex_aov", "mixed", "manova"
 )
 
+#' Stop if `vcov` is a list
+#'
+#' parameters (0.32.0) ignores a list without a warning, so that a table would
+#' have ordinary standard errors and a note about others.
+#' @keywords internal
+#' @noRd
+check_vcov <- function(vcov, call = rlang::caller_env()) {
+  if (is.list(vcov)) {
+    cli::cli_abort(
+      c(
+        "{.arg vcov} cannot be a list.",
+        i = "Give one kind of standard errors (e.g., {.code vcov = \"HC3\"} or {.code vcov = ~school}), which is used for every model, or a covariance matrix for a table of one model."
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
 #' Turn `vcov = ~cluster` into arguments that easystats understands
 #'
 #' parameters (0.32.0) ignores a formula without a warning, so that a table
@@ -31,6 +50,7 @@ own_vcov_classes <- c(
 #' @keywords internal
 #' @noRd
 cluster_vcov <- function(models, vcov, vcov_args = NULL, call = rlang::caller_env()) {
+  check_vcov(vcov, call = call)
   if (!inherits(vcov, "formula")) {
     return(NULL)
   }

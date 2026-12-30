@@ -84,3 +84,33 @@ test_that("browsers keep numbers and intervals on one line, but not words", {
   styled <- flextable::set_table_properties(ft, opts_html = list(extra_css = "td{color:red;}"))
   expect_match(pretty_widths(styled)$properties$opts_html$extra_css, "color:red.*nowrap")
 })
+
+test_that("columns are as wide as the longest word of their spanner", {
+  d <- tibble::tibble(Variable = "a", `Undergraduates_*M*` = 1, `Undergraduates_*r*` = 2)
+  needed <- systemfonts::string_width("Undergraduates", family = "Times New Roman", size = 12, res = 72) / 72
+  w <- apa_flextable(d, table_width = 0)$body$colwidths
+  expect_gte(sum(w[-1]), needed + 6 / 72)
+})
+
+test_that("columns are closer together before words are split, and then there is a warning", {
+  d <- as.data.frame(matrix(1234.5, 2, 6))
+  names(d) <- paste0("Name", 1:6)
+  wide <- apa_flextable(d, table_width = c(inches = 5))
+  expect_equal(max(wide$body$styles$pars$padding.right$data), 3)
+  width <- sum(apa7:::needed_widths(wide)$least$broken)
+  expect_no_warning(tight <- apa_flextable(d, table_width = c(inches = width - .1)))
+  expect_equal(max(tight$body$styles$pars$padding.right$data), 1)
+  expect_warning(apa_flextable(d, table_width = c(inches = 1)), "too wide")
+})
+
+test_that("stars keep their width beside long names, whatever the names", {
+  skip_on_cran()
+  d <- data.frame(first_one = 1:20, second_one = (1:20) + sin(1:20), z = cos(1:20))
+  names(d)[3] <- "A very long name of a variable that takes most of the width of the page"
+  ft <- apa_flextable(apa_cor(d))
+  # (An underscore made a second header row)
+  expect_equal(flextable::nrow_part(ft, "header"), 1)
+  stars <- endsWith(ft$col_keys, "apa7starcolumn")
+  needed <- systemfonts::string_width("***", family = "Times New Roman", size = 12 * .6, res = 72) / 72
+  expect_true(all(ft$body$colwidths[stars] > needed))
+})

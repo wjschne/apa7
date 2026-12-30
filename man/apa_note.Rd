@@ -59,8 +59,8 @@ factoring with oblimin rotation"), and that loadings after an oblique
 rotation are pattern coefficients,
 \item which loadings are omitted (\code{min_loading}) or bolded (\code{bold_max}),
 \item what the \emph{h}^2^, \emph{u}^2^, and Complexity columns stand for, and
-\item that the cumulative proportion of variance is approximate when the
-factors are correlated.
+\item how the variance that each factor explains is computed when the factors
+are correlated.
 }
 
 For confirmatory factor analyses fit with \code{lavaan}, the note instead gives

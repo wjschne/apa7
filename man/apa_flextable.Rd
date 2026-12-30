@@ -190,11 +190,15 @@ data with \code{\link[flextable:as_grouped_data]{flextable::as_grouped_data()}},
 above it (\code{row_title_border}).
 \item Separates the headers into spanners and deckered heads, if
 \code{separate_headers = TRUE}.
-\item Left-aligns the first column and centers the columns of numbers.
+\item Left-aligns the first column and columns of long text (more than 25
+characters in some cell), and centers the others. The tables of apa7's
+functions have centered columns.
 \item Applies \code{\link[=apa_style]{apa_style()}} to style the table and convert markdown, if
 \code{apa_style = TRUE}.
 \item Aligns the row titles (\code{row_title_align}) and indents the rows under
-them (\code{left_column_padding}).
+them (\code{left_column_padding}). Row labels that start with em spaces are
+indented with padding, and rows with nothing but a label go across the
+table.
 \item Sets the column widths with \code{\link[=pretty_widths]{pretty_widths()}}, if \code{pretty_widths = TRUE}.
 \item Lines up numbers padded by \code{\link[=align_chr]{align_chr()}} on their decimal points.
 \item Draws a rule above the rows named in a \code{"rule_above"} attribute of the

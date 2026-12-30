@@ -43,12 +43,15 @@
 #' `bold_max = TRUE`, the largest displayed loading in each row is bolded.
 #'
 #' Rows for variance explained (`variance = TRUE`) are added below the
-#' loadings: the sum of squared loadings, the proportion of total variance,
+#' loadings: the variance that each factor explains (the sum of its squared
+#' loadings when the factors are uncorrelated), the proportion of total variance,
 #' and the cumulative proportion (the last only when there is more than one
 #' factor). [apa_flextable()] draws a rule above these rows. With an oblique
-#' rotation the factors are correlated, so the variance explained by each
-#' factor overlaps with the others and the cumulative proportion is only
-#' approximate. Report the factor correlations with [apa_factor_cor()].
+#' rotation the factors are correlated, and sums of squared loadings do not add
+#' up to the variance explained. The variance of each factor is then the sum of
+#' the products of its pattern and structure coefficients, as in psych, and the
+#' first row is named "Variance explained" instead of "Sum of squared loadings".
+#' Report the factor correlations with [apa_factor_cor()].
 #'
 #' Code-like variable names are formatted (e.g., `reading_comp` becomes
 #' "Reading comp") when
@@ -61,7 +64,7 @@
 #' @param min_loading minimum absolute loading to display. Use `NA` or 0 to show all loadings. Defaults to .2, except for `lavaan` models, whose estimated loadings are all shown.
 #' @param factor_names names for the factors. Either an unnamed character vector in the order the factors appear in the table (psych orders factors by variance explained), or a named vector that maps the original names to new names (e.g., `c(PA1 = "Verbal")`). The unnamed form is safer: after an oblimin rotation, the labels psych assigns (PA1, PA2, ...) can change from one run to the next, but the order of the factors does not.
 #' @param variance if `TRUE`, rows are added for the variance explained by
-#'   each factor (sums of squared loadings, proportion, and cumulative
+#'   each factor (its amount, proportion, and cumulative
 #'   proportion). Not available for multiple-group models. Not to be confused with the `variances` argument of
 #'   [apa_parameters()] for `lavaan` models, which adds residual variances.
 #' @param communality add a communality (*h*^2^) column
@@ -235,7 +238,7 @@ apa_loadings <- function(
       d,
       dplyr::across(dplyr::everything(), \(v) ifelse(is.na(v), "", v))
     )
-    attr(d, "rule_above") <- "Sum of squared loadings"
+    attr(d, "rule_above") <- fa_variance_label(parts)
   }
 
   colnames(d)[match(factor_columns, colnames(d))] <- new_names
@@ -250,7 +253,7 @@ apa_loadings <- function(
     min_loading = if (!is.na(min_loading) && min_loading > 0) min_loading else NA,
     bold_max = bold_max,
     abbreviations = column_abbreviations(extra_columns, cf),
-    variance = variance && length(factor_columns) > 1,
+    variance = variance && fa_shares_variance(parts),
     n = parts$n,
     estimator = parts$estimator,
     missing = parts$missing,
@@ -483,7 +486,7 @@ group_loadings <- function(
 #' @param by_group for multiple-group lavaan models, return the parts of each
 #'   group (see `lavaan_group_parts()`) instead of an error
 #' @returns list with `loadings` (matrix, variables by factors, in the model's
-#'   factor order), `uniqueness`, `ss` and `prop` (sum of squared loadings and
+#'   factor order), `uniqueness`, `ss` and `prop` (variance explained and
 #'   proportion of variance per factor), `Phi` (factor correlations or NULL),
 #'   and `rotation`
 #' @keywords internal
@@ -613,19 +616,38 @@ fa_factor_names <- function(factor_columns, factor_names = NULL, lavaan = FALSE,
   new_names
 }
 
+#' Whether the variance that factors explain differs from their sums of squared
+#' loadings
+#'
+#' psych gives the sum of the products of pattern and structure coefficients
+#' for correlated factors.
+#' @param parts output of `fa_parts()`
+#' @keywords internal
+#' @noRd
+fa_shares_variance <- function(parts) {
+  !is.null(parts$Phi) && any(abs(parts$ss - colSums(parts$loadings^2)) > 1e-8)
+}
+
+#' @keywords internal
+#' @noRd
+fa_variance_label <- function(parts) {
+  if (fa_shares_variance(parts)) "Variance explained" else "Sum of squared loadings"
+}
+
 #' @keywords internal
 #' @noRd
 fa_variance_rows <- function(parts, digits = 2) {
   factor_columns <- colnames(parts$loadings)
 
   rows <- list(
-    `Sum of squared loadings` = align_chr(parts$ss, accuracy = .1^digits),
+    align_chr(parts$ss, accuracy = .1^digits),
     `Proportion of variance` = align_chr(
       parts$prop,
       accuracy = .1^digits,
       trim_leading_zeros = TRUE
     )
   )
+  names(rows)[1] <- fa_variance_label(parts)
 
   if (length(factor_columns) > 1) {
     rows[["Cumulative proportion"]] <- align_chr(

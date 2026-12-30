@@ -569,6 +569,7 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
   # by, contrast, and trend take quoted or unquoted variable names
   values <- lapply(variable_args, modelbased_variable_names, variables = variables)
   values <- c(values, lapply(args, rlang::eval_tidy))
+  check_vcov(values$vcov, call = call)
   # Named lists (e.g., list(x = "[sd]")) become strings (e.g., "x=[sd]"),
   # which modelbased handles in all of its functions
   for (arg in intersect(c("by", "contrast"), names(values))) {
@@ -609,6 +610,7 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
   if (!is.null(values$transform)) {
     attr(out, "transform") <- values$transform
   }
+  attr(out, "apa7_vcov") <- list(vcov = values$vcov)
   if (is.null(attr(out, "predict", exact = TRUE)) && is.character(values$predict)) {
     attr(out, "predict") <- values$predict
   }
@@ -617,6 +619,86 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
     attr(out, "apa7_original_names") <- stats::setNames(names(renamed$names), renamed$names)
   }
   out
+}
+
+#' The `vcov` that modelbased output was computed with
+#'
+#' Output that the user computed has only the call, in which `vcov` can be the
+#' name of a variable.
+#' @param a attributes of modelbased output
+#' @param info modelbased model information
+#' @returns list with `vcov`, which is `NA` if it is not known, and `NULL` for
+#'   the model's own standard errors
+#' @keywords internal
+#' @noRd
+modelbased_se <- function(a, info) {
+  if (isTRUE(info$is_bayesian)) {
+    return(list())
+  }
+  vcov <- if (!is.null(a[["apa7_vcov"]])) {
+    a[["apa7_vcov"]]$vcov
+  } else {
+    given <- as.list(a[["call"]])[["vcov"]]
+    if (is.symbol(given) || (is.call(given) && !identical(given[[1]], quote(`~`)))) {
+      NA
+    } else if (is.call(given)) {
+      stats::as.formula(given)
+    } else {
+      given
+    }
+  }
+  if (isTRUE(vcov)) {
+    vcov <- NULL
+  }
+  list(vcov = vcov)
+}
+
+#' Names that marginaleffects has for heteroskedasticity-consistent estimators
+#' @keywords internal
+#' @noRd
+marginaleffects_hc <- function(vcov) {
+  if (is.character(vcov) && length(vcov) == 1) {
+    switch(vcov, robust = , HC = "HC3", stata = "HC1", vcov)
+  } else {
+    vcov
+  }
+}
+
+#' Covariance matrix of the coefficients, from `vcov` of modelbased
+#' @returns matrix, or `NULL` if it cannot be computed
+#' @keywords internal
+#' @noRd
+modelbased_varcov <- function(model, vcov) {
+  if (is.character(vcov) && identical(tolower(vcov), "satterthwaite")) {
+    # Only the degrees of freedom differ
+    return(as.matrix(insight::get_varcov(model, component = "conditional", verbose = FALSE)))
+  }
+  if (!is.matrix(vcov) && !is.function(vcov) && !inherits(vcov, "formula") && !is.character(vcov)) {
+    return(NULL)
+  }
+  vcov <- marginaleffects_hc(vcov)
+  tryCatch({
+    clustered <- cluster_vcov(list(model), vcov)
+    V <- if (is.null(clustered)) model_vcov(model, vcov) else model_vcov(model, clustered$vcov, clustered$vcov_args)
+    if (!is.null(colnames(V))) V
+  }, error = function(e) NULL)
+}
+
+#' Note sentence about the standard errors of modelbased output
+#' @param se list from `modelbased_se()`
+#' @param label function that gives the labels of variables
+#' @keywords internal
+#' @noRd
+modelbased_se_sentence <- function(se, label) {
+  vcov <- marginaleffects_hc(se$vcov)
+  if (is.null(vcov)) {
+    return(NULL)
+  }
+  marginaleffects_vcov_sentence(list(
+    # (0 is a matrix, function, or what the call does not tell)
+    vcov = if (is.character(vcov)) vcov else 0,
+    clusters = if (inherits(vcov, "formula")) label(all.vars(vcov))
+  ))
 }
 
 #' Stop if a slope is asked of a variable that has none
@@ -1534,19 +1616,33 @@ modelbased_table <- function(
     record <- added$record
   }
 
+  # Which standard errors were asked for
+  se <- modelbased_se(a, info)
+
   # Johnson-Neyman regions of significance for a single numeric moderator
   jn <- NULL
   if (kind == "slopes" && !isFALSE(johnson_neyman)) {
     moderator <- setdiff(focal, trend)
     if (length(moderator) == 1 && is.numeric(d[[moderator]])) {
-      jn <- johnson_neyman(
-        a[["model"]],
-        trend,
-        moderator,
-        ci = ci,
-        required = isTRUE(johnson_neyman),
-        call = rlang::caller_env()
-      )
+      # Without the covariance matrix of the table's standard errors, the
+      # regions would not agree with its tests
+      jn_vcov <- if (!is.null(se$vcov)) modelbased_varcov(a[["model"]], se$vcov)
+      jn <- if (is.null(se$vcov) || !is.null(jn_vcov)) {
+        johnson_neyman(
+          a[["model"]],
+          trend,
+          moderator,
+          ci = ci,
+          vcov = jn_vcov,
+          required = isTRUE(johnson_neyman),
+          call = rlang::caller_env()
+        )
+      } else if (isTRUE(johnson_neyman)) {
+        cli::cli_abort(
+          "Johnson-Neyman intervals could not be computed from the covariance matrix in {.arg vcov}.",
+          call = rlang::caller_env()
+        )
+      }
       if (!is.null(jn)) {
         jn$trend <- label(trend)
         jn$moderator <- label(moderator)
@@ -1634,6 +1730,10 @@ modelbased_table <- function(
   response <- modelbased_response(a, transformation)
   record$response <- if (is.null(response)) NULL else label(response)
   record$coef_name <- coef_col
+  # (The note of marginaleffects output has a sentence of its own)
+  if (is.null(me)) {
+    record$vcov <- modelbased_se_sentence(se, label)
+  }
   record$transformation <- transformation
   record$estimate <- a$estimate
   record$held <- held

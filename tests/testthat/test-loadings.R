@@ -302,3 +302,15 @@ test_that("apa_note names extraction methods and handles special cases", {
   f_geo <- psych::fa(Harman74.cor$cov, 3, rotate = "geominQ")
   expect_match(apa_note(apa_loadings(f_geo)), "geomin (oblique) rotation", fixed = TRUE)
 })
+
+test_that("the variance of correlated factors is named and explained", {
+  x <- apa_loadings(fit_p, variance = TRUE)
+  expect_equal(x$Variable[25], "Variance explained")
+  expect_equal(attr(x, "rule_above"), "Variance explained")
+  L <- unclass(fit_p$loadings)
+  products <- colSums(L * (L %*% fit_p$Phi))
+  expect_equal(as.numeric(unlist(x[25, colnames(L)])), unname(round(products, 2)), tolerance = .003)
+  expect_match(apa_note(x), "sum of the products of its pattern and structure coefficients", fixed = TRUE)
+  expect_no_match(apa_note(x), "approximate")
+  expect_no_match(apa_note(apa_loadings(fit_v, variance = TRUE)), "products")
+})

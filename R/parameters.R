@@ -296,6 +296,7 @@ apa_parameters <- function(
   is_list <- is.list(fit) && !is.object(fit)
   # (Of several lists of models, the table of each list reads the formula)
   if (!is.null(vcov) && !(is_list && are_sequences(fit))) {
+    check_vcov(vcov)
     if (!is_list) {
       warn_vcov_ignored(fit, vcov)
     }

@@ -419,7 +419,8 @@ apa_cor <- function(
     source$p,
     display = source$display,
     summaries = source$summaries,
-    star_names = paste0(source$names, "apa7starcolumn"),
+    # (Underscores would make spanners, TAB-1)
+    star_names = paste0(make.unique(gsub("_", ".", source$names, fixed = TRUE)), "apa7starcolumn"),
     cortest = source[c("r", "p")],
     text = source$text,
     sentences = c(
@@ -542,8 +543,9 @@ cor_layout <- function(ft, layout, table_width, font_size) {
     flextable::mk_par(i = 1, j = "apa7listcolumn", value = flextable::as_paragraph("Variable"), part = "header") |>
     flextable::merge_h_range(j1 = "apa7listcolumn", j2 = "Variable", part = "header") |>
     flextable::autofit(add_w = 0, add_h = 0)
-  natural <- flextable::dim_pretty(ft)$widths
-  least <- least_widths(ft)
+  needed <- needed_widths(ft)
+  natural <- needed$natural
+  least <- needed$least
   ft <- pretty_widths(ft, table_width = table_width)
 
   w <- ft$body$colwidths |>
@@ -586,7 +588,9 @@ cor_layout <- function(ft, layout, table_width, font_size) {
     w[-1] <- if (sum(equal(natural) + width_slack) > rest) {
       shrink_widths(equal(natural), lapply(least, equal), rest)
     } else {
-      rest * w[-1] / sum(w[-1])
+      shared <- rest * w[-1] / sum(w[-1])
+      # (Long names can leave the stars less than they need)
+      if (any(shared < equal(natural))) rest * equal(natural) / sum(equal(natural)) else shared
     }
     w[1] <- number_width
   }

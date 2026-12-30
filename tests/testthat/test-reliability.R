@@ -186,3 +186,18 @@ test_that("flag takes a cutoff for item-total correlations", {
   expect_false(any(grepl("**", apa_reliability(d)$`*r*~it~`, fixed = TRUE)))
   expect_error(apa_reliability(d, flag = "yes"), "must be")
 })
+
+test_that("the note explains only the values that are bold", {
+  skip_on_cran()
+  x <- psych::bfi[1:300, paste0("A", 1:5)]
+  bold <- function(tbl, column) any(grepl("**", tbl[[column]], fixed = TRUE))
+  reversed <- apa_reliability(x, reverse = "A1", flag = .01)
+  expect_false(bold(reversed, "*r*~it~"))
+  expect_true(bold(reversed, "&alpha; if deleted"))
+  expect_match(apa_note(reversed), "Bold values of &alpha; if deleted are above the scale's &alpha;.", fixed = TRUE)
+  expect_no_match(apa_note(reversed), "correlations below")
+  none <- apa_reliability(x[c("A3", "A5")], flag = .01)
+  if (!bold(none, "&alpha; if deleted")) {
+    expect_no_match(apa_note(none), "Bold")
+  }
+})

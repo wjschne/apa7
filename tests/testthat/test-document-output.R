@@ -101,3 +101,77 @@ test_that("short expressions in cells stay on one line", {
   )
   expect_equal(cell_texts(ft, "header", names(d)[2]), "high (n\u00a0=\u00a023)")
 })
+
+# Headings and labels ----
+
+grouped <- function() {
+  x <- tibble::tibble(
+    Variable = c("A heading that is much longer than the labels", "\u2003First", "\u2003\u2003Second", "Other heading", "\u2003Third"),
+    M = c("", "1.0", "2.0", "", "3.0"),
+    SD = c("", "1.5", "2.5", "", "3.5")
+  )
+  attr(x, "no_format_columns") <- "Variable"
+  apa7:::as_apa7_tbl(x)
+}
+
+test_that("labels are indented with padding, and headings go across the table", {
+  ft <- apa_flextable(grouped())
+  expect_equal(unname(ft$body$styles$pars$padding.left$data[, 1]), c(3, 15, 27, 3, 15))
+  text <- apa7:::cell_texts(ft, "body", "Variable")
+  expect_false(any(grepl("\u2003", text)))
+  expect_equal(ft$body$spans$rows[, 1], c(3, 1, 1, 3, 1))
+  # The heading does not widen its column
+  expect_lt(apa7:::needed_widths(ft)$natural[1], 1.2)
+})
+
+test_that("headings stay with the next row in LaTeX and Typst", {
+  old <- knitr::opts_knit$get("out.format")
+  withr::defer(knitr::opts_knit$set(out.format = old))
+  knitr::opts_knit$set(out.format = "latex")
+  # (flextable warns about fonts and pdflatex)
+  latex <- in_document("latex", suppressWarnings(as.character(knitr::knit_print(apa_flextable(grouped())))))
+  knitr::opts_knit$set(out.format = "typst")
+  rows <- strsplit(sub("^.*\\\\endhead", "", latex), "\\\\\\\\(?=[\\s]|\\\\nopagebreak)", perl = TRUE)[[1]]
+  expect_equal(which(startsWith(rows, "\\nopagebreak")), c(2, 5))
+
+  typst <- in_document("typst", as.character(knitr::knit_print(apa_flextable(grouped()))))
+  expect_equal(lengths(gregexpr("table.header(level: 2, repeat: false", typst, fixed = TRUE)), 2)
+  # Parentheses and brackets are balanced
+  count <- \(x) lengths(regmatches(typst, gregexpr(x, typst, fixed = TRUE)))
+  expect_equal(count("("), count(")"))
+  # Other tables are as flextable writes them
+  plain <- in_document("typst", as.character(knitr::knit_print(apa_flextable(head(mtcars[1:3])))))
+  expect_no_match(plain, "level: 2")
+})
+
+test_that("words are hyphenated in Typst only in tables that are too wide", {
+  d <- data.frame(Conscientiousness = 1234.5, Responsibility = 1234.5)
+  typst <- \(width) {
+    ft <- suppressWarnings(apa_flextable(d, table_width = c(inches = width)))
+    as.character(knitr::knit_print(ft))
+  }
+  old <- knitr::opts_knit$get("out.format")
+  withr::defer(knitr::opts_knit$set(out.format = old))
+  knitr::opts_knit$set(out.format = "typst")
+  expect_match(in_document("typst", typst(1.5)), "hyphenate: true", fixed = TRUE)
+  expect_no_match(in_document("typst", typst(5)), "hyphenate")
+})
+
+test_that("the rows of .pdf tables follow the font size and line spacing", {
+  stretch <- \(...) apa_flextable(head(mtcars[1:3]), ...)$properties$opts_pdf$arraystretch
+  expect_equal(stretch(), 1.5)
+  expect_equal(stretch(font_size = 9), 1.125)
+  expect_lt(stretch(line_spacing = 1), 1)
+})
+
+test_that("long text is left-aligned", {
+  d <- data.frame(Item = c("a", "b"), Text = c("This is a long sentence about an item", "Short"), n = 1:2)
+  align <- apa_flextable(d)$body$styles$pars$text.align$data[1, ]
+  expect_equal(unname(align), c("left", "left", "center"))
+})
+
+test_that("a limit in scientific notation leaves no gaps in other intervals", {
+  x <- apa7:::ci_md(c("1.20", "10.30", "7.26 \u00D710^\u22124^", ""), c("2.00", "15.10", "0.50", ""), c(FALSE, FALSE, FALSE, TRUE))
+  expect_equal(x[3:4], c("[7.26 \u00D710^\u22124^, 0.50]", ""))
+  expect_equal(x[1:2], apa7:::ci_md(apa7:::align_chr(c("1.20", "10.30")), apa7:::align_chr(c("2.00", "15.10"))))
+})

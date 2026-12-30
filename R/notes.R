@@ -22,8 +22,8 @@
 #'   rotation are pattern coefficients,
 #' * which loadings are omitted (`min_loading`) or bolded (`bold_max`),
 #' * what the *h*^2^, *u*^2^, and Complexity columns stand for, and
-#' * that the cumulative proportion of variance is approximate when the
-#'   factors are correlated.
+#' * how the variance that each factor explains is computed when the factors
+#'   are correlated.
 #'
 #' For confirmatory factor analyses fit with `lavaan`, the note instead gives
 #' the sample size and estimator, says that the loadings are standardized, and
@@ -733,13 +733,13 @@ loadings_note_sentences <- function(record) {
 
   sentences <- c(sentences, abbreviation_sentence(record$abbreviations))
 
-  if (isTRUE(record$variance) && isTRUE(record$oblique)) {
+  if (isTRUE(record$variance)) {
     sentences <- c(
       sentences,
       paste0(
         "Because the ",
         if (is_pca) "components" else "factors",
-        " are correlated, the variance they explain overlaps, and the cumulative proportion is approximate."
+        " are correlated, the variance that each explains is the sum of the products of its pattern and structure coefficients."
       )
     )
   }

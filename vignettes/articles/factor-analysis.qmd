@@ -192,7 +192,7 @@ apa_loadings(fit_bfi,
 
 ## Variance explained
 
-With `variance = TRUE`, three rows are added below the loadings: the sum of squared loadings for each factor, the proportion of the total variance it explains, and the cumulative proportion. A rule separates these rows from the loadings.
+With `variance = TRUE`, three rows are added below the loadings: the variance that each factor explains (the sum of its squared loadings, if the factors are uncorrelated), the proportion of the total variance it explains, and the cumulative proportion. A rule separates these rows from the loadings.
 
 ```{r}
 #| label: tbl-variance
@@ -206,7 +206,7 @@ apa_loadings(fit_bfi,
              variance = TRUE)
 ```
 
-With an oblique rotation, the factors are correlated, so the variance they explain overlaps. The sums of squared loadings describe the pattern matrix, and the cumulative proportion is only approximate. Report the factor correlations as well (see below). After an orthogonal rotation, the cumulative proportion is exact.
+With an oblique rotation, the factors are correlated, so sums of squared loadings do not add up to the variance that the factors explain. As in psych, the variance of each factor is instead the sum of the products of its pattern and structure coefficients, and the first row is named "Variance explained". The last cumulative proportion is the proportion that all of the factors explain together. Report the factor correlations as well (see below).
 
 # Factor Correlations
 
@@ -317,7 +317,7 @@ tbl_bfi <- apa_loadings(fit_bfi,
 apa_note(tbl_bfi)
 ```
 
-The note names the extraction method and rotation, says that loadings after an oblique rotation are pattern coefficients, gives the cutoff for omitted loadings, explains bold values, and defines *h*^2^ (and *u*^2^ and Complexity, if shown). When there are variance rows and the factors are correlated, it says that the cumulative proportion is approximate. The text is in markdown and does not start with "*Note*." because apaquarto adds that.
+The note names the extraction method and rotation, says that loadings after an oblique rotation are pattern coefficients, gives the cutoff for omitted loadings, explains bold values, and defines *h*^2^ (and *u*^2^ and Complexity, if shown). When there are variance rows and the factors are correlated, it says how the variance of each factor is computed. The text is in markdown and does not start with "*Note*." because apaquarto adds that.
 
 With [apaquarto](https://wjschne.github.io/apaquarto/), use `apa_note` in the `apa-note` chunk option with `!expr`. Chunk options are evaluated before the chunk runs, so make the table in an earlier chunk (as `tbl_bfi` was made above) and display it in the chunk with the note. Write it as `apa7::apa_note`, because in documents with cached chunks, chunk options can be evaluated before `library(apa7)` takes effect:
 

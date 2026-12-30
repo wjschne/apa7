@@ -12,6 +12,8 @@
 #' @param trend name of the predictor whose slope is examined
 #' @param moderator name of the numeric moderator
 #' @param ci confidence level (the significance level is 1 - ci)
+#' @param vcov covariance matrix of the coefficients that the table's standard
+#'   errors are from, or `NULL` for the model's own
 #' @param required if `TRUE`, an error is given when the regions cannot be
 #'   computed; otherwise `NULL` is returned
 #' @param call environment of the function that errors are reported for
@@ -21,7 +23,7 @@
 #'   z tests), or `NULL`
 #' @keywords internal
 #' @noRd
-johnson_neyman <- function(model, trend, moderator, ci = 0.95, required = FALSE, call = rlang::caller_env()) {
+johnson_neyman <- function(model, trend, moderator, ci = 0.95, vcov = NULL, required = FALSE, call = rlang::caller_env()) {
   fail <- function(...) {
     if (required) {
       cli::cli_abort(c(...), call = call, .envir = parent.frame())
@@ -51,14 +53,15 @@ johnson_neyman <- function(model, trend, moderator, ci = 0.95, required = FALSE,
     link <- NULL
   }
   b <- tryCatch(insight::get_parameters(model, effects = "fixed"), error = function(e) NULL)
-  V <- tryCatch(as.matrix(insight::get_varcov(model, component = "conditional", verbose = FALSE)), error = function(e) NULL)
+  V <- vcov %||%
+    tryCatch(as.matrix(insight::get_varcov(model, component = "conditional", verbose = FALSE)), error = function(e) NULL)
   if (is.null(b) || is.null(V)) {
     return(fail("The coefficients or their covariance matrix could not be found."))
   }
   est <- stats::setNames(b$Estimate, b$Parameter)
   names_b <- names(est)
   interaction <- intersect(c(paste0(trend, ":", moderator), paste0(moderator, ":", trend)), names_b)
-  if (!(trend %in% names_b) || length(interaction) != 1) {
+  if (!(trend %in% names_b) || length(interaction) != 1 || !all(c(trend, interaction) %in% colnames(V))) {
     return(fail(
       "Johnson-Neyman intervals need a model with {.var {trend}} and its interaction with {.var {moderator}} as numeric predictors."
     ))
@@ -142,7 +145,8 @@ johnson_neyman_sentence <- function(jn) {
   if (length(jn) == 0) {
     return(character(0))
   }
-  num <- function(v) trimws(align_chr(v, accuracy = the$accuracy))
+  # (Without the padding that lines numbers up in columns)
+  num <- function(v) trimws(align_chr(v, accuracy = the$accuracy), whitespace = "[\\h\\v]")
   p_text <- paste0("*p* \u2264 ", sub("^0", "", format(jn$alpha)))
   seg <- jn$segments
   range_text <- paste0(num(jn$range[1]), " to ", num(jn$range[2]))

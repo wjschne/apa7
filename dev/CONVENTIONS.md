@@ -297,21 +297,32 @@ Names starting with `apa7breakcolumn` are break columns; names ending in
 When the contents do not fit the table width, `pretty_widths()` takes width
 from words first, then from confidence intervals (which break after the
 comma), and from numbers only when nothing else is left (`shrink_widths()`).
+Columns also have room for the longest word of the spanner over them
+(`needed_widths()`). If even the longest words do not fit, the padding
+between columns shrinks to 1 point, and then a warning says that the table
+is too wide (`tighten_padding()`). Words are then split before numbers.
 A table is never wider than `table_width`, padding included. *Why:* Word
 breaks a number in the middle when its column is too narrow. In HTML, a
 style keeps columns of numbers on one line (`nowrap_numbers()`), and wide
 tables scroll. *Checked in
 part* (`test-crowded-tables.R`).
 
-**TAB-12: A table that fits on a page is not split in Word.**
+**TAB-12: A table that fits on a page is not split in Word, and a heading
+is not the last row on a page.**
 `apa_style()` marks its rows to stay with the next (`keep_rows_together()`),
 and the last row stays with the note. A taller table keeps the header with
 the first rows, each heading with the row below it, and the last two rows
-together. *Checked in part* (`test-document-output.R`).
+together. PDF and Typst tables keep only headings with the row below them
+(`keep_latex_headings()`, `keep_typst_headings()`). *Checked in part*
+(`test-document-output.R`).
 
 **TAB-3: The first column holds row labels.**
 It is left-aligned, and the columns of numbers are centered. `Variable` and
-`Predictor` are the preferred names.
+`Predictor` are the preferred names. Levels of labels are indented with em
+spaces in the tibble, which `apa_flextable()` turns into padding, and a row
+with nothing but a label is a heading that goes across the table
+(`arrange_row_labels()`). In tables that users make, columns of long text
+(more than 25 characters in some cell) are left-aligned.
 
 **TAB-4: Structure is passed in attributes.**
 `"no_format_columns"` (columns that `apa_format_columns()` leaves alone)

@@ -232,3 +232,33 @@ test_that("mahvars and negative means are handled", {
   married <- unlist(tbl[tbl$Variable == "Married", grepl("\\*M\\*", names(tbl))])
   expect_no_match(married, "0[.]")
 })
+
+test_that("the note gives the calipers and the cases left unmatched", {
+  skip_if_no_balance("MatchIt")
+  lalonde <- balance_data()
+  note <- apa_note(apa_balance(MatchIt::matchit(treat ~ age + educ, lalonde, caliper = .001)))
+  m <- MatchIt::matchit(treat ~ age + educ, lalonde, caliper = .001)
+  left <- sum(m$weights[lalonde$treat == 1] == 0)
+  expect_match(note, "Matched cases differ by no more than 0.001 standard deviations in propensity scores.", fixed = TRUE)
+  expect_match(note, paste0("Of the 185 cases in the Treated group, ", left, " are unmatched, so effects"), fixed = TRUE)
+
+  several <- MatchIt::matchit(
+    treat ~ age + educ, lalonde,
+    caliper = c(.2, age = 2), std.caliper = c(TRUE, FALSE), link = "linear.logit"
+  )
+  expect_match(
+    apa_note(apa_balance(several)),
+    "no more than 0.2 standard deviations in the logit of the propensity score and 2 in Age.",
+    fixed = TRUE
+  )
+  # A caliper whose units are not in the call is in the units of the distance
+  size <- .2
+  named <- MatchIt::matchit(treat ~ age + educ, lalonde, caliper = size)
+  expect_match(
+    apa_note(apa_balance(named)),
+    paste0("no more than ", signif(named$caliper, 3), " in propensity scores."),
+    fixed = TRUE
+  )
+  plain <- apa_note(apa_balance(MatchIt::matchit(treat ~ age + educ, lalonde)))
+  expect_no_match(plain, "no more than|unmatched")
+})

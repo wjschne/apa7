@@ -450,10 +450,26 @@ sci_md <- function(x, digits = 2, lb = 0.0095, ub = 99.5, align = FALSE) {
 #' Combine formatted interval bounds into "\[LL, UL\]"
 #'
 #' `l` and `u` are already formatted and aligned. Rows flagged in `missing`
-#' are blank.
+#' are blank. Intervals with a limit in scientific notation are not lined up
+#' with the others, which would put wide gaps inside the brackets.
 #' @keywords internal
 #' @noRd
 ci_md <- function(l, u, missing = FALSE) {
+  scientific <- (grepl("\u00D710", l, fixed = TRUE) | grepl("\u00D710", u, fixed = TRUE)) & !missing
+  if (any(scientific)) {
+    bare <- \(x) trimws(x, whitespace = "[\\h\\v]")
+    out <- character(length(l))
+    out[scientific] <- paste0("[", bare(l[scientific]), ", ", bare(u[scientific]), "]")
+    if (!all(scientific)) {
+      others <- !scientific
+      out[others] <- ci_md(
+        align_chr(bare(l[others])),
+        align_chr(bare(u[others])),
+        missing = rep_len(missing, length(l))[others]
+      )
+    }
+    return(out)
+  }
   middle <- rep(", ", length(l))
   middle[missing] <- ""
   l[missing] <- ""

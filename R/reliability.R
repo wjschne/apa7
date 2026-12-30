@@ -257,7 +257,13 @@ apa_reliability <- function(
     omega = omega,
     ci = ci,
     score = score,
-    flag = !is.null(flag),
+    # Which values are bold
+    flag = if (level == "items" && !is.null(flag)) {
+      c(
+        if (any(vapply(results, \(r) any(r$item_total < flag, na.rm = TRUE), logical(1)))) "item_total",
+        if (any(vapply(results, \(r) any(r$alpha_drop > r$alpha, na.rm = TRUE), logical(1)))) "alpha_drop"
+      )
+    },
     min_item_total = flag
   )
   # The numbers, for the diagonal of apa_cor()
@@ -435,14 +441,19 @@ reliability_note_sentences <- function(record) {
     if (record$level == "scales") c("*k*" = "number of items", "Mean *r*" = "mean inter-item correlation")
   )
   sentences <- c(sentences, abbreviation_sentence(defs))
-  if (isTRUE(record$flag) && record$level == "items") {
+  if (length(record$flag) > 0) {
     cutoff <- sub("^0", "", format(record$min_item_total, nsmall = 2))
     sentences <- c(
       sentences,
-      paste0(
-        "Bold values are item", intToUtf8(8211), "total correlations below ", cutoff,
-        " and values of &alpha; if deleted above the scale's &alpha;."
-      )
+      if (identical(record$flag, "alpha_drop")) {
+        "Bold values of &alpha; if deleted are above the scale's &alpha;."
+      } else {
+        paste0(
+          "Bold values are item", intToUtf8(8211), "total correlations below ", cutoff,
+          if ("alpha_drop" %in% record$flag) " and values of &alpha; if deleted above the scale's &alpha;",
+          "."
+        )
+      }
     )
   }
   sentences

@@ -11,6 +11,7 @@ reported tables with any of the following, make them again and compare:**
 * Models pooled after multiple imputation, and Bayesian models, given `vcov`
 * Standard errors clustered with a formula (`vcov = ~cluster`), and tests of fixest models clustered with `vcov`
 * Lists of models given `vcov`
+* Johnson&ndash;Neyman intervals of `apa_slopes()` given `vcov`
 * Lists of models that are not nested, or that have different outcomes, samples, or cases
 * The marginal *R*^2^ of mixed models, and the *R*^2^ and ICC of beta and beta-binomial mixed models
 * Confidence intervals of *&omega;*^2^ and *&epsilon;*^2^
@@ -43,6 +44,10 @@ What is new:
 * `vcov = ~cluster` (e.g., `apa_parameters(fit, vcov = ~school)`) gives cluster-robust standard errors for `lm()`, `glm()`, `polr()`, `clm()`, `ivreg()`, zero-inflated, hurdle, multivariate, and rms models. **Check tables made this way.** Before, the formula was ignored, and the table had the ordinary standard errors, although most notes said otherwise. Tables made with `vcov = "vcovCL"`, and those of fixest models, had the right standard errors. Models that cannot use a formula give an error, and quantile regressions, additive models, and generalized estimating equations warn that they ignore `vcov`.
 
 * Coefficients of fixest models clustered with `vcov` are tested with the number of clusters minus 1 as the degrees of freedom. **Check tables made this way.** Before, the residual degrees of freedom were used, so *p* could be much too small. Models fit with clustered standard errors were right.
+
+* The Johnson&ndash;Neyman intervals in notes of `apa_slopes()` use the standard errors of `vcov`, as the table does. **Check notes of tables made with `vcov`.** Before, they used the ordinary standard errors, so they could contradict the table.
+
+* `vcov = list(...)` gives an error. **Check tables of models made this way.** Before, the list was ignored, and the note said that the standard errors were from a covariance matrix.
 
 * Lists of `lm()`, `glm()`, `ivreg()`, fixest, ordinal, `survreg()`, Tobit, `gls()`, zero-inflated, and hurdle models given `vcov` test the change in fit with the same standard errors as the coefficients, with Wald tests. **Check tables of such lists.** Before, the tests were the ordinary ones, and the note did not say so. Notes say when a test does not use `vcov`. `apa_performance_comparison()` has the arguments `vcov` and `vcov_args` for the same tests.
 
@@ -133,6 +138,16 @@ What is new:
 
 * Notes that compare mixed models define the marginal *R*^2^.
 
+* Row labels that take two lines keep their indent, and headings within a table go across it instead of wrapping in the first column. In PDF and Typst documents, too, a heading is no longer the last row on a page.
+
+* Columns are wide enough for the longest word of the heading over them, and the stars in `apa_cor()` for "***", whatever the length of the names. When a table does not fit its width, its columns are closer together, and if that is not enough, a warning says so.
+
+* In PDF documents, the height of rows follows `font_size` and `line_spacing`.
+
+* Columns of long text in tables that you make with `apa_flextable()` are left-aligned instead of centered.
+
+* A limit in scientific notation no longer leaves gaps in the other confidence intervals of its column.
+
 * Tables in PDF documents are as wide as `table_width` says. Before, crowded tables ran past the right margin.
 
 * Statistics such as *R*^2^ and the ICC keep their decimals when every value in the column is 0 or 1 (".00" instead of "0").
@@ -164,6 +179,14 @@ What is new:
 * Notes of lists of meta-analyses describe every model. **Check notes of lists of meta-analyses with different studies.** Before, they described only the first, and defined a test and stars that the table did not have.
 
 * Notes of `apa_means()`, `apa_contrasts()`, and `apa_slopes()` name the transformation of the outcome (e.g., "Income (log)" for `log(income)`). Before, they named only the variable, as if the values were in its units.
+
+* Notes of `apa_means()`, `apa_contrasts()`, and `apa_slopes()` say which standard errors `vcov` gave.
+
+* Notes of `apa_balance()` for matched samples give the calipers and the number of cases of the treated group (or of the control group, if the effect in the untreated is estimated) that have no match.
+
+* Notes of `apa_reliability(flag = )` explain bold values only when there are some.
+
+* After an oblique rotation, the row of `apa_loadings(variance = TRUE)` with the variance of each factor is named "Variance explained", and the note says how it is computed. Before, it was named "Sum of squared loadings", which it is not when factors are correlated. The values are the same, except those of lavaan models with cross-loadings.
 
 * Notes of `apa_contrasts()` say whether confidence intervals are adjusted for multiple comparisons, and how.
 
@@ -316,6 +339,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 * `apa_slopes()` gives an error for a `trend` that is not in the model or is categorical. Before, it showed a slope of 0, or differences between groups without their names.
 
 * `apa_cor()` says which variables it leaves out because they are not numeric.
+
+* `apa_cor()` no longer has an empty second row of headers when a name has an underscore.
 
 * `apa_performance_comparison(starred = "p")` shows the significant *p*-values, which were blank.
 
