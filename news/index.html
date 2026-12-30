@@ -139,6 +139,7 @@
 <li><p>The first model of a list of <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer()</a></code> or <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code> models is tested when its outcome is computed in the formula. Before, it had no test.</p></li>
 <li><p><code><a href="../reference/apa_parameters.html">apa_parameters()</a></code> gives a warning when <code>vcov</code> or <code>standardize</code> is given for models pooled after multiple imputation, or <code>vcov</code> for Bayesian models. <strong>Check tables made this way</strong>, which have the ordinary standard errors or intervals. Before, the arguments were ignored without a word.</p></li>
 <li><p>Notes of <code>brms</code> models with several outcomes give the priors of the intercepts. <strong>Correct any such notes from earlier versions</strong>, which said that these priors were flat.</p></li>
+<li><p><code><a href="../reference/apa_parameters.html">apa_parameters()</a></code> and <code><a href="../reference/apa_anova.html">apa_anova()</a></code> use Satterthwaite instead of Kenward-Roger degrees of freedom for linear mixed models of more than 2,000 rows, with a message. Kenward-Roger could take many minutes. Use <code>ci_method = "kenward"</code> or <code>ddf = "Kenward-Roger"</code> to keep it.</p></li>
 </ul></div>
 <div class="section level4">
 <h4 id="lists-of-models-that-cannot-be-compared-development-version">Lists of models that cannot be compared<a class="anchor" aria-label="anchor" href="#lists-of-models-that-cannot-be-compared-development-version"></a></h4>
@@ -168,6 +169,11 @@
 <h4 id="formatting-development-version">Formatting<a class="anchor" aria-label="anchor" href="#formatting-development-version"></a></h4>
 <ul><li><p><strong>Tables that are too wide for the page no longer break numbers over two lines in Word.</strong> Columns of words give up their width first, and confidence intervals break only when nothing else fits. Tables with room to spare are unchanged.</p></li>
 <li><p>Numbers and confidence intervals also stay on one line in HTML. A table too wide for the page scrolls.</p></li>
+<li><p>In Word, a table that fits on a page is no longer split over two, and its note starts on the same page. Taller tables keep each heading with the row below it.</p></li>
+<li><p>Superscripts and subscripts of tables in Typst documents have the right size. Before, they were too small to read.</p></li>
+<li><p>Tables in apaquarto’s journal mode have the size of the text (10 points instead of 12). Use <code>apa7_defaults(font_size = )</code> to change it.</p></li>
+<li><p>Short expressions in tables, such as “(<em>n</em> = 23)” and “Model 1”, stay on one line.</p></li>
+<li><p>Notes that compare mixed models define the marginal <em>R</em><sup>2</sup>.</p></li>
 <li><p>Tables in PDF documents are as wide as <code>table_width</code> says. Before, crowded tables ran past the right margin.</p></li>
 <li><p>Statistics such as <em>R</em><sup>2</sup> and the ICC keep their decimals when every value in the column is 0 or 1 (“.00” instead of “0”).</p></li>
 <li><p><code>apa7_defaults(number_formatter = )</code> and <code>apa7_defaults(trim_leading_zero = )</code> change the numbers in tables, as documented. <strong>Check tables made after setting either one.</strong> Before, they changed only a few values.</p></li>

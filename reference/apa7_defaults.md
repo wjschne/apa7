@@ -52,7 +52,8 @@ apa7_defaults(
 
 - font_size:
 
-  font size of tables and their notes, in points (default: 12)
+  font size of tables and their notes, in points (default: 12, or 10 in
+  a document in apaquarto's journal mode)
 
 - line_spacing:
 
@@ -230,7 +231,8 @@ document being rendered supplies them: its `papersize` sets the paper,
 and apaquarto's `documentmode` sets the margins (0.75 inches on each
 side in journal mode, `jou`, and 1.5 inches on the left in thesis mode).
 In journal mode, which sets the text in two columns, tables are as wide
-as a column by default. A setting made with `apa7_defaults()` or
+as a column by default, and their `font_size` is that of the text (10
+points). A setting made with `apa7_defaults()` or
 [`options()`](https://rdrr.io/r/base/options.html) overrides the
 document.
 

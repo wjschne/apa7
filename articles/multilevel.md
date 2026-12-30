@@ -124,7 +124,8 @@ number of participants as well as the number of observations. Because
 the intercept and the slope have different degrees of freedom here, they
 are shown in a *df* column. To use a different method, pass `ci_method`
 (e.g., `ci_method = "satterthwaite"`, which requires the lmerTest
-package).
+package). With more than 2,000 rows of data, Satterthwaite is the
+default, because Kenward–Roger can take minutes.
 
 ### Random slopes
 
@@ -260,7 +261,7 @@ apa_parameters(list(sleep0, sleep1, sleep2))
 
 | Model   | Variable             | B              | SE    | t     | df     | p      |
 |---------|----------------------|----------------|-------|-------|--------|--------|
-| Model 1 |                      |                |       |       |        |        |
+| Model 1 |                      |                |       |       |        |        |
 |         | Fixed effects        |                |       |       |        |        |
 |         |  Constant            |   307.99       | 10.17 | 30.29 |  17.00 | \<.001 |
 |         | Random effects (SD)  |                |       |       |        |        |
@@ -270,7 +271,7 @@ apa_parameters(list(sleep0, sleep1, sleep2))
 |         | R2marginal           |      .00       |       |       |        |        |
 |         | R2conditional        |      .49       |       |       |        |        |
 |         | AIC                  | 1,523.10       |       |       |        |        |
-| Model 2 |                      |                |       |       |        |        |
+| Model 2 |                      |                |       |       |        |        |
 |         | Fixed effects        |                |       |       |        |        |
 |         |  Constant            |   267.97       | 10.87 | 24.65 |  22.15 | \<.001 |
 |         |  Days                |    11.44       |  1.10 | 10.41 | 125.00 | \<.001 |
@@ -282,7 +283,7 @@ apa_parameters(list(sleep0, sleep1, sleep2))
 |         | R2conditional        |      .73       |       |       |        |        |
 |         | χ2(1)                |    78.61\*\*\* |       |       |        |        |
 |         | AIC                  | 1,446.49       |       |       |        |        |
-| Model 3 |                      |                |       |       |        |        |
+| Model 3 |                      |                |       |       |        |        |
 |         | Fixed effects        |                |       |       |        |        |
 |         |  Constant            |   267.97       |  8.27 | 32.42 |  17.00 | \<.001 |
 |         |  Days                |    11.44       |  1.85 |  6.20 |  17.00 | \<.001 |
@@ -325,14 +326,14 @@ apa_parameters(list(sleep0, sleep1, sleep2), performance_layout = "columns") |>
 | Model | Variable | B | SE | t | df | p | Marginal |  |  | Conditional |  |
 |----|----|----|----|----|----|----|----|----|----|----|----|
 |  |  |  |  |  |  |  | R2 | ΔR2 |  | R2 | ΔR2 |
-| Model 1 |  |  |  |  |  |  | .00 |  |  | .49 |  |
+| Model 1 |  |  |  |  |  |  | .00 |  |  | .49 |  |
 |  | Fixed effects |  |  |  |  |  |  |  |  |  |  |
 |  |  Constant | 307.99 | 10.17 | 30.29 |  17.00 | \<.001 |  |  |  |  |  |
 |  | Random effects (SD) |  |  |  |  |  |  |  |  |  |  |
 |  |  Participant |  |  |  |  |  |  |  |  |  |  |
 |  |   Constant |  40.62 |  |  |  |  |  |  |  |  |  |
 |  |  Residual |  41.11 |  |  |  |  |  |  |  |  |  |
-| Model 2 |  |  |  |  |  |  | .21 | .21\*\*\* |  | .73 | .23 |
+| Model 2 |  |  |  |  |  |  | .21 | .21\*\*\* |  | .73 | .23 |
 |  | Fixed effects |  |  |  |  |  |  |  |  |  |  |
 |  |  Constant | 267.97 | 10.87 | 24.65 |  22.15 | \<.001 |  |  |  |  |  |
 |  |  Days |  11.44 |  1.10 | 10.41 | 125.00 | \<.001 |  |  |  |  |  |
@@ -340,7 +341,7 @@ apa_parameters(list(sleep0, sleep1, sleep2), performance_layout = "columns") |>
 |  |  Participant |  |  |  |  |  |  |  |  |  |  |
 |  |   Constant |  41.80 |  |  |  |  |  |  |  |  |  |
 |  |  Residual |  30.22 |  |  |  |  |  |  |  |  |  |
-| Model 3 |  |  |  |  |  |  | .21 | .00\*\*\* |  | .81 | .08 |
+| Model 3 |  |  |  |  |  |  | .21 | .00\*\*\* |  | .81 | .08 |
 |  | Fixed effects |  |  |  |  |  |  |  |  |  |  |
 |  |  Constant | 267.97 |  8.27 | 32.42 |  17.00 | \<.001 |  |  |  |  |  |
 |  |  Days |  11.44 |  1.85 |  6.20 |  17.00 | \<.001 |  |  |  |  |  |
@@ -367,9 +368,9 @@ apa_performance_comparison(list(sleep0, sleep1, sleep2)) |>
 
 | Model   | R2marginal | ΔR2marginal | R2conditional | ΔR2conditional | χ2    | df  | p      |
 |---------|------------|-------------|---------------|----------------|-------|-----|--------|
-| Model 1 | .00        | .00         | .49           | .49            |       |     |        |
-| Model 2 | .21        | .21         | .73           | .23            | 78.61 | 1   | \<.001 |
-| Model 3 | .21        | .00         | .81           | .08            | 25.33 | 2   | \<.001 |
+| Model 1 | .00        | .00         | .49           | .49            |       |     |        |
+| Model 2 | .21        | .21         | .73           | .23            | 78.61 | 1   | \<.001 |
+| Model 3 | .21        | .00         | .81           | .08            | 25.33 | 2   | \<.001 |
 
 Table 9
 
@@ -559,7 +560,7 @@ apa_parameters(sleep_gls) |>
 |  Constant | 268.56 | 9.04 | 29.71 | \<.001 |
 |  Days |  12.54 | 2.12 |  5.91 | \<.001 |
 | Residual structure |  |  |  |  |
-|  Residual SD |  40.32 |  |  |  |
+|  Residual SD |  40.32 |  |  |  |
 |  Residual autocorrelation (φ) |    .79 |  |  |  |
 |  Residual SD ratio: Days 4-7 |   1.47 |  |  |  |
 | Note. Estimates are from generalized least squares, fit by restricted maximum likelihood (REML). Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. Each level of Half has its own residual SD. The residual SD is that of Days 0-3, and the others are shown as ratios to it. N = 144 observations (Participant: 18 clusters). |  |  |  |  |
@@ -666,7 +667,7 @@ apa_parameters(
 
 | Model | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|----|
-| Model 1 |  |  |  |  |  |  |
+| Model 1 |  |  |  |  |  |  |
 |  | Fixed effects |  |  |  |  |  |
 |  |  Constant | 418.04     | 10.96 | 38.14 | 133.24 | \<.001 |
 |  |  Socioeconomic status |   1.53     |  0.20 |  7.49 | 119.92 | \<.001 |
@@ -677,7 +678,7 @@ apa_parameters(
 |  | R2marginal |    .09     |  |  |  |  |
 |  | R2conditional |    .20     |  |  |  |  |
 |  | F(1, 119.92) |  56.12\*\*\* |  |  |  |  |
-| Model 2 |  |  |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |
 |  | Fixed effects |  |  |  |  |  |
 |  |  Constant | 507.46     | 18.64 | 27.22 | 108.66 | \<.001 |
 |  |  Socioeconomic status |   1.37     |  0.20 |  6.96 | 135.96 | \<.001 |

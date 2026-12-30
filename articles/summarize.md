@@ -181,10 +181,10 @@ apa_flextable(d, row_title_column = Model)
 
 | Predictor            | b     | β   | t      | df  | p      |
 |----------------------|-------|-----|--------|-----|--------|
-| Model 1              |       |     |        |     |        |
+| Model 1              |       |     |        |     |        |
 | Constant             | −4.50 |     | −18.46 | 85  | \<.001 |
 | Socioeconomic status |  1.23 | .24 |   2.35 | 85  |  .02   |
-| Model 2              |       |     |        |     |        |
+| Model 2              |       |     |        |     |        |
 | Constant             | −5.10 |     | −22.46 | 84  | \<.001 |
 | Socioeconomic status |  1.45 | .31 |   2.11 | 84  |  .03   |
 | Age                  | −0.23 | .03 |   0.85 | 84  |  .54   |
@@ -204,10 +204,10 @@ apa_flextable(d, row_title_column = Model, row_title_align = "center")
 
 | Predictor            | b     | β   | t      | df  | p      |
 |----------------------|-------|-----|--------|-----|--------|
-| Model 1              |       |     |        |     |        |
+| Model 1              |       |     |        |     |        |
 | Constant             | −4.50 |     | −18.46 | 85  | \<.001 |
 | Socioeconomic status |  1.23 | .24 |   2.35 | 85  |  .02   |
-| Model 2              |       |     |        |     |        |
+| Model 2              |       |     |        |     |        |
 | Constant             | −5.10 |     | −22.46 | 84  | \<.001 |
 | Socioeconomic status |  1.45 | .31 |   2.11 | 84  |  .03   |
 | Age                  | −0.23 | .03 |   0.85 | 84  |  .54   |
@@ -305,10 +305,10 @@ d |>
 | Predictor            | Coefficients |     |     | Significance test |     |        |
 |----------------------|--------------|-----|-----|-------------------|-----|--------|
 |                      | b            | β   |     | t                 | df  | p      |
-| Model 1              |              |     |     |                   |     |        |
+| Model 1              |              |     |     |                   |     |        |
 | Constant             | −4.50        |     |     | −18.46            | 85  | \<.001 |
 | Socioeconomic status |  1.23        | .24 |     |   2.35            | 85  |  .02   |
-| Model 2              |              |     |     |                   |     |        |
+| Model 2              |              |     |     |                   |     |        |
 | Constant             | −5.10        |     |     | −22.46            | 84  | \<.001 |
 | Socioeconomic status |  1.45        | .31 |     |   2.11            | 84  |  .03   |
 | Age                  | −0.23        | .03 |     |   0.85            | 84  |  .54   |
@@ -608,10 +608,10 @@ apa_flextable(d, row_title_column = Model, auto_format_columns = FALSE)
 
 | Predictor            | b     | beta | t      | df  | p    |
 |----------------------|-------|------|--------|-----|------|
-| Model 1              |       |      |        |     |      |
+| Model 1              |       |      |        |     |      |
 | Constant             | -4.50 |      | -18.46 | 85  | 0.00 |
 | Socioeconomic status | 1.23  | 0.24 | 2.35   | 85  | 0.02 |
-| Model 2              |       |      |        |     |      |
+| Model 2              |       |      |        |     |      |
 | Constant             | -5.10 |      | -22.46 | 84  | 0.00 |
 | Socioeconomic status | 1.45  | 0.31 | 2.11   | 84  | 0.03 |
 | Age                  | -0.23 | 0.03 | 0.85   | 84  | 0.54 |
@@ -651,10 +651,10 @@ apa_flextable(d, row_title_column = Model, column_formats = my_formats)
 
 | Variable             | b      | beta | t       | df  | p      |
 |----------------------|--------|------|---------|-----|--------|
-| Model 1              |        |      |         |     |        |
+| Model 1              |        |      |         |     |        |
 | CONSTANT             | −4.500 |      | −18.457 | 85  | \<.001 |
 | SOCIOECONOMIC STATUS |  1.230 | 0.24 |   2.345 | 85  |  .025  |
-| Model 2              |        |      |         |     |        |
+| Model 2              |        |      |         |     |        |
 | CONSTANT             | −5.100 |      | −22.457 | 84  | \<.001 |
 | SOCIOECONOMIC STATUS |  1.450 | 0.31 |   2.114 | 84  |  .034  |
 | AGE                  | −0.230 | 0.03 |   0.854 | 84  |  .544  |
@@ -838,10 +838,10 @@ apa_flextable(d, row_title_column = Model) |>
 
 | Predictor            | b     | β   | t      | df  | p      |
 |----------------------|-------|-----|--------|-----|--------|
-| Model 1              |       |     |        |     |        |
+| Model 1              |       |     |        |     |        |
 | Constant             | −4.50 |     | −18.46 | 85  | \<.001 |
 | Socioeconomic status |  1.23 | .24 |   2.35 | 85  |  .02   |
-| Model 2              |       |     |        |     |        |
+| Model 2              |       |     |        |     |        |
 | Constant             | −5.10 |     | −22.46 | 84  | \<.001 |
 | Socioeconomic status |  1.45 | .31 |   2.11 | 84  |  .03   |
 | Age                  | −0.23 | .03 |   0.85 | 84  |  .54   |
@@ -995,10 +995,10 @@ d |>
 | Predictor            | Coefficients |     |     | Significance Test |     |        |
 |----------------------|--------------|-----|-----|-------------------|-----|--------|
 |                      | b            | β   |     | t                 | df  | p      |
-| Model 1              |              |     |     |                   |     |        |
+| Model 1              |              |     |     |                   |     |        |
 | Constant             | −4.50        |     |     | −18.46            | 85  | \<.001 |
 | Socioeconomic status |  1.23        | .24 |     |   2.35            | 85  |  .02   |
-| Model 2              |              |     |     |                   |     |        |
+| Model 2              |              |     |     |                   |     |        |
 | Constant             | −5.10        |     |     | −22.46            | 84  | \<.001 |
 | Socioeconomic status |  1.45        | .31 |     |   2.11            | 84  |  .03   |
 | Age                  | −0.23        | .03 |     |   0.85            | 84  |  .54   |

@@ -723,7 +723,7 @@ apa_parameters(list(`Model 1` = fit_pretest, `Model 2` = fit_mancova)) |>
 
 | Model | Variable | B | SE | β | t | df | p |
 |----|----|----|----|----|----|----|----|
-| Model 1 |  |  |  |  |  |  |  |
+| Model 1 |  |  |  |  |  |  |  |
 |  | Error Detection |  |  |  |  |  |  |
 |  |  Constant |  1.85     | 1.19 |  |  1.56 | 64 |  .12  |
 |  |  Pretest |  0.64     | 0.12 |  .57 |  5.49 | 64 | \<.001 |
@@ -734,7 +734,7 @@ apa_parameters(list(`Model 1` = fit_pretest, `Model 2` = fit_mancova)) |>
 |  |  Constant | 44.82     | 2.81 |  | 15.94 | 64 | \<.001 |
 |  |  Pretest | −0.08     | 0.27 | −.04 | −0.30 | 64 |  .77  |
 |  | F(3, 62) | 16.17\*\*\* |  |  |  |  |  |
-| Model 2 |  |  |  |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |  |
 |  | Error Detection |  |  |  |  |  |  |
 |  |  Constant | −0.60     | 1.18 |  | −0.50 | 62 |  .62  |
 |  |  Method–DRTA |  3.63     | 0.74 |  .51 |  4.93 | 62 | \<.001 |
@@ -976,7 +976,8 @@ denominator degrees of freedom (*df*_(error)) are approximated. By
 default, the approximation is Kenward–Roger’s (which requires the
 pbkrtest package), as in `apa_parameters`, so tables of the same model’s
 *F* tests and coefficients use the same approximation. Satterthwaite’s
-approximation, lmerTest’s default, is faster for large data sets:
+approximation, lmerTest’s default, is faster for large data sets, so it
+is the default with more than 2,000 rows of data:
 
 ``` r
 

@@ -103,7 +103,7 @@ apa_n_factors(nf_bfi)
 | Velicer’s minimum average partial (MAP) | 5       |
 | Optimal coordinates                     | 6       |
 | Parallel analysis                       | 6       |
-| Kaiser criterion (eigenvalues \> 1)     | 6       |
+| Kaiser criterion (eigenvalues \> 1)     | 6       |
 | Multiple regression (t)                 | 7       |
 | Multiple regression (p)                 | 7       |
 | Standard error scree (R2)               | 7       |
@@ -1010,7 +1010,7 @@ apa_clusters(fit_clusters) |>
   apa_flextable(note = TRUE)
 ```
 
-| Variable | Cluster 1 (n = 930) | Cluster 2 (n = 1090) | Cluster 3 (n = 780) |
+| Variable | Cluster 1 (n = 930) | Cluster 2 (n = 1090) | Cluster 3 (n = 780) |
 |----|----|----|----|
 | Agreeableness | −0.87 |  0.53 |  0.30 |
 | Conscientiousness | −0.57 |  0.52 | −0.04 |

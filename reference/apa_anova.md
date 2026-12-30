@@ -347,6 +347,8 @@ apa_anova(
 
   for linear mixed models, method of approximating the denominator
   degrees of freedom: `"Kenward-Roger"` (default) or `"Satterthwaite"`
+  (default with more than 2,000 rows of data, for which Kenward-Roger is
+  slow)
 
 - test:
 

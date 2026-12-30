@@ -208,7 +208,7 @@ apa_parameters(fit_quantiles) |>
   apa_flextable(note = TRUE)
 ```
 
-| Variable | τ = .25 |  |  |  |  | τ = .50 |  |  |  |  | τ = .75 |  |  |  |
+| Variable | τ = .25 |  |  |  |  | τ = .50 |  |  |  |  | τ = .75 |  |  |  |
 |----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|
 |  | B | SE | t(697) | p |  | B | SE | t(697) | p |  | B | SE | t(697) | p |
 | Constant | 23.67 | 0.91 | 26.12 | \<.001 |  | 28.00 | 0.70 | 40.02 | \<.001 |  | 33.00 | 0.64 | 51.93 | \<.001 |
@@ -272,13 +272,13 @@ list(
 
 | Model | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|----|
-| Model 1 |  |  |  |  |  |  |
+| Model 1 |  |  |  |  |  |  |
 |  | Constant |    27.50   | 0.63 | 43.57 | 698 | \<.001 |
 |  | Education |     0.50   | 0.18 |  2.75 | 698 |  .006 |
 |  | R1 |      .01   |  |  |  |  |
 |  | F(1, 698) |     7.56\*\* |  |  |  |  |
 |  | AIC | 4,263.01   |  |  |  |  |
-| Model 2 |  |  |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |
 |  | Constant |    28.00   | 0.70 | 40.02 | 697 | \<.001 |
 |  | Education |     0.60   | 0.18 |  3.29 | 697 |  .001 |
 |  | Gender–Female |    −1.40   | 0.54 | −2.57 | 697 |  .01  |
@@ -479,12 +479,12 @@ apa_parameters(
 
 | Model | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|----|
-| Model 1 |  |  |  |  |  |  |
+| Model 1 |  |  |  |  |  |  |
 |  | Constant | 747.54     | 9.94 |  75.18 | 196 | \<.001 |
 |  | English learners (%) |  −3.73     | 0.32 | −11.73 | 196 | \<.001 |
 |  | R2 |    .41     |  |  |  |  |
 |  | F(1, 196) | 137.51\*\*\* |  |  |  |  |
-| Model 2 |  |  |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |
 |  | Constant | 823.86     | 8.76 |  94.05 | 195 | \<.001 |
 |  | English learners (%) |  −0.51     | 0.39 |  −1.30 | 195 |  .19  |
 |  | Free or reduced-price meals (%) |  −3.11     | 0.28 | −11.28 | 195 | \<.001 |
@@ -598,10 +598,10 @@ apa_parameters(fit_mice, labels = labels_nhanes) |>
 
 | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|
-| Constant | 21.82 | 64.21 | 0.34 | 12.30 | .74 |
-| Age–40-59 | 39.42 | 20.54 | 1.92 | 12.00 | .08 |
-| Age–60-99 | 54.51 | 23.64 | 2.31 | 10.14 | .04 |
-| Body mass index |  5.52 |  2.20 | 2.51 | 12.56 | .03 |
+| Constant |  4.18 | 68.53 | 0.06 |  9.61 | .95 |
+| Age–40-59 | 41.43 | 20.46 | 2.02 | 11.08 | .07 |
+| Age–60-99 | 65.63 | 22.92 | 2.86 |  9.97 | .02 |
+| Body mass index |  6.10 |  2.31 | 2.64 | 10.12 | .02 |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. |  |  |  |  |  |
 
 Table 14
@@ -642,20 +642,20 @@ apa_parameters(
 
 | Model | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|----|
-| Model 1 |  |  |  |  |  |  |
-|  | Constant | 179.85    | 14.59 | 12.33 | 10.86 | \<.001 |
-|  | Age–40-59 |  21.81    | 21.82 |  1.00 | 13.71 |  .33  |
-|  | Age–60-99 |  32.60    | 24.23 |  1.35 | 12.00 |  .20  |
-|  | R2 |    .14    |  |  |  |  |
-|  | F(2, 16.98) |   1.13    |  |  |  |  |
-| Model 2 |  |  |  |  |  |  |
-|  | Constant |  21.82    | 64.21 |  0.34 | 12.30 |  .74  |
-|  | Age–40-59 |  39.42    | 20.54 |  1.92 | 12.00 |  .08  |
-|  | Age–60-99 |  54.51    | 23.64 |  2.31 | 10.14 |  .04  |
-|  | Body mass index |   5.52    |  2.20 |  2.51 | 12.56 |  .03  |
-|  | R2 |    .42    |  |  |  |  |
-|  | ΔR2 |    .28    |  |  |  |  |
-|  | F(1, 12.56) |   6.29\* |  |  |  |  |
+| Model 1 |  |  |  |  |  |  |
+|  | Constant | 179.34    | 13.78 | 13.01 | 12.44 | \<.001 |
+|  | Age–40-59 |  20.64    | 21.65 |  0.95 | 13.99 |  .36  |
+|  | Age–60-99 |  40.21    | 23.10 |  1.74 | 13.49 |  .10  |
+|  | R2 |    .17    |  |  |  |  |
+|  | F(2, 17.78) |   1.67    |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |
+|  | Constant |   4.18    | 68.53 |  0.06 |  9.61 |  .95  |
+|  | Age–40-59 |  41.43    | 20.46 |  2.02 | 11.08 |  .07  |
+|  | Age–60-99 |  65.63    | 22.92 |  2.86 |  9.97 |  .02  |
+|  | Body mass index |   6.10    |  2.31 |  2.64 | 10.12 |  .02  |
+|  | R2 |    .49    |  |  |  |  |
+|  | ΔR2 |    .32    |  |  |  |  |
+|  | F(1, 10.12) |   6.98\* |  |  |  |  |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 20 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). N = 25. R2 = proportion of variance explained, pooled across imputed data sets ([Harel,](#ref-harelEstimationR2Adjusted2009)[ ](#ref-harelEstimationR2Adjusted2009)[2009](#ref-harelEstimationR2Adjusted2009)); ΔR2 = change in R2; F = pooled Wald test ([Li](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[et](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[al.,](#ref-liLargesampleSignificanceLevels1991)[ ](#ref-liLargesampleSignificanceLevels1991)[1991](#ref-liLargesampleSignificanceLevels1991)) of the change in fit from the previous model (for the first model, from a model with only a constant). \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |
 
 Table 15
@@ -843,13 +843,13 @@ apa_parameters(
 
 | Model | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|----|
-| Model 1 |  |  |  |  |  |  |
+| Model 1 |  |  |  |  |  |  |
 |  | Class type–Small | 6.56     | 1.70 | 3.86 | 78 | \<.001 |
 |  | Class type–Regular+aide | 1.10     | 1.45 | 0.76 | 78 |  .45  |
 |  | R2 |  .21     |  |  |  |  |
 |  | R2within |  .01     |  |  |  |  |
 |  | F(2, 78) | 8.30\*\*\* |  |  |  |  |
-| Model 2 |  |  |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |
 |  | Class type–Small | 6.54     | 1.69 | 3.86 | 78 | \<.001 |
 |  | Class type–Regular+aide | 0.79     | 1.42 | 0.56 | 78 |  .58  |
 |  | Teacher experience (years) | 0.32     | 0.14 | 2.31 | 78 |  .02  |
@@ -910,13 +910,13 @@ apa_parameters(
 
 | Model | Variable | B | SE | β | t | df | p |
 |----|----|----|----|----|----|----|----|
-| Model 1 |  |  |  |  |  |  |  |
+| Model 1 |  |  |  |  |  |  |  |
 |  | Constant | 434.73     | 2.03 |  | 213.78 | 64.66 | \<.001 |
 |  | Class type–Small |   5.82     | 1.85 | .08 |   3.14 | 69.09 |  .003 |
 |  | Class type–Regular+aide |   0.75     | 1.55 | .01 |   0.48 | 69.49 |  .63  |
 |  | R2 |    .01     |  |  |  |  |  |
 |  | F(2, 78) |   5.62\*\*    |  |  |  |  |  |
-| Model 2 |  |  |  |  |  |  |  |
+| Model 2 |  |  |  |  |  |  |  |
 |  | Constant | 428.97     | 2.43 |  | 176.34 | 51.72 | \<.001 |
 |  | Class type–Small |   5.86     | 1.88 | .08 |   3.13 | 69.05 |  .003 |
 |  | Class type–Regular+aide |   0.28     | 1.59 | .00 |   0.18 | 69.52 |  .86  |

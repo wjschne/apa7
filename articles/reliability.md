@@ -85,20 +85,20 @@ apa_reliability(
 |  Know how to comfort others | 4.60 | 1.30 | .59 | .60 |
 |  Love children | 4.68 | 1.49 | .39 | .69 |
 |  Make people feel at ease | 4.55 | 1.26 | .49 | .64 |
-|  Scale mean (k = 5) | 4.64 | 0.90 |  |  |
+|  Scale mean (k = 5) | 4.64 | 0.90 |  |  |
 |  α \[95% CI\] | .70 \[.69, .72\] |  |  |  |
 |  ωtotal | .72 |  |  |  |
-|  Mean inter-item r | .33 |  |  |  |
+|  Mean inter-item r | .33 |  |  |  |
 | Conscientiousness |  |  |  |  |
 |  Am exacting in my work | 4.51 | 1.24 | .46 | .70 |
 |  Continue until everything is perfect | 4.36 | 1.32 | .51 | .68 |
 |  Do things according to a plan | 4.30 | 1.29 | .47 | .69 |
 |  Do things in a half-way manner (R) | 4.45 | 1.37 | .56 | .66 |
 |  Waste my time (R) | 3.69 | 1.63 | .48 | .69 |
-|  Scale mean (k = 5) | 4.26 | 0.95 |  |  |
+|  Scale mean (k = 5) | 4.26 | 0.95 |  |  |
 |  α \[95% CI\] | .73 \[.71, .75\] |  |  |  |
 |  ωtotal | .73 |  |  |  |
-|  Mean inter-item r | .35 |  |  |  |
+|  Mean inter-item r | .35 |  |  |  |
 | Note. Each scale uses the respondents with complete responses on its items (Agreeableness: n = 2,709; Conscientiousness: n = 2,707). Items marked (R) were reverse-scored. Scale scores are the means of the items. rit = corrected item–total correlation (the correlation of the item with the sum of the other items); α if deleted = Cronbach’s α without the item; α = Cronbach’s α; CI = 95% confidence interval ([Feldt](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[et](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[al.,](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[1987](#ref-feldtStatisticalInferenceCoefficient1987)); ωtotal = McDonald’s ωtotal ([McDonald,](#ref-mcdonaldTestTheoryUnified1999)[ ](#ref-mcdonaldTestTheoryUnified1999)[1999](#ref-mcdonaldTestTheoryUnified1999)) from a one-factor model. |  |  |  |  |
 
 Table 1
@@ -135,20 +135,20 @@ apa_reliability(
 |  Know how to comfort others | 4.60 | 1.30 | .59 | .60 |
 |  Love children | 4.68 | 1.49 | .39 | .69 |
 |  Make people feel at ease | 4.55 | 1.26 | .49 | .64 |
-|  Scale mean (k = 5) | 4.64 | 0.90 |  |  |
+|  Scale mean (k = 5) | 4.64 | 0.90 |  |  |
 |  α \[95% CI\] | .70 \[.69, .72\] |  |  |  |
 |  ωtotal | .72 |  |  |  |
-|  Mean inter-item r | .33 |  |  |  |
+|  Mean inter-item r | .33 |  |  |  |
 | Conscientiousness |  |  |  |  |
 |  Am exacting in my work | 4.51 | 1.24 | .46 | .70 |
 |  Continue until everything is perfect | 4.36 | 1.32 | .51 | .68 |
 |  Do things according to a plan | 4.30 | 1.29 | .47 | .69 |
 |  Do things in a half-way manner (R) | 4.45 | 1.37 | .56 | .66 |
 |  Waste my time (R) | 3.69 | 1.63 | .48 | .69 |
-|  Scale mean (k = 5) | 4.26 | 0.95 |  |  |
+|  Scale mean (k = 5) | 4.26 | 0.95 |  |  |
 |  α \[95% CI\] | .73 \[.71, .75\] |  |  |  |
 |  ωtotal | .73 |  |  |  |
-|  Mean inter-item r | .35 |  |  |  |
+|  Mean inter-item r | .35 |  |  |  |
 | Note. Each scale uses the respondents with complete responses on its items (Agreeableness: n = 2,709; Conscientiousness: n = 2,707). Items marked (R) were reverse-scored. Scale scores are the means of the items. rit = corrected item–total correlation (the correlation of the item with the sum of the other items); α if deleted = Cronbach’s α without the item; α = Cronbach’s α; CI = 95% confidence interval ([Feldt](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[et](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[al.,](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[1987](#ref-feldtStatisticalInferenceCoefficient1987)); ωtotal = McDonald’s ωtotal ([McDonald,](#ref-mcdonaldTestTheoryUnified1999)[ ](#ref-mcdonaldTestTheoryUnified1999)[1999](#ref-mcdonaldTestTheoryUnified1999)) from a one-factor model. Bold values are item–total correlations below .30 and values of α if deleted above the scale’s α. |  |  |  |  |
 
 Table 2
@@ -216,16 +216,16 @@ apa_reliability(as.data.frame(test_items)) |>
 
 | Item | M | SD | rit | α if deleted |
 |----|----|----|----|----|
-| Item 1 | 0.71 | 0.45 | .14 | .50 |
-| Item 2 | 0.63 | 0.48 | .27 | .43 |
-| Item 3 | 0.58 | 0.49 | .29 | .42 |
-| Item 4 | 0.45 | 0.50 | .22 | .46 |
-| Item 5 | 0.34 | 0.48 | .28 | .42 |
-| Item 6 | 0.30 | 0.46 | .28 | .43 |
-| Scale mean (k = 6) | 0.50 | 0.25 |  |  |
+| Item 1 | 0.71 | 0.45 | .14 | .50 |
+| Item 2 | 0.63 | 0.48 | .27 | .43 |
+| Item 3 | 0.58 | 0.49 | .29 | .42 |
+| Item 4 | 0.45 | 0.50 | .22 | .46 |
+| Item 5 | 0.34 | 0.48 | .28 | .42 |
+| Item 6 | 0.30 | 0.46 | .28 | .43 |
+| Scale mean (k = 6) | 0.50 | 0.25 |  |  |
 | α (KR-20) \[95% CI\] | .49 \[.39, .57\] |  |  |  |
 | ωtotal | .49 |  |  |  |
-| Mean inter-item r | .14 |  |  |  |
+| Mean inter-item r | .14 |  |  |  |
 | Note. N = 300 respondents with complete responses. Scale scores are the means of the items. Items are scored 0 or 1: for these, M is item difficulty (the proportion of 1s), rit is the corrected point-biserial correlation, and α equals KR-20. rit = corrected item–total correlation (the correlation of the item with the sum of the other items); α if deleted = Cronbach’s α without the item; α = Cronbach’s α; CI = 95% confidence interval ([Feldt](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[et](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[al.,](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[1987](#ref-feldtStatisticalInferenceCoefficient1987)); ωtotal = McDonald’s ωtotal ([McDonald,](#ref-mcdonaldTestTheoryUnified1999)[ ](#ref-mcdonaldTestTheoryUnified1999)[1999](#ref-mcdonaldTestTheoryUnified1999)) from a one-factor model. |  |  |  |  |
 
 Table 4

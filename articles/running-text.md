@@ -144,12 +144,12 @@ tbl_list
 
 | Model   | Variable   | B            | SE   | β    | t     | df  | p      |
 |---------|------------|--------------|------|------|-------|-----|--------|
-| Model 1 |            |              |      |      |       |     |        |
+| Model 1 |            |              |      |      |       |     |        |
 |         | Constant   | 37.29        | 1.88 |      | 19.86 | 30  | \<.001 |
 |         | Weight     | −5.34        | 0.56 | −.87 | −9.56 | 30  | \<.001 |
 |         | R2         |   .75        |      |      |       |     |        |
 |         | F(1, 30)   | 91.38\*\*\*  |      |      |       |     |        |
-| Model 2 |            |              |      |      |       |     |        |
+| Model 2 |            |              |      |      |       |     |        |
 |         | Constant   | 37.23        | 1.60 |      | 23.28 | 29  | \<.001 |
 |         | Weight     | −3.88        | 0.63 | −.63 | −6.13 | 29  | \<.001 |
 |         | Horsepower | −0.03        | 0.01 | −.36 | −3.52 | 29  |  .001  |
@@ -373,9 +373,9 @@ tbl_pooled <- apa_parameters(fits_pooled)
 ```
 
 > Cholesterol was higher in people with a higher body mass index,
-> *B* = 5.52, 95% CI \[0.75, 10.28\], *t*(12.56) = 2.51, *p* = .03.
-> Adding age improved the model, Δ*R*² = .33, *F*(2, 14.83) = 3.33,
-> *p* = .06.
+> *B* = 6.10, 95% CI \[0.96, 11.23\], *t*(10.12) = 2.64, *p* = .02.
+> Adding age improved the model, Δ*R*² = .40, *F*(2, 14.89) = 4.88,
+> *p* = .02.
 
 The smooth terms of additive models (from `mgcv`) have effective degrees
 of freedom and a test, but no coefficient:

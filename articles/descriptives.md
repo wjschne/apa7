@@ -55,7 +55,7 @@ apa_descriptives(d_survey, format_variable_names = FALSE) |>
   apa_flextable(note = TRUE)
 ```
 
-| Variable | Total (N = 237) |
+| Variable | Total (N = 237) |
 |----|----|
 | Age, M (SD) | 20.37 (6.47) |
 | Height (cm), M (SD) | 172.38 (9.85) |
@@ -95,7 +95,7 @@ apa_descriptives(
   apa_flextable(note = TRUE)
 ```
 
-| Variable | Female (n = 118) | Male (n = 118) | Total (N = 236) |
+| Variable | Female (n = 118) | Male (n = 118) | Total (N = 236) |
 |----|----|----|----|
 | Age, M (SD) | 20.41 (6.91) | 20.33 (6.07) | 20.37 (6.49) |
 | Height (cm), M (SD) | 165.69 (6.15) | 178.83 (8.38) | 172.38 (9.87) |
@@ -146,7 +146,7 @@ apa_descriptives(
   apa_flextable(note = TRUE)
 ```
 
-| Variable | Female (n = 118) | Male (n = 118) | Total (N = 236) | p |
+| Variable | Female (n = 118) | Male (n = 118) | Total (N = 236) | p |
 |----|----|----|----|----|
 | Age, Mdn (IQR) | 18.42 (2.48) | 18.87 (2.37) | 18.58 (2.52) |  .04  |
 | Height (cm), M (SD) | 165.69 (6.15) | 178.83 (8.38) | 172.38 (9.87) | \<.001 |
@@ -184,7 +184,7 @@ apa_descriptives(
   apa_flextable(note = TRUE)
 ```
 
-| Variable | Female (n = 118) | Male (n = 118) | Total (N = 236) |
+| Variable | Female (n = 118) | Male (n = 118) | Total (N = 236) |
 |----|----|----|----|
 | Age, M (SD) | 20.41 (6.91) | 20.33 (6.07) | 20.37 (6.49) |
 | Height (cm), M (SD) | 165.69 (6.15) | 178.83 (8.38) | 172.38 (9.87) |
@@ -275,7 +275,7 @@ lapply(bfi_scales, \(items) rowMeans(psych::bfi[items])) |>
   apa_flextable(note = TRUE)
 ```
 
-| Variable | Male (n = 919) |  |  |  | Female (n = 1,881) |  |  | α |
+| Variable | Male (n = 919) |  |  |  | Female (n = 1,881) |  |  | α |
 |----|----|----|----|----|----|----|----|----|
 |  | n | M | SD |  | n | M | SD |  |
 | Agreeableness | 899 | 4.40 | 1.06 |  | 1,836 | 4.77 | 0.94 | .72 |
