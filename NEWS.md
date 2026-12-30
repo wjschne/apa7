@@ -12,7 +12,7 @@ reported tables with any of the following, make them again and compare:**
 * Standard errors clustered with a formula (`vcov = ~cluster`), and tests of fixest models clustered with `vcov`
 * Lists of models given `vcov`
 * Lists of models that are not nested, or that have different outcomes, samples, or cases
-* The marginal *R*^2^ of mixed models
+* The marginal *R*^2^ of mixed models, and the *R*^2^ and ICC of beta and beta-binomial mixed models
 * Confidence intervals of *&omega;*^2^ and *&epsilon;*^2^
 * *p*-values of partial correlations, and of `glm()` models with an estimated dispersion
 * Tests of change in lists of models pooled after multiple imputation, and in comparisons of meta-analyses
@@ -90,6 +90,10 @@ What is new:
 ### Effect sizes and fit statistics
 
 * The marginal *R*^2^ of mixed models always takes the random effects into account, and the conditional *R*^2^ and ICC are shown when a random-effect variance is near 0. **Check the marginal *R*^2^ of mixed models whose tables had no conditional *R*^2^.** Before, if one of several variances was near 0, or a correlation of random effects was 1 or &minus;1, the marginal *R*^2^ was too large. This could also happen when the outcome had small units: for a model of `lme4::sleepstudy`, it was .28 with reaction times in milliseconds, but .58 in seconds. Coefficients and tests were right.
+
+* apa7 requires insight 1.8.0 or later. **Make tables of the *R*^2^ and ICC of beta and beta-binomial mixed models again** if they were made with an earlier version of insight, which gave values that were much too high (e.g., an ICC of .74 instead of .39).
+
+* `apa_performance_comparison()` leaves the adjusted *R*^2^, *AICc*, and *BIC* of survey-weighted models blank when they are compared with models of other kinds, because survey-weighted models have no likelihood.
 
 * Confidence intervals of *&omega;*^2^ and *&epsilon;*^2^ in `apa_anova()` and one-way `apa_htest()` tables are computed from the observed *F* (Steiger, 2004). **Replace any such intervals from earlier versions**, which came from effectsize and were too low. In repeated-measures designs, *&omega;*^2^ no longer has an interval. The effect sizes, and the intervals of *&eta;*^2^, have not changed.
 

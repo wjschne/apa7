@@ -27,7 +27,7 @@ Imports:
     flextable,
     ftExtra,
     glue,
-    insight,
+    insight (>= 1.8.0),
     knitr,
     methods,
     parameters,

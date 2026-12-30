@@ -307,3 +307,26 @@ test_that("survey-weighted ordinal models take ci", {
   tbl <- apa_parameters(fit, predictor_parameters = c("Parameter", "Coefficient", "CI"), ci = 0.9)
   expect_true("90% CI" %in% colnames(tbl))
 })
+
+test_that("survey-weighted models have no likelihood in lists with other models", {
+  skip_if_not_installed("survey")
+  d <- svy_designs()
+  fit <- survey::svyglm(api00 ~ ell + meals, design = d$clus2)
+  other <- glm(api00 ~ ell, data = d$clus2$variables)
+  tbl <- suppressWarnings(apa_performance_comparison(list(other, fit), metrics = "all"))
+  blank <- \(x) is.na(x) | trimws(x) == ""
+  for (column in c("*AICc*", "*BIC*")) {
+    expect_equal(blank(tbl[[column]]), c(FALSE, TRUE))
+  }
+  expect_false(any(grepl("adj", colnames(tbl))) && !blank(tbl[["adj*R*^2^"]][2]))
+  # The AIC is the design-based one, as in the model's own table
+  expect_equal(trimws(tbl[["*AIC*"]][2]), trimws(apa_performance(fit)[["*AIC*"]]))
+  # Survey-weighted Cox models do not have an AIC either
+  d <- survival::pbc[!is.na(survival::pbc$trt), ]
+  weighted <- survey::svycoxph(survival::Surv(time, status > 0) ~ age, design = survey::svydesign(id = ~1, weights = ~1, data = d))
+  tbl <- suppressWarnings(apa_performance_comparison(
+    list(survival::coxph(survival::Surv(time, status > 0) ~ age, data = d), weighted),
+    metrics = "all"
+  ))
+  expect_equal(blank(tbl[["*AIC*"]]), c(FALSE, TRUE))
+})

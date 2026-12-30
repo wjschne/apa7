@@ -349,6 +349,13 @@ usual_comparison_table <- function(..., .models, .opts) {
     cp[i, setdiff(colnames(cp), c("Name", "Model"))] <- NA
     for (m in colnames(d_i)) cp[[m]][i] <- d_i[[m]]
   }
+  # Survey-weighted models have no likelihood (in lists with other kinds of
+  # models), so of the criteria they have at most the design-based AIC. Their
+  # adjusted R2 would use the degrees of freedom of the design.
+  for (i in which(purrr::map_lgl(models, \(m) inherits(m, c("svyglm", "svyolr", "svycoxph"))))) {
+    none <- c("AICc", "BIC", "R2_adjusted", if (!inherits(models[[i]], "svyglm")) "AIC")
+    cp[i, intersect(none, colnames(cp))] <- NA
+  }
   if ("R2" %in% colnames(cp) && all(is.na(cp$R2))) {
     cp$R2 <- NULL
   }

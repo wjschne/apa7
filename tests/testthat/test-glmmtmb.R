@@ -137,3 +137,17 @@ test_that("glmmTMB models without random effects have no random-effect rows", {
   expect_equal(tbl$Variable[c(1, 4)], c("Conditional model", "Dispersion model"))
   expect_false(any(grepl("Random effects", tbl$Variable, fixed = TRUE)))
 })
+
+test_that("the ICC of beta mixed models is that of the log-odds", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  # insight before 1.8.0 gave .74
+  withr::local_seed(2)
+  d <- data.frame(g = gl(200, 20))
+  mu <- plogis(rnorm(200, 0, 0.5)[d$g])
+  d$y <- pmin(pmax(rbeta(4000, mu * 8, (1 - mu) * 8), 1e-6), 1 - 1e-6)
+  tbl <- apa_performance(glmmTMB::glmmTMB(y ~ 1 + (1 | g), data = d, family = glmmTMB::beta_family()), metrics = "ICC")
+  v <- as.data.frame(lme4::VarCorr(lme4::lmer(qlogis(y) ~ 1 + (1 | g), data = d)))$vcov
+  expect_equal(as.numeric(tbl$ICC), v[1] / sum(v), tolerance = 0.15)
+})
