@@ -124,3 +124,18 @@ test_that("ci must be one number", {
   )
   expect_error(apa_parameters(fit, ci = 95), "`ci` must be a single number between 0 and 1")
 })
+
+test_that("arguments of other packages' methods are not checked", {
+  # (A method outside the namespace of apa7, as in another package)
+  method <- \(fit, ..., outcome = "none") outcome
+  environment(method) <- new.env(parent = globalenv())
+  registerS3method("apa_parameters", "outside_model", method, envir = asNamespace("apa7"))
+  withr::defer(rm("apa_parameters.outside_model", envir = asNamespace("apa7")[[".__S3MethodsTable__."]]))
+  x <- structure(list(), class = "outside_model")
+  expect_no_warning(result <- apa_parameters(x, outcome = "Reading"))
+  expect_equal(result, "Reading")
+  # The class that has the method counts, not the first class
+  class(x) <- c("other", "outside_model")
+  expect_no_warning(apa_parameters(x, outcome = "Reading"))
+  expect_warning(apa_parameters(fit, outcome = "Reading"), class = "apa7_unknown_argument")
+})

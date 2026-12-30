@@ -79,7 +79,8 @@ of it the list of column formats), `modelbased.R`, `anova.R`, `text.R`,
 ## Two class systems
 
 - **S3 for tables and models.** `apa7_tbl` (`apa7_tbl.R`) is a tibble with
-  `"apa7_tbl"` put first in its class by `as_apa7_tbl()`. It has no
+  `"apa7_tbl"` put first in its class by `as_apa7_tbl()`, which is exported
+  so that other packages can make tables with notes. It has no
   constructor, validator, or `[`/`dplyr_reconstruct` methods, so its
   attributes survive only as far as tibble and dplyr keep them (`mutate()`
   and `filter()` do; `bind_rows()` and joins do not; `apa_note()`'s help

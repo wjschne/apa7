@@ -341,7 +341,9 @@ apa_parameters <- function(
     tbl <- eval(new_call, parent.frame())
     return(with_predictor_headings(tbl, fit, predictor_headings, labels, column_formats))
   }
-  check_unknown_arguments(...names(), "apa_parameters")
+  if (!has_outside_method(fit, "apa_parameters")) {
+    check_unknown_arguments(...names(), "apa_parameters")
+  }
   check_unknown_columns(
     predictor_parameters = if (!missing(predictor_parameters)) predictor_parameters,
     performance_parameters = list(...)[["performance_parameters"]],

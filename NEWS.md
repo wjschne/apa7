@@ -30,6 +30,7 @@ What is new:
 * Equivalence tests in `apa_htest()`, `apa_parameters()`, and `apa_contrasts()`, and robust tests of trimmed means in `apa_htest()`
 * Tables of panel, robust mixed, Firth logistic, conditional logistic, mixed-effects Cox, rms, and weighted (WeightIt) models, and of emmeans and marginaleffects output
 * Misspelled arguments and columns give a warning.
+* Other packages can make apa7 tables of their own, with notes (`as_apa7_tbl()`).
 
 ## Changes that can affect existing tables
 
@@ -207,6 +208,8 @@ What is new:
 * `apa_balance()` shows how similar groups are on their covariates before and after weighting (`WeightIt::weightit()`) or matching (`MatchIt::matchit()`): means and standardized mean differences from `cobalt::bal.tab()`, and, with `statistics`, variance ratios and Kolmogorov–Smirnov statistics. The note names the method and the estimand and gives effective sample sizes. Groups are named by the levels of the treatment, or by `group_names`.
 
 * `apa_pairwise()` compares every pair of independent groups (`y ~ group`) or of conditions measured in the same blocks (`y ~ condition | id`), for one outcome or several. *p*-values are adjusted within each outcome (`p_adjust`, Hochberg's method by default), and each pair has an effect size with its confidence interval. `test` chooses *t* tests (`"t"`, the default), Wilcoxon tests (`"wilcoxon"`), Dunn's tests (`"dunn"`), or robust tests of trimmed means (`"yuen"`).
+
+* `as_apa7_tbl()` makes an apa7 table from any data frame, so that it is rendered automatically in Quarto and R Markdown documents. Its `note` is what `apa_note()` returns. It is for packages with `apa_parameters()` methods for their own models. The arguments of such methods do not give the warning about unknown arguments.
 
 ## New options for tables
 

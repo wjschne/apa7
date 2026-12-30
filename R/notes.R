@@ -151,7 +151,7 @@
 #'   instrumental-variable models), [apa_performance_comparison()], [apa_htest()], [apa_chisq()], [apa_cor()], [apa_descriptives()], [apa_means()],
 #'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], [apa_loadings()], [apa_factor_cor()],
 #'   [apa_n_factors()], [apa_clusters()], [apa_reliability()], [apa_agreement()], [apa_collinearity()], [apa_balance()],
-#'   [apa_publication_bias()], or [apa_subgroups()]. Call `apa_note()` before
+#'   [apa_publication_bias()], or [apa_subgroups()], or a data frame given a note with [as_apa7_tbl()]. Call `apa_note()` before
 #'   changing the table, because some operations (e.g., [dplyr::bind_rows()])
 #'   drop the information it needs.
 #' @param collapse string that joins the sentences. Use `NULL` to get a character vector with one sentence per element.
@@ -224,6 +224,7 @@ apa_note <- function(x, collapse = " ", citations = NULL, exclude = NULL) {
     descriptives = descriptives_note_sentences(record),
     chisq = chisq_note_sentences(record),
     cor = cor_note_sentences(record),
+    custom = record$sentences,
     modelbased = modelbased_note_sentences(record),
     contrast_outcomes = contrast_outcomes_note_sentences(record),
     parameters = parameters_note_sentences(record),

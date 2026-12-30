@@ -34,6 +34,27 @@ check_unknown_arguments <- function(given, fun, frame = sys.parent(), call = rla
   invisible(unknown)
 }
 
+#' Does another package have the method for an object?
+#'
+#' apa7 cannot know which arguments such a method uses, so they are not
+#' checked. An argument that the method does not have is an error, unless the
+#' method has `...`.
+#' @param x object that a generic of apa7 dispatches on
+#' @param generic name of the generic
+#' @param envir where the generic was called
+#' @returns `TRUE` or `FALSE`
+#' @keywords internal
+#' @noRd
+has_outside_method <- function(x, generic, envir = rlang::caller_env(2)) {
+  for (cls in c(.class2(x), "default")) {
+    method <- utils::getS3method(generic, cls, optional = TRUE, envir = envir)
+    if (!is.null(method)) {
+      return(!identical(topenv(environment(method)), topenv()))
+    }
+  }
+  FALSE # nocov
+}
+
 #' Was a function called by another apa7 function?
 #'
 #' Follows the callers rather than the call stack, because with a pipe

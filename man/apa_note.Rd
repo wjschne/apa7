@@ -12,7 +12,7 @@ apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
 instrumental-variable models), \code{\link[=apa_performance_comparison]{apa_performance_comparison()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_chisq]{apa_chisq()}}, \code{\link[=apa_cor]{apa_cor()}}, \code{\link[=apa_descriptives]{apa_descriptives()}}, \code{\link[=apa_means]{apa_means()}},
 \code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, \code{\link[=apa_loadings]{apa_loadings()}}, \code{\link[=apa_factor_cor]{apa_factor_cor()}},
 \code{\link[=apa_n_factors]{apa_n_factors()}}, \code{\link[=apa_clusters]{apa_clusters()}}, \code{\link[=apa_reliability]{apa_reliability()}}, \code{\link[=apa_agreement]{apa_agreement()}}, \code{\link[=apa_collinearity]{apa_collinearity()}}, \code{\link[=apa_balance]{apa_balance()}},
-\code{\link[=apa_publication_bias]{apa_publication_bias()}}, or \code{\link[=apa_subgroups]{apa_subgroups()}}. Call \code{apa_note()} before
+\code{\link[=apa_publication_bias]{apa_publication_bias()}}, or \code{\link[=apa_subgroups]{apa_subgroups()}}, or a data frame given a note with \code{\link[=as_apa7_tbl]{as_apa7_tbl()}}. Call \code{apa_note()} before
 changing the table, because some operations (e.g., \code{\link[dplyr:bind_rows]{dplyr::bind_rows()}})
 drop the information it needs.}
 

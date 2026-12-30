@@ -214,7 +214,9 @@ argument is deprecated (ARG-7). `labels` follows `...` in generics (ARG-2).
 
 Where `...` goes to functions that ignore what they do not know, the table
 function calls `check_unknown_arguments()`, which warns about names that
-neither apa7 nor those functions have (decided 2026-12-28). A function that
+neither apa7 nor those functions have (decided 2026-12-28). Methods that other
+packages have for their own models are not checked, because apa7 cannot know
+what they use (`has_outside_method()`, decided 2026-12-30). A function that
 passes `...` to another package adds that package's functions to
 `passed_arguments()` (`R/unknown_arguments.R`). Arguments that name columns or
 fit statistics are checked with `check_unknown_columns()`. Both warn once, for
@@ -253,6 +255,9 @@ Each table function stores what its note needs in the `"apa_note"`
 attribute (a list with a `table` element naming the kind of table).
 `apa_note()` turns the record into sentences, and `apa_flextable(note =
 TRUE)` places them. Table functions do not write note text themselves.
+The exception is a table of another package, which gives its sentences and
+their kinds (NOTE-8) to `as_apa7_tbl()` (a `"custom"` record, decided
+2026-12-30).
 
 **RET-3: Text in sentences comes from the table's stored values.**
 `apa_text()` reads the `"apa7_text"` attribute, which holds each result's

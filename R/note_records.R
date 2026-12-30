@@ -41,6 +41,8 @@ note_fields <- list(
   cor = c(
     "sentences", "show_significance", "bolded", "cutoff", "star_note"
   ),
+  # Written by another package, with as_apa7_tbl()
+  custom = "sentences",
   descriptives = c(
     "methods", "any_categorical", "missing", "missing_rows", "range",
     "fisher", "categorical_test", "n_dropped", "by", "test", "n_groups",
