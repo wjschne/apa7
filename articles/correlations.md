@@ -69,7 +69,7 @@ not start with “*Note*.” because apaquarto adds that:
 apa_note(tbl_cor)
 ```
 
-    [1] "^\\* ^*p*&nbsp;≤&nbsp;.05. ^\\*\\* ^*p*&nbsp;≤&nbsp;.01. ^\\*\\*\\* ^*p*&nbsp;≤&nbsp;.001."
+    [1] "*N* = 231. ^\\* ^*p*&nbsp;≤&nbsp;.05. ^\\*\\* ^*p*&nbsp;≤&nbsp;.01. ^\\*\\*\\* ^*p*&nbsp;≤&nbsp;.001."
 
 With [apaquarto](https://wjschne.github.io/apaquarto/), use `apa_note`
 in the `apa-note` chunk option (e.g.,
@@ -90,7 +90,7 @@ apa_flextable(tbl_cor, note = TRUE)
 | 4.  | Agreeableness | 125.00 | 18.14 | .39 | \*\*\* | .45 | \*\*\* | .48 | \*\*\* | — |  |  |  |  |  |
 | 5.  | Neuroticism |  87.97 | 23.34 | .29 | \*\*\* | .04 |  | .04 |  | −.04 |  | — |  |  |  |
 | 6.  | Depression |   6.78 |  5.78 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
-| Note. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Note. N = 231. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 2
 
@@ -113,7 +113,7 @@ d_personality |>
 | 4.  | Agreeableness | 125.00 | 18.14 |  .39 |  .45 |  .48 |  —     |  |  |
 | 5.  | Neuroticism |  87.97 | 23.34 |  .29 |  .04 |  .04 | −.04 | —     |  |
 | 6.  | Depression |   6.78 |  5.78 | −.08 | −.18 | −.14 | −.14 | .47 | — |
-| Note. Correlations significant at p ≤ .05 are bolded. |  |  |  |  |  |  |  |  |  |
+| Note. N = 231. Correlations significant at p ≤ .05 are bolded. |  |  |  |  |  |  |  |  |  |
 
 Table 3
 
@@ -134,14 +134,15 @@ apa_cor(d_personality,
   apa_flextable(note = TRUE)
 ```
 
-| Variable |                   | Mdn | IQR   | 1      | 2      | 3      | 4      | 5     | 6   |
-|----------|-------------------|-----|-------|--------|--------|--------|--------|-------|-----|
-| 1.       | Openness          | 125 | 26.50 |  —     |        |        |        |       |     |
-| 2.       | Conscientiousness | 114 | 29.50 |  .31   |  —     |        |        |       |     |
-| 3.       | Extraversion      | 104 | 30.50 |  .46   |  .27   |  —     |        |       |     |
-| 4.       | Agreeableness     | 126 | 24.50 |  .39   |  .45   |  .48   |  —     |       |     |
-| 5.       | Neuroticism       |  90 | 34.00 |  .29   |  .04   |  .04   | −.04   | —     |     |
-| 6.       | Depression        |   6 |  6.00 | −.08   | −.18   | −.14   | −.14   | .47   | —   |
+| Variable       |                   | Mdn | IQR   | 1      | 2      | 3      | 4      | 5     | 6   |
+|----------------|-------------------|-----|-------|--------|--------|--------|--------|-------|-----|
+| 1.             | Openness          | 125 | 26.50 |  —     |        |        |        |       |     |
+| 2.             | Conscientiousness | 114 | 29.50 |  .31   |  —     |        |        |       |     |
+| 3.             | Extraversion      | 104 | 30.50 |  .46   |  .27   |  —     |        |       |     |
+| 4.             | Agreeableness     | 126 | 24.50 |  .39   |  .45   |  .48   |  —     |       |     |
+| 5.             | Neuroticism       |  90 | 34.00 |  .29   |  .04   |  .04   | −.04   | —     |     |
+| 6.             | Depression        |   6 |  6.00 | −.08   | −.18   | −.14   | −.14   | .47   | —   |
+| Note. N = 231. |                   |     |       |        |        |        |        |       |     |
 
 Table 4
 
@@ -168,7 +169,7 @@ apa_cor(d_personality, summary_functions = my_summaries) |>
 | 4.  | Agreeableness | 231 | 125.00 | 18.14 | −0.21 | −0.27 | .39 | \*\*\* | .45 | \*\*\* | .48 | \*\*\* | — |  |  |  |  |  |
 | 5.  | Neuroticism | 231 |  87.97 | 23.34 |  0.07 | −0.55 | .29 | \*\*\* | .04 |  | .04 |  | −.04 |  | — |  |  |  |
 | 6.  | Depression | 231 |   6.78 |  5.78 |  1.29 |  1.50 | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
-| Note. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Note. N = 231. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 5
 
@@ -209,7 +210,7 @@ apa_cor(
 | 2.  | Conscientiousness |  4.39 |  0.97 | .21 | \*\*\* | (.63 | ) |  |  |  |  |
 | 3.  | Neuroticism |  3.21 |  1.34 | −.15 | \*\*\* | −.06 | \*\*\* | (.82 | ) |  |  |
 | 4.  | Age | 28.78 | 11.13 | .13 | \*\*\* | .07 | \*\*\* | −.11 | \*\*\* | — |  |
-| Note. Values in parentheses on the diagonal are Cronbach’s α. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |
+| Note. n = 2,684–2,748 for each correlation. Values in parentheses on the diagonal are Cronbach’s α. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 6
 
@@ -236,7 +237,7 @@ apa_cor(
 | 2.  | Conscientiousness |  4.39 |  0.97 | .21 | \*\*\* | (.64 | ) |  |  |  |  |
 | 3.  | Neuroticism |  3.21 |  1.34 | −.15 | \*\*\* | −.06 | \*\*\* | (.83 | ) |  |  |
 | 4.  | Age | 28.78 | 11.13 | .13 | \*\*\* | .07 | \*\*\* | −.11 | \*\*\* | — |  |
-| Note. Values in parentheses on the diagonal are McDonald’s ωtotal ([McDonald,](#ref-mcdonaldTestTheoryUnified1999)[ ](#ref-mcdonaldTestTheoryUnified1999)[1999](#ref-mcdonaldTestTheoryUnified1999)) from a one-factor model. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |
+| Note. n = 2,684–2,748 for each correlation. Values in parentheses on the diagonal are McDonald’s ωtotal ([McDonald,](#ref-mcdonaldTestTheoryUnified1999)[ ](#ref-mcdonaldTestTheoryUnified1999)[1999](#ref-mcdonaldTestTheoryUnified1999)) from a one-factor model. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 7
 
@@ -308,7 +309,7 @@ d_personality |>
 | 4.  | Agreeableness | 231 | 125.00 | 18.14 | −0.21 | −0.27 |  .39 |  .45 |  .48 |  —     |  |  |
 | 5.  | Neuroticism | 231 |  87.97 | 23.34 |  0.07 | −0.55 |  .29 |  .04 |  .04 | −.04 | —     |  |
 | 6.  | Depression | 231 |   6.78 |  5.78 |  1.29 |  1.50 | −.08 | −.18 | −.14 | −.14 | .47 | — |
-| Note. Correlations significant at p ≤ .001 are bolded. |  |  |  |  |  |  |  |  |  |  |  |  |
+| Note. N = 231. Correlations significant at p ≤ .001 are bolded. |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 8
 
@@ -331,7 +332,7 @@ apa_cor(d_personality, summary_functions = NA) |>
 | 4.  | Agreeableness | .39 | \*\*\* | .45 | \*\*\* | .48 | \*\*\* | — |  |  |  |  |  |
 | 5.  | Neuroticism | .29 | \*\*\* | .04 |  | .04 |  | −.04 |  | — |  |  |  |
 | 6.  | Depression | −.08 |  | −.18 | \*\* | −.14 | \* | −.14 | \* | .47 | \*\*\* | — |  |
-| Note. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Note. N = 231. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 9
 
@@ -639,7 +640,7 @@ apa_cor(d_personality, method = "spearman") |>
 | 4.  | Agreeableness | 125.00 | 18.14 | .39 | \*\*\* | .43 | \*\*\* | .50 | \*\*\* | — |  |  |  |  |  |
 | 5.  | Neuroticism |  87.97 | 23.34 | .28 | \*\*\* | .04 |  | .05 |  | −.04 |  | — |  |  |  |
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 | \* | −.13 | \* | −.11 |  | .47 | \*\*\* | — |  |
-| Note. Values are Spearman correlations. \* p ≤ .05. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Note. Values are Spearman correlations. N = 231. \* p ≤ .05. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 17
 
@@ -684,7 +685,7 @@ apa_cor(d_personality, partial = TRUE) |>
 | 4.  | Agreeableness | 125.00 | 18.14 | .20 | \*\* | .35 | \*\*\* | .33 | \*\*\* | — |  |  |  |  |  |
 | 5.  | Neuroticism |  87.97 | 23.34 | .37 | \*\*\* | .10 |  | −.02 |  | −.15 | \* | — |  |  |  |
 | 6.  | Depression |   6.78 |  5.78 | −.17 | \* | −.16 | \* | −.06 |  | .05 |  | .51 | \*\*\* | — |  |
-| Note. Values are partial Pearson correlations, each controlling for all other variables in the table. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Note. Values are partial Pearson correlations, each controlling for all other variables in the table. N = 231. \* p ≤ .05. \*\* p ≤ .01. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 18
 
@@ -723,7 +724,7 @@ correlation(d_personality, method = "spearman") |>
 | 4.  | Agreeableness | 125.00 | 18.14 | .39 | \*\*\* | .43 | \*\*\* | .50 | \*\*\* | — |  |  |  |  |  |
 | 5.  | Neuroticism |  87.97 | 23.34 | .28 | \*\*\* | .04 |  | .05 |  | −.04 |  | — |  |  |  |
 | 6.  | Depression |   6.78 |  5.78 | −.10 |  | −.16 |  | −.13 |  | −.11 |  | .47 | \*\*\* | — |  |
-| Note. Values are Spearman correlations. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Note. Values are Spearman correlations. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). N = 231. \*\*\* p ≤ .001. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Table 19
 

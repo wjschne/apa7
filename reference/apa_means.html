@@ -108,6 +108,7 @@ probe a moderation effect), computed with the
 <span>  sd <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  equivalence <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  equivalence_units <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"raw"</span>, <span class="st">"sd"</span><span class="op">)</span>,</span>
+<span>  contrasts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rows"</span>, <span class="st">"columns"</span><span class="op">)</span>,</span>
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -139,7 +140,9 @@ probe a moderation effect), computed with the
 <code>apa_contrasts()</code>), or <code><a href="https://easystats.github.io/modelbased/reference/estimate_slopes.html" class="external-link">modelbased::estimate_slopes()</a></code> (for
 <code>apa_slopes()</code>). <code>apa_means()</code> and <code>apa_contrasts()</code> also take
 <code>emmGrid</code> objects from the emmeans package, and all three take the output
-of the marginaleffects package (see Details).</p></dd>
+of the marginaleffects package (see Details). <code>apa_contrasts()</code> also takes
+a list of any of these, one for each of several outcomes (e.g.,
+<code>list(Speed = fit1, Accuracy = fit2)</code>).</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
@@ -232,6 +235,12 @@ no equivalence tests. See <strong>Equivalence tests</strong>.</p></dd>
 <dd><p>units of the bounds: <code>"raw"</code> (default) for the
 units of the differences, or <code>"sd"</code> for standard deviations (i.e., bounds
 of Cohen's <em>d</em>)</p></dd>
+
+
+<dt id="arg-contrasts">contrasts<a class="anchor" aria-label="anchor" href="#arg-contrasts"></a></dt>
+<dd><p>in <code>apa_contrasts()</code> with a list of models, whether the
+contrasts are in <code>"rows"</code> (default) or side by side in <code>"columns"</code> (not
+with <code>by</code>)</p></dd>
 
 
 <dt id="arg-trend">trend<a class="anchor" aria-label="anchor" href="#arg-trend"></a></dt>
@@ -355,6 +364,16 @@ standard deviation to divide by, so <em>d</em> is shown only when it is given wi
 square root of the sum of the variance components and the residual
 variance). <em>d</em> is not computed for logistic and other generalized linear
 models.</p>
+<p>With a list of models, one for each outcome, <code>apa_contrasts()</code> puts each
+outcome in a heading over its contrasts, or in a row if there is only one
+contrast. <code>contrasts = "columns"</code> puts the contrasts side by side, with a row
+for each outcome, and shows only the difference, <em>d</em>, and the <em>p</em>-value.
+The outcomes have the names of the list, or else the names of the models'
+outcomes. The contrasts are those of each model alone, so <code>p_adjust</code> adjusts
+within each outcome, not for the number of outcomes, as the note says. The
+models must have contrasts of the same kind (e.g., not differences between
+means in one, and between probabilities in another). In <code><a href="apa_text.html">apa_text()</a></code>, name
+the outcome first (e.g., <code>c("Speed", "B - A")</code>).</p>
 <p>In <code>apa_slopes()</code>, when the slope of <code>trend</code> depends on a single
 continuous moderator in <code>by</code> through a two-way interaction (e.g.,
 <code>lm(y ~ x * m)</code>), the note gives the Johnson-Neyman intervals (Johnson &amp;
@@ -463,6 +482,14 @@ comparisons, 1948–1983</em> (pp. 1–300). Chapman &amp; Hall.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># Do any two species differ by less than 0.5?</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="va">fit</span>, contrast <span class="op">=</span> <span class="st">"Species"</span>, equivalence <span class="op">=</span> <span class="fl">.5</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="co"># Contrasts of two outcomes, in rows and side by side</span></span></span>
+<span class="r-in"><span>  <span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">Sepal.Width</span> <span class="op">~</span> <span class="va">Species</span>, data <span class="op">=</span> <span class="va">iris</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">Sepal.Length</span> <span class="op">~</span> <span class="va">Species</span>, data <span class="op">=</span> <span class="va">iris</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="va">fits</span>, contrast <span class="op">=</span> <span class="st">"Species"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="va">fits</span>, contrast <span class="op">=</span> <span class="st">"Species"</span>, contrasts <span class="op">=</span> <span class="st">"columns"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># Simple slopes of sepal length in each species</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_slopes</span><span class="op">(</span><span class="va">fit</span>, trend <span class="op">=</span> <span class="st">"Sepal.Length"</span>, by <span class="op">=</span> <span class="st">"Species"</span><span class="op">)</span></span></span>

@@ -353,6 +353,22 @@ Table 8
 
 Smoking by Exercise With Fisher’s Exact Test
 
+## The Test in a Sentence
+
+`apa_text` writes the test for a sentence, with the numbers of the
+table:
+
+``` r
+
+tbl_smoking <- apa_chisq(d_survey, Smoking, by = Sex)
+```
+
+> Smoking was not significantly related to sex, *χ*²(3,
+> *N* = 235) = 3.55, *p* = .31, Cramér’s *V* = .12.
+
+See [Statistics in running
+text](https://wjschne.github.io/apa7/articles/running-text.md) for more.
+
 ## Labels and Other Changes
 
 Variables are labeled by their formatted names, or by `labels`:

@@ -23,7 +23,8 @@ compare:**
 - Lists of models given `vcov`
 - Lists of models that are not nested, or that have different outcomes,
   samples, or cases
-- The marginal *R*² of mixed models
+- The marginal *R*² of mixed models, and the *R*² and ICC of beta and
+  beta-binomial mixed models
 - Confidence intervals of *ω*² and *ε*²
 - *p*-values of partial correlations, and of
   [`glm()`](https://rdrr.io/r/stats/glm.html) models with an estimated
@@ -266,6 +267,16 @@ What is new:
   was .28 with reaction times in milliseconds, but .58 in seconds.
   Coefficients and tests were right.
 
+- apa7 requires insight 1.8.0 or later. **Make tables of the *R*² and
+  ICC of beta and beta-binomial mixed models again** if they were made
+  with an earlier version of insight, which gave values that were much
+  too high (e.g., an ICC of .74 instead of .39).
+
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  leaves the adjusted *R*², *AICc*, and *BIC* of survey-weighted models
+  blank when they are compared with models of other kinds, because
+  survey-weighted models have no likelihood.
+
 - Confidence intervals of *ω*² and *ε*² in
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md)
   and one-way
@@ -325,6 +336,17 @@ What is new:
 
 #### Formatting
 
+- **Tables that are too wide for the page no longer break numbers over
+  two lines in Word.** Columns of words give up their width first, and
+  confidence intervals break only when nothing else fits. Tables with
+  room to spare are unchanged.
+
+- Numbers and confidence intervals also stay on one line in HTML. A
+  table too wide for the page scrolls.
+
+- Tables in PDF documents are as wide as `table_width` says. Before,
+  crowded tables ran past the right margin.
+
 - Statistics such as *R*² and the ICC keep their decimals when every
   value in the column is 0 or 1 (“.00” instead of “0”).
 
@@ -375,6 +397,14 @@ What is new:
   makes valid LaTeX with `include_names = FALSE`.
 
 #### Notes
+
+- Notes of
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
+  [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md),
+  and
+  [`apa_factor_cor()`](https://wjschne.github.io/apa7/reference/apa_factor_cor.md)
+  give the sample size (e.g., “*N* = 700.”, or “*n* = 687–700 for each
+  correlation.” when some values are missing).
 
 - Notes of mixed models and robust regressions say when `vcov` changed
   the standard errors. **Notes of Cox, conditional logistic,
@@ -509,6 +539,12 @@ What is new:
 
 #### Tests
 
+- [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  takes a list of models, one for each of several outcomes (e.g.,
+  `apa_contrasts(list(Speed = fit1, Accuracy = fit2), contrast = "group")`).
+  Each outcome is a heading over its contrasts, or a row if there is one
+  contrast. `contrasts = "columns"` puts the contrasts side by side.
+
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   runs the same tests in several studies. Give it a named list of data
   frames (e.g.,
@@ -552,9 +588,10 @@ What is new:
   gives a coefficient with its interval and “*t*(26) = −4.15, *p* \<
   .001”). Results are found by variable name or label, after the name of
   the model or test when a table has several (e.g.,
-  `c("Model 2", "wt")`), and `statistics` chooses what to report. It
-  reads tables of most regression models, Bayesian ones included, alone
-  or in lists, and those of
+  `c("Model 2", "wt")`), and `statistics` chooses what to report. When
+  the table shows ratios (e.g., odds ratios), the text gives the ratio
+  and its interval. It reads tables of most regression models, Bayesian
+  ones included, alone or in lists, and those of
   [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md),
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md),
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
@@ -564,6 +601,7 @@ What is new:
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md),
+  [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md),
   and
   [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md).
   The help page lists the models. Other tables give an error.

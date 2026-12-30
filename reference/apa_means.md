@@ -30,6 +30,7 @@ apa_contrasts(
   sd = NULL,
   equivalence = NULL,
   equivalence_units = c("raw", "sd"),
+  contrasts = c("rows", "columns"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -63,7 +64,9 @@ apa_slopes(
   [`modelbased::estimate_slopes()`](https://easystats.github.io/modelbased/reference/estimate_slopes.html)
   (for `apa_slopes()`). `apa_means()` and `apa_contrasts()` also take
   `emmGrid` objects from the emmeans package, and all three take the
-  output of the marginaleffects package (see Details).
+  output of the marginaleffects package (see Details). `apa_contrasts()`
+  also takes a list of any of these, one for each of several outcomes
+  (e.g., `list(Speed = fit1, Accuracy = fit2)`).
 
 - by:
 
@@ -159,6 +162,11 @@ apa_slopes(
   units of the bounds: `"raw"` (default) for the units of the
   differences, or `"sd"` for standard deviations (i.e., bounds of
   Cohen's *d*)
+
+- contrasts:
+
+  in `apa_contrasts()` with a list of models, whether the contrasts are
+  in `"rows"` (default) or side by side in `"columns"` (not with `by`)
 
 - trend:
 
@@ -306,6 +314,19 @@ is shown only when it is given with `sd` (e.g., the square root of the
 sum of the variance components and the residual variance). *d* is not
 computed for logistic and other generalized linear models.
 
+With a list of models, one for each outcome, `apa_contrasts()` puts each
+outcome in a heading over its contrasts, or in a row if there is only
+one contrast. `contrasts = "columns"` puts the contrasts side by side,
+with a row for each outcome, and shows only the difference, *d*, and the
+*p*-value. The outcomes have the names of the list, or else the names of
+the models' outcomes. The contrasts are those of each model alone, so
+`p_adjust` adjusts within each outcome, not for the number of outcomes,
+as the note says. The models must have contrasts of the same kind (e.g.,
+not differences between means in one, and between probabilities in
+another). In
+[`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
+name the outcome first (e.g., `c("Speed", "B - A")`).
+
 In `apa_slopes()`, when the slope of `trend` depends on a single
 continuous moderator in `by` through a two-way interaction (e.g.,
 `lm(y ~ x * m)`), the note gives the Johnson-Neyman intervals (Johnson &
@@ -428,6 +449,14 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
 
   # Do any two species differ by less than 0.5?
   apa_contrasts(fit, contrast = "Species", equivalence = .5)
+
+  # Contrasts of two outcomes, in rows and side by side
+  fits <- list(
+    lm(Sepal.Width ~ Species, data = iris),
+    lm(Sepal.Length ~ Species, data = iris)
+  )
+  apa_contrasts(fits, contrast = "Species")
+  apa_contrasts(fits, contrast = "Species", contrasts = "columns")
 
   # Simple slopes of sepal length in each species
   apa_slopes(fit, trend = "Sepal.Length", by = "Species")

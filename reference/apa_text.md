@@ -29,6 +29,7 @@ apa_text(x, row = NULL, statistics = NULL)
   [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md),
   [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md),
   [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md),
+  [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md),
   or [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
 
 - row:
@@ -64,12 +65,14 @@ The default statistics are:
 |----|----|
 | Table | Statistics |
 | [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md) | `"Coefficient"`, `"CI"`, `"t"` or `"z"` (or `"Chi2"`), `"p"` |
+| [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md) with ratios (e.g., odds ratios) | `"Exp_Coefficient"`, `"Exp_CI"`, `"z"`, `"p"` (`"Coefficient"` and `"CI"` for the constant) |
 | [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md) | `"R2"` (or its counterpart, e.g., `"R1"` or `"R2_adjusted"`), `"F"` or `"Chi2"`, `"p"` |
 | [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md) | `"deltaR2"`, `"F"` or `"Chi2"`, `"p"` (`"R2"` for the first model) |
 | Bayesian models | `"Median"`, `"CI"`, `"pd"` (coefficients); `"R2"` (fit); `"ELPD_diff"`, `"ELPD_diff_SE"` (comparisons) |
 | [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) | the correlation (`"r"`, `"rho"`, or `"tau"`), `"p"`, `"CI"` |
 | [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md) | `"F"` (or `"Chi2"`), `"p"`, `"Effect_Size"`, `"CI"` |
 | [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md) | the test statistic (e.g., `"t"`, `"Chi2"`, `"W"`), `"p"`, `"Effect_Size"`, `"CI"` |
+| [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md) | `"Chi2"`, `"p"`, `"Effect_Size"` |
 | `apa_htest(test = "cor")` | the correlation (e.g., `"r"`), `"p"`, `"CI"` |
 | [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md) | `"Estimate"`, `"CI"` |
 | [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md), [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md), [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md) | `"Estimate"`, `"CI"`, `"t"` or `"z"` (or `"W"` or `"V"`), `"p"`, `"Effect_Size"`, `"Effect_Size_CI"` |
@@ -80,8 +83,10 @@ be requested by the names used in
 (e.g., `"SE"`, `"Std_Coefficient"`, or `"Exp_Coefficient"` for odds
 ratios), even when the table does not show them. An error lists the
 statistics available. Standardized coefficients, exponentiated
-coefficients and their intervals (`"Exp_CI"`), and the intervals of
-ANOVA effect sizes are available only when the table was made with them.
+coefficients, and the intervals of ANOVA effect sizes are available only
+when the table was made with them. Intervals of exponentiated
+coefficients (`"Exp_CI"`) are available whenever the table shows the
+coefficients.
 
 An interval that does not follow its own estimate says what it is for.
 For example, `"CI"` after `"Std_Coefficient"` is "95% CI for *B*",

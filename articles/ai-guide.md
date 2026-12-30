@@ -88,6 +88,7 @@ Predictors of Gas Mileage
 | Counts of two categorical variables | `apa_chisq(d, x, y)` |
 | Analysis of variance | `apa_anova(fit)` |
 | Comparisons of means from a model | `apa_contrasts(fit, contrast = "x", p_adjust = "tukey")` |
+| Comparisons of means for several outcomes | `apa_contrasts(list(Speed = fit1, Accuracy = fit2), contrast = "x")` |
 | Comparisons of groups without a model | `apa_pairwise(d, y ~ group)` |
 | Estimated means or simple slopes | `apa_means(fit, by = "x")` or `apa_slopes(fit, "x", by = "z")` |
 | Coefficients of one model of almost any kind | `apa_parameters(fit)` |
@@ -123,7 +124,7 @@ options.
 | [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md) of a logistic regression | *B*, *SE*, *OR*, *z*, and *p*, without confidence intervals |
 | [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md) of a list | The same, with *R*², its change, and the *F* test of the change below each model (other statistics for other kinds of models) |
 | [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md) | Loadings of .20 or more, sorted by factor. For lavaan models, all the standardized loadings, with groups side by side |
-| [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md) | Coefficient, 95% confidence interval, test, and *p*, as Markdown |
+| [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md) | Coefficient (or odds ratio, if the table shows it), 95% confidence interval, test, and *p*, as Markdown |
 
 The coefficient of a factor is labeled with its level (e.g.,
 “Transmission–Manual”).

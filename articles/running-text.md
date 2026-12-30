@@ -73,8 +73,8 @@ apa_text(tbl, "wt", statistics = c("Std_Coefficient", "p"))
 
 > Weight was the strongest predictor (β = −.52, *p* \< .001).
 
-For logistic regression, odds ratios and their intervals can replace the
-coefficients. The table must be made with them:
+For logistic regression, the text gives odds ratios and their intervals
+when the table shows odds ratios, as it does by default:
 
 ``` r
 
@@ -373,9 +373,9 @@ tbl_pooled <- apa_parameters(fits_pooled)
 ```
 
 > Cholesterol was higher in people with a higher body mass index,
-> *B* = 6.10, 95% CI \[0.96, 11.23\], *t*(10.12) = 2.64, *p* = .02.
-> Adding age improved the model, Δ*R*² = .40, *F*(2, 14.89) = 4.88,
-> *p* = .02.
+> *B* = 5.52, 95% CI \[0.75, 10.28\], *t*(12.56) = 2.51, *p* = .03.
+> Adding age improved the model, Δ*R*² = .33, *F*(2, 14.83) = 3.33,
+> *p* = .06.
 
 The smooth terms of additive models (from `mgcv`) have effective degrees
 of freedom and a test, but no coefficient:
@@ -440,7 +440,7 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 | `apa_text(tbl_tests, "hp")` | *χ*²(2) = 25.22, *p* \< .001, *ε*²_(R) = .81, 95% CI \[.76, .88\] |
 
 `apa_text` also reads the tables of `apa_means`, `apa_contrasts`,
-`apa_slopes`, and `apa_agreement`, and of Firth logistic regressions
-(logistf), robust mixed models (robustlmm), and models weighted with
-WeightIt. Tables of other models (e.g., structural equation models) are
-not supported and give an error.
+`apa_slopes`, `apa_chisq`, and `apa_agreement`, and of Firth logistic
+regressions (logistf), robust mixed models (robustlmm), and models
+weighted with WeightIt. Tables of other models (e.g., structural
+equation models) are not supported and give an error.

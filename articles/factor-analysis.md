@@ -781,7 +781,7 @@ apa_note(tbl_bfi)
 ```
 
 ```
-[1] "Principal axis factoring with oblimin rotation. Loadings are pattern coefficients. Loadings smaller than .30 in absolute value are omitted. The largest loading for each variable is in bold. *h*^2^ = communality. Because the factors are correlated, the variance they explain overlaps, and the cumulative proportion is approximate."
+[1] "Principal axis factoring with oblimin rotation. Loadings are pattern coefficients. Loadings smaller than .30 in absolute value are omitted. The largest loading for each variable is in bold. *N* = 2,800. *h*^2^ = communality. Because the factors are correlated, the variance they explain overlaps, and the cumulative proportion is approximate."
 ```
 
 The note names the extraction method and rotation, says that loadings
@@ -848,7 +848,7 @@ Factor Loadings of Big Five Personality Items
 
 *Note*. Principal axis factoring with oblimin rotation. Loadings are
 pattern coefficients. Loadings smaller than .30 in absolute value are
-omitted. The largest loading for each variable is in bold.
+omitted. The largest loading for each variable is in bold. *N* = 2,800.
 *h*² = communality. Because the factors are correlated, the variance
 they explain overlaps, and the cumulative proportion is approximate.
 
@@ -861,7 +861,7 @@ apa_factor_cor(fit_bfi, factor_names = big5) |>
 ```
 
 ```
-[1] "Principal axis factoring with oblimin rotation."
+[1] "Principal axis factoring with oblimin rotation. *N* = 2,800."
 ```
 
 Without apaquarto, `apa_flextable(tbl, note = TRUE)` puts the same note
