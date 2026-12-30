@@ -82,6 +82,7 @@ mean_keys <- function(d, variables) {
 #' @param contrasts modelbased output from `mean_letter_contrasts()`
 #' @param row_var variable that labels the rows
 #' @param block_vars the other variables
+#' @param alpha significance level of the tests
 #' @returns character vector with the letters of each row
 #' @keywords internal
 #' @noRd
@@ -196,6 +197,6 @@ mean_letters_sentence <- function(record) {
   }
   mark_note_kind(
     "probability",
-    paste0(start, " that do not share a superscript letter differ at *p* \u2264 .05.")
+    paste0(start, " that do not share a superscript letter differ at *p* \u2264 ", sub("^0", "", format(record$letters$alpha)), ".")
   )
 }

@@ -117,7 +117,11 @@ minimum and maximum.
 With \code{summary_functions}, each statistic has a column of its own (e.g.,
 \emph{M}, \emph{SD}, range, and skewness), and with \code{by}, each group's columns are
 under a heading that spans them. Every variable must then be numeric.
-Reliabilities can be added with \code{reliability}.
+Reliabilities can be added with \code{reliability}. Skewness and kurtosis are
+those of \code{\link[psych:skew]{psych::skew()}} and \code{\link[psych:kurtosi]{psych::kurtosi()}} (their type 3), and the
+kurtosis of a normal distribution is 0. SPSS and SAS use other formulas
+(type 2), which give slightly different values in small samples. For
+those, use your own function (e.g., \verb{list(Kurtosis = \\\\(x) psych::kurtosi(x, type = 2))}).
 
 With \code{test = "auto"} (or \code{"chisq"} or \code{"fisher"}), a \emph{p} column tests
 group differences: Welch's \emph{t} test

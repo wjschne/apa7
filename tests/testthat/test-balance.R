@@ -262,3 +262,36 @@ test_that("the note gives the calipers and the cases left unmatched", {
   plain <- apa_note(apa_balance(MatchIt::matchit(treat ~ age + educ, lalonde)))
   expect_no_match(plain, "no more than|unmatched")
 })
+
+test_that("groups have the names of the treatment's levels or group_names", {
+  # (With ordinary spaces)
+  note <- \(...) gsub("\u00a0", " ", apa_note(...))
+  skip_if_no_balance("MatchIt")
+  data("lalonde", package = "cobalt", envir = environment())
+  d <- lalonde
+  d$program <- factor(d$treat, labels = c("Waitlist", "Training"))
+  coded <- MatchIt::matchit(treat ~ age + educ, data = d)
+  plain <- apa_balance(coded)
+  rename <- \(x) gsub("Control", "Waitlist", gsub("Treated", "Training", x))
+  given <- apa_balance(coded, group_names = c("Waitlist", "Training"))
+  expect_identical(colnames(given), rename(colnames(plain)))
+  expect_identical(unname(lapply(given, as.character)), unname(lapply(plain, as.character)))
+  expect_identical(note(given), rename(note(plain)))
+  # Matched by a factor, with and without a propensity score model
+  for (distance in c("glm", "mahalanobis")) {
+    by_factor <- apa_balance(MatchIt::matchit(program ~ age + educ, data = d, distance = distance))
+    expect_match(paste(colnames(by_factor), collapse = " "), "Training \\*M\\*.*Waitlist \\*M\\*")
+    expect_match(note(by_factor), "(Training: *n* = 185; Waitlist: *n* = 429)", fixed = TRUE)
+  }
+  subclasses <- apa_balance(MatchIt::matchit(program ~ age + educ, data = d, method = "subclass"))
+  expect_match(note(subclasses), "(Training: *n* = 185; Waitlist: *n* = 429)", fixed = TRUE)
+  expect_error(apa_balance(coded, group_names = "A"), "2 different names")
+
+  skip_if_no_balance("WeightIt")
+  focal <- WeightIt::weightit(race ~ age + educ, data = d, estimand = "ATT", focal = "black")
+  shown <- apa_balance(focal, group_names = c("B", "H", "W"))
+  expect_match(note(shown), "standard deviation of the B group", fixed = TRUE)
+  expect_match(note(shown), "B: *n* = 243", fixed = TRUE)
+  dose <- WeightIt::weightit(re74 ~ age + educ, data = d)
+  expect_error(apa_balance(dose, group_names = c("A", "B")), "not continuous")
+})

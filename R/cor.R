@@ -28,7 +28,12 @@
 #'   arguments, with `note = TRUE` for the note or a character string for a
 #'   note of your own.
 #' @param p_value deprecated; use `alpha`
-#' @param summary_functions Any named list of functions that summarize data columns (e.g., `list(Mean = mean, SD = sd)`). Can also be a character vector of function names (e.g., `c("n", "M", "SD")`). Functions available in a character vector: IQR, Interquartile Range, Kurtosis, MAD, Median Absolute Deviation, M, Mean, Med, Median, n, N, Range, SD, Skewness, Var, Variance. A function that returns two numbers (e.g., `range`) gives an interval, such as "10.40–33.90"
+#' @param summary_functions Any named list of functions that summarize data columns (e.g., `list(Mean = mean, SD = sd)`). Can also be a character vector of function names (e.g., `c("n", "M", "SD")`). Functions available in a character vector: IQR, Interquartile Range, Kurtosis, MAD, Median Absolute Deviation, M, Mean, Med, Median, n, N, Range, SD, Skewness, Var, Variance. A function that returns two numbers (e.g., `range`) gives an interval, such as "10.40–33.90". Skewness and kurtosis are
+#'   those of [psych::skew()] and [psych::kurtosi()] (their type 3), and the
+#'   kurtosis of a normal distribution is 0. SPSS and SAS use other formulas
+#'   (type 2), which give slightly different values in small samples. For
+#'   those, use your own function (e.g.,
+#'   `list(Kurtosis = \\(x) psych::kurtosi(x, type = 2))`).
 #' @param keep_empty_star_columns if `TRUE` (default), every correlation
 #'   column keeps its star column, even when no correlation in it is
 #'   significant, so that the columns have the same width. If `FALSE`, empty
@@ -425,7 +430,7 @@ apa_cor <- function(
     text = source$text,
     sentences = c(
       source$sentences,
-      two_set_n_sentence(source$n),
+      tests_n_sentence(source$n),
       if (any(!is.na(reliability$values))) {
         paste0("Values in parentheses on the diagonal are ", reliability$description, ".")
       }

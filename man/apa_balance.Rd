@@ -10,6 +10,7 @@ apa_balance(
   binary = c("std", "raw"),
   means = TRUE,
   unadjusted = TRUE,
+  group_names = NULL,
   format_variable_names = TRUE,
   column_formats = NULL,
   labels = NULL
@@ -32,6 +33,12 @@ standardized differences or \code{"raw"} for differences in proportions}
 
 \item{unadjusted}{if \code{TRUE} (default), balance before weighting or matching is
 shown, too}
+
+\item{group_names}{names of the groups to show, in the order of the
+treatment's values or levels: the control group and then the treated group
+for a treatment coded 0 and 1 (e.g., \code{c("Waitlist", "Training")}). If
+\code{NULL} (default), the levels of the treatment, or "Control" and "Treated"
+for a treatment coded 0 and 1.}
 
 \item{format_variable_names}{if \code{TRUE} (default), names of covariates are
 formatted for display}

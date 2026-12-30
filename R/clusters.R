@@ -12,7 +12,12 @@
 #' @param cluster_names names for the clusters, in the order of the table's
 #'   columns (e.g., `c("Resilient", "Overcontrolled", "Undercontrolled")`).
 #'   If `NULL` (default), the clusters are numbered ("Cluster 1", "Cluster
-#'   2", ...).
+#'   2", ...). Give `order_by`, too, because the numbers are arbitrary (see
+#'   **Order of the clusters**).
+#' @param order_by order of the clusters' columns: the name of one of the
+#'   variables, to put the cluster with the lowest mean on it first, or `"n"`
+#'   to put the largest cluster first. If `NULL` (default), the clusters are in
+#'   the order of their numbers.
 #' @param digits number of decimal places (unaffected by
 #'   `apa7_defaults(accuracy = )`)
 #' @param format_variable_names if `TRUE` (default), code-like variable names
@@ -36,6 +41,14 @@
 #' The number of clusters is chosen before the analysis; see
 #' [parameters::n_clusters()] for methods that suggest it.
 #'
+#' @section Order of the clusters:
+#' Most clustering methods number the clusters arbitrarily. The same clusters
+#' can have other numbers after a change in the data or in the random seed, and
+#' `cluster_names` would then name the wrong ones. `order_by` puts the clusters
+#' in an order that means something, and `cluster_names` follow that order.
+#' Without `cluster_names`, the clusters keep the numbers of `fit` (e.g.,
+#' "Cluster 3" can come first).
+#'
 #' @returns `apa7_tbl` (tibble)
 #' @export
 #' @examples
@@ -46,9 +59,17 @@
 #' tbl <- apa_clusters(fit)
 #' tbl
 #' apa_note(tbl)
+#'
+#' # Names, from the lowest to the highest mean of N1 (gets angry easily)
+#' apa_clusters(
+#'   fit,
+#'   cluster_names = c("Calm", "Average", "Irritable"),
+#'   order_by = "N1"
+#' )
 apa_clusters <- function(
   fit,
   cluster_names = NULL,
+  order_by = NULL,
   digits = 2,
   format_variable_names = TRUE,
   labels = NULL
@@ -67,6 +88,18 @@ apa_clusters <- function(
     cli::cli_abort(
       "{.arg cluster_names} must be a character vector of {k} name{?s}, one for each cluster, not {.obj_type_friendly {cluster_names}} of length {length(cluster_names)}."
     )
+  }
+  if (!is.null(order_by)) {
+    if (!is.character(order_by) || length(order_by) != 1 || !(order_by %in% c("n", variables))) {
+      cli::cli_abort(c(
+        "{.arg order_by} must be {.val n} or the name of one of the variables.",
+        i = "The variables are {.val {variables}}."
+      ))
+    }
+    if (order_by == "n" && is.null(d$n_Obs)) {
+      cli::cli_abort("{.arg fit} does not have the sizes of the clusters, so {.arg order_by} cannot be {.val n}.")
+    }
+    d <- d[if (order_by == "n") order(-d$n_Obs) else order(d[[order_by]]), , drop = FALSE]
   }
   names_shown <- cluster_names %||% paste("Cluster", d$Cluster)
   n <- d$n_Obs

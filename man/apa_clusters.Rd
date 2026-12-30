@@ -7,6 +7,7 @@
 apa_clusters(
   fit,
   cluster_names = NULL,
+  order_by = NULL,
   digits = 2,
   format_variable_names = TRUE,
   labels = NULL
@@ -20,7 +21,13 @@ apa_clusters(
 \item{cluster_names}{names for the clusters, in the order of the table's
 columns (e.g., \code{c("Resilient", "Overcontrolled", "Undercontrolled")}).
 If \code{NULL} (default), the clusters are numbered ("Cluster 1", "Cluster
-2", ...).}
+2", ...). Give \code{order_by}, too, because the numbers are arbitrary (see
+\strong{Order of the clusters}).}
+
+\item{order_by}{order of the clusters' columns: the name of one of the
+variables, to put the cluster with the lowest mean on it first, or \code{"n"}
+to put the largest cluster first. If \code{NULL} (default), the clusters are in
+the order of their numbers.}
 
 \item{digits}{number of decimal places (unaffected by
 \code{apa7_defaults(accuracy = )})}
@@ -55,6 +62,16 @@ by the total sum of squares), and gives \emph{N}.
 The number of clusters is chosen before the analysis; see
 \code{\link[parameters:n_clusters]{parameters::n_clusters()}} for methods that suggest it.
 }
+\section{Order of the clusters}{
+
+Most clustering methods number the clusters arbitrarily. The same clusters
+can have other numbers after a change in the data or in the random seed, and
+\code{cluster_names} would then name the wrong ones. \code{order_by} puts the clusters
+in an order that means something, and \code{cluster_names} follow that order.
+Without \code{cluster_names}, the clusters keep the numbers of \code{fit} (e.g.,
+"Cluster 3" can come first).
+}
+
 \examples{
 # Personality profiles from five Big Five items
 d <- na.omit(psych::bfi[1:500, c("A2", "C2", "E3", "N1", "O1")])
@@ -63,4 +80,11 @@ fit <- parameters::cluster_analysis(d, n = 3, method = "kmeans")
 tbl <- apa_clusters(fit)
 tbl
 apa_note(tbl)
+
+# Names, from the lowest to the highest mean of N1 (gets angry easily)
+apa_clusters(
+  fit,
+  cluster_names = c("Calm", "Average", "Irritable"),
+  order_by = "N1"
+)
 }

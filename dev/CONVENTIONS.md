@@ -82,7 +82,10 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | The model that each is compared with (`"previous"`, `"first"`, or names of models, named by the models to compare with them) | `compare_with` | `"previous"` |
 | Kind of intraclass correlation, and whether it is of one rater or the mean | `icc`, `unit` | `"agreement"`, `"single"` |
 | Coefficients of covariates, in models of a treatment's effect | `covariates` | `TRUE` |
-| Superscript letters for means that differ (*p* ≤ .05, as for `bolded`) | `letters` | `FALSE` |
+| Superscript letters for means that differ | `letters` | `FALSE` |
+| Significance level of those letters (not `alpha`, whose default is the three thresholds of stars) | `letters_alpha` | `.05` |
+| Names of groups, clusters, or factors to show in the headings, in the order of the table or of the groups' levels | `group_names`, `cluster_names`, `factor_names` | `NULL` (the names in `fit`) |
+| Order of a table's columns that have no order of their own (`apa_clusters()`) | `order_by` | `NULL` (the order in `fit`) |
 | Adjustment of *p*-values for multiple comparisons | `p_adjust` | `"none"`, except `"hochberg"` in `apa_pairwise()` (see below) |
 
 *Why:* 0.3.0 renamed `p_value`, `x`, `d`, and `variable_labels` because the

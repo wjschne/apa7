@@ -901,7 +901,8 @@ one_kind_table <- function(d, parts, studies = NULL) {
         header = cf$p_equivalence@header
       )
     },
-    studies = if (!is.null(studies)) studies[c("labels", "n", "outcome")]
+    studies = if (!is.null(studies)) studies[c("labels", "n", "outcome")],
+    n = if (is.null(studies)) unname(parts$n)
   )
   if (isTRUE(the$htest_keep_raw)) {
     attr(d_new, "apa7_htest_raw") <- htest_raw(
@@ -1892,7 +1893,8 @@ htest_note_record <- function(
   kind = NULL,
   null_values = NULL,
   equivalence = NULL,
-  studies = NULL
+  studies = NULL,
+  n = NULL
 ) {
   note_record(
     "htest",
@@ -1918,7 +1920,8 @@ htest_note_record <- function(
     starred = isTRUE(starred),
     bolded = isTRUE(bolded),
     equivalence = equivalence,
-    studies = studies
+    studies = studies,
+    n = n
   )
 }
 
@@ -2057,7 +2060,7 @@ htest_note_sentences <- function(record) {
       )
     )
   }
-  sentences <- c(sentences, test_sentence, htest_studies_sentences(record))
+  sentences <- c(sentences, test_sentence, tests_n_sentence(record$n, "test"), htest_studies_sentences(record))
 
   # Hypothesized difference for two-group tests
   if (!record$one_sample && record$test %in% c("t", "wilcoxon") && record$mu != 0) {

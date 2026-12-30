@@ -54,6 +54,11 @@
 #' @param means if `TRUE` (default), the means of each group are shown
 #' @param unadjusted if `TRUE` (default), balance before weighting or matching is
 #'   shown, too
+#' @param group_names names of the groups to show, in the order of the
+#'   treatment's values or levels: the control group and then the treated group
+#'   for a treatment coded 0 and 1 (e.g., `c("Waitlist", "Training")`). If
+#'   `NULL` (default), the levels of the treatment, or "Control" and "Treated"
+#'   for a treatment coded 0 and 1.
 #' @param format_variable_names if `TRUE` (default), names of covariates are
 #'   formatted for display
 #' @param column_formats a [column_formats()] object. If `NULL`, the current
@@ -120,6 +125,7 @@ apa_balance <- function(
   binary = c("std", "raw"),
   means = TRUE,
   unadjusted = TRUE,
+  group_names = NULL,
   format_variable_names = TRUE,
   column_formats = NULL,
   labels = NULL
@@ -144,6 +150,7 @@ apa_balance <- function(
   column_formats <- column_formats %||% the$column_formats
 
   b <- balance_values(fit, statistics, binary)
+  b <- name_balance_groups(b, group_names %||% matchit_group_names(fit), given = !is.null(group_names))
   if (b$type == "continuous" && !identical(statistics, "smd")) {
     cli::cli_abort(c(
       "{.arg statistics} must be {.val smd} for continuous treatments.",
@@ -400,6 +407,76 @@ balance_membership <- function(treat, groups, type) {
     g <- ifelse(g %in% c("1", "TRUE"), "Treated", "Control")
   }
   g
+}
+
+#' The names of a matched treatment's levels
+#'
+#' MatchIt codes the groups 0 and 1, so the levels come from the data.
+#' @returns character vector (control first), or `NULL` if the treatment was
+#'   not a factor or a character vector, or cannot be found
+#' @keywords internal
+#' @noRd
+matchit_group_names <- function(fit) {
+  if (!inherits(fit, "matchit")) {
+    return(NULL)
+  }
+  coded <- as.character(fit$treat)
+  original <- function(find) {
+    treat <- tryCatch(suppressWarnings(find()), error = function(e) NULL)
+    if ((is.factor(treat) || is.character(treat)) && length(treat) == length(coded)) as.character(treat)
+  }
+  treat <- original(\() stats::model.response(stats::model.frame(fit$model))) %||%
+    original(\() {
+      data <- MatchIt::match.data(fit, drop.unmatched = FALSE)
+      data[[all.vars(fit$formula)[1]]]
+    })
+  if (is.null(treat)) {
+    return(NULL)
+  }
+  # The data can have changed since the cases were matched
+  names <- lapply(c("0", "1"), \(g) unique(treat[coded == g]))
+  if (any(lengths(names) != 1) || anyNA(unlist(names)) || names[[1]] == names[[2]]) {
+    return(NULL)
+  }
+  names <- unlist(names)
+  if (all(names %in% c("0", "1", "TRUE", "FALSE"))) NULL else names
+}
+
+#' Rename the groups of balance values
+#' @param b list from `balance_values()`
+#' @param names names in the order of the treatment's levels, or `NULL`
+#' @param given whether the user gave them
+#' @keywords internal
+#' @noRd
+name_balance_groups <- function(b, names, given = TRUE, call = rlang::caller_env()) {
+  if (is.null(names)) {
+    return(b)
+  }
+  if (given) {
+    if (b$type == "continuous") {
+      cli::cli_abort("{.arg group_names} is only for treatments with groups, not continuous ones.", call = call)
+    }
+    if (!is.character(names) || length(names) != length(b$groups) || anyNA(names) || anyDuplicated(names) > 0) {
+      cli::cli_abort(
+        "{.arg group_names} must be a character vector of {length(b$groups)} different names, one for each group.",
+        call = call
+      )
+    }
+  }
+  old <- b$groups
+  # (With two groups, the treated group is first)
+  new <- if (b$type == "binary") rev(unname(names)) else unname(names)
+  for (phase in c("Un", "Adj")) {
+    place <- match(paste("M", old, phase), colnames(b$values))
+    found <- !is.na(place)
+    colnames(b$values)[place[found]] <- paste("M", new, phase)[found]
+  }
+  if (b$focal) {
+    focal <- match(balance_denominator_name(list(denominator = b$denominator, groups = old)), old)
+    if (!is.na(focal)) b$denominator <- new[focal]
+  }
+  b$groups <- new
+  b
 }
 
 #' The group (or kind) of standard deviation that differences are divided by

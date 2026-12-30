@@ -65,3 +65,27 @@ test_that("digits and format_variable_names apply, and names must be character",
   expect_match(trimws(apa_clusters(fit, digits = 3)[[2]][1]), "\\.[0-9]{3}$")
   expect_error(apa_clusters(fit, cluster_names = 1:3), "character vector of 3 names")
 })
+
+test_that("order_by gives clusters the same names whatever their numbers", {
+  d <- cluster_data()
+  tables <- lapply(1:4, \(seed) {
+    set.seed(seed)
+    fit <- parameters::cluster_analysis(d, n = 2, method = "kmeans")
+    apa_clusters(fit, cluster_names = c("Low", "High"), order_by = colnames(d)[1])
+  })
+  for (x in tables) {
+    expect_match(colnames(x)[2:3], "^(Low|High)")
+    values <- as.numeric(gsub("[^-0-9.]", "", sub("\u2212", "-", unlist(x[1, 2:3]))))
+    expect_lt(values[1], values[2])
+  }
+  set.seed(1)
+  fit <- parameters::cluster_analysis(d, n = 3, method = "kmeans")
+  by_size <- apa_clusters(fit, order_by = "n")
+  sizes <- as.numeric(gsub("^.* = |\\)$", "", colnames(by_size)[-1]))
+  expect_identical(sizes, sort(sizes, decreasing = TRUE))
+  # Numbers are those of the fit
+  plain <- apa_clusters(fit)
+  expect_setequal(colnames(by_size), colnames(plain))
+  expect_identical(by_size[[colnames(plain)[2]]], plain[[2]])
+  expect_error(apa_clusters(fit, order_by = "zz"), "name of one of the variables")
+})

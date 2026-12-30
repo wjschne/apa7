@@ -170,6 +170,8 @@ What is new:
 
 ### Notes
 
+* Notes of `apa_htest()` give *N*, the number of cases (or complete pairs) tested. If the tests have different numbers, the note gives the range (e.g., "*n* = 29&ndash;32 for each test").
+
 * Notes of `apa_cor()`, `apa_loadings()`, and `apa_factor_cor()` give the sample size (e.g., "*N* = 700.", or "*n* = 687–700 for each correlation." when some values are missing).
 
 * Notes of mixed models and robust regressions say when `vcov` changed the standard errors. **Notes of Cox, conditional logistic, multinomial, beta, and Tobit regressions no longer say that standard errors are robust when they are not.** These models ignore values such as `vcov = "HC1"`, with a warning.
@@ -200,7 +202,7 @@ What is new:
 
 * `apa_agreement()` makes tables of agreement between raters: Cohen's kappa (with weights for ordered categories), Fleiss' kappa, and intraclass correlations, with confidence intervals.
 
-* `apa_balance()` shows how similar groups are on their covariates before and after weighting (`WeightIt::weightit()`) or matching (`MatchIt::matchit()`): means and standardized mean differences from `cobalt::bal.tab()`, and, with `statistics`, variance ratios and Kolmogorov–Smirnov statistics. The note names the method and the estimand and gives effective sample sizes.
+* `apa_balance()` shows how similar groups are on their covariates before and after weighting (`WeightIt::weightit()`) or matching (`MatchIt::matchit()`): means and standardized mean differences from `cobalt::bal.tab()`, and, with `statistics`, variance ratios and Kolmogorov–Smirnov statistics. The note names the method and the estimand and gives effective sample sizes. Groups are named by the levels of the treatment, or by `group_names`.
 
 * `apa_pairwise()` compares every pair of independent groups (`y ~ group`) or of conditions measured in the same blocks (`y ~ condition | id`), for one outcome or several. *p*-values are adjusted within each outcome (`p_adjust`, Hochberg's method by default), and each pair has an effect size with its confidence interval. `test` chooses *t* tests (`"t"`, the default), Wilcoxon tests (`"wilcoxon"`), Dunn's tests (`"dunn"`), or robust tests of trimmed means (`"yuen"`).
 
@@ -222,13 +224,15 @@ What is new:
 
 * `apa_loadings()` shows the loadings of the groups of a multiple-group `lavaan` model side by side. Before, these models gave an error.
 
-* `apa_means(letters = TRUE)` marks which means differ with superscript letters: means that do not share a letter differ at *p* &le; .05, adjusted for multiple comparisons with `p_adjust`.
+* `apa_means(letters = TRUE)` marks which means differ with superscript letters: means that do not share a letter differ at *p* &le; .05, adjusted for multiple comparisons with `p_adjust`. `letters_alpha` sets another significance level.
 
 ### Correlations and descriptive statistics
 
 * `apa_cor()` has new layouts: two sets of variables, one in columns and one in rows (`columns`), with confidence intervals if `show_ci = TRUE`; several samples, such as studies, in one table (a named list: two share a matrix, one in each triangle, and three or more each have their own under a heading); and correlations within and between groups (`by`), with both *SD*s and the intraclass correlation. `ci` sets the confidence level.
 
 * `apa_cor(reliability = )` shows reliabilities in parentheses on the diagonal, from a named vector or an `apa_reliability()` table.
+
+* `apa_clusters(order_by = )` puts clusters in order of their means on a variable, or of their size. Use it with `cluster_names`, because the numbers of clusters are arbitrary: the names could switch when the data or the random seed changed.
 
 * `apa_descriptives(summary_functions = )` shows each statistic in its own column (e.g., `c("n", "M", "SD", "Range")`), and `reliability` adds a column of reliabilities.
 

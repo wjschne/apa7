@@ -129,7 +129,7 @@ cor_sets <- function(
   attr(out, "apa_note") <- cor_note_record(
     sentences = c(
       x$sentences,
-      two_set_n_sentence(d$n_Obs),
+      tests_n_sentence(d$n_Obs),
       if (show_ci) mark_note_kind("abbreviations", "CI = confidence interval.")
     ),
     reached = reached,
@@ -298,17 +298,18 @@ pairs_of_sets <- function(d, rows, columns, call = rlang::caller_env()) {
   out
 }
 
-#' Sample size of the correlations, or its range
+#' Sample size of the correlations (or of other tests), or its range
+#' @param what what each sample size is for
 #' @keywords internal
 #' @noRd
-two_set_n_sentence <- function(n) {
+tests_n_sentence <- function(n, what = "correlation") {
   if (length(n) == 0) {
     return(NULL)
   }
   sentence <- if (length(unique(n)) == 1) {
     n_sentence(n[1])
   } else {
-    paste0("*n* = ", sample_n(list(n = n)), " for each correlation.")
+    paste0("*n* = ", sample_n(list(n = n)), " for each ", what, ".")
   }
   mark_note_kind("n", sentence)
 }

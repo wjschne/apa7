@@ -11,6 +11,7 @@ apa_means(
   by = NULL,
   ...,
   letters = FALSE,
+  letters_alpha = 0.05,
   p_adjust = "none",
   starred = NA,
   bolded = NA,
@@ -74,6 +75,9 @@ model (e.g., \code{p_adjust = "holm"}, \code{predict = "link"}, or
 \item{letters}{in \code{apa_means()}, whether to mark which means differ with
 superscript letters (see \strong{Letters}). The default is \code{FALSE}. Needs a
 model.}
+
+\item{letters_alpha}{in \code{apa_means()}, the significance level of the tests
+that \code{letters} shows. The default is .05. It does not depend on \code{ci}.}
 
 \item{p_adjust}{in \code{apa_means()}, how the \emph{p}-values of the tests that
 \code{letters} shows are adjusted for multiple comparisons (e.g., \code{"tukey"} or
@@ -293,7 +297,7 @@ Bayesian models are not yet supported.
 
 With \code{letters = TRUE}, \code{apa_means()} puts superscript letters after the
 means. Two means that share a letter do not differ significantly
-(\emph{p} > .05), and two means that do not share a letter do. The tests are
+(\emph{p} > \code{letters_alpha}), and two means that do not share a letter do. The tests are
 those of \code{apa_contrasts()} with the same arguments, where the last
 variable in \code{by} is the \code{contrast}. Means are compared only with the others
 under the same heading, and the letters start again at a under each

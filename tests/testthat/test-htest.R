@@ -317,3 +317,14 @@ test_that("paired row labels keep 'vs.' in flextables", {
   ft <- apa_flextable(result)
   expect_equal(ft$body$dataset[[1]], "Drug1 vs. Drug2")
 })
+
+test_that("notes of tests give the number of cases tested", {
+  # (With ordinary spaces)
+  note <- \(...) gsub("\u00a0", " ", apa_note(...))
+  d <- transform(mtcars, mpg = replace(mpg, 1:3, NA))
+  expect_match(note(apa_htest(d, mpg ~ am)), " *N* = 29.", fixed = TRUE)
+  expect_match(note(apa_htest(d, mpg + hp ~ am)), " *n* = 29\u201332 for each test.", fixed = TRUE)
+  expect_match(note(apa_htest(d, Pair(mpg, hp) ~ 1)), " *N* = 29.", fixed = TRUE)
+  expect_match(note(apa_htest(d, mpg ~ 1, mu = 20)), " *N* = 29.", fixed = TRUE)
+  expect_no_match(note(apa_htest(d, mpg ~ am), exclude = "n"), "= 29")
+})

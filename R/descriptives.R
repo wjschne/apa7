@@ -26,7 +26,12 @@
 #' With `summary_functions`, each statistic has a column of its own (e.g.,
 #' *M*, *SD*, range, and skewness), and with `by`, each group's columns are
 #' under a heading that spans them. Every variable must then be numeric.
-#' Reliabilities can be added with `reliability`.
+#' Reliabilities can be added with `reliability`. Skewness and kurtosis are
+#' those of [psych::skew()] and [psych::kurtosi()] (their type 3), and the
+#' kurtosis of a normal distribution is 0. SPSS and SAS use other formulas
+#' (type 2), which give slightly different values in small samples. For
+#' those, use your own function (e.g., `list(Kurtosis = \\(x) psych::kurtosi(x,
+#' type = 2))`).
 #'
 #' With `test = "auto"` (or `"chisq"` or `"fisher"`), a *p* column tests
 #' group differences: Welch's *t* test

@@ -132,3 +132,18 @@ test_that("letters stop with a clear error when they cannot be given", {
   ordinal <- MASS::polr(Sat ~ Type, data = MASS::housing, weights = Freq, Hess = TRUE)
   expect_error(apa_means(ordinal, by = "Type", letters = TRUE), "outcome categories")
 })
+
+test_that("letters_alpha sets the significance level of the letters", {
+  # (With ordinary spaces)
+  note <- \(...) gsub("\u00a0", " ", apa_note(...))
+  # The smallest p-value of the three comparisons
+  p <- sort(as.data.frame(modelbased::estimate_contrasts(plant_fit(), contrast = "Condition"))$p)
+  strict <- apa_means(plant_fit(), by = "Condition", letters = TRUE, letters_alpha = p[1] / 2)
+  expect_true(all(marks(strict[[2]]) == "a"))
+  expect_match(note(strict), paste0("differ at *p* \u2264 ", sub("^0", "", format(p[1] / 2)), "."), fixed = TRUE)
+  usual <- apa_means(plant_fit(), by = "Condition", letters = TRUE)
+  expect_identical(usual, apa_means(plant_fit(), by = "Condition", letters = TRUE, letters_alpha = .05))
+  expect_false(all(marks(usual[[2]]) == "a"))
+  expect_error(apa_means(plant_fit(), by = "Condition", letters_alpha = .01), "letters = TRUE")
+  expect_error(apa_means(plant_fit(), by = "Condition", letters = TRUE, letters_alpha = 5), "between 0 and 1")
+})

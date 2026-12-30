@@ -154,7 +154,7 @@
 #' @section Letters:
 #' With `letters = TRUE`, `apa_means()` puts superscript letters after the
 #' means. Two means that share a letter do not differ significantly
-#' (*p* > .05), and two means that do not share a letter do. The tests are
+#' (*p* > `letters_alpha`), and two means that do not share a letter do. The tests are
 #' those of `apa_contrasts()` with the same arguments, where the last
 #' variable in `by` is the `contrast`. Means are compared only with the others
 #' under the same heading, and the letters start again at a under each
@@ -219,6 +219,8 @@
 #' @param letters in `apa_means()`, whether to mark which means differ with
 #'   superscript letters (see **Letters**). The default is `FALSE`. Needs a
 #'   model.
+#' @param letters_alpha in `apa_means()`, the significance level of the tests
+#'   that `letters` shows. The default is .05. It does not depend on `ci`.
 #' @param p_adjust in `apa_means()`, how the *p*-values of the tests that
 #'   `letters` shows are adjusted for multiple comparisons (e.g., `"tukey"` or
 #'   `"holm"`), as in [modelbased::estimate_contrasts()]. The default is
@@ -358,6 +360,7 @@ apa_means <- function(
   by = NULL,
   ...,
   letters = FALSE,
+  letters_alpha = .05,
   p_adjust = "none",
   starred = NA,
   bolded = NA,
@@ -381,6 +384,12 @@ apa_means <- function(
       i = "{.fn apa_contrasts} shows the tests themselves."
     ))
   }
+  if (!letters && !missing(letters_alpha)) {
+    cli::cli_abort("{.arg letters_alpha} is the significance level of the tests that {.arg letters} shows, so it needs {.code letters = TRUE}.")
+  }
+  if (!is.numeric(letters_alpha) || length(letters_alpha) != 1 || !isTRUE(letters_alpha > 0 && letters_alpha < 1)) {
+    cli::cli_abort("{.arg letters_alpha} must be a number between 0 and 1 (e.g., {.code .01}).")
+  }
   x <- modelbased_call(fit, "estimate_means", list(by = rlang::enquo(by)), ...)
   contrasts <- if (letters) {
     mean_letter_contrasts(x, fit, args = rlang::enquos(..., p_adjust = p_adjust))
@@ -389,6 +398,7 @@ apa_means <- function(
     x,
     kind = "means",
     letter_contrasts = contrasts,
+    letters_alpha = letters_alpha,
     starred = starred,
     bolded = bolded,
     column_formats = column_formats,
@@ -1313,6 +1323,7 @@ modelbased_table <- function(
   equivalence_units = "raw",
   equivalence_level = NULL,
   letter_contrasts = NULL,
+  letters_alpha = .05,
   call = rlang::caller_env()
 ) {
   d <- as.data.frame(x)
@@ -1592,7 +1603,7 @@ modelbased_table <- function(
   # Letters that mark which means differ. The values for apa_text() do not
   # have them.
   if (!is.null(letter_contrasts)) {
-    marks <- mean_letters(d, estimates, letter_contrasts, row_var, heading_vars, call = call)
+    marks <- mean_letters(d, estimates, letter_contrasts, row_var, heading_vars, alpha = letters_alpha, call = call)
     tbl[[cf$Estimate@header]] <- add_mean_letters(tbl[[cf$Estimate@header]], marks)
   }
 
@@ -1744,7 +1755,7 @@ modelbased_table <- function(
   record$predict <- a$predict
   record$p_adjust <- if ("p" %in% colnames(d)) a$p_adjust else attr(letter_contrasts, "p_adjust")
   record$letters <- if (!is.null(letter_contrasts)) {
-    list(within = if (length(heading_vars) > 0) label(heading_vars))
+    list(within = if (length(heading_vars) > 0) label(heading_vars), alpha = letters_alpha)
   }
   if (kind == "contrasts" && !own_estimate && !is.null(record$p_adjust) && !identical(record$p_adjust, "none")) {
     record$ci_adjust <- if (is.null(equivalence)) contrast_ci_adjustment(d, coef_col, ci, record$p_adjust) else "none"
