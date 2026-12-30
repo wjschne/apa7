@@ -7,7 +7,7 @@ edit it or add to it as needed.
 ## Usage
 
 ``` r
-apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
+apa_note(x, collapse = " ", citations = NULL, exclude = NULL, add = NULL)
 ```
 
 ## Arguments
@@ -68,6 +68,12 @@ apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
   (default), the `apa7.note_exclude` option is used, which leaves
   nothing out unless set (see
   [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)).
+
+- add:
+
+  character vector of sentences to add to the note (markdown is
+  allowed). They are never left out by `exclude`. If `NULL` (default),
+  none are added.
 
 ## Value
 
@@ -244,6 +250,13 @@ dplyr functions such as `mutate()` and
 operations (e.g., `bind_rows()` and joins) drop it, so call `apa_note()`
 on the table that the table function returned.
 
+## Adding sentences to a note
+
+`add` adds sentences of your own, such as how variables were centered or
+where the data are from. They follow the general notes and come before
+the definitions of abbreviations and the meaning of stars, which APA
+style puts at the end. `apa_flextable(add_note = )` does the same.
+
 ## Leaving out parts of a note
 
 Notes are complete unless `exclude` names what to leave out:
@@ -285,6 +298,10 @@ apa_note(tbl)
 # Leave out the sample size and the definitions of abbreviations
 apa_note(tbl, exclude = c("n", "abbreviations"))
 #> [1] "Sums of squares are sequential (Type I). ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
+
+# Add a sentence
+apa_note(tbl, add = "Data are from *Motor Trend* magazine.")
+#> [1] "Sums of squares are sequential (Type I). *N* = 32. Data are from *Motor Trend* magazine. *&eta;*^2^~p~ = partial eta squared. ^\\* ^*p* ≤ .05. ^\\*\\* ^*p* ≤ .01. ^\\*\\*\\* ^*p* ≤ .001."
 
 # Descriptive statistics with tests of group differences
 d$Transmission <- factor(d$am, labels = c("Automatic", "Manual"))

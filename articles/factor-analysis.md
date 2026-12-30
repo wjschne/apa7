@@ -872,12 +872,13 @@ Without apaquarto, `apa_flextable(tbl, note = TRUE)` puts the same note
 below the table (or pass your own text as `note`). Do not combine it
 with the `apa-note` chunk option, or the note will appear twice.
 
-The generated note is a starting point. Add to it with `paste` (e.g., to
-give the sample size), or use `collapse = NULL` to get one sentence per
-element, so you can drop or reword sentences. `apa_note` reads an
-attribute of the table that dplyr functions such as `mutate` and
-`filter` keep but some operations (e.g., joins) drop, so call it on the
-table that `apa_loadings` returned.
+The generated note is a starting point. Add your own sentences with
+`add` (e.g., `apa_note(tbl, add = "Items are from ...")`), or with
+`add_note` in `apa_flextable`, or use `collapse = NULL` to get one
+sentence per element, so you can drop or reword sentences. `apa_note`
+reads an attribute of the table that dplyr functions such as `mutate`
+and `filter` keep but some operations (e.g., joins) drop, so call it on
+the table that `apa_loadings` returned.
 
 ### Post-processing
 

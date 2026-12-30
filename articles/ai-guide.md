@@ -140,7 +140,7 @@ an error.
 | An unknown column in `predictor_parameters` | It is left out, with a warning | A name in [the list of columns](#choosing-columns) |
 | Assuming that a confidence interval is shown | Coefficient tables leave it out unless it is chosen | `"CI"`, or `"Exp_CI"` for odds ratios, in `predictor_parameters` |
 | Showing a table without its note | Abbreviations, tests, and most stars are not explained | `apa_flextable(note = TRUE)` |
-| Writing the note by hand | It can define what is not in the table, or miss what is | [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md), with sentences added by [`paste()`](https://rdrr.io/r/base/paste.html) |
+| Writing the note by hand | It can define what is not in the table, or miss what is | `apa_flextable(note = TRUE)`, or `add_note = "..."` to add sentences to the automatic note |
 | `` filter(tbl, `*p*` < .05) `` | Text is compared as text, so a row with *p* = .99 can be kept | Choose rows by name, or calculate from the model |
 | `paste("*p*", apa_p(p, inline = TRUE))` | “*p* *p* \< .001” | [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md), or `apa_p(p, inline = TRUE)` alone |
 | Statistics pasted together with [`formatC()`](https://rdrr.io/r/base/formatc.html) or [`round()`](https://rdrr.io/r/base/Round.html) | Hyphens instead of minus signs, and numbers that can differ from the table’s | [`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md) |
@@ -255,7 +255,7 @@ glm(am ~ wt, data = d_cars, family = binomial) |>
 
 | Variable | OR | 95% CI for OR | z | p |
 |----|----|----|----|----|
-| Constant | 1.69×105 | \[1.84×102, 1.83×1010\] |  2.67 | .008 |
+| Constant | 1.69×105 | \[183.79, 1.83×1010\] |  2.67 | .008 |
 | Weight (1,000 lbs) | 0.02       | \[4.53×10−4, 0.16\] | −2.80 | .005 |
 | Note. N = 32. OR = odds ratio; CI = confidence interval. |  |  |  |  |
 

@@ -458,6 +458,12 @@ What is new:
   `hanging_indent(whitespace_only = TRUE)` breaks lines only at spaces.
   Empty text no longer gives an error, and web addresses are not broken.
 
+- Exponentiated coefficients (e.g., odds ratios) and their confidence
+  intervals are in scientific notation only if they are 1,000 or more or
+  would round to 0.00. Before, it was from 100 up and 0.0095 down, so
+  that an interval could be “\[0.34, 2.92×10²\]” instead of “\[0.34,
+  292.40\]”.
+
 - [`align_chr()`](https://wjschne.github.io/apa7/reference/align_chr.md)
   lines up whole numbers with decimals (e.g., “10” and “11.5”), and its
   `center` can be any text.
@@ -840,6 +846,12 @@ give the details.
   supports `brms` models with several outcomes.
 
 ### Table notes and citations
+
+- `apa_flextable(add_note = )` and `apa_note(add = )` add your own
+  sentences to the automatic note (e.g.,
+  `add_note = "Age is centered at its mean."`). They go before the
+  definitions of abbreviations and the meaning of stars, as in APA
+  style. (Text in `note` replaces the automatic note, as before.)
 
 - `apa_note(exclude = )` leaves parts out of a note: the sample size
   (`"n"`), `"abbreviations"`, the meaning of stars and bold

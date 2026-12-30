@@ -770,13 +770,14 @@ apa_parameters(lm1, column_formats = cf) |>
 
     [1] "*N* = 687. *SE* = standard error; &beta; = standardized regression coefficient."
 
-The generated note is a starting point. Add to it with `paste` (e.g.,
-`paste(apa_note(tbl_lm), "Education was dummy coded with None as the reference group.")`),
-or use `collapse = NULL` to get one sentence per element, so you can
-drop or reword sentences. `apa_note` reads an attribute of the table
-that dplyr functions such as `mutate` and `filter` keep but some
-operations (e.g., joins) drop, so call it on the table that
-`apa_parameters` returned.
+The generated note is a starting point. Add your own sentences with
+`add_note` in `apa_flextable` (e.g.,
+`add_note = "Education was dummy coded with None as the reference group."`)
+or `add` in `apa_note`, or use `collapse = NULL` to get one sentence per
+element, so you can drop or reword sentences. `apa_note` reads an
+attribute of the table that dplyr functions such as `mutate` and
+`filter` keep but some operations (e.g., joins) drop, so call it on the
+table that `apa_parameters` returned.
 
 ### Citations in notes
 

@@ -115,6 +115,7 @@ flextable in APA style. See Details for the steps it takes.</p>
 <span>  pretty_widths <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  add_breaks_between_spanners <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  note <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  add_note <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -305,6 +306,10 @@ that their rules do not touch</p></dd>
 
 <dt id="arg-note">note<a class="anchor" aria-label="anchor" href="#arg-note"></a></dt>
 <dd><p>table note placed below the table, after "<em>Note</em>.". The note is single-spaced. If <code>TRUE</code>, the note is written by <code><a href="apa_note.html">apa_note()</a></code> from what a table function such as <code><a href="apa_anova.html">apa_anova()</a></code>, <code><a href="apa_parameters.html">apa_parameters()</a></code>, or <code><a href="apa_loadings.html">apa_loadings()</a></code> recorded. A character string is used as the note (markdown is allowed), and <code>NULL</code> or <code>FALSE</code> (default) adds no note. Use this for documents that are not made with apaquarto. With apaquarto, use the <code>apa-note</code> chunk option instead (e.g., <code>#| apa-note: !expr apa7::apa_note(tbl)</code>), so that the note is placed and styled by apaquarto and is not added twice.</p></dd>
+
+
+<dt id="arg-add-note">add_note<a class="anchor" aria-label="anchor" href="#arg-add-note"></a></dt>
+<dd><p>sentences to add to the automatic note (markdown is allowed), such as how variables were centered. They go before the definitions of abbreviations and the meaning of stars. The automatic note is shown even if <code>note</code> is not <code>TRUE</code>. In contrast, text in <code>note</code> replaces the automatic note. If <code>NULL</code> (default), nothing is added. With apaquarto, use <code>add</code> in <code><a href="apa_note.html">apa_note()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

@@ -41,6 +41,7 @@ apa_flextable(
   pretty_widths = TRUE,
   add_breaks_between_spanners = TRUE,
   note = NULL,
+  add_note = NULL,
   ...
 )
 ```
@@ -261,6 +262,16 @@ apa_flextable(
   `apa-note` chunk option instead (e.g.,
   `#| apa-note: !expr apa7::apa_note(tbl)`), so that the note is placed
   and styled by apaquarto and is not added twice.
+
+- add_note:
+
+  sentences to add to the automatic note (markdown is allowed), such as
+  how variables were centered. They go before the definitions of
+  abbreviations and the meaning of stars. The automatic note is shown
+  even if `note` is not `TRUE`. In contrast, text in `note` replaces the
+  automatic note. If `NULL` (default), nothing is added. With apaquarto,
+  use `add` in
+  [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md).
 
 - ...:
 

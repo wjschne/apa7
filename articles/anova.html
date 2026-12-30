@@ -2656,7 +2656,7 @@
 </div>
 </div>
 <p>Without apaquarto, <code>apa_flextable(tbl, note = TRUE)</code> puts the same note below the table (or pass your own text as <code>note</code>). Do not combine it with the <code>apa-note</code> chunk option, or the note will appear twice.</p>
-<p>The generated note is a starting point. To add to it, combine it with your own text (e.g., <code>paste(apa_note(tbl_obk), "Outliers were removed.")</code>). With <code>collapse = NULL</code>, <code>apa_note</code> returns one sentence per element, so you can drop or reword sentences.</p>
+<p>The generated note is a starting point. To add your own sentences, use <code>add</code> (e.g., <code>apa_note(tbl_obk, add = "Outliers were removed.")</code>), or <code>add_note</code> in <code>apa_flextable</code>. They go before the definitions of abbreviations and the meaning of stars. With <code>collapse = NULL</code>, <code>apa_note</code> returns one sentence per element, so you can drop or reword sentences.</p>
 <p><code>apa_note</code> reads an attribute of the table. dplyr functions such as <code>mutate</code> and <code>filter</code> keep it, but some operations (e.g., joins) drop it, so call <code>apa_note</code> on the table that <code>apa_anova</code> returned.</p>
 </section><section class="level2"><h3 id="labels-and-post-processing">Labels and post-processing<a class="anchor" aria-label="anchor" href="#labels-and-post-processing"></a>
 </h3>

@@ -1877,7 +1877,7 @@
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>tbl_equivalence</span>
 <span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-lm-equivalence" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-apa-note="*p*~equiv~ is the larger *p*-value of two one-sided tests of whether each coefficient is within its equivalence bounds [@lakensEquivalenceTests2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for Gender–Female. *N* = 687. CI = confidence interval; β = standardized coefficient." data-apa-note-written="58cec7ca">
+<div id="tbl-lm-equivalence" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="*p*~equiv~ is the larger *p*-value of two one-sided tests of whether each coefficient is within its equivalence bounds [@lakensEquivalenceTests2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for Gender–Female. *N* = 687. CI = confidence interval; β = standardized coefficient." data-apa7-width="landscape" data-apa-note-written="58cec7ca">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-equivalence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 12</p>
 </div>
@@ -2164,7 +2164,7 @@
 <span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_lm)</span></span>
 <span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>tbl_lm</span>
 <span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-lm-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="58cec7ca">
+<div id="tbl-lm-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa7-width="landscape" data-apa-note-written="58cec7ca">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 16</p>
 </div>
@@ -2574,7 +2574,7 @@
 <pre><code>[1] "*N* = 687. *SE* = standard error; &amp;beta; = standardized regression coefficient."</code></pre>
 </div>
 </div>
-<p>The generated note is a starting point. Add to it with <code>paste</code> (e.g., <code>paste(apa_note(tbl_lm), "Education was dummy coded with None as the reference group.")</code>), or use <code>collapse = NULL</code> to get one sentence per element, so you can drop or reword sentences. <code>apa_note</code> reads an attribute of the table that dplyr functions such as <code>mutate</code> and <code>filter</code> keep but some operations (e.g., joins) drop, so call it on the table that <code>apa_parameters</code> returned.</p>
+<p>The generated note is a starting point. Add your own sentences with <code>add_note</code> in <code>apa_flextable</code> (e.g., <code>add_note = "Education was dummy coded with None as the reference group."</code>) or <code>add</code> in <code>apa_note</code>, or use <code>collapse = NULL</code> to get one sentence per element, so you can drop or reword sentences. <code>apa_note</code> reads an attribute of the table that dplyr functions such as <code>mutate</code> and <code>filter</code> keep but some operations (e.g., joins) drop, so call it on the table that <code>apa_parameters</code> returned.</p>
 <section class="level2"><h3 id="citations-in-notes">Citations in notes<a class="anchor" aria-label="anchor" href="#citations-in-notes"></a>
 </h3>
 <p>Some notes cite the articles that describe a method: for example, the notes of meta-analysis tables cite the articles on trim and fill and the multilevel <em>I</em><sup>2</sup>, and the notes of <code>lavaan</code> model comparisons cite the article on the scaled <em>χ</em><sup>2</sup> difference test. In the console, and in documents without the references, the citations are written as text (e.g., “(Duval &amp; Tweedie, 2000)”), which you would add to the reference list by hand.</p>
