@@ -472,7 +472,7 @@ predictor.
 A nonsignificant coefficient is not evidence that the predictor has no
 effect, and a significant one can be too small to matter. An equivalence
 test asks whether a coefficient is within bounds that you consider
-negligible ([Lakens, 2017](#ref-lakensEquivalenceTestsPractical2017);
+negligible ([Lakens, 2017](#ref-lakensEquivalenceTests2017);
 [Schuirmann, 1987](#ref-schuirmannComparisonTwoOnesided1987)).
 Predictors have different units, so name the bounds by predictor.
 Suppose that, before seeing the data, we had decided that less than 0.1
@@ -510,7 +510,7 @@ Regression of ACT Scores on Age and Gender With Equivalence Tests
 
 *Note*. *p*_(equiv) is the larger *p*-value of two one-sided tests of
 whether each coefficient is within its equivalence bounds ([Lakens,
-2017](#ref-lakensEquivalenceTestsPractical2017); [Schuirmann,
+2017](#ref-lakensEquivalenceTests2017); [Schuirmann,
 1987](#ref-schuirmannComparisonTwoOnesided1987)), so a small value
 supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for
 Gender–Female. *N* = 687. CI = confidence interval; β = standardized

@@ -1087,8 +1087,8 @@ same. It might only mean that the sample was too small. An equivalence
 test asks the question directly: Is the difference smaller than one that
 would matter? You choose the bounds, and two one-sided tests check
 whether the difference is above the lower bound and below the upper
-bound ([Lakens, 2017](#ref-lakensEquivalenceTestsPractical2017);
-[Schuirmann, 1987](#ref-schuirmannComparisonTwoOnesided1987)).
+bound ([Lakens, 2017](#ref-lakensEquivalenceTests2017); [Schuirmann,
+1987](#ref-schuirmannComparisonTwoOnesided1987)).
 
 Do men and women in `sat.act` have about the same SAT Verbal scores?
 Suppose that, before seeing the data, we had decided that a difference
@@ -1134,7 +1134,7 @@ Equivalence Tests of SAT Scores
 *Note*. Welch’s *t* tests compare the groups of Gender without assuming
 equal variances. *n* = 687–700 for each test. *p*_(equiv) is the larger
 *p*-value of two one-sided tests of whether each difference is between
-−20 and 20 ([Lakens, 2017](#ref-lakensEquivalenceTestsPractical2017);
+−20 and 20 ([Lakens, 2017](#ref-lakensEquivalenceTests2017);
 [Schuirmann, 1987](#ref-schuirmannComparisonTwoOnesided1987)), so a
 small value supports equivalence. *M*_(diff) = mean difference;
 CI = confidence interval for *M*_(diff).
@@ -1203,7 +1203,7 @@ Equivalence Tests With Bounds in Standard Deviations
 equal variances. *n* = 687–700 for each test. *p*_(equiv) is the larger
 *p*-value of two one-sided tests of whether each difference is between
 −0.2 and 0.2 standard deviations ([Lakens,
-2017](#ref-lakensEquivalenceTestsPractical2017); [Schuirmann,
+2017](#ref-lakensEquivalenceTests2017); [Schuirmann,
 1987](#ref-schuirmannComparisonTwoOnesided1987)), so a small value
 supports equivalence. These tests are approximate, because the standard
 deviations are estimated from the data. Cohen’s *d* uses the average of

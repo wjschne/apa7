@@ -1860,7 +1860,7 @@
 <p>A regression with several outcomes (<code>lm(cbind(y1, y2) ~ x)</code>) gets a block of coefficients for each outcome. See the <a href="anova.html#multivariate-analysis-of-variance">multivariate analysis of variance section</a> of the ANOVA article for an example, with multivariate tests of each predictor.</p>
 <section class="level2"><h3 id="equivalence-tests">Equivalence tests<a class="anchor" aria-label="anchor" href="#equivalence-tests"></a>
 </h3>
-<p>A nonsignificant coefficient is not evidence that the predictor has no effect, and a significant one can be too small to matter. An equivalence test asks whether a coefficient is within bounds that you consider negligible <span class="citation" data-cites="schuirmannComparisonTwoOnesided1987 lakensEquivalenceTestsPractical2017">(<a href="#ref-lakensEquivalenceTestsPractical2017" role="doc-biblioref">Lakens, 2017</a>; <a href="#ref-schuirmannComparisonTwoOnesided1987" role="doc-biblioref">Schuirmann, 1987</a>)</span>. Predictors have different units, so name the bounds by predictor. Suppose that, before seeing the data, we had decided that less than 0.1 ACT points per year of age and less than 1 point between genders are too small to matter:</p>
+<p>A nonsignificant coefficient is not evidence that the predictor has no effect, and a significant one can be too small to matter. An equivalence test asks whether a coefficient is within bounds that you consider negligible <span class="citation" data-cites="schuirmannComparisonTwoOnesided1987 lakensEquivalenceTests2017">(<a href="#ref-lakensEquivalenceTests2017" role="doc-biblioref">Lakens, 2017</a>; <a href="#ref-schuirmannComparisonTwoOnesided1987" role="doc-biblioref">Schuirmann, 1987</a>)</span>. Predictors have different units, so name the bounds by predictor. Suppose that, before seeing the data, we had decided that less than 0.1 ACT points per year of age and less than 1 point between genders are too small to matter:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl_equivalence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apa_parameters.html">apa_parameters</a></span><span class="op">(</span></span>
@@ -1868,7 +1868,7 @@
 <span>  equivalence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fl">.1</span>, gender <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="*p*~equiv~ is the larger *p*-value of two one-sided tests of whether each coefficient is within its equivalence bounds [@lakensEquivalenceTestsPractical2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for Gender–Female. *N* = 687. CI = confidence interval; β = standardized coefficient." data-custom-style="FigureWithNote">
+<div class="cell FigureWithNote" data-apa7-width="landscape" data-apa-note="*p*~equiv~ is the larger *p*-value of two one-sided tests of whether each coefficient is within its equivalence bounds [@lakensEquivalenceTests2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for Gender–Female. *N* = 687. CI = confidence interval; β = standardized coefficient." data-custom-style="FigureWithNote">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-lm-equivalence</span></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa7-width: landscape</span></span>
@@ -1877,7 +1877,7 @@
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>tbl_equivalence</span>
 <span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-lm-equivalence" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="*p*~equiv~ is the larger *p*-value of two one-sided tests of whether each coefficient is within its equivalence bounds [@lakensEquivalenceTestsPractical2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for Gender–Female. *N* = 687. CI = confidence interval; β = standardized coefficient." data-apa7-width="landscape" data-apa-note-written="58cec7ca">
+<div id="tbl-lm-equivalence" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-apa-note="*p*~equiv~ is the larger *p*-value of two one-sided tests of whether each coefficient is within its equivalence bounds [@lakensEquivalenceTests2017; @schuirmannComparisonTwoOnesided1987], so a small value supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for Gender–Female. *N* = 687. CI = confidence interval; β = standardized coefficient." data-apa-note-written="58cec7ca">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-equivalence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 12</p>
 </div>
@@ -1937,7 +1937,7 @@
 </div>
 </figure><div>
 <div class="FigureNote NoIndent" data-custom-style="FigureNote">
-<em>Note</em>. <em>p</em><sub>equiv</sub> is the larger <em>p</em>-value of two one-sided tests of whether each coefficient is within its equivalence bounds <span class="citation" data-cites="lakensEquivalenceTestsPractical2017 schuirmannComparisonTwoOnesided1987">(<a href="#ref-lakensEquivalenceTestsPractical2017" role="doc-biblioref">Lakens, 2017</a>; <a href="#ref-schuirmannComparisonTwoOnesided1987" role="doc-biblioref">Schuirmann, 1987</a>)</span>, so a small value supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for Gender–Female. <em>N</em> = 687. CI = confidence interval; β = standardized coefficient.
+<em>Note</em>. <em>p</em><sub>equiv</sub> is the larger <em>p</em>-value of two one-sided tests of whether each coefficient is within its equivalence bounds <span class="citation" data-cites="lakensEquivalenceTests2017 schuirmannComparisonTwoOnesided1987">(<a href="#ref-lakensEquivalenceTests2017" role="doc-biblioref">Lakens, 2017</a>; <a href="#ref-schuirmannComparisonTwoOnesided1987" role="doc-biblioref">Schuirmann, 1987</a>)</span>, so a small value supports equivalence. The bounds are −0.1 to 0.1 for Age and −1 to 1 for Gender–Female. <em>N</em> = 687. CI = confidence interval; β = standardized coefficient.
 </div>
 </div>
 </div>
@@ -2164,7 +2164,7 @@
 <span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| apa-note: !expr apa7::apa_note(tbl_lm)</span></span>
 <span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>tbl_lm</span>
 <span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
-<div id="tbl-lm-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa7-width="landscape" data-apa-note-written="58cec7ca">
+<div id="tbl-lm-note" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-apa-note="*N* = 687. β = standardized coefficient; Δ*R*^2^ = change in *R*^2^; *F* = test of the change in fit from the previous model (for the first model, from a model with only a constant). ^* ^*p* ≤ .05. ^** ^*p* ≤ .01. ^*** ^*p* ≤ .001." data-apa-note-written="58cec7ca">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-note-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 16</p>
 </div>
@@ -2609,7 +2609,7 @@
 <div id="ref-foxGeneralizedCollinearityDiagnostics1992" class="csl-entry" role="listitem">
 Fox, J., &amp; Monette, G. (1992). Generalized collinearity diagnostics. <em>Journal of the American Statistical Association</em>, <em>87</em>(417), 178–183. <a href="https://doi.org/10.1080/01621459.1992.10475190" class="external-link">https://doi.org/10.1080/01621459.1992.10475190</a>
 </div>
-<div id="ref-lakensEquivalenceTestsPractical2017" class="csl-entry" role="listitem">
+<div id="ref-lakensEquivalenceTests2017" class="csl-entry" role="listitem">
 Lakens, D. (2017). Equivalence tests: <span>A</span> practical primer for <span><span><em>t</em></span></span> tests, correlations, and meta-analyses. <em>Social Psychological and Personality Science</em>, <em>8</em>(4), 355–362. <a href="https://doi.org/10.1177/1948550617697177" class="external-link">https://doi.org/10.1177/1948550617697177</a>
 </div>
 <div id="ref-schuirmannComparisonTwoOnesided1987" class="csl-entry" role="listitem">

@@ -377,7 +377,7 @@ contrasts and slopes.
 The levels of authoritarianism did not differ significantly, but does
 that mean that they are about the same? An equivalence test asks whether
 each difference is smaller than one that would matter ([Lakens,
-2017](#ref-lakensEquivalenceTestsPractical2017); [Schuirmann,
+2017](#ref-lakensEquivalenceTests2017); [Schuirmann,
 1987](#ref-schuirmannComparisonTwoOnesided1987)). Suppose that, before
 seeing the data, we had decided that a difference of less than 3
 conforming judgments is too small to matter:
@@ -395,7 +395,7 @@ apa_contrasts(fit,
 | Medium − Low | −2.39 | 1.83 | \[−5.48, 0.70\] | −1.30 | .20 | .37 |
 | High − Low | −0.91 | 1.73 | \[−3.82, 2.00\] | −0.53 | .60 | .12 |
 | High − Medium |  1.48 | 1.79 | \[−1.53, 4.49\] |  0.83 | .41 | .20 |
-| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). Estimates are averaged over the levels of Partner Status. p-values are not adjusted for multiple comparisons. pequiv is the larger p-value of two one-sided tests of whether each difference is between −3 and 3 ([Lakens,](#ref-lakensEquivalenceTestsPractical2017)[ ](#ref-lakensEquivalenceTestsPractical2017)[2017](#ref-lakensEquivalenceTestsPractical2017); [Schuirmann,](#ref-schuirmannComparisonTwoOnesided1987)[ ](#ref-schuirmannComparisonTwoOnesided1987)[1987](#ref-schuirmannComparisonTwoOnesided1987)), so a small value supports equivalence. N = 45. CI = confidence interval. |  |  |  |  |  |  |
+| Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). Estimates are averaged over the levels of Partner Status. p-values are not adjusted for multiple comparisons. pequiv is the larger p-value of two one-sided tests of whether each difference is between −3 and 3 ([Lakens,](#ref-lakensEquivalenceTests2017)[ ](#ref-lakensEquivalenceTests2017)[2017](#ref-lakensEquivalenceTests2017); [Schuirmann,](#ref-schuirmannComparisonTwoOnesided1987)[ ](#ref-schuirmannComparisonTwoOnesided1987)[1987](#ref-schuirmannComparisonTwoOnesided1987)), so a small value supports equivalence. N = 45. CI = confidence interval. |  |  |  |  |  |  |
 
 Table 10
 

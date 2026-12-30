@@ -188,3 +188,6 @@ Other Functions
   :
 
   Tables ready for `apa_flextable`
+
+- [`as_apa7_tbl()`](https://wjschne.github.io/apa7/reference/as_apa7_tbl.md)
+  : Make an apa7 table from a data frame

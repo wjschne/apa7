@@ -111,6 +111,7 @@
 </li>
 <li>Tables of panel, robust mixed, Firth logistic, conditional logistic, mixed-effects Cox, rms, and weighted (WeightIt) models, and of emmeans and marginaleffects output</li>
 <li>Misspelled arguments and columns give a warning.</li>
+<li>Other packages can make apa7 tables of their own, with notes (<code><a href="../reference/as_apa7_tbl.html">as_apa7_tbl()</a></code>).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="changes-that-can-affect-existing-tables-development-version">Changes that can affect existing tables<a class="anchor" aria-label="anchor" href="#changes-that-can-affect-existing-tables-development-version"></a></h3>
@@ -218,6 +219,7 @@
 <ul><li><p><code><a href="../reference/apa_agreement.html">apa_agreement()</a></code> makes tables of agreement between raters: Cohen’s kappa (with weights for ordered categories), Fleiss’ kappa, and intraclass correlations, with confidence intervals.</p></li>
 <li><p><code><a href="../reference/apa_balance.html">apa_balance()</a></code> shows how similar groups are on their covariates before and after weighting (<code><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">WeightIt::weightit()</a></code>) or matching (<code><a href="https://kosukeimai.github.io/MatchIt/reference/matchit.html" class="external-link">MatchIt::matchit()</a></code>): means and standardized mean differences from <code><a href="https://ngreifer.github.io/cobalt/reference/bal.tab.html" class="external-link">cobalt::bal.tab()</a></code>, and, with <code>statistics</code>, variance ratios and Kolmogorov–Smirnov statistics. The note names the method and the estimand and gives effective sample sizes. Groups are named by the levels of the treatment, or by <code>group_names</code>.</p></li>
 <li><p><code><a href="../reference/apa_pairwise.html">apa_pairwise()</a></code> compares every pair of independent groups (<code>y ~ group</code>) or of conditions measured in the same blocks (<code>y ~ condition | id</code>), for one outcome or several. <em>p</em>-values are adjusted within each outcome (<code>p_adjust</code>, Hochberg’s method by default), and each pair has an effect size with its confidence interval. <code>test</code> chooses <em>t</em> tests (<code>"t"</code>, the default), Wilcoxon tests (<code>"wilcoxon"</code>), Dunn’s tests (<code>"dunn"</code>), or robust tests of trimmed means (<code>"yuen"</code>).</p></li>
+<li><p><code><a href="../reference/as_apa7_tbl.html">as_apa7_tbl()</a></code> makes an apa7 table from any data frame, so that it is rendered automatically in Quarto and R Markdown documents. Its <code>note</code> is what <code><a href="../reference/apa_note.html">apa_note()</a></code> returns. It is for packages with <code><a href="../reference/apa_parameters.html">apa_parameters()</a></code> methods for their own models. The arguments of such methods do not give the warning about unknown arguments.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-options-for-tables-development-version">New options for tables<a class="anchor" aria-label="anchor" href="#new-options-for-tables-development-version"></a></h3>

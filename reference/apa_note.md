@@ -38,7 +38,9 @@ apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
   [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md),
   [`apa_publication_bias()`](https://wjschne.github.io/apa7/reference/apa_publication_bias.md),
   or
-  [`apa_subgroups()`](https://wjschne.github.io/apa7/reference/apa_subgroups.md).
+  [`apa_subgroups()`](https://wjschne.github.io/apa7/reference/apa_subgroups.md),
+  or a data frame given a note with
+  [`as_apa7_tbl()`](https://wjschne.github.io/apa7/reference/as_apa7_tbl.md).
   Call `apa_note()` before changing the table, because some operations
   (e.g.,
   [`dplyr::bind_rows()`](https://dplyr.tidyverse.org/reference/bind_rows.html))
