@@ -580,6 +580,9 @@ modelbased_call <- function(x, fun, variable_args, ..., call = rlang::caller_env
   values <- lapply(variable_args, modelbased_variable_names, variables = variables)
   values <- c(values, lapply(args, rlang::eval_tidy))
   check_vcov(values$vcov, call = call)
+  if (!"ci" %in% names(values) && default_ci() != .95) {
+    values$ci <- default_ci()
+  }
   # Named lists (e.g., list(x = "[sd]")) become strings (e.g., "x=[sd]"),
   # which modelbased handles in all of its functions
   for (arg in intersect(c("by", "contrast"), names(values))) {
@@ -2205,7 +2208,7 @@ contrast_effect_sizes <- function(
   info,
   probability,
   sd = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   required = FALSE,
   call = rlang::caller_env(2)
 ) {

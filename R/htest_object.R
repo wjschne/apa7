@@ -8,7 +8,7 @@
 htest_from_objects <- function(
   x,
   effect_size = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -250,8 +250,9 @@ htest_object_row <- function(x, kind, effect_size, ci, call = rlang::caller_env(
       }
       r[[est_col]] <- unname(x$estimate)
       if (!is.null(x$conf.int)) {
-        r$CI_low <- x$conf.int[1]
-        r$CI_high <- x$conf.int[2]
+        limits <- cor_object_ci(x, ci)
+        r$CI_low <- limits[1]
+        r$CI_high <- limits[2]
       }
       if (kind == "cor_pearson") {
         r$t <- stat
@@ -443,4 +444,26 @@ htest_object_sentences <- function(record) {
 
   sentences <- c(sentences, abbreviation_sentence(record$abbreviations))
   c(sentences, probability_note_sentences(record$starred, record$bolded))
+}
+
+#' Interval of Pearson's r from a test, at the level of the table
+#'
+#' `cor.test()` computes one interval, at its own level. Another is computed
+#' the same way, from *r* and its degrees of freedom.
+#' @param x `htest` from [stats::cor.test()]
+#' @param ci confidence level
+#' @keywords internal
+#' @noRd
+cor_object_ci <- function(x, ci) {
+  if (isTRUE(all.equal(attr(x$conf.int, "conf.level"), ci)) || is.null(x$parameter)) {
+    return(x$conf.int[1:2])
+  }
+  z <- atanh(unname(x$estimate))
+  se <- 1 / sqrt(unname(x$parameter) - 1)
+  tanh(switch(
+    x$alternative,
+    less = c(-Inf, z + stats::qnorm(ci) * se),
+    greater = c(z - stats::qnorm(ci) * se, Inf),
+    z + c(-1, 1) * stats::qnorm((1 + ci) / 2) * se
+  ))
 }

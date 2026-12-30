@@ -49,9 +49,9 @@ apa_parameters.mlm <- function(
   }
   names(predictor_parameters) <- NULL
 
-  d_b <- parameters::model_parameters(fit, ...) |>
+  d_b <- model_parameters(fit, ...) |>
     tibble::as_tibble()
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     d_b <- dplyr::left_join(d_b, mlm_std_coefficients(fit), by = c("Parameter", "Response"))
   }
   name_formatter <- column_formats$Parameter@formatter

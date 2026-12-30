@@ -84,8 +84,8 @@ test_that("ARG-2: shared arguments have the shared defaults", {
     if ("alpha" %in% a && f != "apa_p_star_note") {
       expect_equal(eval(default_of(f, "alpha")), c(.05, .01, .001), label = paste(f, "alpha"))
     }
-    if ("ci" %in% a) {
-      expect_equal(default_of(f, "ci"), .95, label = paste(f, "ci"))
+    if ("ci" %in% a && f != "apa7_defaults") {
+      expect_identical(default_of(f, "ci"), quote(getOption("apa7.ci", .95)), label = paste(f, "ci"))
     }
     if ("digits" %in% a && f != "sci_md") {
       expect_equal(default_of(f, "digits"), 2, label = paste(f, "digits"))

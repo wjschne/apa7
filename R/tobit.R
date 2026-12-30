@@ -40,7 +40,7 @@ apa_parameters.tobit <- function(
   if (anyNA(stats::coef(fit))) {
     class(shown) <- "survreg"
   }
-  d_b <- parameters::model_parameters(shown, ...) |>
+  d_b <- model_parameters(shown, ...) |>
     tibble::as_tibble()
   d_b <- d_b[d_b$Parameter != "Log(scale)", ]
   dist <- if (is.character(fit$dist)) fit$dist else "gaussian"
@@ -78,7 +78,7 @@ apa_parameters.censReg <- function(
   check_model_class(fit, "apa_parameters", "censReg")
   stop_censreg_panel(fit)
   # censReg's tests are asymptotic (normal), as in its own summary
-  d_b <- parameters::model_parameters(fit, ci_method = "normal", ...) |>
+  d_b <- model_parameters(fit, ci_method = "normal", ...) |>
     tibble::as_tibble()
   d_b <- d_b[d_b$Parameter != "logSigma", ]
   if ("t" %in% colnames(d_b)) {
@@ -118,7 +118,7 @@ apa_parameters.vglm <- function(
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "vglm")
   stop_vglm_not_tobit(fit)
-  d_b <- parameters::model_parameters(fit, ...) |>
+  d_b <- model_parameters(fit, ...) |>
     tibble::as_tibble()
   # The second linear predictor is the log of the standard deviation
   d_b <- d_b[d_b$Parameter != "(Intercept):2", ]

@@ -10,9 +10,9 @@ apa_text(x, row = NULL, statistics = NULL)
 \item{x}{a table made by \code{\link[=apa_parameters]{apa_parameters()}}, \code{\link[=apa_performance]{apa_performance()}}, or
 \code{\link[=apa_performance_comparison]{apa_performance_comparison()}} from linear, generalized linear, mixed,
 and other regression models and meta-analyses (see Details for the
-functions), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
+functions), by \code{\link[=apa_performance]{apa_performance()}} from \code{lavaan} models, or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
 \code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, \code{\link[=apa_agreement]{apa_agreement()}},
-\code{\link[=apa_chisq]{apa_chisq()}}, or \code{\link[=apa_cor]{apa_cor()}}}
+\code{\link[=apa_chisq]{apa_chisq()}}, \code{\link[=apa_cor]{apa_cor()}}, \code{\link[=apa_reliability]{apa_reliability()}}, or \code{\link[=apa_loadings]{apa_loadings()}}}
 
 \item{row}{the result to report: the name of a variable, model term, or
 comparison, either as in the model (e.g., \code{"wt"}, \code{"cyl6"}, or
@@ -53,6 +53,9 @@ The default statistics are:\tabular{ll}{
    \code{apa_chisq()} \tab \code{"Chi2"}, \code{"p"}, \code{"Effect_Size"} \cr
    \code{apa_htest(test = "cor")} \tab the correlation (e.g., \code{"r"}), \code{"p"}, \code{"CI"} \cr
    \code{apa_means()} \tab \code{"Estimate"}, \code{"CI"} \cr
+   \code{apa_performance()} of \code{lavaan} models \tab the statistics in the table (e.g., \code{"Chi2"}, \code{"p_Chi2"}, \code{"CFI"}) \cr
+   \code{apa_reliability()} \tab \code{"alpha"}, \code{"CI"} \cr
+   \code{apa_loadings()} \tab \code{"Std_Loading"} \cr
    \code{apa_contrasts()}, \code{apa_slopes()}, \code{apa_pairwise()} \tab \code{"Estimate"}, \code{"CI"}, \code{"t"} or \code{"z"} (or \code{"W"} or \code{"V"}), \code{"p"}, \code{"Effect_Size"}, \code{"Effect_Size_CI"} \cr
 }
 
@@ -61,7 +64,7 @@ Statistics that the table's results do not have are left out. Others can
 be requested by the names used in \code{\link[=column_formats]{column_formats()}} (e.g., \code{"SE"},
 \code{"Std_Coefficient"}, or \code{"Exp_Coefficient"} for odds ratios), even when
 the table does not show them. An error lists the statistics available.
-Standardized coefficients, exponentiated coefficients, and the intervals of
+Standardized coefficients (and \code{"Std_Coefficient_CI"}), exponentiated coefficients, and the intervals of
 ANOVA effect sizes are available only when the table was made with them.
 Intervals of exponentiated coefficients (\code{"Exp_CI"}) are available whenever
 the table shows the coefficients.
@@ -195,6 +198,17 @@ In \code{\link[=apa_agreement]{apa_agreement()}} tables, a rated variable is nam
 the table. Its results are \eqn{\kappa}{kappa} (\code{"kappa"}) or the ICC
 (\code{"ICC"}) and \code{"CI"}, and \code{"Agreement"} is the percentage of agreement.
 
+In \code{\link[=apa_reliability]{apa_reliability()}} tables, the results are those of the scales, not of
+the items. A scale is named as in \code{scales} or in the table, and it also has
+\code{"M"}, \code{"SD"}, \code{"k"} (the number of items), \code{"omega"}, and \code{"mean_r"} (the
+mean inter-item correlation).
+
+In \code{\link[=apa_loadings]{apa_loadings()}} tables, a loading is named by its factor and its item
+(e.g., \code{c("MR1", "A2")}), in either order. The item alone is enough if it
+loads on one factor in a confirmatory model. In multiple-group models, the
+group comes first (e.g., \code{c("Pasteur", "visual", "x1")}). Loadings that the
+table leaves blank because they are small are available, too.
+
 The values are stored when the table is made. Filtering rows or removing
 columns does not change them, and neither do edits of the table's cells.
 Tables of other models and tables with added rows are not supported and give
@@ -249,6 +263,10 @@ if (requireNamespace("lme4", quietly = TRUE) &&
     apa_text(c("Subject", "Days"))
 }
 }
+
+# The reliability of a scale
+apa_reliability(psych::bfi, scales = list(Neuroticism = N1:N5)) |>
+  apa_text("Neuroticism")
 
 # The correlation of two variables
 apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>

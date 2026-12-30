@@ -83,7 +83,7 @@ apa_parameters.ivreg <- function(
   d_b <- if (isTRUE(constant_only(fit))) {
     iv_constant_parameters(fit, ...)
   } else {
-    tibble::as_tibble(parameters::model_parameters(fit, ...))
+    tibble::as_tibble(model_parameters(fit, ...))
   }
   d_b <- dplyr::mutate(d_b, Parameter = format_model_terms(fit, .data$Parameter))
 
@@ -110,7 +110,7 @@ apa_parameters.ivreg <- function(
 #' because it tests all the slopes together.
 #' @keywords internal
 #' @noRd
-iv_constant_parameters <- function(fit, ci = 0.95, vcov = NULL, vcov_args = NULL, ...) {
+iv_constant_parameters <- function(fit, ci = getOption("apa7.ci", .95), vcov = NULL, vcov_args = NULL, ...) {
   b <- stats::coef(fit)
   v <- if (is.null(vcov)) {
     stats::vcov(fit)
@@ -229,13 +229,13 @@ iv_first_stage_table <- function(
   }
   name_formatter <- column_formats$Parameter@formatter
   pieces <- purrr::imap(models, \(m, label) {
-    block <- parameters::model_parameters(m, ...) |>
+    block <- model_parameters(m, ...) |>
       tibble::as_tibble()
     block$Parameter <- paste0("\u2003", name_formatter(pretty_parameter_names(m, block$Parameter)))
     dplyr::bind_rows(tibble::tibble(Parameter = label), block)
   })
   text <- purrr::map(seq_along(models), \(i) {
-    block <- parameters::model_parameters(models[[i]], ...) |>
+    block <- model_parameters(models[[i]], ...) |>
       tibble::as_tibble()
     block$raw <- block$Parameter
     block$Parameter <- name_formatter(pretty_parameter_names(models[[i]], block$Parameter))
@@ -647,7 +647,7 @@ iv_instrument_sentence <- function(vars) {
 #' @keywords internal
 #' @noRd
 stop_iv_standardized <- function(predictor_parameters, call = rlang::caller_env()) {
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     cli::cli_abort(
       c(
         "Standardized coefficients ({.val Std_Coefficient}) are not available for instrumental-variable and fixed-effects models.",

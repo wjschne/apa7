@@ -152,7 +152,7 @@ apa_agreement <- function(
   icc = c("agreement", "consistency", "oneway"),
   unit = c("single", "average"),
   percent = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   format_variable_names = TRUE,
   digits = 2,
   labels = NULL

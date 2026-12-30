@@ -23,7 +23,7 @@
 #'   z tests), or `NULL`
 #' @keywords internal
 #' @noRd
-johnson_neyman <- function(model, trend, moderator, ci = 0.95, vcov = NULL, required = FALSE, call = rlang::caller_env()) {
+johnson_neyman <- function(model, trend, moderator, ci = getOption("apa7.ci", .95), vcov = NULL, required = FALSE, call = rlang::caller_env()) {
   fail <- function(...) {
     if (required) {
       cli::cli_abort(c(...), call = call, .envir = parent.frame())

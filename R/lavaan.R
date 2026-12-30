@@ -93,7 +93,35 @@ apa_performance.lavaan <- function(
     missing = info$missing,
     abbreviations = column_abbreviations(metrics, cf)
   )
+  attr(d_new, "apa7_text") <- lavaan_fit_text(d, metrics, cf)
   as_apa7_tbl(d_new)
+}
+
+#' Values of the fit of a lavaan model, for `apa_text()`
+#'
+#' Every metric can be asked for, and those of the table are the default. The
+#' degrees of freedom are part of the test statistic.
+#' @param d fit values from `lavaan_fit_info()`
+#' @param metrics metrics in the table
+#' @param cf column formats, with that of `RMSEA_CI`
+#' @keywords internal
+#' @noRd
+lavaan_fit_text <- function(d, metrics, cf) {
+  has <- \(m) length(d[[m]]) == 1 && !is.na(d[[m]])
+  known <- setdiff(lavaan_fit_metrics, c("Chi2_df", "RMSEA_CI"))
+  known <- known[vapply(known, \(m) has(m) && !is.null(cf[[m]]), logical(1))]
+  values <- vapply(known, \(m) as.character(cf[[m]]@formatter(d[[m]])), character(1))
+  headers <- vapply(known, \(m) cf[[m]]@header, character(1))
+  if (has("RMSEA_CI_low") && !is.null(cf$RMSEA)) {
+    limits <- vapply(c("RMSEA_CI_low", "RMSEA_CI_high"), \(m) {
+      as.character(cf$RMSEA@formatter(d[[m]], format_integers = TRUE))
+    }, character(1))
+    values[["RMSEA_CI"]] <- ci_md(limits[[1]], limits[[2]])
+    headers[["RMSEA_CI"]] <- cf$RMSEA_CI@header
+  }
+  text <- fit_values_text(values, headers, default = setdiff(metrics, "Chi2_df"), df = d[["Chi2_df"]])
+  text$n_rows <- 1L
+  text
 }
 
 # Parameter tables ----
@@ -161,7 +189,7 @@ apa_parameters.lavaan <- function(
   variances = FALSE,
   intercepts = FALSE,
   thresholds = FALSE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   groups = c("columns", "rows"),
   outcomes = c("rows", "columns"),
   ...,

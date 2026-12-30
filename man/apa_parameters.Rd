@@ -222,7 +222,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -288,7 +288,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   correlation_rows = NULL,
   ...,
   labels = NULL
@@ -302,7 +302,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   se = c("robust", "naive"),
   correlation_rows = NULL,
   ...,
@@ -343,7 +343,7 @@ apa_parameters(
   variances = FALSE,
   intercepts = FALSE,
   thresholds = FALSE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   groups = c("columns", "rows"),
   outcomes = c("rows", "columns"),
   ...,
@@ -410,7 +410,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
@@ -428,7 +428,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = FALSE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -567,7 +567,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   vcov = NULL,
   vcov_args = NULL,
   ...,
@@ -608,7 +608,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   se = c("nid", "iid", "ker", "boot"),
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -621,7 +621,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   se = c("nid", "iid", "ker", "boot"),
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   quantiles = c("columns", "rows"),
   ...,
   labels = NULL
@@ -704,7 +704,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -753,7 +753,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -824,7 +824,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -839,7 +839,7 @@ apa_parameters(
   exponentiate = NULL,
   thresholds = TRUE,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -854,7 +854,7 @@ apa_parameters(
   exponentiate = TRUE,
   category_headings = TRUE,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -868,7 +868,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -906,6 +906,10 @@ models of each outcome})}
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}}: \code{"Parameter"}, \code{"Coefficient"}, \code{"SE"},
 \code{"Coefficient_SE"} (the coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
 \code{"Coefficient_CI"} (the coefficient and its confidence interval in one cell, e.g., 0.82 [0.57, 1.07]),
+\code{"Std_Coefficient_CI"} (the confidence interval of the standardized
+coefficient, for models that have \code{"Std_Coefficient"}: the interval of the
+coefficient, rescaled in the same way, with the standard deviations taken
+as known),
 \code{"Std_Coefficient"} (standardized coefficient, \eqn{\beta}{beta}), \code{"CI"}, \code{"t"},
 \code{"z"}, \code{"Chi2"} (Firth logistic regressions), \code{"df_error"}, \code{"p"}, and, for models with a log or logit link,
 \code{"Exp_Coefficient"} and \code{"Exp_CI"}. If named vector, column names will be vector names. Columns not present in the model output (e.g., \code{t} for a model tested with \emph{z}) are silently dropped. For lists of models, \code{NULL} (default) uses the default for each model's class. Add \code{"CI"} to show confidence intervals as [\emph{LL}, \emph{UL}] (headed, e.g., "95\% CI"), and, for \code{glm}, \code{polr}, and \code{clm} models, \code{"Exp_CI"} to show confidence intervals of exponentiated coefficients (headed, e.g., "95\% CI for \emph{OR}"). Confidence intervals are not shown by default, except for Firth logistic regressions (\code{logistf}).}
@@ -961,7 +965,8 @@ generalized estimating equation (\code{geepack::geeglm}), robust linear
 (\code{estimatr::lm_robust}), panel (\code{plm::plm}), \code{gee::gee}, survey-weighted
 ordinal (\code{survey::svyolr}), WeightIt, and
 pooled (\code{mice}: \code{mira} and \code{mipo}) models, the confidence level of the intervals shown when \code{predictor_parameters}
-includes \code{"CI"} (default .95). For \code{mediation} objects, the level is set
+includes \code{"CI"} (default: .95, or the level set with
+\code{apa7_defaults(ci = )}). For \code{mediation} objects, the level is set
 by \code{conf.level} in \code{mediation::mediate()}, and for Firth logistic
 regressions, by \code{alpha} in \code{logistf::logistf()}. For other models, pass \code{ci} in
 \code{...} to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}

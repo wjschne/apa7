@@ -81,7 +81,7 @@ apa_parameters.glm_weightit <- function(
   t_with_df = TRUE,
   exponentiate = NULL,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   ...,
   labels = NULL
 ) {
@@ -128,7 +128,7 @@ apa_parameters.ordinal_weightit <- function(
   exponentiate = NULL,
   thresholds = TRUE,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   ...,
   labels = NULL
 ) {
@@ -173,7 +173,7 @@ apa_parameters.multinom_weightit <- function(
   exponentiate = TRUE,
   category_headings = TRUE,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   ...,
   labels = NULL
 ) {
@@ -219,7 +219,7 @@ apa_parameters.coxph_weightit <- function(
   t_with_df = TRUE,
   exponentiate = TRUE,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   ...,
   labels = NULL
 ) {
@@ -255,7 +255,7 @@ apa_parameters.coxph_weightit <- function(
 #'   (multinomial models), and whether it is a `Threshold`
 #' @keywords internal
 #' @noRd
-weightit_coefficients <- function(fit, predictor_parameters, covariates = TRUE, ci = 0.95, ..., call = rlang::caller_env()) {
+weightit_coefficients <- function(fit, predictor_parameters, covariates = TRUE, ci = getOption("apa7.ci", .95), ..., call = rlang::caller_env()) {
   rlang::check_installed("WeightIt", reason = "for tables of models weighted with WeightIt.")
   dots <- list(...)
   if (!is.null(dots[["vcov"]])) {
@@ -267,7 +267,7 @@ weightit_coefficients <- function(fit, predictor_parameters, covariates = TRUE, 
       call = call
     )
   }
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     cli::cli_abort(
       "Standardized coefficients ({.val Std_Coefficient}) are not available for WeightIt models.",
       call = call

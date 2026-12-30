@@ -103,7 +103,7 @@ apa_parameters.mira <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
@@ -117,7 +117,7 @@ apa_parameters.mira <- function(
   random_scale <- match.arg(random_scale)
   first <- mice_first_analysis(fit)
   fit <- set_mice_ci_method(fit, ci_method)
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     stop_mice_standardized()
   }
   if (is_mice_mixed(fit)) {
@@ -173,7 +173,7 @@ apa_parameters.mipo <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = FALSE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   ...,
   labels = NULL
 ) {
@@ -293,13 +293,13 @@ mice_parameters_table <- function(
   t_with_df,
   exponentiate,
   model_sentences,
-  ci = 0.95
+  ci = getOption("apa7.ci", .95)
 ) {
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
   names(predictor_parameters) <- NULL
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     stop_mice_standardized(call = rlang::caller_env())
   }
   d_b <- mice_pooled_estimates(pooled, ci = ci)
@@ -339,7 +339,7 @@ mice_parameters_table <- function(
 #' @param ci confidence level
 #' @keywords internal
 #' @noRd
-mice_pooled_estimates <- function(pooled, ci = 0.95) {
+mice_pooled_estimates <- function(pooled, ci = getOption("apa7.ci", .95)) {
   s <- summary(pooled)
   margin <- stats::qt(1 - (1 - ci) / 2, s$df) * s$std.error
   tibble::tibble(

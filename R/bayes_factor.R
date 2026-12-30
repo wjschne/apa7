@@ -47,7 +47,7 @@ bayes_factor_kind <- function(x, call = rlang::caller_env()) {
 #' @param data_label label of a single object (its expression)
 #' @keywords internal
 #' @noRd
-bayes_factor_table <- function(data, data_label, ci = 0.95, starred = NA, bolded = NA, column_formats = NULL, call = rlang::caller_env()) {
+bayes_factor_table <- function(data, data_label, ci = getOption("apa7.ci", .95), starred = NA, bolded = NA, column_formats = NULL, call = rlang::caller_env()) {
   rlang::check_installed("BayesFactor", reason = "for tables of Bayes factor tests.")
   stop_without_p_values(starred, bolded, "Bayes factors")
   if (is.null(column_formats)) {

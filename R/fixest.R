@@ -94,7 +94,7 @@ apa_parameters.fixest <- function(
   }
 
   fit <- fixest_use_vcov(fit, vcov, vcov_args)
-  d_b <- do.call(parameters::model_parameters, c(list(fit), dots)) |>
+  d_b <- do.call(model_parameters, c(list(fit), dots)) |>
     tibble::as_tibble()
   raw <- d_b$Parameter
   d_b$Parameter <- pretty_parameter_names(fit, raw)

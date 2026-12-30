@@ -87,7 +87,7 @@ apa_parameters.merMod <- function(
   }
 
   d_b <- do.call(
-    parameters::model_parameters,
+    model_parameters,
     c(list(fit, effects = "fixed"), dots)
   ) |>
     tibble::as_tibble()
@@ -234,7 +234,7 @@ apa_parameters.glmmTMB <- function(
   names(predictor_parameters) <- NULL
 
   random_scale <- match.arg(random_scale)
-  mp <- parameters::model_parameters(fit, effects = "fixed", ...)
+  mp <- model_parameters(fit, effects = "fixed", ...)
   d_b <- tibble::as_tibble(mp)
   if (!("Component" %in% colnames(d_b))) {
     d_b$Component <- "conditional"
@@ -432,7 +432,7 @@ apa_parameters.lme <- function(
   names(predictor_parameters) <- NULL
 
   random_scale <- match.arg(random_scale)
-  d_b <- parameters::model_parameters(fit, effects = "fixed", ...) |>
+  d_b <- model_parameters(fit, effects = "fixed", ...) |>
     tibble::as_tibble()
 
   # Format variable names here, because random-effect labels are built below

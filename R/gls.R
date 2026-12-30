@@ -45,7 +45,7 @@ apa_parameters.gls <- function(
   }
   names(predictor_parameters) <- NULL
 
-  d_b <- parameters::model_parameters(fit, ...) |>
+  d_b <- model_parameters(fit, ...) |>
     tibble::as_tibble()
   # Names are formatted here, because the residual rows are built below
   name_formatter <- column_formats$Parameter@formatter

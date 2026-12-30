@@ -59,7 +59,7 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Columns that get significance stars | `starred` | `NA` (none) |
 | Columns that are bolded when *p* ≤ .05 | `bolded` | `NA` (none) |
 | *p*-value thresholds for stars, largest first | `alpha` | `c(.05, .01, .001)` |
-| Confidence level | `ci` | `.95` (`.90` with `equivalence`) |
+| Confidence level | `ci` | `getOption("apa7.ci", .95)`, which `apa7_defaults(ci = )` sets (`.90` with `equivalence`) |
 | Bounds of equivalence tests | `equivalence` | `NULL` (no test; never a default bound) |
 | Units of those bounds | `equivalence_units` | `"raw"` (or `"sd"`) |
 | Decimals shown by a table function | `digits` | `2` |
@@ -167,7 +167,8 @@ does not use it (`tests_ignore_vcov()`). A formula (`vcov = ~cluster`) means
 clusters in every method: `cluster_vcov()` turns it into `sandwich::vcovCL()`,
 or gives an error for models that cannot use it. Also,
 `apa_performance_comparison()` has `vcov` and `vcov_args` for the same tests. Methods whose
-intervals come from `parameters::model_parameters()` pass `ci` through
+intervals come from the parameters package call apa7's own
+`model_parameters()`, which adds the default level, and pass `ci` through
 `...`, and the `ci` documentation says which models are which.
 
 Exceptions to the defaults: `apa_parameters.mipo()` has

@@ -124,7 +124,7 @@ apa_parameters_ordinal <- function(
   }
 
   # (Models whose coefficients parameters does not give are passed as `d_b`)
-  d_b <- d_b %||% (parameters::model_parameters(fit, ...) |>
+  d_b <- d_b %||% (model_parameters(fit, ...) |>
     tibble::as_tibble() |>
     dplyr::mutate(Parameter = format_model_terms(fit, .data$Parameter)))
 

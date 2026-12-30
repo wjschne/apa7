@@ -129,7 +129,7 @@ check_logistf_arguments <- function(fit, predictor_parameters, dots, call = rlan
       call = call
     )
   }
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     cli::cli_abort(
       "Standardized coefficients ({.val Std_Coefficient}) are not available for Firth logistic regressions ({.cls logistf}).",
       call = call

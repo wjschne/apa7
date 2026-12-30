@@ -71,8 +71,10 @@ apa_parameters.gam <- function(
     d_p$df_error <- s$residual.df
   }
   # As for other models: from the standard error and the test's distribution
-  half <- d_p$SE * if (stat_name == "t") stats::qt(.975, s$residual.df) else stats::qnorm(.975)
-  d_p$CI <- .95
+  ci <- list(...)[["ci"]] %||% default_ci()
+  tail <- (1 + ci) / 2
+  half <- d_p$SE * if (stat_name == "t") stats::qt(tail, s$residual.df) else stats::qnorm(tail)
+  d_p$CI <- ci
   d_p$CI_low <- d_p$Coefficient - half
   d_p$CI_high <- d_p$Coefficient + half
   d_p$p <- p_table[, 4]

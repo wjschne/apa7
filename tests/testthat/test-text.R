@@ -1364,3 +1364,101 @@ test_that("apa_text() reports ratios and their intervals", {
   expect_match(said(coefficients, "wt"), "^\\*B\\* = ")
   expect_match(said(apa_parameters(list(logit)), "wt"), "^\\*OR\\* = ")
 })
+
+test_that("apa_text() reports reliabilities, loadings, and the fit of lavaan models", {
+  d <- na.omit(psych::bfi[1:300, 1:10])
+  tbl <- apa_reliability(d, scales = list(Agree = A2:A5, Cons = C1:C3))
+  alpha <- \(items) suppressWarnings(psych::alpha(d[items])$total$raw_alpha)
+  two <- \(x) sub("^0", "", formatC(x, digits = 2, format = "f"))
+  expect_match(said(tbl, "Agree"), paste0("^&alpha; = ", two(alpha(paste0("A", 2:5))), ", 95% CI \\["))
+  expect_match(said(tbl, "Cons", c("omega", "k")), "^\\*&omega;\\*~total~ = \\.\\d\\d, \\*k\\* = 3$")
+  expect_error(apa_text(tbl), "`row` is needed")
+  scales <- apa_reliability(d, scales = list(Agree = A2:A5, Cons = C1:C3), level = "scales")
+  expect_identical(said(scales, "Cons"), said(tbl, "Cons"))
+  expect_match(said(apa_reliability(d[2:5])), "^&alpha; = ")
+
+  efa <- psych::fa(d, 2, rotate = "varimax")
+  tbl <- apa_loadings(efa)
+  value <- sub("-", "\u2212", sub("0[.]", ".", formatC(efa$loadings["A2", "MR1"], digits = 2, format = "f")))
+  expect_identical(said(tbl, c("MR1", "A2")), paste0("&lambda; = ", value))
+  expect_identical(said(tbl, c("A2", "MR1")), said(tbl, c("MR1", "A2")))
+  expect_error(apa_text(tbl, "A2"), "names 2 results")
+  expect_error(apa_text(tbl, c("F9", "A2")), "no heading")
+
+  skip_if_not_installed("lavaan")
+  cfa <- lavaan::cfa("agree =~ A2 + A3 + A4 + A5\ncons =~ C1 + C2 + C3", data = d)
+  expect_match(said(apa_loadings(cfa), "A3"), "^&lambda; = \\.\\d\\d$")
+  m <- lavaan::fitMeasures(cfa)
+  fit <- apa_performance(cfa)
+  expect_match(said(fit), sprintf("^\\*&chi;\\*\\^2\\^\\(13\\) = %.2f, \\*p\\* [=<]", m[["chisq"]]))
+  expect_match(said(fit), "RMSEA = \\.\\d\\d, 90% CI \\[")
+  expect_match(said(fit, statistics = c("CFI", "RMSEA_CI")), "90% CI for RMSEA \\[")
+  expect_no_match(said(apa_performance(cfa, metrics = "CFI")), "RMSEA")
+  groups <- lavaan::cfa("visual =~ x1 + x2 + x3", data = lavaan::HolzingerSwineford1939, group = "school")
+  tbl <- apa_loadings(groups)
+  std <- lavaan::standardizedSolution(groups)
+  std <- std$est.std[std$op == "=~" & std$rhs == "x2" & std$group == 1]
+  expect_identical(said(tbl, c(lavaan::lavInspect(groups, "group.label")[1], "x2")), paste0("&lambda; = ", two(std)))
+  expect_error(apa_text(tbl, "x2"), "group first")
+})
+
+test_that("standardized coefficients have intervals", {
+  fit <- lm(mpg ~ wt * hp, data = mtcars)
+  std <- as.data.frame(parameters::standardise_parameters(fit, method = "basic"))
+  tbl <- apa_parameters(fit, predictor_parameters = c("Std_Coefficient", "Std_Coefficient_CI", "p"))
+  expect_identical(colnames(tbl)[3], "95% CI for &beta;")
+  bounds <- \(tbl) as.numeric(gsub("\u2212", "-", unlist(regmatches(tbl[[3]][2], gregexpr("\u2212?\\d*\\.\\d+", tbl[[3]][2])))))
+  expect_equal(bounds(tbl), round(c(std$CI_low[2], std$CI_high[2]), 2))
+  expect_match(gsub("\u00a0", " ", apa_note(tbl)), "&beta; = standardized coefficient; CI = confidence interval", fixed = TRUE)
+  expect_match(said(tbl, "wt", c("Std_Coefficient", "Std_Coefficient_CI")), "^&beta; = .1\\.33, 95% CI \\[")
+  expect_warning(
+    apa_parameters(nlme::gls(mpg ~ wt, data = mtcars), predictor_parameters = c("Coefficient", "Std_Coefficient_CI")),
+    "not available for this kind of model"
+  )
+  # The standard errors of the table
+  robust <- apa_parameters(fit, predictor_parameters = c("Std_Coefficient", "Std_Coefficient_CI"), vcov = "HC3")
+  ci <- as.data.frame(parameters::model_parameters(fit, vcov = "HC3"))
+  scale <- std$Std_Coefficient[2] / ci$Coefficient[2]
+  expect_equal(bounds(robust), round(c(ci$CI_low[2], ci$CI_high[2]) * scale, 2))
+})
+
+test_that("apa7_defaults(ci = ) sets the level of every interval", {
+  withr::defer(options(apa7.ci = NULL))
+  expect_error(apa7_defaults(ci = 99), "between 0 and 1")
+  fit <- lm(mpg ~ wt * hp, data = mtcars)
+  d <- na.omit(psych::bfi[1:300, 1:10])
+  pearson <- cor.test(mtcars$mpg, mtcars$wt)
+  tables <- list(
+    \(...) apa_parameters(fit, predictor_parameters = c("Coefficient", "CI"), ...),
+    \(...) apa_parameters(list(fit, lm(mpg ~ wt, mtcars)), predictor_parameters = "Coefficient_CI", ...),
+    \(...) apa_parameters(mgcv::gam(mpg ~ s(wt) + hp, data = mtcars), predictor_parameters = c("Coefficient", "CI"), ...),
+    \(...) apa_anova(fit, anova_parameters = c("F", "p", "Effect_Size", "CI"), ...),
+    \(...) apa_means(lm(mpg ~ factor(cyl), mtcars), by = "cyl", ...),
+    \(...) apa_contrasts(lm(mpg ~ factor(cyl), mtcars), "cyl", ...),
+    \(...) apa_slopes(fit, "wt", by = "hp", ...),
+    \(...) apa_htest(mtcars, mpg ~ am, ...),
+    \(...) apa_htest(pearson, ...),
+    \(...) apa_pairwise(mtcars, mpg ~ cyl, ...),
+    \(...) apa_reliability(d[2:5], ...),
+    \(...) apa_collinearity(fit, ...),
+    \(...) apa_cor(mtcars[1:4], columns = "mpg", show_ci = TRUE, ...)
+  )
+  for (i in seq_along(tables)) {
+    apa7_defaults(ci = .9)
+    set <- tables[[i]]()
+    explicit <- tables[[i]](ci = .99)
+    options(apa7.ci = NULL)
+    expect_identical(set, tables[[i]](ci = .9), label = i)
+    expect_true(any(grepl("90% CI", c(colnames(set), unlist(set)))), label = i)
+    expect_identical(explicit, tables[[i]](ci = .99), label = i)
+  }
+  # Equivalence tests have their own level
+  apa7_defaults(ci = .99)
+  expect_true(any(grepl("90% CI", colnames(apa_htest(mtcars, mpg ~ am, equivalence = 2)))))
+  expect_true(any(grepl("90% CI", colnames(apa_parameters(lm(mpg ~ wt, mtcars), equivalence = 1, predictor_parameters = c("Coefficient", "CI"))))))
+  # The interval of a correlation test is computed again at the table's level
+  for (alternative in c("two.sided", "less", "greater")) {
+    level <- \(ci) cor.test(mtcars$mpg, mtcars$wt, conf.level = ci, alternative = alternative)
+    expect_equal(apa7:::cor_object_ci(level(.95), .9), level(.9)$conf.int[1:2])
+  }
+})

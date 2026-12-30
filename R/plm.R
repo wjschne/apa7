@@ -65,7 +65,7 @@ apa_parameters.plm <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ci = .95,
+  ci = getOption("apa7.ci", .95),
   vcov = NULL,
   vcov_args = NULL,
   ...,
@@ -214,7 +214,7 @@ plm_vcov <- function(fit, vcov = NULL, vcov_args = NULL, call = rlang::caller_en
 #' matrix `v`, and intervals at level `ci`
 #' @keywords internal
 #' @noRd
-plm_parameters <- function(fit, v, ci = 0.95) {
+plm_parameters <- function(fit, v, ci = getOption("apa7.ci", .95)) {
   # plm's own estimate needs no vcov (with one, summary() treats it as robust)
   co <- if (is.null(attr(v, "apa7_vcov", exact = TRUE))) {
     summary(fit)$coefficients

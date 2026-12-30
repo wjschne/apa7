@@ -70,7 +70,7 @@ apa_parameters.betareg <- function(
     exponentiate <- identical(mean_link, "logit")
   }
 
-  d_b <- parameters::model_parameters(fit, component = "all", ...) |>
+  d_b <- model_parameters(fit, component = "all", ...) |>
     tibble::as_tibble()
   if (!("Component" %in% colnames(d_b))) {
     d_b$Component <- "conditional" # nocov

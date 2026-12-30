@@ -35,6 +35,8 @@ What is new:
 
 ### Tests, standard errors, and *p*-values
 
+* `ci` sets the level of the interval in `apa_htest()` tables of `cor.test()` results, and in tables of `mgcv::gam()` models. **Check tables of these made with `ci`.** Before, the values were those of the 95% interval (or of the level given to `cor.test()`).
+
 * `apa_htest()` uses variables computed in its formula, such as `log(y) ~ group` or `y ~ cut(x, 2)`. **Check tables made with such formulas.** Before, the function was ignored without a word, so the table had the test of `y` itself, and `y - x ~ group` gave two tests, one of each variable. Arithmetic with a constant goes in `I()` (e.g., `I(y + 1) ~ group`).
 
 * `apa_contrasts(adjust = )` gives a warning. **Check tables made with it.** It was ignored without a word, so the *p*-values were not adjusted. The argument is `p_adjust`.
@@ -210,6 +212,8 @@ What is new:
 
 ### Regression and other models
 
+* `"Std_Coefficient_CI"` in `predictor_parameters` shows the confidence interval of the standardized coefficient (*&beta;*), for the models that have `"Std_Coefficient"`.
+
 * `apa_parameters(models = "columns")` puts the models of a list side by side, each under a column spanner, with the fit statistics and tests of change in rows below. By default, standardized coefficients and *t* or *z* are left out for room. Models stay in rows by default.
 
 * `apa_parameters()` takes a list of lists of models for several models of each outcome, such as `list(Reading = list(r1, r2), Math = list(m1, m2))`. Models are compared only with those of the same outcome.
@@ -248,7 +252,7 @@ What is new:
 
 ## Statistics in running text
 
-* `apa_text()` writes one result of a table as APA-style text for a sentence, with the numbers and rounding of the table (e.g., `apa_text(tbl, "wt")` gives a coefficient with its interval and "*t*(26) = &minus;4.15, *p* < .001"). Results are found by variable name or label, after the name of the model or test when a table has several (e.g., `c("Model 2", "wt")`), and `statistics` chooses what to report. When the table shows ratios (e.g., odds ratios), the text gives the ratio and its interval. It reads tables of most regression models, Bayesian ones included, alone or in lists, and those of `apa_performance()`, `apa_performance_comparison()`, `apa_anova()`, `apa_htest()`, `apa_cor()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()`, `apa_pairwise()`, `apa_chisq()`, and `apa_agreement()`. The help page lists the models. Other tables give an error.
+* `apa_text()` writes one result of a table as APA-style text for a sentence, with the numbers and rounding of the table (e.g., `apa_text(tbl, "wt")` gives a coefficient with its interval and "*t*(26) = &minus;4.15, *p* < .001"). Results are found by variable name or label, after the name of the model or test when a table has several (e.g., `c("Model 2", "wt")`), and `statistics` chooses what to report. When the table shows ratios (e.g., odds ratios), the text gives the ratio and its interval. It reads tables of most regression models, Bayesian ones included, alone or in lists, and those of `apa_performance()`, `apa_performance_comparison()`, `apa_anova()`, `apa_htest()`, `apa_cor()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()`, `apa_pairwise()`, `apa_chisq()`, and `apa_agreement()`. The help page lists the models. Other tables give an error. It also reads tables of `apa_reliability()` and `apa_loadings()`, and the fit of `lavaan` models.
 
 ## New models
 
@@ -289,6 +293,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 ## Settings
 
 * `choose_options()` asks about the main settings of `apa7_defaults()` in the console, shows their effect on a sample table, and gives the code that sets what you chose. It changes no files.
+
+* `apa7_defaults(ci = )` sets the confidence level of intervals in every table (e.g., `ci = .99`). `ci` in a function still wins. Intervals computed before apa7 has them (e.g., in metafor and logistf models) keep their level.
 
 * `apa7_settings()` lists every setting, its value, its default, and whether it is changed.
 

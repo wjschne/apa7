@@ -479,12 +479,12 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
     - [x] `apa_flextable()` centers columns of text after the first.
     - [x] In .pdf, the rows of a table with `font_size = 9` stay nearly as tall as at 12 points (seen in the full paper only; cause not known).
   - Messages and options:
-    - [ ] `apa7_defaults(ci = .99)` gives an error about `citations` (partial matching). Perhaps add a default confidence level.
+    - [x] `apa7_defaults(ci = .99)` gives an error about `citations` (partial matching). Perhaps add a default confidence level.
     - [x] The significance level of the letters in `apa_means()` is always .05. (`letters_alpha`)
     - [x] `apa_balance()` always names the groups Treated and Control. (Only for MatchIt; now the factor's levels, or `group_names`)
     - [x] `apa_clusters(cluster_names = )` names clusters by their arbitrary numbers, so names can change places when the data change. (`order_by`)
     - [x] `apa_htest()` gives no *N*.
-    - [ ] No confidence interval of the standardized coefficient in `apa_parameters()`; no `apa_text()` for reliability, loadings, and model fit; the kind of kurtosis is not documented (these three not yet checked further).
+    - [x] No confidence interval of the standardized coefficient in `apa_parameters()`; no `apa_text()` for reliability, loadings, and model fit; the kind of kurtosis is not documented.
 - [ ] **Report to flextable**: superscripts and subscripts are made smaller twice in Typst (0.10.5; `runs_as_typst()` multiplies the size by 0.6 inside `#super[]`), and `opts_word = list(keep_with_next = TRUE)` does nothing in knitr documents or `save_as_docx()`.
 - [ ] **Two variables in `by` of `apa_descriptives()`** (from the same trial; 4 of its 38 articles): *M* (*SD*) in the cells of a factorial design, with a spanner for each level of the first variable.
 - [ ] **Example of a table of text in an article** (from the same trial): at least 25 of its 38 articles have a table of limitations. `apa_flextable()` can make one from a data frame.

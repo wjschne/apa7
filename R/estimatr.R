@@ -37,7 +37,7 @@ apa_parameters.lm_robust <- function(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ci = .95,
+  ci = getOption("apa7.ci", .95),
   ...,
   labels = NULL
 ) {
@@ -60,7 +60,7 @@ apa_parameters.lm_robust <- function(
   d_b$Parameter <- pretty_or_raw(pretty, d_b$Parameter)
 
   # Standardized coefficients ("basic"), as for lm models
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     d_std <- parameters::standardise_parameters(fit, method = "basic") |>
       tibble::as_tibble() |>
       # The constant's beta is 0 by construction, so it is left blank (FMT-10)
@@ -125,7 +125,7 @@ apa_performance.lm_robust <- function(
 #' degrees of freedom, and p-values, and intervals at level `ci`
 #' @keywords internal
 #' @noRd
-lm_robust_parameters <- function(fit, ci = 0.95) {
+lm_robust_parameters <- function(fit, ci = getOption("apa7.ci", .95)) {
   est <- unname(fit$coefficients)
   se <- unname(fit$std.error)
   df <- unname(fit$df)

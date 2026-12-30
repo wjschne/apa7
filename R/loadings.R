@@ -259,7 +259,44 @@ apa_loadings <- function(
     missing = parts$missing,
     fixed_zero = is_cfa && any(!parts$estimated)
   )
+  attr(d, "apa7_text") <- c(
+    loadings_text(
+      L,
+      estimated = if (is_cfa) parts$estimated[ord, , drop = FALSE],
+      items = variable,
+      factors = new_names,
+      digits = digits
+    ),
+    n_rows = nrow(d)
+  )
   as_apa7_tbl(d)
+}
+
+#' Values of a table of loadings, for `apa_text()`
+#'
+#' Each loading is a result, named by its factor and its item.
+#' @param L matrix of loadings, with the original names
+#' @param estimated which loadings are in the model (`NULL` for all)
+#' @param items,factors names as shown
+#' @keywords internal
+#' @noRd
+loadings_text <- function(L, estimated, items, factors, digits) {
+  cells <- which(estimated %||% matrix(TRUE, nrow(L), ncol(L)), arr.ind = TRUE)
+  header <- the$column_formats$Std_Loading@header %||% "&lambda;"
+  list(
+    kind = "loadings",
+    values = list(Std_Loading = text_clean(
+      align_chr(L[cells], accuracy = .1^digits, trim_leading_zeros = TRUE, format_integers = TRUE),
+      missing = is.na(L[cells])
+    )),
+    headers = c(Std_Loading = header),
+    effect_size = NA_character_,
+    parameters = unname(items)[cells[, 1]],
+    names = rownames(L)[cells[, 1]],
+    labels = text_clean(unname(items)[cells[, 1]]),
+    heading = unname(factors)[cells[, 2]],
+    heading_names = colnames(L)[cells[, 2]]
+  )
 }
 
 #' Factor correlation table
@@ -476,6 +513,14 @@ group_loadings <- function(
     se = parts$se,
     bootstrap = parts$bootstrap
   )
+  text <- text_parts(
+    gsub("_", " ", names(groups), fixed = TRUE),
+    purrr::map(groups, \(g) loadings_text(g$loadings, g$estimated, item_labels, factor_labels, digits)),
+    n_rows = n_rows,
+    names = names(groups)
+  )
+  text$part_kind <- "group"
+  attr(d, "apa7_text") <- text
   as_apa7_tbl(d)
 }
 

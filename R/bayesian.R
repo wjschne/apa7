@@ -210,7 +210,7 @@ bayes_parameters <- function(
   # parameters stops with an error for the priors of negative binomial models,
   # and gives a prior on R2 as if it were a coefficient
   own_priors <- inherits(fit, "stanreg") && bayes_needs_own_priors(fit)
-  d_b <- muffle_bayes_warnings(suppressMessages(rlang::inject(parameters::model_parameters(
+  d_b <- muffle_bayes_warnings(suppressMessages(rlang::inject(model_parameters(
     fit,
     priors = inherits(fit, "stanreg") && !own_priors,
     centrality = "median",
@@ -794,7 +794,7 @@ bayes_random_draws <- function(fit) {
 #' medians and equal-tailed intervals
 #' @keywords internal
 #' @noRd
-bayes_random_effects <- function(fit, ci = 0.95) {
+bayes_random_effects <- function(fit, ci = getOption("apa7.ci", .95)) {
   rows <- lapply(bayes_random_draws(fit), \(x) {
     terms <- attr(x, "terms")
     interval <- bayestestR::eti(as.numeric(x), ci = ci)

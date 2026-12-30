@@ -221,6 +221,22 @@ model_problems <- function(example) {
     if (is.null(first) || !is.finite(first$p[1])) add("list of one", "TAB-7: no test of the first model")
   }
 
+  # Intervals have the default confidence level, unless their level is set when
+  # the model is fit
+  if (!inherits(larger, c("logistf", "rma"))) {
+    columns <- c("Coefficient", "CI")
+    given <- make("ci", apa_parameters(larger, predictor_parameters = columns, ci = .9), "apa_parameters")
+    set <- withr::with_options(
+      list(apa7.ci = .9),
+      make("default ci", apa_parameters(larger, predictor_parameters = columns), "apa_parameters")
+    )
+    if (!any(grepl("90% C", colnames(set)))) {
+      add("default ci", "ARG-2: `apa7_defaults(ci = )` does not set the confidence level")
+    } else if (!identical(as.list(as.data.frame(given)), as.list(as.data.frame(set)))) {
+      add("default ci", "ARG-2: `ci` and `apa7_defaults(ci = )` give different intervals")
+    }
+  }
+
   # Labels of variables are used in every table of coefficients
   term <- tryCatch(insight::find_predictors(larger, flatten = TRUE, effects = "fixed")[1], error = \(e) NULL)
   if (!is.null(term) && !is.na(term)) {

@@ -8,9 +8,9 @@
 #' @param x a table made by [apa_parameters()], [apa_performance()], or
 #'   [apa_performance_comparison()] from linear, generalized linear, mixed,
 #'   and other regression models and meta-analyses (see Details for the
-#'   functions), or by [apa_anova()], [apa_htest()], [apa_means()],
+#'   functions), by [apa_performance()] from `lavaan` models, or by [apa_anova()], [apa_htest()], [apa_means()],
 #'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], [apa_agreement()],
-#'   [apa_chisq()], or [apa_cor()]
+#'   [apa_chisq()], [apa_cor()], [apa_reliability()], or [apa_loadings()]
 #' @param row the result to report: the name of a variable, model term, or
 #'   comparison, either as in the model (e.g., `"wt"`, `"cyl6"`, or
 #'   `"wt:cyl6"`) or as shown in the table (e.g., `"Weight"` or `"4 - 6"`).
@@ -40,13 +40,16 @@
 #' | `apa_chisq()` | `"Chi2"`, `"p"`, `"Effect_Size"` |
 #' | `apa_htest(test = "cor")` | the correlation (e.g., `"r"`), `"p"`, `"CI"` |
 #' | `apa_means()` | `"Estimate"`, `"CI"` |
+#' | `apa_performance()` of `lavaan` models | the statistics in the table (e.g., `"Chi2"`, `"p_Chi2"`, `"CFI"`) |
+#' | `apa_reliability()` | `"alpha"`, `"CI"` |
+#' | `apa_loadings()` | `"Std_Loading"` |
 #' | `apa_contrasts()`, `apa_slopes()`, `apa_pairwise()` | `"Estimate"`, `"CI"`, `"t"` or `"z"` (or `"W"` or `"V"`), `"p"`, `"Effect_Size"`, `"Effect_Size_CI"` |
 #'
 #' Statistics that the table's results do not have are left out. Others can
 #' be requested by the names used in [column_formats()] (e.g., `"SE"`,
 #' `"Std_Coefficient"`, or `"Exp_Coefficient"` for odds ratios), even when
 #' the table does not show them. An error lists the statistics available.
-#' Standardized coefficients, exponentiated coefficients, and the intervals of
+#' Standardized coefficients (and `"Std_Coefficient_CI"`), exponentiated coefficients, and the intervals of
 #' ANOVA effect sizes are available only when the table was made with them.
 #' Intervals of exponentiated coefficients (`"Exp_CI"`) are available whenever
 #' the table shows the coefficients.
@@ -180,6 +183,17 @@
 #' the table. Its results are \eqn{\kappa}{kappa} (`"kappa"`) or the ICC
 #' (`"ICC"`) and `"CI"`, and `"Agreement"` is the percentage of agreement.
 #'
+#' In [apa_reliability()] tables, the results are those of the scales, not of
+#' the items. A scale is named as in `scales` or in the table, and it also has
+#' `"M"`, `"SD"`, `"k"` (the number of items), `"omega"`, and `"mean_r"` (the
+#' mean inter-item correlation).
+#'
+#' In [apa_loadings()] tables, a loading is named by its factor and its item
+#' (e.g., `c("MR1", "A2")`), in either order. The item alone is enough if it
+#' loads on one factor in a confirmatory model. In multiple-group models, the
+#' group comes first (e.g., `c("Pasteur", "visual", "x1")`). Loadings that the
+#' table leaves blank because they are small are available, too.
+#'
 #' The values are stored when the table is made. Filtering rows or removing
 #' columns does not change them, and neither do edits of the table's cells.
 #' Tables of other models and tables with added rows are not supported and give
@@ -237,6 +251,10 @@
 #' }
 #' }
 #'
+#' # The reliability of a scale
+#' apa_reliability(psych::bfi, scales = list(Neuroticism = N1:N5)) |>
+#'   apa_text("Neuroticism")
+#'
 #' # The correlation of two variables
 #' apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>
 #'   apa_text(c("mpg", "wt"))
@@ -245,7 +263,7 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
   if (is.null(text)) {
     cli::cli_abort(c(
       "{.arg x} is not a table that {.fn apa_text} supports.",
-      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from one of the regression models listed in {.code ?apa_text}), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, {.fn apa_agreement}, {.fn apa_chisq}, or {.fn apa_cor}."
+      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from one of the regression models listed in {.code ?apa_text}), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, {.fn apa_agreement}, {.fn apa_chisq}, {.fn apa_cor}, {.fn apa_reliability}, or {.fn apa_loadings}."
     ))
   }
   if (nrow(x) > text$n_rows) {
@@ -308,7 +326,7 @@ text_record <- function(d, column_formats, text, labels, formatted = NULL) {
   }
   shown <- setdiff(
     colnames(d),
-    c("Parameter", "CI", "CI_low", "CI_high", "Exp_CI", "Exp_CI_low", "Exp_CI_high", "df", "df_error", "n", "N")
+    c("Parameter", "CI", "CI_low", "CI_high", "Exp_CI", "Exp_CI_low", "Exp_CI_high", "Std_Coefficient_CI", "df", "df_error", "n", "N")
   )
   shown <- shown[vapply(shown, \(v) is.numeric(d[[v]]) && !is.null(column_formats[[v]]), logical(1))]
   # Descriptive statistics of groups are not part of the results
@@ -322,7 +340,7 @@ text_record <- function(d, column_formats, text, labels, formatted = NULL) {
   # (`[[`, because `$` warns when a tibble has no such column)
   level <- if (is.numeric(d[["CI"]])) stats::na.omit(d[["CI"]])[1] else NA
   level <- if (is.na(level)) 0.95 else level
-  for (ci in c("CI", "Exp_CI")) {
+  for (ci in c("CI", "Exp_CI", "Std_Coefficient_CI")) {
     low <- d[[paste0(ci, "_low")]]
     high <- d[[paste0(ci, "_high")]]
     if (!is.null(low) && !is.null(high) && !is.null(column_formats[[ci]])) {
@@ -904,6 +922,14 @@ text_row <- function(text, row, call = rlang::caller_env()) {
     }
     headings <- list(text$heading_names, text$heading, sub("^[^:]*: ", "", text$heading))
     candidates <- text_match(row[1], headings, rows)
+    if (length(candidates) == 0 && identical(text$kind, "loadings")) {
+      # An item and its factor can be in either order
+      reversed <- text_match(row[2], headings, rows)
+      if (length(reversed) > 0) {
+        candidates <- reversed
+        row <- rev(row)
+      }
+    }
     if (length(candidates) == 0) {
       cli::cli_abort(c(
         "The table has no heading {.val {row[1]}}.",
@@ -1306,6 +1332,8 @@ text_default <- function(text, i = NULL) {
     correlation = c(es, "p", "CI", "p_equivalence"),
     fit = c(r2, "R1", "R2_within", "F", "Chi2", "p"),
     comparison = c("deltaR2", "deltaR2_conditional", "Pillai", "F", "Chi2", "p"),
+    reliability = c("alpha", "CI"),
+    loadings = "Std_Loading",
     estimates = c("Estimate", "CI", tests, "p", "p_equivalence", es, "Effect_Size_CI")
   )
   statistics <- intersect(statistics, names(text$values))
@@ -1378,12 +1406,14 @@ text_interval_of <- function(text, statistic, before) {
       text$effect_size
     ),
     Exp_CI = "Exp_Coefficient",
+    Std_Coefficient_CI = "Std_Coefficient",
+    RMSEA_CI = "RMSEA",
     Effect_Size_CI = text$effect_size
   )
   if (is.null(estimate)) {
     return(NULL)
   }
-  estimates <- c("Coefficient", "Median", "Std_Coefficient", "Exp_Coefficient", "Estimate", text$effect_size)
+  estimates <- c("Coefficient", "Median", "Std_Coefficient", "Exp_Coefficient", "Estimate", "RMSEA", text$effect_size)
   if (identical(utils::tail(before[before %in% estimates], 1), estimate)) {
     return(NULL)
   }
@@ -1416,7 +1446,7 @@ text_greek_math <- function(x) {
 text_statistic <- function(text, statistic, value, i, of = NULL, call = rlang::caller_env()) {
   space <- "\u00A0"
   symbol <- text$headers[[statistic]]
-  if (statistic %in% c("CI", "Exp_CI", "Effect_Size_CI")) {
+  if (statistic %in% c("CI", "Exp_CI", "Std_Coefficient_CI", "RMSEA_CI", "Effect_Size_CI")) {
     symbol <- sub(" ", space, symbol, fixed = TRUE)
     return(paste0(symbol, if (!is.null(of)) paste0(" for ", of), space, value))
   }

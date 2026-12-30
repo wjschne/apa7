@@ -475,7 +475,7 @@ apa_htest <- function(
   formula,
   test = c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway", "friedman", "yuen", "t1way", "rmanova"),
   effect_size = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   var_equal = FALSE,
   mu = 0,
   trim = 0.2,

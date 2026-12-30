@@ -362,6 +362,7 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #' | `citations` | `apa7.citations` | `"auto"` |
 #' | `label_attributes` | `apa7.label_attributes` | `TRUE` |
 #' | `note_exclude` | `apa7.note_exclude` | `NA` (nothing) |
+#' | `ci` | `apa7.ci` | `.95` |
 #'
 #' `column_formats`, `number_formatter`, `trim_leading_zero`, and `labels`
 #' are objects that need apa7 to be loaded, so they are set only with
@@ -452,6 +453,11 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #'   any of `"n"`, `"abbreviations"`, `"probability"`, `"methods"`, and
 #'   `"citations"`, or `NA` (default) for complete notes. See the `exclude`
 #'   argument of [apa_note()].
+#' @param ci confidence level of the intervals in tables, notes, and text
+#'   (default: .95), used where a function is not given its own `ci`. It does
+#'   not change intervals computed before apa7 has them (e.g., those of
+#'   metafor and logistf models, or modelbased output), the 90% interval of
+#'   *RMSEA*, or the 90% intervals of equivalence tests.
 #' @param reset if `TRUE`, reset all defaults (except as specified)
 #'
 #' @seealso [choose_options()] to be asked about the main settings one at a
@@ -498,6 +504,7 @@ apa7_defaults <- function(
   labels = NULL,
   label_attributes = NULL,
   note_exclude = NULL,
+  ci = NULL,
   reset = FALSE
 ) {
   previous <- apa7_current_defaults()
@@ -542,6 +549,9 @@ apa7_defaults <- function(
   if (!is.null(note_exclude)) {
     note_exclude_kinds(note_exclude)
   }
+  if (!is.null(ci) && !(is.numeric(ci) && length(ci) == 1 && isTRUE(ci > 0 && ci < 1))) {
+    cli::cli_abort("{.arg ci} must be a single number between 0 and 1 (e.g., {.code .99}).")
+  }
   check_labels(labels)
   if (!is.null(label_attributes) && !(isTRUE(label_attributes) || isFALSE(label_attributes))) {
     cli::cli_abort("{.arg label_attributes} must be {.code TRUE} or {.code FALSE}.")
@@ -572,7 +582,8 @@ apa7_defaults <- function(
     print = print,
     citations = citations,
     label_attributes = label_attributes,
-    note_exclude = note_exclude
+    note_exclude = note_exclude,
+    ci = ci
   )
   for (name in names(settings)) {
     if (!is.null(settings[[name]])) {
@@ -606,7 +617,8 @@ apa7_defaults <- function(
       page_width = page_width, landscape_width = landscape_width,
       column_width = column_width, table_width = table_width,
       print = print, citations = citations, labels = labels,
-      label_attributes = label_attributes, note_exclude = note_exclude
+      label_attributes = label_attributes, note_exclude = note_exclude,
+      ci = ci
     )[names(previous)],
     is.null,
     logical(1)
@@ -1650,6 +1662,19 @@ the$columns <- list(
     formatter = trim_leading_zero_setting,
     abbreviation = "standardized coefficient"
   ),
+  Std_Coefficient_CI = column_format(
+    name = "Std_Coefficient_CI",
+    header = "{round(ci * 100, 2)}% CI for &beta;",
+    latex = "{round(ci * 100, 2)}\\% CI for $\\beta$",
+    formatter = \(l, u, ...) {
+      ci_md(
+        trim_leading_zero_setting(l),
+        trim_leading_zero_setting(u),
+        missing = is.na(l) | is.na(u)
+      )
+    },
+    abbreviation = c(CI = "confidence interval")
+  ),
   t = column_format(
     name = "t",
     header = "*t*",
@@ -1718,7 +1743,8 @@ apa7_option_settings <- list(
   print = list(option = "apa7.print", default = "auto"),
   citations = list(option = "apa7.citations", default = "auto"),
   label_attributes = list(option = "apa7.label_attributes", default = TRUE),
-  note_exclude = list(option = "apa7.note_exclude", default = NA)
+  note_exclude = list(option = "apa7.note_exclude", default = NA),
+  ci = list(option = "apa7.ci", default = .95)
 )
 
 #' Current settings, as apa7_defaults() takes them
@@ -1735,7 +1761,7 @@ apa7_current_defaults <- function() {
     ),
     options_now[c("width_aware_padding", "page_width", "landscape_width", "column_width", "table_width", "print", "citations")],
     list(labels = the$column_formats@labels),
-    options_now[c("label_attributes", "note_exclude")]
+    options_now[c("label_attributes", "note_exclude", "ci")]
   )
 }
 

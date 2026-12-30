@@ -50,7 +50,7 @@ apa_parameters.zeroinfl <- function(
   }
   names(predictor_parameters) <- NULL
 
-  mp <- parameters::model_parameters(fit, ...)
+  mp <- model_parameters(fit, ...)
   d_b <- tibble::as_tibble(mp)
   if (!("Component" %in% colnames(d_b))) {
     d_b$Component <- "conditional"

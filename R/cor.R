@@ -273,7 +273,7 @@ apa_cor <- function(
   by = NULL,
   columns = NULL,
   show_ci = FALSE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   ...,
   output,
   note,

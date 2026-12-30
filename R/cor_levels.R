@@ -25,7 +25,7 @@ cor_levels <- function(
   star_significant,
   significance_note,
   keep_empty_star_columns,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   ...,
   call = rlang::caller_env()
 ) {

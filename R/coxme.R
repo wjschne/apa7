@@ -53,7 +53,7 @@ apa_parameters.coxme <- function(
   }
   random_scale <- match.arg(random_scale)
   d_b <- muffle_coxme_nesting_warning(
-    parameters::model_parameters(fit, effects = "fixed", ...)
+    model_parameters(fit, effects = "fixed", ...)
   ) |>
     tibble::as_tibble()
   d_b$Effects <- NULL

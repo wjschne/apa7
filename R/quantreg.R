@@ -16,7 +16,8 @@
 #'   (`estimatr::lm_robust`), panel (`plm::plm`), `gee::gee`, survey-weighted
 #'   ordinal (`survey::svyolr`), WeightIt, and
 #'   pooled (`mice`: `mira` and `mipo`) models, the confidence level of the intervals shown when `predictor_parameters`
-#'   includes `"CI"` (default .95). For `mediation` objects, the level is set
+#'   includes `"CI"` (default: .95, or the level set with
+#'   `apa7_defaults(ci = )`). For `mediation` objects, the level is set
 #'   by `conf.level` in `mediation::mediate()`, and for Firth logistic
 #'   regressions, by `alpha` in `logistf::logistf()`. For other models, pass `ci` in
 #'   `...` to [parameters::model_parameters()].
@@ -66,7 +67,7 @@ apa_parameters.rq <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   se = c("nid", "iid", "ker", "boot"),
-  ci = .95,
+  ci = getOption("apa7.ci", .95),
   ...,
   labels = NULL
 ) {
@@ -102,7 +103,7 @@ apa_parameters.rqs <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   se = c("nid", "iid", "ker", "boot"),
-  ci = .95,
+  ci = getOption("apa7.ci", .95),
   quantiles = c("columns", "rows"),
   ...,
   labels = NULL

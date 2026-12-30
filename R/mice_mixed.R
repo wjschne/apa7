@@ -135,7 +135,7 @@ barnard_rubin_df <- function(lambda, m, complete) {
 #' @param ci confidence level
 #' @keywords internal
 #' @noRd
-pool_mixed_estimates <- function(estimates, ci = 0.95) {
+pool_mixed_estimates <- function(estimates, ci = getOption("apa7.ci", .95)) {
   m <- ncol(estimates$b)
   b <- rowMeans(estimates$b)
   within <- purrr::map_dbl(seq_along(b), \(j) mean(estimates$v[j, j, ]))

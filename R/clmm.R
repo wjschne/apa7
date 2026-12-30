@@ -54,7 +54,7 @@ apa_parameters.clmm <- function(
     exponentiate <- link == "logit"
   }
 
-  d_b <- parameters::model_parameters(fit, effects = "fixed", ...) |>
+  d_b <- model_parameters(fit, effects = "fixed", ...) |>
     tibble::as_tibble()
   is_threshold <- d_b$Parameter %in% names(fit$alpha)
   original_names <- d_b$Parameter

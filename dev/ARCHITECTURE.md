@@ -111,7 +111,8 @@ A method then follows the same steps; `apa_parameters.svyglm()`
    call (see [Labels](#labels-and-variable-names)).
 2. `check_model_class(fit, "apa_parameters", "<method>")` (TAB-9).
 3. `rlang::check_installed()` for the model's package (CODE-3).
-4. Get a tibble in `parameters::model_parameters()`'s columns (`Parameter`,
+4. Get a tibble in the columns of `parameters::model_parameters()` (call
+   apa7's `model_parameters()`, which adds the default `ci`: `Parameter`,
    `Coefficient`, `SE`, `CI_low`, `t`, `df_error`, `p`, ...), and format the
    term names with `format_model_terms()` or
    `parameters::format_parameters()`. Some methods build the tibble

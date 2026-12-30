@@ -33,6 +33,10 @@
 #'   [parameters::model_parameters()]: `"Parameter"`, `"Coefficient"`, `"SE"`,
 #'   `"Coefficient_SE"` (the coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
 #'   `"Coefficient_CI"` (the coefficient and its confidence interval in one cell, e.g., 0.82 \[0.57, 1.07\]),
+#'   `"Std_Coefficient_CI"` (the confidence interval of the standardized
+#'   coefficient, for models that have `"Std_Coefficient"`: the interval of the
+#'   coefficient, rescaled in the same way, with the standard deviations taken
+#'   as known),
 #'   `"Std_Coefficient"` (standardized coefficient, \eqn{\beta}{beta}), `"CI"`, `"t"`,
 #'   `"z"`, `"Chi2"` (Firth logistic regressions), `"df_error"`, `"p"`, and, for models with a log or logit link,
 #'   `"Exp_Coefficient"` and `"Exp_CI"`. If named vector, column names will be vector names. Columns not present in the model output (e.g., `t` for a model tested with *z*) are silently dropped. For lists of models, `NULL` (default) uses the default for each model's class. Add `"CI"` to show confidence intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of exponentiated coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals are not shown by default, except for Firth logistic regressions (`logistf`).
@@ -378,7 +382,7 @@ apa_parameters.lm <- function(
   names(predictor_parameters) <- NULL
 
   # Get and format parameters
-  d_b <- parameters::model_parameters(fit, ...) |>
+  d_b <- model_parameters(fit, ...) |>
     tibble::as_tibble()
   coefficients <- d_b$Parameter
   d_b <- dplyr::mutate(d_b, Parameter = format_model_terms(fit, Parameter))
@@ -400,7 +404,7 @@ apa_parameters.lm <- function(
   }
 
   # Get standardized parameters and merge them into other parameters
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     d_std <- basic_standardized(fit) |>
       # The constant's beta is 0 by construction, so it is left blank (FMT-10)
       dplyr::mutate(Std_Coefficient = dplyr::if_else(
@@ -514,7 +518,7 @@ glm_parameters_table <- function(
     parameter_args <- parameter_args[setdiff(names(parameter_args), "ci")]
     parameter_args["ci"] <- list(NULL)
   }
-  d_b <- rlang::inject(parameters::model_parameters(fit, !!!parameter_args)) |>
+  d_b <- rlang::inject(model_parameters(fit, !!!parameter_args)) |>
     tibble::as_tibble()
   coefficients <- d_b$Parameter
   d_b <- dplyr::mutate(d_b, Parameter = format_model_terms(fit, Parameter))
@@ -564,7 +568,7 @@ glm_parameters_table <- function(
     )
   }
 
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     d_std <- basic_standardized(fit) |>
       # The constant's beta is 0 by construction, so it is left blank (FMT-10)
       dplyr::mutate(Std_Coefficient = dplyr::if_else(
@@ -640,6 +644,19 @@ format_apa_parameters <- function(
   # Before the headers get the degrees of freedom and the confidence level
   text_formats <- column_formats
 
+  # Rescaled as the coefficients are, so that they match the table's intervals
+  # (e.g., with `vcov`)
+  if (all(c("Std_Coefficient", "Coefficient", "CI_low", "CI_high") %in% colnames(d_b))) {
+    scale <- d_b$Std_Coefficient / d_b$Coefficient
+    d_b$Std_Coefficient_CI_low <- d_b$CI_low * scale
+    d_b$Std_Coefficient_CI_high <- d_b$CI_high * scale
+  } else if ("Std_Coefficient_CI" %in% predictor_parameters) {
+    cli::cli_warn(c(
+      "Confidence intervals of standardized coefficients ({.val Std_Coefficient_CI}) are not available for this kind of model, so the column is left out.",
+      i = "Standardize the variables before fitting the model, and show {.val CI}."
+    ), call = NULL)
+  }
+
   d_b_new <- d_b
 
   # Put df into t column name, if all parameters have the same df
@@ -679,7 +696,7 @@ format_apa_parameters <- function(
 
   # Combine lower and upper bounds into one interval column. The CI level
   # (e.g., .95) fills in the header template.
-  ci_columns <- c("CI", "Exp_CI")
+  ci_columns <- c("CI", "Exp_CI", "Std_Coefficient_CI")
   ci_level <- 0.95
   if ("CI" %in% colnames(d_b) && is.numeric(d_b$CI) && !all(is.na(d_b$CI))) {
     ci_level <- d_b$CI[!is.na(d_b$CI)][1]
@@ -812,7 +829,13 @@ format_apa_parameters <- function(
     abbreviations = column_abbreviations(
       # (The combined column has the abbreviations of its parts)
       unlist(lapply(unname(shown), \(x) {
-        switch(x, Coefficient_SE = c(estimate, "SE"), Coefficient_CI = c(estimate, "CI"), x)
+        switch(
+          x,
+          Coefficient_SE = c(estimate, "SE"),
+          Coefficient_CI = c(estimate, "CI"),
+          Std_Coefficient_CI = c("Std_Coefficient", "Std_Coefficient_CI"),
+          x
+        )
       })),
       column_formats
     ),
@@ -842,12 +865,19 @@ parameters_marked <- function(marked, predictor_parameters) {
   anova_marked(marked, predictor_parameters)
 }
 
+#' Do the columns show standardized coefficients or their intervals?
+#' @keywords internal
+#' @noRd
+wants_standardized <- function(predictor_parameters) {
+  any(c("Std_Coefficient", "Std_Coefficient_CI") %in% predictor_parameters)
+}
+
 #' Do the columns show confidence intervals of the coefficients?
 #' @param exponentiated also count intervals of exponentiated coefficients?
 #' @keywords internal
 #' @noRd
 shows_ci <- function(predictor_parameters, exponentiated = FALSE) {
-  any(c("CI", "Coefficient_CI", if (exponentiated) "Exp_CI") %in% predictor_parameters)
+  any(c("CI", "Coefficient_CI", "Std_Coefficient_CI", if (exponentiated) "Exp_CI") %in% predictor_parameters)
 }
 
 # Exponentiated coefficients ----

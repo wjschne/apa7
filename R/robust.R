@@ -56,7 +56,7 @@ apa_parameters.rlm <- function(
     cli::cli_warn("The robust regression did not converge, so its estimates may not be trustworthy.")
   }
 
-  d_b <- parameters::model_parameters(fit, ...) |>
+  d_b <- model_parameters(fit, ...) |>
     tibble::as_tibble()
   text <- list(kind = "coefficients", names = d_b$Parameter)
   d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)

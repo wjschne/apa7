@@ -79,7 +79,7 @@ apa_parameters.coxph <- function(
 #' @noRd
 cox_coefficients <- function(fit, ...) {
   if (length(stats::coef(fit)) > 0) {
-    return(tibble::as_tibble(parameters::model_parameters(fit, ...)))
+    return(tibble::as_tibble(model_parameters(fit, ...)))
   }
   tibble::tibble(
     Parameter = no_predictors_label,
@@ -186,7 +186,7 @@ apa_parameters.coxph.penal <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
-  ci = .95,
+  ci = getOption("apa7.ci", .95),
   ...,
   labels = NULL
 ) {
@@ -724,7 +724,7 @@ survreg_parameters_table <- function(
     exponentiate <- log_time
   }
 
-  d_b <- parameters::model_parameters(fit, ...) |>
+  d_b <- model_parameters(fit, ...) |>
     tibble::as_tibble()
   is_scale <- d_b$Parameter == "Log(scale)"
   is_constant <- d_b$Parameter == "(Intercept)"

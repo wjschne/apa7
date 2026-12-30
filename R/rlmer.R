@@ -70,7 +70,7 @@ apa_parameters.rlmerMod <- function(
     cli::cli_warn("The robust mixed model did not converge, so its estimates may not be trustworthy.")
   }
 
-  d_b <- rlmer_coefficients(fit, ci = dots[["ci"]] %||% 0.95)
+  d_b <- rlmer_coefficients(fit, ci = dots[["ci"]] %||% default_ci())
   has_df <- "t" %in% colnames(d_b)
   no_df <- !has_df && rlmer_ci_method(fit) == "satterthwaite"
   if (no_df) {
@@ -229,7 +229,7 @@ quiet_robustlmm <- function(expr) {
 #'   or not available
 #' @keywords internal
 #' @noRd
-rlmer_coefficients <- function(fit, ci = 0.95) {
+rlmer_coefficients <- function(fit, ci = getOption("apa7.ci", .95)) {
   wald <- rlmer_ci_method(fit) == "wald" || rlmer_has_no_df(fit)
   if (!wald) inform_slow_rlmer(fit)
   b <- quiet_robustlmm(stats::coef(summary(fit, df = if (wald) "none" else "satterthwaite")))

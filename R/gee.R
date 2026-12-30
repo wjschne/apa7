@@ -64,7 +64,7 @@ apa_parameters.geeglm <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ci = .95,
+  ci = getOption("apa7.ci", .95),
   correlation_rows = NULL,
   ...,
   labels = NULL
@@ -195,7 +195,7 @@ apa_parameters.gee <- function(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ci = .95,
+  ci = getOption("apa7.ci", .95),
   se = c("robust", "naive"),
   correlation_rows = NULL,
   ...,

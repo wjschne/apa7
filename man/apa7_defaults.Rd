@@ -23,6 +23,7 @@ apa7_defaults(
   labels = NULL,
   label_attributes = NULL,
   note_exclude = NULL,
+  ci = NULL,
   reset = FALSE
 )
 }
@@ -116,6 +117,12 @@ any of \code{"n"}, \code{"abbreviations"}, \code{"probability"}, \code{"methods"
 \code{"citations"}, or \code{NA} (default) for complete notes. See the \code{exclude}
 argument of \code{\link[=apa_note]{apa_note()}}.}
 
+\item{ci}{confidence level of the intervals in tables, notes, and text
+(default: .95), used where a function is not given its own \code{ci}. It does
+not change intervals computed before apa7 has them (e.g., those of
+metafor and logistf models, or modelbased output), the 90\% interval of
+\emph{RMSEA}, or the 90\% intervals of equivalence tests.}
+
 \item{reset}{if \code{TRUE}, reset all defaults (except as specified)}
 }
 \value{
@@ -148,6 +155,7 @@ that runs at the start of every R session, before apa7 is loaded:\tabular{lll}{
    \code{citations} \tab \code{apa7.citations} \tab \code{"auto"} \cr
    \code{label_attributes} \tab \code{apa7.label_attributes} \tab \code{TRUE} \cr
    \code{note_exclude} \tab \code{apa7.note_exclude} \tab \code{NA} (nothing) \cr
+   \code{ci} \tab \code{apa7.ci} \tab \code{.95} \cr
 }
 
 

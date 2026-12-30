@@ -67,7 +67,7 @@ apa_parameters.svyglm <- function(
     column_formats <- the$column_formats
   }
   names(predictor_parameters) <- NULL
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     cli::cli_abort(c(
       "Standardized coefficients ({.val Std_Coefficient}) are not available for survey-weighted models.",
       i = "Standardizing with unweighted standard deviations would not fit a weighted model."
@@ -78,7 +78,7 @@ apa_parameters.svyglm <- function(
     exponentiate <- link %in% c("logit", "log")
   }
 
-  d_b <- parameters::model_parameters(fit, ...) |>
+  d_b <- model_parameters(fit, ...) |>
     tibble::as_tibble() |>
     dplyr::mutate(Parameter = format_model_terms(fit, .data$Parameter))
   text <- list(kind = "coefficients", names = names(d_b$Parameter))
@@ -133,7 +133,7 @@ apa_parameters.svyolr <- function(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   ...,
   labels = NULL
 ) {
@@ -144,7 +144,7 @@ apa_parameters.svyolr <- function(
     column_formats <- the$column_formats
   }
   names(predictor_parameters) <- NULL
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     cli::cli_abort(c(
       "Standardized coefficients ({.val Std_Coefficient}) are not available for survey-weighted models.",
       i = "Standardizing with unweighted standard deviations would not fit a weighted model."
@@ -317,7 +317,7 @@ apa_anova.svyglm <- function(
   partial = TRUE,
   generalized = FALSE,
   type = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   residual_label = "Error",
   starred = NA,
   bolded = NA,
@@ -445,14 +445,14 @@ apa_parameters.svycoxph <- function(
     column_formats <- the$column_formats
   }
   names(predictor_parameters) <- NULL
-  if ("Std_Coefficient" %in% predictor_parameters) {
+  if (wants_standardized(predictor_parameters)) {
     cli::cli_abort(c(
       "Standardized coefficients ({.val Std_Coefficient}) are not available for survey-weighted models.",
       i = "Standardizing with unweighted standard deviations would not fit a weighted model."
     ))
   }
 
-  d_b <- parameters::model_parameters(fit, ...) |>
+  d_b <- model_parameters(fit, ...) |>
     tibble::as_tibble()
   text <- list(kind = "coefficients", names = d_b$Parameter)
   d_b$Parameter <- pretty_parameter_names(fit, d_b$Parameter)

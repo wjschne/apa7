@@ -107,7 +107,7 @@ apa_reliability <- function(
   item_range = NULL,
   level = c("items", "scales"),
   omega = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", .95),
   score = c("mean", "sum"),
   flag = NULL,
   format_variable_names = TRUE,
@@ -271,6 +271,34 @@ apa_reliability <- function(
     list(alpha = purrr::map_dbl(results, "alpha")),
     if (omega) list(omega = purrr::map_dbl(results, "omega"))
   )
+  # The scales, for apa_text()
+  of_scales <- \(name, format) text_clean(format(purrr::map_dbl(results, name)))
+  attr(d, "apa7_text") <- list(
+    kind = "reliability",
+    values = c(
+      list(
+        alpha = of_scales("alpha", bounded),
+        CI = text_clean(ci_md(
+          bounded(purrr::map_dbl(results, \(r) r$alpha_ci[1])),
+          bounded(purrr::map_dbl(results, \(r) r$alpha_ci[2]))
+        )),
+        M = of_scales("scale_mean", num),
+        SD = of_scales("scale_sd", num),
+        k = of_scales("k", as.character),
+        mean_r = of_scales("mean_r", bounded)
+      ),
+      if (omega) list(omega = of_scales("omega", bounded))
+    ),
+    headers = c(
+      alpha = "&alpha;", CI = ci_header, M = "*M*", SD = "*SD*", k = "*k*",
+      mean_r = "mean inter-item *r*", omega = "*&omega;*~total~"
+    ),
+    effect_size = "alpha",
+    parameters = unname(scale_labels),
+    names = names(scales),
+    labels = text_clean(scale_labels),
+    n_rows = nrow(d)
+  )
   as_apa7_tbl(d)
 }
 
@@ -317,7 +345,7 @@ reliability_scales <- function(
 #' @param x data frame of the scale's items
 #' @keywords internal
 #' @noRd
-reliability_scale <- function(x, reverse = character(0), item_range = NULL, omega = TRUE, ci = 0.95, score = "mean", call = rlang::caller_env()) {
+reliability_scale <- function(x, reverse = character(0), item_range = NULL, omega = TRUE, ci = getOption("apa7.ci", .95), score = "mean", call = rlang::caller_env()) {
   x <- as.data.frame(x)
   # Respondents who answered every item
   x <- x[stats::complete.cases(x), , drop = FALSE]

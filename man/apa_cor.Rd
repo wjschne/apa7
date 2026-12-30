@@ -24,7 +24,7 @@ apa_cor(
   by = NULL,
   columns = NULL,
   show_ci = FALSE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   output,
   note,
