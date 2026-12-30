@@ -459,6 +459,32 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [x] **Contrasts of several outcomes in `apa_contrasts()`** (from the same trial; 10 of 107 articles in the six trials had one row per model or outcome): a list of models, with a row or heading per outcome, and an option for contrasts in columns. Done 2026-12-29: a list of models, with `contrasts = "columns"` for contrasts side by side. Not done: lists in `apa_means()` and `apa_slopes()`, and side by side with `by`.
 - [x] **Trial manuscript in apaquarto** (2026-12-29): a paper with 11 tables from `psych::sat.act` and `psych::bfi`, rendered to .docx, .pdf, and .html, and read page by page. Numbers, table numbers, cross-references, notes, and references were right. Fixed the same day: crowded tables broke numbers over two lines in Word (TAB-11) and ran past the right margin in .pdf, `apa_text()` did not read `apa_chisq()` tables and gave *B* for tables of odds ratios, and notes of `apa_cor()` and `apa_loadings()` had no *N*. What apaquarto can fix (page numbers of landscape pages in .docx, a table's title left behind in .pdf) is in its own priorities.
 - [x] **Problems found in the second trial manuscript** (fixed 2026-12-30): slow Kenward-Roger with thousands of rows, tables split over pages in Word, tiny superscripts in Typst, no definition of the marginal *R*^2^ in comparisons, 12-point tables in journal mode, lines broken within "(*n* = 23)" and after an interval's bracket, and the hat of *R̂* in LaTeX.
+- [ ] **Problems found in the third and fourth trial manuscripts** (2026-12-30; scale development, and a matched treatment study, written from the documentation alone; each was reproduced unless noted):
+  - Wrong or untrue:
+    - [ ] The Johnson-Neyman intervals in the note of `apa_slopes()` ignore `vcov`, so they can contradict the table.
+    - [ ] `vcov = list(...)` in `apa_parameters()` gives ordinary standard errors, and the note says they are from a user-supplied matrix. Give an error, or a `vcov` for each model of a list.
+    - [ ] The notes of `apa_means()`, `apa_contrasts()`, and `apa_slopes()` do not say that standard errors are robust when `vcov` is given (`apa_parameters()` does).
+    - [ ] The note of `apa_balance()` leaves out the caliper, and says ATT without saying that treated cases were left unmatched.
+    - [ ] The note of `apa_reliability(flag = )` explains bold values when none are bold.
+    - [ ] After an oblique rotation, `apa_loadings(variance = TRUE)` shows psych's sums (which allow for the factor correlations), not the sums of the squared loadings shown, as the label and `factor-analysis.qmd` say. The note calls the cumulative proportion approximate, though the last one is the mean communality.
+  - Layout:
+    - [ ] One very small limit (e.g., 7.26 x 10^-4^) puts a wide gap in every other interval of its column.
+    - [ ] A long row label narrows the columns of stars in `apa_cor()`, so *** takes two lines in Word.
+    - [ ] Headings over several columns get no width of their own: words are split in Word and .pdf, and overlap in Typst.
+    - [ ] An underscore in a variable name gives `apa_cor()` a second, empty header row.
+    - [ ] A correlation table with two sets of variables overprints in one column of the journal layout (seen in the full paper only).
+    - [ ] In .pdf and Typst, a heading row can be the last row on a page (Word keeps it with the next row).
+    - [ ] Wrapped row labels lose their indent, and headings wrap in a narrow first column although the rest of the row is empty.
+    - [ ] Numbers in the Johnson-Neyman sentence keep the spaces that align them in columns.
+    - [ ] `apa_flextable()` centers columns of text after the first.
+    - [ ] In .pdf, the rows of a table with `font_size = 9` stay nearly as tall as at 12 points (seen in the full paper only; cause not known).
+  - Messages and options:
+    - [ ] `apa7_defaults(ci = .99)` gives an error about `citations` (partial matching). Perhaps add a default confidence level.
+    - [ ] The significance level of the letters in `apa_means()` is always .05.
+    - [ ] `apa_balance()` always names the groups Treated and Control.
+    - [ ] `apa_clusters(cluster_names = )` names clusters by their arbitrary numbers, so names can change places when the data change.
+    - [ ] `apa_htest()` gives no *N*.
+    - [ ] No confidence interval of the standardized coefficient in `apa_parameters()`; no `apa_text()` for reliability, loadings, and model fit; the kind of kurtosis is not documented (these three not yet checked further).
 - [ ] **Report to flextable**: superscripts and subscripts are made smaller twice in Typst (0.10.5; `runs_as_typst()` multiplies the size by 0.6 inside `#super[]`), and `opts_word = list(keep_with_next = TRUE)` does nothing in knitr documents or `save_as_docx()`.
 - [ ] **Two variables in `by` of `apa_descriptives()`** (from the same trial; 4 of its 38 articles): *M* (*SD*) in the cells of a factorial design, with a spanner for each level of the first variable.
 - [ ] **Example of a table of text in an article** (from the same trial): at least 25 of its 38 articles have a table of limitations. `apa_flextable()` can make one from a data frame.
