@@ -702,7 +702,7 @@ split(d_studies, d_studies$Study) |>
 
 # Equivalence Tests
 
-A nonsignificant *t* test does not show that two means are about the same. It might only mean that the sample was too small. An equivalence test asks the question directly: Is the difference smaller than one that would matter? You choose the bounds, and two one-sided tests check whether the difference is above the lower bound and below the upper bound [@schuirmannComparisonTwoOnesided1987; @lakensEquivalenceTestsPractical2017].
+A nonsignificant *t* test does not show that two means are about the same. It might only mean that the sample was too small. An equivalence test asks the question directly: Is the difference smaller than one that would matter? You choose the bounds, and two one-sided tests check whether the difference is above the lower bound and below the upper bound [@schuirmannComparisonTwoOnesided1987; @lakensEquivalenceTests2017].
 
 Do men and women in `sat.act` have about the same SAT Verbal scores? Suppose that, before seeing the data, we had decided that a difference of less than 20 points is too small to matter:
 

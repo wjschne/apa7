@@ -223,7 +223,7 @@ A regression with several outcomes (`lm(cbind(y1, y2) ~ x)`) gets a block of coe
 
 ## Equivalence tests
 
-A nonsignificant coefficient is not evidence that the predictor has no effect, and a significant one can be too small to matter. An equivalence test asks whether a coefficient is within bounds that you consider negligible [@schuirmannComparisonTwoOnesided1987; @lakensEquivalenceTestsPractical2017]. Predictors have different units, so name the bounds by predictor. Suppose that, before seeing the data, we had decided that less than 0.1 ACT points per year of age and less than 1 point between genders are too small to matter:
+A nonsignificant coefficient is not evidence that the predictor has no effect, and a significant one can be too small to matter. An equivalence test asks whether a coefficient is within bounds that you consider negligible [@schuirmannComparisonTwoOnesided1987; @lakensEquivalenceTests2017]. Predictors have different units, so name the bounds by predictor. Suppose that, before seeing the data, we had decided that less than 0.1 ACT points per year of age and less than 1 point between genders are too small to matter:
 
 ```{r}
 #| label: equivalence

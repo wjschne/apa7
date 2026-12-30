@@ -212,7 +212,7 @@ Other transformations, such as square roots, have no such interpretation, so wit
 
 ## Equivalence tests
 
-The levels of authoritarianism did not differ significantly, but does that mean that they are about the same? An equivalence test asks whether each difference is smaller than one that would matter [@schuirmannComparisonTwoOnesided1987; @lakensEquivalenceTestsPractical2017]. Suppose that, before seeing the data, we had decided that a difference of less than 3 conforming judgments is too small to matter:
+The levels of authoritarianism did not differ significantly, but does that mean that they are about the same? An equivalence test asks whether each difference is smaller than one that would matter [@schuirmannComparisonTwoOnesided1987; @lakensEquivalenceTests2017]. Suppose that, before seeing the data, we had decided that a difference of less than 3 conforming judgments is too small to matter:
 
 ```{r}
 #| label: tbl-contrasts-equivalence

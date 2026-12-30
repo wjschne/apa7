@@ -636,7 +636,7 @@ equivalence_sentences <- function(equivalence, one) {
       " is the larger *p*-value of two one-sided tests of whether ",
       where,
       " ",
-      cite(c("lakensEquivalenceTestsPractical2017", "schuirmannComparisonTwoOnesided1987")),
+      cite(c("lakensEquivalenceTests2017", "schuirmannComparisonTwoOnesided1987")),
       ", so a small value supports equivalence."
     ),
     if (!same) {
