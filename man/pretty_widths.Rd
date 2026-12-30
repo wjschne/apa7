@@ -47,8 +47,12 @@ scales the widths so that the table has the width given by \code{table_width}.
 \details{
 The widths are first measured with \code{\link[flextable:dim_pretty]{flextable::dim_pretty()}}, and no column
 is narrower than \code{min_width}. If the table width is 0, these widths are kept.
-Otherwise, they are scaled up or down in proportion so that they add up to
-the table width, with two exceptions:
+Otherwise, they are changed so that they add up to the table width. If the
+table has room to spare, they are scaled up in proportion. If the table is
+too wide, columns of words give up their width first, so that numbers stay
+on one line, and so do confidence intervals if they can. (Only when the
+longest word or number of each column does not fit are all columns
+narrower than their contents.) There are two exceptions:
 \itemize{
 \item Break columns (from \code{\link[=add_break_columns]{add_break_columns()}}) are kept at \code{min_width}.
 \item List columns (from \code{\link[=add_list_column]{add_list_column()}}) keep their measured width, and the

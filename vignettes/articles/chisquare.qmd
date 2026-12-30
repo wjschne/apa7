@@ -230,6 +230,19 @@ apa_chisq(d_survey, Smoking, by = Exercise, test = "fisher") |>
   apa_flextable(note = TRUE)
 ```
 
+# The Test in a Sentence
+
+`apa_text` writes the test for a sentence, with the numbers of the table:
+
+```{r}
+#| label: text
+tbl_smoking <- apa_chisq(d_survey, Smoking, by = Sex)
+```
+
+> Smoking was not significantly related to sex, `r apa_text(tbl_smoking)`.
+
+See [Statistics in running text](running-text.html) for more.
+
 # Labels and Other Changes
 
 Variables are labeled by their formatted names, or by `labels`:

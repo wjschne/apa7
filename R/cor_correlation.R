@@ -84,7 +84,8 @@ correlation_parts <- function(x, call = rlang::caller_env()) {
       method_label = unique(x$Method),
       partial = isTRUE(attr(x, "partial")),
       p_adjust = attr(x, "p_adjust")
-    )
+    ),
+    n = x$n_Obs
   )
 }
 

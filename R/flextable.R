@@ -830,8 +830,12 @@ join_outer_spanners <- function(ft) {
 #' @details
 #' The widths are first measured with [flextable::dim_pretty()], and no column
 #' is narrower than `min_width`. If the table width is 0, these widths are kept.
-#' Otherwise, they are scaled up or down in proportion so that they add up to
-#' the table width, with two exceptions:
+#' Otherwise, they are changed so that they add up to the table width. If the
+#' table has room to spare, they are scaled up in proportion. If the table is
+#' too wide, columns of words give up their width first, so that numbers stay
+#' on one line, and so do confidence intervals if they can. (Only when the
+#' longest word or number of each column does not fit are all columns
+#' narrower than their contents.) There are two exceptions:
 #'
 #' * Break columns (from [add_break_columns()]) are kept at `min_width`.
 #' * List columns (from [add_list_column()]) keep their measured width, and the
@@ -869,7 +873,15 @@ pretty_widths <- function(
   table_width <- width$inches * c(`in` = 1, cm = 2.54, mm = 25.4)[[unit]]
   pwidth <- flextable::dim_pretty(x, unit = unit)$widths
   pwidth[pwidth < min_width] <- min_width
-  if (table_width > 0) {
+  slack <- width_slack * c(`in` = 1, cm = 2.54, mm = 25.4)[[unit]]
+  is_break <- grepl("^apa7breakcolumn", x$col_keys)
+  room <- table_width - sum(is_break) * min_width
+  if (table_width > 0 && sum(pwidth[!is_break] + slack) > room) {
+    # A table too wide for the page: columns of words give up their width first
+    least <- lapply(least_widths(x, unit = unit), \(w) pmax(w, min_width)[!is_break])
+    pwidth[!is_break] <- shrink_widths(pwidth[!is_break], least, room, slack)
+    pwidth[is_break] <- min_width
+  } else if (table_width > 0) {
     # Are there breaks and lists?
     break_keys <- grepl("^apa7breakcolumn", x$col_keys)
     listcolumn_keys <- x$col_keys[grepl("apa7listcolumn$", x$col_keys)]
@@ -898,11 +910,103 @@ pretty_widths <- function(
   x_props <- x$properties
   x_props$layout <- "fixed"
   x_props$width <- width$proportion
+  # flextable adds space on both sides of each column in .pdf documents, which
+  # would make the table wider than its columns. The cells have padding.
+  x_props$opts_pdf$tabcolsep <- 0
+  x_props$opts_html <- nowrap_numbers(x, x_props$opts_html)
   rlang::inject(flextable::set_table_properties(x, !!!x_props)) |>
     flextable::width(
       width = pwidth,
       unit = unit
     )
+}
+
+#' Keep numbers and intervals on one line in HTML
+#'
+#' Browsers, unlike Word, break lines at the spaces that align numbers and
+#' within intervals, and columns are narrower when the page is. A style keeps
+#' the cells of columns of numbers on one line. Columns are counted from the
+#' right, because merged cells are usually on the left.
+#' @param x flextable
+#' @param opts_html its HTML options, to which the style is added
+#' @keywords internal
+#' @noRd
+nowrap_numbers <- function(x, opts_html) {
+  cells <- x$body$content$data
+  if (is.null(cells) || nrow(cells) == 0) {
+    return(opts_html)
+  }
+  has_numbers <- vapply(seq_len(ncol(cells)), \(j) {
+    text <- vapply(cells[, j], \(chunks) paste(chunks$txt[!is.na(chunks$txt)], collapse = ""), "")
+    # (Merged cells, such as those of headings, are not the column's own)
+    text <- text[x$body$spans$rows[, j] == 1]
+    any(grepl("[0-9]", text)) && !any(grepl("[[:alpha:]]{2}", text))
+  }, logical(1))
+  if (!any(has_numbers)) {
+    return(opts_html)
+  }
+  from_right <- rev(ncol(cells) + 1 - which(has_numbers))
+  # The class limits the style to tables with the same columns of numbers
+  class_name <- paste(c("apa7-nowrap", from_right), collapse = "-")
+  if (class_name %in% strsplit(opts_html$extra_class %||% "", " ")[[1]]) {
+    return(opts_html)
+  }
+  selectors <- paste0(".", class_name, " tbody td:nth-last-child(", from_right, ")", collapse = ",")
+  opts_html$extra_css <- paste0(opts_html$extra_css, selectors, "{white-space:nowrap;}")
+  opts_html$extra_class <- paste(c(opts_html$extra_class, class_name), collapse = " ")
+  opts_html
+}
+
+# Room added to columns that are as narrow as their contents, in inches,
+# because widths are rounded in documents
+width_slack <- 0.01
+
+#' Least widths of the columns of a flextable
+#'
+#' A column can be as narrow as its longest word, because lines break only at
+#' spaces. (In a narrower one, Word breaks within words and numbers.)
+#' @param x flextable
+#' @returns list of two numeric vectors: the widths that keep intervals (e.g.,
+#'   "[0.19, 0.51]") on one line, and those that let them break
+#' @keywords internal
+#' @noRd
+least_widths <- function(x, unit = "in") {
+  lapply(c(whole = TRUE, broken = FALSE), \(keep_intervals) {
+    for (part in c("header", "body")) {
+      if (flextable::nrow_part(x, part) == 0) next
+      cells <- x[[part]]$content$data
+      cells[] <- lapply(cells, \(chunks) {
+        if (keep_intervals && grepl("\\[.*,.*\\]", paste(chunks$txt, collapse = ""))) {
+          return(chunks)
+        }
+        # flextable measures the lines of a cell separately
+        chunks$txt <- gsub(" ", "\n", chunks$txt, fixed = TRUE)
+        chunks
+      })
+      x[[part]]$content$data <- cells
+    }
+    flextable::dim_pretty(x, unit = unit)$widths
+  })
+}
+
+#' Shrink columns to a total width, keeping words and numbers whole
+#' @param natural widths that fit the contents on one line
+#' @param least output of `least_widths()`. The first widths that fit are used.
+#' @param room total width
+#' @param slack added to the widths that contents need
+#' @returns widths with the sum `room`. If not even the longest words fit, they
+#'   are in proportion to the longest words.
+#' @keywords internal
+#' @noRd
+shrink_widths <- function(natural, least, room, slack = width_slack) {
+  natural <- natural + slack
+  for (w in least) {
+    w <- pmin(w + slack, natural)
+    if (sum(w) <= room) {
+      return(w + (natural - w) * (room - sum(w)) / max(sum(natural - w), .Machine$double.eps))
+    }
+  }
+  w * room / sum(w)
 }
 
 # Aligning padded columns ----

@@ -510,7 +510,8 @@ fa_parts <- function(fit, by_group = FALSE, call = rlang::caller_env()) {
         prop = ss / nrow(L),
         Phi = NULL,
         rotation = "none",
-        method = "pca"
+        method = "pca",
+        n = nrow(model$x)
       ))
     }
     cli::cli_abort( # nocov start
@@ -548,7 +549,9 @@ fa_parts <- function(fit, by_group = FALSE, call = rlang::caller_env()) {
     prop = V["Proportion Var", ],
     Phi = fit$Phi,
     rotation = rotation,
-    method = if (inherits(fit, "principal")) "pca" else fit$fm
+    method = if (inherits(fit, "principal")) "pca" else fit$fm,
+    # (NA for a correlation matrix without its sample size)
+    n = if (isTRUE(is.finite(fit$n.obs))) fit$n.obs
   )
 }
 

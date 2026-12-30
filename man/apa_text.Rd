@@ -11,7 +11,8 @@ apa_text(x, row = NULL, statistics = NULL)
 \code{\link[=apa_performance_comparison]{apa_performance_comparison()}} from linear, generalized linear, mixed,
 and other regression models and meta-analyses (see Details for the
 functions), or by \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_htest]{apa_htest()}}, \code{\link[=apa_means]{apa_means()}},
-\code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, \code{\link[=apa_agreement]{apa_agreement()}}, or \code{\link[=apa_cor]{apa_cor()}}}
+\code{\link[=apa_contrasts]{apa_contrasts()}}, \code{\link[=apa_slopes]{apa_slopes()}}, \code{\link[=apa_pairwise]{apa_pairwise()}}, \code{\link[=apa_agreement]{apa_agreement()}},
+\code{\link[=apa_chisq]{apa_chisq()}}, or \code{\link[=apa_cor]{apa_cor()}}}
 
 \item{row}{the result to report: the name of a variable, model term, or
 comparison, either as in the model (e.g., \code{"wt"}, \code{"cyl6"}, or
@@ -42,12 +43,14 @@ rounding, so the text and the table agree.
 The default statistics are:\tabular{ll}{
    Table \tab Statistics \cr
    \code{apa_parameters()} \tab \code{"Coefficient"}, \code{"CI"}, \code{"t"} or \code{"z"} (or \code{"Chi2"}), \code{"p"} \cr
+   \code{apa_parameters()} with ratios (e.g., odds ratios) \tab \code{"Exp_Coefficient"}, \code{"Exp_CI"}, \code{"z"}, \code{"p"} (\code{"Coefficient"} and \code{"CI"} for the constant) \cr
    \code{apa_performance()} \tab \code{"R2"} (or its counterpart, e.g., \code{"R1"} or \code{"R2_adjusted"}), \code{"F"} or \code{"Chi2"}, \code{"p"} \cr
    \code{apa_performance_comparison()} \tab \code{"deltaR2"}, \code{"F"} or \code{"Chi2"}, \code{"p"} (\code{"R2"} for the first model) \cr
    Bayesian models \tab \code{"Median"}, \code{"CI"}, \code{"pd"} (coefficients); \code{"R2"} (fit); \code{"ELPD_diff"}, \code{"ELPD_diff_SE"} (comparisons) \cr
    \code{apa_cor()} \tab the correlation (\code{"r"}, \code{"rho"}, or \code{"tau"}), \code{"p"}, \code{"CI"} \cr
    \code{apa_anova()} \tab \code{"F"} (or \code{"Chi2"}), \code{"p"}, \code{"Effect_Size"}, \code{"CI"} \cr
    \code{apa_htest()} \tab the test statistic (e.g., \code{"t"}, \code{"Chi2"}, \code{"W"}), \code{"p"}, \code{"Effect_Size"}, \code{"CI"} \cr
+   \code{apa_chisq()} \tab \code{"Chi2"}, \code{"p"}, \code{"Effect_Size"} \cr
    \code{apa_htest(test = "cor")} \tab the correlation (e.g., \code{"r"}), \code{"p"}, \code{"CI"} \cr
    \code{apa_means()} \tab \code{"Estimate"}, \code{"CI"} \cr
    \code{apa_contrasts()}, \code{apa_slopes()}, \code{apa_pairwise()} \tab \code{"Estimate"}, \code{"CI"}, \code{"t"} or \code{"z"} (or \code{"W"} or \code{"V"}), \code{"p"}, \code{"Effect_Size"}, \code{"Effect_Size_CI"} \cr
@@ -58,9 +61,10 @@ Statistics that the table's results do not have are left out. Others can
 be requested by the names used in \code{\link[=column_formats]{column_formats()}} (e.g., \code{"SE"},
 \code{"Std_Coefficient"}, or \code{"Exp_Coefficient"} for odds ratios), even when
 the table does not show them. An error lists the statistics available.
-Standardized coefficients, exponentiated coefficients and their intervals
-(\code{"Exp_CI"}), and the intervals of ANOVA effect sizes are available only
-when the table was made with them.
+Standardized coefficients, exponentiated coefficients, and the intervals of
+ANOVA effect sizes are available only when the table was made with them.
+Intervals of exponentiated coefficients (\code{"Exp_CI"}) are available whenever
+the table shows the coefficients.
 
 An interval that does not follow its own estimate says what it is for. For
 example, \code{"CI"} after \code{"Std_Coefficient"} is "95\% CI for \emph{B}", because the

@@ -277,6 +277,8 @@ table is not supported until its text has been checked with a test. Values
 are never computed a second time. A statistic that text needs but the table
 does not show (e.g., the overall *F* test of `apa_performance()`) is computed
 when the table is made, by the function that other tables use for it.
+When a coefficient table shows ratios (`Exp_Coefficient`), the default text
+gives the ratio and its interval, except for the constant.
 *Why:* the text and the table must agree.
 
 ## Tables
@@ -290,6 +292,16 @@ once a table reaches `apa_flextable()`.
 Names starting with `apa7breakcolumn` are break columns; names ending in
 `apa7starcolumn` and `apa7listcolumn` are star and list columns.
 `apa_style()` and `pretty_widths()` find them by these patterns.
+
+**TAB-11: A crowded table keeps its numbers on one line.**
+When the contents do not fit the table width, `pretty_widths()` takes width
+from words first, then from confidence intervals (which break after the
+comma), and from numbers only when nothing else is left (`shrink_widths()`).
+A table is never wider than `table_width`, padding included. *Why:* Word
+breaks a number in the middle when its column is too narrow. In HTML, a
+style keeps columns of numbers on one line (`nowrap_numbers()`), and wide
+tables scroll. *Checked in
+part* (`test-crowded-tables.R`).
 
 **TAB-3: The first column holds row labels.**
 It is left-aligned, and the columns of numbers are centered. `Variable` and
@@ -623,7 +635,9 @@ and marginal-means notes each had their own list, or none.
 `n_sentence()`**, after the sentences that name the method: "*N* = 66.",
 "*N* = 432, with 114 events.", "*N* = 2,148 observations in 537 clusters
 (4 per cluster).", or "*N* = 301 (Pasteur: *n* = 156; Grant-White: *n* =
-145)." Mixed models give their clusters: "*N* = 180 observations
+145)." Correlations whose *N* differs give the range: "*n* = 687–700 for
+each correlation." Factor analyses of a correlation matrix have no *N*
+unless the fit object keeps it. Mixed models give their clusters: "*N* = 180 observations
 (Subject: 18 clusters)." Methods without model sentences get it from
 `model_n_sentence()`. A sentence of its own is shared by lists of models with the same
 *N*, rather than repeating the method sentence. When *N* differs, one

@@ -9,7 +9,8 @@
 #'   [apa_performance_comparison()] from linear, generalized linear, mixed,
 #'   and other regression models and meta-analyses (see Details for the
 #'   functions), or by [apa_anova()], [apa_htest()], [apa_means()],
-#'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], [apa_agreement()], or [apa_cor()]
+#'   [apa_contrasts()], [apa_slopes()], [apa_pairwise()], [apa_agreement()],
+#'   [apa_chisq()], or [apa_cor()]
 #' @param row the result to report: the name of a variable, model term, or
 #'   comparison, either as in the model (e.g., `"wt"`, `"cyl6"`, or
 #'   `"wt:cyl6"`) or as shown in the table (e.g., `"Weight"` or `"4 - 6"`).
@@ -29,12 +30,14 @@
 #' | Table | Statistics |
 #' |---|---|
 #' | `apa_parameters()` | `"Coefficient"`, `"CI"`, `"t"` or `"z"` (or `"Chi2"`), `"p"` |
+#' | `apa_parameters()` with ratios (e.g., odds ratios) | `"Exp_Coefficient"`, `"Exp_CI"`, `"z"`, `"p"` (`"Coefficient"` and `"CI"` for the constant) |
 #' | `apa_performance()` | `"R2"` (or its counterpart, e.g., `"R1"` or `"R2_adjusted"`), `"F"` or `"Chi2"`, `"p"` |
 #' | `apa_performance_comparison()` | `"deltaR2"`, `"F"` or `"Chi2"`, `"p"` (`"R2"` for the first model) |
 #' | Bayesian models | `"Median"`, `"CI"`, `"pd"` (coefficients); `"R2"` (fit); `"ELPD_diff"`, `"ELPD_diff_SE"` (comparisons) |
 #' | `apa_cor()` | the correlation (`"r"`, `"rho"`, or `"tau"`), `"p"`, `"CI"` |
 #' | `apa_anova()` | `"F"` (or `"Chi2"`), `"p"`, `"Effect_Size"`, `"CI"` |
 #' | `apa_htest()` | the test statistic (e.g., `"t"`, `"Chi2"`, `"W"`), `"p"`, `"Effect_Size"`, `"CI"` |
+#' | `apa_chisq()` | `"Chi2"`, `"p"`, `"Effect_Size"` |
 #' | `apa_htest(test = "cor")` | the correlation (e.g., `"r"`), `"p"`, `"CI"` |
 #' | `apa_means()` | `"Estimate"`, `"CI"` |
 #' | `apa_contrasts()`, `apa_slopes()`, `apa_pairwise()` | `"Estimate"`, `"CI"`, `"t"` or `"z"` (or `"W"` or `"V"`), `"p"`, `"Effect_Size"`, `"Effect_Size_CI"` |
@@ -43,9 +46,10 @@
 #' be requested by the names used in [column_formats()] (e.g., `"SE"`,
 #' `"Std_Coefficient"`, or `"Exp_Coefficient"` for odds ratios), even when
 #' the table does not show them. An error lists the statistics available.
-#' Standardized coefficients, exponentiated coefficients and their intervals
-#' (`"Exp_CI"`), and the intervals of ANOVA effect sizes are available only
-#' when the table was made with them.
+#' Standardized coefficients, exponentiated coefficients, and the intervals of
+#' ANOVA effect sizes are available only when the table was made with them.
+#' Intervals of exponentiated coefficients (`"Exp_CI"`) are available whenever
+#' the table shows the coefficients.
 #'
 #' An interval that does not follow its own estimate says what it is for. For
 #' example, `"CI"` after `"Std_Coefficient"` is "95% CI for *B*", because the
@@ -241,7 +245,7 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
   if (is.null(text)) {
     cli::cli_abort(c(
       "{.arg x} is not a table that {.fn apa_text} supports.",
-      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from one of the regression models listed in {.code ?apa_text}), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, {.fn apa_agreement}, or {.fn apa_cor}."
+      i = "Use a table made by {.fn apa_parameters}, {.fn apa_performance}, or {.fn apa_performance_comparison} (from one of the regression models listed in {.code ?apa_text}), {.fn apa_anova}, {.fn apa_htest}, {.fn apa_means}, {.fn apa_contrasts}, {.fn apa_slopes}, {.fn apa_pairwise}, {.fn apa_agreement}, {.fn apa_chisq}, or {.fn apa_cor}."
     ))
   }
   if (nrow(x) > text$n_rows) {
@@ -291,6 +295,17 @@ apa_text <- function(x, row = NULL, statistics = NULL) {
 #' @keywords internal
 #' @noRd
 text_record <- function(d, column_formats, text, labels, formatted = NULL) {
+  # Intervals of ratios are those of the coefficients, exponentiated
+  if (is.null(d[["Exp_CI_low"]]) && !is.null(d[["CI_low"]]) && is.numeric(d[["Exp_Coefficient"]])) {
+    estimate <- d[["Coefficient"]] %||% d[["Median"]]
+    is_ratio <- !is.null(estimate) & !is.na(d$Exp_Coefficient)
+    is_ratio[is_ratio] <- abs(log(d$Exp_Coefficient[is_ratio]) - estimate[is_ratio]) < 1e-6
+    # (Models without predictors have no ratios)
+    if (any(is_ratio, na.rm = TRUE)) {
+      d$Exp_CI_low <- ifelse(is_ratio, exp(d$CI_low), NA_real_)
+      d$Exp_CI_high <- ifelse(is_ratio, exp(d$CI_high), NA_real_)
+    }
+  }
   shown <- setdiff(
     colnames(d),
     c("Parameter", "CI", "CI_low", "CI_high", "Exp_CI", "Exp_CI_low", "Exp_CI_high", "df", "df_error", "n", "N")
@@ -1261,7 +1276,19 @@ text_simplify <- function(x) {
 #' Default statistics of each kind of table, in order
 #' @keywords internal
 #' @noRd
-text_default <- function(text) {
+text_default <- function(text, i = NULL) {
+  ratio <- text$values[["Exp_Coefficient"]]
+  if (!is.null(i) && identical(text$kind, "coefficients") && !is.null(ratio)) {
+    # Tables of ratios report them, except for the constant, which is not one
+    is_ratio <- !is.na(ratio[i]) && !text$parameters[i] %in% c("(Intercept)", "Intercept") &&
+      !text$names[i] %in% c("(Intercept)", "Intercept")
+    statistics <- text_default(text)
+    if (is_ratio) {
+      statistics[statistics %in% c("Coefficient", "Median")] <- "Exp_Coefficient"
+      statistics[statistics == "CI"] <- "Exp_CI"
+    }
+    return(intersect(statistics, names(text$values)))
+  }
   tests <- c("t", "z", "W", "V", "F", "Chi2")
   es <- if (is.null(text$effect_size) || is.na(text$effect_size)) NULL else text$effect_size
   # Tables whose statistics differ from those of other models
@@ -1293,7 +1320,7 @@ text_statistics <- function(text, i, statistics = NULL, call = rlang::caller_env
   value <- vapply(text$values, \(v) v[i], character(1))
   available <- names(value)[!is.na(value)]
   if (is.null(statistics)) {
-    statistics <- intersect(text_default(text), available)
+    statistics <- intersect(text_default(text, i), available)
     # The first model of a comparison has no change to report
     if (length(statistics) == 0) {
       statistics <- intersect(c("R2", "R1"), available)

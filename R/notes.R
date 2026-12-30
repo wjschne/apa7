@@ -726,6 +726,10 @@ loadings_note_sentences <- function(record) {
     )
   }
 
+  if (!is_cfa && !is.null(record$n)) {
+    sentences <- c(sentences, n_sentence(record$n))
+  }
+
   sentences <- c(sentences, abbreviation_sentence(record$abbreviations))
 
   if (isTRUE(record$variance) && isTRUE(record$oblique)) {
@@ -746,7 +750,7 @@ loadings_note_sentences <- function(record) {
 #' @noRd
 factor_cor_note_sentences <- function(record) {
   if (!identical(record$method, "lavaan")) {
-    return(fa_method_sentence(record))
+    return(c(fa_method_sentence(record), if (!is.null(record$n)) n_sentence(record$n)))
   }
   c(
     cfa_intro_sentences(record),

@@ -240,6 +240,7 @@ apa_chisq <- function(
     result = result,
     n_dropped = n_dropped
   )
+  attr(d, "apa7_text") <- chisq_text(result, variable, label_of(variable), n_rows)
   d <- as_apa7_tbl(d)
 
   # Earlier versions returned a flextable with the note below it
@@ -248,6 +249,47 @@ apa_chisq <- function(
     d <- chisq_deprecated_flextable(d, dots)
   }
   d
+}
+
+# Text ----
+
+#' Record of the test for apa_text()
+#'
+#' The table has one result: its test, or, without a test, its effect size.
+#' @param result the test, as in the note record
+#' @param variable,label name of the row variable, which names the result, and
+#'   its label
+#' @param n_rows rows of the table
+#' @returns text record, or `NULL` if there is neither a test nor an effect size
+#' @keywords internal
+#' @noRd
+chisq_text <- function(result, variable, label, n_rows) {
+  number <- \(x, trim = FALSE) {
+    signs::signs(x, accuracy = .01, trim_leading_zeros = trim, big.mark = ",")
+  }
+  es <- result$effect_size
+  values <- c(
+    if (!is.null(result$statistic)) list(Chi2 = number(result$statistic)),
+    if (!is.null(result$p)) list(p = text_clean(apa_p(result$p))),
+    if (!is.null(es)) stats::setNames(list(number(result$effect_size_value, TRUE)), es)
+  )
+  if (length(values) == 0) {
+    return(NULL)
+  }
+  list(
+    kind = "htest",
+    # (An effect size without a test is reported alone)
+    default = names(values),
+    values = values,
+    headers = c(Chi2 = "*&chi;*^2^", p = "*p*", phi = "*&phi;*", cramers_v = "Cram\u00e9r's *V*"),
+    effect_size = es %||% NA,
+    df = if (!is.null(result$df)) as.character(result$df),
+    n = format(result$n, big.mark = ","),
+    parameters = variable,
+    names = variable,
+    labels = label,
+    n_rows = n_rows
+  )
 }
 
 # Deprecated flextable arguments ----

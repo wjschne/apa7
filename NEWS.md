@@ -117,6 +117,12 @@ What is new:
 
 ### Formatting
 
+* **Tables that are too wide for the page no longer break numbers over two lines in Word.** Columns of words give up their width first, and confidence intervals break only when nothing else fits. Tables with room to spare are unchanged.
+
+* Numbers and confidence intervals also stay on one line in HTML. A table too wide for the page scrolls.
+
+* Tables in PDF documents are as wide as `table_width` says. Before, crowded tables ran past the right margin.
+
 * Statistics such as *R*^2^ and the ICC keep their decimals when every value in the column is 0 or 1 (".00" instead of "0").
 
 * `apa7_defaults(number_formatter = )` and `apa7_defaults(trim_leading_zero = )` change the numbers in tables, as documented. **Check tables made after setting either one.** Before, they changed only a few values.
@@ -136,6 +142,8 @@ What is new:
 * `add_break_columns()` can be used more than once on a table, `separate_star_column()` accepts several columns, and `matrix_display()` makes valid LaTeX with `include_names = FALSE`.
 
 ### Notes
+
+* Notes of `apa_cor()`, `apa_loadings()`, and `apa_factor_cor()` give the sample size (e.g., "*N* = 700.", or "*n* = 687–700 for each correlation." when some values are missing).
 
 * Notes of mixed models and robust regressions say when `vcov` changed the standard errors. **Notes of Cox, conditional logistic, multinomial, beta, and Tobit regressions no longer say that standard errors are robust when they are not.** These models ignore values such as `vcov = "HC1"`, with a warning.
 
@@ -201,7 +209,7 @@ What is new:
 
 ## Statistics in running text
 
-* `apa_text()` writes one result of a table as APA-style text for a sentence, with the numbers and rounding of the table (e.g., `apa_text(tbl, "wt")` gives a coefficient with its interval and "*t*(26) = &minus;4.15, *p* < .001"). Results are found by variable name or label, after the name of the model or test when a table has several (e.g., `c("Model 2", "wt")`), and `statistics` chooses what to report. It reads tables of most regression models, Bayesian ones included, alone or in lists, and those of `apa_performance()`, `apa_performance_comparison()`, `apa_anova()`, `apa_htest()`, `apa_cor()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()`, `apa_pairwise()`, and `apa_agreement()`. The help page lists the models. Other tables give an error.
+* `apa_text()` writes one result of a table as APA-style text for a sentence, with the numbers and rounding of the table (e.g., `apa_text(tbl, "wt")` gives a coefficient with its interval and "*t*(26) = &minus;4.15, *p* < .001"). Results are found by variable name or label, after the name of the model or test when a table has several (e.g., `c("Model 2", "wt")`), and `statistics` chooses what to report. When the table shows ratios (e.g., odds ratios), the text gives the ratio and its interval. It reads tables of most regression models, Bayesian ones included, alone or in lists, and those of `apa_performance()`, `apa_performance_comparison()`, `apa_anova()`, `apa_htest()`, `apa_cor()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()`, `apa_pairwise()`, `apa_chisq()`, and `apa_agreement()`. The help page lists the models. Other tables give an error.
 
 ## New models
 

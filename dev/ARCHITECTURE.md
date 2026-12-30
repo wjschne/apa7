@@ -474,7 +474,13 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   `apa-twocolumn`. `document_layout()` (`document_layout.R`) reads the
   rendered document's paper size and apaquarto `documentmode` from
   `QUARTO_EXECUTE_INFO` (cached by file time) or `rmarkdown::metadata`;
-  `page_width.R` has the Typst paper sizes.
+  `page_width.R` has the Typst paper sizes. `pretty_widths()` divides the
+  width among the columns: in proportion when there is room, and otherwise
+  from the least width that each column can have (`least_widths()`,
+  `shrink_widths()`, TAB-11). `cor_layout()` (`cor.R`) does the same for
+  correlation tables, whose columns are equally wide. It also turns off the
+  space that flextable puts around columns in LaTeX (`tabcolsep`), and
+  adds the HTML style of columns of numbers (`nowrap_numbers()`).
 - **LaTeX.** `knit_print.apaflextable()` (`latex.R`) patches flextable's
   `\fontspec[` output; `knit_print.apa7_latex()` writes display math.
   There is no apa7 Word writer; `flextable::save_as_docx()` does it.

@@ -648,7 +648,7 @@ test_that("apa_text() names multinomial coefficients by category and variable", 
 
   # With one category compared, the variable is enough
   two <- nnet::multinom(am ~ wt, data = cars, trace = FALSE)
-  expect_match(said(apa_parameters(two), "wt"), "^\\*B\\* = ")
+  expect_match(said(apa_parameters(two), "wt"), "^\\*OR\\* = ")
 })
 
 test_that("apa_text() reports Cox models", {
@@ -1332,5 +1332,35 @@ test_that("apa_text() reports the random effects of other mixed models", {
   expect_identical(said(tbl, c("Zero-inflation model", "Site", "Constant")), sd_of("zi"))
   expect_identical(said(tbl, c("zero_inflated", "site")), sd_of("zi"))
   expect_error(apa_text(tbl, "site"), "part of the model")
-  expect_match(said(tbl, c("conditional", "minedno")), "^\\*B\\*")
+  expect_match(said(tbl, c("conditional", "minedno")), "^\\*IRR\\*")
+})
+
+test_that("apa_text() reports the test of apa_chisq() tables", {
+  tbl <- apa_chisq(mtcars, cyl, am)
+  test <- suppressWarnings(chisq.test(mtcars$cyl, mtcars$am))
+  expect_identical(
+    said(tbl),
+    sprintf("*&chi;*^2^(2, *N* = 32) = %.2f, *p* = .01, Cram\u00e9r's *V* = .52", test$statistic)
+  )
+  expect_identical(said(tbl, "cyl"), said(tbl))
+  expect_identical(said(tbl, statistics = c("Effect_Size", "p")), "Cram\u00e9r's *V* = .52, *p* = .01")
+  expect_match(said(apa_chisq(mtcars, vs, am)), "*&phi;* = .", fixed = TRUE)
+  expect_match(said(apa_chisq(mtcars, cyl, am, test = "fisher")), "^\\*p\\* = \\.\\d+, Cram")
+  expect_identical(said(apa_chisq(mtcars, cyl, am, test = "none")), "Cram\u00e9r's *V* = .52")
+  expect_error(apa_text(apa_chisq(mtcars, cyl, am, test = "none", effect_size = "none")), "not a table")
+})
+
+test_that("apa_text() reports ratios and their intervals", {
+  logit <- glm(am ~ wt, family = binomial, data = mtcars)
+  tbl <- apa_parameters(logit)
+  interval <- exp(suppressMessages(confint(logit)))["wt", ]
+  expect_match(said(tbl, "wt"), "^\\*OR\\* = 0\\.02, 95% CI \\[.*\\], \\*z\\* = .2\\.80, \\*p\\* = \\.005$")
+  expect_match(said(tbl, "wt"), sprintf(", %.2f\\]", interval[2]))
+  # The constant is not a ratio
+  expect_match(said(tbl, "(Intercept)"), "^\\*B\\* = ")
+  # Coefficients are still available, and used when the table has no ratios
+  expect_match(said(tbl, "wt", c("Coefficient", "CI")), "^\\*B\\* = .4\\.02, 95% CI \\[[^f]*\\]$")
+  coefficients <- apa_parameters(logit, predictor_parameters = c("Parameter", "Coefficient", "p"))
+  expect_match(said(coefficients, "wt"), "^\\*B\\* = ")
+  expect_match(said(apa_parameters(list(logit)), "wt"), "^\\*OR\\* = ")
 })

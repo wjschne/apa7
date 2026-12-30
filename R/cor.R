@@ -424,6 +424,7 @@ apa_cor <- function(
     text = source$text,
     sentences = c(
       source$sentences,
+      two_set_n_sentence(source$n),
       if (any(!is.na(reliability$values))) {
         paste0("Values in parentheses on the diagonal are ", reliability$description, ".")
       }
@@ -540,8 +541,10 @@ cor_layout <- function(ft, layout, table_width, font_size) {
     # (With spanners, the header has two rows, and the first one is shown)
     flextable::mk_par(i = 1, j = "apa7listcolumn", value = flextable::as_paragraph("Variable"), part = "header") |>
     flextable::merge_h_range(j1 = "apa7listcolumn", j2 = "Variable", part = "header") |>
-    flextable::autofit(add_w = 0, add_h = 0) |>
-    pretty_widths(table_width = table_width)
+    flextable::autofit(add_w = 0, add_h = 0)
+  natural <- flextable::dim_pretty(ft)$widths
+  least <- least_widths(ft)
+  ft <- pretty_widths(ft, table_width = table_width)
 
   w <- ft$body$colwidths |>
     tibble::enframe() |>
@@ -573,7 +576,18 @@ cor_layout <- function(ft, layout, table_width, font_size) {
     # The other columns share the rest of the width in proportion to their
     # widths, so the total is the requested width
     rest <- max(table_width$inches - number_width, 0)
-    w[-1] <- rest * w[-1] / sum(w[-1])
+    # Columns of correlations are equally wide, and so are those of stars
+    kind <- dplyr::case_when(
+      ft$col_keys %in% r_keys ~ "r",
+      ft$col_keys %in% star_keys ~ "apa7starcolumn",
+      TRUE ~ ft$col_keys
+    )
+    equal <- \(x) stats::ave(x, kind, FUN = max)[-1]
+    w[-1] <- if (sum(equal(natural) + width_slack) > rest) {
+      shrink_widths(equal(natural), lapply(least, equal), rest)
+    } else {
+      rest * w[-1] / sum(w[-1])
+    }
     w[1] <- number_width
   }
   ft <- flextable::width(ft, width = w)

@@ -63,6 +63,7 @@ correlation_source <- function(
       variable_summaries(parts$data, summary_functions, digits, column_formats, call = call)
     },
     sentences = parts$sentences,
+    n = parts$n,
     text = correlation_text(parts$pairs, parts$vars, display, digits, column_formats)
   )
 }

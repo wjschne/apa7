@@ -78,7 +78,7 @@ apa_text(tbl, "wt", statistics = c("Std_Coefficient", "p"))
 
 > Weight was the strongest predictor (`r apa_text(tbl, "wt", statistics = c("Std_Coefficient", "p"))`).
 
-For logistic regression, odds ratios and their intervals can replace the coefficients. The table must be made with them:
+For logistic regression, the text gives odds ratios and their intervals when the table shows odds ratios, as it does by default:
 
 ```{r}
 #| label: logistic
@@ -88,7 +88,7 @@ tbl_logistic <- glm(am ~ wt, data = mtcars, family = binomial) |>
   )
 ```
 
-> Heavier cars were less likely to have manual transmissions, `r apa_text(tbl_logistic, "wt", c("Exp_Coefficient", "Exp_CI", "z", "p"))`.
+> Heavier cars were less likely to have manual transmissions, `r apa_text(tbl_logistic, "wt")`.
 
 # Model Fit
 
@@ -207,7 +207,7 @@ tbl_cox <- survival::coxph(survival::Surv(time, status) ~ age + sex, data = d_lu
   )
 ```
 
-> Women had a lower hazard of death than men of the same age, `r apa_text(tbl_cox, "sexfemale", c("Exp_Coefficient", "Exp_CI", "z", "p"))`.
+> Women had a lower hazard of death than men of the same age, `r apa_text(tbl_cox, "sexfemale")`.
 
 In a multinomial model, each variable has a coefficient for each outcome category, so `row` gives the category and then the variable:
 
@@ -336,4 +336,4 @@ tbl_tests <- apa_htest(d, list(t = mpg ~ am, cor = mpg ~ wt, kruskal = hp ~ cyl)
 | `apa_text(tbl_tests, c("cor", "mpg"))` | `r apa_text(tbl_tests, c("cor", "mpg"))` |
 | `apa_text(tbl_tests, "hp")` | `r apa_text(tbl_tests, "hp")` |
 
-`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, `apa_slopes`, and `apa_agreement`, and of Firth logistic regressions (logistf), robust mixed models (robustlmm), and models weighted with WeightIt. Tables of other models (e.g., structural equation models) are not supported and give an error.
+`apa_text` also reads the tables of `apa_means`, `apa_contrasts`, `apa_slopes`, `apa_chisq`, and `apa_agreement`, and of Firth logistic regressions (logistf), robust mixed models (robustlmm), and models weighted with WeightIt. Tables of other models (e.g., structural equation models) are not supported and give an error.

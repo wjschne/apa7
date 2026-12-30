@@ -101,7 +101,7 @@ apa_flextable(tbl, note = TRUE)
 | `apa_parameters()` of a logistic regression | *B*, *SE*, *OR*, *z*, and *p*, without confidence intervals |
 | `apa_parameters()` of a list | The same, with *R*^2^, its change, and the *F* test of the change below each model (other statistics for other kinds of models) |
 | `apa_loadings()` | Loadings of .20 or more, sorted by factor. For lavaan models, all the standardized loadings, with groups side by side |
-| `apa_text()` | Coefficient, 95% confidence interval, test, and *p*, as Markdown |
+| `apa_text()` | Coefficient (or odds ratio, if the table shows it), 95% confidence interval, test, and *p*, as Markdown |
 
 The coefficient of a factor is labeled with its level (e.g., "Transmission–Manual").
 

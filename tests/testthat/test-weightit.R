@@ -94,7 +94,7 @@ test_that("ordinal and multinomial WeightIt models have the layout of unweighted
   expect_equal(trimws(gsub("[^A-Za-z. ]", "", mult$Variable[c(1, 5)])), c("low vs. none", "high vs. none"))
   expect_match(apa_note(mult), "with the reference category (none)", fixed = TRUE)
   b <- stats::coef(fit)[["high~treat"]]
-  expect_match(apa_text(mult, c("high", "Treat")), sub("-", "\u2212", sprintf("%.2f", b)), fixed = TRUE)
+  expect_match(apa_text(mult, c("high", "Treat")), sprintf("*OR*\u00A0=\u00A0%.2f", exp(b)), fixed = TRUE)
 })
 
 test_that("covariates = FALSE keeps the constant and the terms with the treatment", {
