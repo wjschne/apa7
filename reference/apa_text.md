@@ -21,7 +21,9 @@ apa_text(x, row = NULL, statistics = NULL)
   or
   [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
   from linear, generalized linear, mixed, and other regression models
-  and meta-analyses (see Details for the functions), or by
+  and meta-analyses (see Details for the functions), by
+  [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md)
+  from `lavaan` models, or by
   [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md),
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
   [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
@@ -30,7 +32,10 @@ apa_text(x, row = NULL, statistics = NULL)
   [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md),
   [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md),
   [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md),
-  or [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
+  [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md),
+  or
+  [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md)
 
 - row:
 
@@ -75,6 +80,9 @@ The default statistics are:
 | [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md) | `"Chi2"`, `"p"`, `"Effect_Size"` |
 | `apa_htest(test = "cor")` | the correlation (e.g., `"r"`), `"p"`, `"CI"` |
 | [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md) | `"Estimate"`, `"CI"` |
+| [`apa_performance()`](https://wjschne.github.io/apa7/reference/apa_performance.md) of `lavaan` models | the statistics in the table (e.g., `"Chi2"`, `"p_Chi2"`, `"CFI"`) |
+| [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md) | `"alpha"`, `"CI"` |
+| [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md) | `"Std_Loading"` |
 | [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md), [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md), [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md) | `"Estimate"`, `"CI"`, `"t"` or `"z"` (or `"W"` or `"V"`), `"p"`, `"Effect_Size"`, `"Effect_Size_CI"` |
 
 Statistics that the table's results do not have are left out. Others can
@@ -82,11 +90,11 @@ be requested by the names used in
 [`column_formats()`](https://wjschne.github.io/apa7/reference/column_formats.md)
 (e.g., `"SE"`, `"Std_Coefficient"`, or `"Exp_Coefficient"` for odds
 ratios), even when the table does not show them. An error lists the
-statistics available. Standardized coefficients, exponentiated
-coefficients, and the intervals of ANOVA effect sizes are available only
-when the table was made with them. Intervals of exponentiated
-coefficients (`"Exp_CI"`) are available whenever the table shows the
-coefficients.
+statistics available. Standardized coefficients (and
+`"Std_Coefficient_CI"`), exponentiated coefficients, and the intervals
+of ANOVA effect sizes are available only when the table was made with
+them. Intervals of exponentiated coefficients (`"Exp_CI"`) are available
+whenever the table shows the coefficients.
 
 An interval that does not follow its own estimate says what it is for.
 For example, `"CI"` after `"Std_Coefficient"` is "95% CI for *B*",
@@ -279,6 +287,21 @@ tables, a rated variable is named as in `ratings` or in the table. Its
 results are \\\kappa\\ (`"kappa"`) or the ICC (`"ICC"`) and `"CI"`, and
 `"Agreement"` is the percentage of agreement.
 
+In
+[`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
+tables, the results are those of the scales, not of the items. A scale
+is named as in `scales` or in the table, and it also has `"M"`, `"SD"`,
+`"k"` (the number of items), `"omega"`, and `"mean_r"` (the mean
+inter-item correlation).
+
+In
+[`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md)
+tables, a loading is named by its factor and its item (e.g.,
+`c("MR1", "A2")`), in either order. The item alone is enough if it loads
+on one factor in a confirmatory model. In multiple-group models, the
+group comes first (e.g., `c("Pasteur", "visual", "x1")`). Loadings that
+the table leaves blank because they are small are available, too.
+
 The values are stored when the table is made. Filtering rows or removing
 columns does not change them, and neither do edits of the table's cells.
 Tables of other models and tables with added rows are not supported and
@@ -347,6 +370,11 @@ if (requireNamespace("lme4", quietly = TRUE) &&
 }
 #> [1] "*SD* = 5.92"
 # }
+
+# The reliability of a scale
+apa_reliability(psych::bfi, scales = list(Neuroticism = N1:N5)) |>
+  apa_text("Neuroticism")
+#> [1] "&alpha; = .81, 95% CI [.80, .82]"
 
 # The correlation of two variables
 apa_cor(mtcars[, c("mpg", "wt", "hp")]) |>

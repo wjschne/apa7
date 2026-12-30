@@ -167,7 +167,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -238,7 +238,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   correlation_rows = NULL,
   ...,
   labels = NULL
@@ -253,7 +253,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   se = c("robust", "naive"),
   correlation_rows = NULL,
   ...,
@@ -297,7 +297,7 @@ apa_parameters(
   variances = FALSE,
   intercepts = FALSE,
   thresholds = FALSE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   groups = c("columns", "rows"),
   outcomes = c("rows", "columns"),
   ...,
@@ -369,7 +369,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   random = TRUE,
   effect_headings = TRUE,
   random_scale = c("sd", "variance"),
@@ -388,7 +388,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = FALSE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -537,7 +537,7 @@ apa_parameters(
   bolded = NA,
   column_formats = NULL,
   t_with_df = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   vcov = NULL,
   vcov_args = NULL,
   ...,
@@ -581,7 +581,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   se = c("nid", "iid", "ker", "boot"),
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -595,7 +595,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   se = c("nid", "iid", "ker", "boot"),
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   quantiles = c("columns", "rows"),
   ...,
   labels = NULL
@@ -687,7 +687,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   thresholds = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -740,7 +740,7 @@ apa_parameters(
   column_formats = NULL,
   t_with_df = TRUE,
   exponentiate = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -817,7 +817,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = NULL,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -833,7 +833,7 @@ apa_parameters(
   exponentiate = NULL,
   thresholds = TRUE,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -849,7 +849,7 @@ apa_parameters(
   exponentiate = TRUE,
   category_headings = TRUE,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -864,7 +864,7 @@ apa_parameters(
   t_with_df = TRUE,
   exponentiate = TRUE,
   covariates = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   labels = NULL
 )
@@ -954,19 +954,22 @@ apa_parameters(
   `"Parameter"`, `"Coefficient"`, `"SE"`, `"Coefficient_SE"` (the
   coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
   `"Coefficient_CI"` (the coefficient and its confidence interval in one
-  cell, e.g., 0.82 \[0.57, 1.07\]), `"Std_Coefficient"` (standardized
-  coefficient, \\\beta\\), `"CI"`, `"t"`, `"z"`, `"Chi2"` (Firth
-  logistic regressions), `"df_error"`, `"p"`, and, for models with a log
-  or logit link, `"Exp_Coefficient"` and `"Exp_CI"`. If named vector,
-  column names will be vector names. Columns not present in the model
-  output (e.g., `t` for a model tested with *z*) are silently dropped.
-  For lists of models, `NULL` (default) uses the default for each
-  model's class. Add `"CI"` to show confidence intervals as \[*LL*,
-  *UL*\] (headed, e.g., "95% CI"), and, for `glm`, `polr`, and `clm`
-  models, `"Exp_CI"` to show confidence intervals of exponentiated
-  coefficients (headed, e.g., "95% CI for *OR*"). Confidence intervals
-  are not shown by default, except for Firth logistic regressions
-  (`logistf`).
+  cell, e.g., 0.82 \[0.57, 1.07\]), `"Std_Coefficient_CI"` (the
+  confidence interval of the standardized coefficient, for models that
+  have `"Std_Coefficient"`: the interval of the coefficient, rescaled in
+  the same way, with the standard deviations taken as known),
+  `"Std_Coefficient"` (standardized coefficient, \\\beta\\), `"CI"`,
+  `"t"`, `"z"`, `"Chi2"` (Firth logistic regressions), `"df_error"`,
+  `"p"`, and, for models with a log or logit link, `"Exp_Coefficient"`
+  and `"Exp_CI"`. If named vector, column names will be vector names.
+  Columns not present in the model output (e.g., `t` for a model tested
+  with *z*) are silently dropped. For lists of models, `NULL` (default)
+  uses the default for each model's class. Add `"CI"` to show confidence
+  intervals as \[*LL*, *UL*\] (headed, e.g., "95% CI"), and, for `glm`,
+  `polr`, and `clm` models, `"Exp_CI"` to show confidence intervals of
+  exponentiated coefficients (headed, e.g., "95% CI for *OR*").
+  Confidence intervals are not shown by default, except for Firth
+  logistic regressions (`logistf`).
 
 - starred:
 
@@ -1104,8 +1107,9 @@ apa_parameters(
   ([`survey::svyolr`](https://rdrr.io/pkg/survey/man/svyolr.html)),
   WeightIt, and pooled (`mice`: `mira` and `mipo`) models, the
   confidence level of the intervals shown when `predictor_parameters`
-  includes `"CI"` (default .95). For `mediation` objects, the level is
-  set by `conf.level` in
+  includes `"CI"` (default: .95, or the level set with
+  `apa7_defaults(ci = )`). For `mediation` objects, the level is set by
+  `conf.level` in
   [`mediation::mediate()`](https://rdrr.io/pkg/mediation/man/mediate.html),
   and for Firth logistic regressions, by `alpha` in
   [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html).

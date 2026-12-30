@@ -20,7 +20,7 @@ apa_pairwise(
   formula,
   test = c("t", "wilcoxon", "yuen", "dunn"),
   effect_size = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   var_equal = FALSE,
   trim = 0.2,
   p_adjust = "hochberg",

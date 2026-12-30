@@ -805,6 +805,7 @@ column_formats()@get_tibble |>
 | SMD | \*SMD\* | \$SMD\$ |
 | SRMR | SRMR | SRMR |
 | Std_Coefficient | &beta; | \$\beta\$ |
+| Std_Coefficient_CI | {round(ci \* 100, 2)}% CI for &beta; | {round(ci \* 100, 2)}\\ CI for \$\beta\$ |
 | Std_Loading | &lambda; | \$\lambda\$ |
 | Sum_Squares | \*SS\* | \$SS\$ |
 | t | \*t\* | \$t\$ |

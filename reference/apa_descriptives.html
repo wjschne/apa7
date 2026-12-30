@@ -230,7 +230,11 @@ minimum and maximum.</p>
 <p>With <code>summary_functions</code>, each statistic has a column of its own (e.g.,
 <em>M</em>, <em>SD</em>, range, and skewness), and with <code>by</code>, each group's columns are
 under a heading that spans them. Every variable must then be numeric.
-Reliabilities can be added with <code>reliability</code>.</p>
+Reliabilities can be added with <code>reliability</code>. Skewness and kurtosis are
+those of <code><a href="https://rdrr.io/pkg/psych/man/skew.html" class="external-link">psych::skew()</a></code> and <code><a href="https://rdrr.io/pkg/psych/man/skew.html" class="external-link">psych::kurtosi()</a></code> (their type 3), and the
+kurtosis of a normal distribution is 0. SPSS and SAS use other formulas
+(type 2), which give slightly different values in small samples. For
+those, use your own function (e.g., <code>list(Kurtosis = \\(x) psych::kurtosi(x, type = 2))</code>).</p>
 <p>With <code>test = "auto"</code> (or <code>"chisq"</code> or <code>"fisher"</code>), a <em>p</em> column tests
 group differences: Welch's <em>t</em> test
 (two groups) or Welch's one-way ANOVA (<code><a href="https://rdrr.io/r/stats/oneway.test.html" class="external-link">stats::oneway.test()</a></code>, more groups)

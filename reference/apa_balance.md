@@ -14,6 +14,7 @@ apa_balance(
   binary = c("std", "raw"),
   means = TRUE,
   unadjusted = TRUE,
+  group_names = NULL,
   format_variable_names = TRUE,
   column_formats = NULL,
   labels = NULL
@@ -51,6 +52,14 @@ apa_balance(
 
   if `TRUE` (default), balance before weighting or matching is shown,
   too
+
+- group_names:
+
+  names of the groups to show, in the order of the treatment's values or
+  levels: the control group and then the treated group for a treatment
+  coded 0 and 1 (e.g., `c("Waitlist", "Training")`). If `NULL`
+  (default), the levels of the treatment, or "Control" and "Treated" for
+  a treatment coded 0 and 1.
 
 - format_variable_names:
 

@@ -188,7 +188,7 @@ apa_htest(d_cars, cbind(mpg, hp, wt) ~ am, labels = car_labels) |>
 | Miles per gallon |  17.15 |  3.83 |  |  24.39 |  6.17 | −3.77 | 18.33 |  .001 | −1.41 | \[−2.26, −0.53\] |
 | Horsepower | 160.26 | 53.91 |  | 126.85 | 84.06 |  1.27 | 18.72 |  .22  |  0.47 | \[−0.28,  1.22\] |
 | Weight (1,000 lbs) |   3.77 |  0.78 |  |   2.41 |  0.62 |  5.49 | 29.23 | \<.001 |  1.93 | \[ 1.08,  2.77\] |
-| Note. Welch’s t tests compare the groups of Am without assuming equal variances. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. |  |  |  |  |  |  |  |  |  |  |
+| Note. Welch’s t tests compare the groups of Am without assuming equal variances. N = 32. Cohen’s d uses the average of the two groups’ variances. CI = confidence interval for Cohen’s d. |  |  |  |  |  |  |  |  |  |  |
 
 Table 2
 

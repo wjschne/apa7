@@ -18,7 +18,7 @@ apa_reliability(
   item_range = NULL,
   level = c("items", "scales"),
   omega = TRUE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   score = c("mean", "sum"),
   flag = NULL,
   format_variable_names = TRUE,

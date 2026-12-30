@@ -91,6 +91,7 @@ probe a moderation effect), computed with the
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  letters <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  letters_alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  p_adjust <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
@@ -165,6 +166,11 @@ model (e.g., <code>p_adjust = "holm"</code>, <code>predict = "link"</code>, or
 <dd><p>in <code>apa_means()</code>, whether to mark which means differ with
 superscript letters (see <strong>Letters</strong>). The default is <code>FALSE</code>. Needs a
 model.</p></dd>
+
+
+<dt id="arg-letters-alpha">letters_alpha<a class="anchor" aria-label="anchor" href="#arg-letters-alpha"></a></dt>
+<dd><p>in <code>apa_means()</code>, the significance level of the tests
+that <code>letters</code> shows. The default is .05. It does not depend on <code>ci</code>.</p></dd>
 
 
 <dt id="arg-p-adjust">p_adjust<a class="anchor" aria-label="anchor" href="#arg-p-adjust"></a></dt>
@@ -400,7 +406,7 @@ other variables (e.g., a three-way interaction).</p>
 
 <p>With <code>letters = TRUE</code>, <code>apa_means()</code> puts superscript letters after the
 means. Two means that share a letter do not differ significantly
-(<em>p</em> &gt; .05), and two means that do not share a letter do. The tests are
+(<em>p</em> &gt; <code>letters_alpha</code>), and two means that do not share a letter do. The tests are
 those of <code>apa_contrasts()</code> with the same arguments, where the last
 variable in <code>by</code> is the <code>contrast</code>. Means are compared only with the others
 under the same heading, and the letters start again at a under each

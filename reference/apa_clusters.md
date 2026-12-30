@@ -10,6 +10,7 @@ cluster analysis: for each variable (in rows), the mean of each cluster
 apa_clusters(
   fit,
   cluster_names = NULL,
+  order_by = NULL,
   digits = 2,
   format_variable_names = TRUE,
   labels = NULL
@@ -32,6 +33,15 @@ apa_clusters(
   names for the clusters, in the order of the table's columns (e.g.,
   `c("Resilient", "Overcontrolled", "Undercontrolled")`). If `NULL`
   (default), the clusters are numbered ("Cluster 1", "Cluster 2", ...).
+  Give `order_by`, too, because the numbers are arbitrary (see **Order
+  of the clusters**).
+
+- order_by:
+
+  order of the clusters' columns: the name of one of the variables, to
+  put the cluster with the lowest mean on it first, or `"n"` to put the
+  largest cluster first. If `NULL` (default), the clusters are in the
+  order of their numbers.
 
 - digits:
 
@@ -71,6 +81,15 @@ The number of clusters is chosen before the analysis; see
 [`parameters::n_clusters()`](https://easystats.github.io/parameters/reference/n_clusters.html)
 for methods that suggest it.
 
+## Order of the clusters
+
+Most clustering methods number the clusters arbitrarily. The same
+clusters can have other numbers after a change in the data or in the
+random seed, and `cluster_names` would then name the wrong ones.
+`order_by` puts the clusters in an order that means something, and
+`cluster_names` follow that order. Without `cluster_names`, the clusters
+keep the numbers of `fit` (e.g., "Cluster 3" can come first).
+
 ## Examples
 
 ``` r
@@ -91,4 +110,19 @@ tbl
 #> # ℹ abbreviated names: ¹​`Cluster 2 (*n* = 200)`, ²​`Cluster 3 (*n* = 164)`
 apa_note(tbl)
 #> [1] "Values are the means of each cluster on the standardized variables (*z* scores). Clusters were found by *k*-means clustering (*k* = 3). The clusters account for 32% of the total variance (*R*^2^ = .32). *N* = 487."
+
+# Names, from the lowest to the highest mean of N1 (gets angry easily)
+apa_clusters(
+  fit,
+  cluster_names = c("Calm", "Average", "Irritable"),
+  order_by = "N1"
+)
+#> # A tibble: 5 × 4
+#>   Variable `Calm (*n* = 200)` `Average (*n* = 164)` `Irritable (*n* = 123)`
+#>   <chr>    <chr>              <chr>                 <chr>                  
+#> 1 A2        0.34              −0.65                 0.30                   
+#> 2 C2        0.27              −0.57                 0.32                   
+#> 3 E3        0.39              −0.84                 0.48                   
+#> 4 N1       −0.79               0.12                 1.12                   
+#> 5 O1        0.38              −0.76                 0.40                   
 ```

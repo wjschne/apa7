@@ -86,6 +86,7 @@ columns), with each cluster's size in its header.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">apa_clusters</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  cluster_names <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  order_by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  format_variable_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -106,7 +107,15 @@ columns), with each cluster's size in its header.</p>
 <dd><p>names for the clusters, in the order of the table's
 columns (e.g., <code>c("Resilient", "Overcontrolled", "Undercontrolled")</code>).
 If <code>NULL</code> (default), the clusters are numbered ("Cluster 1", "Cluster
-2", ...).</p></dd>
+2", ...). Give <code>order_by</code>, too, because the numbers are arbitrary (see
+<strong>Order of the clusters</strong>).</p></dd>
+
+
+<dt id="arg-order-by">order_by<a class="anchor" aria-label="anchor" href="#arg-order-by"></a></dt>
+<dd><p>order of the clusters' columns: the name of one of the
+variables, to put the cluster with the lowest mean on it first, or <code>"n"</code>
+to put the largest cluster first. If <code>NULL</code> (default), the clusters are in
+the order of their numbers.</p></dd>
 
 
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
@@ -144,6 +153,17 @@ by the total sum of squares), and gives <em>N</em>.</p>
 <p>The number of clusters is chosen before the analysis; see
 <code><a href="https://easystats.github.io/parameters/reference/n_clusters.html" class="external-link">parameters::n_clusters()</a></code> for methods that suggest it.</p>
     </div>
+    <div class="section level2">
+    <h2 id="order-of-the-clusters">Order of the clusters<a class="anchor" aria-label="anchor" href="#order-of-the-clusters"></a></h2>
+
+
+<p>Most clustering methods number the clusters arbitrarily. The same clusters
+can have other numbers after a change in the data or in the random seed, and
+<code>cluster_names</code> would then name the wrong ones. <code>order_by</code> puts the clusters
+in an order that means something, and <code>cluster_names</code> follow that order.
+Without <code>cluster_names</code>, the clusters keep the numbers of <code>fit</code> (e.g.,
+"Cluster 3" can come first).</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -164,6 +184,21 @@ by the total sum of squares), and gives <em>N</em>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated names: ¹​`Cluster 2 (*n* = 200)`, ²​`Cluster 3 (*n* = 164)`</span></span>
 <span class="r-in"><span><span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Values are the means of each cluster on the standardized variables (*z* scores). Clusters were found by *k*-means clustering (*k* = 3). The clusters account for 32% of the total variance (*R*^2^ = .32). *N* = 487."</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Names, from the lowest to the highest mean of N1 (gets angry easily)</span></span></span>
+<span class="r-in"><span><span class="fu">apa_clusters</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">fit</span>,</span></span>
+<span class="r-in"><span>  cluster_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Calm"</span>, <span class="st">"Average"</span>, <span class="st">"Irritable"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  order_by <span class="op">=</span> <span class="st">"N1"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable `Calm (*n* = 200)` `Average (*n* = 164)` `Irritable (*n* = 123)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> A2        0.34              −0.65                 0.30                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> C2        0.27              −0.57                 0.32                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> E3        0.39              −0.84                 0.48                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> N1       −0.79               0.12                 1.12                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> O1        0.38              −0.76                 0.40                   </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -25,6 +25,7 @@ apa7_defaults(
   labels = NULL,
   label_attributes = NULL,
   note_exclude = NULL,
+  ci = NULL,
   reset = FALSE
 )
 ```
@@ -183,6 +184,14 @@ apa7_defaults(
   `NA` (default) for complete notes. See the `exclude` argument of
   [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md).
 
+- ci:
+
+  confidence level of the intervals in tables, notes, and text (default:
+  .95), used where a function is not given its own `ci`. It does not
+  change intervals computed before apa7 has them (e.g., those of metafor
+  and logistf models, or modelbased output), the 90% interval of
+  *RMSEA*, or the 90% intervals of equivalence tests.
+
 - reset:
 
   if `TRUE`, reset all defaults (except as specified)
@@ -221,6 +230,7 @@ is loaded:
 | `citations`           | `apa7.citations`           | `"auto"`                 |
 | `label_attributes`    | `apa7.label_attributes`    | `TRUE`                   |
 | `note_exclude`        | `apa7.note_exclude`        | `NA` (nothing)           |
+| `ci`                  | `apa7.ci`                  | `.95`                    |
 
 `column_formats`, `number_formatter`, `trim_leading_zero`, and `labels`
 are objects that need apa7 to be loaded, so they are set only with

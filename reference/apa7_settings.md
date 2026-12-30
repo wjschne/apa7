@@ -34,7 +34,7 @@ to be asked about them
 ``` r
 old <- apa7_defaults(font_size = 11)
 apa7_settings()
-#> # A tibble: 18 × 4
+#> # A tibble: 19 × 4
 #>    setting             value                 default               changed
 #>    <chr>               <chr>                 <chr>                 <lgl>  
 #>  1 accuracy            "0.01"                "0.01"                FALSE  
@@ -55,5 +55,6 @@ apa7_settings()
 #> 16 labels              "character(0)"        "character(0)"        FALSE  
 #> 17 label_attributes    "TRUE"                "TRUE"                FALSE  
 #> 18 note_exclude        "NA"                  "NA"                  FALSE  
+#> 19 ci                  "0.95"                "0.95"                FALSE  
 do.call(apa7_defaults, old)
 ```

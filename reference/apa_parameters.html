@@ -239,7 +239,7 @@
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -310,7 +310,7 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  correlation_rows <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -325,7 +325,7 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"robust"</span>, <span class="st">"naive"</span><span class="op">)</span>,</span>
 <span>  correlation_rows <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
@@ -369,7 +369,7 @@
 <span>  variances <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  intercepts <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  thresholds <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"columns"</span>, <span class="st">"rows"</span><span class="op">)</span>,</span>
 <span>  outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rows"</span>, <span class="st">"columns"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
@@ -441,7 +441,7 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  random <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  effect_headings <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  random_scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sd"</span>, <span class="st">"variance"</span><span class="op">)</span>,</span>
@@ -460,7 +460,7 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -609,7 +609,7 @@
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  vcov_args <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
@@ -653,7 +653,7 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nid"</span>, <span class="st">"iid"</span>, <span class="st">"ker"</span>, <span class="st">"boot"</span><span class="op">)</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -667,7 +667,7 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nid"</span>, <span class="st">"iid"</span>, <span class="st">"ker"</span>, <span class="st">"boot"</span><span class="op">)</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  quantiles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"columns"</span>, <span class="st">"rows"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -759,7 +759,7 @@
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  thresholds <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -812,7 +812,7 @@
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -889,7 +889,7 @@
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  covariates <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -905,7 +905,7 @@
 <span>  exponentiate <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  thresholds <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  covariates <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -921,7 +921,7 @@
 <span>  exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  category_headings <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  covariates <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -936,7 +936,7 @@
 <span>  t_with_df <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  covariates <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -981,6 +981,10 @@ models of each outcome</strong>)</p></dd>
 <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code>: <code>"Parameter"</code>, <code>"Coefficient"</code>, <code>"SE"</code>,
 <code>"Coefficient_SE"</code> (the coefficient and its standard error in one cell, e.g., 0.06 (0.01)),
 <code>"Coefficient_CI"</code> (the coefficient and its confidence interval in one cell, e.g., 0.82 [0.57, 1.07]),
+<code>"Std_Coefficient_CI"</code> (the confidence interval of the standardized
+coefficient, for models that have <code>"Std_Coefficient"</code>: the interval of the
+coefficient, rescaled in the same way, with the standard deviations taken
+as known),
 <code>"Std_Coefficient"</code> (standardized coefficient, \(\beta\)), <code>"CI"</code>, <code>"t"</code>,
 <code>"z"</code>, <code>"Chi2"</code> (Firth logistic regressions), <code>"df_error"</code>, <code>"p"</code>, and, for models with a log or logit link,
 <code>"Exp_Coefficient"</code> and <code>"Exp_CI"</code>. If named vector, column names will be vector names. Columns not present in the model output (e.g., <code>t</code> for a model tested with <em>z</em>) are silently dropped. For lists of models, <code>NULL</code> (default) uses the default for each model's class. Add <code>"CI"</code> to show confidence intervals as [<em>LL</em>, <em>UL</em>] (headed, e.g., "95% CI"), and, for <code>glm</code>, <code>polr</code>, and <code>clm</code> models, <code>"Exp_CI"</code> to show confidence intervals of exponentiated coefficients (headed, e.g., "95% CI for <em>OR</em>"). Confidence intervals are not shown by default, except for Firth logistic regressions (<code>logistf</code>).</p></dd>
@@ -1064,7 +1068,8 @@ generalized estimating equation (<code><a href="https://rdrr.io/pkg/geepack/man/
 (<code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust</a></code>), panel (<code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm</a></code>), <code><a href="https://rdrr.io/pkg/gee/man/gee.html" class="external-link">gee::gee</a></code>, survey-weighted
 ordinal (<code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr</a></code>), WeightIt, and
 pooled (<code>mice</code>: <code>mira</code> and <code>mipo</code>) models, the confidence level of the intervals shown when <code>predictor_parameters</code>
-includes <code>"CI"</code> (default .95). For <code>mediation</code> objects, the level is set
+includes <code>"CI"</code> (default: .95, or the level set with
+<code>apa7_defaults(ci = )</code>). For <code>mediation</code> objects, the level is set
 by <code>conf.level</code> in <code><a href="https://rdrr.io/pkg/mediation/man/mediate.html" class="external-link">mediation::mediate()</a></code>, and for Firth logistic
 regressions, by <code>alpha</code> in <code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code>. For other models, pass <code>ci</code> in
 <code>...</code> to <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code>.</p></dd>

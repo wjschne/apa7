@@ -13,6 +13,7 @@ apa_means(
   by = NULL,
   ...,
   letters = FALSE,
+  letters_alpha = 0.05,
   p_adjust = "none",
   starred = NA,
   bolded = NA,
@@ -88,6 +89,11 @@ apa_slopes(
 
   in `apa_means()`, whether to mark which means differ with superscript
   letters (see **Letters**). The default is `FALSE`. Needs a model.
+
+- letters_alpha:
+
+  in `apa_means()`, the significance level of the tests that `letters`
+  shows. The default is .05. It does not depend on `ci`.
 
 - p_adjust:
 
@@ -356,14 +362,14 @@ Bayesian models are not yet supported.
 
 With `letters = TRUE`, `apa_means()` puts superscript letters after the
 means. Two means that share a letter do not differ significantly (*p* \>
-.05), and two means that do not share a letter do. The tests are those
-of `apa_contrasts()` with the same arguments, where the last variable in
-`by` is the `contrast`. Means are compared only with the others under
-the same heading, and the letters start again at a under each heading.
-The tests are not adjusted for multiple comparisons unless `p_adjust` is
-given. With headings, `p_adjust = "tukey"` adjusts for the comparisons
-under each heading, and most other methods (e.g., `"holm"`) adjust for
-all of the comparisons in the table.
+`letters_alpha`), and two means that do not share a letter do. The tests
+are those of `apa_contrasts()` with the same arguments, where the last
+variable in `by` is the `contrast`. Means are compared only with the
+others under the same heading, and the letters start again at a under
+each heading. The tests are not adjusted for multiple comparisons unless
+`p_adjust` is given. With headings, `p_adjust = "tukey"` adjusts for the
+comparisons under each heading, and most other methods (e.g., `"holm"`)
+adjust for all of the comparisons in the table.
 
 Sharing a letter does not show that two means are equal. To show that a
 difference is too small to matter, use an equivalence test. Letters are

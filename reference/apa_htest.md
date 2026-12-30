@@ -21,7 +21,7 @@ apa_htest(
   test = c("t", "wilcoxon", "cor", "chisq", "fisher", "mcnemar", "kruskal", "oneway",
     "friedman", "yuen", "t1way", "rmanova"),
   effect_size = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   var_equal = FALSE,
   mu = 0,
   trim = 0.2,
@@ -663,7 +663,7 @@ tbl
 #> 1 Cyl      32    8.74         2      .01   .52            [.11, .85]
 #> 2 Vs       32    0.35         1      .56   .17            [.00, .51]
 apa_note(tbl)
-#> [1] "Chi-square tests of independence with Am. 2 × 2 tables use Yates's continuity correction. CI = confidence interval for Cramér's *V*."
+#> [1] "Chi-square tests of independence with Am. 2 × 2 tables use Yates's continuity correction. *N* = 32. CI = confidence interval for Cramér's *V*."
 
 # Fisher's exact tests with odds ratios
 apa_htest(d, vs ~ am, test = "fisher", effect_size = "oddsratio")
@@ -714,7 +714,7 @@ tbl_mixed
 #> 3 Vs       *&chi;*^2^    " 0.35"    1      .56  Cramér's *V*    .17 [  .00,   .…
 #> 4 Mpg      Pearson's *r* ""        30     <.001 *r*            −.87 [ −.93,  −.…
 apa_note(tbl_mixed)
-#> [1] "Welch's *t* tests compare the groups of Am without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. Chi-square test of independence with Am. 2 × 2 tables use Yates's continuity correction. Pearson correlation with Wt. CI = confidence interval for the effect size."
+#> [1] "Welch's *t* tests compare the groups of Am without assuming equal variances. *N* = 32. Cohen's *d* uses the average of the two groups' variances. Chi-square test of independence with Am. 2 × 2 tables use Yates's continuity correction. Pearson correlation with Wt. CI = confidence interval for the effect size."
 
 # Bayes factors
 # \donttest{

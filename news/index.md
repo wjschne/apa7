@@ -72,6 +72,15 @@ What is new:
 
 #### Tests, standard errors, and *p*-values
 
+- `ci` sets the level of the interval in
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  tables of [`cor.test()`](https://rdrr.io/r/stats/cor.test.html)
+  results, and in tables of
+  [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) models. **Check
+  tables of these made with `ci`.** Before, the values were those of the
+  95% interval (or of the level given to
+  [`cor.test()`](https://rdrr.io/r/stats/cor.test.html)).
+
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   uses variables computed in its formula, such as `log(y) ~ group` or
   `y ~ cut(x, 2)`. **Check tables made with such formulas.** Before, the
@@ -457,6 +466,12 @@ What is new:
 #### Notes
 
 - Notes of
+  [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  give *N*, the number of cases (or complete pairs) tested. If the tests
+  have different numbers, the note gives the range (e.g., “*n* = 29–32
+  for each test”).
+
+- Notes of
   [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md),
   [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md),
   and
@@ -546,7 +561,8 @@ What is new:
   [`cobalt::bal.tab()`](https://ngreifer.github.io/cobalt/reference/bal.tab.html),
   and, with `statistics`, variance ratios and Kolmogorov–Smirnov
   statistics. The note names the method and the estimand and gives
-  effective sample sizes.
+  effective sample sizes. Groups are named by the levels of the
+  treatment, or by `group_names`.
 
 - [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
   compares every pair of independent groups (`y ~ group`) or of
@@ -560,6 +576,10 @@ What is new:
 ### New options for tables
 
 #### Regression and other models
+
+- `"Std_Coefficient_CI"` in `predictor_parameters` shows the confidence
+  interval of the standardized coefficient (*β*), for the models that
+  have `"Std_Coefficient"`.
 
 - `apa_parameters(models = "columns")` puts the models of a list side by
   side, each under a column spanner, with the fit statistics and tests
@@ -595,7 +615,8 @@ What is new:
 
 - `apa_means(letters = TRUE)` marks which means differ with superscript
   letters: means that do not share a letter differ at *p* ≤ .05,
-  adjusted for multiple comparisons with `p_adjust`.
+  adjusted for multiple comparisons with `p_adjust`. `letters_alpha`
+  sets another significance level.
 
 #### Correlations and descriptive statistics
 
@@ -612,6 +633,11 @@ What is new:
   diagonal, from a named vector or an
   [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
   table.
+
+- `apa_clusters(order_by = )` puts clusters in order of their means on a
+  variable, or of their size. Use it with `cluster_names`, because the
+  numbers of clusters are arbitrary: the names could switch when the
+  data or the random seed changed.
 
 - `apa_descriptives(summary_functions = )` shows each statistic in its
   own column (e.g., `c("n", "M", "SD", "Range")`), and `reliability`
@@ -684,7 +710,12 @@ What is new:
   [`apa_chisq()`](https://wjschne.github.io/apa7/reference/apa_chisq.md),
   and
   [`apa_agreement()`](https://wjschne.github.io/apa7/reference/apa_agreement.md).
-  The help page lists the models. Other tables give an error.
+  The help page lists the models. Other tables give an error. It also
+  reads tables of
+  [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
+  and
+  [`apa_loadings()`](https://wjschne.github.io/apa7/reference/apa_loadings.md),
+  and the fit of `lavaan` models.
 
 ### New models
 
@@ -817,6 +848,11 @@ give the details.
   [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
   in the console, shows their effect on a sample table, and gives the
   code that sets what you chose. It changes no files.
+
+- `apa7_defaults(ci = )` sets the confidence level of intervals in every
+  table (e.g., `ci = .99`). `ci` in a function still wins. Intervals
+  computed before apa7 has them (e.g., in metafor and logistf models)
+  keep their level.
 
 - [`apa7_settings()`](https://wjschne.github.io/apa7/reference/apa7_settings.md)
   lists every setting, its value, its default, and whether it is

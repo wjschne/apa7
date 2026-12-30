@@ -11,7 +11,7 @@ apa_collinearity(
   fit,
   columns = c("VIF", "VIF_CI", "Tolerance"),
   flag = NULL,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   format_variable_names = TRUE,
   digits = 2,
   ...,

@@ -25,7 +25,7 @@ apa_cor(
   by = NULL,
   columns = NULL,
   show_ci = FALSE,
-  ci = 0.95,
+  ci = getOption("apa7.ci", 0.95),
   ...,
   output,
   note,
@@ -96,7 +96,13 @@ apa_cor(
   character vector: IQR, Interquartile Range, Kurtosis, MAD, Median
   Absolute Deviation, M, Mean, Med, Median, n, N, Range, SD, Skewness,
   Var, Variance. A function that returns two numbers (e.g., `range`)
-  gives an interval, such as "10.40–33.90"
+  gives an interval, such as "10.40–33.90". Skewness and kurtosis are
+  those of [`psych::skew()`](https://rdrr.io/pkg/psych/man/skew.html)
+  and [`psych::kurtosi()`](https://rdrr.io/pkg/psych/man/skew.html)
+  (their type 3), and the kurtosis of a normal distribution is 0. SPSS
+  and SAS use other formulas (type 2), which give slightly different
+  values in small samples. For those, use your own function (e.g.,
+  `list(Kurtosis = \\(x) psych::kurtosi(x, type = 2))`).
 
 - column_formats:
 

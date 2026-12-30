@@ -110,7 +110,7 @@ effect sizes are computed from the data with the effectsize package (e.g.,
 <span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t"</span>, <span class="st">"wilcoxon"</span>, <span class="st">"cor"</span>, <span class="st">"chisq"</span>, <span class="st">"fisher"</span>, <span class="st">"mcnemar"</span>, <span class="st">"kruskal"</span>, <span class="st">"oneway"</span>,</span>
 <span>    <span class="st">"friedman"</span>, <span class="st">"yuen"</span>, <span class="st">"t1way"</span>, <span class="st">"rmanova"</span><span class="op">)</span>,</span>
 <span>  effect_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  var_equal <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mu <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  trim <span class="op">=</span> <span class="fl">0.2</span>,</span>
@@ -671,7 +671,7 @@ variances. <em>Biometrika, 61</em>(1), 165–170. <a href="https://doi.org/10.10
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Cyl      32    8.74         2      .01   .52            [.11, .85]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Vs       32    0.35         1      .56   .17            [.00, .51]</span>
 <span class="r-in"><span><span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Chi-square tests of independence with Am. 2 × 2 tables use Yates's continuity correction. CI = confidence interval for Cramér's *V*."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Chi-square tests of independence with Am. 2 × 2 tables use Yates's continuity correction. *N* = 32. CI = confidence interval for Cramér's *V*."</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Fisher's exact tests with odds ratios</span></span></span>
 <span class="r-in"><span><span class="fu">apa_htest</span><span class="op">(</span><span class="va">d</span>, <span class="va">vs</span> <span class="op">~</span> <span class="va">am</span>, test <span class="op">=</span> <span class="st">"fisher"</span>, effect_size <span class="op">=</span> <span class="st">"oddsratio"</span><span class="op">)</span></span></span>
@@ -722,7 +722,7 @@ variances. <em>Biometrika, 61</em>(1), 165–170. <a href="https://doi.org/10.10
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Vs       *&amp;chi;*^2^    <span style="color: #949494;">"</span> 0.35<span style="color: #949494;">"</span>    1      .56  Cramér's *V*    .17 [  .00,   .…</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Mpg      Pearson's *r* <span style="color: #949494;">""</span>        30     &lt;.001 *r*            −.87 [ −.93,  −.…</span>
 <span class="r-in"><span><span class="fu"><a href="apa_note.html">apa_note</a></span><span class="op">(</span><span class="va">tbl_mixed</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Welch's *t* tests compare the groups of Am without assuming equal variances. Cohen's *d* uses the average of the two groups' variances. Chi-square test of independence with Am. 2 × 2 tables use Yates's continuity correction. Pearson correlation with Wt. CI = confidence interval for the effect size."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Welch's *t* tests compare the groups of Am without assuming equal variances. *N* = 32. Cohen's *d* uses the average of the two groups' variances. Chi-square test of independence with Am. 2 × 2 tables use Yates's continuity correction. Pearson correlation with Wt. CI = confidence interval for the effect size."</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Bayes factors</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
