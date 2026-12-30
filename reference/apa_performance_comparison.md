@@ -268,7 +268,9 @@ With a robust estimator (e.g., MLR or WLSMV), the difference test is
 scaled (e.g., the Satorra-Bentler scaled difference test), and the
 changes in fit indices are computed from their robust versions.
 [`apa_note()`](https://wjschne.github.io/apa7/reference/apa_note.md)
-names the difference test. `starred` is ignored for `lavaan` models.
+names the difference test. Models with the same degrees of freedom, and
+models that are not nested according to lavaan, have no test, and the
+note says why. `starred` is ignored for `lavaan` models.
 
 With `compare_with = "first"`, or with the names of models, each such
 comparison is made as if the two models were the only ones in the list,

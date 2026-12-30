@@ -251,7 +251,10 @@ with <code>by</code>)</p></dd>
 
 <dt id="arg-trend">trend<a class="anchor" aria-label="anchor" href="#arg-trend"></a></dt>
 <dd><p>continuous predictor whose slopes are estimated (e.g., <code>trend = wt</code>),
-quoted or unquoted. Passed to <code><a href="https://easystats.github.io/modelbased/reference/estimate_slopes.html" class="external-link">modelbased::estimate_slopes()</a></code>.</p></dd>
+quoted or unquoted. For the slopes of a curve (e.g., <code>y ~ x + I(x^2)</code>), put
+the predictor in <code>by</code>, too, with the values at which its slope is estimated
+(e.g., <code>trend = "x", by = "x = c(1, 5, 10)"</code>). Passed to
+<code><a href="https://easystats.github.io/modelbased/reference/estimate_slopes.html" class="external-link">modelbased::estimate_slopes()</a></code>.</p></dd>
 
 
 <dt id="arg-johnson-neyman">johnson_neyman<a class="anchor" aria-label="anchor" href="#arg-johnson-neyman"></a></dt>

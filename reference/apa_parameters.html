@@ -372,6 +372,7 @@
 <span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"apa7.ci"</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"columns"</span>, <span class="st">"rows"</span><span class="op">)</span>,</span>
 <span>  outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rows"</span>, <span class="st">"columns"</span><span class="op">)</span>,</span>
+<span>  component <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -1131,6 +1132,15 @@ row for each predictor and a column spanner for each outcome.</p></dd>
 where each outcome's coefficients go: <code>"rows"</code> (default), under a heading
 row for each outcome, or <code>"columns"</code>, side by side under a column spanner
 for each outcome.</p></dd>
+
+
+<dt id="arg-component">component<a class="anchor" aria-label="anchor" href="#arg-component"></a></dt>
+<dd><p>for <code>lavaan</code> models, the kinds of parameters to show, as in
+<code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code>: any of <code>"loading"</code>, <code>"regression"</code>,
+<code>"correlation"</code>, <code>"defined"</code> (e.g., indirect effects), <code>"variance"</code>, and
+<code>"mean"</code> (intercepts), or <code>"all"</code> (with thresholds, too). <code>NULL</code> (default) shows the first four, and the
+sections added with <code>variances</code>, <code>intercepts</code>, and <code>thresholds</code>. One kind
+alone has no heading row.</p></dd>
 
 
 <dt id="arg-conditions">conditions<a class="anchor" aria-label="anchor" href="#arg-conditions"></a></dt>

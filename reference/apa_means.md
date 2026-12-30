@@ -177,7 +177,10 @@ apa_slopes(
 - trend:
 
   continuous predictor whose slopes are estimated (e.g., `trend = wt`),
-  quoted or unquoted. Passed to
+  quoted or unquoted. For the slopes of a curve (e.g.,
+  `y ~ x + I(x^2)`), put the predictor in `by`, too, with the values at
+  which its slope is estimated (e.g.,
+  `trend = "x", by = "x = c(1, 5, 10)"`). Passed to
   [`modelbased::estimate_slopes()`](https://easystats.github.io/modelbased/reference/estimate_slopes.html).
 
 - johnson_neyman:

@@ -300,6 +300,7 @@ apa_parameters(
   ci = getOption("apa7.ci", 0.95),
   groups = c("columns", "rows"),
   outcomes = c("rows", "columns"),
+  component = NULL,
   ...,
   labels = NULL
 )
@@ -1185,6 +1186,16 @@ apa_parameters(
   outcome's coefficients go: `"rows"` (default), under a heading row for
   each outcome, or `"columns"`, side by side under a column spanner for
   each outcome.
+
+- component:
+
+  for `lavaan` models, the kinds of parameters to show, as in
+  [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html):
+  any of `"loading"`, `"regression"`, `"correlation"`, `"defined"`
+  (e.g., indirect effects), `"variance"`, and `"mean"` (intercepts), or
+  `"all"` (with thresholds, too). `NULL` (default) shows the first four,
+  and the sections added with `variances`, `intercepts`, and
+  `thresholds`. One kind alone has no heading row.
 
 - conditions:
 
