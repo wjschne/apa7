@@ -601,3 +601,46 @@ test_that("lists of robust and ordinary regressions give N once", {
   expect_equal(n_of(robust, ols), "*N* = 32.")
   expect_equal(n_of(ols, fewer), "*N* = 32 (Model 1) and 27 (Model 2).")
 })
+
+# Adding sentences ----
+
+test_that("add and add_note put sentences before abbreviations and probability notes", {
+  tbl <- apa_parameters(
+    list(lm(mpg ~ wt, data = mtcars), lm(mpg ~ wt + hp, data = mtcars)),
+    models = "columns"
+  )
+  plain <- apa_note(tbl, collapse = NULL)
+  added <- apa_note(tbl, collapse = NULL, add = c("Weight is centered.", "*N* = 3 cars were red."))
+  # Nothing else changes, and comparison signs are written as in other sentences
+  expect_equal(setdiff(plain, added), character(0))
+  expect_equal(added[2:3], c("Weight is centered.", "*N*\u00A0=\u00A03 cars were red."))
+  expect_match(added[4], "change in", fixed = TRUE)
+  expect_equal(apa_note(tbl, add = NULL), apa_note(tbl))
+  expect_equal(apa_note(tbl, add = c(NA, "")), apa_note(tbl))
+
+  # They stay when the sentences around them are left out
+  expect_equal(
+    apa_note(tbl, exclude = c("n", "abbreviations", "probability"), add = "Weight is centered."),
+    "Weight is centered."
+  )
+
+  footer <- \(x) paste(x$footer$content$data[[1]]$txt, collapse = "")
+  expect_match(
+    footer(apa_flextable(tbl, add_note = "Weight is centered.")),
+    "N\u00A0=\u00A032. Weight is centered. \u0394R2",
+    fixed = TRUE
+  )
+  expect_equal(
+    footer(apa_flextable(tbl, note = TRUE, add_note = "Weight is centered.")),
+    footer(apa_flextable(tbl, add_note = "Weight is centered."))
+  )
+})
+
+test_that("add and add_note give an error for what they cannot use", {
+  tbl <- apa_parameters(lm(mpg ~ wt, data = mtcars))
+  expect_error(apa_note(tbl, add = 3), "character vector of sentences")
+  expect_error(apa_flextable(tbl, add_note = TRUE), "character vector of sentences")
+  expect_error(apa_flextable(tbl, note = "A.", add_note = "B."), "adds to the automatic note")
+  expect_error(apa_flextable(tbl, note = FALSE, add_note = "B."), "adds to the automatic note")
+  expect_error(apa_flextable(data.frame(a = 1), add_note = "B."), "needs a table with a note")
+})

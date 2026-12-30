@@ -576,6 +576,12 @@ exactly what the table marks.
 **FMT-6: Whole numbers get no decimals** (e.g., degrees of freedom and
 sample sizes), unless the column's format says otherwise.
 
+**FMT-6a: Ratios use scientific notation only when they must** (decided
+2026-12-30). `ratio_md()` writes exponentiated coefficients and their
+intervals in scientific notation only if they are 1,000 or more or would
+round to 0.00. Bayes factors, which are often extreme, use it from 100 up
+and 0.0095 down (`sci_md()`). *Why:* readers expect "[0.34, 292.40]".
+
 **FMT-7: Headers are markdown.** Statistical symbols are italic (`*p*`,
 `*SE*`), Greek letters use HTML entities (`*&beta;*`), and superscripts and
 subscripts use `^` and `~`.
@@ -639,6 +645,12 @@ kind of table has a `*_note_sentences()` function in `R/notes.R`.
 A note describes what the table shows, not what was asked for: where a
 model may ignore `vcov`, the sentence comes from `used_vcov_sentence()`, and
 it replaces the one about the model's own standard errors, if there is one.
+
+**NOTE-1a: Users' own sentences go at the end of the general notes**
+(decided 2026-12-30), before the abbreviations and the probability notes,
+which APA style puts last. They come from `add` in `apa_note()` and
+`add_note` in `apa_flextable()`, are never left out by `exclude`, and are
+placed by `insert_sentences()`. Text in `note` replaces the whole note.
 
 **NOTE-2: Methods are cited with `cite(key)`**, where `key` is an entry in
 `inst/apa7.bib`. Citations become Pandoc citations or text depending on the

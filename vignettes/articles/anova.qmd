@@ -654,7 +654,7 @@ tbl_obk
 
 Without apaquarto, `apa_flextable(tbl, note = TRUE)` puts the same note below the table (or pass your own text as `note`). Do not combine it with the `apa-note` chunk option, or the note will appear twice.
 
-The generated note is a starting point. To add to it, combine it with your own text (e.g., `paste(apa_note(tbl_obk), "Outliers were removed.")`). With `collapse = NULL`, `apa_note` returns one sentence per element, so you can drop or reword sentences.
+The generated note is a starting point. To add your own sentences, use `add` (e.g., `apa_note(tbl_obk, add = "Outliers were removed.")`), or `add_note` in `apa_flextable`. They go before the definitions of abbreviations and the meaning of stars. With `collapse = NULL`, `apa_note` returns one sentence per element, so you can drop or reword sentences.
 
 `apa_note` reads an attribute of the table. dplyr functions such as `mutate` and `filter` keep it, but some operations (e.g., joins) drop it, so call `apa_note` on the table that `apa_anova` returned.
 

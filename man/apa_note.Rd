@@ -4,7 +4,7 @@
 \alias{apa_note}
 \title{Write a table note}
 \usage{
-apa_note(x, collapse = " ", citations = NULL, exclude = NULL)
+apa_note(x, collapse = " ", citations = NULL, exclude = NULL, add = NULL)
 }
 \arguments{
 \item{x}{a table made by an apa7 table function: \code{\link[=apa_anova]{apa_anova()}},
@@ -30,6 +30,10 @@ out parts of a note): any of \code{"n"}, \code{"abbreviations"}, \code{"probabil
 \code{"methods"}, and \code{"citations"}. \code{NA} leaves nothing out. If \code{NULL}
 (default), the \code{apa7.note_exclude} option is used, which leaves nothing
 out unless set (see \code{\link[=apa7_defaults]{apa7_defaults()}}).}
+
+\item{add}{character vector of sentences to add to the note (markdown is
+allowed). They are never left out by \code{exclude}. If \code{NULL} (default), none
+are added.}
 }
 \value{
 character. Comparison signs (e.g., "=" in "\emph{N} = 32") have
@@ -162,6 +166,13 @@ functions such as \code{mutate()} and \code{filter()} keep it, but some operatio
 (e.g., \code{bind_rows()} and joins) drop it, so call \code{apa_note()} on the
 table that the table function returned.
 }
+\section{Adding sentences to a note}{
+\code{add} adds sentences of your own, such as how variables were centered or
+where the data are from. They follow the general notes and come before the
+definitions of abbreviations and the meaning of stars, which APA style puts
+at the end. \code{apa_flextable(add_note = )} does the same.
+}
+
 \section{Leaving out parts of a note}{
 Notes are complete unless \code{exclude} names what to leave out:
 \itemize{
@@ -195,6 +206,9 @@ apa_note(tbl)
 
 # Leave out the sample size and the definitions of abbreviations
 apa_note(tbl, exclude = c("n", "abbreviations"))
+
+# Add a sentence
+apa_note(tbl, add = "Data are from *Motor Trend* magazine.")
 
 # Descriptive statistics with tests of group differences
 d$Transmission <- factor(d$am, labels = c("Automatic", "Manual"))

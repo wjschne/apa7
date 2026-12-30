@@ -829,3 +829,20 @@ test_that("matrix_display() without names or brackets is valid LaTeX", {
   expect_match(tex, "\\left.", fixed = TRUE)
   expect_match(tex, "\\right.", fixed = TRUE)
 })
+
+test_that("ratios are in scientific notation only if very large or if they would round to 0", {
+  expect_equal(
+    trimws(ratio_md(c(292.4, 999.4, 1234, .00913, .0049, 0, NA)), whitespace = "[\\h\\v]"),
+    c("292.40", "999.40", "1.23\u00D710^3^", "0.01", "4.90\u00D710^\u22123^", "0.00", "")
+  )
+  fit <- glm(am ~ wt + factor(cyl), data = mtcars, family = binomial)
+  result <- apa_parameters(fit, predictor_parameters = c("Exp_Coefficient", "Exp_CI"))
+  odds_ratio <- exp(coef(fit)[["factor(cyl)8"]])
+  expect_true(odds_ratio > 100 && odds_ratio < 999)
+  expect_equal(
+    trimws(result[["*OR*"]][4], whitespace = "[\\h\\v]"),
+    formatC(odds_ratio, digits = 2, format = "f")
+  )
+  # Bayes factors keep their own rule
+  expect_match(sci_md(292.4), "10^2^", fixed = TRUE)
+})

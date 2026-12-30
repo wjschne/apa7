@@ -79,6 +79,7 @@
 #'   column separates adjacent column spanners (see `separate_headers`), so
 #'   that their rules do not touch
 #' @param note table note placed below the table, after "*Note*.". The note is single-spaced. If `TRUE`, the note is written by [apa_note()] from what a table function such as [apa_anova()], [apa_parameters()], or [apa_loadings()] recorded. A character string is used as the note (markdown is allowed), and `NULL` or `FALSE` (default) adds no note. Use this for documents that are not made with apaquarto. With apaquarto, use the `apa-note` chunk option instead (e.g., `#| apa-note: !expr apa7::apa_note(tbl)`), so that the note is placed and styled by apaquarto and is not added twice.
+#' @param add_note sentences to add to the automatic note (markdown is allowed), such as how variables were centered. They go before the definitions of abbreviations and the meaning of stars. The automatic note is shown even if `note` is not `TRUE`. In contrast, text in `note` replaces the automatic note. If `NULL` (default), nothing is added. With apaquarto, use `add` in [apa_note()].
 #' @inheritParams apa_style
 #' @param no_markdown_columns_header column headers that are not treated as
 #'   markdown. If `NULL` (default), every header is treated as markdown. (In
@@ -150,6 +151,7 @@ apa_flextable <- function(
   pretty_widths = TRUE,
   add_breaks_between_spanners = TRUE,
   note = NULL,
+  add_note = NULL,
   ...
 ) {
   # Correlation tables from apa_cor() are laid out by cor_layout()
@@ -388,7 +390,7 @@ apa_flextable <- function(
     }
   }
 
-  text <- note_text(note_source, note)
+  text <- note_text(note_source, note, add_note)
   if (apa_style && markdown_header && markdown_body) {
     convert_table_markdown(ft, if (!is.null(text)) note_markdown(text))
   }

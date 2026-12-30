@@ -124,6 +124,13 @@
 #' (e.g., `bind_rows()` and joins) drop it, so call `apa_note()` on the
 #' table that the table function returned.
 #'
+#' # Adding sentences to a note
+#'
+#' `add` adds sentences of your own, such as how variables were centered or
+#' where the data are from. They follow the general notes and come before the
+#' definitions of abbreviations and the meaning of stars, which APA style puts
+#' at the end. `apa_flextable(add_note = )` does the same.
+#'
 #' # Leaving out parts of a note
 #'
 #' Notes are complete unless `exclude` names what to leave out:
@@ -166,6 +173,9 @@
 #'   `"methods"`, and `"citations"`. `NA` leaves nothing out. If `NULL`
 #'   (default), the `apa7.note_exclude` option is used, which leaves nothing
 #'   out unless set (see [apa7_defaults()]).
+#' @param add character vector of sentences to add to the note (markdown is
+#'   allowed). They are never left out by `exclude`. If `NULL` (default), none
+#'   are added.
 #'
 #' @returns character. Comparison signs (e.g., "=" in "*N* = 32") have
 #'   non-breaking spaces (U+00A0) on both sides, so that a statistic is
@@ -182,6 +192,9 @@
 #' # Leave out the sample size and the definitions of abbreviations
 #' apa_note(tbl, exclude = c("n", "abbreviations"))
 #'
+#' # Add a sentence
+#' apa_note(tbl, add = "Data are from *Motor Trend* magazine.")
+#'
 #' # Descriptive statistics with tests of group differences
 #' d$Transmission <- factor(d$am, labels = c("Automatic", "Manual"))
 #' apa_descriptives(d, variables = c(mpg, hp), by = Transmission, test = "auto") |>
@@ -196,8 +209,9 @@
 #' lm(mpg ~ cyl + wt, data = mtcars) |>
 #'   apa_parameters(starred = "p") |>
 #'   apa_note()
-apa_note <- function(x, collapse = " ", citations = NULL, exclude = NULL) {
+apa_note <- function(x, collapse = " ", citations = NULL, exclude = NULL, add = NULL) {
   parts <- note_parts(citations, exclude)
+  add <- added_sentences(add)
   record <- attr(x, "apa_note", exact = TRUE)
   if (is.null(record)) {
     cli::cli_abort(c(
@@ -240,6 +254,7 @@ apa_note <- function(x, collapse = " ", citations = NULL, exclude = NULL) {
 
   sentences <- as.character(sentences)
   sentences <- sentences[!(note_kinds(sentences) %in% parts$exclude)] |>
+    insert_sentences(add) |>
     strip_note_kinds() |>
     resolve_citations(parts$citations) |>
     nbsp_comparisons() |>
@@ -300,6 +315,36 @@ note_parts <- function(citations = NULL, exclude = NULL, call = rlang::caller_en
     mode <- "auto"
   }
   list(citations = mode, exclude = setdiff(kinds, "citations"))
+}
+
+#' Check sentences to add to a note
+#' @param add `NULL` or character vector
+#' @param arg name of the argument, for the error
+#' @returns character vector without missing and empty sentences
+#' @keywords internal
+#' @noRd
+added_sentences <- function(add, arg = "add", call = rlang::caller_env()) {
+  if (!is.null(add) && !is.character(add)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be {.code NULL} or a character vector of sentences, not {.obj_type_friendly {add}}.",
+      call = call
+    )
+  }
+  add <- as.character(add)
+  add[!is.na(add) & nzchar(trimws(add))]
+}
+
+#' Put added sentences at the end of the general notes
+#'
+#' APA style ends general notes with the abbreviations, and probability notes
+#' follow them, so added sentences go before the first of either.
+#' @param sentences sentences with their kinds still marked
+#' @param add output of `added_sentences()`
+#' @keywords internal
+#' @noRd
+insert_sentences <- function(sentences, add) {
+  last <- which(note_kinds(sentences) %in% c("abbreviations", "probability"))
+  append(sentences, add, after = if (length(last) > 0) last[1] - 1 else length(sentences))
 }
 
 #' Mark the kind of a note sentence
@@ -1245,22 +1290,33 @@ parameters_note_sentences <- function(record) {
 #' Note text for apa_flextable(note = ...)
 #' @param data the data passed to apa_flextable()
 #' @param note `NULL`, `FALSE`, `TRUE`, or a character string
+#' @param add_note sentences to add to the automatic note, or `NULL`
 #' @returns note text, or NULL for no note
 #' @keywords internal
 #' @noRd
-note_text <- function(data, note, call = rlang::caller_env()) {
+note_text <- function(data, note, add_note = NULL, call = rlang::caller_env()) {
+  add_note <- added_sentences(add_note, arg = "add_note", call = call)
+  if (length(add_note) > 0) {
+    if (!is.null(note) && !isTRUE(note)) {
+      cli::cli_abort(c(
+        "{.arg add_note} adds to the automatic note, so {.arg note} must be {.code TRUE} or left out.",
+        i = "To write the whole note yourself, use only {.arg note}."
+      ), call = call)
+    }
+    note <- TRUE
+  }
   if (is.null(note) || isFALSE(note)) {
     return(NULL)
   }
   if (isTRUE(note)) {
     if (is.null(attr(data, "apa_note", exact = TRUE))) {
       cli::cli_abort(c(
-        "{.code note = TRUE} needs a table with a note, which are those made by {.fn {note_functions()}} (for lavaan, metafor, and instrumental-variable models).",
+        "{.code {if (length(add_note) > 0) 'add_note' else 'note = TRUE'}} needs a table with a note, which are those made by {.fn {note_functions()}} (for lavaan, metafor, and instrumental-variable models).",
         i = "The information for the note is stored in an attribute that some operations (e.g., {.fn dplyr::bind_rows} and joins) drop.",
         i = "To write your own note, pass it as text (e.g., {.code note = \"Data are from ...\"})."
       ), call = call)
     }
-    text <- apa_note(data)
+    text <- apa_note(data, add = add_note)
   } else if (is.character(note)) {
     text <- paste(note[!is.na(note)], collapse = " ")
   } else {

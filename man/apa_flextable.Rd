@@ -39,6 +39,7 @@ apa_flextable(
   pretty_widths = TRUE,
   add_breaks_between_spanners = TRUE,
   note = NULL,
+  add_note = NULL,
   ...
 )
 }
@@ -162,6 +163,8 @@ column separates adjacent column spanners (see \code{separate_headers}), so
 that their rules do not touch}
 
 \item{note}{table note placed below the table, after "\emph{Note}.". The note is single-spaced. If \code{TRUE}, the note is written by \code{\link[=apa_note]{apa_note()}} from what a table function such as \code{\link[=apa_anova]{apa_anova()}}, \code{\link[=apa_parameters]{apa_parameters()}}, or \code{\link[=apa_loadings]{apa_loadings()}} recorded. A character string is used as the note (markdown is allowed), and \code{NULL} or \code{FALSE} (default) adds no note. Use this for documents that are not made with apaquarto. With apaquarto, use the \code{apa-note} chunk option instead (e.g., \verb{#| apa-note: !expr apa7::apa_note(tbl)}), so that the note is placed and styled by apaquarto and is not added twice.}
+
+\item{add_note}{sentences to add to the automatic note (markdown is allowed), such as how variables were centered. They go before the definitions of abbreviations and the meaning of stars. The automatic note is shown even if \code{note} is not \code{TRUE}. In contrast, text in \code{note} replaces the automatic note. If \code{NULL} (default), nothing is added. With apaquarto, use \code{add} in \code{\link[=apa_note]{apa_note()}}.}
 
 \item{...}{passed to \code{\link[=apa_style]{apa_style()}}. Every argument of \code{\link[=apa_style]{apa_style()}} is also
 an argument of \code{apa_flextable()}, so this is rarely needed.}

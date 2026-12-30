@@ -169,6 +169,8 @@ What is new:
 
 * `str_wrap_equal()`, and `hanging_indent(wrap_equal_width = TRUE)`, find the line breaks that make lines most equal in width, so some lines break in different places. Lines also break after dashes between words. The new argument `break_after` chooses the characters that lines can break after, and `hanging_indent(whitespace_only = TRUE)` breaks lines only at spaces. Empty text no longer gives an error, and web addresses are not broken.
 
+* Exponentiated coefficients (e.g., odds ratios) and their confidence intervals are in scientific notation only if they are 1,000 or more or would round to 0.00. Before, it was from 100 up and 0.0095 down, so that an interval could be "[0.34, 2.92&times;10^2^]" instead of "[0.34, 292.40]".
+
 * `align_chr()` lines up whole numbers with decimals (e.g., "10" and "11.5"), and its `center` can be any text. `sci_md()` writes negative numbers by the same rules as positive ones, and 0 and infinite values without a power of 10.
 
 * `add_break_columns()` can be used more than once on a table, `separate_star_column()` accepts several columns, and `matrix_display()` makes valid LaTeX with `include_names = FALSE`.
@@ -290,6 +292,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 * `apa_performance()` supports `brms` models with several outcomes.
 
 ## Table notes and citations
+
+* `apa_flextable(add_note = )` and `apa_note(add = )` add your own sentences to the automatic note (e.g., `add_note = "Age is centered at its mean."`). They go before the definitions of abbreviations and the meaning of stars, as in APA style. (Text in `note` replaces the automatic note, as before.)
 
 * `apa_note(exclude = )` leaves parts out of a note: the sample size (`"n"`), `"abbreviations"`, the meaning of stars and bold (`"probability"`), `"methods"`, or `"citations"`. `apa7_defaults(note_exclude = )` leaves them out of every note. `citations = "none"` also leaves out citations. Notes are complete by default.
 

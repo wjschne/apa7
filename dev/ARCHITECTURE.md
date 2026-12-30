@@ -348,7 +348,8 @@ because labels are gone by the time the note is written (FMT-9).
    from `probability_note_sentences()` in `htest.R`.
 4. Drops excluded kinds. A sentence's kind comes from a `<<kind:x>>` marker
    (`mark_note_kind()`), or `*N* =` (sample size), or else "methods"
-   (NOTE-8).
+   (NOTE-8). Then the sentences in `add` go before the first abbreviation
+   or probability sentence (`insert_sentences()`, NOTE-1a).
 5. Resolves citation markers (below), then puts non-breaking spaces around
    comparison signs (`nbsp_comparisons()`, NOTE-7).
 
@@ -361,7 +362,8 @@ Stacked `apa_htest()` tables keep one record per kind and
 de-duplicate their sentences (`htest_stack_note_sentences()`).
 
 `apa_flextable(note = TRUE)` calls `apa_note()` through `note_text()` and
-adds it as a single-spaced footer (`add_note_footer()`, NOTE-4). In
+adds it as a single-spaced footer (`add_note_footer()`, NOTE-4);
+`add_note` is passed on as `add`. In
 apaquarto documents the note goes in the `apa-note` chunk option instead
 (`#| apa-note: !expr apa7::apa_note(tbl)`); `R/apaquarto.R` itself only
 installs the extension and runs its setup app.
@@ -443,7 +445,8 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   punctuation, thin, and hair spaces chosen from the font's measured
   advance widths (`num_pad()`, `space_fill()`, systemfonts), so columns
   line up in proportional fonts. `apa_p()` and `p2stars()` handle
-  *p*-values and stars (FMT-4, FMT-5), `sci_md()` writes `×10^k^`, and
+  *p*-values and stars (FMT-4, FMT-5), `sci_md()` writes `×10^k^`
+  (`ratio_md()` for ratios, FMT-6a), and
   `ci_md()`/`realign_ci()` write and align `[LL, UL]`.
 - **Markdown.** Cells and headers use Pandoc markdown (`*t*`, `^2^`,
   `~sub~`, HTML entities); it is converted only at output, by

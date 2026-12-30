@@ -488,7 +488,7 @@ The 252 model classes that `parameters::model_parameters()` supports (`parameter
 - [ ] **Report to flextable**: superscripts and subscripts are made smaller twice in Typst (0.10.5; `runs_as_typst()` multiplies the size by 0.6 inside `#super[]`), and `opts_word = list(keep_with_next = TRUE)` does nothing in knitr documents or `save_as_docx()`.
 - [ ] **Two variables in `by` of `apa_descriptives()`** (from the same trial; 4 of its 38 articles): *M* (*SD*) in the cells of a factorial design, with a spanner for each level of the first variable.
 - [ ] **Example of a table of text in an article** (from the same trial): at least 25 of its 38 articles have a table of limitations. `apa_flextable()` can make one from a data frame.
-- [ ] **Use apa7 in the maintainer's Quant II tutorials** (idea, 2026-12-30): replace tables made by hand or with other packages, and note anything that is awkward or missing for teaching.
+- [x] **Use apa7 in the maintainer's Quant II tutorials** (done 2026-12-30): eight tutorials end in apa7 tables. What was awkward is fixed: slopes of curves, invalid lavaan tests, indirect effects alone (`component`), adding a sentence to an automatic note (`add_note`), and scientific notation in intervals of odds ratios.
 
 <!-- New ideas go here until they get a priority -->
 

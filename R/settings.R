@@ -671,6 +671,15 @@ the$sci_number_formatter <- \(x, digits = 2, ...) {
   }
   sci_md(x, digits = digits, align = TRUE)
 }
+# Ratios and their intervals: scientific notation only for numbers that would
+# round to 0 or that have more than three digits before the decimal point
+ratio_md <- function(x, digits = 2) {
+  # (Text is formatted already)
+  if (is.character(x)) {
+    return(x)
+  }
+  sci_md(x, digits = digits, lb = 0.5 * 10^-digits, ub = 999.5, align = TRUE)
+}
 default_pvalue_formatter <- function(x, accuracy = the$accuracy, ...) {
   max_digits <- 3
   min_digits <- round(-log10(accuracy))
@@ -1151,7 +1160,7 @@ the$columns <- list(
     name = "Exp_Coefficient",
     header = "Exp(*B*)",
     latex = "Exp($B$)",
-    formatter = the$sci_number_formatter,
+    formatter = \(x, digits = 2, ...) ratio_md(x, digits = digits),
     abbreviation = "exponentiated coefficient"
   ),
   Exp_CI = column_format(
@@ -1160,8 +1169,8 @@ the$columns <- list(
     latex = "{round(ci * 100, 2)}\\% CI for Exp($B$)",
     formatter = \(l, u, digits = 2, ...) {
       ci_md(
-        sci_md(l, digits = digits, align = TRUE),
-        sci_md(u, digits = digits, align = TRUE),
+        ratio_md(l, digits = digits),
+        ratio_md(u, digits = digits),
         missing = is.na(l) | is.na(u)
       )
     },
