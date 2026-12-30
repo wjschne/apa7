@@ -212,7 +212,10 @@
 #'   `contrast = cyl`), quoted or unquoted. Passed to
 #'   [modelbased::estimate_contrasts()].
 #' @param trend continuous predictor whose slopes are estimated (e.g., `trend = wt`),
-#'   quoted or unquoted. Passed to [modelbased::estimate_slopes()].
+#'   quoted or unquoted. For the slopes of a curve (e.g., `y ~ x + I(x^2)`), put
+#'   the predictor in `by`, too, with the values at which its slope is estimated
+#'   (e.g., `trend = "x", by = "x = c(1, 5, 10)"`). Passed to
+#'   [modelbased::estimate_slopes()].
 #' @param ... other arguments passed to the modelbased function when `fit` is a
 #'   model (e.g., `p_adjust = "holm"`, `predict = "link"`, or
 #'   `estimate = "average"`)
@@ -1290,6 +1293,22 @@ modelbased_values <- function(v) {
   as.character(v)
 }
 
+#' Are slopes estimated at values of the predictor itself?
+#'
+#' @param trend name of the predictor
+#' @param by the `by` argument (e.g., `"x = c(1, 5)"`)
+#' @param focal the variables of the rows
+#' @returns `TRUE` or `FALSE`
+#' @keywords internal
+#' @noRd
+trend_in_by <- function(trend, by, focal) {
+  if (length(trend) == 0 || length(by) == 0) {
+    return(FALSE)
+  }
+  by <- if (is.list(by)) names(by) else trimws(sub("[=[].*$", "", as.character(by)))
+  all(trend %in% focal) && any(trend %in% by)
+}
+
 #' Header, LaTeX header, and definition of the estimate column
 #' @keywords internal
 #' @noRd
@@ -1401,6 +1420,9 @@ modelbased_table <- function(
     as.character(labels)
   }
   trend <- a$trend
+  # The predictor is in the rows, too, if its slope is estimated at several of
+  # its own values (e.g., of a curve), and it is in `by`
+  moderators <- if (is.null(me) && trend_in_by(trend, a$by, focal)) focal else setdiff(focal, trend)
   contrast_vars <- a$contrast
 
   if (!is.null(me)) {
@@ -1454,7 +1476,6 @@ modelbased_table <- function(
       }
     }
   } else {
-    moderators <- setdiff(focal, trend)
     if (length(moderators) == 0) {
       heading_vars <- character(0)
       row_label <- rep(label(trend), nrow(d))
@@ -1636,7 +1657,8 @@ modelbased_table <- function(
   # Johnson-Neyman regions of significance for a single numeric moderator
   jn <- NULL
   if (kind == "slopes" && !isFALSE(johnson_neyman)) {
-    moderator <- setdiff(focal, trend)
+    # (The regions are of a line, so not for slopes at values of the predictor)
+    moderator <- if (any(trend %in% moderators)) character(0) else moderators
     if (length(moderator) == 1 && is.numeric(d[[moderator]])) {
       # Without the covariance matrix of the table's standard errors, the
       # regions would not agree with its tests
@@ -1662,7 +1684,7 @@ modelbased_table <- function(
         jn$moderator <- label(moderator)
       }
     } else if (isTRUE(johnson_neyman)) {
-      cli::cli_abort("Johnson-Neyman intervals need exactly one numeric moderator in {.arg by}.", call = rlang::caller_env())
+      cli::cli_abort("Johnson-Neyman intervals need exactly one numeric moderator in {.arg by}, and not the predictor itself.", call = rlang::caller_env())
     }
   }
 
@@ -1771,7 +1793,8 @@ modelbased_table <- function(
     tryCatch(model_n_sentence(model, label), error = function(e) NULL)
   }
   record$trend <- if (is.null(trend)) NULL else label(trend)
-  record$moderators <- if (kind == "slopes") label(setdiff(focal, trend)) else NULL
+  record$moderators <- if (kind == "slopes") label(moderators) else NULL
+  record$trend_values <- if (kind == "slopes" && is.null(me)) any(trend %in% moderators)
   record$contrast_vars <- if (kind == "contrasts" && is.null(me)) label(contrast_names) else NULL
   record$contrast_values <- contrast_values
   record$johnson_neyman <- jn
@@ -1961,7 +1984,12 @@ modelbased_note_sentences <- function(record) {
       slopes = paste0(
         if (length(record$moderators) > 0) "Values are simple slopes of " else "The estimate is the average slope of ",
         record$trend,
-        " (the expected change", sub("^ of", " in", of), " for a one-unit increase in ", record$trend, ")",
+        if (isTRUE(record$trend_values)) {
+          # The slope of a curve changes within a unit
+          paste0(" (the rate of change", sub("^ of", " in", of), " per unit of ", record$trend, ")")
+        } else {
+          paste0(" (the expected change", sub("^ of", " in", of), " for a one-unit increase in ", record$trend, ")")
+        },
         if (length(record$moderators) > 0) paste0(" at each value of ", and_list(record$moderators)),
         "."
       )

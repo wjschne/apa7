@@ -132,7 +132,10 @@ contrasts are in \code{"rows"} (default) or side by side in \code{"columns"} (no
 with \code{by})}
 
 \item{trend}{continuous predictor whose slopes are estimated (e.g., \code{trend = wt}),
-quoted or unquoted. Passed to \code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}}.}
+quoted or unquoted. For the slopes of a curve (e.g., \code{y ~ x + I(x^2)}), put
+the predictor in \code{by}, too, with the values at which its slope is estimated
+(e.g., \verb{trend = "x", by = "x = c(1, 5, 10)"}). Passed to
+\code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}}.}
 
 \item{johnson_neyman}{in \code{apa_slopes()}, whether the note gives the
 Johnson-Neyman intervals. If \code{NULL} (default), they are given when they

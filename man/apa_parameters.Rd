@@ -346,6 +346,7 @@ apa_parameters(
   ci = getOption("apa7.ci", 0.95),
   groups = c("columns", "rows"),
   outcomes = c("rows", "columns"),
+  component = NULL,
   ...,
   labels = NULL
 )
@@ -1012,6 +1013,13 @@ row for each predictor and a column spanner for each outcome.}
 where each outcome's coefficients go: \code{"rows"} (default), under a heading
 row for each outcome, or \code{"columns"}, side by side under a column spanner
 for each outcome.}
+
+\item{component}{for \code{lavaan} models, the kinds of parameters to show, as in
+\code{\link[parameters:model_parameters]{parameters::model_parameters()}}: any of \code{"loading"}, \code{"regression"},
+\code{"correlation"}, \code{"defined"} (e.g., indirect effects), \code{"variance"}, and
+\code{"mean"} (intercepts), or \code{"all"} (with thresholds, too). \code{NULL} (default) shows the first four, and the
+sections added with \code{variances}, \code{intercepts}, and \code{thresholds}. One kind
+alone has no heading row.}
 
 \item{conditions}{for \code{\link[mediation:mediate]{mediation::mediate()}} objects whose effects differ
 between the treatment and control conditions, \code{"average"} (default) for

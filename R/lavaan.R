@@ -128,6 +128,12 @@ lavaan_fit_text <- function(d, metrics, cf) {
 
 #' @param standardize for `lavaan` models, if `TRUE` (default), fully standardized estimates (\eqn{\beta}{beta}) are displayed with their standard errors and *p*-values. If `FALSE`, unstandardized estimates (*B*) are displayed.
 #' @param variances,intercepts for `lavaan` models, if `TRUE`, sections for (residual) variances or intercepts are added. Both are `FALSE` by default. (The `variance` argument of [apa_loadings()] is different: it adds rows for the variance explained by each factor.)
+#' @param component for `lavaan` models, the kinds of parameters to show, as in
+#'   [parameters::model_parameters()]: any of `"loading"`, `"regression"`,
+#'   `"correlation"`, `"defined"` (e.g., indirect effects), `"variance"`, and
+#'   `"mean"` (intercepts), or `"all"` (with thresholds, too). `NULL` (default) shows the first four, and the
+#'   sections added with `variances`, `intercepts`, and `thresholds`. One kind
+#'   alone has no heading row.
 #' @param groups for multiple-group `lavaan` models, `"columns"` (default) shows the groups side by side, each under a column spanner, and `"rows"` stacks them, each under a heading row.
 #'   For path models, `outcomes = "columns"` shows only the regressions, with a
 #'   row for each predictor and a column spanner for each outcome.
@@ -192,6 +198,7 @@ apa_parameters.lavaan <- function(
   ci = getOption("apa7.ci", .95),
   groups = c("columns", "rows"),
   outcomes = c("rows", "columns"),
+  component = NULL,
   ...,
   labels = NULL
 ) {
@@ -200,8 +207,12 @@ apa_parameters.lavaan <- function(
   rlang::check_installed("lavaan", reason = "for lavaan models.")
   groups <- match.arg(groups)
   outcomes <- match.arg(outcomes)
+  component <- lavaan_components(component)
   if (outcomes == "columns") {
     check_outcome_columns(fit)
+    if (!is.null(component) && !identical(component, "regression")) {
+      cli::cli_abort("{.code outcomes = \"columns\"} shows only the regressions, so {.arg component} must be {.val regression} or {.code NULL}.")
+    }
   }
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
@@ -268,6 +279,26 @@ apa_parameters.lavaan <- function(
   if (shows_ci(predictor_parameters)) {
     d$CI <- ci
   }
+  # Only the kinds of parameters asked for
+  headings <- TRUE
+  if (!is.null(component) && outcomes == "rows") {
+    component <- union(
+      component,
+      c("variance", "mean", "threshold")[c(variances, intercepts, thresholds)]
+    )
+    variances <- "variance" %in% component
+    intercepts <- "mean" %in% component
+    thresholds <- "threshold" %in% component
+    kinds <- lavaan_parameter_kind(d)
+    shown <- kinds %in% component
+    # One kind of parameter needs no heading
+    headings <- length(unique(kinds[shown])) > 1
+    if (!any(shown)) {
+      cli::cli_abort("The model has no parameters of the kind in {.arg component}: {.or {.val {component}}}.")
+    }
+    d <- d[shown, ]
+    fixed <- fixed[shown]
+  }
 
   # Labels were made by lavaan_section_rows()
   column_formats$Parameter@formatter <- \(x, ...) x
@@ -292,7 +323,10 @@ apa_parameters.lavaan <- function(
       estimate = if (standardize) "Std_Coefficient" else "Coefficient"
     )
   }
-  include <- c(variances = variances, intercepts = intercepts, thresholds = thresholds)
+  include <- c(
+    variances = variances, intercepts = intercepts, thresholds = thresholds,
+    headings = headings
+  )
 
   group_labels <- NULL
   cross_group_defined <- FALSE
@@ -690,7 +724,7 @@ warn_raw_estimates <- function(predictor_parameters, call = rlang::caller_env())
 #' parameter
 #'
 #' @param d parameter estimates of one group
-#' @param include whether to add variances, intercepts, and thresholds
+#' @param include whether to add variances, intercepts, thresholds, and headings
 #' @returns tibble with `.key` (section and parameter, to match rows across
 #'   groups), `Parameter` (labels, indented below the headings), and the
 #'   estimates
@@ -739,6 +773,10 @@ lavaan_section_rows <- function(d, standardize, include) {
       thresholds = paste0(name(rows$lhs), " | ", rows$rhs)
     )
     rows$.key <- paste(section, rows$lhs, rows$op, rows$rhs)
+    if (!include[["headings"]]) {
+      pieces[[section]] <- rows
+      next
+    }
     rows$Parameter <- paste0("\u2003", rows$Parameter)
     pieces[[section]] <- dplyr::bind_rows(
       tibble::tibble(.key = section, Parameter = headings[[section]]),
@@ -750,6 +788,38 @@ lavaan_section_rows <- function(d, standardize, include) {
     return(tibble::tibble(.key = character(0), Parameter = character(0)))
   }
   out[setdiff(colnames(out), c("lhs", "op", "rhs", "group"))]
+}
+
+#' Kinds of parameters of lavaan models, named as in parameters
+#' @param component the `component` argument of `apa_parameters()`
+#' @returns the kinds to show, or `NULL` for the default
+#' @keywords internal
+#' @noRd
+lavaan_components <- function(component, call = rlang::caller_env()) {
+  if (is.null(component)) {
+    return(NULL)
+  }
+  kinds <- c("loading", "regression", "correlation", "defined", "variance", "mean")
+  if (identical(component, "all")) {
+    return(c(kinds, "threshold"))
+  }
+  rlang::arg_match(component, c(kinds, "all"), multiple = TRUE, error_call = call)
+}
+
+#' @param d data frame with `lhs`, `op`, and `rhs`
+#' @returns the kind of each parameter, or `NA` for others (e.g., scales)
+#' @keywords internal
+#' @noRd
+lavaan_parameter_kind <- function(d) {
+  dplyr::case_when(
+    d$op == "=~" ~ "loading",
+    d$op == "~" ~ "regression",
+    d$op == "~~" & d$lhs != d$rhs ~ "correlation",
+    d$op == "~~" ~ "variance",
+    d$op == ":=" ~ "defined",
+    d$op == "~1" ~ "mean",
+    d$op == "|" ~ "threshold"
+  )
 }
 
 #' Stop if a lavaan model cannot have its outcomes in columns
@@ -1254,10 +1324,11 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
   compared_with <- references$rows %||% c(NA, seq_len(k - 1))
   info <- purrr::map(models, \(m) lavaan_fit_info(m)$values)
   lrt <- purrr::map(seq_len(k - 1), \(i) {
-    lavaan::lavTestLRT(models[[compared_with[i + 1]]], models[[i + 1]])
+    lavaan_change_test(models[[compared_with[i + 1]]], models[[i + 1]])
   })
+  reasons <- c(NA, purrr::map_chr(lrt, "reason"))
   lrt_value <- function(column) {
-    c(NA, purrr::map_dbl(lrt, \(x) x[[column]][2]))
+    c(NA, purrr::map_dbl(lrt, \(x) if (is.na(x$reason)) x$test[[column]][2] else NA_real_))
   }
   change <- function(index) {
     v <- purrr::map_dbl(info, \(x) x[[index]])
@@ -1283,6 +1354,12 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
   )
   from <- references$from %||% "the previous model"
   spanner <- paste("Change from", sub("^the ", "", from))
+  # Without any test, its columns would be empty
+  test_metrics <- c("deltaChi2", "deltaChi2_df", "p_deltaChi2")
+  tests_asked <- any(test_metrics %in% change_metrics)
+  if (all(!is.na(reasons[-1]))) {
+    change_metrics <- setdiff(change_metrics, test_metrics)
+  }
   for (m in change_metrics) {
     v <- values[[m]]
     out <- switch(
@@ -1296,16 +1373,85 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
     d[[paste0(spanner, "_", headers[[m]])]] <- out
   }
 
-  methods <- unique(purrr::map_chr(lrt, lavaan_lrt_method))
+  methods <- unique(purrr::map_chr(Filter(\(x) is.na(x$reason), lrt), \(x) lavaan_lrt_method(x$test)))
   record$change <- length(change_metrics) > 0
   record$change_from <- from
   record$difference_test <- if (any(c("deltaChi2", "p_deltaChi2") %in% change_metrics)) methods
+  record$untested <- if (tests_asked) {
+    lavaan_untested_sentences(reasons, names(models), previous = is.null(references))
+  }
   if (length(change_metrics) > 0) {
     d <- add_compared_with(d, references, names(models))
   }
   attr(d, "apa_note") <- record
   attr(d, "no_format_columns") <- "Model"
   as_apa7_tbl(d)
+}
+
+#' Chi-square difference test of two lavaan models, and why it is not valid
+#'
+#' lavaan warns about models that are not nested, but gives the test anyway.
+#' Models with the same degrees of freedom cannot be nested unless they are
+#' equivalent, so they have nothing to test. For others, lavaan checks whether
+#' one model can reproduce what the other implies (its "NET check").
+#' @returns list with the `test` and the `reason` that it is left out: `"df"`,
+#'   `"nested"`, or `NA`
+#' @keywords internal
+#' @noRd
+lavaan_change_test <- function(fit1, fit2) {
+  not_nested <- FALSE
+  problems <- list()
+  test <- withCallingHandlers(
+    lavaan::lavTestLRT(fit1, fit2),
+    warning = \(w) {
+      if (grepl("NET check", conditionMessage(w), fixed = TRUE)) {
+        not_nested <<- TRUE
+      } else {
+        problems <<- c(problems, list(w))
+      }
+      invokeRestart("muffleWarning")
+    }
+  )
+  reason <- if (isTRUE(test[["Df diff"]][2] == 0)) "df" else if (not_nested) "nested" else NA_character_
+  # Other warnings are about the test, so they matter only if it is shown
+  if (is.na(reason)) {
+    purrr::walk(problems, warning)
+  }
+  list(test = test, reason = reason)
+}
+
+#' Note sentences for lavaan models without a test of the change in fit
+#' @param reasons from `lavaan_change_test()`, one for each model
+#' @param models names of the models
+#' @param previous whether models are compared with the one before
+#' @keywords internal
+#' @noRd
+lavaan_untested_sentences <- function(reasons, models, previous = TRUE) {
+  sentences <- purrr::map(c("df", "nested"), \(reason) {
+    untested <- models[reasons %in% reason]
+    if (length(untested) == 0) {
+      return(NULL)
+    }
+    several <- length(untested) > 1
+    other <- if (previous) {
+      paste("the model before", if (several) "them" else "it")
+    } else if (several) {
+      "the models that they are compared with"
+    } else {
+      "the model that it is compared with"
+    }
+    paste0(
+      and_list(untested), if (several) " have" else " has",
+      " no test of the change in fit, because ", if (several) "they" else "it",
+      if (reason == "df") {
+        paste0(if (several) " have" else " has", " the same degrees of freedom as ", other)
+      } else {
+        paste0(if (several) " are" else " is", " not nested with ", other)
+      },
+      "."
+    )
+  })
+  unlist(sentences)
 }
 
 #' The chi-square difference method lavTestLRT() used

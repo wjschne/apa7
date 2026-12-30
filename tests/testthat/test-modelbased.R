@@ -551,3 +551,35 @@ test_that("ratios of means are not called differences", {
   expect_equal(result$Cyl[1], "6 / 4")
   expect_match(apa_note(result), "Values are ratios of estimated marginal means of Mpg (", fixed = TRUE)
 })
+
+test_that("apa_slopes() shows the values of the predictor when its own slope is estimated at them", {
+  skip_if_not_installed("modelbased")
+  fit <- lm(mpg ~ hp + I(hp^2) + wt, data = mtcars)
+  result <- apa_slopes(fit, trend = "hp", by = "hp = c(100, 150, 200)")
+  expect_equal(colnames(result)[1], "Hp")
+  expect_equal(result$Hp, c("100", "150", "200"))
+  # The slope of b1 * x + b2 * x^2 is b1 + 2 * b2 * x
+  b <- coef(fit)
+  slope <- as.numeric(gsub("[^0-9.-]", "", gsub("\u2212", "-", result$Slope)))
+  expect_equal(slope, unname(round(b[["hp"]] + 2 * b[["I(hp^2)"]] * c(100, 150, 200), 2)))
+  note <- gsub("\u00A0", " ", apa_note(result))
+  expect_match(note, "Values are simple slopes of Hp (the rate of change in Mpg per unit of Hp) at each value of Hp.", fixed = TRUE)
+  expect_no_match(note, "average slope", fixed = TRUE)
+  # modelbased output gives the same table
+  es <- modelbased::estimate_slopes(fit, "hp", by = "hp = c(100, 150, 200)")
+  expect_equal(apa_slopes(es)$Hp, result$Hp)
+  # Values named by a shortcut
+  expect_match(apa_slopes(fit, trend = "hp", by = "hp = [sd]")$Hp[1], "*SD*", fixed = TRUE)
+  expect_equal(nrow(apa_slopes(fit, trend = hp, by = hp)), 3)
+
+  # With a moderator, too, and without Johnson-Neyman intervals
+  curved <- lm(mpg ~ (hp + I(hp^2)) * wt, data = mtcars)
+  both <- apa_slopes(curved, trend = "hp", by = c("wt = c(2, 4)", "hp = c(100, 200)"))
+  expect_equal(trimws(gsub("\u2003", "", both$Hp)), c("Wt = 2", "100", "200", "Wt = 4", "100", "200"))
+  expect_match(gsub("\u00A0", " ", apa_note(both)), "at each value of Wt and Hp.", fixed = TRUE)
+  expect_no_match(apa_note(both), "Neyman", fixed = TRUE)
+  expect_error(
+    apa_slopes(fit, trend = "hp", by = "hp = c(100, 200)", johnson_neyman = TRUE),
+    "not the predictor itself"
+  )
+})

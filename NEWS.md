@@ -95,6 +95,8 @@ What is new:
 
 * Lists of models of different kinds, including `glm()` models with different links or distributions, do the same. Before, some had tests that meant nothing, such as a likelihood ratio test of a parametric survival model against a Cox model. Poisson and negative binomial models are still tested against each other.
 
+* `apa_performance_comparison()` leaves out the *&chi;*^2^ difference test of `lavaan` models that have the same degrees of freedom or are not nested (according to lavaan's own check), and the note says why. **Remove any such tests from earlier versions**, which mean nothing (e.g., &Delta;*&chi;*^2^ = &minus;595.10 with 0 *df*). Changes in fit indices are still shown.
+
 * Lists of models without a constant (e.g., `y ~ 0 + x`) say that the first model is tested against a model with no predictors, as do lists of Cox models. Before, the note named a model with only a constant. Models whose test needs a constant (e.g., mixed models) have no test of the first model.
 
 ### Effect sizes and fit statistics
@@ -225,6 +227,8 @@ What is new:
 
 * `apa_parameters(outcomes = "columns")` shows the regressions of a `lavaan` path model with predictors in rows and outcomes in columns, and the *R*^2^ of each outcome below.
 
+* `apa_parameters(component = )` chooses the kinds of parameters of a `lavaan` model to show, e.g., `"defined"` for only the indirect and total effects of a mediation model. Before, it was ignored without a word.
+
 * `"Coefficient_SE"` in `predictor_parameters` puts the estimate and its standard error in one cell, e.g., 0.06 (0.01), and `"Coefficient_CI"` the estimate and its confidence interval, e.g., 0.82 [0.57, 1.07].
 
 * `apa_performance_comparison()` takes a named list of lists of models and shows each sequence under a heading. `compare_with` chooses the model that each is compared with: the previous one (default), the first one, or, by name, any earlier one.
@@ -348,6 +352,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 * Tables of `brms` models name factor levels, computed terms, smooth terms, and monotonic effects as in the data (e.g., "Group&ndash;10%" instead of "Group10%"), and the outcome of each coefficient of models with several outcomes. Tables of `mice::pool()` objects name levels with a colon correctly.
 
 * `ci` must be one number in `apa_parameters()`. Before, two numbers removed the interval from the table without a word.
+
+* `apa_slopes()` shows the values of the predictor when its slope is estimated at several of them (e.g., the slope of a quadratic curve, with `trend = "x", by = "x = c(1, 5, 10)"`). Before, every row had only the predictor's name, and the note called each an average slope.
 
 * `apa_slopes()` gives an error for a `trend` that is not in the model or is categorical. Before, it showed a slope of 0, or differences between groups without their names.
 

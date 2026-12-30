@@ -660,3 +660,73 @@ test_that("unstandardized estimates with the tests of standardized ones give a w
   expect_no_warning(apa_parameters(fit, predictor_parameters = "Coefficient"))
   expect_no_warning(apa_parameters(fit))
 })
+
+test_that("lavaan models that are not nested have no difference test", {
+  skip_on_cran()
+  skip_if_not_installed("lavaan")
+  hs <- lavaan::HolzingerSwineford1939
+  fits <- list(
+    One = lavaan::cfa("v =~ x1 + x2 + x3 + x4 + x5 + x6", data = hs),
+    Wrong = lavaan::cfa("v =~ x1 + x2 + x3 + x4\nt =~ x5 + x6", data = hs),
+    Right = lavaan::cfa("v =~ x1 + x2 + x3\nt =~ x4 + x5 + x6", data = hs)
+  )
+  expect_no_warning(result <- apa_performance_comparison(fits))
+  column <- \(x) result[[paste0("Change from previous model_", x)]]
+  expect_equal(nzchar(column("&Delta;*&chi;*^2^")), c(FALSE, TRUE, FALSE))
+  expect_equal(nzchar(column("&Delta;*df*")), c(FALSE, TRUE, FALSE))
+  expect_equal(nzchar(column("*p*")), c(FALSE, TRUE, FALSE))
+  expect_equal(nzchar(column("&Delta;CFI")), c(FALSE, TRUE, TRUE))
+  note <- gsub("\u00A0", " ", apa_note(result))
+  expect_match(note, "Right has no test of the change in fit, because it has the same degrees of freedom as the model before it.", fixed = TRUE)
+  expect_match(note, "difference) test", fixed = TRUE)
+
+  # Without any test, there are no columns for it
+  untested <- apa_performance_comparison(fits[2:3])
+  expect_false(any(grepl("chi;*^2^", grep("Change", colnames(untested), value = TRUE), fixed = TRUE)))
+  expect_no_match(apa_note(untested), "difference) test", fixed = TRUE)
+  expect_match(apa_note(untested), "Right has no test", fixed = TRUE)
+  # Nothing to explain if no test was asked for
+  expect_no_match(apa_note(apa_performance_comparison(fits, metrics = "deltaCFI")), "no test", fixed = TRUE)
+
+  # Not nested, with different degrees of freedom (lavaan's check)
+  fits$Other <- lavaan::cfa("v =~ x1 + x2 + x3\nt =~ x4 + x5 + x6\nx1 ~~ x4", data = hs)
+  lavaan_warned <- FALSE
+  withCallingHandlers(
+    lavaan::lavTestLRT(fits$Wrong, fits$Other),
+    warning = \(w) {
+      lavaan_warned <<- lavaan_warned || grepl("NET check", conditionMessage(w), fixed = TRUE)
+      invokeRestart("muffleWarning")
+    }
+  )
+  skip_if_not(lavaan_warned, "This version of lavaan does not check whether models are nested")
+  note <- gsub("\u00A0", " ", apa_note(apa_performance_comparison(fits[c("Wrong", "Other")])))
+  expect_match(note, "Other has no test of the change in fit, because it is not nested with the model before it.", fixed = TRUE)
+})
+
+test_that("component chooses the kinds of parameters of a lavaan model", {
+  skip_on_cran()
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::sem(
+    "hp ~ a * wt\nmpg ~ b * hp + cp * wt\nindirect := a * b\ntotal := cp + a * b",
+    data = transform(mtcars, hp = hp / 100)
+  )
+  usual <- apa_parameters(fit)
+  defined <- apa_parameters(fit, component = "defined")
+  # One kind has no heading, and the values are those of the usual table
+  expect_equal(defined$Parameter, c("Indirect", "Total"))
+  expect_equal(defined$`*p*`, utils::tail(usual$`*p*`, 2))
+  expect_match(apa_note(defined), "standardized coefficient", fixed = TRUE)
+  two <- apa_parameters(fit, component = c("regression", "defined"))
+  expect_equal(two$Parameter, usual$Parameter)
+  expect_true("Variances" %in% apa_parameters(fit, component = "all")$Parameter)
+  expect_match(apa_parameters(fit, component = "variance")$Parameter[1], "Hp")
+  expect_true("Variances" %in% apa_parameters(fit, component = "defined", variances = TRUE)$Parameter)
+
+  expect_error(apa_parameters(fit, component = "loading"), "no parameters of the kind")
+  expect_error(apa_parameters(fit, component = "indirect"), "component")
+  expect_error(apa_parameters(fit, component = "defined", outcomes = "columns"), "only the regressions")
+  expect_equal(
+    apa_parameters(fit, component = "regression", outcomes = "columns"),
+    apa_parameters(fit, outcomes = "columns")
+  )
+})

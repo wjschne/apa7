@@ -114,6 +114,11 @@ model does not say how to group its predictors (decided 2026-12-27). The
 constant and predictors that are not in the list go first, and each part of a
 model (e.g., fixed effects) has its own headings.
 
+`component` has the name and values that it has in parameters (e.g.,
+`"defined"` for lavaan models). It chooses rows, while switches such as
+`variances` add them. One kind of row alone needs no heading (decided
+2026-12-30).
+
 When one model holds several fits, the argument for where they go is
 named for what is laid out (`quantiles` for `rq`, `groups` for lavaan,
 `outcomes` for `mlm` and lavaan path models, `contrasts` in `apa_contrasts()`). Its values are `c("columns", "rows")` or
