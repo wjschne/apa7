@@ -53,7 +53,12 @@ test_that("cells are converted as ftExtra::colformat_md() converts them", {
     for (part in c("header", "body")) {
       converted <- apa7:::format_markdown_cells(converted, names(data), part)
     }
-    expect_identical(converted, ftextra_table(ft))
+    # (Except for the spaces that glue_cells() makes non-breaking)
+    glued <- ft
+    for (part in c("header", "body")) {
+      glued <- apa7:::glue_cells(glued, names(data), part)
+    }
+    expect_identical(converted, ftextra_table(glued))
     # And from the cache
     again <- ft
     for (part in c("header", "body")) {

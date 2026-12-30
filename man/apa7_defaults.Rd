@@ -35,7 +35,8 @@ is the same as \code{accuracy = .01}).}
 
 \item{font_family}{font family}
 
-\item{font_size}{font size of tables and their notes, in points (default: 12)}
+\item{font_size}{font size of tables and their notes, in points (default:
+12, or 10 in a document in apaquarto's journal mode)}
 
 \item{line_spacing}{spacing between the lines of tables' headers and
 bodies: 2 (default) for double spacing, 1.5, or 1 for single spacing.
@@ -159,7 +160,7 @@ document being rendered supplies them: its \code{papersize} sets the paper, and
 apaquarto's \code{documentmode} sets the margins (0.75 inches on each side in
 journal mode, \code{jou}, and 1.5 inches on the left in thesis mode). In
 journal mode, which sets the text in two columns, tables are as wide as a
-column by default. A setting made with \code{apa7_defaults()} or \code{\link[=options]{options()}}
+column by default, and their \code{font_size} is that of the text (10 points). A setting made with \code{apa7_defaults()} or \code{\link[=options]{options()}}
 overrides the document.
 
 The default column formats follow \code{accuracy}: changing it (with

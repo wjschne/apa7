@@ -112,3 +112,14 @@ document_layout <- function() {
   margins <- switch(mode, jou = 1.5, thesis = 2.5, 2)
   list(paper = paper %||% "us-letter", mode = mode, margins = margins)
 }
+
+#' Default font size of tables in the document being rendered
+#'
+#' apaquarto's journal mode sets its text in 10 points. (Its `fontsize`
+#' metadata say 12 there too, so they are not used.)
+#' @returns 10 in journal mode, and otherwise `NULL`
+#' @keywords internal
+#' @noRd
+document_font_size <- function() {
+  if (identical(document_layout()$mode, "jou")) 10
+}

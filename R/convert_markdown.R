@@ -111,6 +111,28 @@ convert_table_markdown <- function(ft, note = NULL) {
   invisible(NULL)
 }
 
+#' Keep short expressions in cells on one line (NOTE-7)
+#'
+#' "(*n* = 23)" does not break at its spaces, and in the body, a last word of
+#' one or two characters (e.g., "Model 1") is not left alone on a line.
+#' @param x flextable
+#' @param j names of columns
+#' @param part `"header"` or `"body"`
+#' @keywords internal
+#' @noRd
+glue_cells <- function(x, j, part) {
+  cells <- x[[part]]$content$data
+  cells[, j] <- lapply(cells[, j], \(d) {
+    d$txt <- nbsp_comparisons(d$txt)
+    if (part == "body") {
+      d$txt <- sub("(?<=[[:alpha:]]) (\\*?[[:alnum:]]{1,2}\\*?)$", "\u00a0\\1", d$txt, perl = TRUE)
+    }
+    d
+  })
+  x[[part]]$content$data <- cells
+  x
+}
+
 #' Convert the markdown in cells, as `ftExtra::colformat_md()` does
 #' @param x flextable
 #' @param j names of columns
@@ -118,6 +140,7 @@ convert_table_markdown <- function(ft, note = NULL) {
 #' @keywords internal
 #' @noRd
 format_markdown_cells <- function(x, j, part) {
+  x <- glue_cells(x, j, part)
   texts <- cell_texts(x, part, j)
   if (is.null(texts) || length(texts) == 0 || any(needs_context(texts))) {
     return(ftExtra::colformat_md(x, j = dplyr::all_of(!!j), part = part))

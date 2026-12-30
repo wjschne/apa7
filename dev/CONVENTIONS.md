@@ -303,6 +303,12 @@ style keeps columns of numbers on one line (`nowrap_numbers()`), and wide
 tables scroll. *Checked in
 part* (`test-crowded-tables.R`).
 
+**TAB-12: A table that fits on a page is not split in Word.**
+`apa_style()` marks its rows to stay with the next (`keep_rows_together()`),
+and the last row stays with the note. A taller table keeps the header with
+the first rows, each heading with the row below it, and the last two rows
+together. *Checked in part* (`test-document-output.R`).
+
 **TAB-3: The first column holds row labels.**
 It is left-aligned, and the columns of numbers are centered. `Variable` and
 `Predictor` are the preferred names.
@@ -660,8 +666,10 @@ last, which turns " = ", " < ", " > ", " ≤ ", " ≥ ", " ≠ ", and " ≈ " in
 the sign between U+00A0 characters, for statistics ("*N* = 32") and
 definitions ("*SD* = standard deviation") alike. Use the character
 (`"\u00A0"` in code), not `&nbsp;`, which shows literally where the note is
-not read as Markdown. Sentence writers keep ordinary spaces; headers and
-row labels (e.g., "Total (*N* = 32)") are not notes and are unchanged.
+not read as Markdown. Sentence writers keep ordinary spaces, and so do
+headers and row labels in tibbles (e.g., "Total (*N* = 32)"). When the
+flextable is made, `glue_cells()` does the same to the text of its cells,
+and joins a last word of one or two characters in body cells ("Model 1").
 Tests of note text expect ` `. *Why:* a statistic split across lines
 ("*N* =" at the end of one, "32" at the start of the next) is hard to
 read, and star notes already kept "*p* ≤ .05" together.

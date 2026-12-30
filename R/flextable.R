@@ -728,8 +728,7 @@ apa_style <- function(
     x,
     layout = layout,
     align = table_align,
-    width = table_width$proportion,
-    opts_word = list(keep_with_next = TRUE)
+    width = table_width$proportion
   )
 
   if (markdown_header && markdown_body) {
@@ -772,8 +771,50 @@ apa_style <- function(
   if (x$col_keys[1] == "Variable" || x$col_keys[1] == "Predictor") {
     x <- flextable::align(x, j = 1, align = "left", part = "body")
   }
+  x <- keep_rows_together(x, row_height = font_size * 1.15 + 2 * pd)
   # Printed by knit_print.apaflextable()
   class(x) <- unique(c("apaflextable", class(x)))
+  x
+}
+
+#' Keep the rows of a table on one page in Word
+#'
+#' Word keeps a row on the page of the next one when its paragraphs say so.
+#' (flextable's `opts_word` property says so only in tables added with
+#' officer.) A table that fits on a page is kept whole. In a taller one, the
+#' header stays with the first rows, a heading with the row below it, and the
+#' last two rows with each other. The last row stays with what follows only if
+#' that is the table's note: apaquarto's (`apa-note` chunk option), or, in
+#' `add_note_footer()`, the footer.
+#' @param x flextable
+#' @param row_height height of a row with one line, in points
+#' @keywords internal
+#' @noRd
+keep_rows_together <- function(x, row_height) {
+  n <- flextable::nrow_part(x, "body")
+  if (n == 0) {
+    return(x)
+  }
+  n_header <- flextable::nrow_part(x, "header")
+  paper <- page_paper()
+  # (1-inch margins, the number and title, and the first line of the note)
+  room <- ((if (is.null(paper)) 11 else typst_paper_heights[[paper]] / 25.4) - 2) * 72 - 90
+  if ((n + n_header) * row_height <= room) {
+    keep <- rep(TRUE, n)
+  } else {
+    texts <- matrix(trimws(cell_texts(x, "body", x$col_keys) %||% rep("", n)), nrow = n)
+    # (Merged cells show the text of the first)
+    shown <- x$body$spans$rows[, match(x$col_keys, x$body$col_keys), drop = FALSE] > 0
+    is_heading <- rowSums(nzchar(texts) & shown) == 1
+    keep <- is_heading | seq_len(n) %in% c(1, n - 1)
+  }
+  keep[n] <- !is.null(knitr::opts_current$get("apa-note"))
+  if (n_header > 0) {
+    x <- flextable::keep_with_next(x, value = TRUE, part = "header")
+  }
+  if (any(keep)) {
+    x <- flextable::keep_with_next(x, i = which(keep), value = TRUE, part = "body")
+  }
   x
 }
 

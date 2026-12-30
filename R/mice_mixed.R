@@ -20,7 +20,8 @@ mice_ci_method <- function(fit) {
   if (inherits(fit$analyses[[1]], "glmerMod")) {
     return(NULL)
   }
-  fit$apa7_ci_method %||% "kenward"
+  fit$apa7_ci_method %||%
+    default_mixed_df_method(stats::nobs(fit$analyses[[1]]), "ci_method = \"kenward\"")
 }
 
 #' Check `ci_method` for pooled models, and keep it with the model
@@ -488,14 +489,14 @@ warn_mixed_performance <- function(cp, metrics, models, call = rlang::caller_env
 #' @noRd
 mice_mixed_r2_formats <- function(column_formats) {
   averaged <- ", averaged across the imputed data sets"
-  if (!is.null(column_formats$R2) && length(column_formats$R2@abbreviation) == 0) {
-    column_formats$R2@abbreviation <- paste0(
-      "variance explained by fixed effects ",
-      cite("nakagawaGeneralSimpleMethod2013"),
-      averaged
-    )
-  }
   # (A definition that was given is kept)
+  if (
+    !is.null(column_formats$R2) &&
+      (length(column_formats$R2@abbreviation) == 0 ||
+        identical(column_formats$R2@abbreviation, marginal_r2_definition()))
+  ) {
+    column_formats$R2@abbreviation <- paste0(marginal_r2_definition(), averaged)
+  }
   default <- the$columns$R2_conditional@abbreviation
   if (
     !is.null(column_formats$R2_conditional) && length(default) == 1 &&

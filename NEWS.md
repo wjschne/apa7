@@ -75,6 +75,8 @@ What is new:
 
 * Notes of `brms` models with several outcomes give the priors of the intercepts. **Correct any such notes from earlier versions**, which said that these priors were flat.
 
+* `apa_parameters()` and `apa_anova()` use Satterthwaite instead of Kenward-Roger degrees of freedom for linear mixed models of more than 2,000 rows, with a message. Kenward-Roger could take many minutes. Use `ci_method = "kenward"` or `ddf = "Kenward-Roger"` to keep it.
+
 ### Lists of models that cannot be compared
 
 * Lists of mixed, `gls()`, `coxme()`, multivariate, metafor, and pooled models have no test of the change in fit for a model that is not nested with the one before it. **Remove any such tests from earlier versions**, which mean nothing. The note says why the test is missing. Models are nested if the predictors of one can produce those of the other, so a line and a curve (`poly(x, 2)`) are compared.
@@ -120,6 +122,16 @@ What is new:
 * **Tables that are too wide for the page no longer break numbers over two lines in Word.** Columns of words give up their width first, and confidence intervals break only when nothing else fits. Tables with room to spare are unchanged.
 
 * Numbers and confidence intervals also stay on one line in HTML. A table too wide for the page scrolls.
+
+* In Word, a table that fits on a page is no longer split over two, and its note starts on the same page. Taller tables keep each heading with the row below it.
+
+* Superscripts and subscripts of tables in Typst documents have the right size. Before, they were too small to read.
+
+* Tables in apaquarto's journal mode have the size of the text (10 points instead of 12). Use `apa7_defaults(font_size = )` to change it.
+
+* Short expressions in tables, such as "(*n* = 23)" and "Model 1", stay on one line.
+
+* Notes that compare mixed models define the marginal *R*^2^.
 
 * Tables in PDF documents are as wide as `table_width` says. Before, crowded tables ran past the right margin.
 

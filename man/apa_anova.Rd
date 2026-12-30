@@ -255,7 +255,7 @@ and note. Factor levels are not labeled. They are added to the default
 labels set with \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}, or the \code{labels} of
 \code{column_formats}), and replace them for the variables they name.}
 
-\item{ddf}{for linear mixed models, method of approximating the denominator degrees of freedom: \code{"Kenward-Roger"} (default) or \code{"Satterthwaite"}}
+\item{ddf}{for linear mixed models, method of approximating the denominator degrees of freedom: \code{"Kenward-Roger"} (default) or \code{"Satterthwaite"} (default with more than 2,000 rows of data, for which Kenward-Roger is slow)}
 
 \item{test}{for multivariate models, the multivariate test statistic:
 \code{"Pillai"} (default), \code{"Wilks"}, \code{"Hotelling-Lawley"}, or \code{"Roy"}. For

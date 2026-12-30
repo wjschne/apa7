@@ -1,10 +1,43 @@
+# Default degrees of freedom of linear mixed models ----
+
+# Kenward-Roger works with matrices that have a row and a column for each
+# row of the data, so its time grows with about the cube of the rows (2 s for
+# 1,000 rows, 13 s for 2,000, and 45 s for 3,000)
+kenward_max_rows <- 2000
+
+#' Default method of approximating the degrees of freedom
+#' @param n number of rows of the data
+#' @param instead code that asks for Kenward-Roger, for the message
+#' @returns `"kenward"`, or `"satterthwaite"` for large data sets, with a
+#'   message (once per session)
+#' @keywords internal
+#' @noRd
+default_mixed_df_method <- function(n, instead) {
+  if (n <= kenward_max_rows) {
+    return("kenward")
+  }
+  rlang::check_installed(
+    "lmerTest",
+    reason = paste0("for Satterthwaite degrees of freedom (or use `", instead, "`).")
+  )
+  cli::cli_inform(
+    c(
+      i = "Degrees of freedom are Satterthwaite approximations, because Kenward-Roger is slow with more than {format(kenward_max_rows, big.mark = ',')} rows.",
+      i = "Use {.code {instead}} for Kenward-Roger."
+    ),
+    .frequency = "regularly",
+    .frequency_id = "apa7_satterthwaite_default"
+  )
+  "satterthwaite"
+}
+
 # Parameter tables of lme4 and glmmTMB models ----
 
 #' @param random for mixed models, if `TRUE` (default), random-effect standard deviations and correlations (and the residual standard deviation, for linear mixed models) are displayed below the fixed effects.
 #' @param effect_headings for mixed models, if `TRUE` (default), the fixed and random effects are introduced by heading rows ("Fixed effects" and "Random effects"), with the effects indented below them. Headings are added only when random effects are displayed. The random-effects heading names the statistic of the *SD* (or variance) rows (e.g., "Random effects (*SD*)"), and each cluster (grouping factor) gets a subheading with its terms indented below it; correlation (or covariance) rows name their own statistic (e.g., "*r* (Constant, Days)"). Without headings, each random-effect label names its cluster and statistic (e.g., "Subject: *SD* (Days)").
 #' @param random_scale for mixed models, `"sd"` (default) displays random effects as standard deviations (*SD*) and correlations (*r*), and `"variance"` displays them as variances (*Var*) and covariances (*Cov*).
 #' @details
-#' For mixed models fit with `lme4` (`lmer` and `glmer`), fixed effects are displayed as for `lm` and `glm` models. For linear mixed models, *t* tests and confidence intervals use Kenward-Roger degrees of freedom by default (`ci_method = "kenward"`, which requires the pbkrtest package); pass another `ci_method` (e.g., `"satterthwaite"`, which requires lmerTest, or `"wald"`) to change this. When the degrees of freedom differ across fixed effects, they are shown in a *df* column rather than in the *t* column header. Random-effect rows show only the estimated standard deviation (*SD*) or correlation (*r*), or with `random_scale = "variance"`, the variance (*Var*) or covariance (*Cov*), grouped by cluster (grouping factor) under a subheading for each cluster, with nested clusters named, e.g., "Classroom in School". The fixed and random effects are introduced by heading rows (`effect_headings = TRUE`). The random-effects heading names the statistic of the *SD* or variance rows (e.g., "Random effects (*SD*)"), and correlation or covariance rows name their own (e.g., "*r* (Constant, Days)"). [apa_note()] defines the symbols.
+#' For mixed models fit with `lme4` (`lmer` and `glmer`), fixed effects are displayed as for `lm` and `glm` models. For linear mixed models, *t* tests and confidence intervals use Kenward-Roger degrees of freedom by default (`ci_method = "kenward"`, which requires the pbkrtest package), or Satterthwaite's with more than 2,000 rows of data, for which Kenward-Roger is slow; pass another `ci_method` (e.g., `"satterthwaite"`, which requires lmerTest, or `"wald"`) to change this. When the degrees of freedom differ across fixed effects, they are shown in a *df* column rather than in the *t* column header. Random-effect rows show only the estimated standard deviation (*SD*) or correlation (*r*), or with `random_scale = "variance"`, the variance (*Var*) or covariance (*Cov*), grouped by cluster (grouping factor) under a subheading for each cluster, with nested clusters named, e.g., "Classroom in School". The fixed and random effects are introduced by heading rows (`effect_headings = TRUE`). The random-effects heading names the statistic of the *SD* or variance rows (e.g., "Random effects (*SD*)"), and correlation or covariance rows name their own (e.g., "*r* (Constant, Days)"). [apa_note()] defines the symbols.
 #' @export
 #' @rdname apa_parameters
 #' @examples
@@ -50,7 +83,7 @@ apa_parameters.merMod <- function(
   dots <- list(...)
   is_glmm <- inherits(fit, "glmerMod")
   if (!is_glmm && is.null(dots$ci_method)) {
-    dots$ci_method <- "kenward"
+    dots$ci_method <- default_mixed_df_method(stats::nobs(fit), "ci_method = \"kenward\"")
   }
 
   d_b <- do.call(

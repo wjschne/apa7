@@ -283,7 +283,8 @@ methods), and `test-unsupported.R` tests it with a mocked entry.
 
 - **`apa_anova()`** (`anova.R`, `manova.R`, and methods in `survey.R` and
   `rlmer.R`) builds a source table (`stats::anova()`, `car::Anova()`,
-  `lmerTest` with Kenward–Roger or Satterthwaite *df*, or an `afex_aov`
+  `lmerTest` with Kenward–Roger or Satterthwaite *df* (the default with more
+  than 2,000 rows, `default_mixed_df_method()`), or an `afex_aov`
   object's own) and hands it to `apa_anova_table()` (effect sizes through
   `parameters`/effectsize) or `apa_anova_mixed()` (`effectsize::F_to_*`).
   Its note record comes from `anova_note_record()`.
@@ -481,8 +482,17 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   correlation tables, whose columns are equally wide. It also turns off the
   space that flextable puts around columns in LaTeX (`tabcolsep`), and
   adds the HTML style of columns of numbers (`nowrap_numbers()`).
+- **Font size.** `the$font_size` is 12, or 10 in apaquarto's journal mode
+  (`document_font_size()`), unless it is set.
+- **Word.** `keep_rows_together()` marks the rows that stay on the page of
+  the next (TAB-12).
 - **LaTeX.** `knit_print.apaflextable()` (`latex.R`) patches flextable's
   `\fontspec[` output; `knit_print.apa7_latex()` writes display math.
+  `apa_note()` writes *R̂* as math (`latex_hats()`).
+- **Typst.** `knit_print.apaflextable()` also undoes flextable's extra
+  shrinking of superscripts and subscripts (`fix_typst_scripts()`; it does
+  nothing if flextable stops shrinking them) and keeps padding with its
+  number (`join_typst_padding()`).
   There is no apa7 Word writer; `flextable::save_as_docx()` does it.
 
 ## Text in sentences

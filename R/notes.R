@@ -241,7 +241,8 @@ apa_note <- function(x, collapse = " ", citations = NULL, exclude = NULL) {
   sentences <- sentences[!(note_kinds(sentences) %in% parts$exclude)] |>
     strip_note_kinds() |>
     resolve_citations(parts$citations) |>
-    nbsp_comparisons()
+    nbsp_comparisons() |>
+    latex_hats()
 
   if (is.null(collapse)) {
     return(sentences)
@@ -953,7 +954,7 @@ merge_parameters_note_records <- function(
     ) {
       performance_abbreviations <- combine_abbreviations(
         stats::setNames(
-          paste0("variance explained by fixed effects ", cite("nakagawaGeneralSimpleMethod2013")),
+          marginal_r2_definition(),
           performance_headers[["R2"]]
         ),
         performance_abbreviations
@@ -1300,6 +1301,10 @@ add_note_footer <- function(
     values = note_paragraph(text)
   )
   i <- n_before + 1
+  n_body <- flextable::nrow_part(ft, "body")
+  if (n_body > 0) {
+    ft <- flextable::keep_with_next(ft, i = n_body, value = TRUE, part = "body")
+  }
   ft |>
     flextable::font(i = i, part = "footer", fontname = font_family) |>
     flextable::fontsize(i = i, part = "footer", size = font_size) |>
@@ -1360,6 +1365,17 @@ nbsp_comparisons <- function(x) {
     x,
     perl = TRUE
   )
+}
+
+#' Write *R\u0302* as math in LaTeX, whose text fonts misplace the hat
+#' @param x character vector of note sentences
+#' @keywords internal
+#' @noRd
+latex_hats <- function(x) {
+  if (!knitr::is_latex_output()) {
+    return(x)
+  }
+  gsub("*R\u0302*", "$\\hat{R}$", x, fixed = TRUE)
 }
 
 #' The sample-size sentence of a model note: "*N* = 66." or, with details,

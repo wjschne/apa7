@@ -371,7 +371,8 @@ use_pseudo_r2 <- function(data, column_formats) {
       "pseudo-*R*^2^, the squared correlation of the linear predictor and the link-transformed outcome ",
       cite("ferrariBetaRegressionModelling2004")
     ),
-    R2_robust = paste0("robust *R*^2^ ", cite("renaudRobustCoefficientDetermination2010"))
+    R2_robust = paste0("robust *R*^2^ ", cite("renaudRobustCoefficientDetermination2010")),
+    R2_marginal = marginal_r2_definition()
   )
   if (
     found %in% names(definitions) &&
@@ -388,6 +389,13 @@ use_pseudo_r2 <- function(data, column_formats) {
     column_formats$deltaR2@abbreviation <- paste0("change in ", column_formats$R2@header)
   }
   list(data = data, column_formats = column_formats)
+}
+
+#' Definition of the marginal R2 in table notes
+#' @keywords internal
+#' @noRd
+marginal_r2_definition <- function() {
+  paste0("variance explained by fixed effects ", cite("nakagawaGeneralSimpleMethod2013"))
 }
 
 # Muffling insight warnings ----

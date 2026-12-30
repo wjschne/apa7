@@ -372,7 +372,7 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #' apaquarto's `documentmode` sets the margins (0.75 inches on each side in
 #' journal mode, `jou`, and 1.5 inches on the left in thesis mode). In
 #' journal mode, which sets the text in two columns, tables are as wide as a
-#' column by default. A setting made with `apa7_defaults()` or [options()]
+#' column by default, and their `font_size` is that of the text (10 points). A setting made with `apa7_defaults()` or [options()]
 #' overrides the document.
 #'
 #' The default column formats follow `accuracy`: changing it (with
@@ -387,7 +387,8 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #'   [apa_loadings()] have their own `digits` argument instead (`digits = 2`
 #'   is the same as `accuracy = .01`).
 #' @param font_family font family
-#' @param font_size font size of tables and their notes, in points (default: 12)
+#' @param font_size font size of tables and their notes, in points (default:
+#'   12, or 10 in a document in apaquarto's journal mode)
 #' @param line_spacing spacing between the lines of tables' headers and
 #'   bodies: 2 (default) for double spacing, 1.5, or 1 for single spacing.
 #'   APA style allows any of these in tables. Table notes are always
@@ -1706,7 +1707,7 @@ the$column_formats <- column_formats()
 apa7_option_settings <- list(
   accuracy = list(option = "apa7.accuracy", default = .01),
   font_family = list(option = "apa7.font_family", default = "Times New Roman"),
-  font_size = list(option = "apa7.font_size", default = 12),
+  font_size = list(option = "apa7.font_size", default = 12, document = function() document_font_size()),
   line_spacing = list(option = "apa7.line_spacing", default = 2),
   intercept_text = list(option = "apa7.intercept_text", default = "Constant"),
   width_aware_padding = list(option = "apa7.width_aware_padding", default = TRUE),
@@ -1758,7 +1759,8 @@ bind_option_settings <- function(env = the) {
           if (missing(value)) {
             stored <- getOption(setting$option)
             if (is.null(stored)) {
-              return(setting$default)
+              from_document <- if (!is.null(setting$document)) setting$document()
+              return(from_document %||% setting$default)
             }
             if (is.null(setting$read)) stored else setting$read(stored)
           } else {

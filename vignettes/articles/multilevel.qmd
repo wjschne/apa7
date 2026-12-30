@@ -80,7 +80,7 @@ apa_parameters(
 
 The table has two parts, each under a heading. The fixed effects are read like ordinary regression coefficients: at baseline, the average reaction time is about 268 ms, and it increases by about 11 ms per day of sleep restriction. Below them, the random effects show the standard deviation (*SD*) of participants' intercepts around the average intercept, and the residual *SD* of observations around each participant's own line.
 
-For linear mixed models, `apa_parameters` tests fixed effects with *t* tests that use Kenward–Roger degrees of freedom, which account for the number of participants as well as the number of observations. Because the intercept and the slope have different degrees of freedom here, they are shown in a *df* column. To use a different method, pass `ci_method` (e.g., `ci_method = "satterthwaite"`, which requires the lmerTest package).
+For linear mixed models, `apa_parameters` tests fixed effects with *t* tests that use Kenward–Roger degrees of freedom, which account for the number of participants as well as the number of observations. Because the intercept and the slope have different degrees of freedom here, they are shown in a *df* column. To use a different method, pass `ci_method` (e.g., `ci_method = "satterthwaite"`, which requires the lmerTest package). With more than 2,000 rows of data, Satterthwaite is the default, because Kenward–Roger can take minutes.
 
 ## Random slopes
 

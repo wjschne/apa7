@@ -558,7 +558,7 @@ fit_obk_lmer <- lme4::lmer(
 apa_anova(fit_obk_lmer)
 ```
 
-The *F* tests come from the [lmerTest](https://cran.r-project.org/package=lmerTest) package, which must be installed. Models fit with `lme4::lmer` are converted for lmerTest automatically, and models fit with `lmerTest::lmer` are used as they are. Mixed models have no simple error terms, so each test's denominator degrees of freedom (*df*~error~) are approximated. By default, the approximation is Kenward–Roger's (which requires the pbkrtest package), as in `apa_parameters`, so tables of the same model's *F* tests and coefficients use the same approximation. Satterthwaite's approximation, lmerTest's default, is faster for large data sets:
+The *F* tests come from the [lmerTest](https://cran.r-project.org/package=lmerTest) package, which must be installed. Models fit with `lme4::lmer` are converted for lmerTest automatically, and models fit with `lmerTest::lmer` are used as they are. Mixed models have no simple error terms, so each test's denominator degrees of freedom (*df*~error~) are approximated. By default, the approximation is Kenward–Roger's (which requires the pbkrtest package), as in `apa_parameters`, so tables of the same model's *F* tests and coefficients use the same approximation. Satterthwaite's approximation, lmerTest's default, is faster for large data sets, so it is the default with more than 2,000 rows of data:
 
 ```{r}
 #| label: obk-lmer-satterthwaite

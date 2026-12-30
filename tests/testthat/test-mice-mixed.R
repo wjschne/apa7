@@ -316,3 +316,12 @@ test_that("models that name an interaction in another order are tested", {
   expect_equal(mice_mixed_test(m2, m1), mice_mixed_test(same_order, m1), tolerance = 1e-4)
   expect_false(is.na(mice_mixed_test(m2, m1)$F))
 })
+
+test_that("comparisons say that the marginal R2 is averaged across the data sets", {
+  skip_on_cran()
+  column_formats <- the$column_formats
+  column_formats$R2@abbreviation <- marginal_r2_definition()
+  expect_match(mice_mixed_r2_formats(column_formats)$R2@abbreviation, "averaged across the imputed data sets$")
+  column_formats$R2@abbreviation <- "my definition"
+  expect_equal(mice_mixed_r2_formats(column_formats)$R2@abbreviation, "my definition")
+})

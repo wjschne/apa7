@@ -496,7 +496,7 @@ apa_anova.afex_aov <- function(
 
 #' @details
 #' For linear mixed models fit with `lme4::lmer()` or `lmerTest::lmer()`, *F* tests of the fixed effects come from the lmerTest package, which approximates the denominator degrees of freedom with Kenward-Roger's method (default, as in [apa_parameters()], which requires the pbkrtest package) or Satterthwaite's method (`ddf = "Satterthwaite"`). Tests are Type III by default, as in lmerTest, whose Type III tests do not depend on how factors are coded. The table shows each effect's degrees of freedom (*df*~effect~, *df*~error~), *F*, and *p*. Sums of squares and effect sizes have no agreed-upon definition in mixed models, so they are not shown by default. With `effect_size = "eta"` (or `"omega"` or `"epsilon"`), partial effect sizes are computed from *F* and its degrees of freedom (e.g., [effectsize::F_to_eta2()]), which only approximates them. ANOVA tables made by lmerTest's `anova()` are displayed the same way. Generalized linear mixed models (`lme4::glmer()`) have no *F* tests; use [apa_parameters()] for them.
-#' @param ddf for linear mixed models, method of approximating the denominator degrees of freedom: `"Kenward-Roger"` (default) or `"Satterthwaite"`
+#' @param ddf for linear mixed models, method of approximating the denominator degrees of freedom: `"Kenward-Roger"` (default) or `"Satterthwaite"` (default with more than 2,000 rows of data, for which Kenward-Roger is slow)
 #' @export
 #' @rdname apa_anova
 #' @examples
@@ -535,6 +535,9 @@ apa_anova.merMod <- function(
     ))
   }
   rlang::check_installed("lmerTest", reason = "for F tests of mixed models.")
+  if (missing(ddf) && default_mixed_df_method(stats::nobs(fit), "ddf = \"Kenward-Roger\"") == "satterthwaite") {
+    ddf <- "Satterthwaite"
+  }
   ddf <- match.arg(ddf)
   if (ddf == "Kenward-Roger") {
     rlang::check_installed(

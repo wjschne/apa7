@@ -22,6 +22,8 @@ print.apa7_latex <- function(x, ...) {
 #' this and prints nothing. It is added to the printed table, not to the
 #' text of its cells, so that it also applies to changes made with flextable
 #' functions after `apa_flextable()`.
+#'
+#' In Typst, see `fix_typst_scripts()` and `join_typst_padding()`.
 #' @param x a flextable made by [apa_flextable()] or [apa_style()]
 #' @param ... passed to [knitr::knit_print()]
 #' @returns the printed flextable
@@ -31,6 +33,12 @@ print.apa7_latex <- function(x, ...) {
 knit_print.apaflextable <- function(x, ...) {
   class(x) <- setdiff(class(x), "apaflextable")
   out <- knitr::knit_print(x, ...)
+  if (is.character(out) && isTRUE(knitr::pandoc_to("typst"))) {
+    out[] <- out |>
+      fix_typst_scripts(sizes = flextable_font_sizes(x)) |>
+      join_typst_padding()
+    return(out)
+  }
   if (!is.character(out) || !knitr::is_latex_output()) {
     return(out)
   }
@@ -45,6 +53,48 @@ knit_print.apaflextable <- function(x, ...) {
 #' @noRd
 protect_latex_brackets <- function(x) {
   gsub("(\\\\fontspec\\{[^{}]*\\})\\s*\\[", "\\1 {}[", x)
+}
+
+#' Give superscripts and subscripts their full size in Typst
+#'
+#' flextable (0.10.5) makes the text of superscripts and subscripts 60% as
+#' large as the cell's, and then Typst's `super()` and `sub()` make it smaller
+#' again. Only sizes that are 60% of a size in the table are changed, so
+#' nothing is when flextable no longer makes them smaller.
+#' @param x character vector of Typst
+#' @param sizes font sizes of the table's cells
+#' @keywords internal
+#' @noRd
+fix_typst_scripts <- function(x, sizes) {
+  for (size in unique(sizes)) {
+    small <- gsub(".", "\\.", format(size * 0.6, trim = TRUE), fixed = TRUE)
+    x <- gsub(
+      paste0("(#(?:super|sub)\\[(?:#[a-z]+\\[)*#text\\([^)]*?size: )", small, "pt"),
+      paste0("\\1", format(size, trim = TRUE), "pt"),
+      x,
+      perl = TRUE
+    )
+  }
+  x
+}
+
+#' Font sizes of the cells of a flextable
+#' @keywords internal
+#' @noRd
+flextable_font_sizes <- function(x) {
+  sizes <- lapply(c("header", "body", "footer"), \(part) as.vector(x[[part]]$styles$text$font.size$data))
+  sort(unique(unlist(sizes)), decreasing = TRUE)
+}
+
+#' Keep padding with the number after it in Typst
+#'
+#' The narrow spaces that align numbers (see `padding_spaces`) allow a line
+#' break after them, which split intervals after the bracket. A word joiner
+#' (U+2060) prevents it.
+#' @keywords internal
+#' @noRd
+join_typst_padding <- function(x) {
+  gsub("([\u2008-\u200a])(?=[^\\s\\]])", "\\1\u2060", x, perl = TRUE)
 }
 
 #' Display latex matrices
