@@ -21,6 +21,9 @@ compare:**
 - Standard errors clustered with a formula (`vcov = ~cluster`), and
   tests of fixest models clustered with `vcov`
 - Lists of models given `vcov`
+- Johnson–Neyman intervals of
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  given `vcov`
 - Lists of models that are not nested, or that have different outcomes,
   samples, or cases
 - The marginal *R*² of mixed models, and the *R*² and ICC of beta and
@@ -109,6 +112,16 @@ What is new:
   tables made this way.** Before, the residual degrees of freedom were
   used, so *p* could be much too small. Models fit with clustered
   standard errors were right.
+
+- The Johnson–Neyman intervals in notes of
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  use the standard errors of `vcov`, as the table does. **Check notes of
+  tables made with `vcov`.** Before, they used the ordinary standard
+  errors, so they could contradict the table.
+
+- `vcov = list(...)` gives an error. **Check tables of models made this
+  way.** Before, the list was ignored, and the note said that the
+  standard errors were from a covariance matrix.
 
 - Lists of [`lm()`](https://rdrr.io/r/stats/lm.html),
   [`glm()`](https://rdrr.io/r/stats/glm.html), `ivreg()`, fixest,
@@ -367,6 +380,28 @@ What is new:
 
 - Notes that compare mixed models define the marginal *R*².
 
+- Row labels that take two lines keep their indent, and headings within
+  a table go across it instead of wrapping in the first column. In PDF
+  and Typst documents, too, a heading is no longer the last row on a
+  page.
+
+- Columns are wide enough for the longest word of the heading over them,
+  and the stars in
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) for
+  “\*\*\*“, whatever the length of the names. When a table does not fit
+  its width, its columns are closer together, and if that is not enough,
+  a warning says so.
+
+- In PDF documents, the height of rows follows `font_size` and
+  `line_spacing`.
+
+- Columns of long text in tables that you make with
+  [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
+  are left-aligned instead of centered.
+
+- A limit in scientific notation no longer leaves gaps in the other
+  confidence intervals of its column.
+
 - Tables in PDF documents are as wide as `table_width` says. Before,
   crowded tables ran past the right margin.
 
@@ -453,6 +488,28 @@ What is new:
   name the transformation of the outcome (e.g., “Income (log)” for
   `log(income)`). Before, they named only the variable, as if the values
   were in its units.
+
+- Notes of
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  say which standard errors `vcov` gave.
+
+- Notes of
+  [`apa_balance()`](https://wjschne.github.io/apa7/reference/apa_balance.md)
+  for matched samples give the calipers and the number of cases of the
+  treated group (or of the control group, if the effect in the untreated
+  is estimated) that have no match.
+
+- Notes of `apa_reliability(flag = )` explain bold values only when
+  there are some.
+
+- After an oblique rotation, the row of `apa_loadings(variance = TRUE)`
+  with the variance of each factor is named “Variance explained”, and
+  the note says how it is computed. Before, it was named “Sum of squared
+  loadings”, which it is not when factors are correlated. The values are
+  the same, except those of lavaan models with cross-loadings.
 
 - Notes of
   [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
@@ -885,6 +942,10 @@ give the details.
 
 - [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
   says which variables it leaves out because they are not numeric.
+
+- [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) no
+  longer has an empty second row of headers when a name has an
+  underscore.
 
 - `apa_performance_comparison(starred = "p")` shows the significant
   *p*-values, which were blank.

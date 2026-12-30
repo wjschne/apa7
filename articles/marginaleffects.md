@@ -271,20 +271,20 @@ avg_predictions(fit_poverty, variables = "Country") |>
 | Country | Probability | SE | 95% CI |
 |----|----|----|----|
 | Opinion: Too Little |  |  |  |
-|  Australia | .49 | .01 | \[.47, .51\] |
-|  Norway | .57 | .01 | \[.54, .59\] |
-|  Sweden | .63 | .01 | \[.60, .66\] |
-|  USA | .34 | .01 | \[.32, .37\] |
+| Australia | .49 | .01 | \[.47, .51\] |
+| Norway | .57 | .01 | \[.54, .59\] |
+| Sweden | .63 | .01 | \[.60, .66\] |
+| USA | .34 | .01 | \[.32, .37\] |
 | Opinion: About Right |  |  |  |
-|  Australia | .36 | .01 | \[.34, .38\] |
-|  Norway | .32 | .01 | \[.30, .34\] |
-|  Sweden | .28 | .01 | \[.26, .30\] |
-|  USA | .41 | .01 | \[.40, .43\] |
+| Australia | .36 | .01 | \[.34, .38\] |
+| Norway | .32 | .01 | \[.30, .34\] |
+| Sweden | .28 | .01 | \[.26, .30\] |
+| USA | .41 | .01 | \[.40, .43\] |
 | Opinion: Too Much |  |  |  |
-|  Australia | .15 | .01 | \[.13, .16\] |
-|  Norway | .11 | .01 | \[.10, .13\] |
-|  Sweden | .09 | .01 | \[.08, .10\] |
-|  USA | .24 | .01 | \[.22, .26\] |
+| Australia | .15 | .01 | \[.13, .16\] |
+| Norway | .11 | .01 | \[.10, .13\] |
+| Sweden | .09 | .01 | \[.08, .10\] |
+| USA | .24 | .01 | \[.22, .26\] |
 | Note. Values are average predicted probabilities of each category of Opinion. Each case was given each value of Country, and predictions were averaged over the 5,381 observations in the sample. CI = confidence interval. |  |  |  |
 
 Table 6

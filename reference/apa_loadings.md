@@ -61,9 +61,9 @@ apa_loadings(
 - variance:
 
   if `TRUE`, rows are added for the variance explained by each factor
-  (sums of squared loadings, proportion, and cumulative proportion). Not
-  available for multiple-group models. Not to be confused with the
-  `variances` argument of
+  (its amount, proportion, and cumulative proportion). Not available for
+  multiple-group models. Not to be confused with the `variances`
+  argument of
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
   for `lavaan` models, which adds residual variances.
 
@@ -158,14 +158,17 @@ With `bold_max = TRUE`, the largest displayed loading in each row is
 bolded.
 
 Rows for variance explained (`variance = TRUE`) are added below the
-loadings: the sum of squared loadings, the proportion of total variance,
-and the cumulative proportion (the last only when there is more than one
-factor).
+loadings: the variance that each factor explains (the sum of its squared
+loadings when the factors are uncorrelated), the proportion of total
+variance, and the cumulative proportion (the last only when there is
+more than one factor).
 [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
 draws a rule above these rows. With an oblique rotation the factors are
-correlated, so the variance explained by each factor overlaps with the
-others and the cumulative proportion is only approximate. Report the
-factor correlations with
+correlated, and sums of squared loadings do not add up to the variance
+explained. The variance of each factor is then the sum of the products
+of its pattern and structure coefficients, as in psych, and the first
+row is named "Variance explained" instead of "Sum of squared loadings".
+Report the factor correlations with
 [`apa_factor_cor()`](https://wjschne.github.io/apa7/reference/apa_factor_cor.md).
 
 Code-like variable names are formatted (e.g., `reading_comp` becomes

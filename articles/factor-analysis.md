@@ -434,10 +434,11 @@ Factor Loadings, Communalities, and Complexity
 
 ### Variance explained
 
-With `variance = TRUE`, three rows are added below the loadings: the sum
-of squared loadings for each factor, the proportion of the total
-variance it explains, and the cumulative proportion. A rule separates
-these rows from the loadings.
+With `variance = TRUE`, three rows are added below the loadings: the
+variance that each factor explains (the sum of its squared loadings, if
+the factors are uncorrelated), the proportion of the total variance it
+explains, and the cumulative proportion. A rule separates these rows
+from the loadings.
 
 ``` r
 
@@ -475,7 +476,7 @@ apa_loadings(fit_bfi,
 | Am full of ideas |  |  |  |  |  .51 |
 | Avoid difficult reading material |  |  |  |  | −.46 |
 | Spend time reflecting on things |  | −.32 |  |  |  .37 |
-| Sum of squared loadings | 2.57 | 2.20 | 2.03 | 1.98 | 1.59 |
+| Variance explained | 2.57 | 2.20 | 2.03 | 1.98 | 1.59 |
 | Proportion of variance | .10 | .09 | .08 | .08 | .06 |
 | Cumulative proportion | .10 | .19 | .27 | .35 | .41 |
 
@@ -483,11 +484,13 @@ Table 8
 
 Factor Loadings and Variance Explained
 
-With an oblique rotation, the factors are correlated, so the variance
-they explain overlaps. The sums of squared loadings describe the pattern
-matrix, and the cumulative proportion is only approximate. Report the
-factor correlations as well (see below). After an orthogonal rotation,
-the cumulative proportion is exact.
+With an oblique rotation, the factors are correlated, so sums of squared
+loadings do not add up to the variance that the factors explain. As in
+psych, the variance of each factor is instead the sum of the products of
+its pattern and structure coefficients, and the first row is named
+“Variance explained”. The last cumulative proportion is the proportion
+that all of the factors explain together. Report the factor correlations
+as well (see below).
 
 ## Factor Correlations
 
@@ -781,14 +784,14 @@ apa_note(tbl_bfi)
 ```
 
 ```
-[1] "Principal axis factoring with oblimin rotation. Loadings are pattern coefficients. Loadings smaller than .30 in absolute value are omitted. The largest loading for each variable is in bold. *N* = 2,800. *h*^2^ = communality. Because the factors are correlated, the variance they explain overlaps, and the cumulative proportion is approximate."
+[1] "Principal axis factoring with oblimin rotation. Loadings are pattern coefficients. Loadings smaller than .30 in absolute value are omitted. The largest loading for each variable is in bold. *N* = 2,800. *h*^2^ = communality. Because the factors are correlated, the variance that each explains is the sum of the products of its pattern and structure coefficients."
 ```
 
 The note names the extraction method and rotation, says that loadings
 after an oblique rotation are pattern coefficients, gives the cutoff for
 omitted loadings, explains bold values, and defines *h*² (and *u*² and
 Complexity, if shown). When there are variance rows and the factors are
-correlated, it says that the cumulative proportion is approximate. The
+correlated, it says how the variance of each factor is computed. The
 text is in markdown and does not start with “*Note*.” because apaquarto
 adds that.
 
@@ -838,7 +841,7 @@ tbl_bfi
 | Am full of ideas |  |  |  |  |  .51 | .31 |
 | Avoid difficult reading material |  |  |  |  | −.46 | .26 |
 | Spend time reflecting on things |  | −.32 |  |  |  .37 | .25 |
-| Sum of squared loadings | 2.57 | 2.20 | 2.03 | 1.98 | 1.59 |  |
+| Variance explained | 2.57 | 2.20 | 2.03 | 1.98 | 1.59 |  |
 | Proportion of variance | .10 | .09 | .08 | .08 | .06 |  |
 | Cumulative proportion | .10 | .19 | .27 | .35 | .41 |  |
 
@@ -850,7 +853,8 @@ Factor Loadings of Big Five Personality Items
 pattern coefficients. Loadings smaller than .30 in absolute value are
 omitted. The largest loading for each variable is in bold. *N* = 2,800.
 *h*² = communality. Because the factors are correlated, the variance
-they explain overlaps, and the cumulative proportion is approximate.
+that each explains is the sum of the products of its pattern and
+structure coefficients.
 
 `apa_note` also works for factor correlation tables:
 
@@ -972,7 +976,7 @@ apa_loadings(fit_bfi,
 | Am full of ideas |  |  |  |  |  .51 |
 | Avoid difficult reading material |  |  |  |  | −.46 |
 | Spend time reflecting on things |  | −.32 |  |  |  .37 |
-| Sum of squared loadings | 2.57 | 2.20 | 2.03 | 1.98 | 1.59 |
+| Variance explained | 2.57 | 2.20 | 2.03 | 1.98 | 1.59 |
 | Proportion of variance | .10 | .09 | .08 | .08 | .06 |
 | Cumulative proportion | .10 | .19 | .27 | .35 | .41 |
 

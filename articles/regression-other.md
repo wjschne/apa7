@@ -58,10 +58,10 @@ apa_parameters(fit_gam) |>
 | Variable | B | SE | t(195.33) | edf | F | p |
 |----|----|----|----|----|----|----|
 | Parametric terms |  |  |  |  |  |  |
-|  Constant | 83.34 | 0.95 | 88.09 |  |  | \<.001 |
+| Constant | 83.34 | 0.95 | 88.09 |  |  | \<.001 |
 | Smooth terms |  |  |  |  |  |  |
-|  s(Coma) |  |  |  | 2.67 | 5.88 | \<.001 |
-|  s(Recovery) |  |  |  | 1.00 | 1.27 |  .26  |
+| s(Coma) |  |  |  | 2.67 | 5.88 | \<.001 |
+| s(Recovery) |  |  |  | 1.00 | 1.27 |  .26  |
 | Note. Smoothing parameters were estimated by restricted maximum likelihood (REML). Smooth terms are tested with approximate F tests. N = 200. edf = effective degrees of freedom. |  |  |  |  |  |  |
 
 Table 1
@@ -361,14 +361,14 @@ apa_parameters(fit_bayes_slopes) |>
 | Variable | Mdn | 95% CrI | pd |
 |----|----|----|----|
 | Fixed effects |  |  |  |
-|  Constant | 251.26 | \[237.92, 264.94\] | 1.000 |
-|  Days |  10.51 | \[  6.66,  14.09\] | 1.000 |
+| Constant | 251.26 | \[237.92, 264.94\] | 1.000 |
+| Days |  10.51 | \[  6.66,  14.09\] | 1.000 |
 | Random effects (SD) |  |  |  |
-|  Subject |  |  |  |
-|   Constant |  23.39 | \[ 12.75,  37.84\] |  |
-|   Days |   6.68 | \[  4.36,  10.57\] |  |
-|   r (Constant, Days) |    .12 | \[−.43, .70\] |  |
-|  Residual |  25.77 | \[ 23.08,  29.24\] |  |
+| Subject |  |  |  |
+| Constant |  23.39 | \[ 12.75,  37.84\] |  |
+| Days |   6.68 | \[  4.36,  10.57\] |  |
+| r (Constant, Days) |    .12 | \[−.43, .70\] |  |
+| Residual |  25.77 | \[ 23.08,  29.24\] |  |
 | Note. Estimates are posterior medians from a Bayesian linear regression fit with rstanarm ([Goodrich](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[et](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[al.,](#ref-goodrichRstanarmBayesianApplied2025)[ ](#ref-goodrichRstanarmBayesianApplied2025)[2025](#ref-goodrichRstanarmBayesianApplied2025)), with 2 chains of 2,000 iterations (1,000 of them warmup). Priors: Constant ~ Normal(298.51, 140.82); Days ~ Normal(0.00, 48.89). The prior of Constant is for centered predictors. Credible intervals are equal-tailed, and pd is the probability that the coefficient has the sign of its median ([Makowski](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[et](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[al.,](#ref-makowskiIndicesEffectExistence2019)[ ](#ref-makowskiIndicesEffectExistence2019)[2019](#ref-makowskiIndicesEffectExistence2019)). All R̂ ≤ 1.01 and all tail effective sample sizes ≥ 400. N = 180 observations (Subject: 18 clusters). Mdn = posterior median; CrI = credible interval; pd = probability of direction; SD = standard deviation; r = correlation. |  |  |  |
 
 Table 8
@@ -757,11 +757,11 @@ apa_parameters(fit_iv, stage = "first", labels = labels_iv) |>
 | Variable | B | SE | t(3,005) | p |
 |----|----|----|----|----|
 | Education (years) |  |  |  |  |
-|  Constant | 16.60 | 0.12 | 136.29 | \<.001 |
-|  College proximity–Yes |  0.35 | 0.08 |   4.11 | \<.001 |
-|  Experience (years) | −0.41 | 0.01 | −45.98 | \<.001 |
-|  Metropolitan area–Yes |  0.36 | 0.09 |   4.19 | \<.001 |
-|  South–Yes | −0.58 | 0.08 |  −7.61 | \<.001 |
+| Constant | 16.60 | 0.12 | 136.29 | \<.001 |
+| College proximity–Yes |  0.35 | 0.08 |   4.11 | \<.001 |
+| Experience (years) | −0.41 | 0.01 | −45.98 | \<.001 |
+| Metropolitan area–Yes |  0.36 | 0.09 |   4.19 | \<.001 |
+| South–Yes | −0.58 | 0.08 |  −7.61 | \<.001 |
 | Note. Estimates are from the first stage of a two-stage least squares regression, fit with the ivreg package ([Fox](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[et](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[al.,](#ref-foxIvregInstrumentalvariablesRegression2026)[ ](#ref-foxIvregInstrumentalvariablesRegression2026)[2026](#ref-foxIvregInstrumentalvariablesRegression2026)): the regression of Education (years) on the excluded instrument (College proximity) and the other predictors. N = 3,010. |  |  |  |  |
 
 Table 18

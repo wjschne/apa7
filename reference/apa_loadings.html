@@ -121,7 +121,7 @@ analysis fit with <code>lavaan</code>.</p>
 
 <dt id="arg-variance">variance<a class="anchor" aria-label="anchor" href="#arg-variance"></a></dt>
 <dd><p>if <code>TRUE</code>, rows are added for the variance explained by
-each factor (sums of squared loadings, proportion, and cumulative
+each factor (its amount, proportion, and cumulative
 proportion). Not available for multiple-group models. Not to be confused with the <code>variances</code> argument of
 <code><a href="apa_parameters.html">apa_parameters()</a></code> for <code>lavaan</code> models, which adds residual variances.</p></dd>
 
@@ -198,12 +198,15 @@ variances differ.</p>
 <p>Loadings smaller in absolute value than <code>min_loading</code> are left blank. With
 <code>bold_max = TRUE</code>, the largest displayed loading in each row is bolded.</p>
 <p>Rows for variance explained (<code>variance = TRUE</code>) are added below the
-loadings: the sum of squared loadings, the proportion of total variance,
+loadings: the variance that each factor explains (the sum of its squared
+loadings when the factors are uncorrelated), the proportion of total variance,
 and the cumulative proportion (the last only when there is more than one
 factor). <code><a href="apa_flextable.html">apa_flextable()</a></code> draws a rule above these rows. With an oblique
-rotation the factors are correlated, so the variance explained by each
-factor overlaps with the others and the cumulative proportion is only
-approximate. Report the factor correlations with <code><a href="apa_factor_cor.html">apa_factor_cor()</a></code>.</p>
+rotation the factors are correlated, and sums of squared loadings do not add
+up to the variance explained. The variance of each factor is then the sum of
+the products of its pattern and structure coefficients, as in psych, and the
+first row is named "Variance explained" instead of "Sum of squared loadings".
+Report the factor correlations with <code><a href="apa_factor_cor.html">apa_factor_cor()</a></code>.</p>
 <p>Code-like variable names are formatted (e.g., <code>reading_comp</code> becomes
 "Reading comp") when
 <code>format_variable_names = TRUE</code>. Either way, <code><a href="apa_flextable.html">apa_flextable()</a></code> leaves the

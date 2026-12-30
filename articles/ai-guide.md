@@ -255,8 +255,8 @@ glm(am ~ wt, data = d_cars, family = binomial) |>
 
 | Variable | OR | 95% CI for OR | z | p |
 |----|----|----|----|----|
-| Constant | 1.69×105 | \[1.84×102   , 1.83×1010\] |  2.67 | .008 |
-| Weight (1,000 lbs) | 0.02       | \[4.53×10−4, 0.16      \] | −2.80 | .005 |
+| Constant | 1.69×105 | \[1.84×102, 1.83×1010\] |  2.67 | .008 |
+| Weight (1,000 lbs) | 0.02       | \[4.53×10−4, 0.16\] | −2.80 | .005 |
 | Note. N = 32. OR = odds ratio; CI = confidence interval. |  |  |  |  |
 
 Table 4

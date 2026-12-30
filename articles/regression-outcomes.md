@@ -205,9 +205,9 @@ apa_parameters(firth2, labels = uti_labels) |>
 
 | Variable | B | SE | OR | 95% CI for OR | χ2 | p |
 |----|----|----|----|----|----|----|
-| Constant |  0.32 | 0.23 |  1.37 | \[0.88, 2.17      \] | 1.90 | .17  |
-| Age 24 or older | −0.93 | 0.37 |  0.40 | \[0.18, 0.81      \] | 6.42 | .01  |
-| Oral contraceptive | −0.08 | 0.28 |  0.92 | \[0.53, 1.59      \] | 0.08 | .77  |
+| Constant |  0.32 | 0.23 |  1.37 | \[0.88, 2.17\] | 1.90 | .17  |
+| Age 24 or older | −0.93 | 0.37 |  0.40 | \[0.18, 0.81\] | 6.42 | .01  |
+| Oral contraceptive | −0.08 | 0.28 |  0.92 | \[0.53, 1.59\] | 0.08 | .77  |
 | Diaphragm |  2.77 | 1.47 | 16.03 | \[1.84, 2.12×103\] | 7.23 | .007 |
 | Note. Estimates are from a logistic regression fit with Firth’s penalized likelihood ([Firth,](#ref-firthBiasReductionMaximum1993)[ ](#ref-firthBiasReductionMaximum1993)[1993](#ref-firthBiasReductionMaximum1993); [Heinze](#ref-heinzeSolutionProblemSeparation2002)[ ](#ref-heinzeSolutionProblemSeparation2002)[&](#ref-heinzeSolutionProblemSeparation2002)[ ](#ref-heinzeSolutionProblemSeparation2002)[Schemper,](#ref-heinzeSolutionProblemSeparation2002)[ ](#ref-heinzeSolutionProblemSeparation2002)[2002](#ref-heinzeSolutionProblemSeparation2002)). Tests of coefficients are penalized likelihood ratio tests with 1 degree of freedom, and confidence intervals are from the profile penalized likelihood; neither is based on the standard errors. N = 239. OR = odds ratio; CI = confidence interval. |  |  |  |  |  |  |
 
@@ -231,15 +231,15 @@ apa_parameters(list(firth1, firth2), labels = uti_labels) |>
 | Model | Variable | B | SE | OR | 95% CI for OR | χ2 | p |
 |----|----|----|----|----|----|----|----|
 | Model 1 |  |  |  |  |  |  |  |
-|  | Constant |  0.39   | 0.23 |  1.47 | \[0.94, 2.32      \] | 2.90 | .09  |
-|  | Age 24 or older | −0.83   | 0.36 |  0.44 | \[0.21, 0.88      \] | 5.46 | .02  |
-|  | Oral contraceptive | −0.12   | 0.27 |  0.89 | \[0.52, 1.52      \] | 0.19 | .66  |
+|  | Constant |  0.39   | 0.23 |  1.47 | \[0.94, 2.32\] | 2.90 | .09  |
+|  | Age 24 or older | −0.83   | 0.36 |  0.44 | \[0.21, 0.88\] | 5.46 | .02  |
+|  | Oral contraceptive | −0.12   | 0.27 |  0.89 | \[0.52, 1.52\] | 0.19 | .66  |
 |  | R2Tjur |   .02   |  |  |  |  |  |
 |  | χ2(2) |  5.70   |  |  |  |  |  |
 | Model 2 |  |  |  |  |  |  |  |
-|  | Constant |  0.32   | 0.23 |  1.37 | \[0.88, 2.17      \] | 1.90 | .17  |
-|  | Age 24 or older | −0.93   | 0.37 |  0.40 | \[0.18, 0.81      \] | 6.42 | .01  |
-|  | Oral contraceptive | −0.08   | 0.28 |  0.92 | \[0.53, 1.59      \] | 0.08 | .77  |
+|  | Constant |  0.32   | 0.23 |  1.37 | \[0.88, 2.17\] | 1.90 | .17  |
+|  | Age 24 or older | −0.93   | 0.37 |  0.40 | \[0.18, 0.81\] | 6.42 | .01  |
+|  | Oral contraceptive | −0.08   | 0.28 |  0.92 | \[0.53, 1.59\] | 0.08 | .77  |
 |  | Diaphragm |  2.77   | 1.47 | 16.03 | \[1.84, 2.12×103\] | 7.23 | .007 |
 |  | R2Tjur |   .05   |  |  |  |  |  |
 |  | χ2(1) |  7.23\*\* |  |  |  |  |  |
@@ -286,13 +286,13 @@ apa_parameters(multinom1) |>
 | Variable | B | SE | OR | z | p |
 |----|----|----|----|----|----|
 | Labour vs. Conservative |  |  |  |  |  |
-|  Constant |  3.80 | 0.24 | 44.75 |  15.82 | \<.001 |
-|  Euroscepticism | −0.35 | 0.02 |  0.71 | −14.84 | \<.001 |
-|  Knowledge | −0.53 | 0.07 |  0.59 |  −8.13 | \<.001 |
+| Constant |  3.80 | 0.24 | 44.75 |  15.82 | \<.001 |
+| Euroscepticism | −0.35 | 0.02 |  0.71 | −14.84 | \<.001 |
+| Knowledge | −0.53 | 0.07 |  0.59 |  −8.13 | \<.001 |
 | Liberal Democrat vs. Conservative |  |  |  |  |  |
-|  Constant |  2.24 | 0.26 |  9.39 |   8.49 | \<.001 |
-|  Euroscepticism | −0.29 | 0.03 |  0.75 | −11.13 | \<.001 |
-|  Knowledge | −0.23 | 0.07 |  0.79 |  −3.12 |  .002 |
+| Constant |  2.24 | 0.26 |  9.39 |   8.49 | \<.001 |
+| Euroscepticism | −0.29 | 0.03 |  0.75 | −11.13 | \<.001 |
+| Knowledge | −0.23 | 0.07 |  0.79 |  −3.12 |  .002 |
 | Note. Coefficients compare each category of Vote with the reference category (Conservative). N = 1,525. OR = odds ratio (relative to the reference category). |  |  |  |  |  |
 
 Table 9
@@ -431,13 +431,13 @@ apa_parameters(zinb) |>
 | Variable | B | SE | IRR | z | p |
 |----|----|----|----|----|----|
 | Count model |  |  |  |  |  |
-|  Constant |  2.59 | 0.33 | 13.35 |  7.86 | \<.001 |
-|  Happiness | −0.18 | 0.07 |  0.84 | −2.67 |  .007 |
-|  Religiousness | −0.13 | 0.07 |  0.87 | −1.88 |  .06  |
+| Constant |  2.59 | 0.33 | 13.35 |  7.86 | \<.001 |
+| Happiness | −0.18 | 0.07 |  0.84 | −2.67 |  .007 |
+| Religiousness | −0.13 | 0.07 |  0.87 | −1.88 |  .06  |
 | Zero-inflation model |  |  |  |  |  |
-|  Constant | −1.78 | 0.48 |  | −3.75 | \<.001 |
-|  Happiness |  0.50 | 0.09 |  |  5.36 | \<.001 |
-|  Religiousness |  0.25 | 0.09 |  |  2.74 |  .006 |
+| Constant | −1.78 | 0.48 |  | −3.75 | \<.001 |
+| Happiness |  0.50 | 0.09 |  |  5.36 | \<.001 |
+| Religiousness |  0.25 | 0.09 |  |  2.74 |  .006 |
 | Note. The count model is negative binomial with dispersion parameter θ = 1.34, and its coefficients are on the log scale. Zero-inflation coefficients are log odds of an excess zero (a zero not produced by the count model). N = 601. IRR = incidence rate ratio. |  |  |  |  |  |
 
 Table 13
@@ -515,14 +515,14 @@ apa_parameters(fit_beta) |>
 | Variable | B | SE | OR | z | p |
 |----|----|----|----|----|----|
 | Mean model |  |  |  |  |  |
-|  Constant |  1.86 | 0.28 | 6.46 |  6.61 | \<.001 |
-|  Dyslexia–Yes | −1.48 | 0.29 | 0.23 | −5.20 | \<.001 |
-|  IQ |  1.07 | 0.26 | 2.91 |  4.09 | \<.001 |
-|  Dyslexia–Yes × IQ | −1.16 | 0.27 | 0.31 | −4.38 | \<.001 |
+| Constant |  1.86 | 0.28 | 6.46 |  6.61 | \<.001 |
+| Dyslexia–Yes | −1.48 | 0.29 | 0.23 | −5.20 | \<.001 |
+| IQ |  1.07 | 0.26 | 2.91 |  4.09 | \<.001 |
+| Dyslexia–Yes × IQ | −1.16 | 0.27 | 0.31 | −4.38 | \<.001 |
 | Precision model |  |  |  |  |  |
-|  Constant |  1.56 | 0.32 |  |  4.88 | \<.001 |
-|  Dyslexia–Yes |  3.49 | 0.52 |  |  6.66 | \<.001 |
-|  IQ |  1.23 | 0.27 |  |  4.60 | \<.001 |
+| Constant |  1.56 | 0.32 |  |  4.88 | \<.001 |
+| Dyslexia–Yes |  3.49 | 0.52 |  |  6.66 | \<.001 |
+| IQ |  1.23 | 0.27 |  |  4.60 | \<.001 |
 | Note. Estimates are from a beta regression ([Ferrari](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[&](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[Cribari-Neto,](#ref-ferrariBetaRegressionModelling2004)[ ](#ref-ferrariBetaRegressionModelling2004)[2004](#ref-ferrariBetaRegressionModelling2004); [Smithson](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[&](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[Verkuilen,](#ref-smithsonBetterLemonSqueezer2006)[ ](#ref-smithsonBetterLemonSqueezer2006)[2006](#ref-smithsonBetterLemonSqueezer2006)) with a logit link for the mean. N = 44. Mean coefficients are log odds of the mean proportion. Higher precision (φ) means less variability around the mean. Precision coefficients are on the log scale. OR = odds ratio of the mean proportion. |  |  |  |  |  |
 
 Table 14

@@ -99,12 +99,12 @@ apa_parameters(
 | Variable            | B      | SE    | 95% CI             | t     | df     | p      |
 |---------------------|--------|-------|--------------------|-------|--------|--------|
 | Fixed effects       |        |       |                    |       |        |        |
-|  Constant           | 267.97 | 10.87 | \[245.43, 290.50\] | 24.65 |  22.15 | \<.001 |
-|  Days               |  11.44 |  1.10 | \[  9.26,  13.61\] | 10.41 | 125.00 | \<.001 |
+| Constant            | 267.97 | 10.87 | \[245.43, 290.50\] | 24.65 |  22.15 | \<.001 |
+| Days                |  11.44 |  1.10 | \[  9.26,  13.61\] | 10.41 | 125.00 | \<.001 |
 | Random effects (SD) |        |       |                    |       |        |        |
-|  Participant        |        |       |                    |       |        |        |
-|   Constant          |  41.80 |       |                    |       |        |        |
-|  Residual           |  30.22 |       |                    |       |        |        |
+| Participant         |        |       |                    |       |        |        |
+| Constant            |  41.80 |       |                    |       |        |        |
+| Residual            |  30.22 |       |                    |       |        |        |
 
 Table 2
 
@@ -147,17 +147,17 @@ apa_parameters(
 )
 ```
 
-| Variable             | B      | SE   | 95% CI             | t(17) | p      |
-|----------------------|--------|------|--------------------|-------|--------|
-| Fixed effects        |        |      |                    |       |        |
-|  Constant            | 267.97 | 8.27 | \[250.53, 285.41\] | 32.42 | \<.001 |
-|  Days                |  11.44 | 1.85 | \[  7.54,  15.33\] |  6.20 | \<.001 |
-| Random effects (SD)  |        |      |                    |       |        |
-|  Participant         |        |      |                    |       |        |
-|   Constant           |  30.96 |      |                    |       |        |
-|   Days               |   6.77 |      |                    |       |        |
-|   r (Constant, Days) |    .18 |      |                    |       |        |
-|  Residual            |  25.53 |      |                    |       |        |
+| Variable            | B      | SE   | 95% CI             | t(17) | p      |
+|---------------------|--------|------|--------------------|-------|--------|
+| Fixed effects       |        |      |                    |       |        |
+| Constant            | 267.97 | 8.27 | \[250.53, 285.41\] | 32.42 | \<.001 |
+| Days                |  11.44 | 1.85 | \[  7.54,  15.33\] |  6.20 | \<.001 |
+| Random effects (SD) |        |      |                    |       |        |
+| Participant         |        |      |                    |       |        |
+| Constant            |  30.96 |      |                    |       |        |
+| Days                |   6.77 |      |                    |       |        |
+| r (Constant, Days)  |    .18 |      |                    |       |        |
+| Residual            |  25.53 |      |                    |       |        |
 
 Table 3
 
@@ -183,17 +183,17 @@ With `random_scale = "variance"`, the random effects are variances
 apa_parameters(sleep2, random_scale = "variance")
 ```
 
-| Variable               | B      | SE   | t(17) | p      |
-|------------------------|--------|------|-------|--------|
-| Fixed effects          |        |      |       |        |
-|  Constant              | 267.97 | 8.27 | 32.42 | \<.001 |
-|  Days                  |  11.44 | 1.85 |  6.20 | \<.001 |
-| Random effects (Var)   |        |      |       |        |
-|  Participant           |        |      |       |        |
-|   Constant             | 958.35 |      |       |        |
-|   Days                 |  45.78 |      |       |        |
-|   Cov (Constant, Days) |  37.20 |      |       |        |
-|  Residual              | 651.60 |      |       |        |
+| Variable             | B      | SE   | t(17) | p      |
+|----------------------|--------|------|-------|--------|
+| Fixed effects        |        |      |       |        |
+| Constant             | 267.97 | 8.27 | 32.42 | \<.001 |
+| Days                 |  11.44 | 1.85 |  6.20 | \<.001 |
+| Random effects (Var) |        |      |       |        |
+| Participant          |        |      |       |        |
+| Constant             | 958.35 |      |       |        |
+| Days                 |  45.78 |      |       |        |
+| Cov (Constant, Days) |  37.20 |      |       |        |
+| Residual             | 651.60 |      |       |        |
 
 Table 4
 
@@ -466,18 +466,18 @@ tbl_sleep_lme <- apa_parameters(sleep_lme)
 tbl_sleep_lme
 ```
 
-| Variable                      | B      | SE   | t(125) | p      |
-|-------------------------------|--------|------|--------|--------|
-| Fixed effects                 |        |      |        |        |
-|  Constant                     | 266.85 | 7.82 | 34.13  | \<.001 |
-|  Days                         |  11.76 | 1.89 |  6.21  | \<.001 |
-| Random effects (SD)           |        |      |        |        |
-|  Participant                  |        |      |        |        |
-|   Constant                    |  20.36 |      |        |        |
-|   Days                        |   5.46 |      |        |        |
-|   r (Constant, Days)          |    .97 |      |        |        |
-|  Residual                     |  30.91 |      |        |        |
-|  Residual autocorrelation (φ) |    .45 |      |        |        |
+| Variable                     | B      | SE   | t(125) | p      |
+|------------------------------|--------|------|--------|--------|
+| Fixed effects                |        |      |        |        |
+| Constant                     | 266.85 | 7.82 | 34.13  | \<.001 |
+| Days                         |  11.76 | 1.89 |  6.21  | \<.001 |
+| Random effects (SD)          |        |      |        |        |
+| Participant                  |        |      |        |        |
+| Constant                     |  20.36 |      |        |        |
+| Days                         |   5.46 |      |        |        |
+| r (Constant, Days)           |    .97 |      |        |        |
+| Residual                     |  30.91 |      |        |        |
+| Residual autocorrelation (φ) |    .45 |      |        |        |
 
 Table 11
 
@@ -557,12 +557,12 @@ apa_parameters(sleep_gls) |>
 | Variable | B | SE | t(142) | p |
 |----|----|----|----|----|
 | Fixed effects |  |  |  |  |
-|  Constant | 268.56 | 9.04 | 29.71 | \<.001 |
-|  Days |  12.54 | 2.12 |  5.91 | \<.001 |
+| Constant | 268.56 | 9.04 | 29.71 | \<.001 |
+| Days |  12.54 | 2.12 |  5.91 | \<.001 |
 | Residual structure |  |  |  |  |
-|  Residual SD |  40.32 |  |  |  |
-|  Residual autocorrelation (φ) |    .79 |  |  |  |
-|  Residual SD ratio: Days 4-7 |   1.47 |  |  |  |
+| Residual SD |  40.32 |  |  |  |
+| Residual autocorrelation (φ) |    .79 |  |  |  |
+| Residual SD ratio: Days 4-7 |   1.47 |  |  |  |
 | Note. Estimates are from generalized least squares, fit by restricted maximum likelihood (REML). Residuals within Participant have a first-order autoregressive (AR(1)) correlation structure. Each level of Half has its own residual SD. The residual SD is that of Days 0-3, and the others are shown as ratios to it. N = 144 observations (Participant: 18 clusters). |  |  |  |  |
 
 Table 13
@@ -629,13 +629,13 @@ apa_parameters(fit_disruption, labels = labels_ratings) |>
 | Variable | B | SE | t | df | p |
 |----|----|----|----|----|----|
 | Fixed effects |  |  |  |  |  |
-|  Constant | 507.46 | 18.64 | 27.22 | 108.66 | \<.001 |
-|  Socioeconomic status |   1.37 |  0.20 |  6.96 | 135.96 | \<.001 |
-|  Disruption in reading class | −31.77 |  5.27 | −6.03 | 129.68 | \<.001 |
+| Constant | 507.46 | 18.64 | 27.22 | 108.66 | \<.001 |
+| Socioeconomic status |   1.37 |  0.20 |  6.96 | 135.96 | \<.001 |
+| Disruption in reading class | −31.77 |  5.27 | −6.03 | 129.68 | \<.001 |
 | Random effects (SD) |  |  |  |  |  |
-|  School |  |  |  |  |  |
-|   Constant |  27.70 |  |  |  |  |
-|  Residual |  80.38 |  |  |  |  |
+| School |  |  |  |  |  |
+| Constant |  27.70 |  |  |  |  |
+| Residual |  80.38 |  |  |  |  |
 | Note. Missing values were imputed with mice ([van](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Buuren](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[&](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[Groothuis-Oudshoorn,](#ref-vanbuurenMiceMultivariateImputation2011)[ ](#ref-vanbuurenMiceMultivariateImputation2011)[2011](#ref-vanbuurenMiceMultivariateImputation2011)), and estimates were pooled across 10 imputed data sets with Rubin’s rules ([Rubin,](#ref-rubinMultipleImputationNonresponse1987)[ ](#ref-rubinMultipleImputationNonresponse1987)[1987](#ref-rubinMultipleImputationNonresponse1987)), with degrees of freedom adjusted for small samples ([Barnard](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[&](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[Rubin,](#ref-barnardSmallsampleDegreesFreedom1999)[ ](#ref-barnardSmallsampleDegreesFreedom1999)[1999](#ref-barnardSmallsampleDegreesFreedom1999)). Within each data set, standard errors and degrees of freedom are Kenward–Roger approximations ([Kenward](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[&](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[Roger,](#ref-kenwardSmallSampleInference1997)[ ](#ref-kenwardSmallSampleInference1997)[1997](#ref-kenwardSmallSampleInference1997)). Random-effect standard deviations are from variances averaged across the imputed data sets. N = 750 observations (School: 50 clusters). SD = standard deviation. |  |  |  |  |  |
 
 Table 14
@@ -745,18 +745,18 @@ apa_parameters(glmer_va)
 | Variable            | B     | SE   | OR   | z      | p      |
 |---------------------|-------|------|------|--------|--------|
 | Fixed effects       |       |      |      |        |        |
-|  Constant           |  0.55 | 0.39 | 1.74 |   1.43 |  .15   |
-|  Anger              |  0.06 | 0.02 | 1.06 |   3.41 | \<.001 |
-|  Gender–Male        |  0.32 | 0.19 | 1.38 |   1.67 |  .09   |
-|  Behavior–Scold     | −1.06 | 0.18 | 0.35 |  −5.73 | \<.001 |
-|  Behavior–Shout     | −2.10 | 0.19 | 0.12 | −11.20 | \<.001 |
-|  Mode–Do            | −0.71 | 0.15 | 0.49 |  −4.67 | \<.001 |
-|  Situation–Self     | −1.05 | 0.15 | 0.35 |  −6.94 | \<.001 |
+| Constant            |  0.55 | 0.39 | 1.74 |   1.43 |  .15   |
+| Anger               |  0.06 | 0.02 | 1.06 |   3.41 | \<.001 |
+| Gender–Male         |  0.32 | 0.19 | 1.38 |   1.67 |  .09   |
+| Behavior–Scold      | −1.06 | 0.18 | 0.35 |  −5.73 | \<.001 |
+| Behavior–Shout      | −2.10 | 0.19 | 0.12 | −11.20 | \<.001 |
+| Mode–Do             | −0.71 | 0.15 | 0.49 |  −4.67 | \<.001 |
+| Situation–Self      | −1.05 | 0.15 | 0.35 |  −6.94 | \<.001 |
 | Random effects (SD) |       |      |      |        |        |
-|  Person             |       |      |      |        |        |
-|   Constant          |  1.34 |      |      |        |        |
-|  Item               |       |      |      |        |        |
-|   Constant          |  0.34 |      |      |        |        |
+| Person              |       |      |      |        |        |
+| Constant            |  1.34 |      |      |        |        |
+| Item                |       |      |      |        |        |
+| Constant            |  0.34 |      |      |        |        |
 
 Table 16
 
@@ -792,19 +792,19 @@ apa_parameters(clmm_va) |>
 | Variable | B | SE | OR | z | p |
 |----|----|----|----|----|----|
 | Fixed effects |  |  |  |  |  |
-|  Anger |  0.07 | 0.02 | 1.08 |   4.86 | \<.001 |
-|  Gender–Male |  0.33 | 0.18 | 1.40 |   1.90 |  .06  |
-|  Behavior–Scold | −0.93 | 0.17 | 0.40 |  −5.34 | \<.001 |
-|  Behavior–Shout | −1.94 | 0.18 | 0.14 | −10.99 | \<.001 |
-|  Mode–Do | −0.69 | 0.14 | 0.50 |  −4.82 | \<.001 |
-|  Situation–Self | −1.12 | 0.14 | 0.33 |  −7.82 | \<.001 |
-|  no\|perhaps | −0.12 | 0.36 |  |  |  |
-|  perhaps\|yes |  1.72 | 0.36 |  |  |  |
+| Anger |  0.07 | 0.02 | 1.08 |   4.86 | \<.001 |
+| Gender–Male |  0.33 | 0.18 | 1.40 |   1.90 |  .06  |
+| Behavior–Scold | −0.93 | 0.17 | 0.40 |  −5.34 | \<.001 |
+| Behavior–Shout | −1.94 | 0.18 | 0.14 | −10.99 | \<.001 |
+| Mode–Do | −0.69 | 0.14 | 0.50 |  −4.82 | \<.001 |
+| Situation–Self | −1.12 | 0.14 | 0.33 |  −7.82 | \<.001 |
+| no\|perhaps | −0.12 | 0.36 |  |  |  |
+| perhaps\|yes |  1.72 | 0.36 |  |  |  |
 | Random effects (SD) |  |  |  |  |  |
-|  Person |  |  |  |  |  |
-|   Constant |  1.23 |  |  |  |  |
-|  Item |  |  |  |  |  |
-|   Constant |  0.33 |  |  |  |  |
+| Person |  |  |  |  |  |
+| Constant |  1.23 |  |  |  |  |
+| Item |  |  |  |  |  |
+| Constant |  0.33 |  |  |  |  |
 | Note. Thresholds (cutpoints) are on the logit scale and are not tested. N = 7,584 observations (Person: 316 clusters; Item: 24 clusters). OR = cumulative odds ratio; SD = standard deviation. |  |  |  |  |  |
 
 Table 17
@@ -894,15 +894,15 @@ tmb_nb <- glmmTMB::glmmTMB(
 apa_parameters(tmb_nb)
 ```
 
-| Variable                | B     | SE   | IRR  | z     | p      |
-|-------------------------|-------|------|------|-------|--------|
-| Fixed effects           |       |      |      |       |        |
-|  Constant               |  0.65 | 0.08 | 1.91 |  7.66 | \<.001 |
-|  Condition–Intervention | −0.73 | 0.12 | 0.48 | −6.24 | \<.001 |
-|  Day–Weekend            |  0.63 | 0.08 | 1.88 |  7.85 | \<.001 |
-| Random effects (SD)     |       |      |      |       |        |
-|  Person                 |       |      |      |       |        |
-|   Constant              |  0.49 |      |      |       |        |
+| Variable               | B     | SE   | IRR  | z     | p      |
+|------------------------|-------|------|------|-------|--------|
+| Fixed effects          |       |      |      |       |        |
+| Constant               |  0.65 | 0.08 | 1.91 |  7.66 | \<.001 |
+| Condition–Intervention | −0.73 | 0.12 | 0.48 | −6.24 | \<.001 |
+| Day–Weekend            |  0.63 | 0.08 | 1.88 |  7.85 | \<.001 |
+| Random effects (SD)    |       |      |      |       |        |
+| Person                 |       |      |      |       |        |
+| Constant               |  0.49 |      |      |       |        |
 
 Table 18
 
@@ -938,20 +938,20 @@ tbl_zip <- apa_parameters(tmb_zip)
 tbl_zip
 ```
 
-| Variable                 | B     | SE   | IRR  | z      | p      |
-|--------------------------|-------|------|------|--------|--------|
-| Conditional model        |       |      |      |        |        |
-|  Fixed effects           |       |      |      |        |        |
-|   Constant               |  0.96 | 0.08 | 2.62 |  12.59 | \<.001 |
-|   Condition–Intervention | −0.24 | 0.11 | 0.79 |  −2.16 |  .03   |
-|   Day–Weekend            |  0.55 | 0.04 | 1.73 |  14.51 | \<.001 |
-|  Random effects (SD)     |       |      |      |        |        |
-|   Person                 |       |      |      |        |        |
-|    Constant              |  0.54 |      |      |        |        |
-| Zero-inflation model     |       |      |      |        |        |
-|  Fixed effects           |       |      |      |        |        |
-|   Constant               | −0.95 | 0.09 |      | −10.54 | \<.001 |
-|   Condition–Intervention |  1.18 | 0.12 |      |   9.74 | \<.001 |
+| Variable               | B     | SE   | IRR  | z      | p      |
+|------------------------|-------|------|------|--------|--------|
+| Conditional model      |       |      |      |        |        |
+| Fixed effects          |       |      |      |        |        |
+| Constant               |  0.96 | 0.08 | 2.62 |  12.59 | \<.001 |
+| Condition–Intervention | −0.24 | 0.11 | 0.79 |  −2.16 |  .03   |
+| Day–Weekend            |  0.55 | 0.04 | 1.73 |  14.51 | \<.001 |
+| Random effects (SD)    |       |      |      |        |        |
+| Person                 |       |      |      |        |        |
+| Constant               |  0.54 |      |      |        |        |
+| Zero-inflation model   |       |      |      |        |        |
+| Fixed effects          |       |      |      |        |        |
+| Constant               | −0.95 | 0.09 |      | −10.54 | \<.001 |
+| Condition–Intervention |  1.18 | 0.12 |      |   9.74 | \<.001 |
 
 Table 19
 
@@ -1015,20 +1015,20 @@ glmmTMB::glmmTMB(
   apa_parameters()
 ```
 
-| Variable                 | B     | SE   | IRR  | z     | p      |
-|--------------------------|-------|------|------|-------|--------|
-| Conditional model        |       |      |      |       |        |
-|  Fixed effects           |       |      |      |       |        |
-|   Constant               |  0.63 | 0.08 | 1.88 |  8.09 | \<.001 |
-|   Condition–Intervention | −0.68 | 0.12 | 0.51 | −5.68 | \<.001 |
-|   Day–Weekend            |  0.64 | 0.08 | 1.89 |  8.25 | \<.001 |
-|  Random effects (SD)     |       |      |      |       |        |
-|   Person                 |       |      |      |       |        |
-|    Constant              |  0.47 |      |      |       |        |
-| Dispersion model         |       |      |      |       |        |
-|  Fixed effects           |       |      |      |       |        |
-|   Constant               |  0.05 | 0.09 |      |  0.55 |  .58   |
-|   Condition–Intervention | −1.16 | 0.13 |      | −9.13 | \<.001 |
+| Variable               | B     | SE   | IRR  | z     | p      |
+|------------------------|-------|------|------|-------|--------|
+| Conditional model      |       |      |      |       |        |
+| Fixed effects          |       |      |      |       |        |
+| Constant               |  0.63 | 0.08 | 1.88 |  8.09 | \<.001 |
+| Condition–Intervention | −0.68 | 0.12 | 0.51 | −5.68 | \<.001 |
+| Day–Weekend            |  0.64 | 0.08 | 1.89 |  8.25 | \<.001 |
+| Random effects (SD)    |       |      |      |       |        |
+| Person                 |       |      |      |       |        |
+| Constant               |  0.47 |      |      |       |        |
+| Dispersion model       |       |      |      |       |        |
+| Fixed effects          |       |      |      |       |        |
+| Constant               |  0.05 | 0.09 |      |  0.55 |  .58   |
+| Condition–Intervention | −1.16 | 0.13 |      | −9.13 | \<.001 |
 
 Table 21
 

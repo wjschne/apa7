@@ -263,13 +263,13 @@ tbl_work
 | Variable              | B     | SE   | OR   | z     | p      |
 |-----------------------|-------|------|------|-------|--------|
 | fulltime vs. not.work |       |      |      |       |        |
-|  Constant             |  1.98 | 0.48 | 7.26 |  4.10 | \<.001 |
-|  Husband’s income     | −0.10 | 0.03 | 0.91 | −3.46 | \<.001 |
-|  Children–Present     | −2.56 | 0.36 | 0.08 | −7.06 | \<.001 |
+| Constant              |  1.98 | 0.48 | 7.26 |  4.10 | \<.001 |
+| Husband’s income      | −0.10 | 0.03 | 0.91 | −3.46 | \<.001 |
+| Children–Present      | −2.56 | 0.36 | 0.08 | −7.06 | \<.001 |
 | parttime vs. not.work |       |      |      |       |        |
-|  Constant             | −1.43 | 0.59 | 0.24 | −2.42 |  .02   |
-|  Husband’s income     |  0.01 | 0.02 | 1.01 |  0.29 |  .77   |
-|  Children–Present     |  0.02 | 0.47 | 1.02 |  0.05 |  .96   |
+| Constant              | −1.43 | 0.59 | 0.24 | −2.42 |  .02   |
+| Husband’s income      |  0.01 | 0.02 | 1.01 |  0.29 |  .77   |
+| Children–Present      |  0.02 | 0.47 | 1.02 |  0.05 |  .96   |
 
 Table 3
 
@@ -321,16 +321,16 @@ tbl_articles <- pscl::hurdle(art ~ fem + ment, data = bioChemists) |>
 tbl_articles
 ```
 
-| Variable           | B     | SE   | IRR  | z     | p      |
-|--------------------|-------|------|------|-------|--------|
-| Count model        |       |      |      |       |        |
-|  Constant          |  0.63 | 0.05 | 1.88 | 12.63 | \<.001 |
-|  Gender–Women      | −0.20 | 0.06 | 0.82 | −3.13 |  .002  |
-|  Mentor’s articles |  0.02 | 0.00 | 1.02 |  8.12 | \<.001 |
-| Zero hurdle model  |       |      |      |       |        |
-|  Constant          |  0.35 | 0.13 |      |  2.64 |  .008  |
-|  Gender–Women      | −0.19 | 0.15 |      | −1.31 |  .19   |
-|  Mentor’s articles |  0.08 | 0.01 |      |  6.42 | \<.001 |
+| Variable          | B     | SE   | IRR  | z     | p      |
+|-------------------|-------|------|------|-------|--------|
+| Count model       |       |      |      |       |        |
+| Constant          |  0.63 | 0.05 | 1.88 | 12.63 | \<.001 |
+| Gender–Women      | −0.20 | 0.06 | 0.82 | −3.13 |  .002  |
+| Mentor’s articles |  0.02 | 0.00 | 1.02 |  8.12 | \<.001 |
+| Zero hurdle model |       |      |      |       |        |
+| Constant          |  0.35 | 0.13 |      |  2.64 |  .008  |
+| Gender–Women      | −0.19 | 0.15 |      | −1.31 |  .19   |
+| Mentor’s articles |  0.08 | 0.01 |      |  6.42 | \<.001 |
 
 Table 4
 

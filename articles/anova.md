@@ -550,11 +550,11 @@ apa_contrasts(fit_moore, contrast = `Partner Status`, by = Authoritarianism, eff
 | Partner Status | Difference | SE | 95% CI | t(39) | p |
 |----|----|----|----|----|----|
 | Authoritarianism: Low |  |  |  |  |  |
-|  High − Low |  8.50 | 2.51 | \[ 3.43, 13.57\] |  3.39 | .002 |
+| High − Low |  8.50 | 2.51 | \[ 3.43, 13.57\] |  3.39 | .002 |
 | Authoritarianism: Medium |  |  |  |  |  |
-|  High − Low |  7.02 | 2.67 | \[ 1.61, 12.43\] |  2.63 | .01  |
+| High − Low |  7.02 | 2.67 | \[ 1.61, 12.43\] |  2.63 | .01  |
 | Authoritarianism: High |  |  |  |  |  |
-|  High − Low | −0.77 | 2.37 | \[−5.56,  4.03\] | −0.32 | .75  |
+| High − Low | −0.77 | 2.37 | \[−5.56,  4.03\] | −0.32 | .75  |
 | Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). p-values are not adjusted for multiple comparisons. N = 45. CI = confidence interval. |  |  |  |  |  |
 
 Table 13
@@ -686,20 +686,20 @@ apa_parameters(fit_mancova)
 | Variable                | B     | SE   | β   | t(62) | p      |
 |-------------------------|-------|------|-----|-------|--------|
 | Error Detection         |       |      |     |       |        |
-|  Constant               | −0.60 | 1.18 |     | −0.50 |  .62   |
-|  Method–DRTA            |  3.63 | 0.74 | .51 |  4.93 | \<.001 |
-|  Method–Strategy        |  2.04 | 0.74 | .29 |  2.73 |  .008  |
-|  Pretest                |  0.69 | 0.10 | .62 |  6.83 | \<.001 |
+| Constant                | −0.60 | 1.18 |     | −0.50 |  .62   |
+| Method–DRTA             |  3.63 | 0.74 | .51 |  4.93 | \<.001 |
+| Method–Strategy         |  2.04 | 0.74 | .29 |  2.73 |  .008  |
+| Pretest                 |  0.69 | 0.10 | .62 |  6.83 | \<.001 |
 | Comprehension Questions |       |      |     |       |        |
-|  Constant               |  3.94 | 1.15 |     |  3.44 |  .001  |
-|  Method–DRTA            |  0.80 | 0.71 | .14 |  1.12 |  .27   |
-|  Method–Strategy        |  3.03 | 0.72 | .55 |  4.19 | \<.001 |
-|  Pretest                |  0.15 | 0.10 | .17 |  1.55 |  .13   |
+| Constant                |  3.94 | 1.15 |     |  3.44 |  .001  |
+| Method–DRTA             |  0.80 | 0.71 | .14 |  1.12 |  .27   |
+| Method–Strategy         |  3.03 | 0.72 | .55 |  4.19 | \<.001 |
+| Pretest                 |  0.15 | 0.10 | .17 |  1.55 |  .13   |
 | Cloze Test              |       |      |     |       |        |
-|  Constant               | 40.95 | 3.11 |     | 13.19 | \<.001 |
-|  Method–DRTA            |  5.69 | 1.93 | .41 |  2.95 |  .005  |
-|  Method–Strategy        |  3.24 | 1.95 | .23 |  1.66 |  .10   |
-|  Pretest                |  0.01 | 0.27 | .00 |  0.03 |  .97   |
+| Constant                | 40.95 | 3.11 |     | 13.19 | \<.001 |
+| Method–DRTA             |  5.69 | 1.93 | .41 |  2.95 |  .005  |
+| Method–Strategy         |  3.24 | 1.95 | .23 |  1.66 |  .10   |
+| Pretest                 |  0.01 | 0.27 | .00 |  0.03 |  .97   |
 
 Table 17
 
@@ -790,14 +790,14 @@ apa_anova(fit_manova, univariate = TRUE)
 | Source                  | SS       | df  | MS     | F    | p      | η2  |
 |-------------------------|----------|-----|--------|------|--------|-----|
 | Error Detection         |          |     |        |      |        |     |
-|  Method                 | 108.12   |  2  | 54.06  | 5.32 | .007   | .14 |
-|  Error                  | 640.50   | 63  | 10.17  |      |        |     |
+| Method                  | 108.12   |  2  | 54.06  | 5.32 | .007   | .14 |
+| Error                   | 640.50   | 63  | 10.17  |      |        |     |
 | Comprehension Questions |          |     |        |      |        |     |
-|  Method                 |  95.12   |  2  | 47.56  | 8.41 | \<.001 | .21 |
-|  Error                  | 356.41   | 63  |  5.66  |      |        |     |
+| Method                  |  95.12   |  2  | 47.56  | 8.41 | \<.001 | .21 |
+| Error                   | 356.41   | 63  |  5.66  |      |        |     |
 | Cloze Test              |          |     |        |      |        |     |
-|  Method                 |   357.30 |  2  | 178.65 | 4.48 | .02    | .12 |
-|  Error                  | 2,511.68 | 63  |  39.87 |      |        |     |
+| Method                  |   357.30 |  2  | 178.65 | 4.48 | .02    | .12 |
+| Error                   | 2,511.68 | 63  |  39.87 |      |        |     |
 
 Table 20
 
@@ -854,15 +854,15 @@ fit_obk_aov <- aov(value ~ Treatment * Phase + Error(id / Phase), data = d_obk)
 apa_anova(fit_obk_aov)
 ```
 
-| Source             | SS    | df  | MS    | F     | p      | η2p |
-|--------------------|-------|-----|-------|-------|--------|-----|
-| Between subjects   |       |     |       |       |        |     |
-|  Treatment         | 37.35 |  2  | 18.67 |  2.91 |  .09   | .31 |
-|  Error             | 83.32 | 13  |  6.41 |       |        |     |
-| Within subjects    |       |     |       |       |        |     |
-|  Phase             | 33.50 |  2  | 16.75 | 23.63 | \<.001 | .65 |
-|  Treatment × Phase | 15.40 |  4  |  3.85 |  5.43 |  .003  | .46 |
-|  Error             | 18.43 | 26  |  0.71 |       |        |     |
+| Source            | SS    | df  | MS    | F     | p      | η2p |
+|-------------------|-------|-----|-------|-------|--------|-----|
+| Between subjects  |       |     |       |       |        |     |
+| Treatment         | 37.35 |  2  | 18.67 |  2.91 |  .09   | .31 |
+| Error             | 83.32 | 13  |  6.41 |       |        |     |
+| Within subjects   |       |     |       |       |        |     |
+| Phase             | 33.50 |  2  | 16.75 | 23.63 | \<.001 | .65 |
+| Treatment × Phase | 15.40 |  4  |  3.85 |  5.43 |  .003  | .46 |
+| Error             | 18.43 | 26  |  0.71 |       |        |     |
 
 Table 21
 

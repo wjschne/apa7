@@ -101,7 +101,7 @@ tables, the note can say
 
 - what the *h*^2^, *u*^2^, and Complexity columns stand for, and
 
-- that the cumulative proportion of variance is approximate when the
+- how the variance that each factor explains is computed when the
   factors are correlated.
 
 For confirmatory factor analyses fit with `lavaan`, the note instead

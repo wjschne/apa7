@@ -123,13 +123,13 @@ apa_means(fit, by = c(`Partner Status`, Authoritarianism)) |>
 | Authoritarianism | M | SE | 95% CI |
 |----|----|----|----|
 | Partner Status: Low |  |  |  |
-|  Low |  8.90 | 1.45 | \[ 5.97, 11.83\] |
-|  Medium |  7.25 | 2.29 | \[ 2.62, 11.88\] |
-|  High | 12.63 | 1.62 | \[ 9.35, 15.90\] |
+| Low |  8.90 | 1.45 | \[ 5.97, 11.83\] |
+| Medium |  7.25 | 2.29 | \[ 2.62, 11.88\] |
+| High | 12.63 | 1.62 | \[ 9.35, 15.90\] |
 | Partner Status: High |  |  |  |
-|  Low | 17.40 | 2.05 | \[13.26, 21.54\] |
-|  Medium | 14.27 | 1.38 | \[11.48, 17.07\] |
-|  High | 11.86 | 1.73 | \[ 8.36, 15.36\] |
+| Low | 17.40 | 2.05 | \[13.26, 21.54\] |
+| Medium | 14.27 | 1.38 | \[11.48, 17.07\] |
+| High | 11.86 | 1.73 | \[ 8.36, 15.36\] |
 | Note. Values are estimated marginal means of Conformity. N = 45. M = estimated marginal mean; CI = confidence interval. |  |  |  |
 
 Table 3
@@ -158,13 +158,13 @@ apa_means(fit_breaks,
 | Tension | M | SE | 95% CI |
 |----|----|----|----|
 | Wool: A |  |  |  |
-|  L | 44.56a | 3.65 | \[37.22, 51.89\] |
-|  M | 24.00b | 3.65 | \[16.67, 31.33\] |
-|  H | 24.56b | 3.65 | \[17.22, 31.89\] |
+| L | 44.56a | 3.65 | \[37.22, 51.89\] |
+| M | 24.00b | 3.65 | \[16.67, 31.33\] |
+| H | 24.56b | 3.65 | \[17.22, 31.89\] |
 | Wool: B |  |  |  |
-|  L | 28.22a | 3.65 | \[20.89, 35.55\] |
-|  M | 28.78a | 3.65 | \[21.45, 36.11\] |
-|  H | 18.78a | 3.65 | \[11.45, 26.11\] |
+| L | 28.22a | 3.65 | \[20.89, 35.55\] |
+| M | 28.78a | 3.65 | \[21.45, 36.11\] |
+| H | 18.78a | 3.65 | \[11.45, 26.11\] |
 | Note. Values are estimated marginal means of Breaks. Within each level of Wool, means that do not share a superscript letter differ at p ≤ .05. p-values are adjusted for multiple comparisons with Tukey’s method ([Kramer,](#ref-kramerExtensionMultipleRange1956)[ ](#ref-kramerExtensionMultipleRange1956)[1956](#ref-kramerExtensionMultipleRange1956); [Tukey,](#ref-tukeyProblemMultipleComparisons1994)[ ](#ref-tukeyProblemMultipleComparisons1994)[1953/1994](#ref-tukeyProblemMultipleComparisons1994)). N = 54. M = estimated marginal mean; CI = confidence interval. |  |  |  |
 
 Table 4
@@ -226,13 +226,13 @@ apa_contrasts(fit,
 | Authoritarianism | Difference | SE | 95% CI | d | 95% CI for d | t(39) | p |
 |----|----|----|----|----|----|----|----|
 | Partner Status: Low |  |  |  |  |  |  |  |
-|  Medium − Low | −1.65 | 2.71 | \[ −7.13,  3.83\] | −0.36 | \[−1.56, 0.84\] | −0.61 | .64 |
-|  High − Low |  3.72 | 2.17 | \[ −0.67,  8.12\] |  0.81 | \[−0.16, 1.79\] |  1.71 | .38 |
-|  High − Medium |  5.38 | 2.80 | \[ −0.30, 11.05\] |  1.17 | \[−0.09, 2.44\] |  1.92 | .31 |
+| Medium − Low | −1.65 | 2.71 | \[ −7.13,  3.83\] | −0.36 | \[−1.56, 0.84\] | −0.61 | .64 |
+| High − Low |  3.72 | 2.17 | \[ −0.67,  8.12\] |  0.81 | \[−0.16, 1.79\] |  1.71 | .38 |
+| High − Medium |  5.38 | 2.80 | \[ −0.30, 11.05\] |  1.17 | \[−0.09, 2.44\] |  1.92 | .31 |
 | Partner Status: High |  |  |  |  |  |  |  |
-|  Medium − Low | −3.13 | 2.47 | \[ −8.12,  1.87\] | −0.68 | \[−1.79, 0.42\] | −1.27 | .64 |
-|  High − Low | −5.54 | 2.68 | \[−10.97, −0.12\] | −1.21 | \[−2.43, 0.01\] | −2.07 | .27 |
-|  High − Medium | −2.42 | 2.21 | \[ −6.89,  2.06\] | −0.53 | \[−1.51, 0.46\] | −1.09 | .64 |
+| Medium − Low | −3.13 | 2.47 | \[ −8.12,  1.87\] | −0.68 | \[−1.79, 0.42\] | −1.27 | .64 |
+| High − Low | −5.54 | 2.68 | \[−10.97, −0.12\] | −1.21 | \[−2.43, 0.01\] | −2.07 | .27 |
+| High − Medium | −2.42 | 2.21 | \[ −6.89,  2.06\] | −0.53 | \[−1.51, 0.46\] | −1.09 | .64 |
 | Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). d = difference divided by the residual standard deviation of the model (4.58); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are adjusted for multiple comparisons with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. N = 45. CI = confidence interval. |  |  |  |  |  |  |  |
 
 Table 6
@@ -269,13 +269,13 @@ apa_contrasts(fits, contrast = Film, p_adjust = "holm") |>
 | Film | Difference | SE | 95% CI | d | 95% CI for d | t(242) | p |
 |----|----|----|----|----|----|----|----|
 | Positive affect |  |  |  |  |  |  |  |
-|  Horror − Sad |  0.81 | 0.97 | \[−1.10,  2.72\] |  0.13 | \[−0.18,  0.44\] |  0.84 |  .40  |
-|  Comedy − Sad |  4.49 | 0.95 | \[ 2.61,  6.36\] |  0.73 | \[ 0.42,  1.04\] |  4.72 | \<.001 |
-|  Comedy − Horror |  3.68 | 0.97 | \[ 1.77,  5.58\] |  0.60 | \[ 0.28,  0.91\] |  3.81 | \<.001 |
+| Horror − Sad |  0.81 | 0.97 | \[−1.10,  2.72\] |  0.13 | \[−0.18,  0.44\] |  0.84 |  .40  |
+| Comedy − Sad |  4.49 | 0.95 | \[ 2.61,  6.36\] |  0.73 | \[ 0.42,  1.04\] |  4.72 | \<.001 |
+| Comedy − Horror |  3.68 | 0.97 | \[ 1.77,  5.58\] |  0.60 | \[ 0.28,  0.91\] |  3.81 | \<.001 |
 | Negative affect |  |  |  |  |  |  |  |
-|  Horror − Sad | −3.29 | 0.72 | \[−4.72, −1.87\] | −0.72 | \[−1.03, −0.40\] | −4.55 | \<.001 |
-|  Comedy − Sad | −6.88 | 0.71 | \[−8.28, −5.48\] | −1.50 | \[−1.83, −1.17\] | −9.68 | \<.001 |
-|  Comedy − Horror | −3.59 | 0.72 | \[−5.01, −2.16\] | −0.78 | \[−1.10, −0.46\] | −4.97 | \<.001 |
+| Horror − Sad | −3.29 | 0.72 | \[−4.72, −1.87\] | −0.72 | \[−1.03, −0.40\] | −4.55 | \<.001 |
+| Comedy − Sad | −6.88 | 0.71 | \[−8.28, −5.48\] | −1.50 | \[−1.83, −1.17\] | −9.68 | \<.001 |
+| Comedy − Horror | −3.59 | 0.72 | \[−5.01, −2.16\] | −0.78 | \[−1.10, −0.46\] | −4.97 | \<.001 |
 | Note. Values are differences between estimated marginal means (the first level minus the second). d = difference divided by the residual standard deviation of the model (6.14 for Positive affect and 4.59 for Negative affect); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are adjusted for multiple comparisons within each outcome with Holm’s method ([Holm,](#ref-holmSimpleSequentiallyRejective1979)[ ](#ref-holmSimpleSequentiallyRejective1979)[1979](#ref-holmSimpleSequentiallyRejective1979)). Confidence intervals are not adjusted. N = 245. CI = confidence interval. |  |  |  |  |  |  |  |
 
 Table 7
@@ -428,13 +428,13 @@ emmeans::emmeans(fit, ~ Authoritarianism | `Partner Status`) |>
 | Authoritarianism | Difference | SE | 95% CI | t(39) | p |
 |----|----|----|----|----|----|
 | Partner Status: Low |  |  |  |  |  |
-|  Low − Medium |  1.65 | 2.71 | \[ −4.95,  8.25\] |  0.61 | .82 |
-|  Low − High | −3.72 | 2.17 | \[ −9.02,  1.57\] | −1.71 | .21 |
-|  Medium − High | −5.38 | 2.80 | \[−12.21,  1.46\] | −1.92 | .15 |
+| Low − Medium |  1.65 | 2.71 | \[ −4.95,  8.25\] |  0.61 | .82 |
+| Low − High | −3.72 | 2.17 | \[ −9.02,  1.57\] | −1.71 | .21 |
+| Medium − High | −5.38 | 2.80 | \[−12.21,  1.46\] | −1.92 | .15 |
 | Partner Status: High |  |  |  |  |  |
-|  Low − Medium |  3.13 | 2.47 | \[ −2.89,  9.14\] |  1.27 | .42 |
-|  Low − High |  5.54 | 2.68 | \[ −0.99, 12.08\] |  2.07 | .11 |
-|  Medium − High |  2.42 | 2.21 | \[ −2.98,  7.81\] |  1.09 | .53 |
+| Low − Medium |  3.13 | 2.47 | \[ −2.89,  9.14\] |  1.27 | .42 |
+| Low − High |  5.54 | 2.68 | \[ −0.99, 12.08\] |  2.07 | .11 |
+| Medium − High |  2.42 | 2.21 | \[ −2.98,  7.81\] |  1.09 | .53 |
 | Note. Values are differences between estimated marginal means of Conformity (the first level minus the second). p-values and confidence intervals are adjusted for multiple comparisons with Tukey’s method ([Kramer,](#ref-kramerExtensionMultipleRange1956)[ ](#ref-kramerExtensionMultipleRange1956)[1956](#ref-kramerExtensionMultipleRange1956); [Tukey,](#ref-tukeyProblemMultipleComparisons1994)[ ](#ref-tukeyProblemMultipleComparisons1994)[1953/1994](#ref-tukeyProblemMultipleComparisons1994)), separately for each level of Partner Status. CI = confidence interval. |  |  |  |  |  |
 
 Table 11
@@ -676,17 +676,17 @@ apa_contrasts(fit_protest, contrast = Protest, by = Sexism) |>
 | Protest | Difference | SE | 95% CI | d | 95% CI for d | t(123) | p |
 |----|----|----|----|----|----|----|----|
 | Sexism: −1SD (4.33) |  |  |  |  |  |  |  |
-|  Individual − None | −0.22 | 0.32 | \[−0.86, 0.41\] | −0.22 | \[−0.87, 0.42\] | −0.69 |  .49  |
-|  Collective − None | −0.12 | 0.29 | \[−0.70, 0.46\] | −0.12 | \[−0.70, 0.46\] | −0.41 |  .68  |
-|  Collective − Individual |  0.10 | 0.31 | \[−0.51, 0.71\] |  0.10 | \[−0.51, 0.72\] |  0.33 |  .74  |
+| Individual − None | −0.22 | 0.32 | \[−0.86, 0.41\] | −0.22 | \[−0.87, 0.42\] | −0.69 |  .49  |
+| Collective − None | −0.12 | 0.29 | \[−0.70, 0.46\] | −0.12 | \[−0.70, 0.46\] | −0.41 |  .68  |
+| Collective − Individual |  0.10 | 0.31 | \[−0.51, 0.71\] |  0.10 | \[−0.51, 0.72\] |  0.33 |  .74  |
 | Sexism: M (5.12) |  |  |  |  |  |  |  |
-|  Individual − None |  0.48 | 0.22 | \[ 0.05, 0.92\] |  0.48 | \[ 0.05, 0.92\] |  2.20 |  .03  |
-|  Collective − None |  0.49 | 0.22 | \[ 0.06, 0.92\] |  0.49 | \[ 0.06, 0.92\] |  2.27 |  .03  |
-|  Collective − Individual |  0.01 | 0.21 | \[−0.42, 0.43\] |  0.01 | \[−0.42, 0.43\] |  0.03 |  .98  |
+| Individual − None |  0.48 | 0.22 | \[ 0.05, 0.92\] |  0.48 | \[ 0.05, 0.92\] |  2.20 |  .03  |
+| Collective − None |  0.49 | 0.22 | \[ 0.06, 0.92\] |  0.49 | \[ 0.06, 0.92\] |  2.27 |  .03  |
+| Collective − Individual |  0.01 | 0.21 | \[−0.42, 0.43\] |  0.01 | \[−0.42, 0.43\] |  0.03 |  .98  |
 | Sexism: +1SD (5.90) |  |  |  |  |  |  |  |
-|  Individual − None |  1.19 | 0.31 | \[ 0.58, 1.80\] |  1.19 | \[ 0.57, 1.82\] |  3.88 | \<.001 |
-|  Collective − None |  1.10 | 0.32 | \[ 0.47, 1.73\] |  1.10 | \[ 0.46, 1.75\] |  3.47 | \<.001 |
-|  Collective − Individual | −0.09 | 0.30 | \[−0.68, 0.50\] | −0.09 | \[−0.68, 0.50\] | −0.30 |  .76  |
+| Individual − None |  1.19 | 0.31 | \[ 0.58, 1.80\] |  1.19 | \[ 0.57, 1.82\] |  3.88 | \<.001 |
+| Collective − None |  1.10 | 0.32 | \[ 0.47, 1.73\] |  1.10 | \[ 0.46, 1.75\] |  3.47 | \<.001 |
+| Collective − Individual | −0.09 | 0.30 | \[−0.68, 0.50\] | −0.09 | \[−0.68, 0.50\] | −0.30 |  .76  |
 | Note. Values are differences between estimated marginal means of Liking (the first level minus the second). d = difference divided by the residual standard deviation of the model (1.00); its confidence interval accounts for the uncertainty in the residual standard deviation. p-values are not adjusted for multiple comparisons. N = 129. CI = confidence interval. |  |  |  |  |  |  |  |
 
 Table 18

@@ -301,21 +301,21 @@ apa_parameters(
 )
 ```
 
-| Variable                | B    | SE   | β   | t(677) | p      |
-|-------------------------|------|------|-----|--------|--------|
-| Constant                | 8.15 | 1.09 |     |  7.46  | \<.001 |
-| Demographics            |      |      |     |        |        |
-|  Age                    | 0.05 | 0.02 | .11 |  2.77  |  .006  |
-|  Gender–Female          | 0.23 | 0.30 | .02 |  0.75  |  .45   |
-| Education               |      |      |     |        |        |
-|  Education–High School  | 0.08 | 0.75 | .00 |  0.10  |  .92   |
-|  Education–Some College | 0.14 | 0.77 | .01 |  0.18  |  .86   |
-|  Education–Bachelor     | 0.86 | 0.55 | .09 |  1.57  |  .12   |
-|  Education–Master       | 1.12 | 0.64 | .09 |  1.75  |  .08   |
-|  Education–Doctorate    | 1.05 | 0.69 | .09 |  1.52  |  .13   |
-| SAT Scores              |      |      |     |        |        |
-|  SAT Verbal             | 0.01 | 0.00 | .31 |  8.01  | \<.001 |
-|  SAT Quantitative       | 0.02 | 0.00 | .39 | 10.12  | \<.001 |
+| Variable               | B    | SE   | β   | t(677) | p      |
+|------------------------|------|------|-----|--------|--------|
+| Constant               | 8.15 | 1.09 |     |  7.46  | \<.001 |
+| Demographics           |      |      |     |        |        |
+| Age                    | 0.05 | 0.02 | .11 |  2.77  |  .006  |
+| Gender–Female          | 0.23 | 0.30 | .02 |  0.75  |  .45   |
+| Education              |      |      |     |        |        |
+| Education–High School  | 0.08 | 0.75 | .00 |  0.10  |  .92   |
+| Education–Some College | 0.14 | 0.77 | .01 |  0.18  |  .86   |
+| Education–Bachelor     | 0.86 | 0.55 | .09 |  1.57  |  .12   |
+| Education–Master       | 1.12 | 0.64 | .09 |  1.75  |  .08   |
+| Education–Doctorate    | 1.05 | 0.69 | .09 |  1.52  |  .13   |
+| SAT Scores             |      |      |     |        |        |
+| SAT Verbal             | 0.01 | 0.00 | .31 |  8.01  | \<.001 |
+| SAT Quantitative       | 0.02 | 0.00 | .39 | 10.12  | \<.001 |
 
 Table 7
 

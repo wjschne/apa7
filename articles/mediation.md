@@ -225,25 +225,25 @@ apa_parameters(
 | Variable | B | SE | 95% CI | p |
 |----|----|----|----|----|
 | Regressions |  |  |  |  |
-|  Job-search self-efficacy ← Workshop |  0.07 | 0.05 | \[−0.03,  0.17\] |  .18  |
-|  Job-search self-efficacy ← Economic hardship |  0.05 | 0.03 | \[ 0.00,  0.10\] |  .04  |
-|  Job-search self-efficacy ← Sex | −0.01 | 0.05 | \[−0.10,  0.08\] |  .87  |
-|  Job-search self-efficacy ← Age |  0.00 | 0.00 | \[ 0.00,  0.01\] |  .06  |
-|  Depression ← Workshop | −0.04 | 0.04 | \[−0.13,  0.04\] |  .35  |
-|  Depression ← Job-search self-efficacy | −0.24 | 0.03 | \[−0.30, −0.18\] | \<.001 |
-|  Depression ← Economic hardship |  0.15 | 0.02 | \[ 0.11,  0.19\] | \<.001 |
-|  Depression ← Sex |  0.11 | 0.04 | \[ 0.03,  0.19\] |  .009 |
-|  Depression ← Age |  0.00 | 0.00 | \[ 0.00,  0.00\] |  .73  |
+| Job-search self-efficacy ← Workshop |  0.07 | 0.05 | \[−0.03,  0.17\] |  .18  |
+| Job-search self-efficacy ← Economic hardship |  0.05 | 0.03 | \[ 0.00,  0.10\] |  .04  |
+| Job-search self-efficacy ← Sex | −0.01 | 0.05 | \[−0.10,  0.08\] |  .87  |
+| Job-search self-efficacy ← Age |  0.00 | 0.00 | \[ 0.00,  0.01\] |  .06  |
+| Depression ← Workshop | −0.04 | 0.04 | \[−0.13,  0.04\] |  .35  |
+| Depression ← Job-search self-efficacy | −0.24 | 0.03 | \[−0.30, −0.18\] | \<.001 |
+| Depression ← Economic hardship |  0.15 | 0.02 | \[ 0.11,  0.19\] | \<.001 |
+| Depression ← Sex |  0.11 | 0.04 | \[ 0.03,  0.19\] |  .009 |
+| Depression ← Age |  0.00 | 0.00 | \[ 0.00,  0.00\] |  .73  |
 | Covariances |  |  |  |  |
-|  Workshop ↔ Economic hardship |  0.00 |  |  |  |
-|  Workshop ↔ Sex | −0.01 |  |  |  |
-|  Workshop ↔ Age |  0.08 |  |  |  |
-|  Economic hardship ↔ Sex | −0.03 |  |  |  |
-|  Economic hardship ↔ Age |  0.00 |  |  |  |
-|  Sex ↔ Age |  0.15 |  |  |  |
+| Workshop ↔ Economic hardship |  0.00 |  |  |  |
+| Workshop ↔ Sex | −0.01 |  |  |  |
+| Workshop ↔ Age |  0.08 |  |  |  |
+| Economic hardship ↔ Sex | −0.03 |  |  |  |
+| Economic hardship ↔ Age |  0.00 |  |  |  |
+| Sex ↔ Age |  0.15 |  |  |  |
 | Defined parameters |  |  |  |  |
-|  Indirect | −0.02 | 0.01 | \[−0.04,  0.01\] |  .20  |
-|  Total | −0.06 | 0.05 | \[−0.14,  0.03\] |  .22  |
+| Indirect | −0.02 | 0.01 | \[−0.04,  0.01\] |  .20  |
+| Total | −0.06 | 0.05 | \[−0.14,  0.03\] |  .22  |
 | Note. N = 899. Estimation used maximum likelihood (ML). Standard errors are based on 1,000 bootstrap samples, and confidence intervals are bootstrap percentile intervals. CI = confidence interval. |  |  |  |  |
 
 Table 4

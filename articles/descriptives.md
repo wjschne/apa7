@@ -61,17 +61,17 @@ apa_descriptives(d_survey, format_variable_names = FALSE) |>
 | Height (cm), M (SD) | 172.38 (9.85) |
 | Pulse (beats per minute), M (SD) | 74.15 (11.69) |
 | Smoking, n (%) |  |
-|  Never | 189 (80.1) |
-|  Occasionally | 19 (8.1) |
-|  Regularly | 17 (7.2) |
-|  Heavy | 11 (4.7) |
+| Never | 189 (80.1) |
+| Occasionally | 19 (8.1) |
+| Regularly | 17 (7.2) |
+| Heavy | 11 (4.7) |
 | Exercise, n (%) |  |
-|  None | 24 (10.1) |
-|  Some | 98 (41.4) |
-|  Frequently | 115 (48.5) |
+| None | 24 (10.1) |
+| Some | 98 (41.4) |
+| Frequently | 115 (48.5) |
 | Sex, n (%) |  |
-|  Female | 118 (50.0) |
-|  Male | 118 (50.0) |
+| Female | 118 (50.0) |
+| Male | 118 (50.0) |
 | Note. Values are M (SD) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing values: 28 for Height (cm), 45 for Pulse (beats per minute), 1 for Smoking, and 1 for Sex. |  |
 
 Variables are named by their formatted names unless `labels` gives
@@ -101,14 +101,14 @@ apa_descriptives(
 | Height (cm), M (SD) | 165.69 (6.15) | 178.83 (8.38) | 172.38 (9.87) |
 | Pulse (beats per minute), M (SD) | 75.13 (11.41) | 73.20 (12.00) | 74.16 (11.72) |
 | Smoking, n (%) |  |  |  |
-|  Never | 99 (83.9) | 89 (76.1) | 188 (80.0) |
-|  Occasionally | 9 (7.6) | 10 (8.5) | 19 (8.1) |
-|  Regularly | 5 (4.2) | 12 (10.3) | 17 (7.2) |
-|  Heavy | 5 (4.2) | 6 (5.1) | 11 (4.7) |
+| Never | 99 (83.9) | 89 (76.1) | 188 (80.0) |
+| Occasionally | 9 (7.6) | 10 (8.5) | 19 (8.1) |
+| Regularly | 5 (4.2) | 12 (10.3) | 17 (7.2) |
+| Heavy | 5 (4.2) | 6 (5.1) | 11 (4.7) |
 | Exercise, n (%) |  |  |  |
-|  None | 11 (9.3) | 13 (11.0) | 24 (10.2) |
-|  Some | 58 (49.2) | 40 (33.9) | 98 (41.5) |
-|  Frequently | 49 (41.5) | 65 (55.1) | 114 (48.3) |
+| None | 11 (9.3) | 13 (11.0) | 24 (10.2) |
+| Some | 58 (49.2) | 40 (33.9) | 98 (41.5) |
+| Frequently | 49 (41.5) | 65 (55.1) | 114 (48.3) |
 | Note. Values are M (SD) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing values: 28 for Height (cm), 45 for Pulse (beats per minute), and 1 for Smoking. Respondents with a missing value of Sex (n = 1) are not included. |  |  |  |
 
 Table 1
@@ -152,14 +152,14 @@ apa_descriptives(
 | Height (cm), M (SD) | 165.69 (6.15) | 178.83 (8.38) | 172.38 (9.87) | \<.001 |
 | Pulse (beats per minute), M (SD) | 75.13 (11.41) | 73.20 (12.00) | 74.16 (11.72) |  .26  |
 | Smoking, n (%) |  |  |  |  .31  |
-|  Never | 99 (83.9) | 89 (76.1) | 188 (80.0) |  |
-|  Occasionally | 9 (7.6) | 10 (8.5) | 19 (8.1) |  |
-|  Regularly | 5 (4.2) | 12 (10.3) | 17 (7.2) |  |
-|  Heavy | 5 (4.2) | 6 (5.1) | 11 (4.7) |  |
+| Never | 99 (83.9) | 89 (76.1) | 188 (80.0) |  |
+| Occasionally | 9 (7.6) | 10 (8.5) | 19 (8.1) |  |
+| Regularly | 5 (4.2) | 12 (10.3) | 17 (7.2) |  |
+| Heavy | 5 (4.2) | 6 (5.1) | 11 (4.7) |  |
 | Exercise, n (%) |  |  |  |  .06  |
-|  None | 11 (9.3) | 13 (11.0) | 24 (10.2) |  |
-|  Some | 58 (49.2) | 40 (33.9) | 98 (41.5) |  |
-|  Frequently | 49 (41.5) | 65 (55.1) | 114 (48.3) |  |
+| None | 11 (9.3) | 13 (11.0) | 24 (10.2) |  |
+| Some | 58 (49.2) | 40 (33.9) | 98 (41.5) |  |
+| Frequently | 49 (41.5) | 65 (55.1) | 114 (48.3) |  |
 | Note. Values are M (SD) or Mdn (IQR) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing values: 28 for Height (cm), 45 for Pulse (beats per minute), and 1 for Smoking. Respondents with a missing value of Sex (n = 1) are not included. p-values are from Welch’s t tests (variables described by M (SD)), Kruskal–Wallis tests (variables described by Mdn (IQR)), and chi-square tests of independence (categorical variables) comparing the groups of Sex. Mdn = median; IQR = interquartile range. |  |  |  |  |
 
 Table 2
@@ -188,19 +188,19 @@ apa_descriptives(
 |----|----|----|----|
 | Age, M (SD) | 20.41 (6.91) | 20.33 (6.07) | 20.37 (6.49) |
 | Height (cm), M (SD) | 165.69 (6.15) | 178.83 (8.38) | 172.38 (9.87) |
-|  Missing | 16 | 12 | 28 |
+| Missing | 16 | 12 | 28 |
 | Pulse (beats per minute), M (SD) | 75.13 (11.41) | 73.20 (12.00) | 74.16 (11.72) |
-|  Missing | 23 | 22 | 45 |
+| Missing | 23 | 22 | 45 |
 | Smoking, n (%) |  |  |  |
-|  Never | 99 (83.9) | 89 (76.1) | 188 (80.0) |
-|  Occasionally | 9 (7.6) | 10 (8.5) | 19 (8.1) |
-|  Regularly | 5 (4.2) | 12 (10.3) | 17 (7.2) |
-|  Heavy | 5 (4.2) | 6 (5.1) | 11 (4.7) |
-|  Missing | 0 | 1 | 1 |
+| Never | 99 (83.9) | 89 (76.1) | 188 (80.0) |
+| Occasionally | 9 (7.6) | 10 (8.5) | 19 (8.1) |
+| Regularly | 5 (4.2) | 12 (10.3) | 17 (7.2) |
+| Heavy | 5 (4.2) | 6 (5.1) | 11 (4.7) |
+| Missing | 0 | 1 | 1 |
 | Exercise, n (%) |  |  |  |
-|  None | 11 (9.3) | 13 (11.0) | 24 (10.2) |
-|  Some | 58 (49.2) | 40 (33.9) | 98 (41.5) |
-|  Frequently | 49 (41.5) | 65 (55.1) | 114 (48.3) |
+| None | 11 (9.3) | 13 (11.0) | 24 (10.2) |
+| Some | 58 (49.2) | 40 (33.9) | 98 (41.5) |
+| Frequently | 49 (41.5) | 65 (55.1) | 114 (48.3) |
 | Note. Values are M (SD) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing rows give the number of missing values. Respondents with a missing value of Sex (n = 1) are not included. |  |  |  |
 
 Table 3

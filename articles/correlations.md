@@ -566,6 +566,12 @@ apa_cor(d_personality) |>
   )
 ```
 
+    Warning in apa_flextable(apa_cor(d_personality), table_width = 0.5): The table is too wide: its longest words and numbers need 5.2 inches, and its
+    width is 3.2 inches.
+    ℹ They will be split or overlap. Make the table wider (e.g., `table_width =
+      "page"` or "landscape", or `#| apa-twocolumn: true` in a two-column
+      document), its `font_size` smaller, or show fewer columns.
+
 | Variable |  | M | SD | 1 |  | 2 |  | 3 |  | 4 |  | 5 |  | 6 |  |
 |----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|
 | 1.  | Openness | 123.43 | 20.51 | — |  |  |  |  |  |  |  |  |  |  |  |

@@ -80,25 +80,25 @@ apa_reliability(
 | Item | M | SD | rit | α if deleted |
 |----|----|----|----|----|
 | Agreeableness |  |  |  |  |
-|  Am indifferent to the feelings of others (R) | 4.59 | 1.40 | .31 | .72 |
-|  Inquire about others’ well-being | 4.80 | 1.18 | .56 | .62 |
-|  Know how to comfort others | 4.60 | 1.30 | .59 | .60 |
-|  Love children | 4.68 | 1.49 | .39 | .69 |
-|  Make people feel at ease | 4.55 | 1.26 | .49 | .64 |
-|  Scale mean (k = 5) | 4.64 | 0.90 |  |  |
-|  α \[95% CI\] | .70 \[.69, .72\] |  |  |  |
-|  ωtotal | .72 |  |  |  |
-|  Mean inter-item r | .33 |  |  |  |
+| Am indifferent to the feelings of others (R) | 4.59 | 1.40 | .31 | .72 |
+| Inquire about others’ well-being | 4.80 | 1.18 | .56 | .62 |
+| Know how to comfort others | 4.60 | 1.30 | .59 | .60 |
+| Love children | 4.68 | 1.49 | .39 | .69 |
+| Make people feel at ease | 4.55 | 1.26 | .49 | .64 |
+| Scale mean (k = 5) | 4.64 | 0.90 |  |  |
+| α \[95% CI\] | .70 \[.69, .72\] |  |  |  |
+| ωtotal | .72 |  |  |  |
+| Mean inter-item r | .33 |  |  |  |
 | Conscientiousness |  |  |  |  |
-|  Am exacting in my work | 4.51 | 1.24 | .46 | .70 |
-|  Continue until everything is perfect | 4.36 | 1.32 | .51 | .68 |
-|  Do things according to a plan | 4.30 | 1.29 | .47 | .69 |
-|  Do things in a half-way manner (R) | 4.45 | 1.37 | .56 | .66 |
-|  Waste my time (R) | 3.69 | 1.63 | .48 | .69 |
-|  Scale mean (k = 5) | 4.26 | 0.95 |  |  |
-|  α \[95% CI\] | .73 \[.71, .75\] |  |  |  |
-|  ωtotal | .73 |  |  |  |
-|  Mean inter-item r | .35 |  |  |  |
+| Am exacting in my work | 4.51 | 1.24 | .46 | .70 |
+| Continue until everything is perfect | 4.36 | 1.32 | .51 | .68 |
+| Do things according to a plan | 4.30 | 1.29 | .47 | .69 |
+| Do things in a half-way manner (R) | 4.45 | 1.37 | .56 | .66 |
+| Waste my time (R) | 3.69 | 1.63 | .48 | .69 |
+| Scale mean (k = 5) | 4.26 | 0.95 |  |  |
+| α \[95% CI\] | .73 \[.71, .75\] |  |  |  |
+| ωtotal | .73 |  |  |  |
+| Mean inter-item r | .35 |  |  |  |
 | Note. Each scale uses the respondents with complete responses on its items (Agreeableness: n = 2,709; Conscientiousness: n = 2,707). Items marked (R) were reverse-scored. Scale scores are the means of the items. rit = corrected item–total correlation (the correlation of the item with the sum of the other items); α if deleted = Cronbach’s α without the item; α = Cronbach’s α; CI = 95% confidence interval ([Feldt](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[et](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[al.,](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[1987](#ref-feldtStatisticalInferenceCoefficient1987)); ωtotal = McDonald’s ωtotal ([McDonald,](#ref-mcdonaldTestTheoryUnified1999)[ ](#ref-mcdonaldTestTheoryUnified1999)[1999](#ref-mcdonaldTestTheoryUnified1999)) from a one-factor model. |  |  |  |  |
 
 Table 1
@@ -130,26 +130,26 @@ apa_reliability(
 | Item | M | SD | rit | α if deleted |
 |----|----|----|----|----|
 | Agreeableness |  |  |  |  |
-|  Am indifferent to the feelings of others (R) | 4.59 | 1.40 | .31 | .72 |
-|  Inquire about others’ well-being | 4.80 | 1.18 | .56 | .62 |
-|  Know how to comfort others | 4.60 | 1.30 | .59 | .60 |
-|  Love children | 4.68 | 1.49 | .39 | .69 |
-|  Make people feel at ease | 4.55 | 1.26 | .49 | .64 |
-|  Scale mean (k = 5) | 4.64 | 0.90 |  |  |
-|  α \[95% CI\] | .70 \[.69, .72\] |  |  |  |
-|  ωtotal | .72 |  |  |  |
-|  Mean inter-item r | .33 |  |  |  |
+| Am indifferent to the feelings of others (R) | 4.59 | 1.40 | .31 | .72 |
+| Inquire about others’ well-being | 4.80 | 1.18 | .56 | .62 |
+| Know how to comfort others | 4.60 | 1.30 | .59 | .60 |
+| Love children | 4.68 | 1.49 | .39 | .69 |
+| Make people feel at ease | 4.55 | 1.26 | .49 | .64 |
+| Scale mean (k = 5) | 4.64 | 0.90 |  |  |
+| α \[95% CI\] | .70 \[.69, .72\] |  |  |  |
+| ωtotal | .72 |  |  |  |
+| Mean inter-item r | .33 |  |  |  |
 | Conscientiousness |  |  |  |  |
-|  Am exacting in my work | 4.51 | 1.24 | .46 | .70 |
-|  Continue until everything is perfect | 4.36 | 1.32 | .51 | .68 |
-|  Do things according to a plan | 4.30 | 1.29 | .47 | .69 |
-|  Do things in a half-way manner (R) | 4.45 | 1.37 | .56 | .66 |
-|  Waste my time (R) | 3.69 | 1.63 | .48 | .69 |
-|  Scale mean (k = 5) | 4.26 | 0.95 |  |  |
-|  α \[95% CI\] | .73 \[.71, .75\] |  |  |  |
-|  ωtotal | .73 |  |  |  |
-|  Mean inter-item r | .35 |  |  |  |
-| Note. Each scale uses the respondents with complete responses on its items (Agreeableness: n = 2,709; Conscientiousness: n = 2,707). Items marked (R) were reverse-scored. Scale scores are the means of the items. rit = corrected item–total correlation (the correlation of the item with the sum of the other items); α if deleted = Cronbach’s α without the item; α = Cronbach’s α; CI = 95% confidence interval ([Feldt](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[et](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[al.,](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[1987](#ref-feldtStatisticalInferenceCoefficient1987)); ωtotal = McDonald’s ωtotal ([McDonald,](#ref-mcdonaldTestTheoryUnified1999)[ ](#ref-mcdonaldTestTheoryUnified1999)[1999](#ref-mcdonaldTestTheoryUnified1999)) from a one-factor model. Bold values are item–total correlations below .30 and values of α if deleted above the scale’s α. |  |  |  |  |
+| Am exacting in my work | 4.51 | 1.24 | .46 | .70 |
+| Continue until everything is perfect | 4.36 | 1.32 | .51 | .68 |
+| Do things according to a plan | 4.30 | 1.29 | .47 | .69 |
+| Do things in a half-way manner (R) | 4.45 | 1.37 | .56 | .66 |
+| Waste my time (R) | 3.69 | 1.63 | .48 | .69 |
+| Scale mean (k = 5) | 4.26 | 0.95 |  |  |
+| α \[95% CI\] | .73 \[.71, .75\] |  |  |  |
+| ωtotal | .73 |  |  |  |
+| Mean inter-item r | .35 |  |  |  |
+| Note. Each scale uses the respondents with complete responses on its items (Agreeableness: n = 2,709; Conscientiousness: n = 2,707). Items marked (R) were reverse-scored. Scale scores are the means of the items. rit = corrected item–total correlation (the correlation of the item with the sum of the other items); α if deleted = Cronbach’s α without the item; α = Cronbach’s α; CI = 95% confidence interval ([Feldt](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[et](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[al.,](#ref-feldtStatisticalInferenceCoefficient1987)[ ](#ref-feldtStatisticalInferenceCoefficient1987)[1987](#ref-feldtStatisticalInferenceCoefficient1987)); ωtotal = McDonald’s ωtotal ([McDonald,](#ref-mcdonaldTestTheoryUnified1999)[ ](#ref-mcdonaldTestTheoryUnified1999)[1999](#ref-mcdonaldTestTheoryUnified1999)) from a one-factor model. Bold values of α if deleted are above the scale’s α. |  |  |  |  |
 
 Table 2
 

@@ -95,9 +95,9 @@ apa_balance(w_training) |>
 | Age | 25.82 | 28.03 | −0.31 |  | 25.82 | 0.00 |
 | Years of education | 10.35 | 10.24 |  0.05 |  | 10.35 | 0.00 |
 | Race |  |  |  |  |  |  |
-|  White |   .10 |   .66 | −1.88 |  |   .10 | 0.00 |
-|  Black |   .84 |   .20 |  1.76 |  |   .84 | 0.00 |
-|  Hispanic |   .06 |   .14 | −0.35 |  |   .06 | 0.00 |
+| White |   .10 |   .66 | −1.88 |  |   .10 | 0.00 |
+| Black |   .84 |   .20 |  1.76 |  |   .84 | 0.00 |
+| Hispanic |   .06 |   .14 | −0.35 |  |   .06 | 0.00 |
 | Married |   .19 |   .51 | −0.83 |  |   .19 | 0.00 |
 | Earnings in 1974 (\$1,000s) |  2.10 |  5.62 | −0.72 |  |  2.10 | 0.00 |
 | Earnings in 1975 (\$1,000s) |  1.53 |  2.47 | −0.29 |  |  1.53 | 0.00 |
@@ -138,9 +138,9 @@ apa_balance(w_training, statistics = c("vr", "ks"), means = FALSE) |>
 | Age | 0.44 | .16 |  | 0.42 | .26 |
 | Years of education | 0.50 | .11 |  | 0.55 | .10 |
 | Race |  |  |  |  |  |
-|  White |  | .56 |  |  | .00 |
-|  Black |  | .64 |  |  | .00 |
-|  Hispanic |  | .08 |  |  | .00 |
+| White |  | .56 |  |  | .00 |
+| Black |  | .64 |  |  | .00 |
+| Hispanic |  | .08 |  |  | .00 |
 | Married |  | .32 |  |  | .00 |
 | Earnings in 1974 (\$1,000s) | 0.52 | .45 |  | 1.40 | .24 |
 | Earnings in 1975 (\$1,000s) | 0.96 | .29 |  | 1.30 | .12 |
@@ -306,13 +306,13 @@ apa_balance(m_training) |>
 | Age | 25.82 | 28.03 | −0.31 |  | 27.38 | 26.92 |  0.06 |
 | Years of education | 10.35 | 10.24 |  0.05 |  | 10.75 | 10.23 |  0.26 |
 | Race |  |  |  |  |  |  |  |
-|  White |   .10 |   .66 | −1.88 |  |   .16 |   .16 | −0.03 |
-|  Black |   .84 |   .20 |  1.76 |  |   .75 |   .74 |  0.02 |
-|  Hispanic |   .06 |   .14 | −0.35 |  |   .09 |   .09 |  0.00 |
+| White |   .10 |   .66 | −1.88 |  |   .16 |   .16 | −0.03 |
+| Black |   .84 |   .20 |  1.76 |  |   .75 |   .74 |  0.02 |
+| Hispanic |   .06 |   .14 | −0.35 |  |   .09 |   .09 |  0.00 |
 | Married |   .19 |   .51 | −0.83 |  |   .20 |   .27 | −0.18 |
 | Earnings in 1974 (\$1,000s) |  2.10 |  5.62 | −0.72 |  |  2.33 |  2.69 | −0.07 |
 | Earnings in 1975 (\$1,000s) |  1.53 |  2.47 | −0.29 |  |  1.72 |  1.82 | −0.03 |
-| Note. Cases were matched by 1:1 nearest neighbor matching without replacement on propensity scores ([Rosenbaum](#ref-rosenbaumCentralRolePropensity1983)[ ](#ref-rosenbaumCentralRolePropensity1983)[&](#ref-rosenbaumCentralRolePropensity1983)[ ](#ref-rosenbaumCentralRolePropensity1983)[Rubin,](#ref-rosenbaumCentralRolePropensity1983)[ ](#ref-rosenbaumCentralRolePropensity1983)[1983](#ref-rosenbaumCentralRolePropensity1983)) from a generalized linear model in MatchIt ([Ho](#ref-hoMatchItNonparametricPreprocessing2011)[ ](#ref-hoMatchItNonparametricPreprocessing2011)[et](#ref-hoMatchItNonparametricPreprocessing2011)[ ](#ref-hoMatchItNonparametricPreprocessing2011)[al.,](#ref-hoMatchItNonparametricPreprocessing2011)[ ](#ref-hoMatchItNonparametricPreprocessing2011)[2011](#ref-hoMatchItNonparametricPreprocessing2011)) to estimate the average treatment effect in the treated (ATT). Mean differences (Treated minus Control) are divided by the standard deviation of the Treated group before matching. Means of binary variables are proportions. N = 614 (Treated: n = 185; Control: n = 429). After matching, 232 cases remain (Treated: n = 116; Control: n = 116). SMD = standardized mean difference. |  |  |  |  |  |  |  |
+| Note. Cases were matched by 1:1 nearest neighbor matching without replacement on propensity scores ([Rosenbaum](#ref-rosenbaumCentralRolePropensity1983)[ ](#ref-rosenbaumCentralRolePropensity1983)[&](#ref-rosenbaumCentralRolePropensity1983)[ ](#ref-rosenbaumCentralRolePropensity1983)[Rubin,](#ref-rosenbaumCentralRolePropensity1983)[ ](#ref-rosenbaumCentralRolePropensity1983)[1983](#ref-rosenbaumCentralRolePropensity1983)) from a generalized linear model in MatchIt ([Ho](#ref-hoMatchItNonparametricPreprocessing2011)[ ](#ref-hoMatchItNonparametricPreprocessing2011)[et](#ref-hoMatchItNonparametricPreprocessing2011)[ ](#ref-hoMatchItNonparametricPreprocessing2011)[al.,](#ref-hoMatchItNonparametricPreprocessing2011)[ ](#ref-hoMatchItNonparametricPreprocessing2011)[2011](#ref-hoMatchItNonparametricPreprocessing2011)) to estimate the average treatment effect in the treated (ATT). Matched cases differ by no more than 0.2 standard deviations in propensity scores. Mean differences (Treated minus Control) are divided by the standard deviation of the Treated group before matching. Means of binary variables are proportions. N = 614 (Treated: n = 185; Control: n = 429). After matching, 232 cases remain (Treated: n = 116; Control: n = 116). Of the 185 cases in the Treated group, 69 are unmatched, so effects estimated from this sample are those for the matched cases of that group. SMD = standardized mean difference. |  |  |  |  |  |  |  |
 
 Table 7
 
