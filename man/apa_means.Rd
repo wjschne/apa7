@@ -13,6 +13,7 @@ apa_means(
   letters = FALSE,
   letters_alpha = 0.05,
   p_adjust = "none",
+  outcomes = c("rows", "columns"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -43,6 +44,7 @@ apa_slopes(
   by = NULL,
   ...,
   johnson_neyman = NULL,
+  outcomes = c("rows", "columns"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -56,9 +58,9 @@ apa_slopes(
 \code{apa_contrasts()}), or \code{\link[modelbased:estimate_slopes]{modelbased::estimate_slopes()}} (for
 \code{apa_slopes()}). \code{apa_means()} and \code{apa_contrasts()} also take
 \code{emmGrid} objects from the emmeans package, and all three take the output
-of the marginaleffects package (see Details). \code{apa_contrasts()} also takes
+of the marginaleffects package (see Details). Can also be
 a list of any of these, one for each of several outcomes (e.g.,
-\code{list(Speed = fit1, Accuracy = fit2)}).}
+\code{list(Speed = fit1, Accuracy = fit2)}; see \strong{Several outcomes}).}
 
 \item{by}{variables whose levels (or values) the estimates are computed at
 (e.g., \code{by = Species}, \code{by = c(am, cyl)}, \code{by = "hp=[sd]"}, or
@@ -83,6 +85,10 @@ that \code{letters} shows. The default is .05. It does not depend on \code{ci}.}
 \code{letters} shows are adjusted for multiple comparisons (e.g., \code{"tukey"} or
 \code{"holm"}), as in \code{\link[modelbased:estimate_contrasts]{modelbased::estimate_contrasts()}}. The default is
 \code{"none"}. In \code{apa_contrasts()}, \code{p_adjust} is given in \code{...}.}
+
+\item{outcomes}{in \code{apa_means()} and \code{apa_slopes()} with a list of models,
+whether the outcomes are in \code{"rows"} (default), under headings, or side by
+side in \code{"columns"}}
 
 \item{starred}{columns to which significance stars are added (e.g., \code{"p"}
 or \code{"Estimate"})}
@@ -264,17 +270,6 @@ square root of the sum of the variance components and the residual
 variance). \emph{d} is not computed for logistic and other generalized linear
 models.
 
-With a list of models, one for each outcome, \code{apa_contrasts()} puts each
-outcome in a heading over its contrasts, or in a row if there is only one
-contrast. \code{contrasts = "columns"} puts the contrasts side by side, with a row
-for each outcome, and shows only the difference, \emph{d}, and the \emph{p}-value.
-The outcomes have the names of the list, or else the names of the models'
-outcomes. The contrasts are those of each model alone, so \code{p_adjust} adjusts
-within each outcome, not for the number of outcomes, as the note says. The
-models must have contrasts of the same kind (e.g., not differences between
-means in one, and between probabilities in another). In \code{\link[=apa_text]{apa_text()}}, name
-the outcome first (e.g., \code{c("Speed", "B - A")}).
-
 In \code{apa_slopes()}, when the slope of \code{trend} depends on a single
 continuous moderator in \code{by} through a two-way interaction (e.g.,
 \code{lm(y ~ x * m)}), the note gives the Johnson-Neyman intervals (Johnson &
@@ -296,6 +291,29 @@ other variables (e.g., a three-way interaction).
 
 Bayesian models are not yet supported.
 }
+\section{Several outcomes}{
+
+All three functions take a list of models, one for each outcome. Each
+outcome is a heading over its rows, or has a row of its own if there is only
+one contrast or one slope. The outcomes have the names of the list, or else
+the names of the models' outcomes.
+
+In \code{apa_means()} and \code{apa_slopes()}, \code{outcomes = "columns"} puts the outcomes
+side by side, with only the mean and its standard error, or the slope, its
+standard error, and its \emph{p}-value. The models must then have the same rows.
+If values such as 1 \emph{SD} above the mean differ because the outcomes have
+different cases, the note gives the values for each outcome. In
+\code{apa_contrasts()}, \code{contrasts = "columns"} puts the contrasts side by side,
+with a row for each outcome, and shows only the difference, \emph{d}, and the
+\emph{p}-value.
+
+The estimates and tests are those of each model alone. \code{p_adjust} adjusts
+within each outcome, not for the number of outcomes, and \code{letters} compares
+means within each outcome, as the note says. The models must have estimates
+of the same kind (e.g., not means in one and probabilities in another). In
+\code{\link[=apa_text]{apa_text()}}, name the outcome first (e.g., \code{c("Speed", "B - A")}).
+}
+
 \section{Letters}{
 
 With \code{letters = TRUE}, \code{apa_means()} puts superscript letters after the
@@ -366,6 +384,9 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
   )
   apa_contrasts(fits, contrast = "Species")
   apa_contrasts(fits, contrast = "Species", contrasts = "columns")
+
+  # Means of two outcomes, side by side
+  apa_means(fits, by = "Species", outcomes = "columns")
 
   # Simple slopes of sepal length in each species
   apa_slopes(fit, trend = "Sepal.Length", by = "Species")

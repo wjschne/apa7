@@ -35,9 +35,6 @@ note_fields <- list(
   collinearity = c(
     "columns", "ci", "flag", "generalized", "generalized_flag", "interaction"
   ),
-  contrast_outcomes = c(
-    "records", "outcomes", "contrast", "abbreviations", "starred", "bolded"
-  ),
   cor = c(
     "sentences", "show_significance", "bolded", "cutoff", "star_note"
   ),
@@ -94,6 +91,10 @@ note_fields <- list(
     "subgroup", "tau2", "method", "t_test", "measure_name", "transform",
     "transformed", "int_only", "q", "tau2_common", "n_missing", "ci"
   ),
+  # A list of models, one for each outcome
+  modelbased_outcomes = c(
+    "records", "outcomes", "contrast", "abbreviations", "starred", "bolded"
+  ),
   n_factors = c(
     "layout", "unit", "consensus", "consensus_methods", "n_methods", "bolded",
     "variance"
@@ -137,7 +138,8 @@ note_fields$modelbased <- unique(c(
     "estimate", "held", "held_values", "probability", "averaged", "link",
     "predict", "p_adjust", "ci_adjust", "trend", "trend_values", "moderators",
     "contrast_vars", "contrast_values", "johnson_neyman", "emmeans",
-    "effect_size", "equivalence", "letters", "within_outcome"
+    "effect_size", "equivalence", "letters", "within_outcome",
+    "level_values"
   )
 ))
 

@@ -77,6 +77,7 @@ apa_flextable(tbl, note = TRUE)
 | Comparisons of means for several outcomes | `apa_contrasts(list(Speed = fit1, Accuracy = fit2), contrast = "x")` |
 | Comparisons of groups without a model | `apa_pairwise(d, y ~ group)` |
 | Estimated means or simple slopes | `apa_means(fit, by = "x")` or `apa_slopes(fit, "x", by = "z")` |
+| Estimated means or simple slopes of several outcomes, side by side | `apa_means(list(Speed = fit1, Accuracy = fit2), by = "x", outcomes = "columns")` |
 | Coefficients of one model of almost any kind | `apa_parameters(fit)` |
 | Hierarchical regression, with the change in *R*^2^ | `apa_parameters(list(m1, m2))` |
 | The same predictors of several outcomes, side by side | `apa_parameters(list(A = m1, B = m2), models = "columns")` |

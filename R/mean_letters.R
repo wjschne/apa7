@@ -188,12 +188,15 @@ mean_letters_sentence <- function(record) {
   }
   what <- switch(record$coef_name, Mean = "means", Probability = "probabilities", "estimates")
   within <- record$letters$within
+  within <- c(
+    if (isTRUE(record$within_outcome)) "outcome",
+    if (length(within) == 1) paste("level of", within),
+    if (length(within) > 1) paste("combination of the levels of", and_list(within))
+  )
   start <- if (length(within) == 0) {
     paste0(toupper(substring(what, 1, 1)), substring(what, 2))
-  } else if (length(within) == 1) {
-    paste0("Within each level of ", within, ", ", what)
   } else {
-    paste0("Within each combination of the levels of ", and_list(within), ", ", what)
+    paste0("Within each ", paste(within, collapse = " and each "), ", ", what)
   }
   mark_note_kind(
     "probability",

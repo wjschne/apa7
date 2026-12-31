@@ -144,7 +144,7 @@ The `p_adjust` argument of `estimate_contrasts` offers several methods, includin
 
 ## Several outcomes
 
-Give `apa_contrasts` a list of models to compare the same groups on several outcomes. In the `affect` data from the psychTools package, participants watched one of four films, and their mood was measured afterward. Here are the comparisons of three of the films for positive and negative affect:
+Give a list of models to show several outcomes in one table. For example, `apa_contrasts` can compare the same groups on several outcomes. In the `affect` data from the psychTools package, participants watched one of four films, and their mood was measured afterward. Here are the comparisons of three of the films for positive and negative affect:
 
 ```{r}
 #| label: tbl-contrasts-outcomes
@@ -178,6 +178,21 @@ apa_contrasts(fits,
               p_adjust = "holm") |>
   apa_flextable(note = TRUE)
 ```
+
+`apa_means` and `apa_slopes` take a list of models, too. Each outcome is a heading over its rows, unless `outcomes = "columns"` puts the outcomes side by side. Then only the means and their standard errors are shown:
+
+```{r}
+#| label: tbl-means-outcomes
+#| tbl-cap: "Estimated Marginal Means of Mood After Three Films"
+apa_means(fits, 
+          by = Film, 
+          letters = TRUE, 
+          p_adjust = "holm", 
+          outcomes = "columns") |>
+  apa_flextable(note = TRUE)
+```
+
+The letters compare the films within each outcome.
 
 ## Effect sizes
 

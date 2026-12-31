@@ -272,6 +272,7 @@ What is new:
 ### Tests
 
 * `apa_contrasts()` takes a list of models, one for each of several outcomes (e.g., `apa_contrasts(list(Speed = fit1, Accuracy = fit2), contrast = "group")`). Each outcome is a heading over its contrasts, or a row if there is one contrast. `contrasts = "columns"` puts the contrasts side by side.
+* `apa_means()` and `apa_slopes()` take a list of models, too (e.g., `apa_means(list(Speed = fit1, Accuracy = fit2), by = "group")`). Each outcome is a heading over its rows, and `outcomes = "columns"` puts the outcomes side by side.
 
 * `apa_htest()` runs the same tests in several studies. Give it a named list of data frames (e.g., `apa_htest(list("Study 1" = d1, "Study 2" = d2), trust + warmth ~ condition)`, or `split(d, d$study)`). Each study is a heading over its tests, or a row if there is one outcome, and the note gives the sample size of each study.
 

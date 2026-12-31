@@ -240,7 +240,7 @@ apa_note <- function(x, collapse = " ", citations = NULL, exclude = NULL, add = 
     cor = cor_note_sentences(record),
     custom = record$sentences,
     modelbased = modelbased_note_sentences(record),
-    contrast_outcomes = contrast_outcomes_note_sentences(record),
+    modelbased_outcomes = modelbased_outcomes_note_sentences(record),
     parameters = parameters_note_sentences(record),
     htest = htest_note_sentences(record),
     htest_stack = htest_stack_note_sentences(record),

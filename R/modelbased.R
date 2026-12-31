@@ -119,17 +119,6 @@
 #' variance). *d* is not computed for logistic and other generalized linear
 #' models.
 #'
-#' With a list of models, one for each outcome, `apa_contrasts()` puts each
-#' outcome in a heading over its contrasts, or in a row if there is only one
-#' contrast. `contrasts = "columns"` puts the contrasts side by side, with a row
-#' for each outcome, and shows only the difference, *d*, and the *p*-value.
-#' The outcomes have the names of the list, or else the names of the models'
-#' outcomes. The contrasts are those of each model alone, so `p_adjust` adjusts
-#' within each outcome, not for the number of outcomes, as the note says. The
-#' models must have contrasts of the same kind (e.g., not differences between
-#' means in one, and between probabilities in another). In [apa_text()], name
-#' the outcome first (e.g., `c("Speed", "B - A")`).
-#'
 #' In `apa_slopes()`, when the slope of `trend` depends on a single
 #' continuous moderator in `by` through a two-way interaction (e.g.,
 #' `lm(y ~ x * m)`), the note gives the Johnson-Neyman intervals (Johnson &
@@ -150,6 +139,27 @@
 #' other variables (e.g., a three-way interaction).
 #'
 #' Bayesian models are not yet supported.
+#'
+#' @section Several outcomes:
+#' All three functions take a list of models, one for each outcome. Each
+#' outcome is a heading over its rows, or has a row of its own if there is only
+#' one contrast or one slope. The outcomes have the names of the list, or else
+#' the names of the models' outcomes.
+#'
+#' In `apa_means()` and `apa_slopes()`, `outcomes = "columns"` puts the outcomes
+#' side by side, with only the mean and its standard error, or the slope, its
+#' standard error, and its *p*-value. The models must then have the same rows.
+#' If values such as 1 *SD* above the mean differ because the outcomes have
+#' different cases, the note gives the values for each outcome. In
+#' `apa_contrasts()`, `contrasts = "columns"` puts the contrasts side by side,
+#' with a row for each outcome, and shows only the difference, *d*, and the
+#' *p*-value.
+#'
+#' The estimates and tests are those of each model alone. `p_adjust` adjusts
+#' within each outcome, not for the number of outcomes, and `letters` compares
+#' means within each outcome, as the note says. The models must have estimates
+#' of the same kind (e.g., not means in one and probabilities in another). In
+#' [apa_text()], name the outcome first (e.g., `c("Speed", "B - A")`).
 #'
 #' @section Letters:
 #' With `letters = TRUE`, `apa_means()` puts superscript letters after the
@@ -198,9 +208,9 @@
 #'   `apa_contrasts()`), or [modelbased::estimate_slopes()] (for
 #'   `apa_slopes()`). `apa_means()` and `apa_contrasts()` also take
 #'   `emmGrid` objects from the emmeans package, and all three take the output
-#'   of the marginaleffects package (see Details). `apa_contrasts()` also takes
+#'   of the marginaleffects package (see Details). Can also be
 #'   a list of any of these, one for each of several outcomes (e.g.,
-#'   `list(Speed = fit1, Accuracy = fit2)`).
+#'   `list(Speed = fit1, Accuracy = fit2)`; see **Several outcomes**).
 #' @param by variables whose levels (or values) the estimates are computed at
 #'   (e.g., `by = Species`, `by = c(am, cyl)`, `by = "hp=[sd]"`, or
 #'   `by = list(hp = "[sd]")`). Variable
@@ -228,6 +238,9 @@
 #'   `letters` shows are adjusted for multiple comparisons (e.g., `"tukey"` or
 #'   `"holm"`), as in [modelbased::estimate_contrasts()]. The default is
 #'   `"none"`. In `apa_contrasts()`, `p_adjust` is given in `...`.
+#' @param outcomes in `apa_means()` and `apa_slopes()` with a list of models,
+#'   whether the outcomes are in `"rows"` (default), under headings, or side by
+#'   side in `"columns"`
 #' @param starred columns to which significance stars are added (e.g., `"p"`
 #'   or `"Estimate"`)
 #' @param bolded columns that are bolded when *p* \eqn{\le}{<=} .05
@@ -322,6 +335,9 @@
 #'   apa_contrasts(fits, contrast = "Species")
 #'   apa_contrasts(fits, contrast = "Species", contrasts = "columns")
 #'
+#'   # Means of two outcomes, side by side
+#'   apa_means(fits, by = "Species", outcomes = "columns")
+#'
 #'   # Simple slopes of sepal length in each species
 #'   apa_slopes(fit, trend = "Sepal.Length", by = "Species")
 #'
@@ -365,13 +381,14 @@ apa_means <- function(
   letters = FALSE,
   letters_alpha = .05,
   p_adjust = "none",
+  outcomes = c("rows", "columns"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
   format_variable_names = TRUE,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats, fit)
+  outcomes <- match.arg(outcomes)
   if (!isTRUE(letters) && !isFALSE(letters)) {
     cli::cli_abort("{.arg letters} must be {.code TRUE} or {.code FALSE}.")
   }
@@ -393,6 +410,35 @@ apa_means <- function(
   if (!is.numeric(letters_alpha) || length(letters_alpha) != 1 || !isTRUE(letters_alpha > 0 && letters_alpha < 1)) {
     cli::cli_abort("{.arg letters_alpha} must be a number between 0 and 1 (e.g., {.code .01}).")
   }
+  # A model for each of several outcomes (R/modelbased_outcomes.R)
+  if (is_outcome_list(fit)) {
+    by <- rlang::enquo(by)
+    args <- rlang::enquos(...)
+    check_unknown_arguments(names(args), "apa_means")
+    letter_args <- if (letters) {
+      list(letters = TRUE, letters_alpha = letters_alpha, p_adjust = p_adjust)
+    }
+    return(estimate_outcomes(
+      fit,
+      \(model) {
+        rlang::inject(apa_means(
+          model,
+          by = !!by,
+          !!!args,
+          !!!letter_args,
+          column_formats = column_formats,
+          format_variable_names = format_variable_names,
+          labels = labels
+        ))
+      },
+      what = "means",
+      layout = outcomes,
+      starred = starred,
+      bolded = bolded
+    ))
+  }
+  stop_single_outcome(outcomes, "apa_means(list(fit1, fit2), by = \"group\", outcomes = \"columns\")")
+  local_call_labels(labels, column_formats, fit)
   x <- modelbased_call(fit, "estimate_means", list(by = rlang::enquo(by)), ...)
   contrasts <- if (letters) {
     mean_letter_contrasts(x, fit, args = rlang::enquos(..., p_adjust = p_adjust))
@@ -429,7 +475,7 @@ apa_contrasts <- function(
 ) {
   equivalence_units <- match.arg(equivalence_units)
   contrasts <- match.arg(contrasts)
-  # A model for each of several outcomes (R/contrast_outcomes.R)
+  # A model for each of several outcomes (R/modelbased_outcomes.R)
   if (is_outcome_list(fit)) {
     contrast <- rlang::enquo(contrast)
     by <- rlang::enquo(by)
@@ -511,16 +557,45 @@ apa_slopes <- function(
   by = NULL,
   ...,
   johnson_neyman = NULL,
+  outcomes = c("rows", "columns"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
   format_variable_names = TRUE,
   labels = NULL
 ) {
-  local_call_labels(labels, column_formats, fit)
+  outcomes <- match.arg(outcomes)
   if (!is.null(johnson_neyman) && !(isTRUE(johnson_neyman) || isFALSE(johnson_neyman))) {
     cli::cli_abort("{.arg johnson_neyman} must be {.code NULL}, {.code TRUE}, or {.code FALSE}.")
   }
+  # A model for each of several outcomes (R/modelbased_outcomes.R)
+  if (is_outcome_list(fit)) {
+    trend <- rlang::enquo(trend)
+    by <- rlang::enquo(by)
+    args <- rlang::enquos(...)
+    check_unknown_arguments(names(args), "apa_slopes")
+    return(estimate_outcomes(
+      fit,
+      \(model) {
+        rlang::inject(apa_slopes(
+          model,
+          trend = !!trend,
+          by = !!by,
+          !!!args,
+          johnson_neyman = johnson_neyman,
+          column_formats = column_formats,
+          format_variable_names = format_variable_names,
+          labels = labels
+        ))
+      },
+      what = "slopes",
+      layout = outcomes,
+      starred = starred,
+      bolded = bolded
+    ))
+  }
+  stop_single_outcome(outcomes, "apa_slopes(list(fit1, fit2), trend = \"x\", outcomes = \"columns\")")
+  local_call_labels(labels, column_formats, fit)
   x <- modelbased_call(fit, "estimate_slopes", list(trend = rlang::enquo(trend), by = rlang::enquo(by)), ...)
   modelbased_table(
     x,
@@ -1411,12 +1486,22 @@ modelbased_table <- function(
   # Labels of a variable's levels, naming shortcut values (e.g., "+1*SD*")
   shortcuts <- character(0)
   contrast_values <- NULL
+  # Names of the values without the values, and what the values are, for tables
+  # of several outcomes (R/modelbased_outcomes.R)
+  short_label <- NULL
+  level_values <- list()
+  keep_values <- function(var, labels) {
+    pairs <- unique(data.frame(value = d[[var]], text = sub(" \\((.*)\\)$", " = \\1", labels)))
+    level_values[[label(var)]] <<- pairs$text[order(pairs$value)]
+    sub(" \\(.*\\)$", "", labels)
+  }
   level_labels <- function(var) {
     labels <- modelbased_shortcut_labels(d[[var]], var, a$by)
     if (is.null(labels)) {
       return(modelbased_values(d[[var]]))
     }
     shortcuts <<- c(shortcuts, attr(labels, "shortcut"))
+    short_label <<- keep_values(var, as.character(labels))
     as.character(labels)
   }
   trend <- a$trend
@@ -1626,6 +1711,7 @@ modelbased_table <- function(
 
   # Letters that mark which means differ. The values for apa_text() do not
   # have them.
+  marks <- NULL
   if (!is.null(letter_contrasts)) {
     marks <- mean_letters(d, estimates, letter_contrasts, row_var, heading_vars, alpha = letters_alpha, call = call)
     tbl[[cf$Estimate@header]] <- add_mean_letters(tbl[[cf$Estimate@header]], marks)
@@ -1690,25 +1776,36 @@ modelbased_table <- function(
 
   # Heading rows for the other variables in by
   key <- NULL
+  short_key <- NULL
   ord <- seq_len(nrow(tbl))
   if (length(heading_vars) > 0) {
+    short_keys <- list()
     keys <- purrr::map(heading_vars, \(v) {
       shortcut <- modelbased_shortcut_labels(d[[v]], v, a$by)
       if (!is.null(shortcut)) {
         shortcuts <<- c(shortcuts, attr(shortcut, "shortcut"))
+        short_keys[[v]] <<- paste0(label(v), ": ", keep_values(v, as.character(shortcut)))
         return(paste0(label(v), ": ", as.character(shortcut)))
       }
       sep <- if (is.numeric(d[[v]])) " = " else ": "
-      paste0(label(v), sep, modelbased_values(d[[v]]))
+      short_keys[[v]] <<- paste0(label(v), sep, modelbased_values(d[[v]]))
+      short_keys[[v]]
     })
+    short_keys <- unname(short_keys)
     key <- if (is.null(emm)) {
       do.call(paste, c(keys, sep = ", "))
     } else {
       emmeans_heading_keys(keys, d[heading_vars])
     }
+    short_key <- if (is.null(emm)) {
+      do.call(paste, c(short_keys, sep = ", "))
+    } else {
+      emmeans_heading_keys(short_keys, d[heading_vars])
+    }
     text$heading <- text_clean(key)
     ord <- order(match(key, unique(key)))
     key <- key[ord]
+    short_key <- short_key[ord]
     tbl <- add_heading_rows(tbl[ord, , drop = FALSE], key)
   }
   colnames(tbl)[1] <- first_header
@@ -1818,13 +1915,18 @@ modelbased_table <- function(
   attr(tbl, "no_format_columns") <- first_header
   text$n_rows <- nrow(tbl)
   attr(tbl, "apa7_text") <- text
-  # What a table of several outcomes needs (R/contrast_outcomes.R)
-  if (isTRUE(the$contrasts_keep_raw)) {
-    attr(tbl, "apa7_contrasts_raw") <- list(
+  # What a table of several outcomes needs (R/modelbased_outcomes.R)
+  if (isTRUE(the$modelbased_keep_raw)) {
+    attr(tbl, "apa7_modelbased_raw") <- list(
       d_b = d_b[ord, ],
       es = es[ord, ],
       ci = ci,
       heading = key,
+      label = row_label[ord],
+      short_label = (short_label %||% row_label)[ord],
+      short_heading = short_key,
+      level_values = level_values[intersect(label(focal), names(level_values))],
+      letters = marks[ord],
       column_formats = cf,
       predictor_parameters = predictor_parameters,
       probability = probability,
@@ -2004,6 +2106,14 @@ modelbased_note_sentences <- function(record) {
         "The values of ", record$contrast_vars, " are ",
         and_list(record$contrast_values), "."
       )
+    )
+  }
+
+  # Values that the rows of several outcomes only name
+  for (variable in names(record$level_values)) {
+    sentences <- c(
+      sentences,
+      paste0("The values of ", variable, " are ", and_list(record$level_values[[variable]]), ".")
     )
   }
 

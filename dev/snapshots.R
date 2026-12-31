@@ -385,6 +385,21 @@ other_cases <- list(
   `means-letters` = list("modelbased", \() apa_means(
     lm(breaks ~ wool * tension, warpbreaks), by = c("wool", "tension"), letters = TRUE, p_adjust = "tukey"
   )),
+  `means-outcomes` = list("modelbased", \() apa_means(
+    list(lm(breaks ~ wool * tension, warpbreaks), Root = lm(sqrt(breaks) ~ wool * tension, warpbreaks)),
+    by = c("wool", "tension"), letters = TRUE
+  )),
+  `means-outcomes-columns` = list("modelbased", \() apa_means(
+    list(lm(breaks ~ wool * tension, warpbreaks), Root = lm(sqrt(breaks) ~ wool * tension, warpbreaks)),
+    by = c("wool", "tension"), letters = TRUE, outcomes = "columns"
+  )),
+  `slopes-outcomes` = list("modelbased", \() apa_slopes(
+    list(lm(mpg ~ wt * hp, mtcars), Time = lm(qsec ~ wt * hp, mtcars[-1, ])), trend = "wt", by = "hp"
+  )),
+  `slopes-outcomes-columns` = list("modelbased", \() apa_slopes(
+    list(lm(mpg ~ wt * hp, mtcars), Time = lm(qsec ~ wt * hp, mtcars[-1, ])),
+    trend = "wt", by = "hp", outcomes = "columns", starred = "Estimate"
+  )),
   contrasts = list("modelbased", \() apa_contrasts(lm(breaks ~ tension, warpbreaks), contrast = "tension")),
   `contrasts-outcomes` = list("modelbased", \() apa_contrasts(
     list(lm(breaks ~ tension, warpbreaks), Root = lm(sqrt(breaks) ~ tension, warpbreaks)),
