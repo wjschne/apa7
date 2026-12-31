@@ -176,7 +176,9 @@
 <h4 id="formatting-development-version">Formatting<a class="anchor" aria-label="anchor" href="#formatting-development-version"></a></h4>
 <ul><li><p><strong>Tables that are too wide for the page no longer break numbers over two lines in Word.</strong> Columns of words give up their width first, and confidence intervals break only when nothing else fits. Tables with room to spare are unchanged.</p></li>
 <li><p>Numbers and confidence intervals also stay on one line in HTML. A table too wide for the page scrolls.</p></li>
-<li><p>In Word, a table that fits on a page is no longer split over two, and its note starts on the same page. Taller tables keep each heading with the row below it.</p></li>
+<li><p>In Word, a table that fits on a page is no longer split over two, and its note is on the same page. Taller tables keep each heading with the row below it.</p></li>
+<li><p>Significance stars stay on one line in the correlation tables of Word documents. Crowded correlation tables have less space between their columns.</p></li>
+<li><p>In tables of one row without a label, such as the fit of one model, the first number is centered below its heading.</p></li>
 <li><p>Superscripts and subscripts of tables in Typst documents have the right size. Before, they were too small to read.</p></li>
 <li><p>Tables in apaquarto’s journal mode have the size of the text (10 points instead of 12). Use <code>apa7_defaults(font_size = )</code> to change it.</p></li>
 <li><p>Short expressions in tables, such as “(<em>n</em> = 23)” and “Model 1”, stay on one line.</p></li>
@@ -300,7 +302,8 @@
 <li><p>New articles: “Post Hoc Comparisons”, “Agreement Between Raters”, “Propensity Scores”, “Statistics in Running Text”, “A Guide for AI Assistants”, which can be given to an assistant that writes apa7 code, and others on marginaleffects and on more kinds of regression.</p></li>
 </ul><div class="section level4">
 <h4 id="tables-that-gave-an-error-development-version">Tables that gave an error<a class="anchor" aria-label="anchor" href="#tables-that-gave-an-error-development-version"></a></h4>
-<ul><li><p>Word opens documents made with Quarto 1.11 that have tables with captions. Before, it said that the file was corrupted. (Tables made with flextable alone still have this problem.)</p></li>
+<ul><li><p>Word opens documents made with Quarto that have tables with captions. Before, it said that the file was corrupted. (Tables made with flextable alone still have this problem.)</p></li>
+<li><p>Tables with links can be used in Word documents. Before, Word said that the file was corrupted.</p></li>
 <li><p>Tables with confidence intervals can be rendered in PDF documents made with xelatex or lualatex (e.g., Quarto’s <code>pdf</code> format). Before, the document stopped with an error, or an interval could disappear.</p></li>
 <li><p>Tables with several columns of confidence intervals (e.g., of groups side by side) can be displayed.</p></li>
 <li><p>Models with only a constant or without predictors work: <code>ivreg()</code>, Cox, ordinal, and, in <code><a href="../reference/apa_performance.html">apa_performance()</a></code> and lists, <code>betareg()</code> models.</p></li>

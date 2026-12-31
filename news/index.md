@@ -384,8 +384,15 @@ What is new:
   table too wide for the page scrolls.
 
 - In Word, a table that fits on a page is no longer split over two, and
-  its note starts on the same page. Taller tables keep each heading with
-  the row below it.
+  its note is on the same page. Taller tables keep each heading with the
+  row below it.
+
+- Significance stars stay on one line in the correlation tables of Word
+  documents. Crowded correlation tables have less space between their
+  columns.
+
+- In tables of one row without a label, such as the fit of one model,
+  the first number is centered below its heading.
 
 - Superscripts and subscripts of tables in Typst documents have the
   right size. Before, they were too small to read.
@@ -942,9 +949,12 @@ give the details.
 
 #### Tables that gave an error
 
-- Word opens documents made with Quarto 1.11 that have tables with
-  captions. Before, it said that the file was corrupted. (Tables made
-  with flextable alone still have this problem.)
+- Word opens documents made with Quarto that have tables with captions.
+  Before, it said that the file was corrupted. (Tables made with
+  flextable alone still have this problem.)
+
+- Tables with links can be used in Word documents. Before, Word said
+  that the file was corrupted.
 
 - Tables with confidence intervals can be rendered in PDF documents made
   with xelatex or lualatex (e.g., Quarto’s `pdf` format). Before, the
