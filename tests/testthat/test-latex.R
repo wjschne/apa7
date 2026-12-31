@@ -73,8 +73,10 @@ test_that("tables with intervals print LaTeX without unprotected brackets", {
 
 test_that("backslashes in cells are written in LaTeX", {
   expect_equal(end_latex_backslashes("\\textbackslashalpha \\textbackslash{} \\textbackslash 1"), "\\textbackslash{}alpha \\textbackslash{} \\textbackslash 1")
-  # When this fails, remove the workaround (TEST-7)
+  # Fixed in flextable 0.10.6. Remove the workaround when apa7 requires that
+  # version (TEST-7)
   skip_on_cran()
+  skip_if(utils::packageVersion("flextable") >= "0.10.6", "flextable writes backslashes correctly")
   old <- knitr::opts_knit$get(c("out.format", "rmarkdown.pandoc.to"))
   withr::defer(knitr::opts_knit$set(old))
   knitr::opts_knit$set(out.format = "latex", rmarkdown.pandoc.to = "latex")

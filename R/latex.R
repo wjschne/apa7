@@ -41,6 +41,9 @@ knit_print.apaflextable <- function(x, ...) {
   if (isTRUE(knitr::pandoc_to("docx"))) {
     return(print_word_table(x, ...))
   }
+  if (isTRUE(knitr::pandoc_to("typst")) || knitr::is_latex_output()) {
+    x <- drop_word_settings(x)
+  }
   out <- knitr::knit_print(x, ...)
   if (is.character(out) && isTRUE(knitr::pandoc_to("typst"))) {
     out[] <- out |>
@@ -51,7 +54,7 @@ knit_print.apaflextable <- function(x, ...) {
     warn_typst_figure(x)
     if (isTRUE(x$apa7_split_words)) {
       # Without this, words wider than their columns overlap
-      out[] <- sub("#set par(justify: false)", "#set par(justify: false)\n#set text(hyphenate: true)", out, fixed = TRUE)
+      out[] <- sub("(#set par\\(justify: false[^)]*\\))", "\\1\n#set text(hyphenate: true)", out)
     }
     return(out)
   }
@@ -65,6 +68,57 @@ knit_print.apaflextable <- function(x, ...) {
     keep_latex_headings(x) |>
     keep_latex_table_whole(x)
   out
+}
+
+#' Drop settings that only Word uses
+#'
+#' From version 0.10.6, flextable gives a warning when it leaves out what a
+#' format cannot show, and the warning is printed in the document. These are
+#' settings that users did not choose: the rows that `keep_rows_together()` and
+#' `add_note_footer()` keep together in Word (PDF and Typst have functions of
+#' their own; see `knit_print.apaflextable()`), the fonts of other scripts,
+#' which code in cells does not set, and the width of tables styled with
+#' [apa_style()], which PDF tables do not use. Rows kept together by the user
+#' are not changed.
+#' @param x flextable
+#' @returns `x`
+#' @keywords internal
+#' @noRd
+drop_word_settings <- function(x) {
+  if (!is.null(x$apa7_kept_rows) && identical(x$apa7_kept_rows, kept_rows(x))) {
+    for (part in c("header", "body")) {
+      if (flextable::nrow_part(x, part) > 0) {
+        x <- flextable::keep_with_next(x, value = FALSE, part = part)
+      }
+    }
+  }
+  for (part in c("header", "body", "footer")) {
+    if (flextable::nrow_part(x, part) > 0) {
+      cells <- x[[part]]$content$data
+      cells[] <- lapply(cells, \(chunks) {
+        for (family in intersect(c("hansi.family", "eastasia.family", "cs.family"), names(chunks))) {
+          same <- is.na(chunks[[family]]) & !is.na(chunks$font.family)
+          chunks[[family]][same] <- chunks$font.family[same]
+        }
+        chunks
+      })
+      x[[part]]$content$data <- cells
+    }
+  }
+  if (knitr::is_latex_output() && identical(x$properties$layout, "autofit") && identical(x$properties$width, 1)) {
+    x$properties$width <- 0
+  }
+  x
+}
+
+#' Rows of a flextable that stay with the next one in Word
+#' @returns list of logical vectors, one for each part
+#' @keywords internal
+#' @noRd
+kept_rows <- function(x) {
+  lapply(c(header = "header", body = "body"), \(part) {
+    unname(as.vector(x[[part]]$styles$pars$keep_with_next$data))
+  })
 }
 
 #' Print a table in a Word document
@@ -234,7 +288,9 @@ keep_latex_headings <- function(out, x) {
     note <- substring(body, 1, end - nchar(foot) - 1)
     body <- substring(body, end)
   }
-  ends <- gregexpr("\\\\\\\\(?=[ \\t]*(\\n|$))", body, perl = TRUE)[[1]]
+  # (flextable 0.10.6 ends rows that stay with the next one with `\\*`)
+  body <- gsub("\\\\\\\\\\*(?=[ \\t]*(\\n|$))", "\\\\\\\\\\\\nopagebreak", body, perl = TRUE)
+  ends <- gregexpr("\\\\\\\\(?=(\\\\nopagebreak)?[ \\t]*(\\n|$))", body, perl = TRUE)[[1]]
   if (length(ends) != n) {
     return(out)
   }
@@ -370,10 +426,10 @@ warn_typst_figure <- function(x) {
     return(invisible())
   }
   lines <- table_lines(x)
-  # (Padding above and below, and a line from cap height to baseline)
+  # (Padding above and below, and a line)
   padding <- x$body$styles$pars$padding.top$data
   size <- max(x$body$styles$text$font.size$data)
-  row_height <- if (length(padding) > 0) 2 * stats::median(padding) + 0.66 * size else size
+  row_height <- if (length(padding) > 0) 2 * stats::median(padding) + typst_line_height() * size else size
   height <- lines$rows * row_height + (lines$wrapped + lines$note) * 1.3 * size
   paper <- page_paper() %||% "us-letter"
   room <- (typst_paper_heights[[paper]] / 25.4 - 2.5) * 72 - 30
@@ -499,6 +555,17 @@ fix_typst_scripts <- function(x, sizes) {
 flextable_font_sizes <- function(x) {
   sizes <- lapply(c("header", "body", "footer"), \(part) as.vector(x[[part]]$styles$text$font.size$data))
   sort(unique(unlist(sizes)), decreasing = TRUE)
+}
+
+#' Height of a line of a flextable in Typst
+#'
+#' Before version 0.10.6, flextable leaves lines as Typst makes them, from cap
+#' height to baseline. Later versions make them as high as in Word.
+#' @returns share of the font size
+#' @keywords internal
+#' @noRd
+typst_line_height <- function() {
+  if (utils::packageVersion("flextable") < "0.10.6") 0.66 else 1.15
 }
 
 #' Keep padding with the number after it in Typst

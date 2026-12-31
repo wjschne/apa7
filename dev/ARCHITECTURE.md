@@ -580,6 +580,12 @@ upgrade.
   - flextable: links in Word (`link_word_fields()` in `latex.R`; canary in
     `test-document-output.R`), and superscripts measured at half the size of
     the text (`resize_scripts()` in `flextable.R`).
+  - flextable 0.10.6 (checked with the development version 0.10.6.068 on
+    2026-12-31) changes what is printed, and apa7 works with both:
+    lines in Typst are as high as in Word (`typst_line_height()`), rows
+    kept together end with `\\*` in LaTeX (`keep_latex_headings()`), and
+    settings that a format cannot show give a warning
+    (`drop_word_settings()`). It also corrects backslashes in LaTeX.
   - marginaleffects: wrong *SE*s with non-syntactic names, so `modelbased.R`
     stops.
   - logistf: `anova()` is wrong (`logistf_lr_test()`), and loading it

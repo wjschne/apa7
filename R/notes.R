@@ -1352,9 +1352,10 @@ add_note_footer <- function(
   if (is.null(font_family)) {
     font_family <- the$font_family
   }
-  # Typst puts nothing above the capitals of a line, so stars would touch the
-  # table's last line (see `apa_style()`)
-  padding_top <- if (isTRUE(knitr::pandoc_to("typst"))) 2 + font_size / 3 else 2
+  # Before flextable 0.10.6, Typst puts nothing above the capitals of a line,
+  # so stars would touch the table's last line (see `apa_style()`)
+  low_lines <- isTRUE(knitr::pandoc_to("typst")) && typst_line_height() < 1
+  padding_top <- if (low_lines) 2 + font_size / 3 else 2
   n_before <- flextable::nrow_part(ft, "footer")
   ft <- flextable::add_footer_lines(
     ft,
@@ -1363,7 +1364,11 @@ add_note_footer <- function(
   i <- n_before + 1
   n_body <- flextable::nrow_part(ft, "body")
   if (n_body > 0) {
+    own <- identical(ft$apa7_kept_rows, kept_rows(ft))
     ft <- flextable::keep_with_next(ft, i = n_body, value = TRUE, part = "body")
+    if (own) {
+      ft$apa7_kept_rows <- kept_rows(ft)
+    }
   }
   ft |>
     flextable::font(i = i, part = "footer", fontname = font_family) |>

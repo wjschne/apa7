@@ -702,10 +702,10 @@ apa_style <- function(
 
   pd <- (line_spacing - 1) * font_size * 2 / 3
 
-  # Typst sizes a line from cap height to baseline (about 0.66em) instead of
-  # ascender to descender (about 1.15em in Word), so add the difference.
+  # Lines in Word go from ascender to descender (about 1.15em). Where they are
+  # lower in Typst, add the difference.
   if (isTRUE(knitr::pandoc_to("typst"))) {
-    pd <- pd + font_size * 0.245
+    pd <- pd + font_size * (1.15 - typst_line_height()) / 2
   }
 
   break_keys <- x$col_keys[grepl("^apa7breakcolumn", x$col_keys)]
@@ -927,6 +927,8 @@ keep_rows_together <- function(x, row_height) {
   if (any(keep)) {
     x <- flextable::keep_with_next(x, i = which(keep), value = TRUE, part = "body")
   }
+  # For `drop_word_settings()`
+  x$apa7_kept_rows <- kept_rows(x)
   x
 }
 

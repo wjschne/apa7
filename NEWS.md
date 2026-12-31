@@ -143,6 +143,8 @@ What is new:
 
 * Notes have room above them in Typst. Before, they touched the line above.
 
+* PDF and Typst tables look the same with the next version of flextable (0.10.6) as with the current one, and it does not print warnings about settings for Word in the document.
+
 * A table that is taller than a page and has a caption gives a warning in Quarto's `typst` format, which prints the rows that do not fit on top of each other. The warning says what to add to the document to prevent this.
 
 * Significance stars stay on one line in the correlation tables of Word documents. Crowded correlation tables have less space between their columns.

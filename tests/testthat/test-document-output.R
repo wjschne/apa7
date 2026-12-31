@@ -54,7 +54,7 @@ test_that("a paragraph follows a table in Word documents made with Quarto", {
 
   knitr::opts_knit$set(quarto.version = "1.11.10")
   expect_match(print_word(ft), after_table)
-  expect_no_match(print_word(ft), "<w:p><w:pPr><w:keepNext/>", fixed = TRUE)
+  expect_no_match(print_word(ft), "</w:tbl><w:p><w:pPr><w:keepNext/>", fixed = TRUE)
   # Tables printed without apa_flextable()
   expect_match(print_word(apa_cor(mtcars[, 1:3])), after_table)
   # The note stays with the table
@@ -364,6 +364,60 @@ test_that("tables that fit on a page are kept whole in LaTeX and Typst", {
   expect_equal(count("["), count("]"))
 })
 
+test_that("tables give no warnings about settings for Word in LaTeX and Typst (drop_word_settings())", {
+  old <- knitr::opts_knit$get("out.format")
+  withr::defer(knitr::opts_knit$set(out.format = old))
+  # (flextable, from version 0.10.6, warns about what a format cannot show)
+  left_out <- function(ft, to) {
+    knitr::opts_knit$set(out.format = to)
+    found <- character()
+    withCallingHandlers(
+      in_document(to, knitr::knit_print(ft)),
+      warning = \(w) {
+        found <<- c(found, conditionMessage(w))
+        rlang::cnd_muffle(w)
+      }
+    )
+    grep("Left out", found, value = TRUE)
+  }
+  tall <- apa_flextable(data.frame(Item = c("`code`", 2:60), n = 1), note = "A note.")
+  styled <- apa_style(flextable::flextable(data.frame(x = "a")))
+  for (to in c("latex", "typst")) {
+    expect_equal(left_out(tall, to), character())
+    expect_equal(left_out(styled, to), character())
+  }
+
+  # In Word, the rows are still kept together
+  kept <- unlist(kept_rows(tall))
+  expect_true(any(kept))
+  dropped <- in_document("typst", drop_word_settings(tall))
+  expect_false(any(unlist(kept_rows(dropped))))
+  # So are rows that the user keeps together
+  own <- flextable::keep_with_next(tall, i = 10, value = TRUE)
+  expect_equal(kept_rows(in_document("typst", drop_word_settings(own))), kept_rows(own))
+})
+
+test_that("headings and notes are kept in LaTeX when the user keeps rows together", {
+  old <- knitr::opts_knit$get("out.format")
+  withr::defer(knitr::opts_knit$set(out.format = old))
+  knitr::opts_knit$set(out.format = "latex")
+  ft <- flextable::keep_with_next(apa_flextable(grouped(), note = "A note."), i = 1, value = TRUE)
+  ft <- flextable::keep_with_next(ft, i = 3, value = FALSE)
+  out <- in_document("latex", suppressWarnings(as.character(knitr::knit_print(ft))))
+  expect_no_match(out, "endlastfoot")
+  # Rows that end with `\\*` (flextable 0.10.6)
+  table <- "\\begin{longtable}{l}\n\\endhead\nNote \\\\\n\\endlastfoot\na \\\\*\nb \\\\\n\\ascline{0.5pt}{000000}{1-1}\n\\end{longtable}"
+  two <- apa_flextable(data.frame(x = c("a", "b")), note = "Note")
+  expect_match(keep_latex_headings(table, two), "(?s)a .*nopagebreak.*b .*nopagebreak.*apasevenline.*Note", perl = TRUE)
+})
+
+test_that("rows have the same height in Typst as in Word", {
+  padding <- \(ft) ft$body$styles$pars$padding.top$data[1, 1]
+  word <- in_document("docx", padding(apa_flextable(head(mtcars[1:3]))))
+  typst <- in_document("typst", padding(apa_flextable(head(mtcars[1:3]))))
+  expect_equal(2 * typst + 12 * typst_line_height(), 2 * word + 12 * 1.15)
+})
+
 test_that("lines of tables are counted", {
   ft <- apa_flextable(data.frame(x = c("a", strrep("word ", 60)), n = 1:2))
   lines <- table_lines(ft)
@@ -407,7 +461,7 @@ test_that("the rule that divides figures is found in an .Rmd file that knitr cal
 test_that("notes have room above them in Typst", {
   top <- function(ft) unique(as.vector(ft$footer$styles$pars$padding.top$data))
   expect_equal(top(apa_flextable(head(mtcars[1:3]), note = "A note.")), 2)
-  expect_equal(in_document("typst", top(apa_flextable(head(mtcars[1:3]), note = "A note."))), 6)
+  expect_equal(in_document("typst", top(apa_flextable(head(mtcars[1:3]), note = "A note."))), if (typst_line_height() < 1) 6 else 2)
 })
 
 test_that("words are hyphenated in Typst only in tables that are too wide", {
