@@ -182,26 +182,31 @@ test_that("numbers stay centered when columns are made narrower or wider", {
   padding <- function(ft, k) {
     unname(c(ft$body$styles$pars$padding.left$data[1, k], ft$body$styles$pars$padding.right$data[1, k]))
   }
-  ft <- apa_flextable(apa_parameters(lm(mpg ~ wt, mtcars), predictor_parameters = c("Coefficient", "CI", "p")))
+  # Bounds with one and two digits, so that they are padded in any font
+  fit <- lm(mpg ~ wt + disp, transform(mtcars, wt = wt / 10))
+  ft <- apa_flextable(apa_parameters(fit, predictor_parameters = c("Coefficient", "CI", "p")))
   k <- grep("CI", ft$col_keys, value = TRUE)
+  expect_contains(names(ft$apa7_padded_columns), k)
   # Unchanged widths
   expect_identical(recenter_padded_columns(ft)$body, ft$body)
 
-  narrow <- recenter_padded_columns(flextable::width(ft, j = k, width = 1.1))
   block <- ft$apa7_padded_columns[[k]]$block_width
-  expect_gt(sum(padding(ft, k)) + block, 1.1 * 72)
-  expect_lte(sum(padding(narrow, k)) + block, 1.1 * 72)
+  # Room for the numbers and a little more, in inches
+  room <- (block + 10) / 72
+  narrow <- recenter_padded_columns(flextable::width(ft, j = k, width = room))
+  expect_gt(sum(padding(ft, k)) + block, room * 72)
+  expect_lte(sum(padding(narrow, k)) + block, room * 72)
   expect_gt(padding(recenter_padded_columns(flextable::width(ft, j = k, width = 4)), k)[1], padding(ft, k)[1])
   # Not less than the padding of other cells
   expect_equal(padding(recenter_padded_columns(flextable::width(ft, j = k, width = .2)), k), c(3, 3))
   # Padding set by the user, and tables with fewer columns
-  own <- flextable::padding(ft, j = k, padding.left = 20, part = "body") |> flextable::width(j = k, width = 1.1)
+  own <- flextable::padding(ft, j = k, padding.left = 20, part = "body") |> flextable::width(j = k, width = room)
   expect_equal(padding(recenter_padded_columns(own), k)[1], 20)
   expect_no_error(recenter_padded_columns(flextable::delete_columns(ft, k)))
 
   # When it is printed
   print_word <- function(x) paste(in_document("docx", as.character(knitr::knit_print(x))), collapse = "\n")
-  expect_equal(print_word(flextable::width(ft, j = k, width = 1.1)), print_word(narrow))
+  expect_equal(print_word(flextable::width(ft, j = k, width = room)), print_word(narrow))
 })
 
 test_that("numbers are centered in a table without labels", {
