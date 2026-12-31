@@ -247,6 +247,8 @@ What is new:
 
 * `apa_clusters(order_by = )` puts clusters in order of their means on a variable, or of their size. Use it with `cluster_names`, because the numbers of clusters are arbitrary: the names could switch when the data or the random seed changed.
 
+* `apa_descriptives()` takes two grouping variables (e.g., `by = c(condition, gender)`), for the *M* (*SD*) of each cell of a factorial design. Each group of the first variable has a heading over the groups of the second, and `total = "all"` adds the totals of both variables.
+
 * `apa_descriptives(summary_functions = )` shows each statistic in its own column (e.g., `c("n", "M", "SD", "Range")`), and `reliability` adds a column of reliabilities.
 
 ### Tests
@@ -352,6 +354,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 * Models pooled after multiple imputation (`mice`) can be in a list with other models (e.g., to compare results with and without imputation). `apa_means()`, `apa_contrasts()`, and `apa_slopes()` explain how to make their tables of these models.
 
 ### Tables that were incomplete or mislabeled
+
+* `apa_descriptives()` shows a dash, which the note explains, for the standard deviation of a group with one value. Before, it was "NA". It also shows a group named "Total", which was left out when there was a column for the whole sample.
 
 * Tables of `brms` models name factor levels, computed terms, smooth terms, and monotonic effects as in the data (e.g., "Group&ndash;10%" instead of "Group10%"), and the outcome of each coefficient of models with several outcomes. Tables of `mice::pool()` objects name levels with a colon correctly.
 

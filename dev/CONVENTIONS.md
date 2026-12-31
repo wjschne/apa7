@@ -66,7 +66,8 @@ take `fit` or `data`, never `x`, even when they also accept other input
 | Rounding of a formatter (e.g., `.01`) | `accuracy` | `NULL` (the setting in `apa7_defaults()`) |
 | Column formats | `column_formats` | `NULL` (the setting in `apa7_defaults()`) |
 | Table width | `table_width` | `NULL` (chunk option, then `apa7_defaults()`) |
-| Grouping variable | `by` | `NULL` |
+| Grouping variable, or two where the table allows it, with the outer one (spanners or headings) first | `by` | `NULL` |
+| Totals of groups: `TRUE` (the whole sample), `FALSE`, or `"all"` (also each group of both variables) | `total` | `TRUE` |
 | Reformat code-like variable names for display (FMT-8) | `format_variable_names` | `TRUE` |
 | Flag values past a cutoff | `flag` | `NULL` (no flag) |
 | Labels of variables, named by the variables (FMT-9); after `...` in S3 generics and their methods, so that methods with extra arguments keep the generic's argument order (last in `apa_performance()`, whose generic has no `...`) | `labels` | `NULL` |

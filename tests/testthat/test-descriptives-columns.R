@@ -35,6 +35,22 @@ test_that("each group's statistics are under its heading", {
   expect_length(apa_descriptives(d, mpg, by = am, total = FALSE, summary_functions = "M"), 3)
 })
 
+test_that("statistics of two grouping variables are in the third row of headings", {
+  d$vs <- factor(mtcars$vs, labels = c("V", "Straight"))
+  tbl <- apa_descriptives(d, c(mpg, hp), by = c(am, vs), summary_functions = c("M", "SD"))
+  expect_named(tbl[c(2, 11)], c("Automatic_V (*n* = 12)_*M*", "Total_*N* = 32_*SD*"))
+  cells <- interaction(d$vs, d$am)
+  expect_identical(plain(unlist(tbl[1, c(2, 4, 6, 8)], use.names = FALSE)), sprintf("%.2f", tapply(d$mpg, cells, mean)))
+  expect_identical(plain(unlist(tbl[2, c(3, 5, 7, 9)], use.names = FALSE)), sprintf("%.2f", tapply(d$hp, cells, sd)))
+  # Every statistic is in the last row, also for the whole sample
+  header <- apa_flextable(tbl)$header$dataset
+  expect_identical(nrow(header), 3L)
+  expect_identical(unlist(header[3, names(tbl)[-1]], use.names = FALSE), names(tbl)[-1])
+  all <- apa_descriptives(d, mpg, by = c(am, vs), summary_functions = "M", total = "all")
+  expect_length(all, 10)
+  expect_named(all[10], "Total_Total (*N* = 32)_*M*")
+})
+
 test_that("medians are defined, and continuous chooses the test", {
   tbl <- apa_descriptives(d, mpg, by = am, continuous = "median_iqr", test = TRUE, summary_functions = c("Median", "IQR"))
   expect_match(note_of(tbl), "Kruskal\u2013Wallis tests", fixed = TRUE)

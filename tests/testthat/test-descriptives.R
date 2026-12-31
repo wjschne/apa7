@@ -96,6 +96,107 @@ test_that("more than two groups use Welch's ANOVA; no groups give one column", {
   expect_match(apa_note(dropped), "Respondents with a missing value of Am (*n*\u00A0=\u00A02) are not included.", fixed = TRUE)
 })
 
+two_way_data <- function() {
+  d <- desc_data()
+  d$vs <- factor(d$vs, labels = c("V", "Straight_line"))
+  d$gear <- factor(d$gear)
+  d
+}
+note_text_of <- function(x) gsub("\u00A0|&nbsp;", " ", apa_note(x))
+
+test_that("two grouping variables give a column for each combination", {
+  d <- two_way_data()
+  tbl <- apa_descriptives(d, c(mpg, cyl), by = c(am, vs))
+  expect_named(tbl, c(
+    "Variable", "Automatic_V (*n* = 12)", "Automatic_Straight line (*n* = 7)",
+    "Manual_V (*n* = 6)", "Manual_Straight line (*n* = 7)", "Total (*N* = 32)"
+  ))
+  cell <- function(x) sprintf("%.2f (%.2f)", mean(x), sd(x))
+  expected <- c(
+    tapply(d$mpg, interaction(d$vs, d$am), cell),
+    cell(d$mpg)
+  )
+  expect_identical(unpad(unlist(tbl[1, -1], use.names = FALSE)), unpad(unname(expected)))
+  # Counts and percentages of each cell (one value of cyl is missing)
+  n <- table(d$cyl, interaction(d$vs, d$am))
+  counts <- paste0(n, " (", sprintf("%.1f", 100 * prop.table(n, 2)), ")")
+  expect_identical(unpad(unlist(tbl[3:5, 2:5], use.names = FALSE)), unpad(counts))
+  expect_identical(flextable::nrow_part(apa_flextable(tbl), "header"), 2L)
+  # The order of `by` decides which variable has the spanners
+  flipped <- apa_descriptives(d, mpg, by = c("vs", "am"))
+  expect_named(flipped[2], "V_Automatic (*n* = 12)")
+  expect_identical(flipped[[2]], tbl[[2]][1])
+})
+
+test_that("totals of both grouping variables are those of each alone", {
+  d <- two_way_data()
+  f <- function(by, ...) apa_descriptives(d, c(mpg, hp), by = {{ by }}, range = TRUE, missing = "row", ...)
+  all <- f(c(am, vs), total = "all")
+  am <- f(am)
+  vs <- f(vs)
+  values <- \(x, columns) unname(as.list(as.data.frame(x))[columns])
+  expect_length(all, 10)
+  expect_identical(values(all, c(4, 7, 10)), values(am, 2:4))
+  expect_identical(values(all, 8:10), values(vs, 2:4))
+  expect_identical(names(all)[c(4, 7:10)], c(
+    "Automatic_Total (*n* = 19)", "Manual_Total (*n* = 13)", "Total_V (*n* = 18)",
+    "Total_Straight line (*n* = 14)", "Total_Total (*N* = 32)"
+  ))
+  expect_length(f(c(am, vs), total = FALSE), 5)
+  # With one variable, "all" adds nothing
+  expect_identical(f(am, total = "all"), am)
+})
+
+test_that("combinations without respondents are left out and named", {
+  d <- two_way_data()
+  tbl <- apa_descriptives(d, mpg, by = c(am, gear), total = FALSE)
+  expect_named(tbl, c(
+    "Variable", "Automatic_3 (*n* = 15)", "Automatic_4 (*n* = 4)",
+    "Manual_4 (*n* = 8)", "Manual_5 (*n* = 5)"
+  ))
+  expect_match(
+    note_text_of(tbl),
+    "Combinations of Am and Gear without respondents are not shown: Automatic \u00d7 5 and Manual \u00d7 3.",
+    fixed = TRUE
+  )
+  expect_no_match(apa_note(apa_descriptives(d, mpg, by = c(am, vs))), "Combinations")
+})
+
+test_that("rows missing either grouping variable are left out", {
+  d <- two_way_data()
+  d$am[2] <- NA
+  d$vs[c(2, 4)] <- NA
+  tbl <- apa_descriptives(d, mpg, by = c(am, vs))
+  expect_match(note_text_of(tbl), "Respondents with a missing value of Am or Vs (*n* = 2) are not included.", fixed = TRUE)
+  expect_identical(tbl[[6]], apa_descriptives(d[-c(2, 4), ], mpg)[[2]])
+})
+
+test_that("the SD of one value is a dash that the note explains", {
+  d <- data.frame(g = c("a", "a", "b"), x = 1:3)
+  tbl <- apa_descriptives(d, x, by = g)
+  expect_identical(tbl[[3]], "3.00 (\u2014)")
+  expect_match(apa_note(tbl), "A dash means that there was only one value", fixed = TRUE)
+  expect_no_match(apa_note(apa_descriptives(d, x)), "dash")
+})
+
+test_that("a group can be named Total", {
+  d <- data.frame(g = c("Total", "Total", "b", "b", "b"), x = 1:5)
+  d$g <- factor(d$g, levels = c("b", "Total"))
+  tbl <- apa_descriptives(d, x, by = g)
+  expect_named(tbl, c("Variable", "b (*n* = 3)", "Total (*n* = 2)", "Total (*N* = 5)"))
+  expect_identical(unpad(unlist(tbl[-1], use.names = FALSE)), c("4.00(1.00)", "1.50(0.71)", "3.00(1.58)"))
+})
+
+test_that("arguments that do not fit two grouping variables give errors", {
+  d <- two_way_data()
+  expect_error(apa_descriptives(d, mpg, by = c(am, vs), test = "auto"), "outcome ~ am \\* vs")
+  expect_error(apa_descriptives(d, mpg, by = c(am, vs, gear)), "one or two columns")
+  expect_error(apa_descriptives(d, mpg, by = c(am, vs), total = "some"), "total")
+  expect_error(apa_descriptives(d, mpg, by = am, total = NA), "total")
+  d$one <- "a"
+  expect_error(apa_descriptives(d, mpg, by = c(am, one)), "in each variable")
+})
+
 test_that("apa_descriptives() checks its arguments", {
   d <- desc_data()
   expect_error(apa_descriptives(as.matrix(d)), "data frame")
@@ -196,7 +297,7 @@ test_that("variables, by, and categorical take unquoted names and tidyselect hel
   )
   expect_true(any(grepl("Gear, *n*", fixed = TRUE, apa_descriptives(d, variables = gear, categorical = where(is.numeric))$Variable)))
   # Errors
-  expect_error(apa_descriptives(d, by = c(am, vs)), "one column")
+  expect_error(apa_descriptives(d, by = c(am, vs, gear)), "one or two columns")
   expect_error(apa_descriptives(d, by = zzz), "name of a column")
   expect_error(apa_descriptives(d, variables = zzz), "zzz")
   expect_error(apa_descriptives(d, variables = am, by = am), "at least one column")

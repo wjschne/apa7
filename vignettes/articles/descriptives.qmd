@@ -106,6 +106,24 @@ apa_descriptives(
   apa_flextable(note = TRUE)
 ```
 
+## Two Grouping Variables
+
+With two variables in `by`, as in a factorial design, there is a column for each combination of their groups. The groups of the first variable are headings that span the columns of the second:
+
+```{r}
+#| label: tbl-survey-two-way
+#| tbl-cap: "Characteristics of Students by Sex and Exercise"
+apa_descriptives(
+  d_survey,
+  variables = c(Age, `Height (cm)`, `Pulse (beats per minute)`),
+  by = c(Sex, Exercise),
+  format_variable_names = FALSE
+) |>
+  apa_flextable(note = TRUE)
+```
+
+By default, the only total is that of the whole sample. `total = "all"` adds the totals of each group of both variables, and `total = FALSE` leaves out all totals. Combinations without respondents are left out, and the note names them. There are no tests with two grouping variables. For main effects and the interaction, use [`apa_anova`](anova.html).
+
 ## Missing Values and Ranges
 
 By default, the note lists the missing values. With `missing = "row"`, each variable with missing values gets a "Missing" row with the number of missing values in each column instead. With `range = TRUE`, each continuous variable gets a "Range" row with its minimum and maximum:

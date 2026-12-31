@@ -6,7 +6,9 @@
 #' variable, its mean and standard deviation (or median and interquartile
 #' range), and for each categorical variable, the number and percentage of
 #' respondents at each level. With `by`, there is a column for each group and
-#' one for the whole sample, and group differences can be tested.
+#' one for the whole sample, and group differences can be tested. With two
+#' grouping variables (e.g., in a factorial design), there is a column for each
+#' combination of their groups.
 #'
 #' Numeric variables are continuous, and factors, character vectors, and
 #' logical vectors are categorical (use `categorical` to treat numeric codes
@@ -19,6 +21,12 @@
 #' `missing = "row"`, each such variable gets a "Missing" row with the number
 #' of missing values in each column instead. Rows whose `by` value is missing
 #' are left out.
+#'
+#' With two variables in `by`, each group of the first has a heading that spans
+#' the columns of the groups of the second. Combinations without respondents
+#' are left out, and the note names them. If the table is too wide for the
+#' page, leave out totals or use a landscape page (`apa_flextable(table_width =
+#' "landscape")`). To test main effects and the interaction, use [apa_anova()].
 #'
 #' With `range = TRUE`, each continuous variable gets a "Range" row with its
 #' minimum and maximum.
@@ -52,10 +60,12 @@
 #'   (e.g., `c(age, income)` or `c("age", "income")`) or tidyselect helpers
 #'   (e.g., `starts_with("item")` or `where(is.numeric)`). If `NULL`
 #'   (default), all columns. The `by` variable is never described.
-#' @param by grouping variable, unquoted or quoted (e.g., `group` or
-#'   `"group"`). If given, each group gets a column.
-#' @param total if `TRUE` (default), a column for the whole sample is added
-#'   when there are groups
+#' @param by one or two grouping variables, unquoted or quoted (e.g., `group`,
+#'   `"group"`, or `c(condition, gender)`). If given, each group, or each
+#'   combination of groups, gets a column.
+#' @param total which totals are shown when there are groups: `TRUE` (default)
+#'   for a column of the whole sample, `FALSE` for none, or `"all"` to add
+#'   columns for each group of both variables when `by` has two
 #' @param continuous how continuous variables are described: `"mean_sd"`
 #'   (default) for *M* (*SD*), or `"median_iqr"` for *Mdn* (*IQR*). A named
 #'   vector sets it for particular variables (e.g., `c(income =
@@ -66,7 +76,8 @@
 #'   "Age (years)")`), used as written. They are added to the default labels
 #'   set with [apa7_defaults()] (`labels`), and replace them for the variables
 #'   they name. Variables without a label are named by their formatted names.
-#' @param test tests of the differences between groups (requires `by`):
+#' @param test tests of the differences between groups (requires `by`, with
+#'   one variable):
 #'   `"none"` (default) for no tests, or a column of *p*-values with
 #'   categorical variables tested by Fisher's exact test when an expected
 #'   count is below 5 and the chi-square test otherwise (`"auto"`), by the
@@ -125,6 +136,10 @@
 #' # With the columns of each group under a heading
 #' apa_descriptives(d, c(mpg, hp, wt), by = am, summary_functions = c("M", "SD", "Range"))
 #'
+#' # Two grouping variables
+#' d$vs <- factor(d$vs, labels = c("V-shaped", "Straight"))
+#' apa_descriptives(d, c(mpg, hp, wt), by = c(am, vs))
+#'
 #' # Medians for skewed variables, and tests of group differences
 #' apa_descriptives(
 #'   d,
@@ -174,8 +189,11 @@ apa_descriptives <- function(
   )
   if (length(by) == 0) {
     by <- NULL
-  } else if (length(by) > 1) {
-    cli::cli_abort("{.arg by} must be the name of one column of {.arg data}, not {length(by)}.")
+  } else if (length(by) > 2) {
+    cli::cli_abort("{.arg by} must be the names of one or two columns of {.arg data}, not {length(by)}.")
+  }
+  if (!(isTRUE(total) || isFALSE(total) || identical(total, "all"))) {
+    cli::cli_abort("{.arg total} must be {.code TRUE}, {.code FALSE}, or {.val all}.")
   }
   variables_quo <- rlang::enquo(variables)
   variables <- if (rlang::quo_is_null(variables_quo)) {
@@ -192,6 +210,13 @@ apa_descriptives <- function(
   if (isTRUE(test) && is.null(by)) {
     cli::cli_abort("Tests of group differences need groups to compare. Give {.arg by}, or use {.code test = \"none\"}.")
   }
+  if (test && length(by) == 2) {
+    names_by <- vapply(by, \(v) deparse1(as.name(v), backtick = TRUE), "")
+    cli::cli_abort(c(
+      "{.arg test} compares the groups of one variable, and {.arg by} has two.",
+      i = "Test main effects and the interaction with {.fn apa_anova}, e.g., {.code apa_anova(aov(outcome ~ {names_by[1]} * {names_by[2]}, data = data))}."
+    ))
+  }
   methods <- descriptives_methods(continuous, variables)
   in_columns <- length(summary_functions) > 0
   if (in_columns) {
@@ -206,30 +231,15 @@ apa_descriptives <- function(
 
   # Groups (rows with a missing group are left out)
   n_dropped <- 0L
-  groups <- NULL
   if (!is.null(by)) {
-    missing_group <- is.na(data[[by]])
+    missing_group <- !stats::complete.cases(data[by])
     n_dropped <- sum(missing_group)
     data <- data[!missing_group, , drop = FALSE]
-    g <- data[[by]]
-    groups <- if (is.factor(g)) levels(droplevels(g)) else sort(unique(as.character(g)))
-    if (length(groups) < 2) {
-      cli::cli_abort("{.arg by} must have at least 2 groups.")
-    }
   }
-
-  # Column subsets: each group, then the whole sample
-  subsets <- list()
-  if (!is.null(groups)) {
-    for (gr in groups) {
-      subsets[[gr]] <- as.character(data[[by]]) == gr
-    }
-    if (total) {
-      subsets[["Total"]] <- rep(TRUE, nrow(data))
-    }
-  } else {
-    subsets[["Total"]] <- rep(TRUE, nrow(data))
-  }
+  # Column subsets, with their headers: each group, then the whole sample
+  columns <- descriptives_groups(data[by], total = total, in_columns = in_columns)
+  subsets <- columns$subsets
+  headers <- columns$headers
 
   # Labels of the call, merged over the default labels (FMT-9)
   labels <- resolve_labels(labels, data = data)
@@ -238,17 +248,9 @@ apa_descriptives <- function(
   pct <- function(x) signs::signs(x, accuracy = .1^percent_digits)
   num <- function(x) signs::signs(x, accuracy = .1^digits)
 
-  # Group sizes in the headers
-  n_of <- vapply(subsets, sum, integer(1))
-  headers <- purrr::map2_chr(names(subsets), n_of, \(s, n) {
-    if (s == "Total") {
-      paste0("Total (*N* = ", format(n, big.mark = ","), ")")
-    } else {
-      paste0(gsub("_", " ", s, fixed = TRUE), " (*n* = ", format(n, big.mark = ","), ")")
-    }
-  })
-
   rows <- list()
+  # The SD of one value cannot be computed
+  no_sd <- FALSE
   missing_counts <- integer(0)
   fisher_variables <- character(0)
   # Indented row of counts of missing values in each column
@@ -299,7 +301,8 @@ apa_descriptives <- function(
         } else if (method == "median_iqr") {
           paste0(num(stats::median(xs)), " (", num(stats::IQR(xs)), ")")
         } else {
-          paste0(num(mean(xs)), " (", num(stats::sd(xs)), ")")
+          no_sd <- no_sd || length(xs) == 1
+          paste0(num(mean(xs)), " (", if (length(xs) == 1) "\u2014" else num(stats::sd(xs)), ")")
         }
       }
       if (test) {
@@ -332,7 +335,7 @@ apa_descriptives <- function(
     d <- descriptives_columns(
       data[variables],
       subsets = subsets,
-      headers = if (!is.null(groups)) headers,
+      headers = if (!is.null(by)) headers,
       functions = summary_functions,
       digits = digits
     )
@@ -379,9 +382,11 @@ apa_descriptives <- function(
     n_dropped = n_dropped,
     by = if (is.null(by)) NULL else label_of(by),
     test = isTRUE(test),
-    n_groups = length(groups),
+    empty_groups = columns$empty,
+    no_sd = no_sd,
+    n_groups = columns$n_groups,
     statistics = if (in_columns) statistics,
-    n = if (in_columns && is.null(groups)) nrow(data),
+    n = if (in_columns && is.null(by)) nrow(data),
     # (Without your own words, the header says enough)
     reliability = if (in_columns && !all(is.na(reliability$values)) &&
       !identical(reliability$description, "reliability coefficients")) {
@@ -389,6 +394,79 @@ apa_descriptives <- function(
     }
   )
   as_apa7_tbl(d)
+}
+
+# Groups ----
+
+#' The columns of a table: which rows of the data each describes, and its header
+#'
+#' With two grouping variables, there is a column for each combination, under a
+#' spanner for each level of the first (TAB-1: an underscore separates a
+#' spanner from what is under it).
+#' @param groups data frame of the grouping variables, without missing values,
+#'   with 0 to 2 columns
+#' @param total `TRUE` (the whole sample), `FALSE`, or `"all"` (also each
+#'   level of both variables)
+#' @param in_columns whether each statistic has a column of its own
+#' @returns list with `subsets` (named list of logical vectors, whose names
+#'   are only keys, because a level can have any name), `headers`, `empty`
+#'   (combinations without cases), and `n_groups`
+#' @keywords internal
+#' @noRd
+descriptives_groups <- function(groups, total, in_columns, call = rlang::caller_env()) {
+  values <- lapply(groups, as.character)
+  levels <- lapply(groups, \(g) {
+    if (is.factor(g)) levels(droplevels(g)) else sort(unique(as.character(g)))
+  })
+  if (any(lengths(levels) < 2)) {
+    cli::cli_abort(
+      "{.arg by} must have at least 2 groups{if (length(levels) > 1) ' in each variable'}.",
+      call = call
+    )
+  }
+  clean <- \(x) gsub("_", " ", x, fixed = TRUE)
+  subsets <- list()
+  headers <- empty <- character(0)
+  add <- function(label, rows, symbol = "n", open = " (", close = ")") {
+    n <- format(sum(rows), big.mark = ",")
+    subsets[[paste0("column", length(subsets) + 1)]] <<- rows
+    headers <<- c(headers, paste0(label, open, "*", symbol, "* = ", n, close))
+  }
+  everyone <- rep(TRUE, nrow(groups))
+  if (length(levels) < 2) {
+    for (l in unlist(levels)) {
+      add(clean(l), values[[1]] == l)
+    }
+    if (length(levels) == 0 || !isFALSE(total)) {
+      add("Total", everyone, "N")
+    }
+  } else {
+    for (a in levels[[1]]) {
+      for (b in levels[[2]]) {
+        rows <- values[[1]] == a & values[[2]] == b
+        if (any(rows)) {
+          add(paste0(clean(a), "_", clean(b)), rows)
+        } else {
+          empty <- c(empty, paste0(clean(a), " \u00d7 ", clean(b)))
+        }
+      }
+      if (identical(total, "all")) {
+        add(paste0(clean(a), "_Total"), values[[1]] == a)
+      }
+    }
+    if (identical(total, "all")) {
+      for (b in levels[[2]]) {
+        add(paste0("Total_", clean(b)), values[[2]] == b)
+      }
+      add("Total_Total", everyone, "N")
+    } else if (total && in_columns) {
+      # In two rows, so that the statistics below line up with the others
+      add("Total", everyone, "N", open = "_", close = "")
+    } else if (total) {
+      add("Total", everyone, "N")
+    }
+  }
+  list(subsets = subsets, headers = headers, empty = empty, n_groups = length(unlist(levels)))
 }
 
 # One column for each statistic ----
@@ -588,10 +666,22 @@ descriptives_note_sentences <- function(record) {
       sentences,
       # A sentence should not begin with a numeral (APA style)
       paste0(
-        "Respondents with a missing value of ", record$by,
+        "Respondents with a missing value of ", paste(record$by, collapse = " or "),
         " (*n* = ", format(record$n_dropped, big.mark = ","), ") are not included."
       )
     )
+  }
+  if (length(record$empty_groups) > 0) {
+    sentences <- c(
+      sentences,
+      paste0(
+        "Combinations of ", paste(record$by, collapse = " and "),
+        " without respondents are not shown: ", and_list(record$empty_groups), "."
+      )
+    )
+  }
+  if (isTRUE(record$no_sd)) {
+    sentences <- c(sentences, "A dash means that there was only one value, so the standard deviation cannot be computed.")
   }
   if (isTRUE(record$test)) {
     tests <- c(

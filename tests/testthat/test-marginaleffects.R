@@ -466,15 +466,28 @@ test_that("only exponentiated log ratios are ratios", {
 test_that("apa_contrasts() shows ratios of predictions", {
   fit <- lm(mpg ~ factor(cyl), data = mtcars)
   predictions <- marginaleffects::avg_predictions(fit, by = "cyl")
-  result <- apa_contrasts(marginaleffects::hypotheses(predictions, ratio ~ pairwise))
+  # formula.tools (which logistf loads) changes as.character() of formulas, and
+  # marginaleffects then tests these ratios against 0, so apa7 leaves out the tests
+  against_0 <- length(as.character(ratio ~ pairwise)) == 1
+  ratios <- marginaleffects::hypotheses(predictions, ratio ~ pairwise)
+  if (against_0) {
+    expect_warning(result <- apa_contrasts(ratios), "compare the ratios with 0")
+  } else {
+    result <- apa_contrasts(ratios)
+  }
   expect_equal(result$Cyl, c("6 / 4", "8 / 4", "8 / 6"))
   means <- tapply(mtcars$mpg, mtcars$cyl, mean)
   expect_equal(number(result$Ratio), round(unname(c(means[2] / means[1], means[3] / means[1], means[3] / means[2])), 2))
   note <- plain(apa_note(result))
   expect_match(note, "Values are ratios (the first divided by the second) of average predicted values of Mpg.", fixed = TRUE)
-  expect_match(note, "differ from 1", fixed = TRUE)
   adjusted <- marginaleffects::hypotheses(predictions, ratio ~ pairwise, multcomp = "holm")
-  expect_match(plain(apa_note(apa_contrasts(adjusted))), "Holm", fixed = TRUE)
+  if (against_0) {
+    expect_false("*p*" %in% colnames(result))
+    expect_error(apa_contrasts(adjusted), "compare the ratios with 0")
+  } else {
+    expect_match(note, "differ from 1", fixed = TRUE)
+    expect_match(plain(apa_note(apa_contrasts(adjusted))), "Holm", fixed = TRUE)
+  }
 })
 
 # Outcome categories ----

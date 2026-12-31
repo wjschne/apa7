@@ -31,11 +31,13 @@ apa_descriptives(
 (e.g., \code{starts_with("item")} or \code{where(is.numeric)}). If \code{NULL}
 (default), all columns. The \code{by} variable is never described.}
 
-\item{by}{grouping variable, unquoted or quoted (e.g., \code{group} or
-\code{"group"}). If given, each group gets a column.}
+\item{by}{one or two grouping variables, unquoted or quoted (e.g., \code{group},
+\code{"group"}, or \code{c(condition, gender)}). If given, each group, or each
+combination of groups, gets a column.}
 
-\item{total}{if \code{TRUE} (default), a column for the whole sample is added
-when there are groups}
+\item{total}{which totals are shown when there are groups: \code{TRUE} (default)
+for a column of the whole sample, \code{FALSE} for none, or \code{"all"} to add
+columns for each group of both variables when \code{by} has two}
 
 \item{continuous}{how continuous variables are described: \code{"mean_sd"}
 (default) for \emph{M} (\emph{SD}), or \code{"median_iqr"} for \emph{Mdn} (\emph{IQR}). A named
@@ -48,7 +50,8 @@ like \code{variables}}
 set with \code{\link[=apa7_defaults]{apa7_defaults()}} (\code{labels}), and replace them for the variables
 they name. Variables without a label are named by their formatted names.}
 
-\item{test}{tests of the differences between groups (requires \code{by}):
+\item{test}{tests of the differences between groups (requires \code{by}, with
+one variable):
 \code{"none"} (default) for no tests, or a column of \emph{p}-values with
 categorical variables tested by Fisher's exact test when an expected
 count is below 5 and the chi-square test otherwise (\code{"auto"}), by the
@@ -96,7 +99,9 @@ Makes an APA-style table describing a sample: for each continuous
 variable, its mean and standard deviation (or median and interquartile
 range), and for each categorical variable, the number and percentage of
 respondents at each level. With \code{by}, there is a column for each group and
-one for the whole sample, and group differences can be tested.
+one for the whole sample, and group differences can be tested. With two
+grouping variables (e.g., in a factorial design), there is a column for each
+combination of their groups.
 }
 \details{
 Numeric variables are continuous, and factors, character vectors, and
@@ -110,6 +115,11 @@ the number of missing values of each variable that has any; with
 \code{missing = "row"}, each such variable gets a "Missing" row with the number
 of missing values in each column instead. Rows whose \code{by} value is missing
 are left out.
+
+With two variables in \code{by}, each group of the first has a heading that spans
+the columns of the groups of the second. Combinations without respondents
+are left out, and the note names them. If the table is too wide for the
+page, leave out totals or use a landscape page (\code{apa_flextable(table_width = "landscape")}). To test main effects and the interaction, use \code{\link[=apa_anova]{apa_anova()}}.
 
 With \code{range = TRUE}, each continuous variable gets a "Range" row with its
 minimum and maximum.
@@ -160,6 +170,10 @@ apa_descriptives(
 
 # With the columns of each group under a heading
 apa_descriptives(d, c(mpg, hp, wt), by = am, summary_functions = c("M", "SD", "Range"))
+
+# Two grouping variables
+d$vs <- factor(d$vs, labels = c("V-shaped", "Straight"))
+apa_descriptives(d, c(mpg, hp, wt), by = c(am, vs))
 
 # Medians for skewed variables, and tests of group differences
 apa_descriptives(

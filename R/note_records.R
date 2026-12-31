@@ -45,8 +45,8 @@ note_fields <- list(
   custom = "sentences",
   descriptives = c(
     "methods", "any_categorical", "missing", "missing_rows", "range",
-    "fisher", "categorical_test", "n_dropped", "by", "test", "n_groups",
-    "statistics", "n", "reliability"
+    "fisher", "categorical_test", "n_dropped", "by", "empty_groups", "no_sd",
+    "test", "n_groups", "statistics", "n", "reliability"
   ),
   factor_cor = c(
     "method", "nfactors", "rotation", "n", "estimator", "missing",
