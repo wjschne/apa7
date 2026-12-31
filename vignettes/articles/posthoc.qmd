@@ -13,6 +13,18 @@ knitr:
 ---
 
 ```{r}
+#| label: cache-settings
+#| include: false
+#| cache: false
+# Cached chunks run again when chunks they depend on change, and when apa7 is
+# reinstalled. (cache.extra has no effect in the YAML header.)
+knitr::opts_chunk$set(
+  autodep = TRUE,
+  cache.extra = file.mtime(system.file("DESCRIPTION", package = "apa7"))
+)
+```
+
+```{r}
 #| label: web-font
 #| include: false
 #| cache: false

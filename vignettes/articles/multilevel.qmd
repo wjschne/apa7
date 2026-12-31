@@ -4,6 +4,18 @@ format: html
 ---
 
 ```{r}
+#| label: cache-settings
+#| include: false
+#| cache: false
+# Only the slowest chunks are cached. They run again when apa7 is reinstalled,
+# and when the chunks in their dependson option change. (autodep would not
+# notice changes in chunks that are not cached.)
+knitr::opts_chunk$set(
+  cache.extra = file.mtime(system.file("DESCRIPTION", package = "apa7"))
+)
+```
+
+```{r}
 #| label: web-font
 #| include: false
 # Open Sans, from Google Fonts, so that tables look the same in every browser
@@ -185,6 +197,8 @@ A few unusual reaction times, or a participant who differs greatly from the othe
 #| tbl-cap: "Ordinary and Robust Random-Slope Models of Reaction Time"
 #| message: false
 #| eval: !expr requireNamespace("robustlmm", quietly = TRUE)
+#| cache: true
+#| dependson: [sleep-data, tbl-sleep2]
 sleep2_robust <- robustlmm::rlmer(
   Reaction ~ Days + (Days | Participant),
   data = d_sleep
@@ -309,6 +323,8 @@ The standard errors and degrees of freedom start from the Kenward–Roger approx
 ```{r}
 #| label: tbl-mice-mixed-list
 #| tbl-cap: "Models of Reading Achievement, Pooled Across 10 Imputed Data Sets"
+#| cache: true
+#| dependson: [tbl-mice-mixed]
 apa_parameters(
   list(`Model 1` = fit_ses, `Model 2` = fit_disruption),
   labels = labels_ratings
@@ -329,6 +345,7 @@ Because every person responds to every item, people and items are crossed random
 ```{r}
 #| label: tbl-verbagg
 #| tbl-cap: "Logistic Mixed Model of Endorsing Verbally Aggressive Reactions"
+#| cache: true
 d_va <- VerbAgg |>
   mutate(
     Response = r2 == "Y",
@@ -359,6 +376,8 @@ The logistic model above counted "perhaps" as "no", but people answered each `Ve
 ```{r}
 #| label: tbl-verbagg-ordinal
 #| tbl-cap: "Ordinal Mixed Model of Responses to Verbally Aggressive Reactions"
+#| cache: true
+#| dependson: [tbl-verbagg]
 clmm_va <- ordinal::clmm(
   resp ~ Anger + Gender + Behavior + Mode + Situation +
     (1 | Person) + (1 | Item),
