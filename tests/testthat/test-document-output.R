@@ -39,6 +39,60 @@ test_that("a table taller than a page keeps its headings with their rows in Word
   expect_no_error(apa_flextable(d[0, ]))
 })
 
+test_that("a paragraph follows a table in Word documents made with Quarto", {
+  old <- knitr::opts_knit$get("quarto.version")
+  withr::defer(knitr::opts_knit$set(quarto.version = old))
+  old_note <- knitr::opts_current$get("apa-note")
+  withr::defer(knitr::opts_current$set("apa-note" = old_note))
+  print_word <- function(x) paste(in_document("docx", as.character(knitr::knit_print(x))), collapse = "\n")
+  after_table <- "</w:tbl><w:p><w:pPr>(<w:keepNext/>)?<w:spacing [^>]*/><w:rPr><w:sz w:val=\"2\"/></w:rPr></w:pPr></w:p>\\s*``````\\s*$"
+  ft <- apa_flextable(head(mtcars[, 1:3], 2))
+
+  # Not in other documents
+  knitr::opts_knit$set(quarto.version = NULL)
+  expect_match(print_word(ft), "</w:tbl>\\s*``````\\s*$")
+
+  knitr::opts_knit$set(quarto.version = "1.11.10")
+  expect_match(print_word(ft), after_table)
+  expect_no_match(print_word(ft), "<w:p><w:pPr><w:keepNext/>", fixed = TRUE)
+  # Tables printed without apa_flextable()
+  expect_match(print_word(apa_cor(mtcars[, 1:3])), after_table)
+  # The note stays with the table
+  knitr::opts_current$set("apa-note" = "A note.")
+  expect_match(print_word(ft), "</w:tbl><w:p><w:pPr><w:keepNext/>", fixed = TRUE)
+})
+
+test_that("only the end of the last table gets a paragraph, if it has none", {
+  old <- knitr::opts_knit$get("quarto.version")
+  withr::defer(knitr::opts_knit$set(quarto.version = old))
+  knitr::opts_knit$set(quarto.version = "1.11.10")
+  two <- end_word_table("<w:tbl>a</w:tbl>\n<w:tbl>b</w:tbl>\n")
+  expect_match(two, "^<w:tbl>a</w:tbl>\n<w:tbl>b</w:tbl><w:p>.*</w:p>\n$")
+  done <- "<w:tbl>a</w:tbl>\n<w:p>b</w:p>"
+  expect_equal(end_word_table(done), done)
+})
+
+test_that("Quarto still ends a cell with a table in Word (end_word_table())", {
+  # Checked with Quarto 1.11.10. When this fails, remove the workaround
+  # (TEST-7)
+  skip_on_cran()
+  skip_if_not_installed("quarto")
+  skip_if(is.null(quarto::quarto_path()), "Quarto is not installed")
+  skip_if(quarto::quarto_version() < "1.11.10", "older Quarto")
+  dir <- withr::local_tempdir()
+  # (No R code, which makes it faster)
+  writeLines(c(
+    "---", "format: docx", "engine: markdown", "---", "",
+    "::: {#tbl-a}", "", "```{=openxml}",
+    "<w:tbl><w:tblPr/><w:tblGrid><w:gridCol/></w:tblGrid><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl>",
+    "```", "", "A caption", ":::"
+  ), file.path(dir, "t.qmd"))
+  quarto::quarto_render(file.path(dir, "t.qmd"), quiet = TRUE)
+  utils::unzip(file.path(dir, "t.docx"), "word/document.xml", exdir = dir)
+  xml <- paste(readLines(file.path(dir, "word", "document.xml"), warn = FALSE), collapse = "")
+  expect_match(xml, "</w:tbl>\\s*(<w:bookmarkEnd[^>]*>\\s*)*</w:tc>")
+})
+
 # Typst ----
 
 test_that("superscripts and subscripts are made smaller only once in Typst", {

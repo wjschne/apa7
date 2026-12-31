@@ -25,7 +25,8 @@ print.apa7_latex <- function(x, ...) {
 #'
 #' Headings are kept on the page of the row after them (see
 #' `keep_latex_headings()` and `keep_typst_headings()`). In Typst, see also
-#' `fix_typst_scripts()` and `join_typst_padding()`.
+#' `fix_typst_scripts()` and `join_typst_padding()`. In Word, see
+#' `end_word_table()`.
 #' @param x a flextable made by [apa_flextable()] or [apa_style()]
 #' @param ... passed to [knitr::knit_print()]
 #' @returns the printed flextable
@@ -46,6 +47,10 @@ knit_print.apaflextable <- function(x, ...) {
     }
     return(out)
   }
+  if (is.character(out) && isTRUE(knitr::pandoc_to("docx"))) {
+    out[] <- end_word_table(out)
+    return(out)
+  }
   if (!is.character(out) || !knitr::is_latex_output()) {
     return(out)
   }
@@ -53,6 +58,33 @@ knit_print.apaflextable <- function(x, ...) {
   out[] <- protect_latex_brackets(out) |>
     keep_latex_headings(x)
   out
+}
+
+#' Put a paragraph after a table in Word documents made with Quarto
+#'
+#' Quarto (1.11) puts a table that has a caption in a cell of another table.
+#' Word says that a file is corrupted if a cell does not end with a
+#' paragraph. The paragraph is empty and 1 point high. It is added to tables
+#' without captions, too, because a caption can come from a div around the
+#' chunk, which the chunk does not know about.
+#' @param out string of Word XML in a raw block
+#' @returns `out`, unchanged if the document is not made with Quarto or if a
+#'   paragraph follows the table
+#' @keywords internal
+#' @noRd
+end_word_table <- function(out) {
+  if (is.null(knitr::opts_knit$get("quarto.version"))) {
+    return(out)
+  }
+  # The table's note (apaquarto) stays on the page of the table
+  keep <- if (is.null(knitr::opts_current$get("apa-note"))) "" else "<w:keepNext/>"
+  paragraph <- paste0(
+    "<w:p><w:pPr>",
+    keep,
+    '<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>',
+    '<w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>'
+  )
+  sub("(?s)</w:tbl>(?!.*</w:tbl>)(?!\\s*<w:p[ >])", paste0("</w:tbl>", paragraph), out, perl = TRUE)
 }
 
 #' Put an empty group between a font and a bracket that follows it

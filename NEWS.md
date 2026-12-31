@@ -331,6 +331,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 
 ### Tables that gave an error
 
+* Word opens documents made with Quarto 1.11 that have tables with captions. Before, it said that the file was corrupted. (Tables made with flextable alone still have this problem.)
+
 * Tables with confidence intervals can be rendered in PDF documents made with xelatex or lualatex (e.g., Quarto's `pdf` format). Before, the document stopped with an error, or an interval could disappear.
 
 * Tables with several columns of confidence intervals (e.g., of groups side by side) can be displayed.
