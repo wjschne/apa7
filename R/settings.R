@@ -374,7 +374,9 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #' journal mode, `jou`, and 1.5 inches on the left in thesis mode). In
 #' journal mode, which sets the text in two columns, tables are as wide as a
 #' column by default, and their `font_size` is that of the text (10 points). A setting made with `apa7_defaults()` or [options()]
-#' overrides the document.
+#' overrides the document. In Quarto's own `pdf` and `typst` formats, tables
+#' are as wide as the text: the document's margins (`geometry` or `margin`)
+#' are used, or Quarto's defaults, which are wider than 1 inch.
 #'
 #' The default column formats follow `accuracy`: changing it (with
 #' `apa7_defaults()` or the `apa7.accuracy` option) changes the number of

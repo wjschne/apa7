@@ -24,7 +24,9 @@ print.apa7_latex <- function(x, ...) {
 #' functions after `apa_flextable()`.
 #'
 #' Headings are kept on the page of the row after them (see
-#' `keep_latex_headings()` and `keep_typst_headings()`). In Typst, see also
+#' `keep_latex_headings()` and `keep_typst_headings()`), and tables that fit on
+#' a page are not split (see `keep_latex_table_whole()` and
+#' `keep_typst_table_whole()`). In Typst, see also
 #' `fix_typst_scripts()` and `join_typst_padding()`. In Word, see
 #' `print_word_table()`.
 #' @param x a flextable made by [apa_flextable()] or [apa_style()]
@@ -44,7 +46,9 @@ knit_print.apaflextable <- function(x, ...) {
     out[] <- out |>
       fix_typst_scripts(sizes = flextable_font_sizes(x)) |>
       join_typst_padding() |>
-      keep_typst_headings(x)
+      keep_typst_headings(x) |>
+      keep_typst_table_whole()
+    warn_typst_figure(x)
     if (isTRUE(x$apa7_split_words)) {
       # Without this, words wider than their columns overlap
       out[] <- sub("#set par(justify: false)", "#set par(justify: false)\n#set text(hyphenate: true)", out, fixed = TRUE)
@@ -56,7 +60,10 @@ knit_print.apaflextable <- function(x, ...) {
   }
   # Keeps the attributes (e.g., the LaTeX packages the table needs)
   out[] <- protect_latex_brackets(out) |>
-    keep_latex_headings(x)
+    end_latex_backslashes() |>
+    name_latex_code_font() |>
+    keep_latex_headings(x) |>
+    keep_latex_table_whole(x)
   out
 }
 
@@ -146,9 +153,33 @@ protect_latex_brackets <- function(x) {
   gsub("(\\\\fontspec\\{[^{}]*\\})\\s*\\[", "\\1 {}[", x)
 }
 
-#' Rows after which a page must not end: headings
+#' End the command for a backslash
+#'
+#' flextable (0.10.5) writes the text `\\alpha` as `\\textbackslashalpha`, which
+#' is not a command.
+#' @param x character vector of LaTeX
+#' @keywords internal
+#' @noRd
+end_latex_backslashes <- function(x) {
+  gsub("\\\\textbackslash(?=[A-Za-z])", "\\\\textbackslash{}", x, perl = TRUE)
+}
+
+#' Use the document's code font for code in cells
+#'
+#' ftExtra gives code the font "monospace", which is known to web browsers but
+#' not to LaTeX.
+#' @param x character vector of LaTeX
+#' @keywords internal
+#' @noRd
+name_latex_code_font <- function(x) {
+  gsub("\\\\fontspec\\{monospace\\}", "\\\\ttfamily{}", x)
+}
+
+#' Rows after which a page must not end
+#'
+#' Headings, and the last two rows if a note follows them.
 #' @param x flextable
-#' @returns logical vector. The last row is `FALSE`.
+#' @returns logical vector
 #' @keywords internal
 #' @noRd
 rows_kept_with_next <- function(x) {
@@ -157,13 +188,21 @@ rows_kept_with_next <- function(x) {
     return(logical(0))
   }
   keep <- is_heading_row(x)
-  keep[n] <- FALSE
+  has_note <- flextable::nrow_part(x, "footer") > 0
+  keep[n] <- has_note
+  if (n > 1 && has_note) {
+    keep[n - 1] <- TRUE
+  }
   keep
 }
 
-#' Keep headings with the next row in LaTeX
+#' Keep headings with the next row, and the note with the last rows, in LaTeX
 #'
-#' longtable lets `\\nopagebreak` follow the end of a row.
+#' longtable lets `\\nopagebreak` follow the end of a row. flextable writes the
+#' note as the table's last foot (before the rows), which longtable can put on
+#' a page without any rows, so the note is moved after the last row. A page can
+#' also end after a line made with `\\cline`, so the line above the note is
+#' made with `\\apasevenline`, which does not allow it.
 #' @param out string of LaTeX
 #' @param x the flextable that it shows
 #' @returns `out`, unchanged if its rows cannot be told apart
@@ -174,25 +213,209 @@ keep_latex_headings <- function(out, x) {
   if (!any(keep) || length(out) != 1) {
     return(out)
   }
-  start <- regexpr("\\endhead", out, fixed = TRUE)
-  if (start < 0) {
+  n <- length(keep)
+  after <- \(text, pattern) {
+    at <- regexpr(pattern, text, fixed = TRUE)
+    if (at < 0) NA_integer_ else as.integer(at) + attr(at, "match.length")
+  }
+  start <- after(out, "\\endhead")
+  if (is.na(start)) {
     return(out)
   }
-  start <- start + attr(start, "match.length") - 1
-  body <- substring(out, start + 1)
+  head <- substring(out, 1, start - 1)
+  body <- substring(out, start)
+  note <- ""
+  foot <- "\\endlastfoot"
+  if (keep[n]) {
+    end <- after(body, foot)
+    if (is.na(end)) {
+      return(out)
+    }
+    note <- substring(body, 1, end - nchar(foot) - 1)
+    body <- substring(body, end)
+  }
   ends <- gregexpr("\\\\\\\\(?=[ \\t]*(\\n|$))", body, perl = TRUE)[[1]]
-  if (length(ends) != length(keep) + flextable::nrow_part(x, "footer")) {
+  if (length(ends) != n) {
     return(out)
+  }
+  if (keep[n]) {
+    rows <- substring(body, 1, ends[n] + 1)
+    rest <- substring(body, ends[n] + 2)
+    line <- "^\\s*\\\\ascline\\{([^{}]*)\\}\\{([^{}]*)\\}\\{1-([0-9]+)\\}"
+    if (grepl(line, rest, perl = TRUE)) {
+      rest <- sub(line, "\n\n\\\\apasevenline{\\1}{\\2}{\\3}\n\n", rest, perl = TRUE)
+      head <- sub("\\begin{longtable", paste0(latex_line, "\n\n\\begin{longtable"), head, fixed = TRUE)
+    }
+    body <- paste0(rows, sub("\\end{longtable", paste0(trimws(note), "\n\n\\end{longtable"), rest, fixed = TRUE))
   }
   for (at in rev(ends[which(keep)])) {
     body <- paste0(substring(body, 1, at + 1), "\\nopagebreak", substring(body, at + 2))
   }
-  paste0(substring(out, 1, start), body)
+  paste0(head, body)
+}
+
+# A line across all columns with no page break before or after it. As with
+# \\cline, it takes no room.
+latex_line <- paste0(
+  "\\providecommand{\\apasevenline}[3]{\\noalign{\\nobreak}",
+  "\\multispan{#3}{\\color[HTML]{#2}\\leaders\\hrule height #1\\hfill}\\cr",
+  "\\noalign{\\nobreak\\vskip-#1}}"
+)
+
+#' Start a table on the next page if it fits there but not on this one
+#'
+#' The room that the table needs is estimated from its lines of text. Not done
+#' in apaquarto documents, in which the title is already on the page when the
+#' table begins, and which have their own rule for the room below it.
+#' @inheritParams keep_latex_headings
+#' @keywords internal
+#' @noRd
+keep_latex_table_whole <- function(out, x) {
+  if (length(out) != 1 || is_apaquarto_document() || !grepl("\\begin{longtable", out, fixed = TRUE)) {
+    return(out)
+  }
+  lines <- table_lines(x)
+  # Each row has the height of `\arraystretch` lines, and then come the
+  # wrapped lines, the note, and the caption
+  room <- sprintf(
+    "\\dimexpr%d\\dimexpr\\arraystretch\\baselineskip\\relax+%d\\baselineskip\\relax",
+    lines$rows,
+    lines$wrapped + lines$note + 4L
+  )
+  ask <- paste0(
+    "\\par\\ifinner\\else\\penalty10000\\ifdim", room, "<\\textheight",
+    "\\ifdim", room, ">\\dimexpr\\pagegoal-\\pagetotal\\relax\\newpage\\fi\\fi\\fi\n\n"
+  )
+  sub("\\begin{longtable", paste0(ask, "\\begin{longtable"), out, fixed = TRUE)
+}
+
+#' Number of lines in a table
+#' @param x flextable
+#' @returns list with the number of `rows` (header and body), the lines added
+#'   by `wrapped` text, and the lines of the `note`
+#' @keywords internal
+#' @noRd
+table_lines <- function(x) {
+  widths <- x$body$colwidths
+  natural <- needed_widths(x)$natural
+  wrapped <- 0
+  n_body <- flextable::nrow_part(x, "body")
+  # (Widths are measured for the longest cell of a column)
+  narrow <- which(natural > widths + 0.05 & widths > 0)
+  if (n_body > 0 && length(narrow) > 0) {
+    characters <- vapply(
+      narrow,
+      \(j) vapply(x$body$content$data[, x$col_keys[j]], \(cell) sum(nchar(cell$txt), na.rm = TRUE), 0),
+      numeric(n_body)
+    )
+    characters <- matrix(characters, nrow = n_body)
+    longest <- pmax(apply(characters, 2, max), 1)
+    lines <- ceiling(sweep(characters, 2, natural[narrow] / widths[narrow] / longest, `*`))
+    wrapped <- sum(pmax(apply(lines, 1, max), 1) - 1)
+  }
+  note <- 0
+  n_note <- flextable::nrow_part(x, "footer")
+  if (n_note > 0) {
+    cells <- x$footer$content$data[, x$col_keys[1]]
+    text <- vapply(cells, \(cell) sum(nchar(cell$txt), na.rm = TRUE), 0)
+    # (Letters are about 0.45 as wide as the size of the font)
+    size <- max(x$footer$styles$text$font.size$data)
+    note <- sum(ceiling(pmax(text, 1) * 0.45 * size / 72 / sum(widths)))
+  }
+  list(
+    rows = as.integer(flextable::nrow_part(x, "header") + n_body),
+    wrapped = as.integer(wrapped),
+    note = as.integer(note)
+  )
+}
+
+#' Keep a Typst table on one page if it fits
+#'
+#' The table goes in a block that can be divided only if it is taller than
+#' the page, less the room for its number and title.
+#' @inheritParams keep_latex_headings
+#' @returns `out`, unchanged if the table is not found
+#' @keywords internal
+#' @noRd
+keep_typst_table_whole <- function(out) {
+  if (length(out) != 1) {
+    return(out)
+  }
+  lines <- strsplit(out, "\n", fixed = TRUE)[[1]]
+  start <- which(lines == "#table(")
+  end <- which(lines == ")")
+  if (length(start) != 1 || length(end) != 1 || end < start) {
+    return(out)
+  }
+  lines[start] <- paste0("#layout(size => { let body = [\n", lines[start])
+  lines[end] <- paste0(
+    lines[end],
+    "\n]\nblock(breakable: measure(block(width: size.width, body)).height > size.height - 90pt, body) })"
+  )
+  paste(lines, collapse = "\n")
+}
+
+#' Warn about a tall table in a Typst figure
+#'
+#' Quarto puts a table with a caption in a figure, which Typst does not divide
+#' between pages unless it is told to. The rows that do not fit are printed on
+#' top of each other. (apaquarto allows figures to be divided.)
+#' @param x flextable
+#' @keywords internal
+#' @noRd
+warn_typst_figure <- function(x) {
+  label <- knitr::opts_current$get("label")
+  captioned <- !is.null(knitr::opts_current$get("tbl-cap")) || (length(label) == 1 && startsWith(label, "tbl-"))
+  if (!captioned || is_apaquarto_document()) {
+    return(invisible())
+  }
+  lines <- table_lines(x)
+  # (Padding above and below, and a line from cap height to baseline)
+  padding <- x$body$styles$pars$padding.top$data
+  size <- max(x$body$styles$text$font.size$data)
+  row_height <- if (length(padding) > 0) 2 * stats::median(padding) + 0.66 * size else size
+  height <- lines$rows * row_height + (lines$wrapped + lines$note) * 1.3 * size
+  paper <- page_paper() %||% "us-letter"
+  room <- (typst_paper_heights[[paper]] / 25.4 - 2.5) * 72 - 30
+  if (height <= room || typst_figures_divided()) {
+    return(invisible())
+  }
+  # (The second keeps the caption on the page of the first rows)
+  rules <- c("#show figure: set block(breakable: true)", "#show figure.caption: set block(sticky: true)")
+  cli::cli_warn(c(
+    "The table is taller than a page, and Typst does not divide a table with a caption between pages.",
+    i = "Rows will be printed on top of each other. To allow Typst to divide tables, add this to the options of the {.val typst} format:",
+    " " = "{.code include-in-header:}",
+    " " = "{.code \u00a0\u00a0- text: \"{rules[1]}\"}",
+    " " = "{.code \u00a0\u00a0- text: \"{rules[2]}\"}"
+  ), call = NULL)
+  invisible()
+}
+
+#' Does the document already let Typst divide figures?
+#'
+#' Looks for `breakable` in the document and in the Quarto and Typst files of
+#' its folder.
+#' @keywords internal
+#' @noRd
+typst_figures_divided <- function() {
+  input <- knitr::current_input(dir = TRUE)
+  if (is.null(input)) {
+    return(FALSE)
+  }
+  folder <- dirname(input)
+  # (Quarto gives knitr a copy named .rmarkdown)
+  files <- c(input, list.files(folder, "\\.typ$|^_(quarto|metadata)\\.ya?ml$", full.names = TRUE))
+  files <- setdiff(files, sub("\\.[^.]*$", ".typ", input))
+  files <- files[file.exists(files)]
+  any(vapply(files, \(f) any(grepl("figure.*breakable: *true", readLines(f, warn = FALSE), useBytes = TRUE)), NA))
 }
 
 #' Keep headings with the next row in Typst
 #'
 #' Typst (0.14) does not leave a second-level header at the end of a page.
+#' It does leave one there if only the table's footer follows, so the note is
+#' written as the last row, which cannot be divided between pages.
 #' Older versions have one header for each table, so the cells stay as they
 #' are.
 #' @inheritParams keep_latex_headings
@@ -202,6 +425,13 @@ keep_typst_headings <- function(out, x) {
   keep <- rows_kept_with_next(x)
   if (!any(keep) || length(out) != 1) {
     return(out)
+  }
+  footer <- "(?s)\n  table\\.footer\\(\n  repeat: false,\n(.*?)\n  \\),(?=\n)"
+  if (grepl(footer, out, perl = TRUE)) {
+    cells <- regmatches(out, regexec(footer, out, perl = TRUE))[[1]][2]
+    cells <- gsub("(^|\n)  table\\.cell\\(", "\\1  table.cell(breakable: false, ", cells)
+    at <- regexpr(footer, out, perl = TRUE)
+    out <- paste0(substring(out, 1, at - 1), "\n", cells, substring(out, at + attr(at, "match.length")))
   }
   lines <- strsplit(out, "\n", fixed = TRUE)[[1]]
   header <- grep("^  table\\.header\\($", lines)

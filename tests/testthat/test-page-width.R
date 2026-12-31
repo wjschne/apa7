@@ -243,3 +243,40 @@ test_that("widths follow the paper and documentmode of the document being render
   withr::local_envvar(QUARTO_EXECUTE_INFO = info)
   expect_equal(apa7:::resolve_table_width()$inches, 6.5)
 })
+
+test_that("tables are as wide as the text of Quarto's own PDF and Typst formats", {
+  skip_if_not_installed("jsonlite")
+  width <- function(format, ..., base = format) {
+    info <- withr::local_tempfile(fileext = ".json")
+    format <- list(identifier = list("target-format" = format, "base-format" = base), metadata = list(title = "A", ...))
+    jsonlite::write_json(list(format = format), info, auto_unbox = TRUE)
+    withr::local_envvar(QUARTO_EXECUTE_INFO = info)
+    withr::local_options(knitr.in.progress = TRUE)
+    apa7:::page_width_in()
+  }
+  a4 <- 210 / 25.4
+  # Quarto's defaults: 1.25-inch margins, and KOMA-Script's DIV=11
+  expect_equal(width("typst"), 6)
+  expect_equal(width("typst", papersize = "a4"), a4 - 2.5)
+  expect_equal(width("pdf"), 8.5 * 8 / 11)
+  expect_equal(width("pdf", papersize = "a4"), a4 * 8 / 11)
+  # Margins of the document
+  expect_equal(width("typst", margin = list(x = "1in")), 6.5)
+  expect_equal(width("typst", margin = list(left = "2.54cm", right = "1.5in")), 6)
+  expect_equal(width("typst", margin = "1in"), 6.5)
+  expect_equal(width("pdf", geometry = "margin=1in"), 6.5)
+  expect_equal(width("pdf", geometry = list("left=25.4mm", "right=1.5in", "top=1in")), 6)
+  expect_equal(width("pdf", geometry = "textwidth=5in"), 5)
+  expect_equal(width("pdf", documentclass = "article", fontsize = "12pt"), 390 / 72.27)
+  # Not known: the default width
+  expect_equal(width("typst", margin = list(x = "10%")), 6.5)
+  expect_equal(width("pdf", geometry = "top=1in"), 6.5)
+  expect_equal(width("pdf", documentclass = "memoir"), 6.5)
+  expect_equal(width("journal-pdf", base = "pdf"), 6.5)
+  expect_equal(width("html"), 6.5)
+  # apaquarto
+  expect_equal(width("apaquarto-pdf", documentmode = "man", base = "pdf"), 6.5)
+  # Settings win over the document
+  withr::local_options(apa7.page_width = 6.5)
+  expect_equal(width("typst"), 6.5)
+})

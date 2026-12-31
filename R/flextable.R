@@ -41,6 +41,20 @@
 #' For a step-by-step version of this process, see the article
 #' [Building Tables by Hand](https://wjschne.github.io/apa7/articles/summarize.html).
 #'
+#' # Tall tables in Typst
+#'
+#' Quarto's `typst` format does not divide a table with a caption between
+#' pages, even if it is taller than a page. To let it do so, add this to the
+#' document's front matter (apaquarto does not need it):
+#'
+#' ```yaml
+#' format:
+#'   typst:
+#'     include-in-header:
+#'       - text: "#show figure: set block(breakable: true)"
+#'       - text: "#show figure.caption: set block(sticky: true)"
+#' ```
+#'
 #' @param data data.frame or tibble
 #' @param row_title_column column whose values become heading rows that group
 #'   the rows below them (unquoted or quoted name, or a tidyselect helper). The

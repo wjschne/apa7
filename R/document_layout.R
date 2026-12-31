@@ -19,8 +19,8 @@ document_metadata <- function() {
   if (nzchar(info) && file.exists(info) && requireNamespace("jsonlite", quietly = TRUE)) {
     key <- paste(info, file.mtime(info))
     if (!identical(the$document_metadata$key, key)) {
-      meta <- tryCatch(jsonlite::read_json(info)$format$metadata, error = function(e) NULL)
-      the$document_metadata <- list(key = key, meta = meta)
+      format <- tryCatch(jsonlite::read_json(info)$format, error = function(e) NULL)
+      the$document_metadata <- list(key = key, meta = format$metadata, identifier = format$identifier)
     }
     return(the$document_metadata$meta)
   }
@@ -111,6 +111,118 @@ document_layout <- function() {
   }
   margins <- switch(mode, jou = 1.5, thesis = 2.5, 2)
   list(paper = paper %||% "us-letter", mode = mode, margins = margins)
+}
+
+#' Is the document being rendered made with apaquarto?
+#' @keywords internal
+#' @noRd
+is_apaquarto_document <- function() {
+  meta <- document_metadata()
+  if (is.null(meta)) {
+    return(FALSE)
+  }
+  target <- the$document_metadata$identifier[["target-format"]]
+  !is.null(meta$documentmode) || any(startsWith(c(as.character(target), names(meta$format)), "apaquarto"))
+}
+
+#' Width of the text in Quarto's own PDF and Typst formats, in inches
+#'
+#' Their margins are wider than APA's 1 inch unless the document sets them.
+#' The width of other formats (e.g., of a journal's extension) is not known.
+#' @param paper Typst's name for the paper size
+#' @returns a number, or `NULL` if the width is not known
+#' @keywords internal
+#' @noRd
+quarto_text_width <- function(paper = "us-letter") {
+  meta <- document_metadata()
+  identifier <- the$document_metadata$identifier
+  if (is.null(meta) || is.null(identifier) || !nzchar(Sys.getenv("QUARTO_EXECUTE_INFO"))) {
+    return(NULL)
+  }
+  target <- identifier[["target-format"]]
+  if (!identical(target, identifier[["base-format"]]) || !is.null(meta$documentmode)) {
+    return(NULL)
+  }
+  width <- typst_paper_widths[[paper]] / 25.4
+  text_width <- switch(
+    target %||% "",
+    typst = width - typst_side_margins(meta$margin),
+    pdf = latex_text_width(meta, width)
+  )
+  if (length(text_width) == 1 && is.finite(text_width) && text_width > 0) text_width
+}
+
+#' Side margins of a Typst document, together, in inches
+#' @param margin the document's `margin` (Quarto's default is 1.25 inches)
+#' @returns a number, or `NA` if a margin cannot be read
+#' @keywords internal
+#' @noRd
+typst_side_margins <- function(margin) {
+  if (is.null(margin)) {
+    return(2.5)
+  }
+  if (!is.list(margin)) {
+    margin <- list(rest = margin)
+  }
+  side <- function(name) length_inches(margin[[name]] %||% margin$x %||% margin$rest %||% "1.25in")
+  side("left") + side("right")
+}
+
+#' Width of the text of Quarto's LaTeX documents, in inches
+#' @param meta metadata of the document
+#' @param width width of the paper, in inches
+#' @returns a number, or `NA` if the width is not known
+#' @keywords internal
+#' @noRd
+latex_text_width <- function(meta, width) {
+  geometry <- unlist(meta$geometry)
+  if (length(geometry) > 0) {
+    geometry <- trimws(unlist(strsplit(as.character(geometry), ",")))
+    value <- function(names) {
+      found <- sub("^[^=]*=\\s*", "", geometry[sub("\\s*=.*$", "", geometry) %in% names])
+      if (length(found) > 0) length_inches(found[length(found)])
+    }
+    text_width <- value(c("textwidth", "width"))
+    if (!is.null(text_width)) {
+      return(text_width)
+    }
+    both <- value(c("hmargin", "margin"))
+    left <- value(c("left", "lmargin", "inner")) %||% both
+    right <- value(c("right", "rmargin", "outer")) %||% both
+    if (is.null(left) || is.null(right)) {
+      return(NA_real_)
+    }
+    return(width - left - right)
+  }
+  class <- as.character(meta$documentclass %||% "scrartcl")
+  options <- as.character(unlist(meta$classoption))
+  if (class %in% c("scrartcl", "scrreprt")) {
+    # KOMA-Script divides the page into strips, of which margins take three
+    div <- grep("^DIV=[0-9]+$", options, value = TRUE)
+    if (length(options) > 0 && length(div) == 0) {
+      return(NA_real_)
+    }
+    div <- if (length(div) > 0) as.numeric(sub("DIV=", "", div[1])) else 11
+    return(width * (1 - 3 / div))
+  }
+  if (class %in% c("article", "report") && length(options) == 0) {
+    points <- c("10pt" = 345, "11pt" = 360, "12pt" = 390)
+    return(unname(points[as.character(meta$fontsize %||% "10pt")]) / 72.27)
+  }
+  NA_real_
+}
+
+#' A length such as "2.5cm" in inches
+#' @param x string
+#' @returns a number, or `NA` if it cannot be read
+#' @keywords internal
+#' @noRd
+length_inches <- function(x) {
+  parts <- regmatches(x, regexec("^\\s*([0-9.]+)\\s*(in|cm|mm|pt)\\s*$", as.character(x)))[[1]]
+  if (length(parts) != 3) {
+    return(NA_real_)
+  }
+  suppressWarnings(as.numeric(parts[2])) / c("in" = 1, cm = 2.54, mm = 25.4, pt = 72.27)[[parts[3]]]
 }
 
 #' Default font size of tables in the document being rendered

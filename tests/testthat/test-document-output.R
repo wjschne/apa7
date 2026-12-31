@@ -304,7 +304,14 @@ test_that("headings stay with the next row in LaTeX and Typst", {
   knitr::opts_knit$set(out.format = "latex")
   # (flextable warns about fonts and pdflatex)
   latex <- in_document("latex", suppressWarnings(as.character(knitr::knit_print(apa_flextable(grouped())))))
+  # The note comes after the rows, which flextable writes first
+  noted <- in_document("latex", suppressWarnings(as.character(knitr::knit_print(apa_flextable(grouped(), note = "A note.")))))
   knitr::opts_knit$set(out.format = "typst")
+  after_head <- strsplit(sub("^.*\\\\endhead", "", noted), "\\\\\\\\(?=[\\s]|\\\\nopagebreak)", perl = TRUE)[[1]]
+  n <- nrow(grouped()) # (Its next-to-last row is a heading)
+  expect_equal(which(startsWith(after_head, "\\nopagebreak")), c(2, n, n + 1))
+  expect_match(after_head[n + 1], "^\\\\nopagebreak\\s*\\\\apasevenline\\{0.5pt\\}\\{000000\\}\\{[0-9]+\\}.*Note")
+  expect_no_match(noted, "endlastfoot")
   rows <- strsplit(sub("^.*\\\\endhead", "", latex), "\\\\\\\\(?=[\\s]|\\\\nopagebreak)", perl = TRUE)[[1]]
   expect_equal(which(startsWith(rows, "\\nopagebreak")), c(2, 5))
 
@@ -316,6 +323,67 @@ test_that("headings stay with the next row in LaTeX and Typst", {
   # Other tables are as flextable writes them
   plain <- in_document("typst", as.character(knitr::knit_print(apa_flextable(head(mtcars[1:3])))))
   expect_no_match(plain, "level: 2")
+})
+
+test_that("flextable still writes the note before the rows in LaTeX (keep_latex_headings())", {
+  # Checked with flextable 0.10.5. When this fails, change how the note is
+  # found (TEST-7)
+  skip_on_cran()
+  old <- knitr::opts_knit$get("out.format")
+  withr::defer(knitr::opts_knit$set(out.format = old))
+  knitr::opts_knit$set(out.format = "latex")
+  ft <- flextable::flextable(data.frame(x = "Cell")) |> flextable::add_footer_lines("Foot")
+  out <- in_document("latex", suppressWarnings(as.character(knitr::knit_print(ft))))
+  expect_match(out, "(?s)endhead.*Foot.*endlastfoot.*Cell", perl = TRUE)
+})
+
+test_that("tables that fit on a page are kept whole in LaTeX and Typst", {
+  old <- knitr::opts_knit$get("out.format")
+  withr::defer(knitr::opts_knit$set(out.format = old))
+  printed <- function(ft, to) {
+    knitr::opts_knit$set(out.format = to)
+    in_document(to, suppressWarnings(as.character(knitr::knit_print(ft))))
+  }
+  ft <- apa_flextable(head(mtcars[1:3]), note = "A note.")
+  latex <- printed(ft, "latex")
+  # 7 rows, the line of the note, and 4 lines for the caption
+  expect_match(latex, "\\ifdim\\dimexpr7\\dimexpr\\arraystretch\\baselineskip\\relax+5\\baselineskip\\relax<\\textheight", fixed = TRUE)
+  typst <- printed(ft, "typst")
+  expect_match(typst, "#layout(size => { let body = [\n#table(", fixed = TRUE)
+  expect_match(typst, "\n)\n]\nblock(breakable: measure(", fixed = TRUE)
+  # The note is a row that cannot be divided
+  expect_no_match(typst, "table.footer")
+  expect_match(typst, "table.cell(breakable: false, ", fixed = TRUE)
+  count <- \(x) lengths(regmatches(typst, gregexpr(x, typst, fixed = TRUE)))
+  expect_equal(count("("), count(")"))
+  expect_equal(count("["), count("]"))
+})
+
+test_that("lines of tables are counted", {
+  ft <- apa_flextable(data.frame(x = c("a", strrep("word ", 60)), n = 1:2))
+  lines <- table_lines(ft)
+  expect_equal(lines$rows, 3)
+  expect_gt(lines$wrapped, 1)
+  expect_equal(lines$note, 0)
+  expect_equal(table_lines(apa_flextable(head(mtcars[1:3]), note = strrep("word ", 60)))$note, 4)
+  expect_equal(table_lines(apa_flextable(head(mtcars[1:3])))$wrapped, 0)
+})
+
+test_that("a tall table with a caption gives a warning in Typst", {
+  old <- knitr::opts_current$get("label")
+  withr::defer(knitr::opts_current$set(label = old))
+  knitr::opts_current$set(label = "tbl-tall")
+  tall <- apa_flextable(data.frame(Item = seq_len(60), n = 1))
+  expect_warning(in_document("typst", knitr::knit_print(tall)), "taller than a page")
+  expect_no_warning(in_document("typst", knitr::knit_print(apa_flextable(head(mtcars[1:3])))))
+  knitr::opts_current$set(label = "tall")
+  expect_no_warning(in_document("typst", knitr::knit_print(tall)))
+})
+
+test_that("notes have room above them in Typst", {
+  top <- function(ft) unique(as.vector(ft$footer$styles$pars$padding.top$data))
+  expect_equal(top(apa_flextable(head(mtcars[1:3]), note = "A note.")), 2)
+  expect_equal(in_document("typst", top(apa_flextable(head(mtcars[1:3]), note = "A note."))), 6)
 })
 
 test_that("words are hyphenated in Typst only in tables that are too wide", {

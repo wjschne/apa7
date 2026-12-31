@@ -213,6 +213,19 @@ does not widen the columns.
 For a step-by-step version of this process, see the article
 \href{https://wjschne.github.io/apa7/articles/summarize.html}{Building Tables by Hand}.
 }
+\section{Tall tables in Typst}{
+Quarto's \code{typst} format does not divide a table with a caption between
+pages, even if it is taller than a page. To let it do so, add this to the
+document's front matter (apaquarto does not need it):
+
+\if{html}{\out{<div class="sourceCode yaml">}}\preformatted{format:
+  typst:
+    include-in-header:
+      - text: "#show figure: set block(breakable: true)"
+      - text: "#show figure.caption: set block(sticky: true)"
+}\if{html}{\out{</div>}}
+}
+
 \examples{
 # Means and SDs, with a heading row for each transmission type
 d <- mtcars

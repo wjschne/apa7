@@ -322,14 +322,16 @@ style keeps columns of numbers on one line (`nowrap_numbers()`), and wide
 tables scroll. *Checked in
 part* (`test-crowded-tables.R`).
 
-**TAB-12: A table that fits on a page is not split in Word, and a heading
-is not the last row on a page.**
-`apa_style()` marks its rows to stay with the next (`keep_rows_together()`),
-and the last row stays with the note, which is not divided between pages.
+**TAB-12: A table that fits on a page is not split, its note stays with its
+last rows, and a heading is not the last row on a page.**
+In Word, `apa_style()` marks its rows to stay with the next
+(`keep_rows_together()`), and the last row stays with the note, which is not divided between pages.
 A taller table keeps the header with
 the first rows, each heading with the row below it, and the last two rows
-together. PDF and Typst tables keep only headings with the row below them
-(`keep_latex_headings()`, `keep_typst_headings()`). *Checked in part*
+together. PDF and Typst tables do the same when they are printed
+(`keep_latex_headings()`, `keep_latex_table_whole()`, `keep_typst_headings()`,
+`keep_typst_table_whole()`), except that apaquarto decides where a PDF table
+starts. *Checked in part*
 (`test-document-output.R`).
 
 **TAB-3: The first column holds row labels.**

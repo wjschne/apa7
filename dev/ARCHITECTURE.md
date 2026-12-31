@@ -480,7 +480,8 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   reads the chunk options `apa7-width`/`apa7.width` and apaquarto's
   `apa-twocolumn`. `document_layout()` (`document_layout.R`) reads the
   rendered document's paper size and apaquarto `documentmode` from
-  `QUARTO_EXECUTE_INFO` (cached by file time) or `rmarkdown::metadata`;
+  `QUARTO_EXECUTE_INFO` (cached by file time) or `rmarkdown::metadata`, and
+  `quarto_text_width()` the margins of Quarto's own `pdf` and `typst` formats;
   `page_width.R` has the Typst paper sizes. `pretty_widths()` divides the
   width among the columns: in proportion when there is room, and otherwise
   from the least width that each column can have (`needed_widths()`,
@@ -500,14 +501,21 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   links as fields (`link_word_fields()`).
 - **LaTeX.** `apa_style()` sets the height of rows (`arraystretch`) from the
   font size and line spacing. `knit_print.apaflextable()` (`latex.R`) patches
-  flextable's `\fontspec[` output and keeps headings with the next row
-  (`keep_latex_headings()`); `knit_print.apa7_latex()` writes display math.
+  flextable's `\fontspec[` output, moves the note from the table's foot to its
+  last row, keeps headings with the next row and the last two rows with the
+  note (`keep_latex_headings()`), and starts a table on the next page if it
+  fits only there (`keep_latex_table_whole()`, from an estimate of its height
+  by `table_lines()`; not in apaquarto, which has set the title by then); `knit_print.apa7_latex()` writes display math.
   `apa_note()` writes *R̂* as math (`latex_hats()`).
 - **Typst.** `knit_print.apaflextable()` also undoes flextable's extra
   shrinking of superscripts and subscripts (`fix_typst_scripts()`; it does
   nothing if flextable stops shrinking them) and keeps padding with its
   number (`join_typst_padding()`). Headings are second-level headers
-  (`keep_typst_headings()`), which need Typst 0.14. Words are
+  (`keep_typst_headings()`), which need Typst 0.14, and so are the last two
+  rows if a note follows. A table that fits on a page is in a block that is not
+  divided (`keep_typst_table_whole()`). Quarto puts captioned tables in
+  figures, which its `typst` format does not divide even if they are taller
+  than a page, so `warn_typst_figure()` gives the setting that does. Words are
   hyphenated in tables that are too wide (`apa7_split_words`).
   There is no apa7 Word writer; `flextable::save_as_docx()` does it.
 
@@ -562,9 +570,13 @@ upgrade.
   `.github/workflows/easystats-dev.yaml` runs them against the development
   versions. Read that table rather than a copy here.
 - **Others**, each with a comment at the workaround:
-  - flextable: `\fontspec[` in LaTeX output (`latex.R`).
+  - flextable: `\fontspec[` in LaTeX output, and `\textbackslash` without
+    an end (`latex.R`; canaries in `test-latex.R`).
   - Quarto: a captioned table ends a cell in Word (`end_word_table()` in
     `latex.R`; canary in `test-document-output.R`).
+  - flextable: the note written before the rows in LaTeX
+    (`keep_latex_headings()` in `latex.R`; canary in
+    `test-document-output.R`).
   - flextable: links in Word (`link_word_fields()` in `latex.R`; canary in
     `test-document-output.R`), and superscripts measured at half the size of
     the text (`resize_scripts()` in `flextable.R`).

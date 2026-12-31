@@ -71,6 +71,24 @@ test_that("tables with intervals print LaTeX without unprotected brackets", {
   expect_no_match(print_latex(cited), unprotected)
 })
 
+test_that("backslashes in cells are written in LaTeX", {
+  expect_equal(end_latex_backslashes("\\textbackslashalpha \\textbackslash{} \\textbackslash 1"), "\\textbackslash{}alpha \\textbackslash{} \\textbackslash 1")
+  # When this fails, remove the workaround (TEST-7)
+  skip_on_cran()
+  old <- knitr::opts_knit$get(c("out.format", "rmarkdown.pandoc.to"))
+  withr::defer(knitr::opts_knit$set(old))
+  knitr::opts_knit$set(out.format = "latex", rmarkdown.pandoc.to = "latex")
+  out <- suppressWarnings(as.character(knitr::knit_print(flextable::flextable(data.frame(x = "\\alpha")))))
+  expect_match(out, "\\textbackslashalpha", fixed = TRUE)
+})
+
+test_that("code in cells has the document's code font in LaTeX", {
+  expect_equal(
+    name_latex_code_font("{\\fontspec{monospace} mean} {\\fontspec{Arial} a}"),
+    "{\\ttfamily{} mean} {\\fontspec{Arial} a}"
+  )
+})
+
 test_that("flextable still leaves brackets unprotected after \\fontspec (knit_print.apaflextable())", {
   # Checked with flextable 0.10.5. When this fails, remove the workaround
   # (TEST-7)

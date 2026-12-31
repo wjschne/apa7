@@ -169,7 +169,9 @@ apaquarto's \code{documentmode} sets the margins (0.75 inches on each side in
 journal mode, \code{jou}, and 1.5 inches on the left in thesis mode). In
 journal mode, which sets the text in two columns, tables are as wide as a
 column by default, and their \code{font_size} is that of the text (10 points). A setting made with \code{apa7_defaults()} or \code{\link[=options]{options()}}
-overrides the document.
+overrides the document. In Quarto's own \code{pdf} and \code{typst} formats, tables
+are as wide as the text: the document's margins (\code{geometry} or \code{margin})
+are used, or Quarto's defaults, which are wider than 1 inch.
 
 The default column formats follow \code{accuracy}: changing it (with
 \code{apa7_defaults()} or the \code{apa7.accuracy} option) changes the number of
