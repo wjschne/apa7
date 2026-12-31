@@ -300,7 +300,8 @@
 <li><p>New articles: “Post Hoc Comparisons”, “Agreement Between Raters”, “Propensity Scores”, “Statistics in Running Text”, “A Guide for AI Assistants”, which can be given to an assistant that writes apa7 code, and others on marginaleffects and on more kinds of regression.</p></li>
 </ul><div class="section level4">
 <h4 id="tables-that-gave-an-error-development-version">Tables that gave an error<a class="anchor" aria-label="anchor" href="#tables-that-gave-an-error-development-version"></a></h4>
-<ul><li><p>Tables with confidence intervals can be rendered in PDF documents made with xelatex or lualatex (e.g., Quarto’s <code>pdf</code> format). Before, the document stopped with an error, or an interval could disappear.</p></li>
+<ul><li><p>Word opens documents made with Quarto 1.11 that have tables with captions. Before, it said that the file was corrupted. (Tables made with flextable alone still have this problem.)</p></li>
+<li><p>Tables with confidence intervals can be rendered in PDF documents made with xelatex or lualatex (e.g., Quarto’s <code>pdf</code> format). Before, the document stopped with an error, or an interval could disappear.</p></li>
 <li><p>Tables with several columns of confidence intervals (e.g., of groups side by side) can be displayed.</p></li>
 <li><p>Models with only a constant or without predictors work: <code>ivreg()</code>, Cox, ordinal, and, in <code><a href="../reference/apa_performance.html">apa_performance()</a></code> and lists, <code>betareg()</code> models.</p></li>
 <li><p>Models with a redundant predictor (e.g., the same variable in two units) work, without that predictor: <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code>glm.nb()</code>, <code>ivreg()</code>, <code>clm()</code>, and <code>tobit()</code>.</p></li>
