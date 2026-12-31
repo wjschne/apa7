@@ -318,6 +318,23 @@ test_that("paired row labels keep 'vs.' in flextables", {
   expect_equal(ft$body$dataset[[1]], "Drug1 vs. Drug2")
 })
 
+test_that("two different values in the second group do not give a warning about factors", {
+  d <- data.frame(y = c(1, 2, 3, 4, 5, 6, 1, 2, 1, 2, 2, 2), g = rep(c("A", "B"), each = 6))
+  wide <- data.frame(a = d$y[1:6], b = d$y[7:12])
+  # effectsize gives the warning
+  expect_warning(effectsize::cohens_d(wide$a, wide$b), "2 unique")
+  expect_no_warning(tbl <- apa_htest(d, y ~ g))
+  expect_match(tbl[["Cohen's *d*"]], sprintf("%.2f", effectsize::cohens_d(y ~ g, data = d, pooled_sd = FALSE, verbose = FALSE)$Cohens_d), fixed = TRUE)
+  expect_no_warning(apa_htest(d, y ~ g, test = "wilcoxon", exact = FALSE))
+  expect_no_warning(apa_htest(wide, Pair(a, b) ~ 1))
+  expect_no_warning(apa_pairwise(d, y ~ g))
+  # Its other warnings are shown
+  expect_warning(htest_es(\(...) {
+    warning("Another problem")
+    data.frame(x = 1)
+  }), "Another problem")
+})
+
 test_that("notes of tests give the number of cases tested", {
   # (With ordinary spaces)
   note <- \(...) gsub("\u00a0", " ", apa_note(...))

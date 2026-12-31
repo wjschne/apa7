@@ -1286,14 +1286,22 @@ htest_stacked_groups <- function(ys) {
 # Running each test ----
 
 #' Two-sided interval of an effect size computed from the data
+#'
+#' effectsize takes two groups of scores, and warns that the second one could be
+#' a grouping variable if it has only two different values. It never is one
+#' here, so that warning is not shown. Its other warnings are.
 #' @keywords internal
 #' @noRd
 htest_es <- function(fun, ...) {
-  tibble::as_tibble(as.data.frame(fun(..., alternative = "two.sided")))[
-    1,
-    ,
-    drop = FALSE
-  ]
+  es <- withCallingHandlers(
+    fun(..., alternative = "two.sided"),
+    warning = function(w) {
+      if (grepl("only\\s+2\\s+unique\\s+values", conditionMessage(w))) {
+        rlang::cnd_muffle(w)
+      }
+    }
+  )
+  tibble::as_tibble(as.data.frame(es))[1, , drop = FALSE]
 }
 
 #' Rank effect size, without an interval when effectsize cannot compute one

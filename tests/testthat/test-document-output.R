@@ -428,6 +428,25 @@ test_that("lines of tables are counted", {
   expect_equal(table_lines(apa_flextable(head(mtcars[1:3])))$wrapped, 0)
 })
 
+test_that("the padding that centers numbers is not counted as their width", {
+  ft <- apa_flextable(apa_parameters(lm(mpg ~ wt * am, mtcars)))
+  expect_contains(names(ft$apa7_padded_columns), "*B*")
+  expect_equal(table_lines(ft)$wrapped, 0)
+  natural <- needed_widths(ft)$natural
+  expect_lt(max(natural - ft$body$colwidths), 0)
+  # The same as before the numbers were centered
+  plain <- ft
+  plain$body$styles$pars$padding.left$data[] <- 3
+  plain$body$styles$pars$padding.right$data[] <- 3
+  numbers <- match("*B*", ft$col_keys)
+  expect_equal(natural[numbers], flextable::dim_pretty(plain)$widths[numbers])
+  # Padding set by the user is
+  own <- flextable::padding(ft, j = "*B*", padding.left = 40, part = "body")
+  expect_gt(needed_widths(own)$natural[numbers], natural[numbers] + 0.4)
+  # Numbers in a column that is too narrow for them are counted as wrapped
+  expect_gt(table_lines(flextable::width(ft, j = "*B*", width = 0.25))$wrapped, 0)
+})
+
 test_that("a tall table with a caption gives a warning in Typst", {
   old <- knitr::opts_current$get("label")
   withr::defer(knitr::opts_current$set(label = old))

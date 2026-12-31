@@ -1169,7 +1169,8 @@ tighten_padding <- function(ft, table_width, horizontal_padding, call = rlang::c
 #'
 #' flextable measures only cells that are not merged, so the columns under a
 #' spanner can be narrower than its longest word. They are widened by equal
-#' amounts.
+#' amounts. The padding that centers a column of numbers is not counted,
+#' because it changes with the width of the column.
 #' @param x flextable
 #' @returns list with `natural` (widths that fit the contents on one line) and
 #'   `least` (see `least_widths()`), with a third vector, `numbers`, that
@@ -1177,6 +1178,9 @@ tighten_padding <- function(ft, table_width, horizontal_padding, call = rlang::c
 #' @keywords internal
 #' @noRd
 needed_widths <- function(x, unit = "in") {
+  for (k in intersect(names(x$apa7_padded_columns), x$col_keys)) {
+    x <- replace_centering(x, k, x$apa7_padded_columns[[k]]$horizontal_padding)
+  }
   x <- resize_scripts(x)
   natural <- flextable::dim_pretty(x, unit = unit)$widths
   least <- least_widths(x, unit = unit)
@@ -1439,13 +1443,28 @@ recenter_padded_columns <- function(ft) {
     if (abs(now - was$col_width) < 0.01) {
       next
     }
-    before <- centering_padding(was$col_width, was$block_width, was$horizontal_padding)
     after <- centering_padding(now, was$block_width, was$horizontal_padding)
-    left <- ft$body$styles$pars$padding.left$data[, k]
-    right <- ft$body$styles$pars$padding.right$data[, k]
-    same <- abs(left - before[["left"]]) < 0.01 & abs(right - before[["right"]]) < 0.01
-    ft$body$styles$pars$padding.left$data[same, k] <- after[["left"]]
-    ft$body$styles$pars$padding.right$data[same, k] <- after[["right"]]
+    ft <- replace_centering(ft, k, after[["left"]], after[["right"]])
   }
+  ft
+}
+
+#' Replace the padding that centers a padded column
+#'
+#' Only cells that still have the padding of `align_padded_columns()` change.
+#' @param ft flextable made by [apa_flextable()]
+#' @param k name of a column in `ft$apa7_padded_columns`
+#' @param left,right new padding, in points
+#' @returns `ft`
+#' @keywords internal
+#' @noRd
+replace_centering <- function(ft, k, left, right = left) {
+  was <- ft$apa7_padded_columns[[k]]
+  before <- centering_padding(was$col_width, was$block_width, was$horizontal_padding)
+  now_left <- ft$body$styles$pars$padding.left$data[, k]
+  now_right <- ft$body$styles$pars$padding.right$data[, k]
+  same <- abs(now_left - before[["left"]]) < 0.01 & abs(now_right - before[["right"]]) < 0.01
+  ft$body$styles$pars$padding.left$data[same, k] <- left
+  ft$body$styles$pars$padding.right$data[same, k] <- right
   ft
 }

@@ -413,6 +413,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 
 ### Notes and warnings
 
+* `apa_htest()` and `apa_pairwise()` no longer warn that `'y'` could be a grouping variable when the second group has only two different values. The results were right.
+
 * Notes of Bayesian models define only what the table shows, name approximations of the posterior distribution (e.g., `algorithm = "meanfield"`) instead of chains, say that the prior of the constant is for centered predictors, and say when smooth terms are not shown. Notes of lists say which Bayesian or pooled model each sentence is about.
 
 * Notes of lists define only the statistics, tests, and stars that the table shows, say when a model has no test, and give the sample size of pooled models, and that of lists with a robust regression only once. The note of `apa_cor(bold_significant = TRUE)` mentions bold only if a correlation is bold.
