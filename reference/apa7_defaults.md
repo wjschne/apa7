@@ -244,7 +244,9 @@ In journal mode, which sets the text in two columns, tables are as wide
 as a column by default, and their `font_size` is that of the text (10
 points). A setting made with `apa7_defaults()` or
 [`options()`](https://rdrr.io/r/base/options.html) overrides the
-document.
+document. In Quarto's own `pdf` and `typst` formats, tables are as wide
+as the text: the document's margins (`geometry` or `margin`) are used,
+or Quarto's defaults, which are wider than 1 inch.
 
 The default column formats follow `accuracy`: changing it (with
 `apa7_defaults()` or the `apa7.accuracy` option) changes the number of

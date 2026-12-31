@@ -387,9 +387,37 @@ What is new:
   its note is on the same page. Taller tables keep each heading with the
   row below it.
 
+- In PDF and Typst documents, a table that fits on a page is no longer
+  split over two, and its note stays with the last rows. (apaquarto
+  decides where PDF tables start, so there only the note is kept.) In
+  PDF tables with notes, headings stay with the row below them, as they
+  did in tables without notes.
+
+- Tables are as wide as the text in Quarto’s own `pdf` and `typst`
+  formats, whose margins are wider than 1 inch. Before, they stuck out
+  into the right margin. To keep the old width, use
+  `apa7_defaults(page_width = 6.5)`.
+
+- Code (e.g., `` `mean()` ``) and backslashes in cells no longer stop
+  PDF documents from rendering.
+
+- Notes have room above them in Typst. Before, they touched the line
+  above.
+
+- A table that is taller than a page and has a caption gives a warning
+  in Quarto’s `typst` format, which prints the rows that do not fit on
+  top of each other. The warning says what to add to the document to
+  prevent this.
+
 - Significance stars stay on one line in the correlation tables of Word
   documents. Crowded correlation tables have less space between their
   columns.
+
+- Numbers and intervals stay on one line, and centered, in columns that
+  are made narrower with
+  [`flextable::width()`](https://davidgohel.github.io/flextable/reference/width.html)
+  after
+  [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md).
 
 - In tables of one row without a label, such as the fit of one model,
   the first number is centered below its heading.

@@ -356,6 +356,17 @@ does not widen the columns.</p></li>
 <a href="https://wjschne.github.io/apa7/articles/summarize.html">Building Tables by Hand</a>.</p>
     </div>
     <div class="section level2">
+    <h2 id="tall-tables-in-typst">Tall tables in Typst<a class="anchor" aria-label="anchor" href="#tall-tables-in-typst"></a></h2>
+    <p>Quarto's <code>typst</code> format does not divide a table with a caption between
+pages, even if it is taller than a page. To let it do so, add this to the
+document's front matter (apaquarto does not need it):</p>
+<p></p><div class="sourceCode yaml"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">format</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">typst</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">include-in-header</span><span class="kw">:</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">text</span><span class="kw">:</span><span class="at"> </span><span class="st">"#show figure: set block(breakable: true)"</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">text</span><span class="kw">:</span><span class="at"> </span><span class="st">"#show figure.caption: set block(sticky: true)"</span></span></code></pre><p></p></div>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>American Psychological Association. (2020). <em>Publication manual of the
 American Psychological Association</em> (7th ed.). <a href="https://doi.org/10.1037/0000165-000" class="external-link">doi:10.1037/0000165-000</a></p>

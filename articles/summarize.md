@@ -227,7 +227,7 @@ d |>
   merge_v() |>
   align(j = "Predictor", part = "all") |>
   align(j = "Model", align = "center") |>
-  valign(j = "Model", valign = "middle") |>
+  valign(j = "Model", valign = "center") |>
   surround(i = 2, border.bottom = flextable::fp_border_default()) |>
   width(width = c(.8, 1.75, rep(.8, 5)))
 ```

@@ -177,7 +177,13 @@
 <ul><li><p><strong>Tables that are too wide for the page no longer break numbers over two lines in Word.</strong> Columns of words give up their width first, and confidence intervals break only when nothing else fits. Tables with room to spare are unchanged.</p></li>
 <li><p>Numbers and confidence intervals also stay on one line in HTML. A table too wide for the page scrolls.</p></li>
 <li><p>In Word, a table that fits on a page is no longer split over two, and its note is on the same page. Taller tables keep each heading with the row below it.</p></li>
+<li><p>In PDF and Typst documents, a table that fits on a page is no longer split over two, and its note stays with the last rows. (apaquarto decides where PDF tables start, so there only the note is kept.) In PDF tables with notes, headings stay with the row below them, as they did in tables without notes.</p></li>
+<li><p>Tables are as wide as the text in Quarto’s own <code>pdf</code> and <code>typst</code> formats, whose margins are wider than 1 inch. Before, they stuck out into the right margin. To keep the old width, use <code>apa7_defaults(page_width = 6.5)</code>.</p></li>
+<li><p>Code (e.g., <code>`mean()`</code>) and backslashes in cells no longer stop PDF documents from rendering.</p></li>
+<li><p>Notes have room above them in Typst. Before, they touched the line above.</p></li>
+<li><p>A table that is taller than a page and has a caption gives a warning in Quarto’s <code>typst</code> format, which prints the rows that do not fit on top of each other. The warning says what to add to the document to prevent this.</p></li>
 <li><p>Significance stars stay on one line in the correlation tables of Word documents. Crowded correlation tables have less space between their columns.</p></li>
+<li><p>Numbers and intervals stay on one line, and centered, in columns that are made narrower with <code><a href="https://davidgohel.github.io/flextable/reference/width.html" class="external-link">flextable::width()</a></code> after <code><a href="../reference/apa_flextable.html">apa_flextable()</a></code>.</p></li>
 <li><p>In tables of one row without a label, such as the fit of one model, the first number is centered below its heading.</p></li>
 <li><p>Superscripts and subscripts of tables in Typst documents have the right size. Before, they were too small to read.</p></li>
 <li><p>Tables in apaquarto’s journal mode have the size of the text (10 points instead of 12). Use <code>apa7_defaults(font_size = )</code> to change it.</p></li>
