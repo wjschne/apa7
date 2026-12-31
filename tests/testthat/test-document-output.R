@@ -73,8 +73,8 @@ test_that("only the end of the last table gets a paragraph, if it has none", {
 })
 
 test_that("Quarto still ends a cell with a table in Word (end_word_table())", {
-  # Checked with Quarto 1.11.10. When this fails, remove the workaround
-  # (TEST-7)
+  # Checked with Quarto 1.11.10 (quarto-dev/quarto-cli#10587). When this
+  # fails, see dev/priorities.md about when to remove the workaround (TEST-7)
   skip_on_cran()
   skip_if_not_installed("quarto")
   skip_if(is.null(quarto::quarto_path()), "Quarto is not installed")
@@ -91,6 +91,100 @@ test_that("Quarto still ends a cell with a table in Word (end_word_table())", {
   utils::unzip(file.path(dir, "t.docx"), "word/document.xml", exdir = dir)
   xml <- paste(readLines(file.path(dir, "word", "document.xml"), warn = FALSE), collapse = "")
   expect_match(xml, "</w:tbl>\\s*(<w:bookmarkEnd[^>]*>\\s*)*</w:tc>")
+})
+
+test_that("links in tables work in Word documents", {
+  old <- knitr::opts_knit$get("quarto.version")
+  withr::defer(knitr::opts_knit$set(quarto.version = old))
+  knitr::opts_knit$set(quarto.version = NULL)
+  ft <- data.frame(x = c("[A *b*](https://example.org/?a=1&b=2)", "c"), y = 1:2) |> apa_flextable()
+  print_word <- function(x) paste(in_document("docx", as.character(knitr::knit_print(x))), collapse = "\n")
+  # flextable's warning is not needed
+  expect_no_warning(out <- print_word(ft))
+  expect_match(out, "<w:fldSimple w:instr=\" HYPERLINK &quot;https://example.org/?a=1&amp;b=2&quot; \">", fixed = TRUE)
+  expect_match(out, "</w:fldSimple>", fixed = TRUE)
+  expect_no_match(out, "w:hyperlink|r:id")
+  xml <- "<w:hyperlink r:id=\"u1\"><w:r>1</w:r></w:hyperlink><w:r/><w:hyperlink r:id=\"u2\"><w:r>2</w:r>\n</w:hyperlink>"
+  expect_equal(
+    link_word_fields(xml),
+    "<w:fldSimple w:instr=\" HYPERLINK &quot;u1&quot; \"><w:r>1</w:r></w:fldSimple><w:r/><w:fldSimple w:instr=\" HYPERLINK &quot;u2&quot; \"><w:r>2</w:r>\n</w:fldSimple>"
+  )
+})
+
+test_that("tables with images still give flextable's warning in Word", {
+  skip_on_cran()
+  image <- withr::local_tempfile(fileext = ".png")
+  grDevices::png(image)
+  grDevices::dev.off()
+  ft <- apa_flextable(data.frame(x = c("a", "b"), y = 1:2)) |>
+    flextable::mk_par(i = 1, j = 1, value = flextable::as_paragraph(flextable::as_image(image, width = 1, height = 1)))
+  expect_warning(in_document("docx", knitr::knit_print(ft)), "images")
+})
+
+test_that("flextable still writes addresses where Word expects numbers (link_word_fields())", {
+  # Checked with flextable 0.10.5. When this fails, remove the workaround
+  # (TEST-7)
+  skip_on_cran()
+  ft <- flextable::flextable(data.frame(x = "a")) |>
+    flextable::mk_par(value = flextable::as_paragraph(flextable::hyperlink_text("a", url = "https://example.org")))
+  out <- suppressWarnings(in_document("docx", as.character(knitr::knit_print(ft))))
+  expect_match(paste(out, collapse = ""), "r:id=\"https://example.org\"", fixed = TRUE)
+})
+
+test_that("notes are not divided between pages in Word", {
+  ft <- apa_flextable(head(mtcars[, 1:3]), note = "A note.")
+  expect_false(ft$properties$opts_word$split)
+  expect_match(paste(in_document("docx", as.character(knitr::knit_print(ft))), collapse = ""), "<w:cantSplit/>", fixed = TRUE)
+})
+
+# Widths ----
+
+test_that("columns have room for superscripts of the size that Word gives them", {
+  d <- data.frame(x = "a", y = "1^\\*\\*\\*^")
+  ft <- apa_flextable(d)
+  chunks <- ft$body$content$data[[1, "y"]]
+  expect_true("superscript" %in% chunks$vertical.align)
+  resized <- resize_scripts(ft)$body$content$data[[1, "y"]]
+  expect_false(any(resized$vertical.align %in% "superscript"))
+  expect_equal(resized$font.size[chunks$vertical.align %in% "superscript"], 0.67 * 12)
+  # flextable measures them at half the size
+  expect_gt(needed_widths(ft)$natural[2], flextable::dim_pretty(ft)$widths[2])
+})
+
+test_that("stars fit in their columns in correlation tables", {
+  star_room <- function(ft) {
+    j <- grep("apa7starcolumn$", ft$col_keys)
+    padding <- ft$body$styles$pars$padding.left$data + ft$body$styles$pars$padding.right$data
+    min(ft$body$colwidths[j]) - max(padding[, ft$col_keys[j]]) / 72
+  }
+  # *** is 1.5 times as wide as its size in Times New Roman
+  stars <- 1.5 * 0.65 * 12 / 72
+  d <- mtcars[, 1:6]
+  names(d) <- c("Openness", "Conscientiousness", "Extraversion", "Agreeableness", "Neuroticism", "Depression")
+  d$Openness <- d$Openness * 5
+  d$Conscientiousness <- d$Conscientiousness * 20
+  skip_if_not(identical(systemfonts::font_info("Times New Roman")$family, "Times New Roman"), "Times New Roman is not installed")
+  ft <- apa_flextable(apa_cor(d))
+  expect_gt(star_room(ft), stars)
+  expect_equal(sum(ft$body$colwidths), 6.5)
+})
+
+test_that("a crowded correlation table has less padding", {
+  d <- mtcars[, 1:6]
+  names(d) <- c("Openness", "Conscientiousness", "Extraversion", "Agreeableness", "Neuroticism", "Depression")
+  padding <- function(ft) max(ft$body$styles$pars$padding.right$data[, "*M*"])
+  expect_equal(padding(apa_flextable(apa_cor(d))), 3)
+  crowded <- suppressWarnings(apa_flextable(apa_cor(d), table_width = .6))
+  expect_equal(padding(crowded), 1)
+})
+
+test_that("numbers are centered in a table without labels", {
+  alignment <- function(x) unname(apa_flextable(x)$body$styles$pars$text.align$data[1, 1])
+  expect_equal(alignment(apa_performance(lm(mpg ~ wt, mtcars))), "center")
+  expect_equal(alignment(data.frame(`*n*` = "1,234", p = "<.001", check.names = FALSE)), "center")
+  # Labels
+  expect_equal(alignment(data.frame(Model = "Model 1", k = 2)), "left")
+  expect_equal(alignment(data.frame(Year = 2019:2020, k = 1:2)), "left")
 })
 
 # Typst ----

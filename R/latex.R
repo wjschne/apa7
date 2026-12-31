@@ -26,7 +26,7 @@ print.apa7_latex <- function(x, ...) {
 #' Headings are kept on the page of the row after them (see
 #' `keep_latex_headings()` and `keep_typst_headings()`). In Typst, see also
 #' `fix_typst_scripts()` and `join_typst_padding()`. In Word, see
-#' `end_word_table()`.
+#' `print_word_table()`.
 #' @param x a flextable made by [apa_flextable()] or [apa_style()]
 #' @param ... passed to [knitr::knit_print()]
 #' @returns the printed flextable
@@ -35,6 +35,9 @@ print.apa7_latex <- function(x, ...) {
 #' @exportS3Method knitr::knit_print
 knit_print.apaflextable <- function(x, ...) {
   class(x) <- setdiff(class(x), "apaflextable")
+  if (isTRUE(knitr::pandoc_to("docx"))) {
+    return(print_word_table(x, ...))
+  }
   out <- knitr::knit_print(x, ...)
   if (is.character(out) && isTRUE(knitr::pandoc_to("typst"))) {
     out[] <- out |>
@@ -47,10 +50,6 @@ knit_print.apaflextable <- function(x, ...) {
     }
     return(out)
   }
-  if (is.character(out) && isTRUE(knitr::pandoc_to("docx"))) {
-    out[] <- end_word_table(out)
-    return(out)
-  }
   if (!is.character(out) || !knitr::is_latex_output()) {
     return(out)
   }
@@ -60,9 +59,60 @@ knit_print.apaflextable <- function(x, ...) {
   out
 }
 
+#' Print a table in a Word document
+#'
+#' flextable (0.10.5) writes the address of a link where Word expects the
+#' number of an entry in a list of links. Only officedown makes that list, so
+#' Word says that other files are corrupted, and flextable gives a warning.
+#' `link_word_fields()` changes the links. The warning is still given if the
+#' table has images, which have the same problem.
+#' @param x flextable
+#' @param ... passed to [knitr::knit_print()]
+#' @returns the printed flextable
+#' @keywords internal
+#' @noRd
+print_word_table <- function(x, ...) {
+  officedown <- isTRUE(knitr::opts_current$get("is_rdocx_document"))
+  invalid <- NULL
+  out <- withCallingHandlers(
+    knitr::knit_print(x, ...),
+    warning = \(w) {
+      if (!officedown && grepl("images or hyperlinks", conditionMessage(w), fixed = TRUE)) {
+        invalid <<- w
+        rlang::cnd_muffle(w)
+      }
+    }
+  )
+  if (!is.character(out)) {
+    return(out)
+  }
+  if (!officedown) {
+    out[] <- link_word_fields(out)
+  }
+  if (!is.null(invalid) && any(grepl("r:(embed|link|id)=\"", out))) {
+    rlang::cnd_signal(invalid)
+  }
+  out[] <- end_word_table(out)
+  out
+}
+
+#' Write the links of a Word table as fields, which hold their own addresses
+#' @param out string of Word XML
+#' @keywords internal
+#' @noRd
+link_word_fields <- function(out) {
+  gsub(
+    "(?s)<w:hyperlink r:id=\"([^\"]*)\"[^>]*>(.*?)</w:hyperlink>",
+    "<w:fldSimple w:instr=\" HYPERLINK &quot;\\1&quot; \">\\2</w:fldSimple>",
+    out,
+    perl = TRUE
+  )
+}
+
 #' Put a paragraph after a table in Word documents made with Quarto
 #'
-#' Quarto (1.11) puts a table that has a caption in a cell of another table.
+#' Quarto puts a table that has a caption above it in a cell of another table
+#' (quarto-dev/quarto-cli#10587; seen in 1.6.5 through 1.12.2).
 #' Word says that a file is corrupted if a cell does not end with a
 #' paragraph. The paragraph is empty and 1 point high. It is added to tables
 #' without captions, too, because a caption can come from a div around the

@@ -325,14 +325,17 @@ part* (`test-crowded-tables.R`).
 **TAB-12: A table that fits on a page is not split in Word, and a heading
 is not the last row on a page.**
 `apa_style()` marks its rows to stay with the next (`keep_rows_together()`),
-and the last row stays with the note. A taller table keeps the header with
+and the last row stays with the note, which is not divided between pages.
+A taller table keeps the header with
 the first rows, each heading with the row below it, and the last two rows
 together. PDF and Typst tables keep only headings with the row below them
 (`keep_latex_headings()`, `keep_typst_headings()`). *Checked in part*
 (`test-document-output.R`).
 
 **TAB-3: The first column holds row labels.**
-It is left-aligned, and the columns of numbers are centered. `Variable` and
+It is left-aligned, and the columns of numbers are centered. (A table of one
+row that starts with a number, such as the fit of one model, has no labels, so
+its first column is centered.) `Variable` and
 `Predictor` are the preferred names. Levels of labels are indented with em
 spaces in the tibble, which `apa_flextable()` turns into padding, and a row
 with nothing but a label is a heading that goes across the table

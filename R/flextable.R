@@ -435,7 +435,10 @@ apa_flextable <- function(
       )
     }
   } else {
-    ft <- flextable::align(ft, j = 1, part = "body")
+    # A row that starts with a number has no label (e.g., the fit of one model)
+    first <- as.character(d[[ft$col_keys[1]]])
+    no_labels <- nrow(d) == 1 && grepl("[0-9]", first) && !grepl("[[:alpha:]]", first)
+    ft <- flextable::align(ft, j = 1, align = if (no_labels) "center" else "left", part = "body")
   }
   ft <- arrange_row_labels(
     ft,
@@ -855,6 +858,8 @@ apa_style <- function(
   if (x$col_keys[1] == "Variable" || x$col_keys[1] == "Predictor") {
     x <- flextable::align(x, j = 1, align = "left", part = "body")
   }
+  # A note is not divided between pages in Word
+  x$properties$opts_word$split <- FALSE
   x <- keep_rows_together(x, row_height = font_size * 1.15 + 2 * pd)
   # Printed by knit_print.apaflextable()
   class(x) <- unique(c("apaflextable", class(x)))
@@ -1156,6 +1161,7 @@ tighten_padding <- function(ft, table_width, horizontal_padding, call = rlang::c
 #' @keywords internal
 #' @noRd
 needed_widths <- function(x, unit = "in") {
+  x <- resize_scripts(x)
   natural <- flextable::dim_pretty(x, unit = unit)$widths
   least <- least_widths(x, unit = unit)
   for (spanner in spanner_widths(x, unit = unit)) {
@@ -1170,6 +1176,33 @@ needed_widths <- function(x, unit = "in") {
   # If words must be split, numbers still have their room
   least$numbers <- pmin(least$broken, number_widths(x, least$broken, unit = unit))
   list(natural = natural, least = least)
+}
+
+#' Give superscripts and subscripts the size that they have in documents
+#'
+#' flextable (0.10.5) measures them at half the size of the text, but Word
+#' makes them about 65% as large, so stars were wider than their columns.
+#' @param x flextable that is measured, not shown
+#' @returns `x`, with scripts as ordinary text of that size
+#' @keywords internal
+#' @noRd
+resize_scripts <- function(x) {
+  for (part in c("header", "body")) {
+    if (flextable::nrow_part(x, part) == 0) next
+    cells <- x[[part]]$content$data
+    sizes <- x[[part]]$styles$text$font.size$data
+    for (k in seq_along(cells)) {
+      script <- cells[[k]]$vertical.align %in% c("superscript", "subscript")
+      if (any(script)) {
+        size <- cells[[k]]$font.size
+        size[is.na(size)] <- sizes[[k]]
+        cells[[k]]$font.size[script] <- 0.67 * size[script]
+        cells[[k]]$vertical.align[script] <- "baseline"
+      }
+    }
+    x[[part]]$content$data <- cells
+  }
+  x
 }
 
 #' Widths that keep numbers whole but let words be split

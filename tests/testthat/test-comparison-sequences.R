@@ -148,7 +148,7 @@ test_that("lavaan models have sequences and comparison models", {
   # Only fit statistics: no comparisons, so no column that names the models
   fit <- apa_performance_comparison(s$School, metrics = "CFI", compare_with = c(Strict = "Metric"))
   expect_named(fit, c("Model", "CFI"))
-  expect_s3_class(apa_flextable(x), "flextable")
+  expect_s3_class(apa_flextable(x, table_width = "landscape"), "flextable")
   # A sequence of another kind of model
   expect_error(apa_performance_comparison(list(a = s$School, b = mpg)), "same kind of model")
 })

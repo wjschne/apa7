@@ -522,7 +522,8 @@ test_that("mixed-model fit and comparisons", {
   first <- result[result$Model == "Model 1", ]
   expect_true(first[["&Delta;*R*^2^~marginal~"]] %in% c("", NA))
   expect_true(first[["&Delta;*R*^2^~conditional~"]] %in% c("", NA))
-  expect_no_error(apa_flextable(result))
+  # (This many columns need a landscape page)
+  expect_no_warning(apa_flextable(result, table_width = "landscape"))
   # An explicit choice is respected
   result <- suppressMessages(
     apa_parameters(list(m0, m1), performance_parameters = c("R2", "deltaR2"), performance_layout = "columns")

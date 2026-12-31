@@ -548,7 +548,27 @@ cor_layout <- function(ft, layout, table_width, font_size) {
     flextable::mk_par(i = 1, j = "apa7listcolumn", value = flextable::as_paragraph("Variable"), part = "header") |>
     flextable::merge_h_range(j1 = "apa7listcolumn", j2 = "Variable", part = "header") |>
     flextable::autofit(add_w = 0, add_h = 0)
+  # Columns of correlations are equally wide, and so are those of stars
+  kind <- dplyr::case_when(
+    keys %in% r_keys ~ "r",
+    keys %in% star_keys ~ "apa7starcolumn",
+    TRUE ~ keys
+  )
+  equal <- \(x) stats::ave(x, kind, FUN = max)[-1]
+  # The number column is as wide as its labels need
+  number_width <- (.444 * font_size * layout$number_chars + 4) / 72
+  rest <- max(table_width$inches - number_width, 0)
   needed <- needed_widths(ft)
+  if (rest > 0 && sum(equal(needed$least$broken) + width_slack) > rest) {
+    # Less padding, so that words and numbers are not split
+    for (part in c("header", "body")) {
+      for (side in c("padding.left", "padding.right")) {
+        padding <- ft[[part]]$styles$pars[[side]]$data
+        ft[[part]]$styles$pars[[side]]$data[] <- pmin(padding, 1)
+      }
+    }
+    needed <- needed_widths(ft)
+  }
   natural <- needed$natural
   least <- needed$least
   ft <- pretty_widths(ft, table_width = table_width)
@@ -565,8 +585,6 @@ cor_layout <- function(ft, layout, table_width, font_size) {
     dplyr::mutate(width = max(value, na.rm = TRUE), .by = group) |>
     dplyr::pull(width)
 
-  # The number column is as wide as its labels need
-  number_width <- (.444 * font_size * layout$number_chars + 4) / 72
   if (!is.null(layout$heading_rows)) {
     # Headings of samples go across the table. (The number column is not
     # converted from markdown, in which its numbers would be lists)
@@ -582,20 +600,13 @@ cor_layout <- function(ft, layout, table_width, font_size) {
   if (table_width$inches > 0) {
     # The other columns share the rest of the width in proportion to their
     # widths, so the total is the requested width
-    rest <- max(table_width$inches - number_width, 0)
-    # Columns of correlations are equally wide, and so are those of stars
-    kind <- dplyr::case_when(
-      ft$col_keys %in% r_keys ~ "r",
-      ft$col_keys %in% star_keys ~ "apa7starcolumn",
-      TRUE ~ ft$col_keys
-    )
-    equal <- \(x) stats::ave(x, kind, FUN = max)[-1]
-    w[-1] <- if (sum(equal(natural) + width_slack) > rest) {
+    enough <- equal(natural) + width_slack
+    w[-1] <- if (sum(enough) > rest) {
       shrink_widths(equal(natural), lapply(least, equal), rest)
     } else {
       shared <- rest * w[-1] / sum(w[-1])
       # (Long names can leave the stars less than they need)
-      if (any(shared < equal(natural))) rest * equal(natural) / sum(equal(natural)) else shared
+      if (any(shared < enough)) rest * enough / sum(enough) else shared
     }
     w[1] <- number_width
   }

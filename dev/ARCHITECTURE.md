@@ -493,7 +493,8 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
 - **Word.** `keep_rows_together()` marks the rows that stay on the page of
   the next (TAB-12). `knit_print.apaflextable()` puts a tiny paragraph
   after each table in documents made with Quarto (`end_word_table()`),
-  because Word rejects files in which a table ends a cell.
+  because Word rejects files in which a table ends a cell, and writes
+  links as fields (`link_word_fields()`).
 - **LaTeX.** `apa_style()` sets the height of rows (`arraystretch`) from the
   font size and line spacing. `knit_print.apaflextable()` (`latex.R`) patches
   flextable's `\fontspec[` output and keeps headings with the next row
@@ -561,6 +562,9 @@ upgrade.
   - flextable: `\fontspec[` in LaTeX output (`latex.R`).
   - Quarto: a captioned table ends a cell in Word (`end_word_table()` in
     `latex.R`; canary in `test-document-output.R`).
+  - flextable: links in Word (`link_word_fields()` in `latex.R`; canary in
+    `test-document-output.R`), and superscripts measured at half the size of
+    the text (`resize_scripts()` in `flextable.R`).
   - marginaleffects: wrong *SE*s with non-syntactic names, so `modelbased.R`
     stops.
   - logistf: `anova()` is wrong (`logistf_lr_test()`), and loading it
