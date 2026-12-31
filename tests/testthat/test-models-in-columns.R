@@ -163,3 +163,115 @@ test_that("estimates without a standard error are shown alone", {
   expect_identical(realign_values(c("1, 30", "2.50")), c("1, 30", "2.50"))
   expect_identical(realign_values(c("(1, 30)", "(10, 128)")), c("(1, 30)", "(10, 128)"))
 })
+
+# Models with and without random effects (wjschne/apa7#4) ----
+
+test_that("predictors of models without random effects are in the rows of the fixed effects", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  s <- lme4::sleepstudy
+  s$z <- rep(c(1, 3, 2), 60)
+  s$level <- factor(cut(s$Reaction, 3, labels = FALSE))
+  s$errors <- round(s$Reaction / 50)
+  squeeze <- \(x) gsub("[\\h\\v]", "", x, perl = TRUE)
+  fixed_rows <- function(..., args = list()) {
+    models <- list(...)
+    tbl <- rlang::inject(apa_parameters(models, models = "columns", predictor_parameters = "Coefficient", !!!args))
+    labels <- squeeze(tbl[[1]])
+    # Every estimate is that of the model alone
+    for (i in seq_along(models)) {
+      alone <- apa_parameters(models[[i]], predictor_parameters = "Coefficient")
+      expect_true(all(squeeze(alone[[2]]) %in% squeeze(tbl[[i + 1]])))
+    }
+    at <- which(labels == "Fixedeffects")[1]
+    end <- which(startsWith(labels, "Randomeffects"))[1]
+    expect_equal(sum(labels == "Days"), 1)
+    expect_false(any(tbl[at, -1] != ""))
+    tbl[at:(end - 1), ]
+  }
+  plain <- lm(Reaction ~ Days + z, s)
+  mixed <- lme4::lmer(Reaction ~ Days + (Days | Subject), s) |> suppressMessages()
+
+  # In either order
+  for (models in list(list(A = plain, B = mixed), list(B = mixed, A = plain))) {
+    labels <- c("Fixedeffects", "Constant", "Days", "Z")
+    tbl <- apa_parameters(models, models = "columns", predictor_parameters = "Coefficient")
+    expect_equal(squeeze(tbl[[1]])[1:4], labels)
+    expect_equal(squeeze(tbl[["A_*B*"]])[2:4], squeeze(apa_parameters(plain)[["*B*"]]))
+    expect_equal(squeeze(tbl[["B_*B*"]])[2:4], c("251.41", "10.47", ""))
+    expect_match(squeeze(apa_text(tbl, c("A", "Days"))), "*B*=10.47", fixed = TRUE)
+  }
+  # The fit statistics do not go under the heading
+  expect_equal(tbl[[1]][nrow(tbl)], trimws(tbl[[1]][nrow(tbl)], whitespace = "\u2003"))
+
+  poisson <- glm(errors ~ Days, stats::poisson, s)
+  expect_equal(nrow(fixed_rows(A = poisson, B = lme4::glmer(errors ~ Days + (1 | Subject), s, stats::poisson))), 3) |>
+    suppressMessages()
+  skip_if_not_installed("nlme")
+  expect_equal(nrow(fixed_rows(A = lm(Reaction ~ Days, s), B = nlme::lme(Reaction ~ Days, s, random = ~ 1 | Subject))), 3)
+  # Predictors can go under headings
+  headed <- apa_parameters(
+    list(A = plain, B = mixed),
+    models = "columns", predictor_parameters = "Coefficient", predictor_headings = list(Time = "Days")
+  )
+  expect_equal(squeeze(headed[[1]])[1:5], c("Fixedeffects", "Constant", "Z", "Time", "Days"))
+  skip_if_not_installed("ordinal")
+  thresholds <- fixed_rows(
+    A = ordinal::clm(level ~ Days, data = s),
+    B = ordinal::clmm(level ~ Days + (1 | Subject), data = s)
+  )
+  expect_equal(nrow(thresholds), 4)
+  expect_true(all(thresholds[-1, -1] != ""))
+})
+
+test_that("lists of models with and without random effects share the heading", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  s <- lme4::sleepstudy
+  tbl <- apa_parameters(
+    list(Plain = list(lm(Reaction ~ Days, s)), Mixed = list(lme4::lmer(Reaction ~ Days + (1 | Subject), s))),
+    models = "columns", predictor_parameters = "Coefficient", performance_parameters = "AIC"
+  )
+  labels <- gsub("[\\h\\v]", "", tbl[[1]], perl = TRUE)
+  expect_equal(labels[1:4], c("Fixedeffects", "Constant", "Days", "Randomeffects(*SD*)"))
+  expect_equal(tbl[[1]][nrow(tbl)], "*AIC*")
+  expect_true(all(tbl[c(2, 3, nrow(tbl)), -1] != ""))
+})
+
+test_that("only models without headings get the heading, and only beside a mixed model", {
+  a <- tibble::tibble(Variable = c("Constant", "X"), `*B*` = c("1", "2"))
+  mixed <- tibble::tibble(
+    Variable = c("Fixed effects", "\u2003Constant", "Random effects", "\u2003G"),
+    `*B*` = c(NA, "1", NA, "2")
+  )
+  own <- tibble::tibble(Variable = c("Count model", "\u2003X"), `*B*` = c(NA, "1"))
+  expect_equal(share_fixed_heading(list(a, own)), list(a, own))
+  shared <- share_fixed_heading(list(a, mixed, own))
+  expect_equal(shared[2:3], list(mixed, own))
+  expect_equal(shared[[1]]$Variable, c("Fixed effects", "\u2003Constant", "\u2003X"))
+  # Under the first part of a model in parts
+  parts <- tibble::tibble(
+    Variable = c("Conditional model", "\u2003Fixed effects", "\u2003\u2003X"),
+    `*B*` = c(NA, NA, "1")
+  )
+  expect_equal(share_fixed_heading(list(a, parts))[[1]]$Variable[c(1, 2, 4)], parts$Variable)
+})
+
+test_that("rows of a mixed model stay indented after a model without headings", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  s <- lme4::sleepstudy
+  plain <- lm(Reaction ~ Days, s)
+  mixed <- lme4::lmer(Reaction ~ Days + (1 | Subject), s)
+  for (models in c("rows", "columns")) {
+    labels <- function(fits) {
+      tbl <- apa_parameters(fits, models = models)
+      x <- tbl[[if (models == "rows") 2 else 1]]
+      x[seq(which(x == "Fixed effects"), which(grepl("Residual", x)))]
+    }
+    first <- labels(list(A = plain, B = mixed))
+    expect_equal(first, labels(list(B = mixed, A = plain)))
+    expect_equal(first[2], "\u2003Constant")
+    expect_equal(first[6], "\u2003\u2003Constant")
+  }
+})

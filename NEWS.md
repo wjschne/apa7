@@ -378,6 +378,9 @@ Each has a note that says how the model was fit and tested, and most can be comp
 
 ### Tables that were incomplete or mislabeled
 
+* Tables of `nlme::lme()` models show every correlation of the random effects. **Check tables of models with random slopes.** Before, correlations between slopes were left out, and without a random intercept, the correlation of two slopes was labeled as one with the constant (#3).
+* With `models = "columns"`, the predictors of a model without random effects (e.g., `lm()`) are in the same rows as those of a mixed model beside it. Before, they were in rows of their own (#4).
+* In lists that start with a model without headings (e.g., `lm()`), the rows of later models are indented under their headings (e.g., "Fixed effects"), and their labels are as in tables of one model (e.g., "s(Wt)"). Before, they lost their indents, and some labels were changed (e.g., to "S (Wt)").
 * `apa_descriptives()` shows a dash, which the note explains, for the standard deviation of a group with one value. Before, it was "NA". It also shows a group named "Total", which was left out when there was a column for the whole sample.
 
 * Tables of `brms` models name factor levels, computed terms, smooth terms, and monotonic effects as in the data (e.g., "Group&ndash;10%" instead of "Group10%"), and the outcome of each coefficient of models with several outcomes. Tables of `mice::pool()` objects name levels with a colon correctly.

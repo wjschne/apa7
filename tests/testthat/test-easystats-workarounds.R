@@ -244,3 +244,15 @@ test_that("performance's scoring rules of hurdle models still give a warning (ap
   fit <- pscl::hurdle(art ~ fem + ment, data = bioChemists)
   expect_warning(performance::model_performance(fit, metrics = "all"), "NaNs produced")
 })
+
+test_that("parameters still leaves out correlations of the random slopes of lme() models (lme_correlations())", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  # Checked with parameters 0.32.0 (easystats/parameters#1389). Workaround:
+  # lme_correlations() (R/mixed_models.R) takes them from the model.
+  fit <- nlme::lme(pixel ~ day, nlme::Pixel, random = ~ day + I(day^2) | Dog, control = nlme::lmeControl(opt = "optim", returnObject = TRUE)) |>
+    suppressWarnings()
+  random <- parameters::model_parameters(fit, effects = "random", ci = NULL)
+  expect_equal(sum(startsWith(random$Parameter, "Cor (")), 2)
+  expect_equal(sum(startsWith(lme_correlations(as.data.frame(random), fit)$Parameter, "Cor (")), 3)
+})

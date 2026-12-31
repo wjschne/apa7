@@ -453,7 +453,8 @@ apa_parameters.lme <- function(
   random_abbreviations <- NULL
   if (random) {
     d_r <- parameters::model_parameters(fit, effects = "random", ci = NULL) |>
-      tibble::as_tibble()
+      tibble::as_tibble() |>
+      lme_correlations(fit)
     d_b$Coefficient <- signs::signs(d_b$Coefficient, accuracy = column_accuracy(column_formats, "Coefficient"))
     random_rows <- random_effect_rows(
       d_r,
@@ -495,6 +496,53 @@ apa_parameters.lme <- function(
   ) |>
     labels_formatted() |>
     set_text(text)
+}
+
+#' Correlations of the random effects of an lme model
+#'
+#' parameters (0.32.0) reads only the first column of nlme's correlations, and
+#' takes the first random effect for the intercept. So correlations between
+#' slopes were missing, or were named as those of the intercept
+#' (easystats/parameters#1389). The model has all of them.
+#' @param d_r random-effect parameters from parameters::model_parameters()
+#' @param fit lme model
+#' @returns `d_r`, with every correlation that the model estimates
+#' @keywords internal
+#' @noRd
+lme_correlations <- function(d_r, fit) {
+  # Effects in different blocks are not correlated, nor are those of diagonal
+  # matrices
+  correlations <- function(s) {
+    if (inherits(s, "pdBlocked")) {
+      return(dplyr::bind_rows(lapply(s, correlations)))
+    }
+    covariance <- as.matrix(s)
+    if (inherits(s, c("pdDiag", "pdIdent")) || nrow(covariance) < 2) {
+      return(NULL)
+    }
+    # (An effect without variance has no correlations)
+    r <- suppressWarnings(stats::cov2cor(covariance))
+    r[!is.finite(r)] <- NA
+    at <- which(lower.tri(r), arr.ind = TRUE)
+    terms <- sub("^\\(Intercept\\)$", "Intercept", rownames(covariance))
+    tibble::tibble(
+      Parameter = paste0("Cor (", terms[at[, "col"]], "~", terms[at[, "row"]], ")"),
+      Coefficient = r[at]
+    )
+  }
+  structures <- fit$modelStruct$reStruct
+  groups <- unique(d_r$Group[d_r$Group != "Residual"])
+  if (!all(groups %in% names(structures))) {
+    return(d_r) # nocov
+  }
+  rows <- lapply(groups, \(g) {
+    r <- correlations(structures[[g]])
+    if (!is.null(r)) r$Group <- g
+    r
+  })
+  is_cor <- startsWith(d_r$Parameter, "Cor (")
+  is_residual <- d_r$Group == "Residual"
+  dplyr::bind_rows(c(list(d_r[!is_cor & !is_residual, ]), rows, list(d_r[is_residual, ])))
 }
 
 # Fixed and random effect rows ----

@@ -106,3 +106,62 @@ test_that("glmmPQL models get a clear error", {
   )
   expect_error(apa_parameters(fit), "glmer")
 })
+
+# Correlations of random effects (wjschne/apa7#3) ----
+
+test_that("lme() tables have every correlation of the random effects, as lmer() tables do", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- as.data.frame(nlme::bdf)[c("schoolNR", "langPOST", "IQ.verb", "ses", "sex")]
+  d$x1 <- as.numeric(scale(d$IQ.verb))
+  d$x2 <- as.numeric(scale(d$ses))
+  control <- nlme::lmeControl(opt = "optim")
+  squeeze <- \(x) gsub("[\\h\\v]", "", x, perl = TRUE)
+  random_rows <- function(fit, ...) {
+    tbl <- apa_parameters(fit, ...)
+    at <- which(startsWith(squeeze(tbl[[1]]), "Randomeffects"))
+    stats::setNames(squeeze(tbl[[2]]), squeeze(tbl[[1]]))[-seq_len(at)]
+  }
+  number <- \(x) as.numeric(sub("\u2212", "-", x))
+  structures <- list(
+    list(~ x1 + x2 | schoolNR, langPOST ~ x1 + x2 + (x1 + x2 | schoolNR)),
+    # Without a random intercept
+    list(~ 0 + x1 + x2 | schoolNR, langPOST ~ x1 + x2 + (0 + x1 + x2 | schoolNR))
+  )
+  for (s in structures) {
+    fit <- nlme::lme(langPOST ~ x1 + x2, d, random = s[[1]], control = control)
+    same <- lme4::lmer(s[[2]], d, control = lme4::lmerControl(optimizer = "bobyqa"))
+    for (scale in c("sd", "variance")) {
+      rows <- random_rows(fit, random_scale = scale)
+      expected <- random_rows(same, random_scale = scale)
+      expect_equal(names(rows), names(expected))
+      expect_equal(number(rows), number(expected), tolerance = .03)
+      expect_equal(names(rows)[length(rows) - 1], if (scale == "sd") "*r*(X1,X2)" else "*Cov*(X1,X2)")
+    }
+  }
+})
+
+test_that("correlations of lme() models are those that the model estimates", {
+  skip_on_cran()
+  parameter_names <- function(random, data = nlme::Pixel, formula = pixel ~ day) {
+    fit <- nlme::lme(formula, data, random = random, control = nlme::lmeControl(opt = "optim", returnObject = TRUE)) |>
+      suppressWarnings()
+    d_r <- parameters::model_parameters(fit, effects = "random", ci = NULL)
+    out <- lme_correlations(as.data.frame(d_r), fit)
+    expect_equal(out$Group[nrow(out)], "Residual")
+    is_cor <- startsWith(out$Parameter, "Cor (")
+    # Everything else stays as it was
+    expect_equal(out$Coefficient[!is_cor], d_r$Coefficient[!startsWith(d_r$Parameter, "Cor (")])
+    paste(out$Group, out$Parameter)[is_cor]
+  }
+  # Clusters each have their own
+  expect_equal(
+    parameter_names(list(Dog = ~ day + I(day^2), Side = ~day)),
+    c("Dog Cor (Intercept~day)", "Dog Cor (Intercept~I(day^2))", "Dog Cor (day~I(day^2))", "Side Cor (Intercept~day)")
+  )
+  # None between effects that the model says are independent
+  expect_length(parameter_names(list(Dog = nlme::pdDiag(~day))), 0)
+  expect_length(parameter_names(list(Dog = ~1, Side = ~1)), 0)
+  blocks <- nlme::pdBlocked(list(nlme::pdSymm(~1), nlme::pdSymm(~ 0 + day + I(day^2))))
+  expect_equal(parameter_names(list(Dog = blocks)), "Dog Cor (day~I(day^2))")
+})

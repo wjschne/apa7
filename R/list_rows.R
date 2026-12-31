@@ -1454,17 +1454,25 @@ shared_test_rows <- function(tests, separate = FALSE) {
 #' Combine the orders of several vectors
 #'
 #' A value that the earlier vectors lack goes before the next one that they
-#' have.
-#' @param orders list of character vectors, each without duplicates
+#' have. If there is none, it goes last, or last under its heading.
+#' @param orders list of character vectors, each without duplicates. They can
+#'   be `block_paths()`, which have headings.
 #' @returns the values of all the vectors
 #' @keywords internal
 #' @noRd
 merge_orders <- function(orders) {
+  # The headings above a row, without the level of the row
+  chain <- \(x) sub("^((parameter|fit)\r)?[0-9]+\r", "", x)
+  last_place <- function(value, out) {
+    heading <- sub("\r?[^\r]*$", "", chain(value))
+    under <- if (nzchar(heading)) which(startsWith(paste0(chain(out), "\r"), paste0(heading, "\r")))
+    if (length(under) > 0) max(under) else length(out)
+  }
   out <- character(0)
   for (own in orders) {
     for (k in which(!own %in% out)) {
       following <- intersect(own[-seq_len(k)], out)
-      at <- if (length(following) > 0) match(following[1], out) - 1 else length(out)
+      at <- if (length(following) > 0) match(following[1], out) - 1 else last_place(own[k], out)
       out <- append(out, own[k], after = at)
     }
   }
@@ -1487,7 +1495,57 @@ row_paths <- function(labels) {
     above <- c(above[seq_len(min(level[i], length(above)))], trimws(labels[i], whitespace = "[\\h\\v]"))
     paths[i] <- paste(c(level[i], above), collapse = "\r")
   }
+  # (Thresholds are "1|2" or "1 | 2")
+  paths <- gsub("\\h*\\|\\h*", "|", paths, perl = TRUE)
   make.unique(paths, sep = "\n")
+}
+
+#' Give models without headings the "Fixed effects" heading of a mixed model
+#'
+#' Side by side, rows are matched by their labels and headings, so the
+#' predictors of a model without random effects (e.g., `lm()`) would not be in
+#' the rows of the same predictors of a mixed model. Models with headings of
+#' their own are left as they are.
+#' @param tables list of tables, with labels in the first column
+#' @param n number of rows of coefficients in each table. Rows after them (fit
+#'   statistics) do not go under the heading.
+#' @returns `tables`, with a heading row above, and an indent before, the
+#'   coefficients of those that had no heading
+#' @keywords internal
+#' @noRd
+share_fixed_heading <- function(tables, n = vapply(tables, nrow, 1L)) {
+  labels <- purrr::map2(tables, n, \(d, k) as.character(d[[1]])[seq_len(k)])
+  # The heading, with any heading above it (e.g., "Conditional model")
+  headings <- lapply(labels, \(x) {
+    at <- which(gsub("^\u2003+", "", x) == "Fixed effects")
+    if (length(at) == 0) {
+      return(NULL)
+    }
+    indent <- nchar(sub("^(\u2003*).*$", "\\1", x))
+    x[c(if (indent[at[1]] > 0) max(which(indent[seq_len(at[1])] == 0)), at[1])]
+  })
+  has_heading <- lengths(headings) > 0
+  if (!any(has_heading)) {
+    return(tables)
+  }
+  heading <- headings[has_heading]
+  heading <- heading[[which.min(lengths(heading))]]
+  plain <- !has_heading & vapply(labels, \(x) {
+    length(x) > 0 && !any(startsWith(x, "\u2003") | tolower(x) == tolower(no_predictors_label), na.rm = TRUE)
+  }, logical(1))
+  tables[plain] <- purrr::map2(tables[plain], n[plain], \(d, k) {
+    rows <- c(rep(NA, length(heading)), seq_len(nrow(d)))
+    out <- d[rows, ]
+    is_coefficient <- c(rep(FALSE, length(heading)), seq_len(nrow(d)) <= k)
+    out[[1]][seq_along(heading)] <- heading
+    out[[1]][is_coefficient] <- paste0(strrep("\u2003", length(heading)), out[[1]][is_coefficient])
+    for (a in setdiff(names(attributes(d)), c("names", "row.names", "class"))) {
+      attr(out, a) <- attr(d, a, exact = TRUE)
+    }
+    attr(out, "coefficient_rows") <- k + length(heading)
+    out
+  })
+  tables
 }
 
 #' Put stacked tables of models side by side

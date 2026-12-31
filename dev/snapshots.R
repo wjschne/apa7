@@ -385,6 +385,14 @@ other_cases <- list(
   `means-letters` = list("modelbased", \() apa_means(
     lm(breaks ~ wool * tension, warpbreaks), by = c("wool", "tension"), letters = TRUE, p_adjust = "tukey"
   )),
+  `list-lm-lmer` = list("lme4", \() apa_parameters(list(
+    lm(Reaction ~ Days, lme4::sleepstudy),
+    lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+  ))),
+  `list-lm-lmer-columns` = list("lme4", \() apa_parameters(
+    list(lm(Reaction ~ Days, lme4::sleepstudy), lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)),
+    models = "columns"
+  )),
   `means-outcomes` = list("modelbased", \() apa_means(
     list(lm(breaks ~ wool * tension, warpbreaks), Root = lm(sqrt(breaks) ~ wool * tension, warpbreaks)),
     by = c("wool", "tension"), letters = TRUE

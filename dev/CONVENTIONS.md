@@ -130,7 +130,9 @@ groups), so readers compare them across a row, and `"rows"` when the fits
 are of different outcomes, whose coefficients are on different scales
 (`mlm`, lavaan). Side by side, means show only *M* and *SE*, and slopes the
 slope, *SE*, and *p* (decided 2026-12-31). Lists of models follow the same pattern with `models`, whose default
-is `"rows"`. Side by side, the coefficients have one row for all the models,
+is `"rows"`. Side by side, the coefficients have one row for all the models
+(those of a model without random effects are under the "Fixed effects" of a
+mixed model beside it, decided 2026-12-31),
 and by default standardized coefficients and test statistics are left out for
 room (decided 2026-12-25). (`performance_layout` is about where the fit
 statistics of models in rows go. With `models = "columns"`, they are always in
@@ -1059,3 +1061,6 @@ names, FMT-9), 50 (arguments of `apa_flextable()`, `apa_style()`,
 does not list), and 52 (123 more tests skipped on CRAN, TEST-6: the tests that
 run there take 227 s of processor time instead of 494). Also 53 (model tables
 have no `format_variable_names`, recorded as an exception under FMT-8).
+
+Found on 2026-12-31, and open: 54 (`clmm()` tables write thresholds as "1|2",
+and the tables of all other ordinal models as "1 | 2").

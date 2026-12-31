@@ -203,7 +203,8 @@ one-row tibble themselves (`svy_performance()`, `mice_performance()`,
    (`models = "columns"`): `models_in_columns()` (`list_rows.R`) spreads the
    stacked rows under column spanners. It matches rows by label and the
    headings above them (`row_paths()`), and merges the models' orders
-   (`merge_orders()`).
+   (`merge_orders()`). Before that, `share_fixed_heading()` gives models
+   without random effects the "Fixed effects" heading of a mixed model.
 6. Merge the models' note records (`merge_parameters_note_records()`,
    `notes.R`), add `test_row_definition()` for the test row.
 

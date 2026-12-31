@@ -34,7 +34,10 @@ parameters_sequences <- function(model_lists, side_by_side, predictor_headings, 
   heading_rows <- if (!is.null(predictor_headings)) find_predictors(predictor_headings, keys, call = call)
 
   if (side_by_side) {
-    d <- sequences_in_columns(tables, labels, vapply(layouts, \(x) x$n_parameters, 1L))
+    n <- vapply(layouts, \(x) as.integer(x$n_parameters), 1L)
+    tables <- share_fixed_heading(tables, n)
+    n <- vapply(seq_along(tables), \(i) attr(tables[[i]], "coefficient_rows", exact = TRUE) %||% n[i], 1L)
+    d <- sequences_in_columns(tables, labels, n)
     if (!is.null(predictor_headings)) {
       d <- add_predictor_headings(d, heading_groups(predictor_headings, heading_rows), unlist(lapply(keys, \(k) k$label)))
     }

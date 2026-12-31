@@ -156,6 +156,9 @@ apa_parameters.list <- function(
       )
     }
   )
+  if (side_by_side) {
+    model_tables <- share_fixed_heading(model_tables)
+  }
   if (!is.null(predictor_headings) || isTRUE(the$in_model_sequences)) {
     keys <- lapply(seq_along(fit), \(i) predictor_keys(model_tables[[i]], fit[[i]]))
   }
@@ -231,12 +234,19 @@ apa_parameters.list <- function(
     if (performance_layout == "rows") {
       # The labels of the parameters are formatted here, so that the labels
       # of the statistics (e.g., "*R*^2^") are not formatted as variable names
-      if (is.null(attr(d_fit, "no_format_columns", exact = TRUE))) {
+      # Those of some models are finished (e.g., of mixed models, whose indents
+      # the formatter would remove).
+      unfinished <- rep(
+        purrr::map_lgl(model_tables, \(x) is.null(attr(x, "no_format_columns", exact = TRUE))),
+        purrr::map_int(model_tables, nrow)
+      )
+      if (any(unfinished)) {
         label_format <- (column_formats %||% the$column_formats)[[colnames(d_fit)[2]]]
         if (!is.null(label_format)) {
           labels <- d_fit[[2]]
-          filled <- !is.na(labels) & labels != ""
-          labels[filled] <- label_format@formatter(labels[filled])
+          filled <- unfinished & !is.na(labels) & labels != ""
+          indent <- sub("^(\u2003*).*$", "\\1", labels[filled])
+          labels[filled] <- paste0(indent, label_format@formatter(labels[filled]))
           d_fit[[2]] <- labels
         }
       }
