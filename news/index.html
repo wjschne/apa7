@@ -181,6 +181,7 @@
 <li><p>Tables are as wide as the text in Quarto’s own <code>pdf</code> and <code>typst</code> formats, whose margins are wider than 1 inch. Before, they stuck out into the right margin. To keep the old width, use <code>apa7_defaults(page_width = 6.5)</code>.</p></li>
 <li><p>Code (e.g., <code>`mean()`</code>) and backslashes in cells no longer stop PDF documents from rendering.</p></li>
 <li><p>Notes have room above them in Typst. Before, they touched the line above.</p></li>
+<li><p>PDF and Typst tables look the same with the next version of flextable (0.10.6) as with the current one, and it does not print warnings about settings for Word in the document.</p></li>
 <li><p>A table that is taller than a page and has a caption gives a warning in Quarto’s <code>typst</code> format, which prints the rows that do not fit on top of each other. The warning says what to add to the document to prevent this.</p></li>
 <li><p>Significance stars stay on one line in the correlation tables of Word documents. Crowded correlation tables have less space between their columns.</p></li>
 <li><p>Numbers and intervals stay on one line, and centered, in columns that are made narrower with <code><a href="https://davidgohel.github.io/flextable/reference/width.html" class="external-link">flextable::width()</a></code> after <code><a href="../reference/apa_flextable.html">apa_flextable()</a></code>.</p></li>
