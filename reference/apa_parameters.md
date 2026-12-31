@@ -1289,12 +1289,14 @@ apa_parameters(
   for lists of models, where each model goes: `"rows"` (default), under
   a heading row, or `"columns"`, side by side under a column spanner,
   e.g., for the same predictors of several outcomes. Side by side, each
-  parameter has one row for all the models, the fit statistics are in
-  rows below, and the degrees of freedom of the tests of change have a
-  row of their own if they differ. To leave room for several models,
-  standardized coefficients, *t* or *z*, and their degrees of freedom
-  are left out unless `predictor_parameters` includes them. For an even
-  narrower table, use `predictor_parameters = "Coefficient_SE"` with
+  parameter has one row for all the models (beside a mixed model, the
+  predictors of other models are among its fixed effects), the fit
+  statistics are in rows below, and the degrees of freedom of the tests
+  of change have a row of their own if they differ. To leave room for
+  several models, standardized coefficients, *t* or *z*, and their
+  degrees of freedom are left out unless `predictor_parameters` includes
+  them. For an even narrower table, use
+  `predictor_parameters = "Coefficient_SE"` with
   `starred = "Coefficient"`.
 
 - predictor_headings:

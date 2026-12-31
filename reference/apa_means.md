@@ -15,6 +15,7 @@ apa_means(
   letters = FALSE,
   letters_alpha = 0.05,
   p_adjust = "none",
+  outcomes = c("rows", "columns"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -45,6 +46,7 @@ apa_slopes(
   by = NULL,
   ...,
   johnson_neyman = NULL,
+  outcomes = c("rows", "columns"),
   starred = NA,
   bolded = NA,
   column_formats = NULL,
@@ -65,9 +67,9 @@ apa_slopes(
   [`modelbased::estimate_slopes()`](https://easystats.github.io/modelbased/reference/estimate_slopes.html)
   (for `apa_slopes()`). `apa_means()` and `apa_contrasts()` also take
   `emmGrid` objects from the emmeans package, and all three take the
-  output of the marginaleffects package (see Details). `apa_contrasts()`
-  also takes a list of any of these, one for each of several outcomes
-  (e.g., `list(Speed = fit1, Accuracy = fit2)`).
+  output of the marginaleffects package (see Details). Can also be a
+  list of any of these, one for each of several outcomes (e.g.,
+  `list(Speed = fit1, Accuracy = fit2)`; see **Several outcomes**).
 
 - by:
 
@@ -103,6 +105,12 @@ apa_slopes(
   [`modelbased::estimate_contrasts()`](https://easystats.github.io/modelbased/reference/estimate_contrasts.html).
   The default is `"none"`. In `apa_contrasts()`, `p_adjust` is given in
   `...`.
+
+- outcomes:
+
+  in `apa_means()` and `apa_slopes()` with a list of models, whether the
+  outcomes are in `"rows"` (default), under headings, or side by side in
+  `"columns"`
 
 - starred:
 
@@ -323,19 +331,6 @@ is shown only when it is given with `sd` (e.g., the square root of the
 sum of the variance components and the residual variance). *d* is not
 computed for logistic and other generalized linear models.
 
-With a list of models, one for each outcome, `apa_contrasts()` puts each
-outcome in a heading over its contrasts, or in a row if there is only
-one contrast. `contrasts = "columns"` puts the contrasts side by side,
-with a row for each outcome, and shows only the difference, *d*, and the
-*p*-value. The outcomes have the names of the list, or else the names of
-the models' outcomes. The contrasts are those of each model alone, so
-`p_adjust` adjusts within each outcome, not for the number of outcomes,
-as the note says. The models must have contrasts of the same kind (e.g.,
-not differences between means in one, and between probabilities in
-another). In
-[`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
-name the outcome first (e.g., `c("Speed", "B - A")`).
-
 In `apa_slopes()`, when the slope of `trend` depends on a single
 continuous moderator in `by` through a two-way interaction (e.g.,
 `lm(y ~ x * m)`), the note gives the Johnson-Neyman intervals (Johnson &
@@ -360,6 +355,30 @@ when the slope also depends on other variables (e.g., a three-way
 interaction).
 
 Bayesian models are not yet supported.
+
+## Several outcomes
+
+All three functions take a list of models, one for each outcome. Each
+outcome is a heading over its rows, or has a row of its own if there is
+only one contrast or one slope. The outcomes have the names of the list,
+or else the names of the models' outcomes.
+
+In `apa_means()` and `apa_slopes()`, `outcomes = "columns"` puts the
+outcomes side by side, with only the mean and its standard error, or the
+slope, its standard error, and its *p*-value. The models must then have
+the same rows. If values such as 1 *SD* above the mean differ because
+the outcomes have different cases, the note gives the values for each
+outcome. In `apa_contrasts()`, `contrasts = "columns"` puts the
+contrasts side by side, with a row for each outcome, and shows only the
+difference, *d*, and the *p*-value.
+
+The estimates and tests are those of each model alone. `p_adjust`
+adjusts within each outcome, not for the number of outcomes, and
+`letters` compares means within each outcome, as the note says. The
+models must have estimates of the same kind (e.g., not means in one and
+probabilities in another). In
+[`apa_text()`](https://wjschne.github.io/apa7/reference/apa_text.md),
+name the outcome first (e.g., `c("Speed", "B - A")`).
 
 ## Letters
 
@@ -466,6 +485,9 @@ if (requireNamespace("modelbased", quietly = TRUE) &&
   )
   apa_contrasts(fits, contrast = "Species")
   apa_contrasts(fits, contrast = "Species", contrasts = "columns")
+
+  # Means of two outcomes, side by side
+  apa_means(fits, by = "Species", outcomes = "columns")
 
   # Simple slopes of sepal length in each species
   apa_slopes(fit, trend = "Sepal.Length", by = "Species")

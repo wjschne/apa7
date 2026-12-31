@@ -725,6 +725,14 @@ What is new:
   Each outcome is a heading over its contrasts, or a row if there is one
   contrast. `contrasts = "columns"` puts the contrasts side by side.
 
+- [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  take a list of models, too (e.g.,
+  `apa_means(list(Speed = fit1, Accuracy = fit2), by = "group")`). Each
+  outcome is a heading over its rows, and `outcomes = "columns"` puts
+  the outcomes side by side.
+
 - [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
   runs the same tests in several studies. Give it a named list of data
   frames (e.g.,
@@ -1045,6 +1053,24 @@ give the details.
   explain how to make their tables of these models.
 
 #### Tables that were incomplete or mislabeled
+
+- Tables of [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html)
+  models show every correlation of the random effects. **Check tables of
+  models with random slopes.** Before, correlations between slopes were
+  left out, and without a random intercept, the correlation of two
+  slopes was labeled as one with the constant
+  ([\#3](https://github.com/wjschne/apa7/issues/3)).
+
+- With `models = "columns"`, the predictors of a model without random
+  effects (e.g., [`lm()`](https://rdrr.io/r/stats/lm.html)) are in the
+  same rows as those of a mixed model beside it. Before, they were in
+  rows of their own ([\#4](https://github.com/wjschne/apa7/issues/4)).
+
+- In lists that start with a model without headings (e.g.,
+  [`lm()`](https://rdrr.io/r/stats/lm.html)), the rows of later models
+  are indented under their headings (e.g., “Fixed effects”), and their
+  labels are as in tables of one model (e.g., “s(Wt)”). Before, they
+  lost their indents, and some labels were changed (e.g., to “S (Wt)”).
 
 - [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
   shows a dash, which the note explains, for the standard deviation of a

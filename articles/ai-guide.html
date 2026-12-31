@@ -256,39 +256,43 @@
 </td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">Estimated means or simple slopes of several outcomes, side by side</td>
+<td style="text-align: left;"><code>apa_means(list(Speed = fit1, Accuracy = fit2), by = "x", outcomes = "columns")</code></td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">Coefficients of one model of almost any kind</td>
 <td style="text-align: left;"><code>apa_parameters(fit)</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Hierarchical regression, with the change in <em>R</em><sup>2</sup>
 </td>
 <td style="text-align: left;"><code>apa_parameters(list(m1, m2))</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">The same predictors of several outcomes, side by side</td>
 <td style="text-align: left;"><code>apa_parameters(list(A = m1, B = m2), models = "columns")</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">The regressions of a lavaan path model, with a column for each outcome</td>
 <td style="text-align: left;"><code>apa_parameters(fit, outcomes = "columns")</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Fit of one or more models</td>
 <td style="text-align: left;"><code>apa_performance(fit)</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Comparisons of fit (e.g., measurement invariance)</td>
 <td style="text-align: left;"><code>apa_performance_comparison(Configural = f1, Metric = f2)</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Factor loadings, exploratory or confirmatory</td>
 <td style="text-align: left;"><code>apa_loadings(fit)</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Reliability</td>
 <td style="text-align: left;"><code>apa_reliability(d, scales = list(A = c("a1", "a2")))</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Any other data frame</td>
 <td style="text-align: left;">
 <code>apa_flextable(d)</code> (see <a href="summarize.html">building tables by hand</a>)</td>

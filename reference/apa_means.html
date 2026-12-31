@@ -93,6 +93,7 @@ probe a moderation effect), computed with the
 <span>  letters <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  letters_alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  p_adjust <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rows"</span>, <span class="st">"columns"</span><span class="op">)</span>,</span>
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -123,6 +124,7 @@ probe a moderation effect), computed with the
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  johnson_neyman <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rows"</span>, <span class="st">"columns"</span><span class="op">)</span>,</span>
 <span>  starred <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  bolded <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  column_formats <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -141,9 +143,9 @@ probe a moderation effect), computed with the
 <code>apa_contrasts()</code>), or <code><a href="https://easystats.github.io/modelbased/reference/estimate_slopes.html" class="external-link">modelbased::estimate_slopes()</a></code> (for
 <code>apa_slopes()</code>). <code>apa_means()</code> and <code>apa_contrasts()</code> also take
 <code>emmGrid</code> objects from the emmeans package, and all three take the output
-of the marginaleffects package (see Details). <code>apa_contrasts()</code> also takes
+of the marginaleffects package (see Details). Can also be
 a list of any of these, one for each of several outcomes (e.g.,
-<code>list(Speed = fit1, Accuracy = fit2)</code>).</p></dd>
+<code>list(Speed = fit1, Accuracy = fit2)</code>; see <strong>Several outcomes</strong>).</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
@@ -178,6 +180,12 @@ that <code>letters</code> shows. The default is .05. It does not depend on <code
 <code>letters</code> shows are adjusted for multiple comparisons (e.g., <code>"tukey"</code> or
 <code>"holm"</code>), as in <code><a href="https://easystats.github.io/modelbased/reference/estimate_contrasts.html" class="external-link">modelbased::estimate_contrasts()</a></code>. The default is
 <code>"none"</code>. In <code>apa_contrasts()</code>, <code>p_adjust</code> is given in <code>...</code>.</p></dd>
+
+
+<dt id="arg-outcomes">outcomes<a class="anchor" aria-label="anchor" href="#arg-outcomes"></a></dt>
+<dd><p>in <code>apa_means()</code> and <code>apa_slopes()</code> with a list of models,
+whether the outcomes are in <code>"rows"</code> (default), under headings, or side by
+side in <code>"columns"</code></p></dd>
 
 
 <dt id="arg-starred">starred<a class="anchor" aria-label="anchor" href="#arg-starred"></a></dt>
@@ -373,16 +381,6 @@ standard deviation to divide by, so <em>d</em> is shown only when it is given wi
 square root of the sum of the variance components and the residual
 variance). <em>d</em> is not computed for logistic and other generalized linear
 models.</p>
-<p>With a list of models, one for each outcome, <code>apa_contrasts()</code> puts each
-outcome in a heading over its contrasts, or in a row if there is only one
-contrast. <code>contrasts = "columns"</code> puts the contrasts side by side, with a row
-for each outcome, and shows only the difference, <em>d</em>, and the <em>p</em>-value.
-The outcomes have the names of the list, or else the names of the models'
-outcomes. The contrasts are those of each model alone, so <code>p_adjust</code> adjusts
-within each outcome, not for the number of outcomes, as the note says. The
-models must have contrasts of the same kind (e.g., not differences between
-means in one, and between probabilities in another). In <code><a href="apa_text.html">apa_text()</a></code>, name
-the outcome first (e.g., <code>c("Speed", "B - A")</code>).</p>
 <p>In <code>apa_slopes()</code>, when the slope of <code>trend</code> depends on a single
 continuous moderator in <code>by</code> through a two-way interaction (e.g.,
 <code>lm(y ~ x * m)</code>), the note gives the Johnson-Neyman intervals (Johnson &amp;
@@ -402,6 +400,28 @@ computed for models with several linear predictors (e.g., ordinal,
 multinomial, or zero-inflated models), or when the slope also depends on
 other variables (e.g., a three-way interaction).</p>
 <p>Bayesian models are not yet supported.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="several-outcomes">Several outcomes<a class="anchor" aria-label="anchor" href="#several-outcomes"></a></h2>
+
+
+<p>All three functions take a list of models, one for each outcome. Each
+outcome is a heading over its rows, or has a row of its own if there is only
+one contrast or one slope. The outcomes have the names of the list, or else
+the names of the models' outcomes.</p>
+<p>In <code>apa_means()</code> and <code>apa_slopes()</code>, <code>outcomes = "columns"</code> puts the outcomes
+side by side, with only the mean and its standard error, or the slope, its
+standard error, and its <em>p</em>-value. The models must then have the same rows.
+If values such as 1 <em>SD</em> above the mean differ because the outcomes have
+different cases, the note gives the values for each outcome. In
+<code>apa_contrasts()</code>, <code>contrasts = "columns"</code> puts the contrasts side by side,
+with a row for each outcome, and shows only the difference, <em>d</em>, and the
+<em>p</em>-value.</p>
+<p>The estimates and tests are those of each model alone. <code>p_adjust</code> adjusts
+within each outcome, not for the number of outcomes, and <code>letters</code> compares
+means within each outcome, as the note says. The models must have estimates
+of the same kind (e.g., not means in one and probabilities in another). In
+<code><a href="apa_text.html">apa_text()</a></code>, name the outcome first (e.g., <code>c("Speed", "B - A")</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="letters">Letters<a class="anchor" aria-label="anchor" href="#letters"></a></h2>
@@ -499,6 +519,9 @@ comparisons, 1948–1983</em> (pp. 1–300). Chapman &amp; Hall.</p>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="va">fits</span>, contrast <span class="op">=</span> <span class="st">"Species"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_contrasts</span><span class="op">(</span><span class="va">fits</span>, contrast <span class="op">=</span> <span class="st">"Species"</span>, contrasts <span class="op">=</span> <span class="st">"columns"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="co"># Means of two outcomes, side by side</span></span></span>
+<span class="r-in"><span>  <span class="fu">apa_means</span><span class="op">(</span><span class="va">fits</span>, by <span class="op">=</span> <span class="st">"Species"</span>, outcomes <span class="op">=</span> <span class="st">"columns"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># Simple slopes of sepal length in each species</span></span></span>
 <span class="r-in"><span>  <span class="fu">apa_slopes</span><span class="op">(</span><span class="va">fit</span>, trend <span class="op">=</span> <span class="st">"Sepal.Length"</span>, by <span class="op">=</span> <span class="st">"Species"</span><span class="op">)</span></span></span>
