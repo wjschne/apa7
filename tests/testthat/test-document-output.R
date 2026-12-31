@@ -385,6 +385,25 @@ test_that("a tall table with a caption gives a warning in Typst", {
   expect_no_warning(in_document("typst", knitr::knit_print(tall)))
 })
 
+test_that("the rule that divides figures is found in an .Rmd file that knitr calls .qmd", {
+  folder <- withr::local_tempdir()
+  local_mocked_bindings(current_input = function(dir = FALSE) file.path(folder, "doc.qmd"), .package = "knitr")
+  rule <- "#show figure: set block(breakable: true)"
+  expect_false(typst_figures_divided())
+  # What Quarto writes from the document does not count
+  writeLines(rule, file.path(folder, "doc.typ"))
+  expect_false(typst_figures_divided())
+  for (file in c("doc.Rmd", "doc.rmarkdown", "doc.qmd")) {
+    writeLines(rule, file.path(folder, file))
+    expect_true(typst_figures_divided())
+    unlink(file.path(folder, file))
+  }
+  # A document that exists is the one that is read
+  writeLines("No rule", file.path(folder, "doc.qmd"))
+  writeLines(rule, file.path(folder, "doc.Rmd"))
+  expect_false(typst_figures_divided())
+})
+
 test_that("notes have room above them in Typst", {
   top <- function(ft) unique(as.vector(ft$footer$styles$pars$padding.top$data))
   expect_equal(top(apa_flextable(head(mtcars[1:3]), note = "A note.")), 2)

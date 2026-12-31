@@ -404,9 +404,13 @@ typst_figures_divided <- function() {
     return(FALSE)
   }
   folder <- dirname(input)
-  # (Quarto gives knitr a copy named .rmarkdown)
+  if (!file.exists(input)) {
+    # Quarto gives knitr a copy named .rmarkdown. knitr (1.53) says that it is
+    # a .qmd file, even if the document is an .Rmd file
+    input <- paste0(sub("\\.[^.]*$", "", input), c(".rmarkdown", ".Rmd", ".rmd"))
+  }
   files <- c(input, list.files(folder, "\\.typ$|^_(quarto|metadata)\\.ya?ml$", full.names = TRUE))
-  files <- setdiff(files, sub("\\.[^.]*$", ".typ", input))
+  files <- files[!basename(files) %in% sub("\\.[^.]*$", ".typ", basename(input))]
   files <- files[file.exists(files)]
   any(vapply(files, \(f) any(grepl("figure.*breakable: *true", readLines(f, warn = FALSE), useBytes = TRUE)), NA))
 }
