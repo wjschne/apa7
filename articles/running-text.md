@@ -373,9 +373,9 @@ tbl_pooled <- apa_parameters(fits_pooled)
 ```
 
 > Cholesterol was higher in people with a higher body mass index,
-> *B* = 6.10, 95% CI \[0.96, 11.23\], *t*(10.12) = 2.64, *p* = .02.
-> Adding age improved the model, Δ*R*² = .40, *F*(2, 14.89) = 4.88,
-> *p* = .02.
+> *B* = 5.52, 95% CI \[0.75, 10.28\], *t*(12.56) = 2.51, *p* = .03.
+> Adding age improved the model, Δ*R*² = .33, *F*(2, 14.83) = 3.33,
+> *p* = .06.
 
 The smooth terms of additive models (from `mgcv`) have effective degrees
 of freedom and a test, but no coefficient:
