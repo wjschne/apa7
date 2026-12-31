@@ -178,6 +178,32 @@ test_that("a crowded correlation table has less padding", {
   expect_equal(padding(crowded), 1)
 })
 
+test_that("numbers stay centered when columns are made narrower or wider", {
+  padding <- function(ft, k) {
+    unname(c(ft$body$styles$pars$padding.left$data[1, k], ft$body$styles$pars$padding.right$data[1, k]))
+  }
+  ft <- apa_flextable(apa_parameters(lm(mpg ~ wt, mtcars), predictor_parameters = c("Coefficient", "CI", "p")))
+  k <- grep("CI", ft$col_keys, value = TRUE)
+  # Unchanged widths
+  expect_identical(recenter_padded_columns(ft)$body, ft$body)
+
+  narrow <- recenter_padded_columns(flextable::width(ft, j = k, width = 1.1))
+  block <- ft$apa7_padded_columns[[k]]$block_width
+  expect_gt(sum(padding(ft, k)) + block, 1.1 * 72)
+  expect_lte(sum(padding(narrow, k)) + block, 1.1 * 72)
+  expect_gt(padding(recenter_padded_columns(flextable::width(ft, j = k, width = 4)), k)[1], padding(ft, k)[1])
+  # Not less than the padding of other cells
+  expect_equal(padding(recenter_padded_columns(flextable::width(ft, j = k, width = .2)), k), c(3, 3))
+  # Padding set by the user, and tables with fewer columns
+  own <- flextable::padding(ft, j = k, padding.left = 20, part = "body") |> flextable::width(j = k, width = 1.1)
+  expect_equal(padding(recenter_padded_columns(own), k)[1], 20)
+  expect_no_error(recenter_padded_columns(flextable::delete_columns(ft, k)))
+
+  # When it is printed
+  print_word <- function(x) paste(in_document("docx", as.character(knitr::knit_print(x))), collapse = "\n")
+  expect_equal(print_word(flextable::width(ft, j = k, width = 1.1)), print_word(narrow))
+})
+
 test_that("numbers are centered in a table without labels", {
   alignment <- function(x) unname(apa_flextable(x)$body$styles$pars$text.align$data[1, 1])
   expect_equal(alignment(apa_performance(lm(mpg ~ wt, mtcars))), "center")

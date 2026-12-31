@@ -35,6 +35,7 @@ print.apa7_latex <- function(x, ...) {
 #' @exportS3Method knitr::knit_print
 knit_print.apaflextable <- function(x, ...) {
   class(x) <- setdiff(class(x), "apaflextable")
+  x <- recenter_padded_columns(x)
   if (isTRUE(knitr::pandoc_to("docx"))) {
     return(print_word_table(x, ...))
   }

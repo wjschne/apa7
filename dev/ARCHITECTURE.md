@@ -490,6 +490,9 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   adds the HTML style of columns of numbers (`nowrap_numbers()`).
 - **Font size.** `the$font_size` is 12, or 10 in apaquarto's journal mode
   (`document_font_size()`), unless it is set.
+- **Changed widths.** `align_padded_columns()` centers numbers with padding
+  that depends on the column's width. `knit_print.apaflextable()` computes it
+  again if the width was changed (`recenter_padded_columns()`).
 - **Word.** `keep_rows_together()` marks the rows that stay on the page of
   the next (TAB-12). `knit_print.apaflextable()` puts a tiny paragraph
   after each table in documents made with Quarto (`end_word_table()`),

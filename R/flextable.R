@@ -1370,21 +1370,66 @@ align_padded_columns <- function(
     }
     block_width <- max(md_text_width(v, font_family)) * font_size
     col_width <- ft$body$colwidths[[match(k, ft$col_keys)]] * 72
-    padding_left <- max(horizontal_padding, (col_width - block_width) / 2)
-    # Browsers size HTML table columns to their cells, so a right padding is
-    # needed to balance the left one. It is smaller by the horizontal padding,
-    # so that an underestimated text width does not make cells wrap where
-    # the column width is fixed (e.g., Word).
-    padding_right <- max(horizontal_padding, padding_left - horizontal_padding)
+    padding <- centering_padding(col_width, block_width, horizontal_padding)
     ft <- ft |>
       flextable::align(i = rows, j = k, align = "left", part = "body") |>
       flextable::padding(
         i = rows,
         j = k,
-        padding.left = padding_left,
-        padding.right = padding_right,
+        padding.left = padding[["left"]],
+        padding.right = padding[["right"]],
         part = "body"
       )
+    # For `recenter_padded_columns()`
+    ft$apa7_padded_columns[[k]] <- list(
+      col_width = col_width,
+      block_width = block_width,
+      horizontal_padding = horizontal_padding
+    )
+  }
+  ft
+}
+
+#' Padding that centers a block of text in a column
+#'
+#' Browsers size HTML table columns to their cells, so a right padding is
+#' needed to balance the left one. It is smaller by the horizontal padding, so
+#' that an underestimated text width does not make cells wrap where the column
+#' width is fixed (e.g., Word).
+#' @param col_width,block_width,horizontal_padding widths in points
+#' @returns numeric vector with `left` and `right`
+#' @keywords internal
+#' @noRd
+centering_padding <- function(col_width, block_width, horizontal_padding) {
+  left <- max(horizontal_padding, (col_width - block_width) / 2)
+  c(left = left, right = max(horizontal_padding, left - horizontal_padding))
+}
+
+#' Center padded columns again if their widths have changed
+#'
+#' The padding of `align_padded_columns()` depends on the width of the column.
+#' In a column made narrower afterward (e.g., with [flextable::width()]), it
+#' would leave too little room, and numbers would be broken over lines. This is
+#' done when the table is printed. Padding that was changed is kept.
+#' @param ft flextable made by [apa_flextable()]
+#' @returns `ft`
+#' @keywords internal
+#' @noRd
+recenter_padded_columns <- function(ft) {
+  for (k in intersect(names(ft$apa7_padded_columns), ft$col_keys)) {
+    was <- ft$apa7_padded_columns[[k]]
+    # (The widths of the header and body are the same)
+    now <- ft$body$colwidths[[match(k, ft$col_keys)]] * 72
+    if (abs(now - was$col_width) < 0.01) {
+      next
+    }
+    before <- centering_padding(was$col_width, was$block_width, was$horizontal_padding)
+    after <- centering_padding(now, was$block_width, was$horizontal_padding)
+    left <- ft$body$styles$pars$padding.left$data[, k]
+    right <- ft$body$styles$pars$padding.right$data[, k]
+    same <- abs(left - before[["left"]]) < 0.01 & abs(right - before[["right"]]) < 0.01
+    ft$body$styles$pars$padding.left$data[same, k] <- after[["left"]]
+    ft$body$styles$pars$padding.right$data[same, k] <- after[["right"]]
   }
   ft
 }

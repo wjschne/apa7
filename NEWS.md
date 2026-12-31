@@ -137,6 +137,8 @@ What is new:
 
 * Significance stars stay on one line in the correlation tables of Word documents. Crowded correlation tables have less space between their columns.
 
+* Numbers and intervals stay on one line, and centered, in columns that are made narrower with `flextable::width()` after `apa_flextable()`.
+
 * In tables of one row without a label, such as the fit of one model, the first number is centered below its heading.
 
 * Superscripts and subscripts of tables in Typst documents have the right size. Before, they were too small to read.
