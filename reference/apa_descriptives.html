@@ -3,11 +3,15 @@
 variable, its mean and standard deviation (or median and interquartile
 range), and for each categorical variable, the number and percentage of
 respondents at each level. With by, there is a column for each group and
-one for the whole sample, and group differences can be tested."><meta property="og:description" content="Makes an APA-style table describing a sample: for each continuous
+one for the whole sample, and group differences can be tested. With two
+grouping variables (e.g., in a factorial design), there is a column for each
+combination of their groups."><meta property="og:description" content="Makes an APA-style table describing a sample: for each continuous
 variable, its mean and standard deviation (or median and interquartile
 range), and for each categorical variable, the number and percentage of
 respondents at each level. With by, there is a column for each group and
-one for the whole sample, and group differences can be tested."></head><body>
+one for the whole sample, and group differences can be tested. With two
+grouping variables (e.g., in a factorial design), there is a column for each
+combination of their groups."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -84,7 +88,9 @@ one for the whole sample, and group differences can be tested."></head><body>
 variable, its mean and standard deviation (or median and interquartile
 range), and for each categorical variable, the number and percentage of
 respondents at each level. With <code>by</code>, there is a column for each group and
-one for the whole sample, and group differences can be tested.</p>
+one for the whole sample, and group differences can be tested. With two
+grouping variables (e.g., in a factorial design), there is a column for each
+combination of their groups.</p>
     </div>
 
     <div class="section level2">
@@ -125,13 +131,15 @@ one for the whole sample, and group differences can be tested.</p>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
-<dd><p>grouping variable, unquoted or quoted (e.g., <code>group</code> or
-<code>"group"</code>). If given, each group gets a column.</p></dd>
+<dd><p>one or two grouping variables, unquoted or quoted (e.g., <code>group</code>,
+<code>"group"</code>, or <code>c(condition, gender)</code>). If given, each group, or each
+combination of groups, gets a column.</p></dd>
 
 
 <dt id="arg-total">total<a class="anchor" aria-label="anchor" href="#arg-total"></a></dt>
-<dd><p>if <code>TRUE</code> (default), a column for the whole sample is added
-when there are groups</p></dd>
+<dd><p>which totals are shown when there are groups: <code>TRUE</code> (default)
+for a column of the whole sample, <code>FALSE</code> for none, or <code>"all"</code> to add
+columns for each group of both variables when <code>by</code> has two</p></dd>
 
 
 <dt id="arg-continuous">continuous<a class="anchor" aria-label="anchor" href="#arg-continuous"></a></dt>
@@ -152,7 +160,8 @@ they name. Variables without a label are named by their formatted names.</p></dd
 
 
 <dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
-<dd><p>tests of the differences between groups (requires <code>by</code>):
+<dd><p>tests of the differences between groups (requires <code>by</code>, with
+one variable):
 <code>"none"</code> (default) for no tests, or a column of <em>p</em>-values with
 categorical variables tested by Fisher's exact test when an expected
 count is below 5 and the chi-square test otherwise (<code>"auto"</code>), by the
@@ -225,6 +234,10 @@ the number of missing values of each variable that has any; with
 <code>missing = "row"</code>, each such variable gets a "Missing" row with the number
 of missing values in each column instead. Rows whose <code>by</code> value is missing
 are left out.</p>
+<p>With two variables in <code>by</code>, each group of the first has a heading that spans
+the columns of the groups of the second. Combinations without respondents
+are left out, and the note names them. If the table is too wide for the
+page, leave out totals or use a landscape page (<code>apa_flextable(table_width = "landscape")</code>). To test main effects and the interaction, use <code><a href="apa_anova.html">apa_anova()</a></code>.</p>
 <p>With <code>range = TRUE</code>, each continuous variable gets a "Range" row with its
 minimum and maximum.</p>
 <p>With <code>summary_functions</code>, each statistic has a column of its own (e.g.,
@@ -322,6 +335,20 @@ trials, so tests are not shown by default.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `Manual (*n* = 13)_*SD*` &lt;chr&gt;, `Manual (*n* = 13)_Range` &lt;chr&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `Total (*N* = 32)_*M*` &lt;chr&gt;, `Total (*N* = 32)_*SD*` &lt;chr&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `Total (*N* = 32)_Range` &lt;chr&gt;</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Two grouping variables</span></span></span>
+<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">vs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">vs</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"V-shaped"</span>, <span class="st">"Straight"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">apa_descriptives</span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="va">hp</span>, <span class="va">wt</span><span class="op">)</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">am</span>, <span class="va">vs</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variable  Automatic_V-shaped (…¹ Automatic_Straight (…² Manual_V-shaped (*n*…³</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Mpg, *M*… 15.05 (2.77)           20.74 (2.47)           19.75 (4.01)          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Hp, *M* … 194.17 (33.36)         108.83 (12.24)         180.83 (98.82)        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Wt, *M* … 4.10 (0.77)            3.19 (0.35)            2.86 (0.49)           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated names: ¹​`Automatic_V-shaped (*n* = 12)`,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   ²​`Automatic_Straight (*n* = 7)`, ³​`Manual_V-shaped (*n* = 6)`</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: `Manual_Straight (*n* = 7)` &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   `Total (*N* = 32)` &lt;chr&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Medians for skewed variables, and tests of group differences</span></span></span>
 <span class="r-in"><span><span class="fu">apa_descriptives</span><span class="op">(</span></span></span>

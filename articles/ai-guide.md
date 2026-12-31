@@ -81,6 +81,7 @@ Predictors of Gas Mileage
 | To make a table of | Start from |
 |:---|:---|
 | Descriptive statistics, overall or by group | `apa_descriptives(d, c(x, y), by = group)` |
+| *M* (*SD*) in the cells of a factorial design | `apa_descriptives(d, c(x, y), by = c(condition, gender))` |
 | Correlations, with means and *SD*s | `apa_cor(d)`, with only the variables to show |
 | Correlations in several samples | `apa_cor(list("Study 1" = d1, "Study 2" = d2))` |
 | *t* tests of one or more outcomes, or another `test` (e.g., `"wilcox"` or `"oneway"`) | `apa_htest(d, cbind(y1, y2) ~ group)` |
@@ -115,7 +116,7 @@ options.
 
 | Function | By default |
 |:---|:---|
-| [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md) | *M* (*SD*), or *n* (%) for categorical variables. With `by`, a column for each group and a total |
+| [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md) | *M* (*SD*), or *n* (%) for categorical variables. With `by`, a column for each group and a total. With two variables in `by`, a column for each combination |
 | [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) | *M*, *SD*, and correlations below the diagonal, with stars at .05, .01, and .001 |
 | [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md) | *M* and *SD* of each group, Welch’s *t*, *df*, *p*, and Cohen’s *d* with its 95% confidence interval |
 | [`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md) | *SS*, *df*, *MS*, *F*, *p*, and partial *η*² (*η*² with one factor) |

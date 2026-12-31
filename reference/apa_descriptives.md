@@ -4,7 +4,9 @@ Makes an APA-style table describing a sample: for each continuous
 variable, its mean and standard deviation (or median and interquartile
 range), and for each categorical variable, the number and percentage of
 respondents at each level. With `by`, there is a column for each group
-and one for the whole sample, and group differences can be tested.
+and one for the whole sample, and group differences can be tested. With
+two grouping variables (e.g., in a factorial design), there is a column
+for each combination of their groups.
 
 ## Usage
 
@@ -44,13 +46,15 @@ apa_descriptives(
 
 - by:
 
-  grouping variable, unquoted or quoted (e.g., `group` or `"group"`). If
-  given, each group gets a column.
+  one or two grouping variables, unquoted or quoted (e.g., `group`,
+  `"group"`, or `c(condition, gender)`). If given, each group, or each
+  combination of groups, gets a column.
 
 - total:
 
-  if `TRUE` (default), a column for the whole sample is added when there
-  are groups
+  which totals are shown when there are groups: `TRUE` (default) for a
+  column of the whole sample, `FALSE` for none, or `"all"` to add
+  columns for each group of both variables when `by` has two
 
 - continuous:
 
@@ -74,14 +78,14 @@ apa_descriptives(
 
 - test:
 
-  tests of the differences between groups (requires `by`): `"none"`
-  (default) for no tests, or a column of *p*-values with categorical
-  variables tested by Fisher's exact test when an expected count is
-  below 5 and the chi-square test otherwise (`"auto"`), by the
-  chi-square test (`"chisq"`), or by Fisher's exact test (`"fisher"`).
-  Continuous variables are tested the same way in each case (see
-  Details). `TRUE` is the same as `"auto"`, and `FALSE` the same as
-  `"none"`.
+  tests of the differences between groups (requires `by`, with one
+  variable): `"none"` (default) for no tests, or a column of *p*-values
+  with categorical variables tested by Fisher's exact test when an
+  expected count is below 5 and the chi-square test otherwise
+  (`"auto"`), by the chi-square test (`"chisq"`), or by Fisher's exact
+  test (`"fisher"`). Continuous variables are tested the same way in
+  each case (see Details). `TRUE` is the same as `"auto"`, and `FALSE`
+  the same as `"none"`.
 
 - missing:
 
@@ -152,6 +156,14 @@ lists the number of missing values of each variable that has any; with
 `missing = "row"`, each such variable gets a "Missing" row with the
 number of missing values in each column instead. Rows whose `by` value
 is missing are left out.
+
+With two variables in `by`, each group of the first has a heading that
+spans the columns of the groups of the second. Combinations without
+respondents are left out, and the note names them. If the table is too
+wide for the page, leave out totals or use a landscape page
+(`apa_flextable(table_width = "landscape")`). To test main effects and
+the interaction, use
+[`apa_anova()`](https://wjschne.github.io/apa7/reference/apa_anova.md).
 
 With `range = TRUE`, each continuous variable gets a "Range" row with
 its minimum and maximum.
@@ -255,6 +267,20 @@ apa_descriptives(d, c(mpg, hp, wt), by = am, summary_functions = c("M", "SD", "R
 #> #   `Manual (*n* = 13)_*SD*` <chr>, `Manual (*n* = 13)_Range` <chr>,
 #> #   `Total (*N* = 32)_*M*` <chr>, `Total (*N* = 32)_*SD*` <chr>,
 #> #   `Total (*N* = 32)_Range` <chr>
+
+# Two grouping variables
+d$vs <- factor(d$vs, labels = c("V-shaped", "Straight"))
+apa_descriptives(d, c(mpg, hp, wt), by = c(am, vs))
+#> # A tibble: 3 × 6
+#>   Variable  Automatic_V-shaped (…¹ Automatic_Straight (…² Manual_V-shaped (*n*…³
+#>   <chr>     <chr>                  <chr>                  <chr>                 
+#> 1 Mpg, *M*… 15.05 (2.77)           20.74 (2.47)           19.75 (4.01)          
+#> 2 Hp, *M* … 194.17 (33.36)         108.83 (12.24)         180.83 (98.82)        
+#> 3 Wt, *M* … 4.10 (0.77)            3.19 (0.35)            2.86 (0.49)           
+#> # ℹ abbreviated names: ¹​`Automatic_V-shaped (*n* = 12)`,
+#> #   ²​`Automatic_Straight (*n* = 7)`, ³​`Manual_V-shaped (*n* = 6)`
+#> # ℹ 2 more variables: `Manual_Straight (*n* = 7)` <chr>,
+#> #   `Total (*N* = 32)` <chr>
 
 # Medians for skewed variables, and tests of group differences
 apa_descriptives(

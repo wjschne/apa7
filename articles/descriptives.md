@@ -166,6 +166,42 @@ Table 2
 
 Characteristics of Students by Sex With Tests of Group Differences
 
+### Two Grouping Variables
+
+With two variables in `by`, as in a factorial design, there is a column
+for each combination of their groups. The groups of the first variable
+are headings that span the columns of the second:
+
+``` r
+
+apa_descriptives(
+  d_survey,
+  variables = c(Age, `Height (cm)`, `Pulse (beats per minute)`),
+  by = c(Sex, Exercise),
+  format_variable_names = FALSE
+) |>
+  apa_flextable(note = TRUE)
+```
+
+| Variable | Female |  |  |  | Male |  |  | Total (N = 236) |
+|----|----|----|----|----|----|----|----|----|
+|  | None (n = 11) | Some (n = 58) | Frequently (n = 49) |  | None (n = 13) | Some (n = 40) | Frequently (n = 65) |  |
+| Age, M (SD) | 22.33 (7.35) | 20.29 (8.24) | 20.11 (4.83) |  | 20.76 (7.02) | 19.92 (3.52) | 20.50 (7.10) | 20.37 (6.49) |
+| Height (cm), M (SD) | 163.00 (4.80) | 164.84 (5.89) | 167.13 (6.42) |  | 173.96 (9.62) | 177.81 (8.20) | 180.35 (7.94) | 172.38 (9.87) |
+| Pulse (beats per minute), M (SD) | 71.43 (11.41) | 77.00 (10.27) | 73.61 (12.49) |  | 80.50 (15.20) | 75.03 (13.50) | 70.68 (9.59) | 74.16 (11.72) |
+| Note. Values are M (SD) for continuous variables. Missing values: 28 for Height (cm) and 45 for Pulse (beats per minute). Respondents with a missing value of Sex or Exercise (n = 1) are not included. |  |  |  |  |  |  |  |  |
+
+Table 3
+
+Characteristics of Students by Sex and Exercise
+
+By default, the only total is that of the whole sample. `total = "all"`
+adds the totals of each group of both variables, and `total = FALSE`
+leaves out all totals. Combinations without respondents are left out,
+and the note names them. There are no tests with two grouping variables.
+For main effects and the interaction, use
+[`apa_anova`](https://wjschne.github.io/apa7/articles/anova.md).
+
 ### Missing Values and Ranges
 
 By default, the note lists the missing values. With `missing = "row"`,
@@ -203,7 +239,7 @@ apa_descriptives(
 | Frequently | 49 (41.5) | 65 (55.1) | 114 (48.3) |
 | Note. Values are M (SD) for continuous variables and n (%) for categorical variables. Percentages are of nonmissing responses. Missing rows give the number of missing values. Respondents with a missing value of Sex (n = 1) are not included. |  |  |  |
 
-Table 3
+Table 4
 
 Characteristics of Students by Sex With Ranges and Missing Values
 
@@ -245,7 +281,7 @@ apa_descriptives(
 | Neuroticism |  87.97 | 23.34 | 34.00–152.00 |  0.07 | −0.55 |
 | Note. N = 231. Ranges are the minimum and maximum. |  |  |  |  |  |
 
-Table 4
+Table 5
 
 Descriptive Statistics of the Big Five Scales
 
@@ -283,7 +319,7 @@ lapply(bfi_scales, \(items) rowMeans(psych::bfi[items])) |>
 | Neuroticism | 905 | 3.02 | 1.29 |  | 1,843 | 3.31 | 1.36 | .82 |
 | Note. α = Cronbach’s α. |  |  |  |  |  |  |  |  |
 
-Table 5
+Table 6
 
 Descriptive Statistics of Three Scales by Gender
 

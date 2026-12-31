@@ -328,7 +328,7 @@
 <span>  format_variable_names <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div id="tbl-survey-tests" class="cell quarto-float quarto-figure quarto-figure-center" data-apa7-width="landscape" data-tbl-cap-location="top">
+<div id="tbl-survey-tests" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top" data-apa7-width="landscape">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-survey-tests-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
 <p>Table 2</p>
 </div>
@@ -441,11 +441,98 @@
 </figure>
 </div>
 </div>
+</section><section class="level2"><h3 id="two-grouping-variables">Two Grouping Variables<a class="anchor" aria-label="anchor" href="#two-grouping-variables"></a>
+</h3>
+<p>With two variables in <code>by</code>, as in a factorial design, there is a column for each combination of their groups. The groups of the first variable are headings that span the columns of the second:</p>
+<div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_descriptives.html">apa_descriptives</a></span><span class="op">(</span></span>
+<span>  <span class="va">d_survey</span>,</span>
+<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Age</span>, <span class="va">`Height (cm)`</span>, <span class="va">`Pulse (beats per minute)`</span><span class="op">)</span>,</span>
+<span>  by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Sex</span>, <span class="va">Exercise</span><span class="op">)</span>,</span>
+<span>  format_variable_names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div id="tbl-survey-two-way" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-survey-two-way-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
+<p>Table 3</p>
+</div>
+<div class="Caption" data-custom-style="Caption">
+<p>Characteristics of Students by Sex and Exercise</p>
+</div>
+</figcaption><div aria-describedby="tbl-survey-two-way-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="tabwid tabwid_left">
+<style>.cl-d8bad469{}.cl-cbf2dfd9{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-5430bca3{font-family:'DejaVu Sans';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-a9d4540c{font-family:'Open Sans';font-size:12pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-8098b87d{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-f078abc7{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.164;background-color:transparent;}.cl-e3e59ae6{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-14091e0c{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:4pt;padding-top:4pt;padding-left:3pt;padding-right:3pt;line-height: 1.164;background-color:transparent;}.cl-9700c258{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:0;padding-top:2pt;padding-left:3pt;padding-right:3pt;line-height: 1.442;background-color:transparent;}.cl-bb5b6ba1{width:0.841in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6f75518b{width:0.707in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-aa49a8d4{width:0.708in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c32089f0{width:0.979in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-16fb946d{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-479dc104{width:0.822in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fddc1965{width:0.841in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-417b50e2{width:0.707in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8d78eb19{width:0.708in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-73023b91{width:0.979in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-53385828{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-a5fdcb15{width:0.822in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-439eca00{width:0.841in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e646218e{width:0.707in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4768a20c{width:0.708in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-953919ac{width:0.979in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-76ad1ad5{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d45c2907{width:0.822in;background-color:transparent;vertical-align: top;border-bottom: 0.5pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8e396ea7{width:0.841in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-753053f6{width:0.707in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-5faa14df{width:0.708in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0936de1a{width:0.979in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f2e5139c{width:0.05in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c34cc559{width:0.822in;background-color:transparent;vertical-align: top;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.apa7-nowrap-1-2-3-4-6-7-8 tbody td:nth-last-child(1):not([colspan]),.apa7-nowrap-1-2-3-4-6-7-8 tbody td:nth-last-child(2):not([colspan]),.apa7-nowrap-1-2-3-4-6-7-8 tbody td:nth-last-child(3):not([colspan]),.apa7-nowrap-1-2-3-4-6-7-8 tbody td:nth-last-child(4):not([colspan]),.apa7-nowrap-1-2-3-4-6-7-8 tbody td:nth-last-child(6):not([colspan]),.apa7-nowrap-1-2-3-4-6-7-8 tbody td:nth-last-child(7):not([colspan]),.apa7-nowrap-1-2-3-4-6-7-8 tbody td:nth-last-child(8):not([colspan]){white-space:nowrap;}</style>
+<table data-quarto-disable-processing="true" class="table cl-d8bad469 apa7-nowrap-1-2-3-4-6-7-8">
+<thead>
+<tr style="overflow-wrap:break-word;">
+<th rowspan="2" class="cl-bb5b6ba1"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">Variable</span></p></th>
+<th colspan="3" class="cl-6f75518b"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">Female</span></p></th>
+<th rowspan="2" class="cl-16fb946d"><p class="cl-f078abc7"><span class="cl-5430bca3"></span></p></th>
+<th colspan="3" class="cl-6f75518b"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">Male</span></p></th>
+<th rowspan="2" class="cl-479dc104"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">Total</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">N</span><span class="cl-cbf2dfd9"> = 236)</span></p></th>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<th class="cl-6f75518b"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">None</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> = 11)</span></p></th>
+<th class="cl-aa49a8d4"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">Some</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> = 58)</span></p></th>
+<th class="cl-c32089f0"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">Frequently</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> = 49)</span></p></th>
+<th class="cl-6f75518b"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">None</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> = 13)</span></p></th>
+<th class="cl-aa49a8d4"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">Some</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> = 40)</span></p></th>
+<th class="cl-c32089f0"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">Frequently</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> = 65)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-fddc1965"><p class="cl-e3e59ae6"><span class="cl-cbf2dfd9">Age,</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">M</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-417b50e2"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">22.33</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(7.35)</span></p></td>
+<td class="cl-8d78eb19"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">20.29</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(8.24)</span></p></td>
+<td class="cl-73023b91"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">20.11</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(4.83)</span></p></td>
+<td class="cl-53385828"><p class="cl-14091e0c"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-417b50e2"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">20.76</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(7.02)</span></p></td>
+<td class="cl-8d78eb19"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">19.92</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(3.52)</span></p></td>
+<td class="cl-73023b91"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">20.50</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(7.10)</span></p></td>
+<td class="cl-a5fdcb15"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">20.37</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(6.49)</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-fddc1965"><p class="cl-e3e59ae6"><span class="cl-cbf2dfd9">Height</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(cm),</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">M</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-417b50e2"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">163.00</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(4.80)</span></p></td>
+<td class="cl-8d78eb19"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">164.84</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(5.89)</span></p></td>
+<td class="cl-73023b91"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">167.13</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(6.42)</span></p></td>
+<td class="cl-53385828"><p class="cl-14091e0c"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-417b50e2"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">173.96</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(9.62)</span></p></td>
+<td class="cl-8d78eb19"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">177.81</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(8.20)</span></p></td>
+<td class="cl-73023b91"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">180.35</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(7.94)</span></p></td>
+<td class="cl-a5fdcb15"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">172.38</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(9.87)</span></p></td>
+</tr>
+<tr style="overflow-wrap:break-word;">
+<td class="cl-439eca00"><p class="cl-e3e59ae6"><span class="cl-cbf2dfd9">Pulse</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(beats</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">per</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">minute),</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">M</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span></p></td>
+<td class="cl-e646218e"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">71.43</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(11.41)</span></p></td>
+<td class="cl-4768a20c"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">77.00</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(10.27)</span></p></td>
+<td class="cl-953919ac"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">73.61</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(12.49)</span></p></td>
+<td class="cl-76ad1ad5"><p class="cl-14091e0c"><span class="cl-5430bca3"></span></p></td>
+<td class="cl-e646218e"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">80.50</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(15.20)</span></p></td>
+<td class="cl-4768a20c"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">75.03</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(13.50)</span></p></td>
+<td class="cl-953919ac"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">70.68</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(9.59)</span></p></td>
+<td class="cl-d45c2907"><p class="cl-8098b87d"><span class="cl-cbf2dfd9">74.16</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(11.72)</span></p></td>
+</tr>
+</tbody>
+<tfoot><tr style="overflow-wrap:break-word;"><td colspan="9" class="cl-8e396ea7"><p class="cl-9700c258"><span class="cl-a9d4540c">Note</span><span class="cl-cbf2dfd9">.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Values</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-a9d4540c">M</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">SD</span><span class="cl-cbf2dfd9">)</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">for</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">continuous</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">variables.</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Missing</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">values:</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">28</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">for</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Height</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(cm)</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">and</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">45</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">for</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Pulse</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(beats</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">per</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">minute).</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Respondents</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">with</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">a</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">missing</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">value</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">of</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Sex</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">or</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">Exercise</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">(</span><span class="cl-a9d4540c">n</span><span class="cl-cbf2dfd9"> = 1)</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">are</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">not</span><span class="cl-cbf2dfd9"> </span><span class="cl-cbf2dfd9">included.</span></p></td></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="AfterWithoutNote" data-custom-style="AfterWithoutNote">
+<p>By default, the only total is that of the whole sample. <code>total = "all"</code> adds the totals of each group of both variables, and <code>total = FALSE</code> leaves out all totals. Combinations without respondents are left out, and the note names them. There are no tests with two grouping variables. For main effects and the interaction, use <a href="anova.html"><code>apa_anova</code></a>.</p>
+</div>
 </section><section class="level2"><h3 id="missing-values-and-ranges">Missing Values and Ranges<a class="anchor" aria-label="anchor" href="#missing-values-and-ranges"></a>
 </h3>
 <p>By default, the note lists the missing values. With <code>missing = "row"</code>, each variable with missing values gets a “Missing” row with the number of missing values in each column instead. With <code>range = TRUE</code>, each continuous variable gets a “Range” row with its minimum and maximum:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/apa_descriptives.html">apa_descriptives</a></span><span class="op">(</span></span>
 <span>  <span class="va">d_survey</span>,</span>
 <span>  by <span class="op">=</span> <span class="va">Sex</span>,</span>
@@ -455,7 +542,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-survey-missing-range" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-survey-missing-range-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 3</p>
+<p>Table 4</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Characteristics of Students by Sex With Ranges and Missing Values</p>
@@ -566,7 +653,7 @@
 <p>Tables of scale scores often have a column for each statistic. Name the statistics in <code>summary_functions</code>, the same way as in <code>apa_cor</code> (e.g., <code>"n"</code>, <code>"M"</code>, <code>"SD"</code>, <code>"Median"</code>, <code>"IQR"</code>, <code>"Range"</code>, <code>"Skewness"</code>, and <code>"Kurtosis"</code>), or give a named list of your own functions. Every variable must be numeric.</p>
 <p>The <code>epi.bfi</code> data set in the psychTools package has the Big Five scale scores of 231 college students:</p>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_personality</span> <span class="op">&lt;-</span> <span class="fu">psychTools</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/psychTools/man/epi.bfi.html" class="external-link">epi.bfi</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
 <span>    Openness <span class="op">=</span> <span class="va">bfopen</span>,</span>
@@ -583,7 +670,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-statistics-columns" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-statistics-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 4</p>
+<p>Table 5</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Descriptive Statistics of the Big Five Scales</p>
@@ -655,7 +742,7 @@
 <p>With <code>by</code>, each group’s statistics go under a heading. <code>reliability</code> adds a column of reliabilities, from a vector named by the variables or from a table made by <code>apa_reliability</code> whose scales have the names of the variables. These scores of the <code>bfi</code> data set in the psych package have three items each:</p>
 </div>
 <div class="cell FigureWithoutNote" data-tbl-cap-location="top" data-custom-style="FigureWithoutNote">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bfi_scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  Agreeableness <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A2"</span>, <span class="st">"A3"</span>, <span class="st">"A5"</span><span class="op">)</span>,</span>
 <span>  Conscientiousness <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span>, <span class="st">"C3"</span><span class="op">)</span>,</span>
@@ -674,7 +761,7 @@
 <span>  <span class="fu"><a href="../reference/apa_flextable.html">apa_flextable</a></span><span class="op">(</span>note <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-statistics-groups" class="cell quarto-float quarto-figure quarto-figure-center" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-statistics-groups-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><div class="FigureTitle" data-custom-style="FigureTitle">
-<p>Table 5</p>
+<p>Table 6</p>
 </div>
 <div class="Caption" data-custom-style="Caption">
 <p>Descriptive Statistics of Three Scales by Gender</p>

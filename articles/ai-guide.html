@@ -207,83 +207,88 @@
 <td style="text-align: left;"><code>apa_descriptives(d, c(x, y), by = group)</code></td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">
+<em>M</em> (<em>SD</em>) in the cells of a factorial design</td>
+<td style="text-align: left;"><code>apa_descriptives(d, c(x, y), by = c(condition, gender))</code></td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Correlations, with means and <em>SD</em>s</td>
 <td style="text-align: left;">
 <code>apa_cor(d)</code>, with only the variables to show</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Correlations in several samples</td>
 <td style="text-align: left;"><code>apa_cor(list("Study 1" = d1, "Study 2" = d2))</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">
 <em>t</em> tests of one or more outcomes, or another <code>test</code> (e.g., <code>"wilcox"</code> or <code>"oneway"</code>)</td>
 <td style="text-align: left;"><code>apa_htest(d, cbind(y1, y2) ~ group)</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">The same tests in several studies</td>
 <td style="text-align: left;"><code>apa_htest(list("Study 1" = d1, "Study 2" = d2), y ~ group)</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Counts of two categorical variables</td>
 <td style="text-align: left;"><code>apa_chisq(d, x, y)</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Analysis of variance</td>
 <td style="text-align: left;"><code>apa_anova(fit)</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Comparisons of means from a model</td>
 <td style="text-align: left;"><code>apa_contrasts(fit, contrast = "x", p_adjust = "tukey")</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Comparisons of means for several outcomes</td>
 <td style="text-align: left;"><code>apa_contrasts(list(Speed = fit1, Accuracy = fit2), contrast = "x")</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Comparisons of groups without a model</td>
 <td style="text-align: left;"><code>apa_pairwise(d, y ~ group)</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Estimated means or simple slopes</td>
 <td style="text-align: left;">
 <code>apa_means(fit, by = "x")</code> or <code>apa_slopes(fit, "x", by = "z")</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Coefficients of one model of almost any kind</td>
 <td style="text-align: left;"><code>apa_parameters(fit)</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Hierarchical regression, with the change in <em>R</em><sup>2</sup>
 </td>
 <td style="text-align: left;"><code>apa_parameters(list(m1, m2))</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">The same predictors of several outcomes, side by side</td>
 <td style="text-align: left;"><code>apa_parameters(list(A = m1, B = m2), models = "columns")</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">The regressions of a lavaan path model, with a column for each outcome</td>
 <td style="text-align: left;"><code>apa_parameters(fit, outcomes = "columns")</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Fit of one or more models</td>
 <td style="text-align: left;"><code>apa_performance(fit)</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Comparisons of fit (e.g., measurement invariance)</td>
 <td style="text-align: left;"><code>apa_performance_comparison(Configural = f1, Metric = f2)</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Factor loadings, exploratory or confirmatory</td>
 <td style="text-align: left;"><code>apa_loadings(fit)</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Reliability</td>
 <td style="text-align: left;"><code>apa_reliability(d, scales = list(A = c("a1", "a2")))</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Any other data frame</td>
 <td style="text-align: left;">
 <code>apa_flextable(d)</code> (see <a href="summarize.html">building tables by hand</a>)</td>
@@ -306,7 +311,7 @@
 <tr class="odd">
 <td style="text-align: left;"><code><a href="../reference/apa_descriptives.html">apa_descriptives()</a></code></td>
 <td style="text-align: left;">
-<em>M</em> (<em>SD</em>), or <em>n</em> (%) for categorical variables. With <code>by</code>, a column for each group and a total</td>
+<em>M</em> (<em>SD</em>), or <em>n</em> (%) for categorical variables. With <code>by</code>, a column for each group and a total. With two variables in <code>by</code>, a column for each combination</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code><a href="../reference/apa_cor.html">apa_cor()</a></code></td>

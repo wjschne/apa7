@@ -668,6 +668,12 @@ What is new:
   numbers of clusters are arbitrary: the names could switch when the
   data or the random seed changed.
 
+- [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
+  takes two grouping variables (e.g., `by = c(condition, gender)`), for
+  the *M* (*SD*) of each cell of a factorial design. Each group of the
+  first variable has a heading over the groups of the second, and
+  `total = "all"` adds the totals of both variables.
+
 - `apa_descriptives(summary_functions = )` shows each statistic in its
   own column (e.g., `c("n", "M", "SD", "Range")`), and `reliability`
   adds a column of reliabilities.
@@ -993,6 +999,12 @@ give the details.
   explain how to make their tables of these models.
 
 #### Tables that were incomplete or mislabeled
+
+- [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
+  shows a dash, which the note explains, for the standard deviation of a
+  group with one value. Before, it was “NA”. It also shows a group named
+  “Total”, which was left out when there was a column for the whole
+  sample.
 
 - Tables of `brms` models name factor levels, computed terms, smooth
   terms, and monotonic effects as in the data (e.g., “Group–10%” instead
