@@ -273,8 +273,8 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
       "",
       ifelse(
         abs(v - round(v)) < 1e-8,
-        formatC(round(v), format = "d"),
-        formatC(v, format = "f", digits = 2)
+        formatC(round(v), format = "d", big.mark = ","),
+        formatC(v, format = "f", digits = 2, big.mark = ",")
       )
     )
   }
@@ -365,17 +365,41 @@ htest_stack <- function(blocks, ci, starred = NA, bolded = NA, column_formats = 
 #' Note sentences of a stacked table of hypothesis tests
 #'
 #' Each kind's sentences (repeats dropped), then the definitions of the
-#' effect sizes, and the stars or bold.
+#' effect sizes, and the stars or bold. The sample size is given once if it is
+#' the same for every test, and otherwise after the sentence of each test.
 #' @param record note record of a stacked table (`table = "htest_stack"`)
 #' @keywords internal
 #' @noRd
 htest_stack_note_sentences <- function(record) {
-  sentences <- unique(unlist(purrr::map(record$records, \(r) {
+  records <- purrr::map(record$records, \(r) {
     r$abbreviations <- character(0)
     r$starred <- FALSE
     r$bolded <- FALSE
-    htest_note_sentences(r)
-  })))
+    r
+  })
+  # Formulas whose tests have the same description are described together
+  alike <- vapply(records, \(r) {
+    r["n"] <- list(NULL)
+    r$n_tests <- 2L
+    paste(htest_note_sentences(r), collapse = " ")
+  }, character(1))
+  records <- lapply(unique(alike), \(a) {
+    same <- records[alike == a]
+    out <- same[[1]]
+    out$n_tests <- sum(vapply(same, \(r) as.numeric(r$n_tests), numeric(1)))
+    out["n"] <- list(unlist(purrr::map(same, "n")))
+    out
+  })
+  same_n <- length(unique(unlist(purrr::map(records, "n")))) == 1
+  if (same_n) {
+    records[-1] <- lapply(records[-1], \(r) {
+      r["n"] <- list(NULL)
+      r
+    })
+  }
+  sentences <- unlist(purrr::map(records, htest_note_sentences))
+  # (Two tests can have the same sample size)
+  sentences <- sentences[!duplicated(sentences) | note_kinds(sentences) == "n"]
   c(
     sentences,
     abbreviation_sentence(record$abbreviations),

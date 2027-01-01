@@ -197,7 +197,11 @@ apa_balance <- function(
     method = if (process == "matching") {
       c(matching_sentence(fit), caliper_sentence(fit, labels))
     } else {
-      weightit_weights_sentence(fit, weighted = b$adjusted)
+      weightit_weights_sentence(
+        fit,
+        weighted = b$adjusted,
+        focal = if (b$focal) balance_group(balance_denominator_name(b))
+      )
     },
     type = b$type,
     groups = balance_group(b$groups),

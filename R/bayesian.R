@@ -1304,8 +1304,12 @@ bayes_is_threshold <- function(fit, raw) {
 #' @keywords internal
 #' @noRd
 bayes_needs_own_priors <- function(fit) {
-  has_r2 <- identical(rstanarm::prior_summary(fit)$prior$dist, "R2")
-  has_r2 || inherits(fit, "polr") || grepl("neg_?binom", paste(bayes_family(fit)$family, collapse = ""))
+  priors <- rstanarm::prior_summary(fit)
+  # (A flat prior has no distribution. bayestestR fails to name the
+  # coefficients that have one.)
+  is_flat <- \(prior) length(prior$dist) == 1 && is.na(prior$dist)
+  is_flat(priors$prior) || is_flat(priors$prior_intercept) ||
+    identical(priors$prior$dist, "R2") || inherits(fit, "polr") || grepl("neg_?binom", paste(bayes_family(fit)$family, collapse = ""))
 }
 
 #' Add the priors of an rstanarm model, as parameters names them

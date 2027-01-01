@@ -77,6 +77,9 @@ apa_parameters.list <- function(
       "R2_conditional",
       "deltaR2_conditional"
     )
+  } else if (missing(performance_parameters) && only_some_mixed(fit)) {
+    # (Without the change, whose absence the note explains)
+    performance_parameters <- c("deltaR2", mixed_list_r2)
   }
 
   # Models without a valid R2, or without nested tests, have statistics of
@@ -101,6 +104,10 @@ apa_parameters.list <- function(
     if (starred_missing) {
       starred <- NA
     }
+  }
+  # (So that the note defines them)
+  if (any(performance_parameters %in% "all")) {
+    performance_parameters <- comparison_defaults(fit)$all
   }
   # Models of different kinds, outcomes, or samples have no changes in fit
   # (TAB-7)
@@ -171,6 +178,17 @@ apa_parameters.list <- function(
     }
   }
   d_fit <- dplyr::bind_rows(model_tables, .id = "Model")
+  if (ncol(d_fit) < 3) {
+    no_statistics <- length(performance_parameters) == 0 || all(is.na(performance_parameters))
+    # Fit statistics in rows go in the first column of the coefficients
+    if (side_by_side || (performance_layout == "rows" && !no_statistics)) {
+      cli::cli_abort(c(
+        "The models have none of the columns in {.arg predictor_parameters}: {.val {setdiff(predictor_parameters, 'Parameter')}}.",
+        i = "Choose at least one that they have (e.g., {.val Coefficient})."
+      ))
+    }
+    warn_no_columns(predictor_parameters)
+  }
 
   # Each model was aligned separately; re-align values across all models.
   # Skip Model and the variable-name column that follows it.
@@ -232,24 +250,6 @@ apa_parameters.list <- function(
       comparison[1, change_columns] <- NA
     }
     if (performance_layout == "rows") {
-      # The labels of the parameters are formatted here, so that the labels
-      # of the statistics (e.g., "*R*^2^") are not formatted as variable names
-      # Those of some models are finished (e.g., of mixed models, whose indents
-      # the formatter would remove).
-      unfinished <- rep(
-        purrr::map_lgl(model_tables, \(x) is.null(attr(x, "no_format_columns", exact = TRUE))),
-        purrr::map_int(model_tables, nrow)
-      )
-      if (any(unfinished)) {
-        label_format <- (column_formats %||% the$column_formats)[[colnames(d_fit)[2]]]
-        if (!is.null(label_format)) {
-          labels <- d_fit[[2]]
-          filled <- unfinished & !is.na(labels) & labels != ""
-          indent <- sub("^(\u2003*).*$", "\\1", labels[filled])
-          labels[filled] <- paste0(indent, label_format@formatter(labels[filled]))
-          d_fit[[2]] <- labels
-        }
-      }
       tests <- NULL
       if (!is.null(row_defaults$test)) {
         changes <- withCallingHandlers(
@@ -298,9 +298,6 @@ apa_parameters.list <- function(
     }
   }
 
-  # Labels of each model's table were formatted when it was made
-  labels_done <- (show_performance && performance_layout == "rows") ||
-    any(purrr::map_lgl(model_tables, \(x) !is.null(attr(x, "no_format_columns", exact = TRUE))))
   if (side_by_side) {
     d_fit <- models_in_columns(d_fit, names(fit), purrr::map_int(model_tables, nrow))
     n_parameters <- attr(d_fit, "n_parameters", exact = TRUE)
@@ -311,7 +308,6 @@ apa_parameters.list <- function(
     d_fit <- d_fit[!is_empty, ]
     if (!is.null(predictor_headings)) {
       d_fit <- add_predictor_headings(d_fit, heading_groups(predictor_headings, heading_rows), unlist(lapply(keys, \(k) k$label)))
-      labels_done <- TRUE
     }
   }
   # What the table of several lists of models needs to know of each
@@ -321,9 +317,8 @@ apa_parameters.list <- function(
       n_parameters = if (side_by_side) n_parameters - sum(is_empty)
     )
   }
-  if (labels_done) {
-    attr(d_fit, "no_format_columns") <- colnames(d_fit)[if (side_by_side) 1 else 2]
-  }
+  # Labels of each model's table were formatted when it was made
+  attr(d_fit, "no_format_columns") <- colnames(d_fit)[if (side_by_side) 1 else 2]
 
   shown <- if (show_performance) shown_statistics(performance_parameters, comparison, note_formats)
   record <- merge_parameters_note_records(

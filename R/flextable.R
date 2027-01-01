@@ -289,7 +289,8 @@ apa_flextable <- function(
   data <- dplyr::mutate(
     data,
     dplyr::across(
-      dplyr::where(\(x) rlang::is_integerish(x) & !is.factor(x)),
+      # (Integers cannot be larger than this, or infinite)
+      dplyr::where(\(x) rlang::is_integerish(x) && !is.factor(x) && !any(abs(x) > .Machine$integer.max, na.rm = TRUE)),
       as.integer
     )
   )
@@ -299,7 +300,8 @@ apa_flextable <- function(
     formatted <- format_columns(
       data,
       column_formats = column_formats,
-      no_format_columns = no_format_columns
+      no_format_columns = no_format_columns,
+      call = rlang::current_env()
     )
     data <- formatted$data
     kv <- tibble::tibble(
@@ -440,6 +442,7 @@ apa_flextable <- function(
       align = row_title_align,
       part = "body"
     )
+    ft <- flextable::align(ft, j = 1, i = ~ is.na(row_title), align = "left", part = "body")
     if (row_title_align == "left") {
       ft <- flextable::padding(
         ft,

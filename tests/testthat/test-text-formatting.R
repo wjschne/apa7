@@ -467,7 +467,7 @@ test_that("apa7_defaults", {
       intercept_text = "b0",
       column_formats = column_formats(),
       number_formatter = align_chr,
-      trim_leading_zero = TRUE
+      trim_leading_zero = \(x, ...) align_chr(x, trim_leading_zeros = TRUE, ...)
     )
   )
   expect_no_error(apa7_defaults(reset = TRUE))
@@ -527,6 +527,9 @@ test_that("apa_format_columns", {
   )
 
   expect_equal(colnames(d2), c("95% CI", "t(45)", "$p$"))
+  # Commands keep their backslashes, also under column spanners
+  d3 <- data.frame(Std_Coefficient = .5, Chi2 = 3.2, `A_eta2` = .1)
+  expect_equal(colnames(apa_format_columns(d3, latex_headers = TRUE)), c("$\\beta$", "$\\chi^2$", "A_$\\eta^2$"))
 })
 
 test_that("simple settings are R options, which apa7_defaults() sets", {
@@ -560,7 +563,7 @@ test_that("apa7_defaults() returns the previous values, which restore them", {
   withr::defer(apa7_defaults(reset = TRUE))
   apa7_defaults(reset = TRUE)
   old <- apa7_defaults(accuracy = .001, page_width = "a4", print = "flextable")
-  expect_equal(old, list(accuracy = .01, page_width = 6.5, print = "auto"))
+  expect_equal(old, list(accuracy = .01, page_width = structure(6.5, not_set = TRUE), print = "auto"))
   expect_equal(apa7:::the$accuracy, .001)
 
   second <- apa7_defaults(page_width = "us-letter")
@@ -579,6 +582,36 @@ test_that("apa7_defaults() returns the previous values, which restore them", {
       "table_width", "print", "citations", "labels", "label_attributes", "note_exclude", "ci")
   )
   expect_true(S7::S7_inherits(all_old$column_formats, column_formats))
+})
+
+test_that("settings that the document supplies are unset again when they are restored", {
+  withr::defer(apa7_defaults(reset = TRUE))
+  apa7_defaults(reset = TRUE)
+  old <- apa7_defaults(font_size = 11, page_width = "a4", table_width = .5)
+  do.call(apa7_defaults, old)
+  expect_null(getOption("apa7.font_size"))
+  expect_null(getOption("apa7.page_width"))
+  expect_null(getOption("apa7.table_width"))
+  expect_false(any(apa7_settings()$changed))
+
+  # Set to its default is not the same
+  apa7_defaults(font_size = 12)
+  expect_equal(apa7_defaults(font_size = 11), list(font_size = 12))
+  # Changed values, and those saved by earlier versions, are used
+  apa7_defaults(font_size = old$font_size + 1)
+  expect_identical(getOption("apa7.font_size"), 13)
+  apa7_defaults(page_width = 6.5)
+  expect_equal(getOption("apa7.page_width"), 6.5)
+})
+
+test_that("objects that no table can use are refused, and nothing changes", {
+  withr::defer(apa7_defaults(reset = TRUE))
+  apa7_defaults(reset = TRUE)
+  expect_error(apa7_defaults(column_formats = column_format("p"), accuracy = .1), "column_formats()", fixed = TRUE)
+  expect_error(apa7_defaults(column_formats = list()), "column_formats()", fixed = TRUE)
+  expect_error(apa7_defaults(number_formatter = "round"), "must be a function")
+  expect_error(apa7_defaults(trim_leading_zero = TRUE), "must be a function")
+  expect_false(any(apa7_settings()$changed))
 })
 
 test_that("apa7_defaults() checks its values before changing anything", {
@@ -636,7 +669,7 @@ test_that("font_size sets the font size of all tables", {
   expect_equal(size_of(apa_flextable(apa_parameters(fit))), 12)
 
   old <- apa7_defaults(font_size = 10)
-  expect_equal(old, list(font_size = 12))
+  expect_equal(old, list(font_size = structure(12, not_set = TRUE)))
   expect_equal(getOption("apa7.font_size"), 10)
   ft <- apa_flextable(apa_parameters(fit), note = TRUE)
   expect_equal(size_of(ft), 10)
@@ -845,4 +878,46 @@ test_that("ratios are in scientific notation only if very large or if they would
   )
   # Bayes factors keep their own rule
   expect_match(sci_md(292.4), "10^2^", fixed = TRUE)
+})
+
+test_that("degrees of freedom that differ stay in a column after t", {
+  d <- data.frame(Parameter = c("a", "b"), df_error = c(10, 20.5), p = c(.01, .5), t = c(2, 3.5))
+  f <- apa_format_columns(d)
+  expect_equal(colnames(f), c("Variable", "*p*", "*t*", "*df*"))
+  expect_equal(gsub("[\u2002-\u200a ]", "", f$`*df*`), c("10.00", "20.50"))
+  expect_equal(apa_flextable(d)$col_keys, colnames(f))
+  # The same but for a missing one, or rounding error
+  d$df_error <- c(10, NA)
+  expect_equal(colnames(apa_format_columns(d)), c("Variable", "*p*", "*t*(10)"))
+  d$df_error <- c(10, 10 + 1e-10)
+  expect_equal(colnames(apa_format_columns(d)), c("Variable", "*p*", "*t*(10)"))
+  # None
+  d$df_error <- NA_real_
+  expect_no_warning(f <- apa_format_columns(d))
+  expect_equal(colnames(f), c("Variable", "*p*", "*t*"))
+})
+
+test_that("headers have no templates", {
+  d <- data.frame(Variable = "Age", x = "[0.10, 0.90]")
+  header <- function(column, ...) {
+    names(d)[2] <- column
+    colnames(apa_format_columns(d, no_format_columns = column, ...))[2]
+  }
+  expect_equal(header("CI"), "CI")
+  expect_equal(header("CI_percent"), "CI")
+  expect_equal(header("t_df"), "*t*")
+  expect_equal(header("Exp_CI"), "CI for Exp(*B*)")
+  interval <- data.frame(CI = .9, CI_low = 1, CI_high = 2)
+  expect_equal(colnames(apa_format_columns(interval)), "90% CI")
+  expect_no_match(colnames(apa_format_columns(interval, latex_headers = TRUE)), "{", fixed = TRUE)
+})
+
+test_that("columns with the same header are told apart or named in the error", {
+  f <- apa_format_columns(data.frame(df = 1, df_error = 20, M1_df = 1, M1_df_error = 20))
+  expect_equal(colnames(f), c("*df*", "*df*~error~", "M1_*df*", "M1_*df*~error~"))
+  d <- data.frame(Variable = "a", beta = .1, Std_Coefficient = .2)
+  error <- expect_error(apa_format_columns(d), "\"beta\" and \"Std_Coefficient\"")
+  expect_equal(as.character(error$call[[1]]), "apa_format_columns")
+  error <- expect_error(apa_flextable(d), "same header")
+  expect_equal(as.character(error$call[[1]]), "apa_flextable")
 })

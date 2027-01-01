@@ -97,3 +97,19 @@ test_that("flextable still leaves brackets unprotected after \\fontspec (knit_pr
   skip_on_cran()
   expect_match(print_latex(flextable::flextable(data.frame(a = "[1, 2]"))), unprotected)
 })
+
+test_that("carets in cells do not start a new line in LaTeX", {
+  # (flextable 0.10.5)
+  expect_equal(apa7:::end_latex_backslashes("a \\\\\\textasciicircum b"), "a \\textasciicircum b")
+  expect_equal(apa7:::end_latex_backslashes("a \\textasciicircum b"), "a \\textasciicircum b")
+})
+
+test_that("tables without captions do not use a number in LaTeX", {
+  ft <- apa_flextable(data.frame(x = c("a", "b"), y = c(1.5, 2.5)), note = "A note.")
+  out <- print_latex(ft)
+  expect_match(out, "\\\\begingroup.*\\\\begin\\{longtable.*\\\\end\\{longtable\\}\n\\\\endgroup.*\\\\setcounter\\{table\\}")
+  # LaTeX numbers those with captions
+  expect_no_match(print_latex(flextable::set_caption(ft, "A caption")), "apasevennumber", fixed = TRUE)
+  local_mocked_bindings(is_apaquarto_document = function() TRUE, .package = "apa7")
+  expect_no_match(print_latex(ft), "apasevennumber", fixed = TRUE)
+})

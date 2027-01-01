@@ -447,7 +447,7 @@ emmeans_covariate_sentence <- function(covariates) {
   if (anyNA(covariates)) {
     return(paste0("Estimates are adjusted for ", and_list(names(covariates)), "."))
   }
-  values <- trimws(align_chr(unname(covariates), accuracy = the$accuracy))
+  values <- trimws(align_chr(unname(covariates), accuracy = the$accuracy), whitespace = "[\\h\\v]")
   paste0(
     and_list(names(covariates)),
     if (length(covariates) == 1) " is held at " else " are held at ",

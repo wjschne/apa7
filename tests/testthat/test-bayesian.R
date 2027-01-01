@@ -369,3 +369,14 @@ test_that("notes say when smooth terms are not shown", {
   fit <- list(formula = mpg ~ s(wt) + s(hp, k = 4) + am)
   expect_equal(bayes_special_terms_sentences(fit), "The smooth terms of Wt and Hp are not shown.")
 })
+
+test_that("models with flat priors for several coefficients work", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+  fit <- suppressWarnings(rstanarm::stan_glm(
+    mpg ~ wt + hp, data = mtcars, prior = NULL, chains = 1, iter = 300, refresh = 0, seed = 1
+  ))
+  result <- suppressWarnings(apa_parameters(fit))
+  expect_equal(result$Variable[1:3], c("Constant", "Wt", "Hp"))
+  expect_match(plain(apa_note(result)), "Wt ~ flat; Hp ~ flat.", fixed = TRUE)
+})

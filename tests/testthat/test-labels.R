@@ -299,3 +299,57 @@ test_that("transformed predictors are labeled as the variable with its transform
   # Names that only end in a transform's name are not transforms
   expect_equal(variable_name_formatter("catalog(x)"), "Catalog (x)")
 })
+
+test_that("carets that are not around digits are kept", {
+  tbl <- data.frame(Variable = c("Income^a^", "Age"), M = c(1.5, 2.5))
+  expect_equal(apa_format_columns(tbl)$Variable, c("Income^a^", "Age"))
+  expect_equal(
+    variable_name_formatter(c("Income^a^", "w^t", "my_var^a^", "x^2", "x^2^")),
+    c("Income^a^", "W^t", "My var^a^", "X^2^", "X^2^")
+  )
+})
+
+test_that("names with operators are names of variables in tables of data", {
+  d <- data.frame(`pre-test` = mtcars$mpg, test = mtcars$wt, check.names = FALSE)
+  expect_match(apa_descriptives(d, labels = c(test = "Final exam"))$Variable[1], "^Pre-test")
+})
+
+test_that("labels are shown as they were given, in tables of one model and of several", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  given <- c(wt = "pH", hp = "log_HbA1c", cyl = "iPhone use")
+  small <- lm(mpg ~ wt, data = mtcars)
+  fit <- lm(mpg ~ wt + hp, data = mtcars)
+  mixed <- lme4::lmer(mpg ~ wt + hp + (1 | cyl), data = mtcars)
+  plain <- function(x) trimws(x, whitespace = "[\\h\\v]")
+  shown <- function(tbl) {
+    chunks <- flextable::information_data_chunk(apa_flextable(tbl))
+    chunks$txt[chunks$.part == "body"]
+  }
+  tables <- list(
+    apa_parameters(fit, labels = given),
+    apa_parameters(list(small, fit), labels = given),
+    apa_parameters(list(small, fit), labels = given, performance_parameters = NA),
+    apa_parameters(list(small, fit), labels = given, performance_layout = "columns"),
+    apa_parameters(list(A = list(small, fit), B = list(small, fit)), labels = given),
+    apa_parameters(
+      list(small, fit),
+      labels = given, predictor_headings = list(Predictors = c("wt", "hp"))
+    )
+  )
+  for (tbl in tables) {
+    expect_true(all(c("pH", "log_HbA1c") %in% plain(tbl$Variable)))
+    expect_true(all(c("pH", "log_HbA1c") %in% plain(shown(tbl))))
+  }
+  # Rows of fit statistics have their headers
+  expect_true("*R*^2^" %in% plain(tables[[2]]$Variable))
+
+  # A predictor has one row in tables of models of different kinds
+  for (models in list(list(fit, mixed), list(A = list(small, fit), B = list(small, mixed)))) {
+    tbl <- apa_parameters(models, models = "columns", labels = given)
+    labels <- plain(tbl$Variable)
+    expect_equal(sum(tolower(labels) == "ph"), 1)
+    expect_true(all(c("pH", "log_HbA1c", "iPhone use") %in% labels))
+    expect_false(anyDuplicated(labels[labels != "Constant"]) > 0)
+  }
+})

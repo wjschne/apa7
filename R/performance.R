@@ -322,9 +322,10 @@ format_performance <- function(d, metrics, column_formats) {
 #' `performance` names pseudo-R2 columns by type (e.g., `R2_Tjur`). Copies the
 #' first one found into `R2` and labels the `R2` and `deltaR2` headers with the
 #' type, unless `R2` already exists or the headers were customized.
+#' @param marginal whether the marginal *R*^2^ can be the `R2` column
 #' @keywords internal
 #' @noRd
-use_pseudo_r2 <- function(data, column_formats) {
+use_pseudo_r2 <- function(data, column_formats, marginal = TRUE) {
   pseudo <- c(
     R2_Tjur = "Tjur",
     R2_Nagelkerke = "Nagelkerke",
@@ -337,6 +338,9 @@ use_pseudo_r2 <- function(data, column_formats) {
     # Mixed models: variance explained by the fixed effects
     R2_marginal = "marginal"
   )
+  if (!marginal) {
+    pseudo <- pseudo[names(pseudo) != "R2_marginal"]
+  }
   found <- intersect(names(pseudo), colnames(data))
   if ("R2" %in% colnames(data) || length(found) == 0) {
     return(list(data = data, column_formats = column_formats))

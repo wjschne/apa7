@@ -426,5 +426,6 @@ bayes_factor_centered <- function(x) {
     rscale = model@prior$rscale,
     nullInterval = model@identifier$nullInterval
   )
-  tests[1]
+  # (An interval has two results: that it holds delta, and its complement)
+  tests[if (isTRUE(attr(model@identifier$nullInterval, "complement"))) 2 else 1]
 }

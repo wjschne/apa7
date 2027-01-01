@@ -295,3 +295,13 @@ test_that("groups have the names of the treatment's levels or group_names", {
   dose <- WeightIt::weightit(re74 ~ age + educ, data = d)
   expect_error(apa_balance(dose, group_names = c("A", "B")), "not continuous")
 })
+
+test_that("the estimand names the focal group as the rest of the note does", {
+  skip_if_no_balance("WeightIt")
+  d <- balance_data()
+  w <- WeightIt::weightit(race ~ age + educ, data = d, estimand = "ATT", focal = "hispan")
+  note <- apa_note(apa_balance(w, group_names = c("Black", "Hispanic", "White")))
+  expect_match(note, "treatment effect in the Hispanic group (ATT)", fixed = TRUE)
+  expect_no_match(note, "hispan ", fixed = TRUE)
+  expect_match(apa_note(apa_balance(w)), "treatment effect in the hispan group (ATT)", fixed = TRUE)
+})

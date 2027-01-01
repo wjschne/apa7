@@ -94,6 +94,7 @@ apa_parameters.rma <- function(
   local_call_labels(labels, column_formats, fit)
   check_model_class(fit, "apa_parameters", "rma")
   meta_check_class(fit)
+  check_meta_ci(fit, list(...)[["ci"]])
   if (is.null(column_formats)) {
     column_formats <- the$column_formats
   }
@@ -411,6 +412,23 @@ meta_multilevel <- function(fit) {
 #' @noRd
 meta_t_test <- function(fit) {
   !is.null(fit$test) && fit$test %in% c("t", "knha", "adhoc")
+}
+
+#' Stop for a confidence level that is not the model's
+#' @param ci the `ci` argument of `apa_parameters()`
+#' @keywords internal
+#' @noRd
+check_meta_ci <- function(fit, ci, call = rlang::caller_env()) {
+  level <- meta_level(fit)
+  if (!is.null(ci) && !isTRUE(all.equal(ci, level))) {
+    cli::cli_abort(
+      c(
+        "The confidence level of a meta-analysis is set when it is fit.",
+        i = "This model has {round(100 * level, 1)}% intervals. For another level, fit it with {.arg level} (e.g., {.code rma(..., level = 90)} for 90% intervals)."
+      ),
+      call = call
+    )
+  }
 }
 
 #' Confidence level of a metafor model

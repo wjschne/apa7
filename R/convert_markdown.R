@@ -94,12 +94,51 @@ cell_texts <- function(ft, part, j) {
   vapply(cells, \(d) paste(d$txt[!is.na(d$txt)], collapse = ""), character(1), USE.NAMES = FALSE)
 }
 
+#' Escape what markdown reads as the start of a block
+#'
+#' Each cell is converted as a document of its own, so a label that starts like
+#' a quotation ("> 65"), a list ("+", "- 3", "(a) Low", or "1."), a heading
+#' ("# of items"), a line block ("| x"), or a fence of code would lose those
+#' characters or have them replaced. Lists and code that are written over
+#' several lines are not changed.
+#' @param texts character vector
+#' @returns `texts`, with backslashes before those characters
+#' @keywords internal
+#' @noRd
+escape_blocks <- function(texts) {
+  end <- "(?=[ \\t\n]|$)"
+  # Numbers, letters, and Roman numerals. (Pandoc reads "p. 5" as a page.)
+  number <- "(?!p\\. ?[0-9])(?:[0-9]+|[A-Za-z]|[ivxlcdm]+|[IVXLCDM]+|#)"
+  item <- paste0("(?:[-+*]|\\(", number, "\\)|", number, "[.)])", end)
+  # Another item on a later line makes it a list, and a second fence makes it code
+  is_list <- grepl(paste0("^ {0,3}", item, "(?s:.*)\n *", item), texts, perl = TRUE)
+  is_code <- grepl("^ {0,3}(```|~~~)(?s:.*)\\1", texts, perl = TRUE)
+  # A rule is a line of three or more of the same character
+  is_rule <- grepl("^ {0,3}([-*_])( *\\1){2,} *$", texts, perl = TRUE)
+
+  texts[is_rule] <- gsub("([-*_])", "\\\\\\1", texts[is_rule])
+  before <- \(pattern) sub(pattern, "\\1\\\\\\2", texts[change], perl = TRUE)
+  change <- !is_rule & !is_list
+  texts[change] <- before(paste0("^( {0,3})([-+*])", end))
+  texts[change] <- before(paste0("^( {0,3})(\\(", number, "\\))", end))
+  texts[change] <- before(paste0("^( {0,3}", number, ")([.)])", end))
+  change <- !is_code
+  texts[change] <- sub("^( {0,3})([`~])\\2\\2", "\\1\\\\\\2\\\\\\2\\\\\\2", texts[change])
+  change <- rep(TRUE, length(texts))
+  texts <- before("^( {0,3})(>)")
+  texts <- before(paste0("^( {0,3})(#{1,6})", end))
+  before(paste0("^()(\\|)", end))
+}
+
 #' Convert the text of a whole table at once, before its parts need it
 #' @param ft flextable
 #' @param note text of the note, as `note_paragraph()` writes it, or `NULL`
 #' @keywords internal
 #' @noRd
 convert_table_markdown <- function(ft, note = NULL) {
+  for (part in c("header", "body")) {
+    ft <- escape_cells(glue_cells(ft, ft$col_keys, part), ft$col_keys, part)
+  }
   texts <- c(
     unlist(lapply(c("header", "body"), \(part) cell_texts(ft, part, ft$col_keys))),
     note,
@@ -133,6 +172,26 @@ glue_cells <- function(x, j, part) {
   x
 }
 
+#' Escape the starts of blocks in cells
+#' @inheritParams glue_cells
+#' @keywords internal
+#' @noRd
+escape_cells <- function(x, j, part) {
+  cells <- x[[part]]$content$data
+  cells[, j] <- lapply(cells[, j], \(d) {
+    # (A cell can have several pieces of text, which are converted together)
+    with_text <- which(!is.na(d$txt))
+    text <- paste(d$txt[with_text], collapse = "")
+    escaped <- escape_blocks(text)
+    if (!identical(text, escaped)) {
+      d$txt[with_text] <- c(escaped, rep("", length(with_text) - 1))
+    }
+    d
+  })
+  x[[part]]$content$data <- cells
+  x
+}
+
 #' Convert the markdown in cells, as `ftExtra::colformat_md()` does
 #' @param x flextable
 #' @param j names of columns
@@ -140,7 +199,8 @@ glue_cells <- function(x, j, part) {
 #' @keywords internal
 #' @noRd
 format_markdown_cells <- function(x, j, part) {
-  x <- glue_cells(x, j, part)
+  x <- glue_cells(x, j, part) |>
+    escape_cells(j, part)
   texts <- cell_texts(x, part, j)
   if (is.null(texts) || length(texts) == 0 || any(needs_context(texts))) {
     return(ftExtra::colformat_md(x, j = dplyr::all_of(!!j), part = part))

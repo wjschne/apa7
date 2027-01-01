@@ -366,3 +366,19 @@ test_that("heterogeneity tests with different df share a column in lists of meta
   expect_match(gsub("\u00a0", " ", apa_note(tbl)), "*Q* = test of heterogeneity", fixed = TRUE)
   expect_match(gsub("\u00a0", " ", apa_note(tbl)), "*Q*~E~ = test of residual heterogeneity", fixed = TRUE)
 })
+
+test_that("a confidence level that is not the model's is an error", {
+  skip_on_cran()
+  d <- bcg()
+  fit <- metafor::rma(yi, vi, mods = ~ablat, data = d)
+  expect_error(apa_parameters(fit, ci = .90), "This model has 95% intervals")
+  expect_error(apa_parameters(fit, ci = .90), "level = 90", fixed = TRUE)
+  expect_error(apa_parameters(metafor::rma(yi, vi, data = d), ci = .90), "95% intervals")
+  expect_equal(apa_parameters(fit, ci = .95), apa_parameters(fit))
+  ninety <- metafor::rma(yi, vi, mods = ~ablat, data = d, level = 90)
+  expect_true("90% CI" %in% colnames(apa_parameters(ninety, ci = .90)))
+  # The default level of other tables leaves these as they were fit
+  old <- apa7_defaults(ci = .90)
+  withr::defer(do.call(apa7_defaults, old))
+  expect_true("95% CI" %in% colnames(apa_parameters(fit)))
+})

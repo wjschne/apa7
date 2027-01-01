@@ -66,7 +66,8 @@ knit_print.apaflextable <- function(x, ...) {
     end_latex_backslashes() |>
     name_latex_code_font() |>
     keep_latex_headings(x) |>
-    keep_latex_table_whole(x)
+    keep_latex_table_whole(x) |>
+    keep_latex_table_number()
   out
 }
 
@@ -210,11 +211,12 @@ protect_latex_brackets <- function(x) {
 #' End the command for a backslash
 #'
 #' flextable (0.10.5) writes the text `\\alpha` as `\\textbackslashalpha`, which
-#' is not a command.
+#' is not a command, and a caret with a line break before it.
 #' @param x character vector of LaTeX
 #' @keywords internal
 #' @noRd
 end_latex_backslashes <- function(x) {
+  x <- gsub("\\\\\\textasciicircum", "\\textasciicircum", x, fixed = TRUE)
   gsub("\\\\textbackslash(?=[A-Za-z])", "\\\\textbackslash{}", x, perl = TRUE)
 }
 
@@ -345,6 +347,36 @@ keep_latex_table_whole <- function(out, x) {
   sub("\\begin{longtable", paste0(ask, "\\begin{longtable"), out, fixed = TRUE)
 }
 
+#' Do not count tables without captions in LaTeX
+#'
+#' longtable numbers every table, so one without a caption left a gap in the
+#' numbers of the others. A caption can come from a div around the chunk, which
+#' the chunk does not know about, so LaTeX checks whether there was one, and if
+#' not, gives the number back. The links to tables have names of their own, so
+#' that two tables with the same number do not share one. Not done if the table
+#' has a caption already, or in apaquarto documents.
+#' @inheritParams keep_latex_headings
+#' @keywords internal
+#' @noRd
+keep_latex_table_number <- function(out) {
+  if (length(out) != 1 || is_apaquarto_document() || !grepl("\\begin{longtable", out, fixed = TRUE) ||
+    grepl("\\caption", out, fixed = TRUE)) {
+    return(out)
+  }
+  out <- sub("\\begin{longtable", paste0(latex_number_start, "\n\\begin{longtable"), out, fixed = TRUE)
+  sub("(\\\\end\\{longtable\\*?\\})", paste0("\\1\n", gsub("\\", "\\\\", latex_number_end, fixed = TRUE)), out)
+}
+
+# `\\csname` is for names with an @
+latex_number_start <- paste0(
+  "\\begingroup\\gdef\\apasevencaption{0}",
+  "\\xdef\\apasevennumber{\\number\\value{table}}",
+  "\\expandafter\\let\\expandafter\\apasevenLTcaption\\csname LT@caption\\endcsname",
+  "\\expandafter\\def\\csname LT@caption\\endcsname{\\noalign{\\gdef\\apasevencaption{1}}\\apasevenLTcaption}",
+  "\\def\\theHtable{apaseven.\\number\\csname c@LT@tables\\endcsname}"
+)
+latex_number_end <- "\\endgroup\\ifnum\\apasevencaption=0 \\setcounter{table}{\\apasevennumber}\\fi"
+
 #' Number of lines in a table
 #' @param x flextable
 #' @returns list with the number of `rows` (header and body), the lines added
@@ -423,6 +455,9 @@ warn_typst_figure <- function(x) {
   label <- knitr::opts_current$get("label")
   captioned <- !is.null(knitr::opts_current$get("tbl-cap")) || (length(label) == 1 && startsWith(label, "tbl-"))
   if (!captioned || is_apaquarto_document()) {
+    return(invisible())
+  }
+  if (flextable::nrow_part(x, "body") == 0) {
     return(invisible())
   }
   lines <- table_lines(x)

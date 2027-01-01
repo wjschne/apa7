@@ -29,8 +29,9 @@
 #'   the same way for each column spanner (e.g., `Model 1_CI`,
 #'   `Model 1_CI_low`, and `Model 1_CI_high` become `Model 1_95% CI`). A `CI`
 #'   column without its bounds is left as it is.
-#' * If there are `t` and `df_error` columns, the degrees of freedom are moved
-#'   into the `t` header (e.g., *t*(28)), and `df_error` is dropped.
+#' * If there are `t` and `df_error` columns, and `df_error` is the same in every
+#'   row, the degrees of freedom are moved into the `t` header (e.g., *t*(28)),
+#'   and `df_error` is dropped. Otherwise, they stay in a *df* column after `t`.
 #' * A column named like `t(28)` is formatted with the `t_df` format (and
 #'   gets the header *t*(28)), and one named like `90% CI` with the
 #'   `CI_percent` format.
@@ -74,7 +75,8 @@ apa_format_columns <- function(
     latex_headers = latex_headers,
     format_separated_headers = format_separated_headers,
     sep = sep,
-    accuracy = accuracy
+    accuracy = accuracy,
+    call = rlang::current_env()
   )$data
 }
 
@@ -87,6 +89,7 @@ apa_format_columns <- function(
 #' the `t` header), so the new names cannot be matched to the old ones by
 #' position.
 #' @inheritParams apa_format_columns
+#' @param call environment of the function that the user called
 #' @returns list of `data` (the formatted tibble) and `names` (the new column
 #'   names, named by the old names of the columns that remain)
 #' @keywords internal
@@ -99,7 +102,8 @@ format_columns <- function(
   latex_headers = FALSE,
   format_separated_headers = TRUE,
   sep = "_",
-  accuracy = NULL
+  accuracy = NULL,
+  call = rlang::caller_env()
 ) {
   CI_low <- CI_high <- df_error <- name <- header <- column <- group <- value <- pattern_1 <- pattern_2 <- replace_1 <- replace_2 <- pattern <- type <- should_replace <- id <- replacer <- formatter <- name1 <- latex1 <- latex <- NULL
 
@@ -207,6 +211,7 @@ format_columns <- function(
           cf$CI@header
         ) |>
           as.character()
+        d_names[d_names$column == ci_column, "latex"] <- as.character(glue::glue(cf$CI@latex))
         data[[ci_column]] <- cf$CI@formatter(
           data[[ci_low]],
           data[[ci_high]],
@@ -223,15 +228,19 @@ format_columns <- function(
     }
   }
 
-  if (
-    all(c("t", "df_error") %in% data_names) &&
-      ("t" %in% cls)
-  ) {
-    df <- paste0(
-      "(",
-      align_chr(max(data$df_error, na.rm = TRUE), accuracy = the$accuracy),
-      ")"
-    )
+  # A header made for values that were not combined here (e.g., `CI` in
+  # `no_format_columns`) has nothing to fill its template
+  d_names$header <- drop_header_template(d_names$header)
+  d_names$latex <- drop_header_template(d_names$latex)
+
+  has_t_df <- all(c("t", "df_error") %in% data_names) && "t" %in% cls
+  t_df_error <- if (has_t_df) data$df_error[!is.na(data$df_error)]
+  # (Equal to eight digits, because they can be computed)
+  t_df_error <- unique(if (is.numeric(t_df_error)) signif(t_df_error, 8) else t_df_error)
+  if (length(t_df_error) > 1) {
+    data <- dplyr::relocate(data, df_error, .after = "t")
+  } else if (has_t_df) {
+    df <- if (length(t_df_error) == 1) paste0("(", align_chr(t_df_error, accuracy = the$accuracy), ")") else ""
 
     cf$t@header <- paste0(cf$t@header, df)
 
@@ -247,6 +256,16 @@ format_columns <- function(
     data <- dplyr::select(data, -df_error)
 
     cls <- cls[cls != "df_error"]
+  }
+
+  # As in ANOVA tables
+  for (error_df in d_names$column[d_names$name == "df_error" & d_names$column %in% colnames(data)]) {
+    row <- d_names$column == error_df
+    effect <- d_names$column == sub("df_error$", "df", error_df)
+    if (any(effect) && d_names$header[row] == d_names$header[effect]) {
+      d_names$header[row] <- "*df*~error~"
+      d_names$latex[row] <- "$df_{\\text{error}}$"
+    }
   }
 
   for (cl in cls) {
@@ -278,11 +297,8 @@ format_columns <- function(
             name,
             c(`\\(` = "\\\\(", `\\)` = "\\\\)")
           ),
-          latex1 = stringr::str_replace_all(
-            latex,
-            pattern = "\\\\$",
-            replacement = "\\\\$"
-          )
+          # (In a replacement, two backslashes stand for one)
+          latex1 = gsub("\\", "\\\\", latex, fixed = TRUE)
         ) |>
         dplyr::mutate(
           pattern_1 = paste0("^", name1, "$"),
@@ -322,6 +338,7 @@ format_columns <- function(
         dplyr::select(replacer, column) |>
         tibble::deframe()
 
+      check_new_headers(colnames(data), rcls, call = call)
       data <- data |>
         dplyr::rename(dplyr::any_of(rcls))
       renamed <- rcls[rcls %in% old_names]
@@ -331,4 +348,37 @@ format_columns <- function(
   names_now <- stats::setNames(old_names, old_names)
   names_now[unname(renamed)] <- names(renamed)
   list(data = data, names = names_now)
+}
+
+#' Remove the part of a header that is filled in when a column is made
+#'
+#' For example, "{round(ci * 100, 2)}% CI" becomes "CI", and "*t*({df})" becomes
+#' "*t*".
+#' @param x character vector of headers
+#' @keywords internal
+#' @noRd
+drop_header_template <- function(x) {
+  gsub("\\(\\{[^{}]*\\}\\)|\\{[^{}]*\\}\\\\?% ?", "", x)
+}
+
+#' Check that no two columns would get the same header
+#' @param columns names of the columns
+#' @param renamed the columns that get new names, named by those
+#' @keywords internal
+#' @noRd
+check_new_headers <- function(columns, renamed, call = rlang::caller_env()) {
+  headers <- columns
+  matches <- match(columns, renamed)
+  headers[!is.na(matches)] <- names(renamed)[matches[!is.na(matches)]]
+  repeated <- headers[duplicated(headers)]
+  if (length(repeated) > 0) {
+    same <- columns[headers == repeated[1]]
+    cli::cli_abort(
+      c(
+        "The columns {.val {same}} would have the same header, {.val {repeated[1]}}.",
+        i = "Leave one of them out, rename it, or change its {.code header} in {.fn column_formats}."
+      ),
+      call = call
+    )
+  }
 }

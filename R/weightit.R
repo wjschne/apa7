@@ -473,16 +473,17 @@ weightit_model_weights <- function(fit) {
 #' "Cases were weighted with entropy balancing..."
 #' @param w a weightit or weightitMSM object, or `NULL`
 #' @param weighted whether the weights differ between cases
+#' @param focal name of the focal group to show, or `NULL` for that in `w`
 #' @keywords internal
 #' @noRd
-weightit_weights_sentence <- function(w, weighted = TRUE) {
+weightit_weights_sentence <- function(w, weighted = TRUE, focal = NULL) {
   if (!weighted) {
     return(NULL)
   }
   if (is.null(w)) {
     return("Cases were weighted.")
   }
-  estimand <- weightit_estimand(w)
+  estimand <- weightit_estimand(w, focal = focal %||% w$focal)
   sampling <- length(unique(w$s.weights)) > 1
   paste0(
     "Cases were weighted",
@@ -536,7 +537,7 @@ weightit_method_text <- function(method) {
 #'   `NULL` for continuous treatments, whose weights have no such estimand
 #' @keywords internal
 #' @noRd
-weightit_estimand <- function(x) {
+weightit_estimand <- function(x, focal = x$focal) {
   code <- x$estimand
   if (is.null(code) || length(code) != 1 || identical(attr(x$treat, "treat.type"), "continuous")) {
     return(NULL)
@@ -552,8 +553,8 @@ weightit_estimand <- function(x) {
     return(code)
   )
   # With several groups, the group that the others are weighted to resemble
-  if (!is.null(x$focal) && identical(attr(x$treat, "treat.type"), "multinomial")) {
-    return(paste0("average treatment effect in the ", x$focal, " group (", code, ")"))
+  if (!is.null(focal) && identical(attr(x$treat, "treat.type"), "multinomial")) {
+    return(paste0("average treatment effect in the ", focal, " group (", code, ")"))
   }
   paste0(text, " (", code, ")")
 }

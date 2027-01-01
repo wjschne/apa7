@@ -8,6 +8,8 @@ reported tables with any of the following, make them again and compare:**
 * `apa_htest()` with a function in the formula (e.g., `log(y) ~ group`), which was ignored
 * `apa_contrasts()` with `adjust` (e.g., `adjust = "tukey"`), which did not adjust the *p*-values
 * `apa_contrasts()` with `transform`, whose Cohen's *d* was wrong
+* `apa_contrasts()` with a numeric `contrast` and `by`, which compared slopes but said that it compared means
+* `apa_means()`, `apa_contrasts()`, and `apa_slopes()` for ordinal and multinomial models, whose rows did not say which category of the outcome they were for
 * Models pooled after multiple imputation, and Bayesian models, given `vcov`
 * Standard errors clustered with a formula (`vcov = ~cluster`), and tests of fixest models clustered with `vcov`
 * Lists of models given `vcov`
@@ -17,8 +19,10 @@ reported tables with any of the following, make them again and compare:**
 * Confidence intervals of *&omega;*^2^ and *&epsilon;*^2^
 * *p*-values of partial correlations, and of `glm()` models with an estimated dispersion
 * Tests of change in lists of models pooled after multiple imputation, and in comparisons of meta-analyses
+* Comparisons of `lavaan` models that have different samples or different observed variables
 * Degrees of freedom of the *F* tests of three or more nested models
 * Notes of one-sided Bayes factor tests, if you gave only the second result
+* Correlations of random slopes in `nlme::lme()` models, some of which were missing or mislabeled
 
 What is new:
 
@@ -26,7 +30,7 @@ What is new:
 * `choose_options()` asks about apa7's settings one at a time, and gives the code that sets them.
 * `apa_pairwise()` makes post hoc tables, `apa_agreement()` tables of agreement between raters, and `apa_balance()` tables of covariate balance.
 * Models can go side by side, for one outcome or several, and predictors can go under headings.
-* `apa_cor()` can compare two samples, show correlations within and between groups, or relate two sets of variables, and can show reliabilities.
+* `apa_cor()` can compare two or more samples, show correlations within and between groups, or relate two sets of variables, and can show reliabilities.
 * Equivalence tests in `apa_htest()`, `apa_parameters()`, and `apa_contrasts()`, and robust tests of trimmed means in `apa_htest()`
 * Tables of panel, robust mixed, Firth logistic, conditional logistic, mixed-effects Cox, rms, and weighted (WeightIt) models, and of emmeans and marginaleffects output
 * Misspelled arguments and columns give a warning.
@@ -35,6 +39,10 @@ What is new:
 ## Changes that can affect existing tables
 
 ### Tests, standard errors, and *p*-values
+
+* `apa_means()`, `apa_contrasts()`, and `apa_slopes()` have a heading for each category of the outcome of ordinal and multinomial models (e.g., `MASS::polr()`, `ordinal::clm()`, and `nnet::multinom()`). **Check tables made from such models.** Before, the categories were not named. Contrasts are within each category, and `p_adjust` adjusts for the contrasts that are shown.
+
+* `apa_contrasts()` with a numeric variable in `contrast` and another in `by` (e.g., `contrast = "hours", by = "group"`) says that it compares slopes. **Check tables made this way.** Before, the note said that the values were differences between means, and the table could have Cohen's *d*.
 
 * `ci` sets the level of the interval in `apa_htest()` tables of `cor.test()` results, and in tables of `mgcv::gam()` models. **Check tables of these made with `ci`.** Before, the values were those of the 95% interval (or of the level given to `cor.test()`).
 
@@ -87,6 +95,8 @@ What is new:
 
 ### Lists of models that cannot be compared
 
+* `apa_performance_comparison()` shows no changes in fit for `lavaan` models that have different samples or different observed variables, and the note says why and gives each model's *N*. **Remove any such tests from earlier versions of these tables.** Before, such models had a *&chi;*^2^ difference test, which was not valid.
+
 * Lists of mixed, `gls()`, `coxme()`, multivariate, metafor, and pooled models have no test of the change in fit for a model that is not nested with the one before it. **Remove any such tests from earlier versions**, which mean nothing. The note says why the test is missing. Models are nested if the predictors of one can produce those of the other, so a line and a curve (`poly(x, 2)`) are compared.
 
 * Lists of models of different outcomes or samples (e.g., a model for men and one for women) show each model's fit without changes in fit or tests. **Check such lists of mixed, `gls()`, `gam()`, `rq()`, fixest, `plm()`, `ivreg()`, `lm_robust()`, survey-weighted, robust mixed, Firth logistic, multivariate, and pooled models.** Before, they had tests that meant nothing. Most other models gave an error.
@@ -100,6 +110,8 @@ What is new:
 * Lists of models without a constant (e.g., `y ~ 0 + x`) say that the first model is tested against a model with no predictors, as do lists of Cox models. Before, the note named a model with only a constant. Models whose test needs a constant (e.g., mixed models) have no test of the first model.
 
 ### Effect sizes and fit statistics
+
+* Lists of mixed models and other models show the *R*^2^ of the others, and the marginal and conditional *R*^2^ of the mixed models. Before, the mixed models had no *R*^2^, and the note could say that the *R*^2^ of a linear model was the marginal one.
 
 * The marginal *R*^2^ of mixed models always takes the random effects into account, and the conditional *R*^2^ and ICC are shown when a random-effect variance is near 0. **Check the marginal *R*^2^ of mixed models whose tables had no conditional *R*^2^.** Before, if one of several variances was near 0, or a correlation of random effects was 1 or &minus;1, the marginal *R*^2^ was too large. This could also happen when the outcome had small units: for a model of `lme4::sleepstudy`, it was .28 with reaction times in milliseconds, but .58 in seconds. Coefficients and tests were right.
 
@@ -128,6 +140,18 @@ What is new:
 * Tables of Bayesian models have only coefficients and thresholds. Before, some ordinal and `rstanarm` models had repeated or extra rows. Covariances of random effects (`random_scale = "variance"`) are medians of their posterior draws, with credible intervals.
 
 ### Formatting
+
+* Labels are shown exactly as you give them (e.g., `labels = c(x = "pH")`) in tables of coefficients. Before, `apa_flextable()` and lists of models could change them (e.g., to "PH").
+
+* Tables of `clmm()` models write thresholds as those of other ordinal models do ("1 | 2").
+
+* `apa_format_columns()` and `apa_flextable()` keep a *df* column beside *t* if the degrees of freedom differ between rows. **Check tables made from results with different degrees of freedom** (e.g., Satterthwaite's). Before, the header showed the largest.
+
+* `apa_descriptives()` marks thousands with commas, as do the values of moderators in `apa_means()`, `apa_contrasts()`, and `apa_slopes()`. Before, `apa_descriptives()` marked them with spaces.
+
+* Rows under row titles in `apa_flextable()` are left-aligned whatever the name of the first column.
+
+* In PDF documents, tables without captions no longer use up a table number, and a caret in a cell no longer starts a new line.
 
 * **Tables that are too wide for the page no longer break numbers over two lines in Word.** Columns of words give up their width first, and confidence intervals break only when nothing else fits. Tables with room to spare are unchanged.
 
@@ -194,6 +218,10 @@ What is new:
 * `add_break_columns()` can be used more than once on a table, `separate_star_column()` accepts several columns, and `matrix_display()` makes valid LaTeX with `include_names = FALSE`.
 
 ### Notes
+
+* The note of `apa_cor()` says when *p*-values are one-sided.
+
+* Notes of `apa_means()` say when `transform` changed the means, and how. Notes of `apa_contrasts()` and `apa_slopes()` say when it changed them to other units.
 
 * Notes of `apa_htest()` give *N*, the number of cases (or complete pairs) tested. If the tests have different numbers, the note gives the range (e.g., "*n* = 29&ndash;32 for each test").
 
@@ -272,6 +300,7 @@ What is new:
 ### Tests
 
 * `apa_contrasts()` takes a list of models, one for each of several outcomes (e.g., `apa_contrasts(list(Speed = fit1, Accuracy = fit2), contrast = "group")`). Each outcome is a heading over its contrasts, or a row if there is one contrast. `contrasts = "columns"` puts the contrasts side by side.
+
 * `apa_means()` and `apa_slopes()` take a list of models, too (e.g., `apa_means(list(Speed = fit1, Accuracy = fit2), by = "group")`). Each outcome is a heading over its rows, and `outcomes = "columns"` puts the outcomes side by side.
 
 * `apa_htest()` runs the same tests in several studies. Give it a named list of data frames (e.g., `apa_htest(list("Study 1" = d1, "Study 2" = d2), trust + warmth ~ condition)`, or `split(d, d$study)`). Each study is a heading over its tests, or a row if there is one outcome, and the note gives the sample size of each study.
@@ -324,6 +353,8 @@ Each has a note that says how the model was fit and tested, and most can be comp
 
 ## Settings
 
+* Restoring the values that `apa7_defaults()` returns lets the document set the font size and widths again, if they were not set before.
+
 * `choose_options()` asks about the main settings of `apa7_defaults()` in the console, shows their effect on a sample table, and gives the code that sets what you chose. It changes no files.
 
 * `apa7_defaults(ci = )` sets the confidence level of intervals in every table (e.g., `ci = .99`). `ci` in a function still wins. Intervals computed before apa7 has them (e.g., in metafor and logistf models) keep their level.
@@ -349,6 +380,14 @@ Each has a note that says how the model was fit and tested, and most can be comp
 * New articles: "Post Hoc Comparisons", "Agreement Between Raters", "Propensity Scores", "Statistics in Running Text", "A Guide for AI Assistants", which can be given to an assistant that writes apa7 code, and others on marginaleffects and on more kinds of regression.
 
 ### Tables that gave an error
+
+* `apa_parameters()` works for `rstanarm` models with flat priors (`prior = NULL`) for several coefficients.
+
+* `df` and `df_error` columns can be in the same `apa_flextable()` table. Other columns that would have the same header are named in the error.
+
+* `apa_reliability()` gives a clear error that names the items if everyone gave the same answer to them.
+
+* `apa_means()`, `apa_contrasts()`, and `apa_slopes()` give an error for a model with several outcomes (e.g., `lm(cbind(y1, y2) ~ g)`), which says to give a list of models instead. Before, rows were repeated without the name of the outcome.
 
 * Word opens documents made with Quarto that have tables with captions. Before, it said that the file was corrupted. (Tables made with flextable alone still have this problem.)
 
@@ -378,9 +417,26 @@ Each has a note that says how the model was fit and tested, and most can be comp
 
 ### Tables that were incomplete or mislabeled
 
+* A label is used only for its own variable. Before, the label of `Age` was also inserted in the name of a variable such as `Age at entry`.
+
+* Text in tables that starts like a markdown list, quotation, or heading (e.g., "> 65", "+", or "(a) Low") is shown as it is.
+
+* `apa_flextable()` shows infinite values and whole numbers above 2,147,483,647. Before, their cells were empty.
+
+* `apa_contrasts()` names contrasts that are not between two levels (e.g., `comparison = "poly"`). Before, their labels were blank.
+
+* `apa_htest()` tables of the second result of a Bayes factor *t* test with an interval have the estimate and its interval when `mu` is not 0. Before, they were blank.
+
+* Variable names with a caret that is not before a number (e.g., `Income^a^`) no longer show an internal placeholder.
+
+* Headers of columns in `no_format_columns` no longer show code such as "{p}% CI", and headers with `latex_headers = TRUE` keep their backslashes (e.g., `$\beta$`).
+
 * Tables of `nlme::lme()` models show every correlation of the random effects. **Check tables of models with random slopes.** Before, correlations between slopes were left out, and without a random intercept, the correlation of two slopes was labeled as one with the constant (#3).
+
 * With `models = "columns"`, the predictors of a model without random effects (e.g., `lm()`) are in the same rows as those of a mixed model beside it. Before, they were in rows of their own (#4).
+
 * In lists that start with a model without headings (e.g., `lm()`), the rows of later models are indented under their headings (e.g., "Fixed effects"), and their labels are as in tables of one model (e.g., "s(Wt)"). Before, they lost their indents, and some labels were changed (e.g., to "S (Wt)").
+
 * `apa_descriptives()` shows a dash, which the note explains, for the standard deviation of a group with one value. Before, it was "NA". It also shows a group named "Total", which was left out when there was a column for the whole sample.
 
 * Tables of `brms` models name factor levels, computed terms, smooth terms, and monotonic effects as in the data (e.g., "Group&ndash;10%" instead of "Group10%"), and the outcome of each coefficient of models with several outcomes. Tables of `mice::pool()` objects name levels with a colon correctly.
@@ -412,6 +468,14 @@ Each has a note that says how the model was fit and tested, and most can be comp
 * `apa_flextable()` puts an outer column spanner over all of its inner spanners in tables with three rows of headers.
 
 ### Notes and warnings
+
+* `apa_parameters()` gives an error if `ci` is not the level of a meta-analysis, which is set when the model is fit. Before, `ci` was ignored.
+
+* `apa_parameters()` gives a warning about `"B"` and `"beta"` in `predictor_parameters` (the names are `"Coefficient"` and `"Std_Coefficient"`), and if the model has none of the columns.
+
+* `digits` in `apa_means()`, `apa_contrasts()`, and `apa_slopes()` gives a warning that says what to use instead. Before, it was ignored.
+
+* Notes of lists of models define the statistics of `performance_parameters = "all"`.
 
 * `apa_htest()` and `apa_pairwise()` no longer warn that `'y'` could be a grouping variable when the second group has only two different values. The results were right.
 

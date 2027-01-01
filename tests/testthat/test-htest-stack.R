@@ -117,3 +117,20 @@ test_that("the stacked table's interval comes from its column format, and bold a
   bold <- stack_formulas(bolded = "p")
   expect_true(any(grepl("**", bold[["*p*"]], fixed = TRUE)))
 })
+
+test_that("the note gives the sample size of every test, once if it is the same", {
+  d <- data.frame(g = rep(c("a", "b"), 30), y = exp(sin(1:60)) + 1, z = cos(1:60 * 1.7))
+  note <- \(f) gsub("[\\h]", " ", apa_note(apa_htest(d, f)), perl = TRUE)
+  n_times <- \(x) lengths(regmatches(x, gregexpr("*N* =", x, fixed = TRUE)))
+  same <- note(list(t = z ~ g, chisq = y > 2 ~ g, cor = y ~ z))
+  expect_equal(n_times(same), 1)
+  d$y[1:3] <- NA
+  differ <- note(list(t = z ~ g, chisq = y > 2 ~ g, cor = y ~ z))
+  expect_equal(n_times(differ), 3)
+  expect_match(differ, "equal variances. *N* = 60.", fixed = TRUE)
+  expect_match(differ, "Pearson correlation with Z. *N* = 57.", fixed = TRUE)
+  # Formulas of the same kind of test share a sentence
+  shared <- note(list(t = z ~ g, cor = y ~ z, t = y ~ g))
+  expect_match(shared, "Welch's *t* tests compare the groups of G", fixed = TRUE)
+  expect_match(shared, "*n* = 57\u201360 for each test.", fixed = TRUE)
+})

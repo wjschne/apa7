@@ -394,8 +394,8 @@ model_kinds <- list(
     rows = \(models) mice_row_defaults(models),
     comparison = \(models) {
       lm <- mice_lm_analyses(models)
-      r2 <- if (lm) c("R2", "deltaR2")
-      list(metrics = c(r2, "F", "df", "p"), all = c(r2, if (lm) "R2_adjusted", "F", "df", "p"))
+      r2 <- if (lm) c("R2", "deltaR2") else if (only_some_mixed(models)) mixed_list_r2
+      list(metrics = c(r2, "F", "df", "p"), all = c(r2, if (length(r2) > 0) "R2_adjusted", "F", "df", "p"))
     },
     table = \(models, opts) mice_comparison_table(models, opts),
     null_test = \(fit, ...) mice_null_test(fit),
@@ -565,11 +565,12 @@ usual_comparison_metrics <- function(models, all = FALSE) {
   conditional_r2 <- if (base::all(purrr::map_lgl(models, has_conditional_r2))) {
     c("R2_conditional", "deltaR2_conditional")
   }
+  r2 <- if (only_some_mixed(models)) mixed_list_r2 else c("R2", "deltaR2", conditional_r2)
   if (!all) {
-    return(c("R2", "deltaR2", conditional_r2, if (use_lrt) c("Chi2", "df", "p") else c("F", "p")))
+    return(c(r2, if (use_lrt) c("Chi2", "df", "p") else c("F", "p")))
   }
   c(
-    "R2", "deltaR2", conditional_r2, "R2_adjusted", "RMSE",
+    r2, "R2_adjusted", "RMSE",
     # Sigma is fixed at 1 when dispersion is fixed
     if (!use_lrt) "Sigma",
     "AIC", "AICc", "BIC",
@@ -620,13 +621,20 @@ econ_row_defaults <- function(models) {
 #' Default rows of pooled models other than mixed models
 #'
 #' Pooled *R*^2^ for `lm` analyses only: mice pools no fit statistics for `glm`
-#' analyses.
+#' analyses. Lists with mixed models also have their marginal and conditional
+#' *R*^2^.
 #' @keywords internal
 #' @noRd
 mice_row_defaults <- function(models) {
   # mice::D1() needs mitml; errors in the tests give empty cells, so a
   # missing package is reported here
   rlang::check_installed("mitml", reason = "for pooled Wald tests (mice::D1()).")
-  fit <- if (mice_lm_analyses(models)) c("R2", "deltaR2") else character(0)
+  fit <- if (mice_lm_analyses(models)) {
+    c("R2", "deltaR2")
+  } else if (only_some_mixed(models)) {
+    mixed_list_r2
+  } else {
+    character(0)
+  }
   list(fit = fit, test = "mice", extra = character(0))
 }

@@ -95,8 +95,9 @@ known_arguments <- function(fun) {
   if (is.null(the$known_arguments[[fun]])) {
     the$known_arguments[[fun]] <- setdiff(
       c(own_arguments(fun), passed_arguments(fun)),
-      # emmeans has this argument, but apa7 and modelbased use `p_adjust`
-      if (fun %in% c("apa_means", "apa_contrasts", "apa_slopes")) "adjust"
+      # emmeans has `adjust`, but apa7 and modelbased use `p_adjust`. `digits`
+      # of other packages is for what they print, which apa7 formats.
+      if (fun %in% c("apa_means", "apa_contrasts", "apa_slopes")) c("adjust", "digits")
     )
   }
   the$known_arguments[[fun]]
@@ -213,6 +214,10 @@ check_unknown_columns <- function(..., column_formats = NULL, frame = sys.parent
       next
     }
     unknown <- setdiff(columns, c(known, NA, ""))
+    # B and beta are formats of columns that tables of coefficients do not have
+    if ("predictor_parameters" %in% names(given)) {
+      unknown <- union(unknown, setdiff(intersect(columns, c("B", "b", "beta")), names(column_formats)))
+    }
     what <- if (argument %in% c("metrics", "performance_parameters")) "fit statistic" else "column"
     if (length(unknown) > 0) {
       cli::cli_warn(
@@ -225,6 +230,30 @@ check_unknown_columns <- function(..., column_formats = NULL, frame = sys.parent
         call = call
       )
     }
+  }
+  invisible(NULL)
+}
+
+#' Warn that a table of coefficients has none of the columns asked for
+#'
+#' The names are known, but the model does not have them. (Names that no table
+#' has get the warning of `check_unknown_columns()`.)
+#' @keywords internal
+#' @noRd
+warn_no_columns <- function(predictor_parameters) {
+  asked <- intersect(
+    setdiff(predictor_parameters, c("Parameter", "B", "b", "beta")),
+    names(S7::S7_data(the$column_formats))
+  )
+  if (length(asked) > 0) {
+    cli::cli_warn(
+      c(
+        "The table has no {.or {.val {asked}}}, so it shows only the names of the rows.",
+        i = "Choose other columns in {.arg predictor_parameters}."
+      ),
+      class = "apa7_no_columns",
+      call = NULL
+    )
   }
   invisible(NULL)
 }
@@ -272,7 +301,14 @@ argument_hints <- function(unknown, own, known = own) {
 #' @keywords internal
 #' @noRd
 column_hints <- function(unknown, known) {
-  similar <- purrr::map_chr(unknown, similar_name, known = known)
+  similar <- purrr::map_chr(unknown, \(x) {
+    switch(
+      tolower(x),
+      b = "Coefficient",
+      beta = "Std_Coefficient",
+      similar_name(x, setdiff(known, c("B", "b", "beta")))
+    )
+  })
   similar <- unique(similar[!is.na(similar)])
   if (length(similar) == 0) {
     return(NULL)

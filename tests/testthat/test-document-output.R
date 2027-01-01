@@ -458,6 +458,14 @@ test_that("a tall table with a caption gives a warning in Typst", {
   expect_no_warning(in_document("typst", knitr::knit_print(tall)))
 })
 
+test_that("a table without rows gives no warning in Typst", {
+  old <- knitr::opts_current$get("tbl-cap")
+  withr::defer(knitr::opts_current$set("tbl-cap" = old))
+  knitr::opts_current$set("tbl-cap" = "Empty")
+  ft <- apa_flextable(data.frame(Variable = character(0), M = numeric(0)))
+  expect_no_warning(in_document("typst", knitr::knit_print(ft)))
+})
+
 test_that("the rule that divides figures is found in an .Rmd file that knitr calls .qmd", {
   folder <- withr::local_tempdir()
   local_mocked_bindings(current_input = function(dir = FALSE) file.path(folder, "doc.qmd"), .package = "knitr")

@@ -993,19 +993,6 @@ merge_parameters_note_records <- function(
     )
     names(performance_headers) <- performance
     performance_abbreviations <- column_abbreviations(performance, column_formats)
-    # In mixed models, R2 is the marginal R2, so it needs a definition
-    if (
-      all(c("R2", "R2_conditional") %in% performance) &&
-        !(performance_headers[["R2"]] %in% names(performance_abbreviations))
-    ) {
-      performance_abbreviations <- combine_abbreviations(
-        stats::setNames(
-          marginal_r2_definition(),
-          performance_headers[["R2"]]
-        ),
-        performance_abbreviations
-      )
-    }
   }
 
   note_record(
@@ -1132,7 +1119,8 @@ threshold_sentence <- function(link) {
 }
 
 #' Why a list of models that cannot be compared has no changes in fit (TAB-7)
-#' @param record `changes_left_out` is from `why_not_comparable()`
+#' @param record `changes_left_out` is from `why_not_comparable()` (or
+#'   `lavaan_different_data()`)
 #' @keywords internal
 #' @noRd
 changes_left_out_sentence <- function(record) {
@@ -1145,7 +1133,9 @@ changes_left_out_sentence <- function(record) {
           kinds = "are of different kinds",
           outcomes = "have different outcomes",
           samples = "are of different samples",
-          cases = "were fit to different cases"
+          cases = "were fit to different cases",
+          # (Structural equation models)
+          variables = "have different observed variables"
         ),
         "."
       )

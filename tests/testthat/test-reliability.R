@@ -201,3 +201,14 @@ test_that("the note explains only the values that are bold", {
     expect_no_match(apa_note(none), "Bold")
   }
 })
+
+test_that("items whose answers are all the same give an error that names them", {
+  x <- psych::bfi[1:100, c(paste0("A", 1:5), paste0("C", 1:5))]
+  x$A3 <- 4
+  expect_error(apa_reliability(x[1:5]), "The reliability cannot be computed.*\"A3\"")
+  x$A4 <- 2
+  expect_error(
+    apa_reliability(x, scales = list(Agree = A1:A5, Cons = C1:C5)),
+    "The reliability of \"Agree\" cannot be computed.*\"A3\" and \"A4\""
+  )
+})

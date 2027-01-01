@@ -167,15 +167,28 @@ mice_comparison_table <- function(models, opts) {
     out$column_formats <- mice_mixed_r2_formats(out$column_formats)
     return(out)
   }
+  column_formats <- mice_r2_formats(opts$column_formats)
   # (mice pools no fit statistics for glm analyses)
-  if (!mice_lm_analyses(models)) {
+  if (only_some_mixed(models)) {
+    warn_mixed_performance(
+      cp[purrr::map_lgl(models, is_mice_mixed), ], setdiff(opts$metrics, "R2"),
+      purrr::keep(models, is_mice_mixed),
+      call = opts$call
+    )
+    cp <- cp[purrr::map_lgl(cp, \(x) !all(is.na(x)))]
+    column_formats <- mice_mixed_r2_formats(column_formats)
+    marginal <- the$columns$R2_marginal@abbreviation
+    if (!is.null(column_formats$R2_marginal) && identical(column_formats$R2_marginal@abbreviation, marginal)) {
+      column_formats$R2_marginal@abbreviation <- paste0(marginal, ", averaged across the imputed data sets")
+    }
+  } else if (!mice_lm_analyses(models)) {
     cp <- dplyr::select(cp, -dplyr::any_of(c("R2", "R2_adjusted")))
   } else {
     cp$deltaR2 <- change_from_previous(cp$R2)
   }
   list(
     data = name_comparison_rows(cp, models),
-    column_formats = mice_r2_formats(opts$column_formats)
+    column_formats = column_formats
   )
 }
 
@@ -360,7 +373,8 @@ usual_comparison_table <- function(..., .models, .opts) {
     cp$R2 <- NULL
   }
 
-  pr2 <- use_pseudo_r2(cp, opts$column_formats)
+  # (The marginal R2 of mixed models is not the R2 of a list with other models)
+  pr2 <- use_pseudo_r2(cp, opts$column_formats, marginal = !only_some_mixed(models))
   cp <- pr2$data
 
   # Likelihood ratio tests for fixed-dispersion GLMs, F tests otherwise

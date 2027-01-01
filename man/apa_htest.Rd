@@ -328,8 +328,9 @@ has a row. The note gives the sample size of each study: the cases in the
 tests, or their range if the tests of a study have different cases. An outcome
 that a study does not have is left out of that study, with a message. The two
 groups of a test must be the same in every study, and are in the order that
-they have in the first. For \code{\link[=apa_text]{apa_text()}}, name the study and the outcome
-(e.g., \code{c("Study 1", "trust")}).
+they have in the first. For odds ratios, so are the categories of the
+outcomes. For \code{\link[=apa_text]{apa_text()}}, name the study and the outcome (e.g.,
+\code{c("Study 1", "trust")}), or only the study if there is one outcome.
 }
 
 \section{Bayes factors}{

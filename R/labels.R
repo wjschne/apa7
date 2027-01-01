@@ -78,7 +78,9 @@ variable_name_formatter <- function(
     `\\)` = ") ",
     `^ \\(` = "(",
     `\\) $` = ")",
-    ` Apasevencaret (\\d+) Apasevencaret` = "^\\1^"
+    ` Apasevencaret (\\d+) Apasevencaret` = "^\\1^",
+    # Other carets (e.g., "Income^a^") are as they were
+    `Apasevencaret` = "^"
   )
 
   x <- x |>
@@ -335,21 +337,47 @@ active_labels <- function() {
 local_call_labels <- function(labels = NULL, column_formats = NULL, fit = NULL, env = parent.frame()) {
   check_labels(labels, call = env)
   data <- model_data(fit)
-  if (is.null(labels) && is.null(column_formats) && length(attribute_labels(data)) == 0) {
+  if (
+    is.null(labels) && is.null(column_formats) &&
+      length(attribute_labels(data)) == 0 && length(active_labels()) == 0
+  ) {
     return(invisible(NULL))
   }
   old <- the$call_labels
-  the$call_labels <- merge_labels(
+  merged <- merge_labels(
     with_attribute_labels(active_labels(), data),
     column_formats,
     labels
   )
+  the$call_labels <- keep_whole_names(merged, colnames(data))
   do.call(
     base::on.exit,
     list(substitute(the$call_labels <- old, list(old = old)), add = TRUE),
     envir = env
   )
   invisible(NULL)
+}
+
+#' Keep names that contain the name of a labeled variable (e.g., "Age at entry"
+#' when `Age` has a label)
+#'
+#' In a model term, a name with spaces looks like several words. With a label of
+#' its own, which is its formatted name, no word inside it is labeled.
+#' @param labels named character vector of labels
+#' @param variables names of the variables of the model
+#' @returns `labels`, with those of such variables added
+#' @keywords internal
+#' @noRd
+keep_whole_names <- function(labels, variables) {
+  others <- setdiff(variables, names(labels))
+  others <- others[make.names(others) != others]
+  # (A model frame can have columns such as log(hp))
+  others <- others[vapply(others, \(v) is.null(name_expression(v)), logical(1))]
+  others <- others[label_placeholders(others, labels)$x != others]
+  if (length(others) > 0) {
+    labels[others] <- format_with_labels(others, character(0))
+  }
+  labels
 }
 
 #' Check a named character vector of labels
@@ -387,20 +415,102 @@ check_labels <- function(labels, arg = "labels", call = rlang::caller_env()) {
 #'   `formatter`
 #' @param formatter function that formats names (the `Variable` column
 #'   format's formatter by default)
+#' @param terms the names in `x` that are computed from variables, as a list of
+#'   expressions named by them (from `formula_columns()`). If `NULL`, a name is
+#'   one if it is R code (e.g., `log(hp)`). A label is used for a whole name, or
+#'   for a variable in a computed term, but not for a word in another name.
 #' @returns character vector of display names
 #' @keywords internal
 #' @noRd
-display_names <- function(x, labels = NULL, format = TRUE, formatter = NULL) {
+display_names <- function(x, labels = NULL, format = TRUE, formatter = NULL, terms = NULL) {
   if (is.null(formatter)) {
     formatter <- the$column_formats$Variable@formatter
   }
   out <- x
   has_label <- !is.na(x) & x %in% names(labels)
   out[has_label] <- unname(labels[x[has_label]])
-  if (format && any(!has_label)) {
-    out[!has_label] <- formatter(x[!has_label])
+  if (!format || all(has_label)) {
+    return(out)
+  }
+  given <- !is.null(terms)
+  if (!given) {
+    terms <- stats::setNames(lapply(x, name_expression), x)
+  }
+  is_term <- !has_label & x %in% names(purrr::compact(terms))
+  plain <- !has_label & !is_term
+  out[plain] <- format_with_labels(x[plain], character(0), formatter)
+  for (i in which(is_term)) {
+    out[i] <- term_text(x[i], terms[[x[i]]], labels, formatter, as_code = given)
   }
   out
+}
+
+#' The expression of a name that is R code with variables (e.g., `log(hp)` or
+#' `wt:hp`), or `NULL`
+#'
+#' Names with other operators (e.g., "pre-test") are names of variables.
+#' @keywords internal
+#' @noRd
+name_expression <- function(x) {
+  e <- tryCatch(str2lang(x), error = function(e) NULL)
+  operators <- c("+", "-", "*", "/", "^", "<", ">", "<=", ">=", "==", "!=", "&", "|", "!", "~", "$", "@")
+  if (is.call(e) && length(all.vars(e)) > 0 && !(deparse1(e[[1]]) %in% operators)) e
+}
+
+#' Format names with only these labels in effect
+#' @keywords internal
+#' @noRd
+format_with_labels <- function(x, labels, formatter = the$column_formats$Variable@formatter) {
+  if (length(x) == 0) {
+    return(character(0))
+  }
+  old <- the$call_labels
+  on.exit(the$call_labels <- old, add = TRUE)
+  the$call_labels <- labels
+  formatter(x)
+}
+
+#' Display text of a term that is computed from variables
+#'
+#' Arithmetic, comparisons, and transforms such as `log()` are formatted as in
+#' model tables (e.g., "Hp (log)"). With `as_code`, other calls are shown as
+#' they are written (e.g., `cut(age, 3)`), with the labels of their variables.
+#' @param name the term, as text
+#' @param expr the term, as an expression
+#' @keywords internal
+#' @noRd
+term_text <- function(name, expr, labels, formatter, as_code) {
+  vars <- all.vars(expr)
+  code <- as_code && !is_simple_term(expr)
+  # (Words in names with spaces are not variables)
+  own <- vars[vars %in% names(labels) | make.names(vars) != vars]
+  shown <- stats::setNames(display_names(own, labels, format = !code, formatter = formatter, terms = list()), own)
+  if (!code) {
+    # (Labels can name a whole transform, e.g., "log(hp)")
+    whole_terms <- labels[grepl("(", names(labels), fixed = TRUE)]
+    return(format_with_labels(name, c(shown, whole_terms[setdiff(names(whole_terms), own)]), formatter))
+  }
+  found <- label_placeholders(name, shown)
+  for (i in seq_along(found$keys)) {
+    found$x <- gsub(found$keys[i], found$labels[i], found$x, fixed = TRUE)
+  }
+  found$x
+}
+
+#' Does a term have only operators and transforms such as `log()`?
+#' @keywords internal
+#' @noRd
+is_simple_term <- function(e) {
+  if (!is.call(e)) {
+    return(TRUE)
+  }
+  f <- deparse1(e[[1]])
+  if (f %in% c("log", "log1p", "log2", "log10", "sqrt", "exp")) {
+    # The formatter reads transforms of one argument without parentheses
+    return(length(e) == 2 && is.null(names(e)) && !grepl("(", deparse1(e[[2]]), fixed = TRUE))
+  }
+  operators <- c("(", "+", "-", "*", "/", "^", ":", "<", ">", "<=", ">=", "==", "!=", "&", "|", "!")
+  f %in% operators && all(vapply(as.list(e)[-1], is_simple_term, logical(1)))
 }
 
 #' The display text of one word of a variable name

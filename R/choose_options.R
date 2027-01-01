@@ -9,8 +9,8 @@
 #'   [apa7_defaults()]), its `value` and `default` (as code), and whether it is
 #'   `changed`. A value that cannot be written as short code (e.g., a function)
 #'   is `"(custom)"`, and the default of such a setting is `"(apa7's own)"`.
-#'   `page_width` and `table_width` are `changed` whenever they are set, even to
-#'   their defaults, because they then override the width of the document being
+#'   `font_size`, `page_width`, and `table_width` are `changed` whenever they are
+#'   set, even to their defaults, because they then override the document being
 #'   rendered.
 #' @seealso [apa7_defaults()] for what each setting does, and
 #'   [choose_options()] to be asked about them
@@ -57,7 +57,7 @@ is_changed_setting <- function(name) {
     setting <- apa7_option_settings[[name]]
     value <- getOption(setting$option)
     # Set to their defaults, these override the document
-    if (name %in% c("page_width", "table_width")) {
+    if (name %in% document_settings) {
       return(!is.null(value))
     }
     return(!is.null(value) && !isTRUE(all.equal(value, setting$default)))

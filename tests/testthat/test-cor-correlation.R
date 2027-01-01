@@ -295,3 +295,13 @@ test_that("variables that are not numeric are left out with a message", {
   expect_no_message(tbl <- apa_cor(d, include_factors = TRUE))
   expect_equal(tbl$Variable, c("A", "B", "Group 10%", "Group No: other"))
 })
+
+test_that("the note says that p-values are one-sided", {
+  d <- mtcars[c("mpg", "wt", "hp")]
+  sentence <- "*p*-values are one-sided (alternative: less)."
+  expect_match(apa_note(apa_cor(d, alternative = "less")), sentence, fixed = TRUE)
+  expect_match(apa_note(apa_cor(d, columns = "mpg", alternative = "l")), sentence, fixed = TRUE)
+  expect_match(apa_note(apa_cor(correlation::correlation(d, alternative = "less"))), sentence, fixed = TRUE)
+  expect_no_match(apa_note(apa_cor(d)), "one-sided")
+  expect_no_match(apa_note(apa_cor(d, alternative = "two.sided")), "one-sided")
+})

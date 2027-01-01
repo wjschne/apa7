@@ -133,3 +133,17 @@ test_that("apa_performance_comparison() labels the variables in its note", {
   m <- list(lme4::lmer(Reaction ~ 1 + (1 | subject_id), s), lme4::lmer(Reaction ~ Days + (1 | subject_id), s))
   expect_match(apa_note(apa_performance_comparison(m)), "(Participant: 18", fixed = TRUE)
 })
+
+test_that("whole numbers too large for integers, and infinite ones, are shown", {
+  ft <- apa_flextable(data.frame(Country = c("World", "India"), Population = c(8.1e9, 1.44e9), Ratio = c(2, Inf)))
+  expect_equal(apa7:::cell_texts(ft, "body", "Population"), c("8,100,000,000", "1,440,000,000"))
+  expect_equal(apa7:::cell_texts(ft, "body", "Ratio"), c("2", "Inf"))
+})
+
+test_that("rows under row titles are left-aligned, whatever the first column is called", {
+  d <- data.frame(Group = c("A", "A"), Item = c("a", "b"), M = c(1.5, 2.5))
+  for (align in c("left", "center")) {
+    ft <- apa_flextable(d, row_title_column = Group, row_title_align = align)
+    expect_equal(unname(ft$body$styles$pars$text.align$data[, "Item"]), c(align, "left", "left"))
+  }
+})

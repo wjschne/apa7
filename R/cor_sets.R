@@ -268,7 +268,8 @@ two_set_list <- function(d, rows, columns, estimate, info, data) {
       method = info$method,
       method_label = unique(d$Method),
       partial = partial,
-      p_adjust = info$p_adjust
+      p_adjust = info$p_adjust,
+      alternative = info$additional_arguments$alternative
     )
   )
 }

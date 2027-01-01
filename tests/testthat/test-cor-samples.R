@@ -199,3 +199,11 @@ test_that("mistakes with three samples are explained", {
   expect_error(apa_cor(three, by = "x"), "one data frame")
   expect_error(apa_cor(three, show_ci = TRUE), "two sets of variables")
 })
+
+test_that("names of samples that start like a list or a quotation are shown whole", {
+  skip_on_cran()
+  ft <- apa_flextable(apa_cor(list("> 65" = mtcars[1:3], "(a) Low" = mtcars[1:3], Mid = mtcars[1:3])))
+  text <- cell_texts(ft, "body", ft$col_keys[1])
+  expect_match(text, "^> 65", all = FALSE)
+  expect_match(text, "^[(]a[)] Low", all = FALSE)
+})

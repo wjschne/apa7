@@ -139,3 +139,36 @@ test_that("arguments of other packages' methods are not checked", {
   expect_no_warning(apa_parameters(x, outcome = "Reading"))
   expect_warning(apa_parameters(fit, outcome = "Reading"), class = "apa7_unknown_argument")
 })
+
+test_that("digits gives a warning in tables of means, contrasts, and slopes", {
+  skip_on_cran()
+  skip_if_not_installed("modelbased")
+  skip_if_not_installed("marginaleffects")
+  groups <- lm(Sepal.Length ~ Petal.Width * Species, data = iris)
+  hint <- "apa7_defaults(accuracy = .001)"
+  expect_warning(apa_means(groups, by = "Species", digits = 4), hint, fixed = TRUE)
+  expect_warning(apa_contrasts(groups, contrast = "Species", digits = 4), hint, fixed = TRUE)
+  expect_warning(apa_slopes(groups, trend = "Petal.Width", by = "Species", digits = 4), hint, fixed = TRUE)
+})
+
+test_that("the headers of coefficients are not the names of their columns", {
+  for (b in c("B", "b")) {
+    expect_warning(apa_parameters(fit, predictor_parameters = c(b, "p")), "Did you mean \"Coefficient\"?", fixed = TRUE)
+  }
+  for (beta in c("beta", "Beta")) {
+    expect_warning(apa_parameters(fit, predictor_parameters = c("Coefficient", beta)), "Did you mean \"Std_Coefficient\"?", fixed = TRUE)
+  }
+})
+
+test_that("a table without any of the columns asked for gives a warning", {
+  expect_warning(tbl <- apa_parameters(fit, predictor_parameters = "z"), class = "apa7_no_columns")
+  expect_equal(colnames(tbl), "Variable")
+  expect_no_warning(apa_parameters(fit, predictor_parameters = "Parameter"))
+  expect_no_warning(apa_parameters(fit, predictor_parameters = c("Coefficient", "z")))
+  # Fit statistics have no column to go in
+  expect_error(apa_parameters(list(fit, fit), predictor_parameters = "z"), "none of the columns")
+  expect_warning(
+    apa_parameters(list(fit, fit), predictor_parameters = "z", performance_parameters = NA),
+    class = "apa7_no_columns"
+  )
+})

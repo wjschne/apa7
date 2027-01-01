@@ -211,6 +211,15 @@ test_that("CODE-2: errors, warnings, and messages use cli", {
   }
 })
 
+test_that("no function calls one of its own named data(), which R CMD check notes", {
+  skip_on_cran()
+  own <- vapply(ls(ns, all.names = TRUE), \(f) {
+    obj <- get(f, ns)
+    is.function(obj) && any(grepl("(^|[^A-Za-z0-9_.:])data[(]", deparse(obj)))
+  }, logical(1))
+  expect_equal(names(which(own)), character())
+})
+
 test_that("CODE-2: conditions raised in helpers name the user's function", {
   skip_on_cran()
   exported <- getNamespaceExports(ns)

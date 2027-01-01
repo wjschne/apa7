@@ -51,11 +51,12 @@ htest_studies <- function(data, formula, args, call = rlang::caller_env()) {
   old <- the$htest_keep_parts
   the$htest_keep_parts <- TRUE
   on.exit(the$htest_keep_parts <- old, add = TRUE)
-  run <- function(i, groups = NULL) {
+  # `levels`: orders of the levels of variables, in a list named by them
+  run <- function(i, levels = list()) {
     d <- data[[i]]
     f <- study_formula(formula, data, i, labels[i], call = call)
-    if (!is.null(groups)) {
-      d[[groups$name]] <- factor(d[[groups$name]], levels = groups$levels)
+    for (v in names(levels)) {
+      d[[v]] <- factor(d[[v]], levels = levels[[v]])
     }
     a <- args
     if (!is.null(names(a$equivalence))) {
@@ -95,7 +96,7 @@ htest_studies <- function(data, formula, args, call = rlang::caller_env()) {
       }
       if (first$predictor_name %in% colnames(data[[i]])) {
         the$htest_keep_parts <- TRUE
-        tests[[i]] <- run(i, groups = list(name = first$predictor_name, levels = as.character(groups)))
+        tests[[i]] <- run(i, levels = stats::setNames(list(as.character(groups)), first$predictor_name))
         the$htest_keep_parts <- old
       } else {
         cli::cli_abort(
@@ -104,6 +105,22 @@ htest_studies <- function(data, formula, args, call = rlang::caller_env()) {
         )
       }
     }
+  }
+
+  # So must the categories that odds ratios compare
+  for (i in seq_along(tests)[-1]) {
+    levels <- study_categories(lapply(tests[seq_len(i)], \(x) x$parts$categories), labels, call = call)
+    if (length(levels) == 0) next
+    computed <- setdiff(names(levels), colnames(data[[i]]))
+    if (length(computed) > 0) {
+      cli::cli_abort(
+        "The categories of {.var {computed}} must be in the same order in every study, and {.val {labels[i]}} has another order.",
+        call = call
+      )
+    }
+    the$htest_keep_parts <- TRUE
+    tests[[i]] <- run(i, levels = levels)
+    the$htest_keep_parts <- old
   }
 
   terms <- term_names(formula[[2]])
@@ -129,6 +146,46 @@ htest_studies <- function(data, formula, args, call = rlang::caller_env()) {
       outcome = if (one_outcome) tests[[1]]$d$Parameter
     )
   )
+}
+
+#' The levels of a variable that are observed, in order
+#' @keywords internal
+#' @noRd
+observed_levels <- function(x) {
+  x <- x[!is.na(x)]
+  as.character(if (is.factor(x)) levels(droplevels(x)) else sort(unique(x)))
+}
+
+#' Categories of the last study that are in another order than in the studies
+#' before it
+#' @param categories for each study, a list of the observed levels of its
+#'   variables (or `NULL`, if their order does not matter)
+#' @param labels names of the studies
+#' @returns named list of the orders that the last study needs
+#' @keywords internal
+#' @noRd
+study_categories <- function(categories, labels, call = rlang::caller_env()) {
+  last <- length(categories)
+  levels <- list()
+  for (v in names(categories[[last]])) {
+    # (A study can lack an outcome)
+    first <- which(vapply(categories, \(x) v %in% names(x), logical(1)))[1]
+    own <- categories[[last]][[v]]
+    wanted <- categories[[first]][[v]]
+    if (!setequal(own, wanted)) {
+      cli::cli_abort(
+        c(
+          "For odds ratios, the categories of {.var {v}} must be the same in every study.",
+          x = "{.val {labels[first]}} has {.val {wanted}}, and {.val {labels[last]}} has {.val {own}}."
+        ),
+        call = call
+      )
+    }
+    if (!identical(own, wanted)) {
+      levels[[v]] <- wanted
+    }
+  }
+  levels
 }
 
 #' The terms joined by `+` or `cbind()` in the left side of a formula

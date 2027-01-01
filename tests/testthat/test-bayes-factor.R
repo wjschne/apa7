@@ -206,3 +206,13 @@ test_that("a Bayes factor column with the header BF can be a flextable", {
   tbl <- apa_htest(BayesFactor::ttestBF(sleep$extra), column_formats = formats)
   expect_equal(trimws(apa_flextable(tbl)$body$dataset$BF), trimws(tbl$BF))
 })
+
+test_that("estimates of the complement of an interval are in the complement", {
+  skip_if_not_installed("BayesFactor")
+  set.seed(1)
+  parts <- BayesFactor::ttestBF(sleep$extra, mu = 1, nullInterval = c(0, Inf))
+  expect_gt(bf_num(apa_htest(parts[1])[["*&delta;*"]]), 0)
+  below <- apa_htest(parts[2])
+  expect_lte(bf_num(below[["*&delta;*"]]), 0)
+  expect_match(below[["95% CrI"]], "0.00]", fixed = TRUE)
+})

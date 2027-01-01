@@ -583,3 +583,197 @@ test_that("apa_slopes() shows the values of the predictor when its own slope is 
     "not the predictor itself"
   )
 })
+
+# Ordinal and multinomial models ----
+
+ordinal_data <- function() {
+  set.seed(5)
+  n <- 150
+  d <- data.frame(
+    g = factor(sample(c("a", "b", "c"), n, TRUE)),
+    h = factor(sample(c("u", "v"), n, TRUE)),
+    x = rnorm(n)
+  )
+  d$o1 <- cut(d$x + rnorm(n), 3, labels = c("lo", "mid", "hi"), ordered_result = TRUE)
+  d
+}
+ordinal_fit <- function() MASS::polr(o1 ~ g + h + x, data = ordinal_data(), Hess = TRUE)
+categories <- c("O1: lo", "O1: mid", "O1: hi")
+
+test_that("each category of an ordinal outcome is a heading over its means", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  fit <- ordinal_fit()
+  result <- apa_means(fit, by = "g")
+  expect_equal(result$G, c(rbind(categories, paste0(em, "a"), paste0(em, "b"), paste0(em, "c"))))
+  em_means <- as.data.frame(modelbased::estimate_means(fit, by = "g"))
+  em_means <- em_means[order(match(em_means$Response, c("lo", "mid", "hi"))), ]
+  shown <- !result$G %in% categories
+  expect_equal(unpad(result$Probability[shown]), sub("^0", "", sprintf("%.2f", em_means$Probability)))
+  expect_match(apa_note(result), "Values are estimated probabilities of each category of O1.", fixed = TRUE)
+  expect_equal(apa_text(result, c("lo", "a")), apa_text(result, c("O1: lo", "a")))
+  by_two <- apa_means(fit, by = c("h", "g"))
+  expect_equal(by_two$G[c(1, 5, 9)], c("O1: lo, H: u", "O1: lo, H: v", "O1: mid, H: u"))
+  expect_equal(nrow(apa_means(fit, by = "g", labels = c(o1 = "Rating"))), 12)
+  expect_match(apa_means(fit, by = "g", labels = c(o1 = "Rating"))$G[1], "Rating: lo", fixed = TRUE)
+})
+
+test_that("contrasts of ordinal and multinomial models are within categories", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("emmeans")
+  d <- ordinal_data()
+  fits <- list(
+    ordinal_fit(),
+    ordinal::clm(o1 ~ g + h + x, data = d),
+    nnet::multinom(o1 ~ g + h + x, data = d, trace = FALSE)
+  )
+  for (fit in fits) {
+    result <- apa_contrasts(fit, contrast = "g")
+    shown <- !result$G %in% categories
+    expect_equal(result$G[!shown], categories)
+    expect_equal(result$G[2:4], paste0(em, c("b", "c", "c"), " ", minus, " ", c("a", "a", "b")))
+    expected <- as.data.frame(modelbased::estimate_contrasts(fit, contrast = "g", backend = "emmeans"))
+    expected <- expected[order(match(expected$Response, c("lo", "mid", "hi"))), ]
+    difference <- as.numeric(sub(minus, "-", unpad(result$Difference[shown])))
+    expect_lt(max(abs(difference - expected$Difference)), .0051)
+  }
+  expect_match(
+    apa_note(result),
+    "Values are differences between estimated probabilities of each category of O1 (the first level minus the second).",
+    fixed = TRUE
+  )
+  # Each category has its heading when it has one contrast
+  expect_equal(apa_contrasts(fits[[1]], contrast = "h")$H[c(1, 3, 5)], categories)
+  expect_equal(nrow(apa_contrasts(fits[[1]], contrast = "h", backend = "emmeans")), 6)
+})
+
+test_that("p-values are adjusted for the contrasts within categories", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  skip_if_not_installed("emmeans")
+  # (modelbased adjusts for the comparisons of different categories, too)
+  fit <- ordinal::clm(o1 ~ g + h + x, data = ordinal_data())
+  adjusted <- \(method) {
+    x <- modelbased::estimate_contrasts(fit, contrast = "g", p_adjust = method)
+    modelbased_categories(as.data.frame(x), attributes(x), "contrasts")$d
+  }
+  emmeans_p <- \(method) as.data.frame(summary(
+    pairs(emmeans::emmeans(fit, ~ g | o1, mode = "prob")),
+    adjust = method
+  ))$p.value
+  raw <- adjusted("none")$p
+  expect_equal(raw, emmeans_p("none"), tolerance = .001)
+  expect_equal(adjusted("tukey")$p, emmeans_p("tukey"), tolerance = .001)
+  expect_equal(adjusted("sidak")$p, emmeans_p("sidak"), tolerance = .001)
+  # Other methods adjust for all of the table, as in other models
+  expect_equal(adjusted("holm")$p, stats::p.adjust(raw, "holm"), tolerance = 1e-6)
+  expect_error(apa_contrasts(fit, contrast = "g", p_adjust = "sup-t"), "not available for models with outcome categories")
+})
+
+test_that("comparisons of different outcome categories give an error", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  fit <- ordinal_fit()
+  for (comparison in c("reference", "meandev", "poly")) {
+    expect_error(apa_contrasts(fit, contrast = "g", comparison = comparison), "different categories of the outcome")
+  }
+  expect_error(apa_means(lm(cbind(mpg, hp) ~ factor(am), data = mtcars), by = "am"), "several outcomes")
+})
+
+test_that("slopes of ordinal models have a row or a heading for each category", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  fit <- ordinal_fit()
+  average <- apa_slopes(fit, trend = "x")
+  expect_equal(average$O1, c("lo", "mid", "hi"))
+  expect_match(
+    apa_note(average),
+    "Values are average slopes of X (the expected change in the probability of each category of O1 for a one-unit increase in X).",
+    fixed = TRUE
+  )
+  slopes <- as.data.frame(modelbased::estimate_slopes(fit, trend = "x"))
+  expect_equal(as.numeric(sub(minus, "-", unpad(average$Slope))), round(slopes$Slope, 2))
+  simple <- apa_slopes(fit, trend = "x", by = "g")
+  expect_equal(simple$G[c(1, 5, 9)], categories)
+  expect_match(apa_note(simple), "at each value of G.", fixed = TRUE)
+  expect_error(
+    apa_slopes(MASS::polr(o1 ~ g * x, data = transform(ordinal_data(), g = as.numeric(g)), Hess = TRUE),
+      trend = "x", by = "g", johnson_neyman = TRUE
+    ),
+    "one linear predictor"
+  )
+})
+
+# Contrasts that are not between means of two levels ----
+
+test_that("contrasts of a numeric variable compare its slopes", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt * am, data = cars_data())
+  result <- apa_contrasts(fit, contrast = "wt", by = "am")
+  expect_equal(colnames(result), c("Am", "Difference", "*SE*", "95% CI", "*t*(28)", "*p*"))
+  expect_equal(result$Am, paste("Manual", minus, "Auto"))
+  expect_equal(unpad(sub(minus, "-", result$Difference)), sprintf("%.2f", stats::coef(fit)[["wt:amManual"]]))
+  expect_match(
+    apa_note(result),
+    "Values are differences between slopes of Wt (the expected change in Mpg for a one-unit increase in Wt) across levels of Am (the first level minus the second).",
+    fixed = TRUE
+  )
+  expect_error(apa_contrasts(fit, contrast = "wt", by = "am", sd = 1), "differences between slopes")
+  # Values of the variable are means
+  means <- apa_contrasts(fit, contrast = "wt=c(2,3)", by = "am")
+  expect_match(apa_note(means), "differences between estimated marginal means of Mpg", fixed = TRUE)
+  skip_if_not_installed("emmeans")
+  other <- apa_contrasts(fit, contrast = "wt", by = "am", backend = "emmeans")
+  expect_match(apa_note(other), "differences between slopes of Wt", fixed = TRUE)
+})
+
+test_that("contrasts that are not pairs keep modelbased's names", {
+  skip_on_cran()
+  fit <- lm(mpg ~ cyl, data = cars_data())
+  names <- list(poly = c("Linear", "Quadratic"), helmert = c("Helmert 1", "Helmert 2"), `b1=b2` = "b1=b2")
+  for (comparison in names(names)) {
+    result <- apa_contrasts(fit, contrast = "cyl", comparison = comparison)
+    expect_equal(result$Contrast, names[[comparison]])
+    expect_match(apa_note(result), "Values are contrasts of estimated marginal means of Mpg.", fixed = TRUE)
+    expect_no_match(apa_note(result), "first level")
+  }
+})
+
+test_that("the note says that values were transformed", {
+  skip_on_cran()
+  times <- \(x) x * 100
+  fit <- lm(mpg ~ cyl + wt, data = cars_data())
+  said <- "Values were transformed after they were estimated."
+  expect_match(apa_note(apa_means(fit, by = "cyl", transform = times)), said, fixed = TRUE)
+  expect_match(apa_note(apa_contrasts(fit, contrast = "cyl", transform = times)), said, fixed = TRUE)
+  expect_match(apa_note(apa_slopes(fit, trend = "wt", transform = times)), said, fixed = TRUE)
+  expect_no_match(apa_note(apa_means(fit, by = "cyl")), "transformed")
+  expect_no_match(apa_note(apa_means(lm(log(mpg) ~ cyl, data = cars_data()), by = "cyl", transform = exp)), "transformed")
+  # Percentages are not bounded like probabilities
+  percent <- apa_means(glm(am ~ wt, binomial, data = mtcars), by = "wt=c(2,4)", transform = times)
+  expect_match(unpad(percent$Probability[2]), "^[0-9]+[.]")
+})
+
+test_that("means that are back-transformed from the link scale are not called that scale", {
+  skip_on_cran()
+  fit <- glm(carb ~ cyl, family = poisson, data = cars_data())
+  note <- apa_note(apa_means(fit, by = "cyl", predict = "link", transform = exp))
+  expect_match(
+    note,
+    "Estimates are on the response scale (computed on the log scale and then back-transformed).",
+    fixed = TRUE
+  )
+  expect_no_match(note, "on the log scale.", fixed = TRUE)
+  logit <- glm(am ~ cyl, family = binomial, data = cars_data())
+  expect_true("Probability" %in% colnames(apa_means(logit, by = "cyl", predict = "link", transform = plogis)))
+  doubled <- apa_note(apa_means(fit, by = "cyl", predict = "link", transform = \(x) 2 * x))
+  expect_match(doubled, "computed on the log scale and then transformed", fixed = TRUE)
+})
+
+test_that("values of thousands have commas", {
+  expect_equal(unpad(modelbased_values(c(1958.141, -2005))), c("1,958.14", paste0(minus, "2,005.00")))
+  expect_equal(unpad(modelbased_values(c(1000, 2000))), c("1,000", "2,000"))
+})

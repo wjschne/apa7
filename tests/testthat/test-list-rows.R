@@ -1169,3 +1169,68 @@ test_that("lists of one Cox model and of fixest Poisson models do not warn", {
   expect_no_warning(apa_parameters(list(p1, p2)))
   expect_no_warning(apa_performance_comparison(p1, p2, metrics = "all"))
 })
+
+test_that("lists of mixed and other models have the R2 of each", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("nlme")
+  sleep <- lme4::sleepstudy
+  cows <- lme4::cbpp
+  cows$Any <- as.integer(cows$incidence > 1)
+  counts <- stats::as.formula("cbind(incidence, size - incidence) ~ period")
+  marginal <- "*R*^2^~marginal~"
+  conditional <- "*R*^2^~conditional~"
+  plain_note <- function(tbl) gsub("\u00a0", " ", apa_note(tbl))
+  linear <- lm(Reaction ~ Days, data = sleep)
+  mixed <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleep)
+  by_nlme <- nlme::lme(Reaction ~ Days, random = ~ 1 | Subject, data = sleep)
+  lists <- list(
+    `*R*^2^` = list(linear, mixed),
+    `*R*^2^` = list(linear, by_nlme),
+    `*R*^2^` = list(nlme::gls(Reaction ~ Days, data = sleep), by_nlme),
+    `*R*^2^~Tjur~` = list(
+      glm(Any ~ period, family = binomial, data = cows),
+      lme4::glmer(Any ~ period + (1 | herd), family = binomial, data = cows)
+    )
+  )
+  for (i in seq_along(lists)) {
+    r2 <- c(names(lists)[i], marginal, conditional)
+    for (metrics in list(NULL, "all")) {
+      tbl <- suppressMessages(apa_performance_comparison(lists[[i]], metrics = metrics))
+      expect_equal(colnames(tbl)[2:4], r2)
+      # The R2 of the first model, and those of the mixed model
+      filled <- !is.na(as.matrix(tbl[r2])) & strip(as.matrix(tbl[r2])) != ""
+      expect_equal(unname(filled), rbind(c(TRUE, FALSE, FALSE), c(FALSE, TRUE, TRUE)))
+      note <- plain_note(tbl)
+      expect_match(note, paste(marginal, "= variance explained by fixed effects"), fixed = TRUE)
+      expect_match(note, paste(conditional, "= variance explained by fixed and random effects"), fixed = TRUE)
+      expect_no_match(note, "*R*^2^ = variance explained by", fixed = TRUE)
+    }
+    tbl <- suppressMessages(apa_parameters(lists[[i]], models = "columns"))
+    expect_true(all(r2 %in% tbl$Variable))
+    expect_match(plain_note(tbl), "because the models are of different kinds", fixed = TRUE)
+    tbl <- suppressMessages(apa_parameters(lists[[i]], performance_layout = "columns"))
+    expect_true(all(r2 %in% colnames(tbl)))
+  }
+  # Asked for by name, R2 is still that of the other models
+  tbl <- apa_parameters(list(linear, mixed), performance_parameters = c("R2", "R2_conditional"))
+  expect_no_match(plain_note(tbl), "*R*^2^ = variance explained by fixed effects", fixed = TRUE)
+  # The note defines the statistics of "all"
+  tbl <- apa_parameters(list(linear, mixed), performance_parameters = "all")
+  expect_match(plain_note(tbl), paste(marginal, "= variance explained by fixed effects"), fixed = TRUE)
+  # Models of counts have no R2, so none is the marginal R2 of the mixed model
+  tbl <- apa_performance_comparison(list(
+    glm(counts, family = binomial, data = cows),
+    lme4::glmer(stats::update(counts, . ~ . + (1 | herd)), family = binomial, data = cows)
+  ))
+  expect_equal(colnames(tbl), c("Model", marginal, conditional))
+  # Lists of mixed models alone have the changes, too
+  tbl <- suppressMessages(apa_performance_comparison(list(
+    mixed,
+    lme4::lmer(Reaction ~ Days + (Days | Subject), data = sleep)
+  )))
+  expect_equal(
+    colnames(tbl)[2:5],
+    c(marginal, paste0("&Delta;", marginal), conditional, paste0("&Delta;", conditional))
+  )
+})

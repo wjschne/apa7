@@ -358,7 +358,8 @@ rlmer_random_structure <- function(fit) {
 #' @keywords internal
 #' @noRd
 rlmer_nested_pair <- function(fit1, fit0) {
-  data <- \(fit) {
+  # (Not named `data`, which R CMD check takes for utils::data())
+  fitted_to <- \(fit) {
     list(
       y = unname(lme4::getME(fit, "y")),
       weights = unname(stats::weights(fit)),
@@ -371,7 +372,7 @@ rlmer_nested_pair <- function(fit1, fit0) {
     return(rlmer_nested_pair(fit0, fit1))
   }
   added <- added_coefficients(colnames(x1), colnames(x0))
-  same <- isTRUE(all.equal(data(fit1), data(fit0))) &&
+  same <- isTRUE(all.equal(fitted_to(fit1), fitted_to(fit0))) &&
     identical(rlmer_random_structure(fit1), rlmer_random_structure(fit0)) &&
     identical(rlmer_settings(fit1), rlmer_settings(fit0))
   if (!same || length(added) == 0) {

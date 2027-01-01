@@ -647,8 +647,10 @@ format_apa_parameters <- function(
   text_formats <- column_formats
 
   # Rescaled as the coefficients are, so that they match the table's intervals
-  # (e.g., with `vcov`)
-  if (all(c("Std_Coefficient", "Coefficient", "CI_low", "CI_high") %in% colnames(d_b))) {
+  # (e.g., with `vcov`), unless the model has standardized intervals of its own
+  if (all(c("Std_Coefficient_CI_low", "Std_Coefficient_CI_high") %in% colnames(d_b))) {
+    # (lavaan)
+  } else if (all(c("Std_Coefficient", "Coefficient", "CI_low", "CI_high") %in% colnames(d_b))) {
     scale <- d_b$Std_Coefficient / d_b$Coefficient
     d_b$Std_Coefficient_CI_low <- d_b$CI_low * scale
     d_b$Std_Coefficient_CI_high <- d_b$CI_high * scale
@@ -824,7 +826,13 @@ format_apa_parameters <- function(
     tibble::deframe()
 
   shown <- pr_selector[pr_selector %in% colnames(d_b_new)]
+  # (Lists of models are checked as a whole)
+  if (length(shown) < 2 && !isTRUE(the$in_model_list)) {
+    warn_no_columns(predictor_parameters)
+  }
   d_b_new <- dplyr::select(d_b_new, dplyr::any_of(pr_selector))
+  # (Formatting labels again would change those that were given)
+  attr(d_b_new, "no_format_columns") <- names(shown)[shown == "Parameter"]
   attr(d_b_new, "apa_note") <- parameters_note_record(
     note,
     headers = stats::setNames(names(shown), shown),

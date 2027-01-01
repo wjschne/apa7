@@ -109,3 +109,38 @@ test_that("text that affects other cells is left to ftExtra", {
   # Not kept, because they depend on the document
   expect_false(any(grepl("@|First", names(apa7:::the$markdown_cache))))
 })
+
+test_that("text that starts like a block of markdown is shown as it is", {
+  skip_on_cran()
+  local_conversions()
+  shown <- function(x) {
+    ft <- apa7:::format_markdown_cells(flextable::flextable(data.frame(x = x)), "x", "body")
+    gsub("\u00a0", " ", apa7:::cell_texts(ft, "body", "x"))
+  }
+  same <- c(
+    "> 65", ">65", ">= 50", "> .05", "+", "-", "*", "+ 5", "- 3", "(a) Low", "(1)", "1) x", "2. y", "1.", "A.", "ii) z",
+    "#", "# of items", "| a |", "***", "* * *", "A. Smith", "p. 5", "+5", "a > b"
+  )
+  expect_equal(shown(same), same)
+  # Also where ftExtra converts the cells
+  expect_equal(shown(c("> 65", "[a](https://cran.r-project.org)")), c("> 65", "a"))
+  # What is not the start of a block, or is escaped already
+  expect_equal(shown(c("*p* < .05", "**b**", "\\> 5", "\\- 3", "x^2^")), c("p < .05", "b", "> 5", "- 3", "x2"))
+  # Lists and code over several lines
+  lists <- c("- a\n- b", "1. a\n2. b", "- a\n  more\n- b", "```\nx\n```", "~~~\nx\n~~~")
+  expect_equal(apa7:::escape_blocks(lists), lists)
+  expect_equal(apa7:::escape_blocks(c("~~~", "```", "```x```")), c("\\~\\~\\~", "\\`\\`\\`", "```x```"))
+})
+
+test_that("labels and headers of tables keep their first characters", {
+  skip_on_cran()
+  local_conversions()
+  d <- data.frame(Test = rep(c("+", "-"), 30), Age = rep(c("< 65", "> 65"), each = 30))
+  ft <- apa_flextable(apa_chisq(d))
+  expect_contains(apa7:::cell_texts(ft, "header", ft$col_keys), c("+", "-"))
+  expect_equal(apa7:::cell_texts(ft, "body", ft$col_keys[1])[1:2], c("< 65", "> 65"))
+  # Headings are made of several pieces of text
+  ft <- apa_flextable(data.frame(g = "> 65", x = "a", y = 1), row_title_column = g, note = "> 65 is old.")
+  expect_equal(apa7:::cell_texts(ft, "body", "x")[1], "> 65")
+  expect_match(apa7:::cell_texts(ft, "footer", "x"), "> 65 is old", fixed = TRUE)
+})

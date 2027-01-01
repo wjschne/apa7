@@ -162,6 +162,13 @@ test_that("the note gives covariates and variables averaged over", {
   note <- apa_note(apa_means(means))
   expect_match(note, "averaged over the levels of Am", fixed = TRUE)
   expect_match(note, sprintf("Wt is held at %.2f.", mean(mtcars$wt)), fixed = TRUE)
+  # (Without the spaces that align values)
+  two <- lm(mpg ~ factor(cyl) + wt + disp, data = mtcars)
+  expect_match(
+    apa_note(apa_means(emmeans::emmeans(two, "cyl"))),
+    sprintf("are held at %.2f and %.2f, respectively.", mean(mtcars$wt), mean(mtcars$disp)),
+    fixed = TRUE
+  )
   # Contrasts do not keep the value
   expect_match(apa_note(apa_contrasts(pairs(means))), "Estimates are adjusted for Wt.", fixed = TRUE)
 })

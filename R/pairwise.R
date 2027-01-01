@@ -265,10 +265,14 @@ apa_pairwise <- function(
     column_formats <- the$column_formats
   }
   labels <- resolve_labels(labels, column_formats, data = data)
-  # (So that log(y) is shown with the label of y)
-  local_call_labels(labels)
   name_formatter <- \(v) {
-    display_names(v, labels, format = format_variable_names, formatter = column_formats$Parameter@formatter)
+    display_names(
+      v,
+      labels,
+      format = format_variable_names,
+      formatter = column_formats$Parameter@formatter,
+      terms = computed$terms
+    )
   }
 
   # The comparisons of each outcome, with p-values adjusted within it
@@ -376,7 +380,8 @@ apa_pairwise <- function(
       heading_names = if (several) outcomes[cumsum(heading)]
     )
   )
-  colnames(tbl)[1] <- name_formatter(predictor)
+  # (An underscore would start another row of headers, TAB-1)
+  colnames(tbl)[1] <- gsub("_", " ", name_formatter(predictor), fixed = TRUE)
   if (!is.null(es_col)) {
     tbl <- add_pairwise_effect_sizes(tbl, es, es_col, ci, cf, heading)
   }

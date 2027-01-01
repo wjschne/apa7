@@ -83,7 +83,8 @@ correlation_parts <- function(x, call = rlang::caller_env()) {
       method = attr(x, "method"),
       method_label = unique(x$Method),
       partial = isTRUE(attr(x, "partial")),
-      p_adjust = attr(x, "p_adjust")
+      p_adjust = attr(x, "p_adjust"),
+      alternative = attr(x, "additional_arguments")$alternative
     ),
     n = x$n_Obs
   )
@@ -209,13 +210,15 @@ partial_control_df <- function(data, vars, pair) {
 # Note sentences ----
 
 #' General note sentences for correlation::correlation() output
+#' @param alternative direction of one-sided tests, or `NULL`
 #' @keywords internal
 #' @noRd
 correlation_note_sentences <- function(
   method = "pearson",
   method_label = NULL,
   partial = FALSE,
-  p_adjust = "none"
+  p_adjust = "none",
+  alternative = NULL
 ) {
   sentences <- character(0)
   is_pearson <- identical(tolower(method), "pearson")
@@ -249,6 +252,11 @@ correlation_note_sentences <- function(
       sentences,
       paste0("*p*-values are adjusted for multiple comparisons with ", adjustment, ".")
     )
+  }
+  # (It can be abbreviated, as in cor.test())
+  alternative <- c("two.sided", "less", "greater")[pmatch(alternative %||% "two.sided", c("two.sided", "less", "greater"))]
+  if (isTRUE(alternative != "two.sided")) {
+    sentences <- c(sentences, paste0("*p*-values are one-sided (alternative: ", alternative, ")."))
   }
   sentences
 }

@@ -325,3 +325,19 @@ test_that("comparisons say that the marginal R2 is averaged across the data sets
   column_formats$R2@abbreviation <- "my definition"
   expect_equal(mice_mixed_r2_formats(column_formats)$R2@abbreviation, "my definition")
 })
+
+test_that("lists of pooled mixed and other models have the R2 of each", {
+  skip_on_cran()
+  skip_if_not_installed("mice")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("mitml")
+  linear <- mixed_imputations(Reaction ~ Days, fit = stats::lm)
+  mixed <- mixed_imputations(Reaction ~ Days + (1 | Subject))
+  tbl <- apa_performance_comparison(list(linear, mixed))
+  r2 <- c("*R*^2^", "*R*^2^~marginal~", "*R*^2^~conditional~")
+  expect_equal(colnames(tbl), c("Model", r2))
+  note <- plain_mixed(apa_note(tbl))
+  expect_match(note, "*R*^2^ = proportion of variance explained, pooled across imputed data sets", fixed = TRUE)
+  expect_match(note, "~marginal~ = variance explained by fixed effects, averaged across the imputed data sets", fixed = TRUE)
+  expect_true(all(r2 %in% apa_parameters(list(linear, mixed))$Variable))
+})

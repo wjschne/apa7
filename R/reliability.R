@@ -149,9 +149,11 @@ apa_reliability <- function(
 
   # Errors name apa_reliability() (CODE-2); purrr would wrap them
   user_call <- rlang::current_env()
-  results <- lapply(scales, \(vars) {
+  results <- lapply(rlang::set_names(names(scales)), \(scale) {
+    vars <- scales[[scale]]
     reliability_scale(
       data[vars],
+      name = if (!one_scale) scale,
       reverse = intersect(reverse, vars),
       item_range = item_range,
       omega = omega,
@@ -343,9 +345,10 @@ reliability_scales <- function(
 
 #' Reliability statistics of one scale
 #' @param x data frame of the scale's items
+#' @param name name of the scale, for errors, or `NULL` if there is only one
 #' @keywords internal
 #' @noRd
-reliability_scale <- function(x, reverse = character(0), item_range = NULL, omega = TRUE, ci = getOption("apa7.ci", .95), score = "mean", call = rlang::caller_env()) {
+reliability_scale <- function(x, name = NULL, reverse = character(0), item_range = NULL, omega = TRUE, ci = getOption("apa7.ci", .95), score = "mean", call = rlang::caller_env()) {
   x <- as.data.frame(x)
   # Respondents who answered every item
   x <- x[stats::complete.cases(x), , drop = FALSE]
@@ -353,6 +356,18 @@ reliability_scale <- function(x, reverse = character(0), item_range = NULL, omeg
   k <- ncol(x)
   if (n < 3) {
     cli::cli_abort("A scale needs at least 3 respondents with complete responses, not {n}.", call = call)
+  }
+
+  constant <- colnames(x)[vapply(x, \(v) all(v == v[1]), logical(1))]
+  if (length(constant) > 0) {
+    scale <- if (is.null(name)) "" else cli::format_inline(" of {.val {name}}")
+    cli::cli_abort(
+      c(
+        "The reliability{scale} cannot be computed with items whose answers are all the same: {.val {constant}}.",
+        i = "Only respondents who answered every item are used. Leave out {cli::qty(constant)}{?this item/these items}."
+      ),
+      call = call
+    )
   }
 
   if (length(reverse) > 0) {

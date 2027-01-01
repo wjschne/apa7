@@ -61,9 +61,7 @@ apa_parameters.clmm <- function(
 
   # Format variable names here, because random-effect labels are built below
   name_formatter <- column_formats$Parameter@formatter
-  labels <- pretty_parameter_names(fit, d_b$Parameter)
-  labels[!is_threshold] <- name_formatter(labels[!is_threshold])
-  d_b$Parameter <- labels
+  d_b$Parameter <- name_formatter(pretty_parameter_names(fit, d_b$Parameter))
 
   if (exponentiate) {
     d_b <- add_exp_columns(d_b, predictor_parameters)

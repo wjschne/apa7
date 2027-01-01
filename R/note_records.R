@@ -139,7 +139,8 @@ note_fields$modelbased <- unique(c(
     "predict", "p_adjust", "ci_adjust", "trend", "trend_values", "moderators",
     "contrast_vars", "contrast_values", "johnson_neyman", "emmeans",
     "effect_size", "equivalence", "letters", "within_outcome",
-    "level_values"
+    "level_values", "means_transformation", "category", "named_contrasts",
+    "slopes_of"
   )
 ))
 

@@ -128,7 +128,10 @@ metafor and logistf models, or modelbased output), the 90\% interval of
 \value{
 the previous values of the settings that were changed (all of
 them with \code{reset = TRUE}), invisibly, as a list that restores them when
-passed back to \code{apa7_defaults()} (e.g., with \code{\link[=do.call]{do.call()}})
+passed back to \code{apa7_defaults()} (e.g., with \code{\link[=do.call]{do.call()}}). If
+\code{font_size}, \code{page_width}, or \code{table_width} was not set, its value is the
+default with a \code{"not_set"} attribute, so that restoring it lets the document
+being rendered supply it again.
 }
 \description{
 Sets options that apply to all apa7 tables. Settings that are not given

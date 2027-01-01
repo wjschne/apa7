@@ -72,3 +72,46 @@ test_that("arguments of other functions give clear errors", {
   expect_error(apa_htest(d_formula, mpg ~ am, subset = wt > 3), "no argument `subset`")
   expect_error(apa_chisq(d_formula, vs ~ am), "does not take a formula")
 })
+
+test_that("labels are for whole names and for variables in computed terms", {
+  d <- data.frame(Group = rep(c("a", "b"), 20), Age = 40 + sin(1:40), y = 2 + cos(1:40))
+  d$`Age at entry` <- 30 + sin(1:40 * 2)
+  d$`Total y` <- 3 + sin(1:40 * 3)
+  d$`Group size` <- rep(1:2, each = 20)
+  labels <- c(Age = "Age (years)", y = "Reaction time", Group = "Condition")
+  tbl <- apa_htest(d, Age + `Age at entry` + `Total y` + log(`Total y`) + log(y) ~ Group, labels = labels)
+  expect_equal(
+    tbl$Variable,
+    c("Age (years)", "Age at entry", "Total y", "Total y (log)", "Reaction time (log)")
+  )
+  expect_match(apa_note(apa_htest(d, y ~ `Group size`, labels = labels)), "groups of Group size", fixed = TRUE)
+  expect_equal(colnames(apa_pairwise(d, y ~ `Group size`, labels = labels))[1], "Group size")
+  # Default labels, and models
+  old <- apa7_defaults(labels = labels)
+  withr::defer(do.call(apa7_defaults, old))
+  expect_equal(apa_htest(d, `Age at entry` ~ Group)$Variable, "Age at entry")
+  fit <- lm(y ~ Age + `Age at entry`, data = d)
+  expect_equal(apa_parameters(fit)$Variable, c("Constant", "Age (years)", "Age at entry"))
+})
+
+test_that("calls are shown as they are written, and a change of levels as the variable", {
+  d <- transform(d_formula, self_es = qsec - 17)
+  terms <- apa_htest(
+    d,
+    scale(self_es) + round(mpg, 1) + rowMeans(cbind(mpg, wt)) + ifelse(hp > 100, 1, 0) + log(mpg, base = 2) ~ am,
+    labels = c(mpg = "Mileage")
+  )$Variable
+  expect_equal(
+    terms,
+    c(
+      "scale(self_es)", "round(Mileage, 1)", "rowMeans(cbind(Mileage, wt))",
+      "ifelse(hp > 100, 1, 0)", "log(Mileage, base = 2)"
+    )
+  )
+  tbl <- apa_htest(d, mpg ~ relevel(factor(am), ref = "Manual"), labels = c(am = "Transmission"))
+  expect_match(apa_note(tbl), "groups of Transmission without", fixed = TRUE)
+  expect_match(colnames(tbl)[2], "^Manual")
+  expect_match(apa_note(apa_htest(d, mpg ~ droplevels(am))), "groups of Am without", fixed = TRUE)
+  # An underscore in the first header does not split it
+  expect_equal(colnames(apa_pairwise(d, mpg ~ cut(self_es, 2)))[1], "cut(self es, 2)")
+})

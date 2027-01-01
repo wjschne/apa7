@@ -230,6 +230,18 @@ Any other variables in \code{by} get heading rows, with the rows below them
 indented. Numeric levels (e.g., values of a continuous moderator) are
 rounded to 2 decimals.
 
+Ordinal and multinomial models (e.g., \code{MASS::polr()}, \code{ordinal::clm()}, and
+\code{nnet::multinom()}) have estimates for each category of the outcome. Each
+category is a heading over its rows, or has a row of its own when there is
+one slope for each. \code{apa_contrasts()} compares levels within each category,
+and \code{p_adjust} adjusts for the comparisons that are shown.
+
+If \code{contrast} is a numeric variable without values (e.g., \code{contrast = "x"},
+not \code{contrast = "x=[sd]"}) and \code{by} is given, \code{apa_contrasts()} compares the
+slopes of that variable across the levels of \code{by}. Contrasts that are not
+between two levels (e.g., \code{comparison = "poly"}, or \code{"b1=b2"}) have the
+names that modelbased gives them.
+
 With \code{transform = TRUE} and a model of a logarithm (e.g.,
 \code{lm(log(y) ~ x)}), \code{apa_means()} shows means on the original scale of the
 outcome, \code{apa_contrasts()} shows ratios of those means (e.g., "6 / 4"), and

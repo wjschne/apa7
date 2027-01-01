@@ -103,7 +103,7 @@ contrast_outcomes <- function(models, one, contrasts, starred, bolded, call = rl
   if (contrasts == "columns") {
     if (has_headings) {
       cli::cli_abort(c(
-        "{.code contrasts = \"columns\"} does not work with {.arg by}.",
+        "{.code contrasts = \"columns\"} does not work with {.arg by} or with models of outcome categories.",
         i = "Use {.code contrasts = \"rows\"}, or a table for each level."
       ), call = call)
     }
@@ -392,7 +392,8 @@ modelbased_outcomes_note_sentences <- function(record) {
   })
   merged <- merge_outcome_sentences(sentences, record$outcomes)
   contrast <- if (!is.null(record$contrast)) {
-    paste0("The contrast of ", record$contrast[1], " is ", record$contrast[2], ".")
+    of <- if (record$contrast[1] != "Contrast") paste(" of", record$contrast[1])
+    paste0("The contrast", of, " is ", record$contrast[2], ".")
   }
   c(
     merged[seq_len(min(1, length(merged)))],
@@ -413,6 +414,8 @@ modelbased_outcomes_note_sentences <- function(record) {
 #' @keywords internal
 #' @noRd
 merge_outcome_sentences <- function(sentences, outcomes) {
+  # Only statistics, not digits in names (e.g., "Site 1")
+  statistic <- "(^[*]N[*] = | is held at (its mean [(])?|residual standard deviation of the model [(])$"
   number <- "[-\u2212]?[0-9]+(,[0-9]{3})*(\\.[0-9]+)?|(?<![0-9])\\.[0-9]+"
   forms <- lapply(sentences, \(s) make.unique(gsub(number, "#", s, perl = TRUE)))
   # In the order of the notes: a sentence that only some have comes after the
@@ -438,7 +441,8 @@ merge_outcome_sentences <- function(sentences, outcomes) {
       between <- regmatches(same_form[1], gregexpr(number, same_form[1], perl = TRUE), invert = TRUE)[[1]]
       differs <- apply(values, 2, \(v) length(unique(v)) > 1)
       # The names can follow a number only where nothing else belongs to it
-      if (all(grepl("^[).;]", between[-1][differs]))) {
+      before <- between[-length(between)][differs]
+      if (all(grepl("^[).;]", between[-1][differs]) & grepl(statistic, before))) {
         shown <- apply(values, 2, \(v) if (length(unique(v)) == 1) v[1] else and_list(paste(v, "for", outcomes)))
         return(paste0(c(rbind(between, c(shown, ""))), collapse = ""))
       }

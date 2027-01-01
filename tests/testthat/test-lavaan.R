@@ -730,3 +730,82 @@ test_that("component chooses the kinds of parameters of a lavaan model", {
     apa_parameters(fit, outcomes = "columns")
   )
 })
+
+test_that("intervals of standardized estimates are those of lavaan", {
+  skip_if_not_installed("lavaan")
+  hs <- lavaan::HolzingerSwineford1939
+  # (The scale of an outcome changes the unstandardized estimates alone)
+  hs$x4s <- hs$x4 * 10
+  fit <- lavaan::sem("x4s ~ ageyr\n x7 ~ x4s", data = hs)
+  ss <- lavaan::standardizedSolution(fit, level = .90)
+  expected <- unname(round(as.matrix(ss[ss$op == "~", c("ci.lower", "ci.upper")]), 2))
+  for (standardize in c(TRUE, FALSE)) {
+    tbl <- apa_parameters(
+      fit,
+      standardize = standardize, ci = .90,
+      predictor_parameters = c("Parameter", "Std_Coefficient", "Std_Coefficient_CI")
+    )
+    expect_equal(ci_bounds(tbl[["90% CI for &beta;"]][-1]), expected, ignore_attr = TRUE)
+  }
+})
+
+test_that("residual variances are named so without the rows of the regressions", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::sem("disp ~ hp\n mpg ~ disp", data = mtcars)
+  shown <- c("Disp (residual)", "Mpg (residual)", "Hp")
+  expect_equal(apa_parameters(fit, component = "variance")$Parameter, shown)
+  factors <- lavaan::cfa("visual =~ x1 + x2 + x3", data = lavaan::HolzingerSwineford1939, group = "school")
+  expect_equal(
+    apa_parameters(factors, component = "variance", groups = "columns")$Parameter,
+    c("X1 (residual)", "X2 (residual)", "X3 (residual)", "Visual")
+  )
+})
+
+test_that("models of different samples or variables have no changes in fit", {
+  skip_on_cran()
+  skip_if_not_installed("lavaan")
+  hs <- lavaan::HolzingerSwineford1939
+  path <- function(model, data) lavaan::sem(model, data = data, fixed.x = FALSE)
+  full <- "x7 ~ x4 + x5"
+  constrained <- "x7 ~ x4 + 0 * x5"
+  boys <- hs[hs$sex == 1, ]
+  girls <- hs[hs$sex == 2, ]
+  note_of <- function(tbl) gsub("\u00a0", " ", apa_note(tbl))
+  has_changes <- function(tbl) any(grepl("Change from", colnames(tbl)))
+  of_samples <- "Changes in fit are not shown, because the models are of different samples."
+
+  expect_no_warning(
+    tbl <- apa_performance_comparison(list(Boys = path(full, boys), Girls = path(constrained, girls)))
+  )
+  expect_false(has_changes(tbl))
+  expect_match(note_of(tbl), of_samples, fixed = TRUE)
+  expect_match(note_of(tbl), "*N* = 146 (Boys) and 155 (Girls).", fixed = TRUE)
+  # Samples of the same size
+  tbl <- apa_performance_comparison(list(path(full, boys[1:140, ]), path(constrained, girls[1:140, ])))
+  expect_false(has_changes(tbl))
+  expect_match(note_of(tbl), of_samples, fixed = TRUE)
+
+  tbl <- apa_performance_comparison(
+    list(path(full, hs), path("x9 ~ x4 + 0 * x5", hs)),
+    compare_with = "first"
+  )
+  expect_false(has_changes(tbl))
+  expect_match(
+    note_of(tbl),
+    "Changes in fit are not shown, because the models have different observed variables.",
+    fixed = TRUE
+  )
+  # Nothing is left out if no changes were asked for
+  tbl <- apa_performance_comparison(list(path(full, boys), path(full, girls)), metrics = "CFI")
+  expect_no_match(note_of(tbl), "Changes in fit")
+
+  # The same cases in another order are compared
+  expect_true(has_changes(apa_performance_comparison(list(path(full, hs), path(constrained, hs[rev(seq_len(nrow(hs))), ])))))
+  # Each sequence has its own reason
+  tbl <- apa_performance_comparison(list(
+    A = list(path(full, boys), path(constrained, boys)),
+    B = list(path(full, boys), path(constrained, girls))
+  ))
+  expect_true(has_changes(tbl))
+  expect_match(note_of(tbl), paste0("B: ", of_samples), fixed = TRUE)
+})

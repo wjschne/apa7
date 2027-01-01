@@ -260,6 +260,18 @@ apa_parameters.lavaan <- function(
     CI_low = src$ci.lower,
     CI_high = src$ci.upper
   )
+  # Standardized estimates have standard errors, and so intervals, of their own
+  own <- ss[match(do.call(paste, d[key]), do.call(paste, ss[key])), ]
+  has_interval <- !is.na(own$se) & own$se > 0
+  d$Std_Coefficient_CI_low <- ifelse(has_interval, own$ci.lower, NA)
+  d$Std_Coefficient_CI_high <- ifelse(has_interval, own$ci.upper, NA)
+  # Variances of indicators and outcomes are residual variances (whether or
+  # not the table shows their loadings and regressions)
+  explained <- c(
+    paste(d$group, d$rhs)[d$op == "=~"],
+    paste(d$group, d$lhs)[d$op == "~"]
+  )
+  d$endogenous <- paste(d$group, d$lhs) %in% explained
 
   # Parameters fixed to set the scale (e.g., marker loadings fixed at 1, or
   # standardized variances of 1) are not tested
@@ -723,7 +735,8 @@ warn_raw_estimates <- function(predictor_parameters, call = rlang::caller_env())
 #' Rows of a lavaan parameter table, under a heading for each kind of
 #' parameter
 #'
-#' @param d parameter estimates of one group
+#' @param d parameter estimates of one group, with whether the variable on the
+#'   left is explained by others (`endogenous`)
 #' @param include whether to add variances, intercepts, thresholds, and headings
 #' @returns tibble with `.key` (section and parameter, to match rows across
 #'   groups), `Parameter` (labels, indented below the headings), and the
@@ -750,8 +763,6 @@ lavaan_section_rows <- function(d, standardize, include) {
     intercepts = "Intercepts",
     thresholds = "Thresholds"
   )
-  # Variances of indicators and outcomes are residual variances
-  endogenous <- unique(c(d$rhs[d$op == "=~"], d$lhs[d$op == "~"]))
 
   pieces <- list()
   for (section in names(sections)) {
@@ -767,7 +778,7 @@ lavaan_section_rows <- function(d, standardize, include) {
       defined = name(rows$lhs),
       variances = paste0(
         name(rows$lhs),
-        ifelse(rows$lhs %in% endogenous, " (residual)", "")
+        ifelse(rows$endogenous, " (residual)", "")
       ),
       intercepts = name(rows$lhs),
       thresholds = paste0(name(rows$lhs), " | ", rows$rhs)
@@ -787,7 +798,7 @@ lavaan_section_rows <- function(d, standardize, include) {
   if (nrow(out) == 0) {
     return(tibble::tibble(.key = character(0), Parameter = character(0)))
   }
-  out[setdiff(colnames(out), c("lhs", "op", "rhs", "group"))]
+  out[setdiff(colnames(out), c("lhs", "op", "rhs", "group", "endogenous"))]
 }
 
 #' Kinds of parameters of lavaan models, named as in parameters
@@ -863,7 +874,7 @@ lavaan_outcome_columns <- function(d, fit, format_rows, column_formats) {
     rows <- rows[match(predictors, rows$rhs), ]
     absent <<- absent || anyNA(rows$rhs)
     rows$Parameter <- lavaan_label(predictors)
-    formatted <- format_rows(rows[setdiff(colnames(rows), c("lhs", "op", "rhs", "group"))])
+    formatted <- format_rows(rows[setdiff(colnames(rows), c("lhs", "op", "rhs", "group", "endogenous"))])
     record <- attr(formatted, "apa_note", exact = TRUE)
     values <- tibble::as_tibble(formatted)[-1]
     values[] <- lapply(values, as.character)
@@ -1306,6 +1317,13 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
   fit_metrics <- intersect(metrics, lavaan_fit_metrics)
   change_metrics <- intersect(metrics, lavaan_change_metrics)
   names(models) <- model_names(models)
+  # Models of different samples or variables have no changes in fit (TAB-7)
+  unlike <- lavaan_different_data(models)
+  changes_left_out <- if (length(change_metrics) > 0) unlike
+  if (!is.null(unlike)) {
+    change_metrics <- character(0)
+    references <- NULL
+  }
 
   # Fit of each model
   if (length(fit_metrics) > 0) {
@@ -1323,7 +1341,7 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
   k <- length(models)
   compared_with <- references$rows %||% c(NA, seq_len(k - 1))
   info <- purrr::map(models, \(m) lavaan_fit_info(m)$values)
-  lrt <- purrr::map(seq_len(k - 1), \(i) {
+  lrt <- purrr::map(if (is.null(unlike)) seq_len(k - 1), \(i) {
     lavaan_change_test(models[[compared_with[i + 1]]], models[[i + 1]])
   })
   reasons <- c(NA, purrr::map_chr(lrt, "reason"))
@@ -1334,7 +1352,7 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
     v <- purrr::map_dbl(info, \(x) x[[index]])
     v - v[compared_with]
   }
-  values <- list(
+  values <- if (is.null(unlike)) list(
     deltaChi2 = lrt_value("Chisq diff"),
     deltaChi2_df = lrt_value("Df diff"),
     p_deltaChi2 = lrt_value("Pr(>Chisq)"),
@@ -1357,7 +1375,7 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
   # Without any test, its columns would be empty
   test_metrics <- c("deltaChi2", "deltaChi2_df", "p_deltaChi2")
   tests_asked <- any(test_metrics %in% change_metrics)
-  if (all(!is.na(reasons[-1]))) {
+  if (is.null(unlike) && all(!is.na(reasons[-1]))) {
     change_metrics <- setdiff(change_metrics, test_metrics)
   }
   for (m in change_metrics) {
@@ -1380,12 +1398,50 @@ lavaan_performance_comparison <- function(models, metrics = NULL, column_formats
   record$untested <- if (tests_asked) {
     lavaan_untested_sentences(reasons, names(models), previous = is.null(references))
   }
+  record$changes_left_out <- changes_left_out
+  n <- purrr::map_chr(models, \(m) n_sentence(lavaan::lavInspect(m, "ntotal")))
+  if (length(unique(n)) > 1) {
+    record$n_text <- combined_n_sentence(n, names(models))
+  }
   if (length(change_metrics) > 0) {
     d <- add_compared_with(d, references, names(models))
   }
   attr(d, "apa_note") <- record
   attr(d, "no_format_columns") <- "Model"
   as_apa7_tbl(d)
+}
+
+#' Do lavaan models have different observed variables or samples?
+#'
+#' As `different_data()` does for other models. Models of the same variables
+#' are of different samples if they have other numbers of cases, or other values
+#' (which are not known for models fit to a covariance matrix).
+#' @returns `"variables"`, `"samples"`, or `NULL`
+#' @keywords internal
+#' @noRd
+lavaan_different_data <- function(models) {
+  models <- unname(models)
+  variables <- purrr::map(models, \(m) sort(unique(unlist(lavaan::lavNames(m, "ov")))))
+  if (length(unique(variables)) > 1) {
+    return("variables")
+  }
+  if (length(unique(purrr::map_dbl(models, \(m) lavaan::lavInspect(m, "ntotal")))) > 1) {
+    return("samples")
+  }
+  # (The same cases may be in another order, or in groups)
+  values <- purrr::map(models, \(m) {
+    d <- tryCatch(lavaan::lavInspect(m, "data"), error = \(e) NULL)
+    if (is.list(d)) d <- do.call(rbind, d)
+    if (is.null(d) || !all(variables[[1]] %in% colnames(d))) {
+      return(NULL)
+    }
+    d <- unname(unclass(d)[, variables[[1]], drop = FALSE])
+    attributes(d) <- list(dim = dim(d))
+    apply(d, 2, sort, na.last = TRUE)
+  })
+  values <- purrr::compact(values)
+  same <- purrr::map_lgl(values[-1], \(x) isTRUE(all.equal(x, values[[1]])))
+  if (all(same)) NULL else "samples"
 }
 
 #' Chi-square difference test of two lavaan models, and why it is not valid

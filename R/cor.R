@@ -589,7 +589,7 @@ cor_layout <- function(ft, layout, table_width, font_size) {
     # Headings of samples go across the table. (The number column is not
     # converted from markdown, in which its numbers would be lists)
     ft <- ft |>
-      flextable::mk_par(i = layout$heading_rows, j = 1, value = markdown_paragraph(layout$headings), part = "body") |>
+      flextable::mk_par(i = layout$heading_rows, j = 1, value = markdown_paragraph(escape_blocks(layout$headings)), part = "body") |>
       flextable::align(i = layout$heading_rows, j = 1, align = "left", part = "body")
     for (i in layout$heading_rows) {
       ft <- flextable::merge_at(ft, i = i, part = "body")

@@ -100,3 +100,27 @@ test_that("mistakes in tests of several studies are explained", {
   # A table of one data frame is made after an error
   expect_equal(nrow(apa_htest(studies[[1]], trust ~ cond)), 1)
 })
+
+test_that("odds ratios compare the same categories in every study", {
+  d <- data.frame(
+    g = factor(rep(c("ctl", "trt"), each = 40)),
+    pass = factor(rep(c("no", "yes", "no", "yes"), c(30, 10, 15, 25)))
+  )
+  other_groups <- transform(d, g = factor(g, levels = c("trt", "ctl")))
+  other_outcome <- transform(d, pass = factor(pass, levels = c("yes", "no")))
+  run <- \(..., f = pass ~ g, effect_size = "oddsratio") {
+    apa_htest(list(...), f, test = "fisher", effect_size = effect_size)
+  }
+  tbl <- run(A = d, B = other_groups, C = other_outcome)
+  expect_equal(plain_cells(tbl$`*OR*`), rep("5.00", 3))
+  expect_length(unique(plain_cells(tbl$`95% CI`)), 1)
+  # The order is that of the first study
+  expect_equal(plain_cells(run(A = other_outcome, B = d)$`*OR*`), rep("0.20", 2))
+  tbl <- run(A = d, B = other_outcome, f = factor(pass) ~ relevel(g, "trt"))
+  expect_equal(plain_cells(tbl$`*OR*`), rep("0.20", 2))
+
+  renamed <- d
+  levels(renamed$pass)[1] <- "never"
+  expect_error(run(A = d, B = renamed), "categories of `pass` must be the same.*\"B\" has \"never\"")
+  expect_no_error(run(A = d, B = renamed, effect_size = "phi"))
+})

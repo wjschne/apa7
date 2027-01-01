@@ -63,8 +63,9 @@ gives the confidence level stored in \code{CI}. Prefixed columns are combined
 the same way for each column spanner (e.g., \verb{Model 1_CI},
 \verb{Model 1_CI_low}, and \verb{Model 1_CI_high} become \verb{Model 1_95\% CI}). A \code{CI}
 column without its bounds is left as it is.
-\item If there are \code{t} and \code{df_error} columns, the degrees of freedom are moved
-into the \code{t} header (e.g., \emph{t}(28)), and \code{df_error} is dropped.
+\item If there are \code{t} and \code{df_error} columns, and \code{df_error} is the same in every
+row, the degrees of freedom are moved into the \code{t} header (e.g., \emph{t}(28)),
+and \code{df_error} is dropped. Otherwise, they stay in a \emph{df} column after \code{t}.
 \item A column named like \code{t(28)} is formatted with the \code{t_df} format (and
 gets the header \emph{t}(28)), and one named like \verb{90\% CI} with the
 \code{CI_percent} format.

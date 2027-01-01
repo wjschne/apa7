@@ -396,6 +396,8 @@ its entry in `model_kinds` (`R/model_kinds.R`), listed in the Details of
   *&tau;*^2^ explained, alone, for `rma` models). Survey-weighted GLMs follow
   the same rule: *R*^2^ and &Delta;*R*^2^ for Gaussian models, Nagelkerke's
   pseudo-*R*^2^ alone otherwise. Bayesian models show the Bayesian *R*^2^.
+  Lists of mixed and other models show the *R*^2^ of the others, and the
+  marginal and conditional *R*^2^ of the mixed models (`only_some_mixed()`).
 * *Test*: the test of the change from the previous model, one row per model,
   with its degrees of freedom in the label ("*F*(1, 29)", "*&chi;*^2^(2)").
   With `vcov`, Wald tests from the covariance matrix of the coefficients for
@@ -470,7 +472,8 @@ its entry in `model_kinds` (`R/model_kinds.R`), listed in the Details of
   negative binomial; exponential and Weibull).
 * *Models of different outcomes, samples, or cases* also have no changes in
   fit and no tests, and the note says which of these it is (`different_data()`,
-  through `why_not_comparable()`). Models are of different samples if they
+  through `why_not_comparable()`; for lavaan models of different samples or
+  observed variables, `lavaan_different_data()`). Models are of different samples if they
   have the same predictors and other cases, or if none has all the cases of
   another. Otherwise (e.g., a predictor of the larger model has missing
   values) they have different cases, and a warning says how to compare them
@@ -633,7 +636,12 @@ tables call `local_call_labels(labels, column_formats)` first, which puts
 the call's labels in effect until the function returns;
 `variable_name_formatter()` reads the labels in effect
 (`active_labels()`), so every helper and note that formats names uses
-them. Never look up labels by hand. Format names for notes when the table
+them. A label is for a whole name or a variable in a computed term, never for
+a word in another name (`Age` in `Age at entry`). In tables of tests, terms
+that only change a variable's type or levels (`factor(g)`, `relevel(g, "b")`)
+keep its name and label, and calls other than these transforms are shown as
+written, with labels for their variables (`cut(age, 3)`; decided 2026-12-31).
+Never look up labels by hand. Format names for notes when the table
 is made and store the formatted names in the note record (RET-2), which
 `apa_note()` turns into sentences: by the time `apa_note()` runs, the
 call's labels are no longer in effect. A table that combines other tables
@@ -1062,5 +1070,10 @@ does not list), and 52 (123 more tests skipped on CRAN, TEST-6: the tests that
 run there take 227 s of processor time instead of 494). Also 53 (model tables
 have no `format_variable_names`, recorded as an exception under FMT-8).
 
-Found on 2026-12-31, and open: 54 (`clmm()` tables write thresholds as "1|2",
-and the tables of all other ordinal models as "1 | 2").
+Found in the release review of 2026-12-31 (the work since the review of
+2026-12-28: several outcomes, studies, and grouping variables, terms computed
+in formulas, and output in Word, PDF, and Typst), and resolved the same day:
+54 (`clmm()` tables write thresholds as "1 | 2", like those of all other
+ordinal models), 55 (labels are never formatted again by `apa_flextable()` or
+lists of models, FMT-9), and 56 (lavaan models of different samples or
+variables have no changes in fit, TAB-7).

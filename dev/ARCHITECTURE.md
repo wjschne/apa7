@@ -8,7 +8,7 @@ file links to rules by ID (e.g., TAB-7) rather than repeating them. When this
 file and the code disagree, the code is right and this file is stale.
 
 Written 2026-12-24 from the code after the 0.4.0 release (on CRAN
-2026-12-21), and reviewed against it 2026-12-28. Sections marked *(skimmed)* describe files read for structure
+2026-12-21), and reviewed against it 2026-12-31. Sections marked *(skimmed)* describe files read for structure
 only, not line by line.
 
 ## The shape of it
@@ -66,15 +66,16 @@ order](#load-order)). This table is by role.
 | Foundations | `settings.R`, `choose_options.R`, `format_columns.R`, `align.R`, `p_values.R`, `markdown.R`, `labels.R`, `apa7_tbl.R`, `apa7-package.R`, `zzz.R`, `select.R`, `unknown_arguments.R` | `the` settings, `apa7_defaults()`, the S7 classes `column_format` and `column_formats` and the default formats, number and name formatting, `apa_format_columns()`, the `apa7_tbl` class and its print methods, tidyselect helpers, warnings about unknown arguments and columns (ARG-6) |
 | Notes and text | `notes.R`, `note_records.R`, `citations.R`, `text.R` | `apa_note()` and the `*_note_sentences()` writers, `cite()` and citation resolution, `apa_text()` |
 | Output and layout | `flextable.R` (`apa_flextable()`, `apa_style()`), `convert_markdown.R`, `add_columns.R` (break, list, and star columns), `table_width.R`, `page_width.R`, `document_layout.R`, `latex.R`, `apaquarto.R` | flextable styling, table widths from the document being rendered, LaTeX workarounds, apaquarto helpers |
-| Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `parameters_sequences.R`, `nesting.R`, `model_kinds.R`, `predictor_headings.R`, `comparison_tables.R`, `comparison_sequences.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
+| Model tables (shared) | `parameters.R` (generic, `lm`, `glm`), `model_parameters.R` (`parameters::model_parameters()` with the default confidence level), `ordinal.R`, `mixed_models.R`, `parameters_list.R`, `performance.R`, `performance_comparison.R`, `list_rows.R`, `parameters_sequences.R`, `nesting.R`, `model_kinds.R`, `predictor_headings.R`, `comparison_tables.R`, `comparison_sequences.R`, `unsupported.R`, `supported_models.R`, `vcov.R`, `equivalence.R` | The generics, `lm`/`glm`/ordinal/mixed methods, `format_apa_parameters()`, lists of models, their tests, and the defaults and comparison table of each kind of model, class registry and "no table" errors, clustered and robust *SE*s, equivalence tests |
 | Model tables (per class) | `bayesian.R`, `betareg.R`, `clmm.R`, `coxme.R`, `estimatr.R`, `fixest.R`, `gam.R`, `gee.R`, `gls.R`, `ivreg.R`, `lavaan.R`, `logistf.R`, `mediation.R`, `meta.R`, `mice.R`, `mice_mixed.R`, `mlm.R`, `multinom.R`, `plm.R`, `pscl.R`, `quantreg.R`, `rlmer.R`, `rms.R`, `robust.R`, `survey.R`, `survival.R`, `tobit.R`, `weightit.R` | `apa_parameters()`/`apa_performance()` methods for one package's models, with their note sentences and test helpers |
 | ANOVA and estimated effects | `anova.R`, `manova.R`, `modelbased.R`, `modelbased_outcomes.R` (lists of models), `mean_letters.R`, `emmeans.R`, `marginaleffects.R`, `johnson_neyman.R` | `apa_anova()`, `apa_means()`, `apa_contrasts()`, `apa_slopes()` |
 | Tests of data | `formula_columns.R` (terms such as `log(y)`), `htest.R`, `htest_object.R`, `htest_stack.R`, `htest_studies.R`, `bayes_factor.R`, `chisq.R`, `pairwise.R` | `apa_htest()`, `apa_chisq()`, `apa_pairwise()` |
 | Other tables | `descriptives.R`, `cor.R` (`apa_cor()`), `cor_table.R` (the steps that the three kinds of `apa_cor()` table share: `correlation_source()` reads the correlations of a sample, and `correlation_table()` lays out a matrix of them, stars, and the note), `cor_samples.R` (two samples, one in each triangle, or more, each with a matrix under a heading, TAB-10), `cor_levels.R` (within and between groups), `cor_sets.R` (two sets of variables, one in rows and one in columns), `summary_columns.R` (statistics in columns, for both), `cor_correlation.R` (output of the correlation package), `loadings.R`, `n_factors.R`, `reliability.R`, `clusters.R`, `meta_subgroups.R`, `publication_bias.R`, `collinearity.R`, `balance.R`, `agreement.R` | One table function each (see [Other table functions](#other-table-functions)) |
 
-The largest files are `htest.R`, `list_rows.R`, `settings.R` (more than half
-of it the list of column formats), `modelbased.R`, `anova.R`, `text.R`,
-`notes.R`, and `marginaleffects.R`, each with 1,400–2,100 lines. See [Structural debt](#structural-debt).
+The largest files are `modelbased.R`, `htest.R`, `settings.R` (more than half
+of it the list of column formats), `list_rows.R`, `bayesian.R`, `notes.R`,
+`anova.R`, `lavaan.R`, `text.R`, `flextable.R`, and `marginaleffects.R`, each
+with 1,300–2,500 lines. See [Structural debt](#structural-debt).
 
 ## Two class systems
 
@@ -164,7 +165,8 @@ file of its own (see the layer table). 21 methods are aliases
 Most methods call `performance_table()` (`performance.R`):
 `performance::model_performance(metrics = "all")`, then `correct_criteria()`
 (an insight workaround), then `format_performance()`, which picks the
-metrics, uses a pseudo-*R*^2^ under its own name (`use_pseudo_r2()`), and
+metrics, uses a pseudo-*R*^2^ under its own name (`use_pseudo_r2()`; not the marginal
+*R*^2^ in lists of mixed and other models, `only_some_mixed()`), and
 renames to headers. Classes that performance does not cover build the
 one-row tibble themselves (`svy_performance()`, `mice_performance()`,
 `gee_performance()`, ...) and then call `format_performance()`.
@@ -185,7 +187,8 @@ one-row tibble themselves (`svy_performance()`, `mice_performance()`,
    `list(fit, test, extra)`, where `test` is a name of `change_test_kinds`
    (`"F"`, `"chisq"`, `"svy"`, `"gee"`, `"mice"`, `"coef_wald"`, ...) (TAB-7).
    If the models are of different kinds, outcomes, samples, or cases
-   (`why_not_comparable()`, `list_rows.R`), the changes in fit and the test
+   (`why_not_comparable()`, `list_rows.R`; `lavaan_different_data()` for
+   lavaan models), the changes in fit and the test
    are dropped, and the note record's `changes_left_out` has the reason.
 3. Make each model's table with `t_with_df = FALSE`, bind them, and realign.
 4. `apa_performance_comparison()` gives the fit statistics of each model.
@@ -296,7 +299,10 @@ methods), and `test-unsupported.R` tests it with a mocked entry.
   `emmeans_estimates()` (`emmeans.R`), marginaleffects output to
   `marginaleffects_estimates()`, a modelbased data frame to
   `modelbased_estimates()`, and a model to modelbased itself, then
-  `modelbased_table(kind = ...)` builds the table. Johnson–Neyman intervals
+  `modelbased_table(kind = ...)` builds the table. For ordinal and
+  multinomial models, `modelbased_categories()` makes the outcome's category
+  another variable in the headings, keeps the contrasts within a category, and
+  adjusts their *p*-values again. Johnson–Neyman intervals
   (`johnson_neyman.R`) and equivalence tests branch off here. Letters
   (`apa_means(letters = TRUE)`, `mean_letters.R`) come from a second call to
   `modelbased_call()`, for the contrasts of the last variable in `by`. For a
@@ -409,7 +415,11 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   case (FMT-8), restores the tokens, and capitalizes the first letter of
   each term. Callers turn `:` into " × " before formatting.
   `display_names()` does the same for data tables, which take
-  `format_variable_names = TRUE`.
+  `format_variable_names = TRUE`. It uses a label for a whole name, or for a
+  variable in a term computed from variables: `formula_columns()` gives the
+  expressions of those terms (`terms`). In model tables,
+  `keep_whole_names()` gives names with spaces a label of their own, so that
+  words in them are not labeled.
 
 ## Formatting values
 
@@ -430,7 +440,9 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   setter rewrites the `accuracy` default in each formatter's formals, except
   for columns with an `accuracy` of their own. Code that formats a column
   itself gets its accuracy from `column_accuracy()`.
-  `apa7_defaults()` returns the old values for restoring, and `reset = TRUE`
+  `apa7_defaults()` returns the old values for restoring (those in
+  `document_settings` that were not set have a `"not_set"` attribute, so that
+  restoring them unsets them), and `reset = TRUE`
   clears the options. `apa7_settings()` lists the settings, and
   `choose_options()` asks about those in `guided_settings`
   (`choose_options.R`), sets each with `apa7_defaults()`, which checks it, and
@@ -456,7 +468,9 @@ document. The file's provenance and its copy in the articles are NOTE-2a.
   `convert_table_markdown()` has `ftExtra::as_paragraph_md()` convert the
   header, body, and note of a table at once, and `the$markdown_cache` keeps
   the result for `format_markdown_cells()` and `note_paragraph()`, and for
-  later tables. A header or body with text that affects other cells (e.g.,
+  later tables. Each cell is a document of its own, so `escape_blocks()`
+  first escapes text that would start a list, quotation, or heading. A header
+  or body with text that affects other cells (e.g.,
   citations, footnotes, links, code; see `needs_context()`) is left to
   `ftExtra::colformat_md()`. Underscores in headers make spanners (TAB-1).
 

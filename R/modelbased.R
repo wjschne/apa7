@@ -79,6 +79,18 @@
 #' indented. Numeric levels (e.g., values of a continuous moderator) are
 #' rounded to 2 decimals.
 #'
+#' Ordinal and multinomial models (e.g., `MASS::polr()`, `ordinal::clm()`, and
+#' `nnet::multinom()`) have estimates for each category of the outcome. Each
+#' category is a heading over its rows, or has a row of its own when there is
+#' one slope for each. `apa_contrasts()` compares levels within each category,
+#' and `p_adjust` adjusts for the comparisons that are shown.
+#'
+#' If `contrast` is a numeric variable without values (e.g., `contrast = "x"`,
+#' not `contrast = "x=[sd]"`) and `by` is given, `apa_contrasts()` compares the
+#' slopes of that variable across the levels of `by`. Contrasts that are not
+#' between two levels (e.g., `comparison = "poly"`, or `"b1=b2"`) have the
+#' names that modelbased gives them.
+#'
 #' With `transform = TRUE` and a model of a logarithm (e.g.,
 #' `lm(log(y) ~ x)`), `apa_means()` shows means on the original scale of the
 #' outcome, `apa_contrasts()` shows ratios of those means (e.g., "6 / 4"), and
@@ -898,7 +910,7 @@ modelbased_transformation <- function(a, info, kind, call = rlang::caller_env())
   }
   if (same(values[1], 0) && same(values[2] + values[3], values[4])) {
     # Other units (e.g., percentages)
-    return(list(coef_name = NULL))
+    return(list(coef_name = NULL, other = TRUE))
   }
   if (given) {
     return(list(coef_name = "Estimate"))
@@ -912,6 +924,41 @@ modelbased_transformation <- function(a, info, kind, call = rlang::caller_env())
     i = if (isTRUE(same(base, exp(1)))) "For ratios, use {.code transform = exp}.",
     i = if (kind == "contrasts") "{.fn apa_means} can show means that are transformed back."
   ), call = call)
+}
+
+#' What the function in `transform` did to means
+#' @param a attributes of modelbased output
+#' @param info modelbased model information
+#' @returns `"link"` if it is the inverse of the model's link function,
+#'   `"other"` if it does not give means in the units of the outcome, or `NULL`
+#'   if they are in its units
+#' @keywords internal
+#' @noRd
+modelbased_means_transformation <- function(a, info) {
+  transform <- a[["transform"]]
+  if (is.null(transform) || is.logical(transform)) {
+    return(NULL)
+  }
+  x <- c(-1.5, -0.5, 0.2, 0.9)
+  values <- \(f) tryCatch(suppressWarnings(as.numeric(f(x))), error = function(e) NULL)
+  given <- values(match.fun(transform))
+  if (isTRUE(all.equal(given, x))) {
+    return(NULL)
+  }
+  link <- info$link_function %||% "identity"
+  inverse <- tryCatch(
+    if (link != "identity" && identical(a[["predict"]], "link")) {
+      stats::make.link(link)$linkinv
+    } else {
+      insight::get_transformation(a[["model"]], verbose = FALSE)$inverse
+    },
+    error = function(e) NULL
+  )
+  if (is.null(inverse) || !isTRUE(all.equal(given, values(inverse)))) {
+    "other"
+  } else if (link != "identity") {
+    "link"
+  }
 }
 
 #' Base of the logarithm in the outcome of a model
@@ -942,13 +989,14 @@ outcome_log_base <- function(model) {
 #' that are categories (e.g., `status == 2`) keep the variable's name.
 #' @param a attributes of modelbased output
 #' @param transformation output of modelbased_transformation()
+#' @param other whether means were transformed, but not to the variable's units
 #' @keywords internal
 #' @noRd
-modelbased_response <- function(a, transformation = NULL) {
+modelbased_response <- function(a, transformation = NULL, other = FALSE) {
   response <- a[["response"]]
   ratio <- isTRUE(transformation$coef_name == "Ratio")
   back_transformed <- !is.null(a[["transform"]]) && !isFALSE(a[["transform"]]) &&
-    is.null(transformation)
+    is.null(transformation) && !other
   if (length(response) != 1 || is.null(a[["model"]]) || back_transformed) {
     return(response)
   }
@@ -1363,7 +1411,7 @@ modelbased_shortcut_abbreviations <- function(shortcuts) {
 modelbased_values <- function(v) {
   if (is.numeric(v)) {
     whole <- all(abs(v - round(v)) < 1e-8, na.rm = TRUE)
-    return(signs::signs(v, accuracy = if (whole) 1 else 0.01))
+    return(signs::signs(v, accuracy = if (whole) 1 else 0.01, big.mark = ","))
   }
   as.character(v)
 }
@@ -1382,6 +1430,117 @@ trend_in_by <- function(trend, by, focal) {
   }
   by <- if (is.list(by)) names(by) else trimws(sub("[=[].*$", "", as.character(by)))
   all(trend %in% focal) && any(trend %in% by)
+}
+
+#' Do contrasts compare slopes?
+#'
+#' modelbased compares the slopes of a numeric variable in `contrast` that has
+#' no values, across the levels of the variables in `by`.
+#' @param d data frame of modelbased contrasts
+#' @param a its attributes
+#' @returns `TRUE` or `FALSE`
+#' @keywords internal
+#' @noRd
+is_slope_contrast <- function(d, a) {
+  if (length(a$contrast) != 1 || length(a$by) == 0 || grepl("=", a$contrast, fixed = TRUE)) {
+    return(FALSE)
+  }
+  if (!identical(a$backend, "emmeans")) {
+    return(identical(a$coef_name, "Slope"))
+  }
+  # With its emmeans backend, modelbased does not say
+  values <- tryCatch(insight::get_data(a[["model"]], verbose = FALSE)[[a$contrast]], error = function(e) NULL)
+  is.numeric(values) && !all(c(as.character(d$Level1), as.character(d$Level2)) %in% as.character(values))
+}
+
+#' Estimates of each category of the outcome of an ordinal or multinomial model
+#'
+#' The category becomes a column with the name of the outcome, like the other
+#' variables in the headings. modelbased also compares different categories
+#' (e.g., the probability of "low" in one group and of "high" in another).
+#' Those contrasts are left out, and the *p*-values are adjusted for the
+#' others, as modelbased adjusts them: Tukey's method and the Sidak correction
+#' under each heading, and other methods for all of them.
+#' @param d data frame of modelbased output
+#' @param a its attributes
+#' @param kind `"means"`, `"contrasts"`, or `"slopes"`
+#' @returns list with the changed `d` and the `name` of the outcome, or `NULL`
+#'   for other models
+#' @keywords internal
+#' @noRd
+modelbased_categories <- function(d, a, kind, call = rlang::caller_env()) {
+  # (Not a predictor of that name)
+  predictors <- sub("=.*$", "", c(a$focal_terms, a$by, a$contrast))
+  columns <- setdiff(c("Response", "Response1", "Response2"), trimws(predictors))
+  columns <- intersect(columns, colnames(d))
+  info <- a$model_info %||% if (length(columns) > 0) {
+    # (With its emmeans backend, modelbased does not give it)
+    tryCatch(insight::model_info(a[["model"]], verbose = FALSE), error = function(e) NULL)
+  }
+  if (!has_outcome_categories(info)) {
+    if (length(columns) > 0) {
+      cli::cli_abort(c(
+        "{.arg fit} is a model with several outcomes, and this table needs a model for each.",
+        i = "Give a list of models (e.g., {.code list(lm(y1 ~ x), lm(y2 ~ x))})."
+      ), call = call)
+    }
+    return(NULL)
+  }
+  stop_across <- \() cli::cli_abort(c(
+    "This {.arg comparison} compares different categories of the outcome.",
+    i = "For comparisons within each category, leave out {.arg comparison}, or use {.fn marginaleffects::avg_comparisons} and give its output to {.fn apa_contrasts}."
+  ), call = call)
+  if (length(columns) == 0) {
+    stop_across()
+  }
+  name <- if (length(a$response) == 1) a$response else "Outcome"
+  if ("Response" %in% columns) {
+    d[[name]] <- as.character(d$Response)
+  } else {
+    categories <- unique(c(as.character(d$Response1), as.character(d$Response2)))
+    d <- d[as.character(d$Response1) == as.character(d$Response2), , drop = FALSE]
+    d[[name]] <- as.character(d$Response1)
+    by <- intersect(a$focal_terms, colnames(d))
+    contrasts <- split(mean_keys(d, c(by, "Level1", "Level2")), factor(d[[name]], levels = categories))
+    if (!all(vapply(contrasts, \(x) length(x) > 0 && setequal(x, contrasts[[1]]), logical(1)))) {
+      stop_across()
+    }
+    d <- readjust_contrasts(d, a$p_adjust, blocks = mean_keys(d, c(name, by)), call = call)
+  }
+  list(d = d[order(match(d[[name]], unique(d[[name]]))), , drop = FALSE], name = name)
+}
+
+#' Adjust the *p*-values of some of the contrasts that were computed
+#' @param d data frame of modelbased contrasts
+#' @param method how the *p*-values were adjusted
+#' @param blocks the heading that each contrast is under
+#' @returns `d` with *p*-values adjusted for its rows alone
+#' @keywords internal
+#' @noRd
+readjust_contrasts <- function(d, method, blocks, call = rlang::caller_env()) {
+  method <- method %||% "none"
+  statistic <- d[[intersect(c("t", "z"), colnames(d))[1]]]
+  if (method == "none" || is.null(d$p)) {
+    return(d)
+  }
+  df <- d$df %||% rep(Inf, nrow(d))
+  p <- 2 * stats::pt(-abs(statistic), df)
+  size <- as.vector(table(blocks)[blocks])
+  methods <- stats::p.adjust.methods
+  if (tolower(method) %in% tolower(methods)) {
+    d$p <- stats::p.adjust(p, methods[match(tolower(method), tolower(methods))])
+  } else if (method == "tukey") {
+    levels <- (1 + sqrt(1 + 8 * size)) / 2
+    d$p <- stats::ptukey(sqrt(2) * abs(statistic), levels, df, lower.tail = FALSE)
+  } else if (method == "sidak") {
+    d$p <- -expm1(size * log1p(-p))
+  } else {
+    cli::cli_abort(c(
+      "{.code p_adjust = \"{method}\"} is not available for models with outcome categories.",
+      i = "Use another method (e.g., {.val holm})."
+    ), call = call)
+  }
+  d
 }
 
 #' Header, LaTeX header, and definition of the estimate column
@@ -1437,6 +1596,17 @@ modelbased_table <- function(
     cli::cli_abort("Estimates from Bayesian models are not yet supported.", call = call)
   }
 
+  # The outcome whose categories have estimates of their own, or NULL
+  category <- me$category
+  if (is.null(emm) && is.null(me)) {
+    categories <- modelbased_categories(d, a, kind, call = call)
+    if (!is.null(categories)) {
+      d <- categories$d
+      category <- categories$name
+      a$focal_terms <- c(category, a$focal_terms)
+    }
+  }
+
   # Original names of variables that were renamed to refit the model
   original <- a$apa7_original_names
   label <- function(v) {
@@ -1463,13 +1633,30 @@ modelbased_table <- function(
     cli::cli_abort("Cannot find the estimates in {.arg fit}.", call = call) # nocov
   }
   estimates <- d[[if (own_estimate) "apa7_estimate" else coef_col]]
+  # Contrasts of a numeric variable without values compare its slopes
+  slope_contrast <- !own_estimate && kind == "contrasts" && is_slope_contrast(d, a)
+  if (slope_contrast) {
+    if (isTRUE(effect_size) || !is.null(sd) || (!is.null(equivalence) && equivalence_units == "sd")) {
+      cli::cli_abort(c(
+        "Cohen's {.emph d} cannot be computed from differences between slopes.",
+        i = "To compare means, give the values of {.arg contrast} (e.g., {.code contrast = \"{a$contrast[1]}=[sd]\"})."
+      ), call = call)
+    }
+    effect_size <- FALSE
+  }
+  means_transformation <- if (!own_estimate && kind == "means") modelbased_means_transformation(a, info)
+  if (identical(means_transformation, "link") && is_probability_model(info)) {
+    # Back-transformed from a link scale
+    coef_col <- "Probability"
+    a$predict <- "response"
+  }
   # Differences and slopes that were transformed back (e.g., to ratios)
   transformation <- if (!own_estimate && kind != "means") {
     modelbased_transformation(a, info, kind, call = call)
   }
   if (!is.null(transformation)) {
     coef_col <- transformation$coef_name %||% coef_col
-    if (kind == "contrasts") {
+    if (kind == "contrasts" && !slope_contrast) {
       if (isTRUE(effect_size) || !is.null(sd) || (!is.null(equivalence) && equivalence_units == "sd")) {
         cli::cli_abort(c(
           "Cohen's {.emph d} cannot be computed from differences that were transformed.",
@@ -1540,16 +1727,32 @@ modelbased_table <- function(
   } else if (kind == "contrasts") {
     contrast_names <- trimws(sub("=.*$", "", contrast_vars))
     heading_vars <- setdiff(focal, contrast_names)
+    # What is compared: the levels of `contrast`, or of `by` if the contrasts
+    # are of slopes
+    compared <- if (slope_contrast) a$by else contrast_vars
+    compared_names <- trimws(sub("=.*$", "", compared))
+    if (slope_contrast) {
+      compared <- compared[!compared_names %in% heading_vars]
+      compared_names <- setdiff(compared_names, heading_vars)
+    }
     ratio <- coef_col %in% c("Odds ratio", "Ratio")
-    row_label <- if (is.null(emm$row_label)) {
+    contrast_labels <- if (!own_estimate && !all(c("Level1", "Level2") %in% colnames(d))) {
+      # Contrasts that have names (e.g., "Linear", or "b1=b2")
+      as.character(d[[intersect(c("Parameter", "Level"), colnames(d))[1]]])
+    }
+    named_contrasts <- !is.null(contrast_labels) &&
+      !any(grepl("pairwise|reference|sequential", deparse1(a$comparison)))
+    row_label <- if (!is.null(contrast_labels)) {
+      if (named_contrasts) contrast_labels else gsub(" - ", " \u2212 ", contrast_labels, fixed = TRUE)
+    } else if (is.null(emm$row_label)) {
       paste0(d$Level1, if (ratio) " / " else " \u2212 ", d$Level2)
     } else {
       emm$row_label
     }
-    first_header <- if (length(contrast_vars) == 1) label(contrast_names) else "Contrast"
+    first_header <- if (length(compared) == 1 && !named_contrasts) label(compared_names) else "Contrast"
     # Values set with a shortcut (e.g., "x=[sd]") are named (e.g., "*M* \u2212 \u22121*SD*")
-    if (length(contrast_vars) == 1) {
-      shortcut <- modelbased_shortcut(contrast_names, contrast_vars)
+    if (length(compared) == 1 && is.null(contrast_labels)) {
+      shortcut <- modelbased_shortcut(compared_names, compared)
       names <- modelbased_shortcut_names(shortcut)
       level1 <- suppressWarnings(as.numeric(as.character(d$Level1)))
       level2 <- suppressWarnings(as.numeric(as.character(d$Level2)))
@@ -1608,10 +1811,13 @@ modelbased_table <- function(
     }
   }
   # Probabilities and differences between them are bounded
-  probability <- (isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli) || !is.null(me$category)) &&
+  probability <- (isTRUE(info$is_binomial) || isTRUE(info$is_bernoulli) || !is.null(category)) &&
     !identical(a$predict, "link") &&
     kind != "slopes" &&
+    !slope_contrast &&
     !isTRUE(me$unbounded)
+  # (Unless they were transformed to other units)
+  bounded_values <- probability && !isTRUE(transformation$other) && !identical(means_transformation, "other")
   es <- NULL
   equivalence_note <- NULL
   if (!is.null(equivalence)) {
@@ -1639,7 +1845,7 @@ modelbased_table <- function(
       equivalence,
       units = equivalence_units,
       coef_name = coef_col,
-      probability = probability,
+      probability = bounded_values,
       ci = ci,
       read_ci = read_ci,
       me = me,
@@ -1684,7 +1890,7 @@ modelbased_table <- function(
   }
   cf$Parameter@formatter <- \(x, ...) x
   # Probabilities and differences between them have no leading zero
-  if (probability) {
+  if (bounded_values) {
     bounded <- \(x, accuracy = the$accuracy, ...) {
       align_chr(x, accuracy = accuracy, trim_leading_zeros = TRUE, format_integers = TRUE)
     }
@@ -1744,7 +1950,7 @@ modelbased_table <- function(
   jn <- NULL
   if (kind == "slopes" && !isFALSE(johnson_neyman)) {
     # (The regions are of a line, so not for slopes at values of the predictor)
-    moderator <- if (any(trend %in% moderators)) character(0) else moderators
+    moderator <- if (any(trend %in% moderators)) character(0) else setdiff(moderators, category)
     if (length(moderator) == 1 && is.numeric(d[[moderator]])) {
       # Without the covariance matrix of the table's standard errors, the
       # regions would not agree with its tests
@@ -1776,6 +1982,7 @@ modelbased_table <- function(
 
   # Heading rows for the other variables in by
   key <- NULL
+  outcome_key <- NULL
   short_key <- NULL
   ord <- seq_len(nrow(tbl))
   if (length(heading_vars) > 0) {
@@ -1786,6 +1993,11 @@ modelbased_table <- function(
         shortcuts <<- c(shortcuts, attr(shortcut, "shortcut"))
         short_keys[[v]] <<- paste0(label(v), ": ", keep_values(v, as.character(shortcut)))
         return(paste0(label(v), ": ", as.character(shortcut)))
+      }
+      if (v %in% category) {
+        # (Tables of several outcomes name the outcome already)
+        short_keys[[v]] <<- d[[v]]
+        return(paste0(label(v), ": ", d[[v]]))
       }
       sep <- if (is.numeric(d[[v]])) " = " else ": "
       short_keys[[v]] <<- paste0(label(v), sep, modelbased_values(d[[v]]))
@@ -1802,9 +2014,16 @@ modelbased_table <- function(
     } else {
       emmeans_heading_keys(short_keys, d[heading_vars])
     }
+    outcome_key <- if (any(category %in% heading_vars)) {
+      keys[[match(category, heading_vars)]] <- d[[category]]
+      do.call(paste, c(keys, sep = ", "))
+    } else {
+      key
+    }
     text$heading <- text_clean(key)
     ord <- order(match(key, unique(key)))
     key <- key[ord]
+    outcome_key <- outcome_key[ord]
     short_key <- short_key[ord]
     tbl <- add_heading_rows(tbl[ord, , drop = FALSE], key)
   }
@@ -1860,7 +2079,7 @@ modelbased_table <- function(
     modelbased_shortcut_abbreviations(shortcuts)
   )
   record$kind <- kind
-  response <- modelbased_response(a, transformation)
+  response <- modelbased_response(a, transformation, other = identical(means_transformation, "other"))
   record$response <- if (is.null(response)) NULL else label(response)
   record$coef_name <- coef_col
   # (The note of marginaleffects output has a sentence of its own)
@@ -1868,6 +2087,8 @@ modelbased_table <- function(
     record$vcov <- modelbased_se_sentence(se, label)
   }
   record$transformation <- transformation
+  record$means_transformation <- means_transformation
+  record$category <- !is.null(category)
   record$estimate <- a$estimate
   record$held <- held
   record$held_values <- held_values
@@ -1890,9 +2111,13 @@ modelbased_table <- function(
     tryCatch(model_n_sentence(model, label), error = function(e) NULL)
   }
   record$trend <- if (is.null(trend)) NULL else label(trend)
-  record$moderators <- if (kind == "slopes") label(moderators) else NULL
+  record$moderators <- if (kind == "slopes") label(setdiff(moderators, category)) else NULL
   record$trend_values <- if (kind == "slopes" && is.null(me)) any(trend %in% moderators)
-  record$contrast_vars <- if (kind == "contrasts" && is.null(me)) label(contrast_names) else NULL
+  record$contrast_vars <- if (kind == "contrasts" && is.null(me)) label(compared_names) else NULL
+  if (kind == "contrasts" && !own_estimate) {
+    record$named_contrasts <- named_contrasts
+    record$slopes_of <- if (slope_contrast) label(contrast_names)
+  }
   record$contrast_values <- contrast_values
   record$johnson_neyman <- jn
   if (!is.null(emm)) {
@@ -1921,7 +2146,7 @@ modelbased_table <- function(
       d_b = d_b[ord, ],
       es = es[ord, ],
       ci = ci,
-      heading = key,
+      heading = outcome_key,
       label = row_label[ord],
       short_label = (short_label %||% row_label)[ord],
       short_heading = short_key,
@@ -1930,7 +2155,8 @@ modelbased_table <- function(
       column_formats = cf,
       predictor_parameters = predictor_parameters,
       probability = probability,
-      first_header = first_header,
+      # (The rows of an average slope of each category)
+      first_header = if (is.null(category) || category %in% heading_vars) first_header else "Category",
       response = response,
       shortcut_abbreviations = modelbased_shortcut_abbreviations(shortcuts)
     )
@@ -2067,6 +2293,9 @@ modelbased_note_sentences <- function(record) {
   of <- if (is.null(record$response)) "" else paste0(" of ", record$response)
   probability <- isTRUE(record$probability)
   estimates <- if (probability) "estimated probabilities" else "estimated marginal means"
+  if (isTRUE(record$category)) {
+    of <- paste0(" of each category of ", record$response %||% "the outcome")
+  }
 
   # What the values are
   transformed <- transformed_estimates_sentence(record, estimates, of)
@@ -2075,7 +2304,9 @@ modelbased_note_sentences <- function(record) {
     if (!is.null(transformed)) transformed else switch(
       record$kind,
       means = paste0("Values are ", estimates, of, "."),
-      contrasts = if (is.null(record$emmeans)) {
+      contrasts = if (!is.null(record$slopes_of) || isTRUE(record$named_contrasts)) {
+        modelbased_contrast_sentence(record, estimates, of)
+      } else if (is.null(record$emmeans)) {
         paste0(
           "Values are differences between ", estimates, of,
           " (the first level minus the second)."
@@ -2084,14 +2315,15 @@ modelbased_note_sentences <- function(record) {
         emmeans_contrast_sentence(record, estimates, of)
       },
       slopes = paste0(
-        if (length(record$moderators) > 0) "Values are simple slopes of " else "The estimate is the average slope of ",
-        record$trend,
-        if (isTRUE(record$trend_values)) {
-          # The slope of a curve changes within a unit
-          paste0(" (the rate of change", sub("^ of", " in", of), " per unit of ", record$trend, ")")
+        if (length(record$moderators) > 0) {
+          "Values are simple slopes of "
+        } else if (isTRUE(record$category)) {
+          "Values are average slopes of "
         } else {
-          paste0(" (the expected change", sub("^ of", " in", of), " for a one-unit increase in ", record$trend, ")")
+          "The estimate is the average slope of "
         },
+        record$trend,
+        slope_definition(record, record$trend, of),
         if (length(record$moderators) > 0) paste0(" at each value of ", and_list(record$moderators)),
         "."
       )
@@ -2153,8 +2385,24 @@ modelbased_note_sentences <- function(record) {
 
   sentences <- c(sentences, emmeans_covariate_sentence(record$emmeans$covariates))
 
+  # Means that were transformed, and differences and slopes in other units
+  on_link <- !identical(record$link, "identity") && identical(record$predict, "link")
+  if (isTRUE(record$transformation$other) || (identical(record$means_transformation, "other") && !on_link)) {
+    sentences <- c(sentences, "Values were transformed after they were estimated.")
+  }
+
   # Scale of estimates from models with a link function
-  if (!is.null(transformed)) {
+  if (identical(record$means_transformation, "link") || (identical(record$means_transformation, "other") && on_link)) {
+    link <- link_name(record$link)
+    sentences <- c(
+      sentences,
+      if (record$means_transformation == "link") {
+        paste0("Estimates are on the response scale (computed on the ", link, " scale and then back-transformed).")
+      } else {
+        paste0("Estimates were computed on the ", link, " scale and then transformed.")
+      }
+    )
+  } else if (!is.null(transformed)) {
     ratio <- if (record$kind == "contrasts") "A ratio of 1 means no difference." else "A ratio of 1 means no change."
     scale <- record$transformation$scale
     sentences <- c(
@@ -2252,6 +2500,53 @@ modelbased_note_sentences <- function(record) {
   c(sentences, parameters_note_sentences(record))
 }
 
+#' What a slope is, in parentheses
+#' @param trend label of the predictor
+#' @param of " of " and the response, or ""
+#' @keywords internal
+#' @noRd
+slope_definition <- function(record, trend, of) {
+  in_outcome <- sub("^ of", if (isTRUE(record$category)) " in the probability of" else " in", of)
+  if (isTRUE(record$trend_values)) {
+    # The slope of a curve changes within a unit
+    paste0(" (the rate of change", in_outcome, " per unit of ", trend, ")")
+  } else {
+    paste0(" (the expected change", in_outcome, " for a one-unit increase in ", trend, ")")
+  }
+}
+
+#' What contrasts of slopes, and contrasts that have names, are
+#' @inheritParams transformed_estimates_sentence
+#' @keywords internal
+#' @noRd
+modelbased_contrast_sentence <- function(record, estimates, of) {
+  named <- isTRUE(record$named_contrasts)
+  ratio <- record$coef_name == "Ratio"
+  # Slopes of the logarithm of the outcome are ratios when exponentiated
+  exponentiated <- record$coef_name %in% c("Ratio", "Odds ratio") && !is.null(record$transformation$scale)
+  what <- if (exponentiated) {
+    "exponentiated contrasts"
+  } else if (named) {
+    "contrasts"
+  } else if (ratio) {
+    "ratios"
+  } else {
+    "differences"
+  }
+  if (is.null(record$slopes_of)) {
+    return(paste0("Values are ", what, " of ", estimates, of, "."))
+  }
+  paste0(
+    "Values are ",
+    if (exponentiated && !named) "exponentiated differences between" else if (what == "differences") "differences between" else paste(what, "of"),
+    " slopes of ", record$slopes_of,
+    if (exponentiated) "" else slope_definition(record, record$slopes_of, of),
+    " across levels of ", and_list(record$contrast_vars),
+    if (!named) paste0(" (the first level ", if (ratio && !exponentiated) "divided by" else "minus", " the second)"),
+    "."
+  )
+}
+
 #' What differences or slopes are after they were transformed
 #' @param record note record
 #' @param estimates what is compared (e.g., "estimated marginal means")
@@ -2266,6 +2561,9 @@ transformed_estimates_sentence <- function(record, estimates, of) {
   }
   odds <- record$coef_name == "Odds ratio"
   ratio <- odds || record$coef_name == "Ratio"
+  if (ratio && (!is.null(record$slopes_of) || isTRUE(record$named_contrasts))) {
+    return(modelbased_contrast_sentence(record, estimates, of))
+  }
   if (record$kind == "contrasts") {
     return(if (odds) {
       paste0(

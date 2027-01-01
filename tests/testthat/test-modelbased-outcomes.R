@@ -278,3 +278,57 @@ test_that("mistakes with means and slopes of several outcomes are explained", {
   expect_warning(apa_means(group_fits, "cyl", outcome = "columns"), "outcome")
   expect_error(apa_means(group_fits, "cyl", p_adjust = "holm"), "letters = TRUE")
 })
+
+test_that("only statistics are merged, not digits in names", {
+  merge <- \(...) merge_outcome_sentences(list(...), c("A", "B"))
+  expect_equal(
+    strip_note_kinds(merge(
+      "Estimates are averaged over the levels of Site 1.",
+      "Estimates are averaged over the levels of Site 2."
+    )),
+    c("A: Estimates are averaged over the levels of Site 1.", "B: Estimates are averaged over the levels of Site 2.")
+  )
+  expect_equal(
+    merge("Score 2 is held at its mean (1.50).", "Score 2 is held at its mean (1.75)."),
+    "Score 2 is held at its mean (1.50 for A and 1.75 for B)."
+  )
+})
+
+test_that("outcomes with categories work in lists", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  set.seed(5)
+  n <- 150
+  d <- data.frame(h = factor(sample(c("u", "v"), n, TRUE)), x = rnorm(n))
+  levels <- c("lo", "mid", "hi")
+  d$o1 <- cut(d$x + rnorm(n), 3, labels = levels, ordered_result = TRUE)
+  d$o2 <- cut(rnorm(n), 3, labels = levels, ordered_result = TRUE)
+  fits <- list(
+    One = MASS::polr(o1 ~ h + x, data = d, Hess = TRUE),
+    Two = MASS::polr(o2 ~ h + x, data = d, Hess = TRUE)
+  )
+  headings <- paste0(rep(c("One, ", "Two, "), each = 3), levels)
+  means <- apa_means(fits, by = "h")
+  expect_equal(means$H[seq(1, 16, 3)], headings)
+  alone <- apa_means(fits$Two, by = "h")
+  expect_equal(trimws(means$Probability[10:18]), trimws(alone$Probability))
+  expect_equal(apa_text(means, c("Two, mid", "u")), apa_text(alone, c("mid", "u")))
+  wide <- apa_means(fits, by = "h", outcomes = "columns")
+  expect_equal(wide$H[c(1, 4, 7)], levels)
+  expect_equal(trimws(wide$Two_Probability), trimws(alone$Probability))
+  expect_equal(apa_contrasts(fits, contrast = "h")$H[seq(1, 11, 2)], headings)
+  expect_error(apa_contrasts(fits, contrast = "h", contrasts = "columns"), "outcome categories")
+  expect_equal(nrow(apa_slopes(fits, trend = "x")), 8)
+  slopes <- apa_slopes(fits, trend = "x", outcomes = "columns")
+  expect_equal(slopes$Category, levels)
+})
+
+test_that("contrasts of slopes work in lists", {
+  skip_on_cran()
+  d <- transform(mtcars, am = factor(am))
+  result <- apa_contrasts(list(lm(mpg ~ wt * am, d), lm(qsec ~ wt * am, d)), contrast = "wt", by = "am")
+  expect_equal(colnames(result)[1:2], c("Outcome", "Difference"))
+  expect_match(apa_note(result), "Values are differences between slopes of Wt", fixed = TRUE)
+  expect_match(apa_note(result), "The contrast of Am is 1 \u2212 0.", fixed = TRUE)
+  expect_no_match(apa_note(result), "*d* =", fixed = TRUE)
+})

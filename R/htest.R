@@ -274,8 +274,9 @@
 #' tests, or their range if the tests of a study have different cases. An outcome
 #' that a study does not have is left out of that study, with a message. The two
 #' groups of a test must be the same in every study, and are in the order that
-#' they have in the first. For [apa_text()], name the study and the outcome
-#' (e.g., `c("Study 1", "trust")`).
+#' they have in the first. For odds ratios, so are the categories of the
+#' outcomes. For [apa_text()], name the study and the outcome (e.g.,
+#' `c("Study 1", "trust")`), or only the study if there is one outcome.
 #' @section Bayes factors:
 #' Results of [BayesFactor::ttestBF()] (independent groups, one sample, or
 #' paired), [BayesFactor::correlationBF()], [BayesFactor::proportionBF()],
@@ -716,14 +717,13 @@ apa_htest <- function(
   # tests label the first and second variable of each pair
   # Variables are named by their labels (FMT-9) or formatted names
   labels <- resolve_labels(labels, column_formats, data = data)
-  # (So that log(y) is shown with the label of y)
-  local_call_labels(labels)
   name_formatter <- \(v) {
     display_names(
       v,
       labels,
       format = format_variable_names,
-      formatter = column_formats$Parameter@formatter
+      formatter = column_formats$Parameter@formatter,
+      terms = computed$terms
     )
   }
   groups <- NULL
@@ -799,6 +799,10 @@ apa_htest <- function(
     bolded = bolded,
     column_formats = column_formats,
     groups = groups,
+    # An odds ratio depends on the order of the categories
+    categories = if (test == "fisher" && effect_size == "oddsratio") {
+      lapply(data[c(predictor, outcomes)], observed_levels)
+    },
     outcomes = outcomes,
     names = vapply(outcomes, paste, character(1), collapse = " vs. "),
     n = htest_n(data, outcomes, predictor, block, groups),

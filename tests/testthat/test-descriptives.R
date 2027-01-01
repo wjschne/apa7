@@ -302,3 +302,10 @@ test_that("variables, by, and categorical take unquoted names and tidyselect hel
   expect_error(apa_descriptives(d, variables = zzz), "zzz")
   expect_error(apa_descriptives(d, variables = am, by = am), "at least one column")
 })
+
+test_that("thousands are marked with commas", {
+  tbl <- apa_descriptives(data.frame(income = c(1000, 20000, 1000000)), range = TRUE)
+  cells <- gsub("[\\h]", " ", unlist(tbl), perl = TRUE)
+  expect_true(any(grepl("340,333.33", cells, fixed = TRUE)))
+  expect_true(any(grepl("1,000.00\u20131,000,000.00", cells, fixed = TRUE)))
+})

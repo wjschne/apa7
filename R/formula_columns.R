@@ -7,13 +7,14 @@
 #' the term as its name, and its place in the formula is taken by that name.
 #' The code that follows then needs only names of columns.
 #'
-#' Terms that change only the type of a variable (e.g., `factor(g)`) keep the
-#' variable's name, and so does its label. On the left, `+` separates outcomes
+#' Terms that change only the type of a variable or the order of its levels
+#' (e.g., `factor(g)`) keep the variable's name and label. On the left, `+` separates outcomes
 #' (as do the arguments of `cbind()`). On the right, more than one variable is
 #' left for the calling function to report.
 #' @param data data frame
 #' @param formula two-sided formula
-#' @returns list with `data` and `formula`
+#' @returns list with `data`, `formula`, and `terms` (the expressions of the
+#'   computed columns, named by them, for `display_names()`)
 #' @keywords internal
 #' @noRd
 formula_columns <- function(data, formula, call = rlang::caller_env()) {
@@ -34,6 +35,19 @@ formula_columns <- function(data, formula, call = rlang::caller_env()) {
       "{.arg formula} cannot have {.code {text}}, where the operator has another meaning in formulas.",
       i = "For the computed value, use {.code I({text})}."
     ), call = call)
+  }
+
+  terms <- list()
+  type_only <- c(
+    "factor", "as.factor", "ordered", "as.ordered", "relevel", "droplevels",
+    "as.character", "as.numeric", "as.integer", "as.logical", "I"
+  )
+  # The variable whose type or levels a call changes (or the call itself)
+  changed <- function(e) {
+    while (is_op(e, c(type_only, "(")) && length(e) > 1) {
+      e <- e[[2]]
+    }
+    e
   }
 
   column <- function(e) {
@@ -76,16 +90,20 @@ formula_columns <- function(data, formula, call = rlang::caller_env()) {
     if (inherits(value, "AsIs")) {
       class(value) <- setdiff(class(value), "AsIs")
     }
-    type_only <- c("factor", "as.factor", "ordered", "as.ordered", "as.character", "as.numeric", "as.integer", "as.logical", "I")
-    same_variable <- is_op(e, type_only) && length(e) > 1 && is.name(e[[2]]) &&
-      sum(all.names(formula, functions = FALSE) == as.character(e[[2]])) == 1
+    variable <- changed(e)
+    same_variable <- is.name(variable) &&
+      sum(all.names(formula, functions = FALSE) == as.character(variable)) == 1
     if (same_variable) {
-      name <- as.character(e[[2]])
+      name <- as.character(variable)
       attr(value, "label") <- attr(data[[name]], "label", exact = TRUE)
     } else {
       # The label of the variable is not that of what was computed from it
       attr(value, "label") <- NULL
-      name <- gsub("`", "", deparse1(if (is_op(e, "I")) e[[2]] else e), fixed = TRUE)
+      term <- if (is_op(e, "I")) bare(e[[2]]) else e
+      name <- gsub("`", "", deparse1(term), fixed = TRUE)
+      if (is.call(term)) {
+        terms[[name]] <<- term
+      }
     }
     data[[name]] <<- value
     as.name(name)
@@ -126,7 +144,7 @@ formula_columns <- function(data, formula, call = rlang::caller_env()) {
 
   formula[[2]] <- outcomes(formula[[2]])
   formula[[3]] <- predictor(formula[[3]])
-  list(data = data, formula = formula)
+  list(data = data, formula = formula, terms = terms)
 }
 
 #' Run the test of one outcome, with its name in errors of other packages

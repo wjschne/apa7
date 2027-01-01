@@ -11,8 +11,8 @@ a tibble with a row for each setting: its name (an argument of
 \code{\link[=apa7_defaults]{apa7_defaults()}}), its \code{value} and \code{default} (as code), and whether it is
 \code{changed}. A value that cannot be written as short code (e.g., a function)
 is \code{"(custom)"}, and the default of such a setting is \code{"(apa7's own)"}.
-\code{page_width} and \code{table_width} are \code{changed} whenever they are set, even to
-their defaults, because they then override the width of the document being
+\code{font_size}, \code{page_width}, and \code{table_width} are \code{changed} whenever they are
+set, even to their defaults, because they then override the document being
 rendered.
 }
 \description{

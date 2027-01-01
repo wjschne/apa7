@@ -246,7 +246,7 @@ apa_descriptives <- function(
   label_of <- function(v) display_names(v, labels, format_variable_names)
   # Values inside combined cells such as "17.15 (3.83)" are not padded
   pct <- function(x) signs::signs(x, accuracy = .1^percent_digits)
-  num <- function(x) signs::signs(x, accuracy = .1^digits)
+  num <- function(x) signs::signs(x, accuracy = .1^digits, big.mark = ",")
 
   rows <- list()
   # The SD of one value cannot be computed

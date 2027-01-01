@@ -466,7 +466,10 @@ method(as_tibble, column_formats) <- function(x, ...) {
 #'   time, and [apa7_settings()] to list the values of all of them
 #' @return the previous values of the settings that were changed (all of
 #'   them with `reset = TRUE`), invisibly, as a list that restores them when
-#'   passed back to `apa7_defaults()` (e.g., with [do.call()])
+#'   passed back to `apa7_defaults()` (e.g., with [do.call()]). If
+#'   `font_size`, `page_width`, or `table_width` was not set, its value is the
+#'   default with a `"not_set"` attribute, so that restoring it lets the document
+#'   being rendered supply it again.
 #' @export
 #'
 #' @examples
@@ -509,7 +512,21 @@ apa7_defaults <- function(
   ci = NULL,
   reset = FALSE
 ) {
-  previous <- apa7_current_defaults()
+  previous <- mark_not_set(apa7_current_defaults())
+
+  # Settings that were not set when they were saved
+  not_set <- character(0)
+  for (arg in document_settings) {
+    value <- get(arg)
+    if (isTRUE(attr(value, "not_set", exact = TRUE))) {
+      attr(value, "not_set") <- NULL
+      # (Not if it was changed since, e.g., `old$font_size + 1`)
+      if (identical(value, apa7_option_settings[[arg]]$default)) {
+        not_set <- c(not_set, arg)
+      }
+      assign(arg, value)
+    }
+  }
 
   # Check values before changing anything
   if (!is.null(accuracy) && !(is.numeric(accuracy) && length(accuracy) == 1 && !is.na(accuracy) && accuracy > 0 && is.finite(accuracy))) {
@@ -554,6 +571,18 @@ apa7_defaults <- function(
   if (!is.null(ci) && !(is.numeric(ci) && length(ci) == 1 && isTRUE(ci > 0 && ci < 1))) {
     cli::cli_abort("{.arg ci} must be a single number between 0 and 1 (e.g., {.code .99}).")
   }
+  if (!is.null(column_formats) && !is_column_formats(column_formats)) {
+    cli::cli_abort(c(
+      "{.arg column_formats} must be a {.fn column_formats} object, not {.obj_type_friendly {column_formats}}.",
+      i = "To change one format, change it in the set: {.code my_formats <- column_formats()}, {.code my_formats$p <- column_format(\"p\")}, and then {.code apa7_defaults(column_formats = my_formats)}."
+    ))
+  }
+  for (arg in c("number_formatter", "trim_leading_zero")) {
+    value <- get(arg)
+    if (!is.null(value) && !is.function(value)) {
+      cli::cli_abort("{.arg {arg}} must be a function, not {.obj_type_friendly {value}}.")
+    }
+  }
   check_labels(labels)
   if (!is.null(label_attributes) && !(isTRUE(label_attributes) || isFALSE(label_attributes))) {
     cli::cli_abort("{.arg label_attributes} must be {.code TRUE} or {.code FALSE}.")
@@ -589,7 +618,8 @@ apa7_defaults <- function(
   )
   for (name in names(settings)) {
     if (!is.null(settings[[name]])) {
-      options(stats::setNames(list(settings[[name]]), apa7_option_settings[[name]]$option))
+      value <- if (!(name %in% not_set)) settings[[name]]
+      options(stats::setNames(list(value), apa7_option_settings[[name]]$option))
     }
   }
   if (!is.null(column_formats)) {
@@ -1774,6 +1804,34 @@ apa7_current_defaults <- function() {
     list(labels = the$column_formats@labels),
     options_now[c("label_attributes", "note_exclude", "ci")]
   )
+}
+
+# The settings that the document being rendered supplies if they are not set.
+# Set to their defaults, they override it. (The defaults of other settings do
+# the same whether they are set or not.)
+document_settings <- c("font_size", "page_width", "table_width")
+
+#' Mark the settings that are not set, so that they can be unset again
+#' @param values output of `apa7_current_defaults()`
+#' @keywords internal
+#' @noRd
+mark_not_set <- function(values) {
+  for (name in document_settings) {
+    if (is.null(getOption(apa7_option_settings[[name]]$option))) {
+      attr(values[[name]], "not_set") <- TRUE
+    }
+  }
+  values
+}
+
+#' Is an object a set of column formats?
+#'
+#' (A function of its own because `apa7_defaults()` has an argument with the
+#' name of the class.)
+#' @keywords internal
+#' @noRd
+is_column_formats <- function(x) {
+  S7::S7_inherits(x, column_formats)
 }
 
 #' Make the settings in `the` read and write their R options

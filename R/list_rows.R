@@ -36,6 +36,17 @@ has_conditional_r2 <- function(x) {
   inherits(x, c("merMod", "rlmerMod", "glmmTMB", "lme", "clmm"))
 }
 
+#' Does a list have both mixed models and others? Its *R*^2^ is that of the
+#' others, beside the marginal and conditional *R*^2^ of the mixed models.
+#' @keywords internal
+#' @noRd
+only_some_mixed <- function(models) {
+  mixed <- purrr::map_lgl(models, \(m) has_conditional_r2(m) || is_mice_mixed(m))
+  any(mixed) && !all(mixed)
+}
+
+mixed_list_r2 <- c("R2", "R2_marginal", "R2_conditional")
+
 # Kinds of tests of change ----
 
 #' Tests with an *F* or a *&chi;*^2^, as `pairwise_tests()` returns them
@@ -1495,8 +1506,6 @@ row_paths <- function(labels) {
     above <- c(above[seq_len(min(level[i], length(above)))], trimws(labels[i], whitespace = "[\\h\\v]"))
     paths[i] <- paste(c(level[i], above), collapse = "\r")
   }
-  # (Thresholds are "1|2" or "1 | 2")
-  paths <- gsub("\\h*\\|\\h*", "|", paths, perl = TRUE)
   make.unique(paths, sep = "\n")
 }
 
