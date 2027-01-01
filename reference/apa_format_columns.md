@@ -95,8 +95,10 @@ A few columns are matched by a pattern or combined:
   `Model 1_CI_low`, and `Model 1_CI_high` become `Model 1_95% CI`). A
   `CI` column without its bounds is left as it is.
 
-- If there are `t` and `df_error` columns, the degrees of freedom are
-  moved into the `t` header (e.g., *t*(28)), and `df_error` is dropped.
+- If there are `t` and `df_error` columns, and `df_error` is the same in
+  every row, the degrees of freedom are moved into the `t` header (e.g.,
+  *t*(28)), and `df_error` is dropped. Otherwise, they stay in a *df*
+  column after `t`.
 
 - A column named like `t(28)` is formatted with the `t_df` format (and
   gets the header *t*(28)), and one named like `90% CI` with the

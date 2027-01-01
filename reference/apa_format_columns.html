@@ -155,8 +155,9 @@ gives the confidence level stored in <code>CI</code>. Prefixed columns are combi
 the same way for each column spanner (e.g., <code>Model 1_CI</code>,
 <code>Model 1_CI_low</code>, and <code>Model 1_CI_high</code> become <code>Model 1_95% CI</code>). A <code>CI</code>
 column without its bounds is left as it is.</p></li>
-<li><p>If there are <code>t</code> and <code>df_error</code> columns, the degrees of freedom are moved
-into the <code>t</code> header (e.g., <em>t</em>(28)), and <code>df_error</code> is dropped.</p></li>
+<li><p>If there are <code>t</code> and <code>df_error</code> columns, and <code>df_error</code> is the same in every
+row, the degrees of freedom are moved into the <code>t</code> header (e.g., <em>t</em>(28)),
+and <code>df_error</code> is dropped. Otherwise, they stay in a <em>df</em> column after <code>t</code>.</p></li>
 <li><p>A column named like <code>t(28)</code> is formatted with the <code>t_df</code> format (and
 gets the header <em>t</em>(28)), and one named like <code>90% CI</code> with the
 <code>CI_percent</code> format.</p></li>

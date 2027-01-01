@@ -290,6 +290,22 @@ other variables in `by` get heading rows, with the rows below them
 indented. Numeric levels (e.g., values of a continuous moderator) are
 rounded to 2 decimals.
 
+Ordinal and multinomial models (e.g.,
+[`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html), and
+[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html)) have
+estimates for each category of the outcome. Each category is a heading
+over its rows, or has a row of its own when there is one slope for each.
+`apa_contrasts()` compares levels within each category, and `p_adjust`
+adjusts for the comparisons that are shown.
+
+If `contrast` is a numeric variable without values (e.g.,
+`contrast = "x"`, not `contrast = "x=[sd]"`) and `by` is given,
+`apa_contrasts()` compares the slopes of that variable across the levels
+of `by`. Contrasts that are not between two levels (e.g.,
+`comparison = "poly"`, or `"b1=b2"`) have the names that modelbased
+gives them.
+
 With `transform = TRUE` and a model of a logarithm (e.g.,
 `lm(log(y) ~ x)`), `apa_means()` shows means on the original scale of
 the outcome, `apa_contrasts()` shows ratios of those means (e.g., "6 /

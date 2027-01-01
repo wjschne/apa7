@@ -798,8 +798,8 @@ apa_parameters(clmm_va) |>
 | Behavior–Shout | −1.94 | 0.18 | 0.14 | −10.99 | \<.001 |
 | Mode–Do | −0.69 | 0.14 | 0.50 |  −4.82 | \<.001 |
 | Situation–Self | −1.12 | 0.14 | 0.33 |  −7.82 | \<.001 |
-| no\|perhaps | −0.12 | 0.36 |  |  |  |
-| perhaps\|yes |  1.72 | 0.36 |  |  |  |
+| No \| perhaps | −0.12 | 0.36 |  |  |  |
+| Perhaps \| yes |  1.72 | 0.36 |  |  |  |
 | Random effects (SD) |  |  |  |  |  |
 | Person |  |  |  |  |  |
 | Constant |  1.23 |  |  |  |  |

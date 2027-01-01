@@ -201,7 +201,10 @@ apa7_defaults(
 the previous values of the settings that were changed (all of them with
 `reset = TRUE`), invisibly, as a list that restores them when passed
 back to `apa7_defaults()` (e.g., with
-[`do.call()`](https://rdrr.io/r/base/do.call.html))
+[`do.call()`](https://rdrr.io/r/base/do.call.html)). If `font_size`,
+`page_width`, or `table_width` was not set, its value is the default
+with a `"not_set"` attribute, so that restoring it lets the document
+being rendered supply it again.
 
 ## Details
 

@@ -16,6 +16,15 @@ compare:**
   *p*-values
 - [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
   with `transform`, whose Cohen’s *d* was wrong
+- [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  with a numeric `contrast` and `by`, which compared slopes but said
+  that it compared means
+- [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  for ordinal and multinomial models, whose rows did not say which
+  category of the outcome they were for
 - Models pooled after multiple imputation, and Bayesian models, given
   `vcov`
 - Standard errors clustered with a formula (`vcov = ~cluster`), and
@@ -34,9 +43,14 @@ compare:**
   dispersion
 - Tests of change in lists of models pooled after multiple imputation,
   and in comparisons of meta-analyses
+- Comparisons of `lavaan` models that have different samples or
+  different observed variables
 - Degrees of freedom of the *F* tests of three or more nested models
 - Notes of one-sided Bayes factor tests, if you gave only the second
   result
+- Correlations of random slopes in
+  [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html) models, some of
+  which were missing or mislabeled
 
 What is new:
 
@@ -54,8 +68,8 @@ What is new:
 - Models can go side by side, for one outcome or several, and predictors
   can go under headings.
 - [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md) can
-  compare two samples, show correlations within and between groups, or
-  relate two sets of variables, and can show reliabilities.
+  compare two or more samples, show correlations within and between
+  groups, or relate two sets of variables, and can show reliabilities.
 - Equivalence tests in
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md),
   [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md),
@@ -73,6 +87,25 @@ What is new:
 ### Changes that can affect existing tables
 
 #### Tests, standard errors, and *p*-values
+
+- [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  have a heading for each category of the outcome of ordinal and
+  multinomial models (e.g.,
+  [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+  [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html), and
+  [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html)).
+  **Check tables made from such models.** Before, the categories were
+  not named. Contrasts are within each category, and `p_adjust` adjusts
+  for the contrasts that are shown.
+
+- [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  with a numeric variable in `contrast` and another in `by` (e.g.,
+  `contrast = "hours", by = "group"`) says that it compares slopes.
+  **Check tables made this way.** Before, the note said that the values
+  were differences between means, and the table could have Cohen’s *d*.
 
 - `ci` sets the level of the interval in
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
@@ -253,6 +286,13 @@ What is new:
 
 #### Lists of models that cannot be compared
 
+- [`apa_performance_comparison()`](https://wjschne.github.io/apa7/reference/apa_performance_comparison.md)
+  shows no changes in fit for `lavaan` models that have different
+  samples or different observed variables, and the note says why and
+  gives each model’s *N*. **Remove any such tests from earlier versions
+  of these tables.** Before, such models had a *χ*² difference test,
+  which was not valid.
+
 - Lists of mixed, `gls()`, `coxme()`, multivariate, metafor, and pooled
   models have no test of the change in fit for a model that is not
   nested with the one before it. **Remove any such tests from earlier
@@ -294,6 +334,11 @@ What is new:
   of the first model.
 
 #### Effect sizes and fit statistics
+
+- Lists of mixed models and other models show the *R*² of the others,
+  and the marginal and conditional *R*² of the mixed models. Before, the
+  mixed models had no *R*², and the note could say that the *R*² of a
+  linear model was the marginal one.
 
 - The marginal *R*² of mixed models always takes the random effects into
   account, and the conditional *R*² and ICC are shown when a
@@ -374,6 +419,39 @@ What is new:
   medians of their posterior draws, with credible intervals.
 
 #### Formatting
+
+- Labels are shown exactly as you give them (e.g.,
+  `labels = c(x = "pH")`) in tables of coefficients. Before,
+  [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
+  and lists of models could change them (e.g., to “PH”).
+
+- Tables of `clmm()` models write thresholds as those of other ordinal
+  models do (“1 \| 2”).
+
+- [`apa_format_columns()`](https://wjschne.github.io/apa7/reference/apa_format_columns.md)
+  and
+  [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
+  keep a *df* column beside *t* if the degrees of freedom differ between
+  rows. **Check tables made from results with different degrees of
+  freedom** (e.g., Satterthwaite’s). Before, the header showed the
+  largest.
+
+- [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
+  marks thousands with commas, as do the values of moderators in
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md).
+  Before,
+  [`apa_descriptives()`](https://wjschne.github.io/apa7/reference/apa_descriptives.md)
+  marked them with spaces.
+
+- Rows under row titles in
+  [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
+  are left-aligned whatever the name of the first column.
+
+- In PDF documents, tables without captions no longer use up a table
+  number, and a caret in a cell no longer starts a new line.
 
 - **Tables that are too wide for the page no longer break numbers over
   two lines in Word.** Columns of words give up their width first, and
@@ -518,6 +596,18 @@ What is new:
   makes valid LaTeX with `include_names = FALSE`.
 
 #### Notes
+
+- The note of
+  [`apa_cor()`](https://wjschne.github.io/apa7/reference/apa_cor.md)
+  says when *p*-values are one-sided.
+
+- Notes of
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  say when `transform` changed the means, and how. Notes of
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  say when it changed them to other units.
 
 - Notes of
   [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
@@ -931,6 +1021,11 @@ give the details.
 
 ### Settings
 
+- Restoring the values that
+  [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
+  returns lets the document set the font size and widths again, if they
+  were not set before.
+
 - [`choose_options()`](https://wjschne.github.io/apa7/reference/choose_options.md)
   asks about the main settings of
   [`apa7_defaults()`](https://wjschne.github.io/apa7/reference/apa7_defaults.md)
@@ -988,6 +1083,27 @@ give the details.
   and others on marginaleffects and on more kinds of regression.
 
 #### Tables that gave an error
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  works for `rstanarm` models with flat priors (`prior = NULL`) for
+  several coefficients.
+
+- `df` and `df_error` columns can be in the same
+  [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
+  table. Other columns that would have the same header are named in the
+  error.
+
+- [`apa_reliability()`](https://wjschne.github.io/apa7/reference/apa_reliability.md)
+  gives a clear error that names the items if everyone gave the same
+  answer to them.
+
+- [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  give an error for a model with several outcomes (e.g.,
+  `lm(cbind(y1, y2) ~ g)`), which says to give a list of models instead.
+  Before, rows were repeated without the name of the outcome.
 
 - Word opens documents made with Quarto that have tables with captions.
   Before, it said that the file was corrupted. (Tables made with
@@ -1053,6 +1169,32 @@ give the details.
   explain how to make their tables of these models.
 
 #### Tables that were incomplete or mislabeled
+
+- A label is used only for its own variable. Before, the label of `Age`
+  was also inserted in the name of a variable such as `Age at entry`.
+
+- Text in tables that starts like a markdown list, quotation, or heading
+  (e.g., “\> 65”, “+”, or “(a) Low”) is shown as it is.
+
+- [`apa_flextable()`](https://wjschne.github.io/apa7/reference/apa_flextable.md)
+  shows infinite values and whole numbers above 2,147,483,647. Before,
+  their cells were empty.
+
+- [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  names contrasts that are not between two levels (e.g.,
+  `comparison = "poly"`). Before, their labels were blank.
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  tables of the second result of a Bayes factor *t* test with an
+  interval have the estimate and its interval when `mu` is not 0.
+  Before, they were blank.
+
+- Variable names with a caret that is not before a number (e.g.,
+  `Income^a^`) no longer show an internal placeholder.
+
+- Headers of columns in `no_format_columns` no longer show code such as
+  “{p}% CI”, and headers with `latex_headers = TRUE` keep their
+  backslashes (e.g., `$\beta$`).
 
 - Tables of [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html)
   models show every correlation of the random effects. **Check tables of
@@ -1145,6 +1287,31 @@ give the details.
   with three rows of headers.
 
 #### Notes and warnings
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  gives an error if `ci` is not the level of a meta-analysis, which is
+  set when the model is fit. Before, `ci` was ignored.
+
+- [`apa_parameters()`](https://wjschne.github.io/apa7/reference/apa_parameters.md)
+  gives a warning about `"B"` and `"beta"` in `predictor_parameters`
+  (the names are `"Coefficient"` and `"Std_Coefficient"`), and if the
+  model has none of the columns.
+
+- `digits` in
+  [`apa_means()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  [`apa_contrasts()`](https://wjschne.github.io/apa7/reference/apa_means.md),
+  and
+  [`apa_slopes()`](https://wjschne.github.io/apa7/reference/apa_means.md)
+  gives a warning that says what to use instead. Before, it was ignored.
+
+- Notes of lists of models define the statistics of
+  `performance_parameters = "all"`.
+
+- [`apa_htest()`](https://wjschne.github.io/apa7/reference/apa_htest.md)
+  and
+  [`apa_pairwise()`](https://wjschne.github.io/apa7/reference/apa_pairwise.md)
+  no longer warn that `'y'` could be a grouping variable when the second
+  group has only two different values. The results were right.
 
 - Notes of Bayesian models define only what the table shows, name
   approximations of the posterior distribution (e.g.,

@@ -345,6 +345,16 @@ marginaleffects computes wrong standard errors for them.</p>
 Any other variables in <code>by</code> get heading rows, with the rows below them
 indented. Numeric levels (e.g., values of a continuous moderator) are
 rounded to 2 decimals.</p>
+<p>Ordinal and multinomial models (e.g., <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>, <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code>, and
+<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>) have estimates for each category of the outcome. Each
+category is a heading over its rows, or has a row of its own when there is
+one slope for each. <code>apa_contrasts()</code> compares levels within each category,
+and <code>p_adjust</code> adjusts for the comparisons that are shown.</p>
+<p>If <code>contrast</code> is a numeric variable without values (e.g., <code>contrast = "x"</code>,
+not <code>contrast = "x=[sd]"</code>) and <code>by</code> is given, <code>apa_contrasts()</code> compares the
+slopes of that variable across the levels of <code>by</code>. Contrasts that are not
+between two levels (e.g., <code>comparison = "poly"</code>, or <code>"b1=b2"</code>) have the
+names that modelbased gives them.</p>
 <p>With <code>transform = TRUE</code> and a model of a logarithm (e.g.,
 <code>lm(log(y) ~ x)</code>), <code>apa_means()</code> shows means on the original scale of the
 outcome, <code>apa_contrasts()</code> shows ratios of those means (e.g., "6 / 4"), and

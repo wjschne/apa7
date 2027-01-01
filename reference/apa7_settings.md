@@ -18,8 +18,8 @@ a tibble with a row for each setting: its name (an argument of
 its `value` and `default` (as code), and whether it is `changed`. A
 value that cannot be written as short code (e.g., a function) is
 `"(custom)"`, and the default of such a setting is `"(apa7's own)"`.
-`page_width` and `table_width` are `changed` whenever they are set, even
-to their defaults, because they then override the width of the document
+`font_size`, `page_width`, and `table_width` are `changed` whenever they
+are set, even to their defaults, because they then override the document
 being rendered.
 
 ## See also

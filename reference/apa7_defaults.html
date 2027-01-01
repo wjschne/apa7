@@ -249,7 +249,10 @@ metafor and logistf models, or modelbased output), the 90% interval of
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>the previous values of the settings that were changed (all of
 them with <code>reset = TRUE</code>), invisibly, as a list that restores them when
-passed back to <code>apa7_defaults()</code> (e.g., with <code><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call()</a></code>)</p>
+passed back to <code>apa7_defaults()</code> (e.g., with <code><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call()</a></code>). If
+<code>font_size</code>, <code>page_width</code>, or <code>table_width</code> was not set, its value is the
+default with a <code>"not_set"</code> attribute, so that restoring it lets the document
+being rendered supply it again.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
